@@ -18,6 +18,23 @@ The user asked for a cleaner, more professional look like the big TikTok/Reels/S
 ## Stages / countdown template (from Reel 16)
 Shot key `stage="N|WORD"` draws a top-left STAGE N badge that pops in and carries over until the next stage; story key `pill="5 STAGES"` replaces the PART pill. Use it for any "5 stages of ...", ranking or countdown Reel. Stairs scene now takes `step` (0 top .. 1 halfway down), `top_light`, `crawl`; pass `fh=270` for a thing on the stairs so the head stays on screen. New sfx: `whistle`, `whistle3`, `whistle_low`.
 
+## Human-made feel (user, 2026-12-10 23:30 UTC: "make sure the animation is nice and looks like a person made it, same with the voice and everything else")
+Every Reel must look, sound and read like a person made it. Check each point before posting; if one fails, fix and re-render.
+**Animation**
+- Hand-drawn "boil" is on in film2 (edges wobble ~1.5 px on twos, 12 fps). Keep it; never ship machine-still drawings.
+- Vary the camera: not the same push-in on every cut. Mix holds, slow pans, a whip or a rack-focus feel; let some shots breathe and cut others hard on the beat.
+- Vary shot lengths (some 1.2 s, some 3 s) to the rhythm of the voice, not a fixed timer. Characters move with anticipation, overshoot and settle (animation-director principles.md); something small is always alive (dust, flicker, breath).
+- Composition like an illustrator would: clear focal point, rule of thirds, silhouettes readable at phone size, a deliberate colour palette per video. Add small hand-made details (scuffs on the door, a drawing on the fridge, a mug on the table) so rooms look lived in, not generated.
+- Look at the contact sheet and at least 6 full-size frames every time. Anything that reads "template" (same layout every shot, symmetric emptiness, plastic gradients) gets reworked.
+**Voice**
+- film2 now reads each shot as one utterance (natural intonation and pauses across sentences). Write narration the way people talk: contractions, short and long sentences mixed, the odd fragment ("Two notes. That's it."), no list-like rhythm, no stiff words.
+- One narrator voice per series, no pitch shifting on the narrator. Keep trying improvements (better Kokoro voice blend, speed 0.9-0.97 per mood, a soft breath before the hook) and keep whichever sounds most like a real storyteller.
+- Pronunciation: listen-check every name, number and odd word through voice.clean(); add fixes to EXTRA.
+**Sound and text**
+- Sound effects land on the action frame, ambience never silent, voice clearly on top (about -14 LUFS).
+- On-screen text: short, natural, no AI tells. Captions and every comment/reply pass ig-human detect.py.
+- Never claim it isn't AI-assisted; the YouTube description keeps "Narrated with an AI voice. Original content."
+
 ## Copy proven formats (user, 2026-12-10 23:20 UTC: "no, just copy other people's formats")
 This replaces my own topic list and the scheduled prompt's 2:1 horror mix. Don't invent formats or topics. Every new Reel is modelled on ONE specific video that is doing well for another creator RIGHT NOW (horror or any other topic), found in the trend step:
 1. Find it: viral Shorts/Reels lists (hooked.so viral videos, virlo.ai trending, trend roundups, creator newsletters, news articles about a viral clip), preferring faceless/narrated/animated videos posted in the last 1-7 days with views far above the creator's usual (outlier). Read the page; don't log in or scrape.

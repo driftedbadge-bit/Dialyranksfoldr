@@ -64,19 +64,19 @@ def plan(story):
         if "say" in sh:
             a = voice.speak(sh["say"], "monster"); d = 0.2 + len(a) / voice.SR + 0.35
             clips.append((t + 0.2, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0.2), sh=sh, words=[], kind="say")); t += d + sh.get("hold", 0.2); continue
-        ws = words_of(sh["text"]); sents = []; cur = []
-        for w in ws:
-            cur.append(w)
-            if w[0][-1:] in ".?!": sents.append(cur); cur = []
-        if cur: sents.append(cur)
-        timed = []; at = 0.08
-        for s in sents:
-            a = voice.speak(" ".join(w for w, _ in s), "narrator"); L = len(a) / voice.SR
-            clips.append((t + at, a))
-            wt = [len(voice.phonemize(voice.clean(w))) + 1.5 + (2.5 if w[-1:] in ",;:" else 0) for w, _ in s]; tot = sum(wt); c = at + 0.04   # phoneme length tracks speech time better than letters
-            for (w, hl), x in zip(s, wt):
-                timed.append((c, c + L * 0.96 * x / tot, w, hl)); c += L * 0.96 * x / tot
-            at += L + 0.22
+        # Human-sounding read (2026-12-10, user: "make the voice sound like a person made it"): the whole shot is spoken as ONE
+        # utterance, so the model carries intonation across sentences and makes its own natural pauses, instead of restarting
+        # flat on every sentence. Caption words are spread over the clip by length, with extra time after punctuation.
+        ws = words_of(sh["text"])
+        a = voice.speak(" ".join(w for w, _ in ws), "narrator"); L = len(a) / voice.SR
+        at = 0.08; clips.append((t + at, a))
+        wt = [len(w) + 2.5 + (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) for w, _ in ws]; tot = sum(wt); c = at + 0.04
+        timed = []
+        for (w, hl), x in zip(ws, wt):
+            span = L * 0.96 * x / tot
+            pause = (L * 0.96 * (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) / tot)
+            timed.append((c, c + span - pause, w, hl)); c += span
+        at += L + 0.22
         d = at + sh.get("hold", 0.15)
         P.append(dict(st=t, dur=d, sh=sh, words=timed, kind="text")); t += d
     story["_voice"] = clips
@@ -260,6 +260,20 @@ def finish(frame, fi, fx, tl, t):
     f = np.clip(f, 0, 1); f = f * f * (3 - 2 * f) * 0.35 + f * 0.65
     return f
 
+_BOIL = {}
+def boil(fr, fi):
+    """Hand-drawn 'line boil': a tiny smooth wobble of every edge that changes on twos (12 fps), like traced cel animation,
+    so the drawings never sit machine-still. ~1.5 px, invisible as distortion, felt as 'drawn by hand'."""
+    k = (fi // 2) % 6
+    if k not in _BOIL:
+        rng = np.random.default_rng(100 + k)
+        dx = cv2.resize(rng.normal(0, 1, (12, 7)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC) * 1.5
+        dy = cv2.resize(rng.normal(0, 1, (12, 7)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC) * 1.5
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        _BOIL[k] = (xx + dx, yy + dy)
+    mx, my = _BOIL[k]
+    return cv2.remap(fr, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
 def frame_at(story, P, total, t, fi):
     if t >= total: seg = P[-1]; k = 1.0; tl = seg["dur"]
     else:
@@ -279,6 +293,7 @@ def frame_at(story, P, total, t, fi):
     x0 = min(max(cx - ww / 2, 0), noir.CW - ww); y0 = min(max(cy - hh / 2, 0), noir.CH - hh)
     M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
     fr = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    fr = boil(fr, fi)
     if sh.get("flash") and tl < 0.2 and t < total: fr = fr + (1 - tl / 0.2) * 0.85
     if t < total and tl < 0.07 and seg is not P[0]: fr = fr * (tl / 0.07)  # quick dip between shots
     fr = finish(fr, fi, fx if t < total else [], tl, t)
