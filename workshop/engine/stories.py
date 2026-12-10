@@ -313,4 +313,23 @@ PORCH = dict(
         dict(scene="face", say="Come away from the window.", cam=[1.2, 1.4, 0.5, 0.43], fx=["red", "glitch"], sfx=["sting"], p=dict(grin=1, glow=1), hold=0.5),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH]
+HONKS2 = dict(
+    slug="12-two-honks", part=2, style="noir", title="Two Honks", amb="bedroom", end=4.5,
+    choice=(("HIDE", "hide"), ("RUN", "door")),
+    shots=[
+        dict(scene="bedroom", hook="Don't trust the snoring. You woke Dad at 1:14 AM.", card="DAD'S AWAKE. WHO'S SNORING?",
+             cam=[1.35, 1.55, 0.33, 0.38], fx=["shake"], sfx=["snore"], p=dict(lamp=1, closet=0.3, closet_eyes=0.8, door_open=0.4)),
+        dict(scene="hall", text="You voted *wake Dad.* So you ran.", cam=[1.0, 1.2, 0.5, 0.5], sfx=["steps"], p=dict(end_open=[0.1, 0.7], lamp=0.6)),
+        dict(scene="bedroom", text="You shook him. His eyes *opened.*", cam=[1.25, 1.45, 0.25, 0.74], p=dict(lamp=[0.3, 1], door_open=0.4)),
+        dict(scene="black", text="But the snoring *kept going.*", sfx=["snore"], hold=0.6),
+        dict(scene="bedroom", text="From *his closet.*", cam=[1.4, 1.75, 0.33, 0.6], sfx=["snore"], p=dict(lamp=0.8, closet=[0.2, 0.45], door_open=0.4)),
+        dict(scene="bedroom", say="It's been practicing me.", cam=[1.2, 1.35, 0.3, 0.72], p=dict(lamp=0.6, closet=0.45, door_open=0.4)),
+        dict(scene="driveway", text="Outside, *two honks.*", cam=[1.1, 1.3, 0.5, 0.6], fx=["shake"], sfx=["honk"], p=dict(lights=1, honk=1, door=1)),
+        dict(scene="driveway", text="The tall thing is *gone.*", cam=[1.3, 1.6, 0.42, 0.66], p=dict(lights=1, door=1, figure=0)),
+        dict(scene="frontdoor", text="Downstairs, the front door *unlocks.*", cam=[1.1, 1.3, 0.45, 0.6], sfx=["lock"], p=dict(feet=1, peep=0.2)),
+        dict(scene="bedroom", text="And the snoring *stops.*", cam=[1.6, 1.9, 0.33, 0.6], flash=True, fx=["shake", "red"], sfx=["sting"],
+             p=dict(lamp=0.4, closet=0.45, closet_eyes=[0, 1], grin=[0, 0.6], door_open=0.4)),
+        dict(scene="face", say="Bud? I'm home.", cam=[1.0, 1.3, 0.5, 0.43], fx=["red", "glitch"], sfx=["sting"], p=dict(grin=1, glow=1), hold=0.5),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2]

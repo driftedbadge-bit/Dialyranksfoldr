@@ -137,6 +137,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             g = g * am + lp(rng.standard_normal(len(tt)), 25) * 0.6 * am
             e = np.minimum(1, tt / 0.3) * np.minimum(1, (tt[-1] - tt) / 0.4)
             add(lp(g * e, 6), at, 0.5)
+        elif name == "snore":   # a man's slow snore: rough inhale, soft whistling exhale, repeating across the shot
+            k = 0.0
+            while k < max(dur, 2.2) - 0.4:
+                tt = np.arange(int(1.1 * SR)) / SR
+                am = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * 38 * tt))
+                rasp = lp(rng.standard_normal(len(tt)), 30) * am + 0.5 * np.sin(2 * np.pi * 62 * tt) * am
+                add(lp(rasp * np.sin(np.pi * tt / 1.1) ** 1.5, 5), at + k, 0.32)
+                tt2 = np.arange(int(0.9 * SR)) / SR
+                add(lp(rng.standard_normal(len(tt2)), 14) * np.sin(np.pi * tt2 / 0.9) * 0.5, at + k + 1.15, 0.12)
+                k += 2.3
+        elif name == "lock":    # a deadbolt turning: scrape then a heavy clack
+            tt, e = env(0.25, 0.01, 10)
+            add(lp(rng.standard_normal(len(tt)), 8) * e, at, 0.35)
+            tt, e = env(0.12, 0.0005, 40)
+            add((np.sin(2 * np.pi * 180 * tt) + lp(rng.standard_normal(len(tt)), 3)) * e, at + 0.22, 0.8)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

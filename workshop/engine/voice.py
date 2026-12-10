@@ -77,7 +77,7 @@ def clean(text):
     return re.sub(r"\s+", " ", t).strip()
 
 # names and words the dictionaries miss
-EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts"}
+EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks"}
 
 def _entry(e):
     return e.get("DEFAULT") or next(iter(e.values())) if isinstance(e, dict) else e
