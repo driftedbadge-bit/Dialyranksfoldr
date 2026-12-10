@@ -260,6 +260,22 @@ def finish(frame, fi, fx, tl, t):
     f = np.clip(f, 0, 1); f = f * f * (3 - 2 * f) * 0.35 + f * 0.65
     return f
 
+WT = 0.2   # whip half-length (6 frames)
+def whip(fr, story, P, seg, tl, t, total):
+    """Whip transition (shot key tr="whip"): the outgoing shot smears off to the left with motion blur, the next smears in
+    from the right. Technique from the novitckii stick-figure explainer style (see references/novitckii/stick-figure.md)."""
+    if t >= total: return fr
+    i = P.index(seg); p = 0.0; sgn = 0
+    if seg["sh"].get("tr") == "whip" and i < len(P) - 1 and tl > seg["dur"] - WT:
+        p = ((tl - (seg["dur"] - WT)) / WT) ** 2; sgn = -1
+    elif i > 0 and P[i - 1]["sh"].get("tr") == "whip" and tl < WT:
+        q = tl / WT; p = (1 - q) ** 2; sgn = 1
+    if p <= 0.01: return fr
+    dx = sgn * p * 420; k = int(1 + p * 160) | 1
+    M = np.float32([[1, 0, dx], [0, 1, 0]])
+    fr = cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    return cv2.blur(fr, (k, 1))
+
 _BOIL = {}
 def boil(fr, fi):
     """Hand-drawn 'line boil': a tiny smooth wobble of every edge that changes on twos (12 fps), like traced cel animation,
@@ -294,6 +310,7 @@ def frame_at(story, P, total, t, fi):
     M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
     fr = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     fr = boil(fr, fi)
+    fr = whip(fr, story, P, seg, tl, t, total)
     if sh.get("flash") and tl < 0.2 and t < total: fr = fr + (1 - tl / 0.2) * 0.85
     if t < total and tl < 0.07 and seg is not P[0]: fr = fr * (tl / 0.07)  # quick dip between shots
     fr = finish(fr, fi, fx if t < total else [], tl, t)
@@ -332,6 +349,7 @@ def render(story, out, stills=None):
     for s in P:
         for x in s["sh"].get("sfx", []): ev.append((s["st"] + 0.02, x, s["dur"]))
         if s["sh"].get("flash"): ev.append((s["st"], "whoosh", 0))
+        if s["sh"].get("tr") == "whip": ev.append((s["st"] + s["dur"] - 0.05, "whoosh", 0))
         if s["sh"].get("rank"):   # countdown beats: whoosh into the slam, impact on the number, ticks while the stat counts
             ev += [(max(0, s["st"] - 0.15), "whoosh", 0), (s["st"] + 0.1, "thud", 0), (s["st"] + 0.3, "tick", 0)]
     ev.append((total_story, "boom", 0)); ev.append((total_story + 0.1, "whoosh", 0))
