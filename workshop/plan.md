@@ -5,14 +5,8 @@
 # -> horror: Two Honks spin-off -> N3 would-you-rather vote ("spend 1 night at Vostok or 1 week in Oymyakon"), -> N4 "only 1% know #1" quiz,
 # -> N5 year-end "2026 Wrapped" ranking of our own stories by your votes (late December).
 
-# NEXT UP (user, 2026-12-10: copy winning creator formats AND not only horror; see README "Topic mix" + "Format rotation")
-Alternate: horror, other topic, horror, other topic...
-A. NEXT Reel (non-horror, first in the bright template): "5 deep-sea animals that look fake (#1 is real)" countdown, facts sourced. Or "Would you rather: 1 week in 1826 or 1 week in 2126" if bright.py is not ready.
-1. Sleepover Part 2 (serial, HIDE won). End with "follow so you don't miss Part 3".
-2. Talking object: "I'm the baby monitor in your sister's room. At 3:12 AM I heard Mom sing her lullaby. Mom was in the kitchen." Vote: TELL MOM / CHECK.
-3. Countdown: "3 signs that's not really Dad at the door" (#3 knock is a beat slow, #2 knows the code word but says it in your voice, #1 its shadow under the door has no feet). Vote: OPEN / CALL DAD.
-4. Two Honks spin-off (serial Part 1, new family signal).
-5. Rapid-fire unsettling facts about sleep / the dark (sourced), 25 s, loops.
+# NEXT UP (user, 2026-12-10 23:20 UTC: "just copy other people's formats"; see README "Copy proven formats")
+Each run: pick one currently viral video from another creator (any topic), write its reference block, copy its FORMAT with our own content. Due Part 2s of anything that popped still come first. The old slate below is a fallback only when no reference video is found.
 
 # Plan (ig-plan) - Wed 2026-12-09 to Sun 2026-12-13
 

@@ -18,19 +18,15 @@ The user asked for a cleaner, more professional look like the big TikTok/Reels/S
 ## Stages / countdown template (from Reel 16)
 Shot key `stage="N|WORD"` draws a top-left STAGE N badge that pops in and carries over until the next stage; story key `pill="5 STAGES"` replaces the PART pill. Use it for any "5 stages of ...", ranking or countdown Reel. Stairs scene now takes `step` (0 top .. 1 halfway down), `top_light`, `crawl`; pass `fh=270` for a thing on the stairs so the head stays on screen. New sfx: `whistle`, `whistle3`, `whistle_low`.
 
-## Topic mix (user, 2026-12-10 23:10 UTC: "you don't just have to do horror, you can do other topics")
-This replaces the scheduled prompt's "about 2 of 3 Reels horror". From now on about HALF the Reels are horror (our proven shape) and half are other topics, until the numbers say otherwise. Rotate the non-horror slot through these (all faceless, narrated, fit the "Daily Ranks" name):
-- **Rankings / countdowns:** "Top 5 ..." on strange history, animals, space, deep sea, abandoned places, unsolved mysteries, weird laws. #1 is the strongest, end "which one surprised you?".
-- **Rapid-fire facts** (20-30 s, a fact every 5-7 s, made to loop).
-- **Would you rather** (two options on screen, vote in the comments).
-- **Quizzes** ("Only 1% get #3", answers revealed after a beat; comment your score).
-- **Talking object comedy** (a mug, an alarm clock or a phone charger ranting about its owner, 30-45 s, punchline twist).
-- **Seasonal:** Christmas/New Year rankings and facts in the right week.
-Rules for non-horror: every fact checked against a reliable source and noted in captions/<slug>.txt; no real private people, no defamation, no medical/financial advice, no copyrighted characters. Hooks follow the same rules (number + stakes or one concrete contradiction in the first 2 s). Captions use topic hashtags (max 4) instead of the horror set. YouTube category: "27" (Education) for facts/rankings/quizzes, "23" (Comedy) for talking objects, "24" for the rest.
-Look: noir is for horror. Non-horror needs its own clean, bright template (bold colour backgrounds, big numbers, simple shapes or icons drawn in code, same captions and pacing). Build it as engine/bright.py the first time a non-horror Reel is due, and reuse it.
-Judge by views per post, average watch % and follows gained: after ~3 posts per topic, double down on the best 2 topics and drop the weakest.
+## Copy proven formats (user, 2026-12-10 23:20 UTC: "no, just copy other people's formats")
+This replaces my own topic list and the scheduled prompt's 2:1 horror mix. Don't invent formats or topics. Every new Reel is modelled on ONE specific video that is doing well for another creator RIGHT NOW (horror or any other topic), found in the trend step:
+1. Find it: viral Shorts/Reels lists (hooked.so viral videos, virlo.ai trending, trend roundups, creator newsletters, news articles about a viral clip), preferring faceless/narrated/animated videos posted in the last 1-7 days with views far above the creator's usual (outlier). Read the page; don't log in or scrape.
+2. Write a "reference" block in projects/NN-name/score.md: link, creator, views, length, hook (first line), beat structure, cuts per second, on-screen text style, visual style, ending/CTA.
+3. Make our own video with that exact FORMAT: same structure, hook pattern, pacing, length, text style and look. Our own script, topic angle, characters and drawings: never their script, footage, characters, voice or music (YouTube demonetizes/strikes re-uploads, and Instagram suppresses them).
+4. Log the reference link in log.md next to the post. Keep making more of whichever copied formats earn the most views per post, likes and follows; drop formats that flop twice.
+Horror is fine when the copied format is horror, but it is not required. Fact videos still get every fact checked against a source (captions/<slug>.txt). For non-horror looks, build engine templates (e.g. engine/bright.py) that match the reference's look.
 
-## Format rotation (user, 2026-12-10 23:00 UTC: "copy other creators' formats and do stuff that gains views, likes and subscribes")
+## Format ideas (fallback only, when no fresh reference video is found; user 2026-12-10 23:00 UTC: "copy other creators' formats and do stuff that gains views, likes and subscribes")
 Every new Reel uses a format that is already winning for big faceless/AI-animated channels, in our noir look and our winning story shape (a parent's private ritual copied by something in the house). Copy the FORMULA only, never anyone's script, characters, footage, voice or music. Rotate in this order and record the format in the leaderboard; after ~3 posts each, keep the 2 formats with the best views per post + avg watch and drop the rest.
 1. **Story Part 1 / Part 2 serial** (micro-drama style, our proven winner): cliffhanger + binary vote. Part 2s of anything at 2x median come first, as before.
 2. **"N stages of ..."** (stage template, Reel 16): denial -> acceptance, strongest beat last.
