@@ -5,6 +5,13 @@
 # -> horror: Two Honks spin-off -> N3 would-you-rather vote ("spend 1 night at Vostok or 1 week in Oymyakon"), -> N4 "only 1% know #1" quiz,
 # -> N5 year-end "2026 Wrapped" ranking of our own stories by your votes (late December).
 
+# NEXT UP (user, 2026-12-10 23:00 UTC: copy winning creator formats; see README "Format rotation")
+1. Sleepover Part 2 (serial, HIDE won). End with "follow so you don't miss Part 3".
+2. Talking object: "I'm the baby monitor in your sister's room. At 3:12 AM I heard Mom sing her lullaby. Mom was in the kitchen." Vote: TELL MOM / CHECK.
+3. Countdown: "3 signs that's not really Dad at the door" (#3 knock is a beat slow, #2 knows the code word but says it in your voice, #1 Dad's car isn't in the driveway... wait, avoid the somewhere-else twist: #1 its shadow under the door has no feet). Vote: OPEN / CALL DAD.
+4. Two Honks spin-off (serial Part 1, new family signal).
+5. Rapid-fire unsettling facts about sleep / the dark (sourced), 25 s, loops.
+
 # Plan (ig-plan) - Wed 2026-12-09 to Sun 2026-12-13
 
 Runs every 2 h, one Reel per run. Follow this slate in order; skip anything already posted (check log.md).

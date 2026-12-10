@@ -18,6 +18,17 @@ The user asked for a cleaner, more professional look like the big TikTok/Reels/S
 ## Stages / countdown template (from Reel 16)
 Shot key `stage="N|WORD"` draws a top-left STAGE N badge that pops in and carries over until the next stage; story key `pill="5 STAGES"` replaces the PART pill. Use it for any "5 stages of ...", ranking or countdown Reel. Stairs scene now takes `step` (0 top .. 1 halfway down), `top_light`, `crawl`; pass `fh=270` for a thing on the stairs so the head stays on screen. New sfx: `whistle`, `whistle3`, `whistle_low`.
 
+## Format rotation (user, 2026-12-10 23:00 UTC: "copy other creators' formats and do stuff that gains views, likes and subscribes")
+Every new Reel uses a format that is already winning for big faceless/AI-animated channels, in our noir look and our winning story shape (a parent's private ritual copied by something in the house). Copy the FORMULA only, never anyone's script, characters, footage, voice or music. Rotate in this order and record the format in the leaderboard; after ~3 posts each, keep the 2 formats with the best views per post + avg watch and drop the rest.
+1. **Story Part 1 / Part 2 serial** (micro-drama style, our proven winner): cliffhanger + binary vote. Part 2s of anything at 2x median come first, as before.
+2. **"N stages of ..."** (stage template, Reel 16): denial -> acceptance, strongest beat last.
+3. **Talking object POV horror**: a household object narrates in first person ("I'm your baby monitor. At 3:12 AM I saw..."), 30-45 s; hook = the object's identity + one wrong detail in 2 s; the twist subverts the setup; last line doubles as the comment ask. Needs a calm, slightly odd narrator voice and the object drawn in noir light.
+4. **Countdown "3 signs it's not really Mom"** (fits the Daily Ranks name): number + stakes in the hook, each sign creepier, #1 the worst, end "which one got you?" plus a vote.
+5. **Rapid-fire unsettling facts** (20-30 s, a new fact every 5-7 s, made to loop): only facts checked with a source, noted in captions/. 
+6. **Seasonal** (Christmas Eve horror Dec 22-24; "2026 Wrapped: our scariest stories ranked by your votes" Dec 26-30).
+Growth basics on every Reel: visual change every 2-3 s, hook + threat visible in the first 2 s, under 45 s unless it's a story Part, end on a loop or a one-word vote, first comment asks the vote, ask for a follow only when Part 2 is promised ("follow so you don't miss Part 2"). Legit growth only: no bought views, bots, pods, follow/unfollow or spam.
+Sources: https://virvid.ai/blog/viral-shorts-structures-faceless-2026 , https://james-palm.medium.com/how-talking-objects-are-getting-4m-views-on-youtube-shorts-while-faceless-channels-die-38e12e332c0a , https://outlierkit.com/resources/youtube-drama-trends-2026/
+
 ## Story teasers
 `python3 engine/teaser.py videos/NN-name-partK.mp4 stories/NN-name-partK-teaser.mp4 --secs 24 --line "VOTE ON THE REEL"` cuts the first N seconds and ends on a 3 s held frame with a burned-in line (Stories are 3-60 s; stickers aren't possible via the API).
 
