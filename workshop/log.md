@@ -267,3 +267,19 @@
 | Night Shift carousel | 8 | 0 | - | 15 | rules | no |
 - Top 3 (Secret Knock, Carol, Goodnight Tap) = a parent/grandparent's private signal copied inside the house; bottom 3 (carousel, Emergency Alert, Wave) = no family signal or a mood-only opener. YouTube now favours the impostor/mimic shape too (Sleepover 958, Mom 432, Two Honks 388 in 2.5 h). IG followers 2, YouTube subscribers 5: no money milestone.
 - 2026-12-10 21:30-21:55 UTC run (11:30 HST): all 15 YouTube videos public. Replied to 2 Instagram comments (@im._.swifty on Page 13: 18111334394251090; @1takee.dae RUN vote on Secret Knock P2: 17943433506402504). YouTube comments: none new. Votes: Two Honks WAKE DAD 1-0; Porch Light 0; Secret Knock P2 RUN 1 (off-ballot). Two Honks P1 hit 388 YouTube views in ~2.5 h (2x-median rule), so made Two Honks Part 2 (Reel 15, noir, 33.3 s, hook 84.4 "Don't trust the snoring. You woke Dad at 1:14 AM.", closet eyes visible in frame 1, new `snore` + `lock` sfx, score in projects/15-two-honks-part2/). check_animation: only the 2 intentional black-card frames. Posted Instagram Reel 17959994448313635 + first comment 18233976295334191; morning Story = the Reel (17870327550678930); YouTube SlJ-M86dnaw (public). Raw commit-SHA URLs on driftedbadge-bit/Dialyranksfoldr worked for all three. Trend slot is overdue (last 7 Reels all horror): next trend-slot Reel = "5 Stages of..." format as horror (see trends.md). Next horror: Sleepover Part 2 (HIDE won); Two Honks spin-off tomorrow.
+
+## Leaderboard (2026-12-10 22:50 UTC; IG insights cache ~16 h old on this plan)
+| Post | IG views | likes | avg watch | YT views | shape | format | directed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 1395 | 34 | 19.6 s | 1083 | dad's private knock faked | story | no (old) |
+| Grandma's Carol P1 | 161 | 3 | 11.6 s | 0 | grandma's carol from closet | story | yes |
+| Goodnight Tap P1 | 159 | 1 | 14.6 s | 4 | mom's tap copied | story | no |
+| Two Honks P1 | 142 | 3 | 10.8 s | 472 | dad's honk mimicked | story | yes |
+| Sleepover P1 | 143 | 3 | 11.5 s | 958 | friend replaced | story | no |
+| Mom at the Table P1 | 142/135 | 2 | 9.5 s | 447 | parent impostor | story | no |
+| Porch Light P1 | 97 | 3 | 15.0 s | 1 | grandpa's light rule + dog | story | yes |
+| Two Honks P2 | 88 (1 h) | 2 | 7.0 s | 1 | part 2 | story | yes |
+| Mom's Whistle P1 | new | - | - | new | mom's whistle copied | 5 stages (trend) | yes |
+| Night Shift carousel | 9 | 0 | - | 15 | rules | carousel | no |
+- Top 3 vs bottom 3 unchanged: a parent's private signal copied inside the house wins; mood openers, analog and carousel lose. Two Honks P1 keeps climbing on YouTube (472). Median of last 10 IG ~130, 2x = 260: nothing new qualifies. IG followers 2, YouTube subscribers 6: no money milestone.
+- 2026-12-10 22:30-22:50 UTC run (12:30 HST): all 16 YouTube videos public. Instagram comment cache 16 h old: no new IG comments visible. Replied to 1 YouTube comment (@karam1234bakeer "First" on Two Honks P1, reply AeFYy-d1egRAeFjdH0kZMY). Votes: Two Honks WAKE DAD 1 (closed, P2 up); Porch Light 0; others unchanged. TREND SLOT: Reel 16 "Mom's Whistle" (5 stages format, noir, 42.5 s, hook 83.2 "Don't whistle back. 5 stages of Mom's whistle at 3 AM.", new stage template + whistle sfx, score + stills in projects/16-moms-whistle/). check_animation: 1 intentional black dip, 1 flash frame (hall light switching on); avg shot 3.5 s (stages need room; next one: split long shots). Trial Reel refused again ("too few followers"); posted normally: Instagram 18139408000760048, first comment 18034602503868027; YouTube wHFr1tgVTMc (public). No Story (next: first run after 04:00 UTC). comments_to_post.md: no new entries (no verified rising creator Reel found this run). Next: horror slot = Sleepover Part 2 (HIDE won) or Two Honks spin-off; keep 60+ min spacing.

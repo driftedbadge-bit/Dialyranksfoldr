@@ -15,6 +15,9 @@ The user asked for a cleaner, more professional look like the big TikTok/Reels/S
 - `engine/film2.py` - renderer: punch-in on every cut, handheld drift, shake + chromatic split on scares, grain, vignette, filmic contrast; TikTok-style captions (Montserrat Black, 1-3 words, spoken word pops gold); Anton hook card; red "PART N" pill; clean vote card.
 - Story dict: add `style="noir"`; `text` is plain narration (`*word*` = gold highlight, `|` not needed); `say` = the thing speaking; `hook` + `card` on the first shot. Picture should change every 1.5-2 s: use several short shots rather than one long one.
 
+## Stages / countdown template (from Reel 16)
+Shot key `stage="N|WORD"` draws a top-left STAGE N badge that pops in and carries over until the next stage; story key `pill="5 STAGES"` replaces the PART pill. Use it for any "5 stages of ...", ranking or countdown Reel. Stairs scene now takes `step` (0 top .. 1 halfway down), `top_light`, `crawl`; pass `fh=270` for a thing on the stairs so the head stays on screen. New sfx: `whistle`, `whistle3`, `whistle_low`.
+
 ## Story teasers
 `python3 engine/teaser.py videos/NN-name-partK.mp4 stories/NN-name-partK-teaser.mp4 --secs 24 --line "VOTE ON THE REEL"` cuts the first N seconds and ends on a 3 s held frame with a burned-in line (Stories are 3-60 s; stickers aren't possible via the API).
 
