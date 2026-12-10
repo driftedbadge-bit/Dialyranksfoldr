@@ -1,7 +1,7 @@
 # Daily Ranks log
 
-## Pending Instagram (post these first, one try each; see README "Run rules")
-- Porch Light Part 1: videos/14-porch-light-part1.mp4 (17 MB, prepost PASS), caption captions/14-porch-light.txt, first comment: "Biscuit still hasn't stopped growling at your window, and the leash is still out on the grass. So who flipped the switch? LIGHT ON or HIDE, one word." Failed 5x on 2026-12-10 02:40-02:57 UTC with container ERROR (raw, commit-SHA raw, jsDelivr; a Story teaser failed the same way), Windsor ticket 68708977. 2026-12-10 03:02 UTC run: one more try (commit-SHA raw URL), same container ERROR. 2nd run in a row, so per README rule 4 Instagram attempts are PAUSED until a new public host exists. When it posts, add it to youtube_queue.md and remove this entry.
+## Pending Instagram
+- (none)
 
 ## Posts
 - 2026-12-09 ~11:00 UTC | Instagram | Story Reel Part 1 | videos/03-secret-knock-part1.mp4 | "what if" POV + binary choice | (scored in earlier run) | media 17967910983251868 | first comment 18137811511685142
@@ -244,3 +244,5 @@
 - 2026-12-10 ~05:20 UTC (user live): user created a new GitHub account/repo for hosting: https://github.com/driftedbadge-bit/Dialyranksfoldr (public, visible logged-out, currently EMPTY). This scheduled task's session can't reach it (repos are fixed when the task is created; runs can't add repos). Needs: a new chat on claude.ai that adds BOTH repos (driftedbadge-bit/Dialyranksfoldr + Jakeschincariol/instagram-agent-skill) and replaces this scheduled task. Advice given: don't re-upload ~780 MB of videos there; push only the videos still to post, keep files small, prefer a real media host.
 
 - 2026-12-10 08:55 HST: dailyranks account no longer reachable by Claude. Workshop (engine, animation-director skill, logs, captions, queue) copied to driftedbadge-bit/Dialyranksfoldr/workshop/. Media host is now this repo: videos/09-13 (re-encoded to ~11-18 MB, still queued for YouTube) and videos/14-porch-light-part1.mp4 (still pending for Instagram + YouTube). Paths in youtube_queue.md that say videos/NN-... now mean Dialyranksfoldr/videos/NN-...
+
+- 2026-12-10 ~19:05 UTC (08:55-09:10 HST, user: "start uploading"): new host driftedbadge-bit/Dialyranksfoldr WORKS. Instagram: posted Porch Light Part 1 (media 18228354697345467, first comment 17921023596509616). YouTube: uploaded Code Word Ex0NU-_nIMU, Page 13 NZVmvBF0XR8, The Wave nmGmh8_wsSA, Two Honks svBs9XB1LpU, Grandma's Carol eJxWHzz3rU8, Porch Light KVq3-dQkLJA (all public, no daily-limit error). YouTube queue is empty. Hourly task was auto-disabled for repo access (old dailyranks repos); needs recreating.
