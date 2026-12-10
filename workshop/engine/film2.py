@@ -73,7 +73,7 @@ def plan(story):
         for s in sents:
             a = voice.speak(" ".join(w for w, _ in s), "narrator"); L = len(a) / voice.SR
             clips.append((t + at, a))
-            wt = [len(w) + 2.5 for w, _ in s]; tot = sum(wt); c = at + 0.04
+            wt = [len(voice.phonemize(voice.clean(w))) + 1.5 + (2.5 if w[-1:] in ",;:" else 0) for w, _ in s]; tot = sum(wt); c = at + 0.04   # phoneme length tracks speech time better than letters
             for (w, hl), x in zip(s, wt):
                 timed.append((c, c + L * 0.96 * x / tot, w, hl)); c += L * 0.96 * x / tot
             at += L + 0.22
@@ -149,10 +149,44 @@ def draw_stage(d, stage, since):
 
 def draw_part(d, story):
     p = story.get("part", 1)
-    txt = story.get("pill") or f"PART {p}"
+    txt = story.get("series") or story.get("pill") or f"PART {p}"
     f = mont(30, 800); w = f.getlength(txt) + 36
-    d.rounded_rectangle((40, 250, 40 + w, 296), 23, fill=(200, 20, 20, 230))
+    d.rounded_rectangle((40, 250, 40 + w, 296), 23, fill=story.get("pill_col", (200, 20, 20)) + (230,))
     d.text((40 + w / 2, 273), txt, font=f, fill=WHITE, anchor="mm")
+
+# ------------------------------------------------------------------ ranks format (countdowns, 2026-12-10)
+ICE = (150, 225, 255)
+def draw_rank(d, sh, tl, story):
+    """Countdown overlay: big #N slam, item name, a stat that ticks to its value, a source/date line, and a left-side meter."""
+    r = sh["rank"]; k = eob(tl / 0.32)
+    f = font(ANTON, 260 * (0.6 + 0.4 * k))
+    stroke_text(d, (SAFE_X, 430), f"#{r}", f, GOLD, sw=12)
+    if tl > 0.15 and sh.get("label"):
+        a = eio((tl - 0.15) / 0.3); f2 = mont(62, 800)
+        while f2.getlength(sh["label"].upper()) > SAFE_W - 150: f2 = mont(f2.size - 3, 800)
+        stroke_text(d, (SAFE_X, 610 + 20 * (1 - a)), sh["label"].upper(), f2, WHITE, sw=7)
+    if sh.get("stat") is not None and tl > 0.3:
+        v = sh["stat"]; u = eio((tl - 0.3) / 0.9); val = v * u
+        dec = 1 if (abs(v) % 1) > 0.01 else 0
+        txt = ("\u2212" if val < 0 else "") + f"{abs(val):.{dec}f}" + sh.get("unit", "")
+        f3 = font(ANTON, 210)
+        stroke_text(d, (SAFE_X, 790), txt, f3, sh.get("stat_col", ICE), sw=12)
+    if sh.get("sub") and tl > 0.9:
+        stroke_text(d, (SAFE_X, 935), sh["sub"], mont(40, 700), (220, 230, 245), sw=5)
+    m = story.get("meter")
+    if m and sh.get("stat") is not None:   # vertical thermometer on the left edge, fills from the previous item's level
+        lo, hi = m["range"]; prev = sh.get("prev", hi)
+        lv = prev + (sh["stat"] - prev) * eio((tl - 0.3) / 0.9)
+        x0, x1, y0, y1 = 52, 92, 430, 1330
+        d.rounded_rectangle((x0 - 6, y0 - 6, x1 + 6, y1 + 46), 26, fill=(0, 0, 0, 140))
+        d.rounded_rectangle((x0, y0, x1, y1), 20, outline=(230, 240, 255, 220), width=4)
+        d.ellipse((x0 - 12, y1 - 10, x1 + 12, y1 + 44), fill=ICE + (255,))
+        frac = (lv - lo) / (hi - lo); yt = y1 - (y1 - y0 - 10) * max(0.02, min(1, frac))   # mercury drops as it gets colder
+        d.rounded_rectangle((x0 + 8, yt, x1 - 8, y1 + 10), 12, fill=ICE + (255,))
+        for tv in m.get("ticks", []):
+            ty = y1 - (y1 - y0 - 10) * (tv - lo) / (hi - lo)
+            d.line((x1 + 6, ty, x1 + 22, ty), fill=(230, 240, 255, 200), width=3)
+            d.text((x1 + 28, ty), ("\u2212" if tv < 0 else "") + str(abs(tv)), font=mont(28, 700), fill=(230, 240, 255, 220), anchor="lm")
 
 # ------------------------------------------------------------------ vote card
 def icon(d, kind, cx, cy, s, col=WHITE):
@@ -183,7 +217,10 @@ def vote_card(frame, story, u):
     d = ImageDraw.Draw(frame, "RGBA")
     d.rectangle((0, 0, W, H), fill=(0, 0, 0, int(170 * eio(u / 0.4))))
     ch = story["choice"]; n = len(ch)
-    if u > 0.05: stroke_text(d, (SAFE_X, 560), "WHAT DO YOU DO?", font(ANTON, 110), WHITE, sw=9)
+    if u > 0.05:
+        hf = font(ANTON, 110); ask = story.get("ask", "WHAT DO YOU DO?")
+        while hf.getlength(ask) > SAFE_W + 40: hf = font(ANTON, hf.size - 4)
+        stroke_text(d, (SAFE_X, 560), ask, hf, WHITE, sw=9)
     for i, (txt, ic) in enumerate(ch):
         k = eob((u - 0.15 - i * 0.12) / 0.35)
         if k <= 0: continue
@@ -200,7 +237,7 @@ def vote_card(frame, story, u):
     if u > 0.7:
         pulse = 1 + 0.05 * math.sin(u * 7)
         stroke_text(d, (SAFE_X, 1240), "COMMENT ONE LETTER" if n == 4 else "COMMENT ONE WORD", mont(70 * pulse), GOLD, sw=8)
-        stroke_text(d, (SAFE_X, 1330), "THE MAJORITY WRITES PART " + str(story.get("part", 1) + 1), mont(40, 800), WHITE, sw=6)
+        stroke_text(d, (SAFE_X, 1330), story.get("ask_foot", "THE MAJORITY WRITES PART " + str(story.get("part", 1) + 1)), mont(40, 800), WHITE, sw=6)
 
 # ------------------------------------------------------------------ finishing
 _VIG = None; _GR = None
@@ -250,6 +287,7 @@ def frame_at(story, P, total, t, fi):
     if t < total:
         if sh["scene"] != "black" or seg["kind"] != "text": draw_part(d, story)
         if sh.get("_stage") and seg["kind"] != "hook": draw_stage(d, sh["_stage"][0], t - sh["_stage"][1])
+        if sh.get("rank"): draw_rank(d, sh, tl, story)
         if seg["kind"] == "hook": draw_hook(d, sh["card"], tl)
         elif seg["kind"] == "say": draw_say(d, sh["say"], tl, t)
         else:
@@ -279,13 +317,16 @@ def render(story, out, stills=None):
     for s in P:
         for x in s["sh"].get("sfx", []): ev.append((s["st"] + 0.02, x, s["dur"]))
         if s["sh"].get("flash"): ev.append((s["st"], "whoosh", 0))
+        if s["sh"].get("rank"):   # countdown beats: whoosh into the slam, impact on the number, ticks while the stat counts
+            ev += [(max(0, s["st"] - 0.15), "whoosh", 0), (s["st"] + 0.1, "thud", 0), (s["st"] + 0.3, "tick", 0)]
     ev.append((total_story, "boom", 0)); ev.append((total_story + 0.1, "whoosh", 0))
     ch = story["choice"]
-    if len(ch) == 4: outro = "What do you do? " + " ".join(f"{'ABCD'[i]}, {c[0].lower()}." for i, c in enumerate(ch)) + " Comment one letter."
+    if story.get("outro"): outro = story["outro"]
+    elif len(ch) == 4: outro = "What do you do? " + " ".join(f"{'ABCD'[i]}, {c[0].lower()}." for i, c in enumerate(ch)) + " Comment one letter."
     else: outro = f"Comment one word. {ch[0][0].lower()}, or {ch[1][0].lower()}."
     clips = story["_voice"] + [(total_story + 0.75, voice.speak(outro, "narrator"))]
     wav = out + ".wav"
-    sound.build(total, ev, story.get("amb", "bedroom"), True, wav, seed=hash(story["slug"]) % 1000, voice=clips)
+    sound.build(total, ev, story.get("amb", "bedroom"), story.get("horror", True), wav, seed=hash(story["slug"]) % 1000, voice=clips)
     tmp = out + ".tmp.mp4"
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vt, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", tmp])

@@ -40,6 +40,9 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(rng.standard_normal(len(tt)) * e, at, rng.uniform(0.05, 0.2))
     elif kind == "bedroom":
         out += lp(noise, 300) * 0.15
+    elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls
+        gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + np.sin(2 * np.pi * 0.023 * t) * 2)
+        out += (lp(noise, 120) * 0.5 + lp(rng.standard_normal(n), 12) * 0.25) * gust * 0.22
     # ---- events
     for at, name, dur in events:
         if name == "boom":
@@ -163,6 +166,13 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 ph = 2 * np.pi * np.cumsum(fr) / SR
                 e = np.minimum(1, tt / 0.03) * np.minimum(1, (d_ - tt) / 0.06)
                 add((np.sin(ph) + 0.08 * lp(rng.standard_normal(len(tt)), 3)) * e, at + k, 0.13); k += d_ + 0.06
+        elif name == "tick":    # a counter ticking down: quick dry clicks that speed up then stop
+            for j in range(12):
+                off = 0.9 * (1 - (1 - j / 12) ** 1.8); tt, e = env(0.03, 0.0005, 160)
+                add(np.sin(2 * np.pi * 3200 * tt) * e, at + off, 0.12)
+        elif name == "chime":   # a cold glassy chime for the number one reveal
+            tt, e = env(2.0, 0.002, 2.2)
+            add(sum(np.sin(2 * np.pi * f * tt) * (0.6 ** i) for i, f in enumerate((1318.5, 1975.5, 2637, 3951))) * e, at, 0.22)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

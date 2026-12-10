@@ -1,5 +1,10 @@
 # STYLE CHANGE 2026-12-09: every new Reel uses engine v2 (style="noir", engine/film2.py + engine/noir.py). The user found the old cartoon style sloppy. See README.md "Engine v2".
 
+# MIX CHANGE 2026-12-10 (user): every other Reel is a non-horror format (see README, bottom). Queue:
+# N1 [DONE 17 Coldest Ever, ranks] -> next horror: Sleepover Part 2 -> N2 "5 stages of hearing your name called at 3 AM" (stages trend, light horror-comedy)
+# -> horror: Two Honks spin-off -> N3 would-you-rather vote ("spend 1 night at Vostok or 1 week in Oymyakon"), -> N4 "only 1% know #1" quiz,
+# -> N5 year-end "2026 Wrapped" ranking of our own stories by your votes (late December).
+
 # Plan (ig-plan) - Wed 2026-12-09 to Sun 2026-12-13
 
 Runs every 2 h, one Reel per run. Follow this slate in order; skip anything already posted (check log.md).

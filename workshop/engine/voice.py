@@ -54,42 +54,148 @@ def _load():
     _lex.update(json.load(open(os.path.join(HERE, "us_gold.json"))))
 
 # ------------------------------------------------------------------ text -> phonemes
-ONES = "zero one two three four five six seven eight nine ten eleven twelve".split()
-TEENS = {13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen"}
-TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty"}
+# 2026-12-10 (user: "the words are sometimes wrong, fix it"). Found and fixed:
+#  1. digits were silently DROPPED ("12 bare footprints" was read "bare footprints"): numbers, years, ordinals,
+#     money, percents, "#1" and plain "11 PM" are now spoken in words;
+#  2. heteronyms took the dictionary default ("close the door" as klOs, "I read it" as reed): context rules below;
+#  3. unknown words were spelled letter by letter: now stem + suffix (-s/-ed/-ing/-er/-ly...) and hyphen splits first;
+#  4. per-story fixes: a story dict may carry pron={"word": "phonemes"} (run.py loads it into PRON).
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}
+ORD = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"}
+PRON = {}
 
 def _num(n):
-    if n <= 12: return ONES[n]
-    if n in TEENS: return TEENS[n]
-    t, o = divmod(n, 10)
-    return TENS[t] + ("" if o == 0 else " " + ONES[o])
+    n = int(n)
+    if n < 20: return ONES[n]
+    if n < 100:
+        t, o = divmod(n, 10); return TENS[t] + ("" if o == 0 else " " + ONES[o])
+    if n < 1000:
+        h, r = divmod(n, 100); return ONES[h] + " hundred" + ("" if r == 0 else " " + _num(r))
+    for div, name in ((10 ** 9, "billion"), (10 ** 6, "million"), (1000, "thousand")):
+        if n >= div:
+            a, r = divmod(n, div); return _num(a) + " " + name + ("" if r == 0 else " " + _num(r))
+
+def _year(n):
+    n = int(n)
+    if 2000 <= n <= 2009: return _num(n)
+    a, b = divmod(n, 100)
+    return _num(a) + (" hundred" if b == 0 else (" oh " + ONES[b] if b < 10 else " " + _num(b)))
+
+def _ordinal(n):
+    w = _num(n).split(); last = w[-1]
+    if last in ORD: w[-1] = ORD[last]
+    elif last.endswith("y"): w[-1] = last[:-1] + "ieth"
+    else: w[-1] = last + "th"
+    return " ".join(w)
 
 def _clock(m):
     h, mm = int(m.group(1)), int(m.group(2))
-    words = _num(h) + " " + ("o'clock" if mm == 0 else ("oh " + _num(mm) if mm < 10 else _num(mm)))
+    words = _num(h) + " " + ("o'clock" if mm == 0 and not m.group(3) else ("" if mm == 0 else ("oh " + _num(mm) if mm < 10 else _num(mm))))
     ap = m.group(3)
-    return words + (" " + " ".join(ap.replace(".", "").upper()) if ap else "")
+    return re.sub(r"\s+", " ", words + (" " + " ".join(ap.replace(".", "").upper()) if ap else "")).strip()
+
+def _numbers(t):
+    t = re.sub(r"\b(\d{1,2}):(\d{2})\s*(AM|PM|am|pm|a\.m\.|p\.m\.)?", _clock, t)
+    t = re.sub(r"\b(\d{1,2})\s*(AM|PM|am|pm)\b", lambda m: _num(m.group(1)) + " " + " ".join(m.group(2).upper()), t)
+    t = re.sub(r"\$(\d[\d,]*)(?:\.(\d\d))?", lambda m: _num(m.group(1).replace(",", "")) + " dollars" + (" and " + _num(m.group(2)) + " cents" if m.group(2) and int(m.group(2)) else ""), t)
+    t = re.sub(r"(\d+(?:\.\d+)?)\s*%", lambda m: m.group(1) + " percent", t)
+    t = re.sub(r"#\s*(\d+)", lambda m: "number " + _num(m.group(1)), t)
+    t = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: _ordinal(m.group(1)), t)
+    t = re.sub(r"\b(1[1-9]\d\d|20\d\d)s\b", lambda m: _year(m.group(1)) .rstrip() + "s", t)   # the 1990s
+    t = re.sub(r"\b(?:in|of|since|from|year|summer|winter|spring|fall|until|by)\s+(1[1-9]\d\d|20\d\d)\b",
+               lambda m: m.group(0)[:-4] + _year(m.group(1)), t, flags=re.I)
+    t = re.sub(r"\b(\d+)\.(\d+)\b", lambda m: _num(m.group(1)) + " point " + " ".join(ONES[int(c)] for c in m.group(2)), t)
+    t = re.sub(r"\b(\d+)-(\d+)\b", lambda m: _num(m.group(1)) + " to " + _num(m.group(2)), t)
+    t = re.sub(r"\b\d{1,3}(?:,\d{3})+\b", lambda m: _num(m.group(0).replace(",", "")), t)
+    t = re.sub(r"\b\d+\b", lambda m: _num(m.group(0)), t)
+    return t
 
 def clean(text):
     t = text.replace("*", "").replace("|", " ")
-    t = re.sub(r"\b(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?", _clock, t)
-    t = t.replace("...", "…")
+    t = _numbers(t)
+    t = t.replace("...", "…").replace("&", " and ")
     return re.sub(r"\s+", " ", t).strip()
 
 # names and words the dictionaries miss
 EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks"}
 
-def _entry(e):
-    return e.get("DEFAULT") or next(iter(e.values())) if isinstance(e, dict) else e
+def _entry(e, pos=None):
+    if isinstance(e, dict):
+        if pos:
+            for k in pos:
+                if e.get(k): return e[k]
+        return e.get("DEFAULT") or next(iter(e.values()))
+    return e
 
-def _word(w):
+# heteronyms: pick the reading from the neighbouring words (no tagger available offline)
+SUBJ = {"i", "you", "we", "they", "he", "she", "it", "dad", "mom", "who", "grandma", "grandpa", "nobody", "someone", "something"}
+AUX = {"to", "will", "would", "can", "could", "should", "must", "don't", "didn't", "won't", "can't", "please", "let", "never", "just", "slowly", "quickly"}
+DET = {"the", "a", "your", "his", "her", "my", "their", "its", "it", "them", "him", "me", "us", "that", "this", "every", "up", "in", "behind", "off"}
+PAST = {"had", "has", "have", "i've", "you've", "we've", "they've", "was", "were", "been", "already", "is", "are"}
+
+def _hetero(lw, prev, nxt):
+    if lw == "read":
+        if prev in PAST or nxt in {"it", "that", "the", "page", "aloud", "out"} and prev in SUBJ: return ["VBD"]
+        return None
+    if lw == "close":
+        if prev in AUX or prev in SUBJ or nxt in DET or prev in {"door", "doors", "eyes"}: return ["VERB"]
+        return None
+    if lw in ("closes", "closed", "closing"): return None
+    if lw == "live":
+        if prev in AUX or prev in SUBJ or prev in {"still", "who", "that", "things", "people"}: return ["VERB"]
+        return None
+    if lw == "tear":
+        if nxt in {"up", "open", "off", "down", "apart", "it", "the", "through", "out"} or prev in AUX: return ["VERB"]
+        return None
+    if lw == "wind":
+        if nxt in {"up", "down"} or prev in AUX: return ["VERB"]
+        return None
+    if lw in ("minute",):
+        if prev in {"a", "one", "every", "the", "last", "next", "each", "per"} or nxt in {"later", "ago"}: return ["DEFAULT"]
+        return None
+    if lw in ("object", "record", "present", "content", "desert", "project", "subject", "refuse", "permit"):
+        return ["VERB"] if (prev in AUX or prev in SUBJ) else None
+    if lw == "lives":
+        return ["VERB"] if (prev in SUBJ or prev in {"still", "who", "that"}) else None
+    return None
+
+SUFFIX = [("ies", lambda b: b + "iz", "y"), ("es", None, ""), ("s", None, ""), ("ed", None, ""), ("ied", lambda b: b + "id", "y"),
+          ("ing", lambda b: b + "ɪŋ", ""), ("ing", lambda b: b + "ɪŋ", "e"), ("ed", None, "e"), ("er", lambda b: b + "əɹ", ""),
+          ("ly", lambda b: b + "li", ""), ("ness", lambda b: b + "nəs", ""), ("y", lambda b: b + "i", "")]
+
+def _plural(base):
+    return base + ("ɪz" if base[-1] in "szʃʒʧʤ" else "s" if base[-1] in "ptkfθ" else "z")
+def _past(base):
+    return base + ("ᵻd" if base[-1] in "td" else "t" if base[-1] in "pkfsʃʧθ" else "d")
+
+def _lookup(w, pos=None):
     for k in (w, w.lower(), w.capitalize(), w.upper() if len(w) <= 3 else None):
-        if k and k in _lex and _entry(_lex[k]): return _entry(_lex[k])
+        if k and k in _lex and _entry(_lex[k], pos): return _entry(_lex[k], pos)
+    return None
+
+def _word(w, prev="", nxt=""):
     lw = w.lower()
+    if lw in PRON: return PRON[lw]
+    p = _lookup(w, _hetero(lw, prev, nxt))
+    if p: return p
     if lw in EXTRA: return EXTRA[lw]
     if lw.endswith("'s"):
         base = _word(w[:-2])
-        if base: return base + ("ɪz" if base[-1] in "szʃʒʧʤ" else "s" if base[-1] in "ptkfθ" else "z")
+        if base: return _plural(base)
+    if "-" in w:
+        parts = [_word(x) for x in w.split("-") if x]
+        if parts and all(parts): return " ".join(parts)
+    # stem + suffix (doubled consonants too: stopped, running)
+    for suf, fn, add in SUFFIX:
+        if lw.endswith(suf) and len(lw) - len(suf) >= 2:
+            stem = lw[:-len(suf)] + add
+            cands = [stem] + ([stem[:-1]] if len(stem) > 2 and stem[-1] == stem[-2] else [])
+            for c in cands:
+                b = _lookup(c)
+                if b:
+                    if fn: return fn(b)
+                    return _past(b) if suf == "ed" else _plural(b)
     # compound words the dictionary misses (Pinecrest = pine + crest): second part gets secondary stress
     for i in range(3, len(lw) - 2):
         a, b = _lex.get(lw[:i]), _lex.get(lw[i:])
@@ -97,18 +203,29 @@ def _word(w):
             return _entry(a) + _entry(b).replace("ˈ", "ˌ")
     return None
 
+MISSING = []
+
 def phonemize(text):
+    _load()
     out = []
-    for tok in re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?|[.,!?;:…—]", text):
+    toks = re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*|[.,!?;:…—]", text)
+    words = [t.lower() for t in toks]
+    for i, tok in enumerate(toks):
         if not tok[0].isalpha():
             out.append(tok); continue
-        p = _word(tok)
-        if p is None:  # spell it out letter by letter as a last resort
+        prev = words[i - 1] if i and toks[i - 1][0].isalpha() else ""
+        nxt = words[i + 1] if i + 1 < len(toks) and toks[i + 1][0].isalpha() else ""
+        p = _word(tok, prev, nxt)
+        if p is None:  # spell it out letter by letter as a last resort, and remember it so run.py can refuse to render
             p = " ".join(_entry(_lex.get(c.upper(), "")) or "" for c in tok)
-            print("voice: no pronunciation for", repr(tok), flush=True)
+            print("voice: no pronunciation for", repr(tok), flush=True); MISSING.append(tok)
         out.append(" " + p)
     s = "".join(out).strip()
     return "".join(c for c in s if c in _vocab)
+
+def transcript(text):
+    """What the narrator will actually say, for checking: cleaned words + phonemes."""
+    t = clean(text); return t, phonemize(t)
 
 # ------------------------------------------------------------------ synthesis
 def _kokoro(text, voice, speed):

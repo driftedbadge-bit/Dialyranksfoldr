@@ -879,10 +879,92 @@ def sc_black(P, t):
     if P.get("red", 0): glow(img, CW / 2, CH / 2, 600, (160, 10, 10), 0.3 * P["red"])
     return img
 
+# ------------------------------------------------------------------ non-horror formats (2026-12-10): "ranks" countdowns
+def aurora(img, t, s=1.0, hue=(80, 255, 170), y=300, seed=4):
+    """Animated aurora curtains: soft vertical streaks along a slow wave, brightest at the lower edge."""
+    if s <= 0: return
+    rng = np.random.default_rng(seed)
+    for i in range(90):
+        u = i / 89; x = -60 + u * (CW + 120)
+        yy = y + math.sin(u * 5.5 + t * 0.35) * 70 + math.sin(u * 13 + t * 0.8) * 18
+        h = 260 + 120 * math.sin(u * 7 + t * 0.5 + rng.uniform(0, 3))
+        k = s * (0.55 + 0.45 * math.sin(u * 9 + t * 1.1 + i)) * 0.32
+        glow(img, x, yy - h * 0.3, 16, hue, k * 0.75, sy=h / 16 * 0.5)
+        glow(img, x, yy, 14, (min(255, hue[0] + 60), 255, 210), k * 0.5, sy=2.5)
+
+def sc_polar(P, t):
+    """Polar night: star sky, optional aurora, ice ridges, snowfield, blowing snow.
+    aurora 0..1, ice (ridge height 0..1), houses (n lit cabins with chimney smoke), trees 0..1, station 0..1 (research dome with red beacons),
+    sat 0..1 (a satellite crossing the sky), wind 0..1 (snow streaming sideways), frost 0..1 (ice crystals growing at the frame edges), warm (lamp tint)."""
+    img = canvas((3, 6, 18), (24, 34, 62))
+    rng = np.random.default_rng(int(P.get("seed", 5)))
+    for i in range(140):
+        x, y = rng.uniform(0, CW), rng.uniform(0, 820); glow(img, x, y, rng.uniform(0.8, 1.8), (220, 230, 255), rng.uniform(0.3, 1.0) * (0.7 + 0.3 * math.sin(t * 3 + i)))
+    aurora(img, t, P.get("aurora", 0), hue=P.get("hue", (80, 255, 170)))
+    if P.get("sat", 0):
+        u = (t * 0.07) % 1; glow(img, 120 + u * 700, 260 - u * 120, 3, (255, 255, 255), 2.0 * P["sat"]); glow(img, 120 + u * 700, 260 - u * 120, 18, (160, 200, 255), 0.4 * P["sat"])
+    ice = P.get("ice", 0.5)
+    def ridges(d):
+        for layer, (base, col) in enumerate(((880, (30, 40, 68)), (960, (44, 56, 88)))):
+            pts = [(0, CH)]
+            for x in range(0, CW + 60, 60):
+                pts.append((x, base - ice * (120 - layer * 40) * (0.5 + 0.5 * math.sin(x * 0.011 + layer * 2 + 1)) - 30 * math.sin(x * 0.03 + layer)))
+            pts.append((CW, CH)); d.polygon(pts, fill=col + (255,))
+        d.rectangle((0, 1040, CW, CH), fill=(70, 84, 120, 255))
+    shapes(img, ridges, blur=0.8)
+    img[1040:] = img[1040:] * np.linspace(0.6, 1.05, CH - 1040, dtype=np.float32)[:, None, None]   # snow catches the sky light
+    def sastrugi(d):   # wind-carved snow ridges in the foreground, lit on one side
+        r3 = np.random.default_rng(7)
+        for i in range(34):
+            y = 1060 + (i / 34) ** 1.6 * 540; x = r3.uniform(-100, CW); L = 60 + 260 * (i / 34)
+            d.polygon([(x, y), (x + L, y - 6 - 18 * i / 34), (x + L * 1.15, y + 2)], fill=(120, 136, 176, 200))
+            d.line((x, y + 3, x + L * 1.1, y + 4), fill=(30, 38, 62, 220), width=2 + i // 10)
+    shapes(img, sastrugi, blur=1.2)
+    if P.get("moon", 0): glow(img, 700, 380, 34, (235, 240, 255), 1.3 * P["moon"]); glow(img, 700, 380, 240, (110, 140, 220), 0.2 * P["moon"])
+    tr = P.get("trees", 0)
+    if tr:
+        def trees(d):
+            r2 = np.random.default_rng(11)
+            for i in range(int(26 * tr)):
+                x = r2.uniform(-30, CW + 30); h = r2.uniform(120, 330); b = 1040 + r2.uniform(-10, 40)
+                d.polygon([(x, b - h), (x - h * 0.2, b), (x + h * 0.2, b)], fill=(8, 12, 22, 255))
+        shapes(img, trees)
+    n = int(P.get("houses", 0))
+    for i in range(n):
+        x = 140 + i * (620 / max(1, n - 1)) if n > 1 else 450; y = 1060 + (i % 2) * 40; w = 120 - (i % 2) * 20
+        shapes(img, lambda d, x=x, y=y, w=w: (d.rectangle((x - w / 2, y - w * 0.55, x + w / 2, y), fill=(12, 10, 12, 255)),
+                                             d.polygon([(x - w * 0.62, y - w * 0.52), (x, y - w * 0.95), (x + w * 0.62, y - w * 0.52)], fill=(90, 100, 130, 255)),
+                                             d.rectangle((x + w * 0.18, y - w * 1.0, x + w * 0.3, y - w * 0.7), fill=(12, 10, 12, 255))))
+        glow(img, x - w * 0.15, y - w * 0.28, 9, (255, 190, 110), 1.6); glow(img, x - w * 0.15, y - w * 0.2, 90, (255, 160, 80), 0.22)
+        for k in range(9):   # chimney smoke rising straight up in still frozen air
+            u = ((t * 0.25 + k / 9) % 1); glow(img, x + w * 0.24 + math.sin(u * 4 + k) * 10 * u, y - w * 1.05 - u * 330, 16 + 40 * u, (150, 160, 190), 0.10 * (1 - u))
+    st = P.get("station", 0)
+    if st:
+        def stn(d):
+            d.ellipse((520, 980, 720, 1080), fill=(70, 78, 104, 255)); d.rectangle((300, 1000, 470, 1062), fill=(26, 28, 38, 255))
+            d.line((620, 990, 620, 860), fill=(20, 22, 30, 255), width=5); d.line((380, 1000, 380, 900), fill=(20, 22, 30, 255), width=4)
+        shapes(img, stn, alpha=st)
+        b = 0.5 + 0.5 * math.sin(t * 4)
+        glow(img, 620, 860, 6, (255, 50, 40), 2.2 * b * st); glow(img, 380, 900, 5, (255, 50, 40), 2.0 * (1 - b) * st)
+        for x in (330, 360, 410, 440): glow(img, x, 1030, 6, (255, 200, 120), 1.4 * st)
+    w = P.get("wind", 0.3)
+    for i in range(int(90 * (0.4 + w))):
+        sp = 0.5 + (i * 0.618) % 1; x = ((i * 97.3 + t * (80 + 520 * w) * sp) % (CW + 200)) - 100; y = 400 + (i * 53.1) % 1150 + math.sin(t * sp + i) * 20
+        glow(img, x, y, 1.4 + sp, (230, 238, 255), 0.55 * (0.5 + 0.5 * sp), sy=1.0 / (1 + 2.5 * w))
+    fr = P.get("frost", 0)
+    if fr:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        e = np.minimum(np.minimum(xx, CW - xx), np.minimum(yy, CH - yy)) / (150 * fr + 1)
+        nz = cv2.resize(np.random.default_rng(13).random((CH // 12, CW // 12)).astype(np.float32), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        crystals = np.clip((np.clip(1 - e, 0, 1) ** 1.5) * 1.6 - nz * 0.9, 0, 1)
+        img += crystals[..., None] * np.array([0.5, 0.6, 0.75], np.float32) * 0.55 * fr
+    fog(img, t, 0.06, (150, 170, 220), speed=30 + 60 * w)
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

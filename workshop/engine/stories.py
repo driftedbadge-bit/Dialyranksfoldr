@@ -356,4 +356,31 @@ WHISTLE = dict(
         dict(scene="black", text="Only one of them is *Mom.*", sfx=["sting"], hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE]
+
+COLD = dict(
+    slug="17-coldest-ever", fmt="ranks", style="noir", title="Coldest Ever", amb="wind", horror=False, end=4.5,
+    series="DAILY RANKS \u00b7 COLDEST EVER", pill_col=(30, 95, 210),
+    meter=dict(range=(-100, 0), ticks=[0, -25, -50, -75, -100]),
+    ask="COULD YOU LAST 1 MINUTE AT #1?", ask_foot="NEW RANKING EVERY DAY",
+    outro="Could you last one minute at number one? Comment yes, or no.",
+    choice=(("YES", "hand"), ("NO", "hide")),
+    pron={"oymyakon": "ˌYmjəkˈɔn"},
+    # facts checked 2026-12-10, sources in captions/16-coldest-ever.txt
+    shots=[
+        dict(scene="polar", hook="Don't step outside at number 1. It's colder than dry ice.", card="#1 IS COLDER THAN DRY ICE",
+             cam=[1.25, 1.4, 0.5, 0.45], fx=["shake"], sfx=["riser"], p=dict(ice=0.3, wind=[0.6, 0.9], frost=[0.2, 0.7], moon=1)),
+        dict(scene="polar", text="Your freezer sits at minus *18.* These places make it look *warm.*", cam=[1.0, 1.15, 0.5, 0.5], p=dict(trees=1, aurora=[0.3, 1], wind=0.2)),
+        dict(scene="polar", rank=5, label="Snag, Yukon, Canada", stat=-63.0, unit="\u00b0C", sub="FEBRUARY 1947", prev=-18,
+             text="*Snag,* Canada. The air was so still, people heard voices *miles* away.", cam=[1.1, 1.3, 0.45, 0.55], p=dict(trees=1, aurora=0.6, wind=0.05, seed=6)),
+        dict(scene="polar", rank=4, label="Oymyakon, Russia", stat=-67.7, unit="\u00b0C", sub="FEBRUARY 1933", prev=-63.0,
+             text="*Oymyakon,* Russia. About *500* people still live here, all year.", cam=[1.15, 1.35, 0.5, 0.62], p=dict(houses=3, trees=0.5, wind=0.05, seed=8)),
+        dict(scene="polar", rank=3, label="Klinck, Greenland", stat=-69.6, unit="\u00b0C", sub="DECEMBER 1991 \u00b7 WMO RECORD", prev=-67.7,
+             text="The top of *Greenland's* ice sheet. The coldest ever recorded in the *north.*", cam=[1.1, 1.3, 0.5, 0.5], p=dict(ice=0.9, wind=0.6, aurora=0.4, hue=(100, 200, 255), seed=9)),
+        dict(scene="polar", rank=2, label="Vostok Station, Antarctica", stat=-89.2, unit="\u00b0C", sub="JULY 1983", prev=-69.6,
+             text="*Vostok* station. The coldest air a thermometer has *ever* measured.", cam=[1.15, 1.4, 0.6, 0.62], p=dict(station=1, aurora=0.7, ice=0.2, wind=0.4, seed=10)),
+        dict(scene="polar", rank=1, label="East Antarctic Plateau", stat=-98.0, unit="\u00b0C", sub="SEEN BY SATELLITE", prev=-89.2, flash=True, fx=["shake"], sfx=["chime"],
+             text="And number *one.* A high ridge in Antarctica, where satellites saw minus *98.*", cam=[1.2, 1.45, 0.5, 0.5], p=dict(sat=1, ice=0.1, wind=0.9, frost=[0.3, 1], aurora=0.3, hue=(120, 140, 255), seed=12)),
+        dict(scene="polar", text="That's *80* degrees colder than your *freezer.*", cam=[1.3, 1.5, 0.5, 0.45], p=dict(ice=0.1, wind=1, frost=1, moon=0.6)),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD]

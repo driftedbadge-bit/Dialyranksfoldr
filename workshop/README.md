@@ -36,3 +36,25 @@ Every hourly run follows these on top of the scheduled prompt. Update this secti
 7. The threat must be visible and moving in the first frame (a silhouette in light, eyes, something already wrong), not just a mood shot. The best noir hold (Two Honks) opens on headlights and a honk.
 8. Keep the winning shape: a parent/grandparent's private ritual faked by something in or at the house, binary vote. Rotate who is faked and *how* it's faked (sound, light, gesture, object), and stop opening every story with "X is somewhere else": use it at most every other Reel.
 9. Noir vs old style: the old-style family Reels still hold longer (15-22 s) than noir ones (9-11 s). Noir stays (the user asked for it), but every run improves one thing that makes noir easier to read on a phone: brighter rim light on silhouettes, bigger subjects, fewer near-black frames.
+
+
+## 2026-12-10 user direction: "fix the videos, evolve, copy formats you see online, fix the voice, not just horror"
+**Content mix from now on: 1 of every 2 Reels is NOT a horror story.** Rotate the non-horror slot through formats that work for faceless
+channels (copy the FORMULA and LOOK only): ranked countdowns (`fmt="ranks"`, below), "5 stages of ..." (this week's Instagram trend),
+would-you-rather / this-or-that votes, unsettling or surprising facts, strange history, mysteries, quizzes ("only 1% get #3"),
+satisfying loops, seasonal moments (Christmas, New Year's countdowns, year-end "Wrapped"-style rankings). Pick from trends.md each run;
+build a reusable template in engine/ for every new format. Facts are checked and sourced in captions/NN-name.sources.md before posting.
+
+**Voice (engine/voice.py), fixed 2026-12-10:** numbers used to be DROPPED from the narration (Footprints said "bare footprints" with
+no "12"); now digits, years, %, $, "#1", ordinals and "11 PM" are spoken. Heteronyms (close/read/live/tear/wind) are chosen from
+context. Unknown words try stem+suffix before anything else. `run.py` now REFUSES to render if any word would be spelled out letter by
+letter: add `pron={"word": "phonemes"}` to the story (misaki US phonemes, e.g. "Oymyakon": "ˌYmjəkˈɔn") or reword.
+Check any script first with `DRY=1 SHOW_VOICE=1 ONLY=<slug> python3 engine/run.py out` (prints exactly what the narrator will say).
+Captions are timed by phoneme length now (closer to the speech than letter counts).
+
+**Ranks format (`fmt="ranks"` in a story dict, rendered by film2):** `series` pill text, `pill` colour, optional `meter`
+(range, ticks: a left-edge gauge that moves between items), `ask` / `ask_foot` / `outro` for the end card, `horror=False` (lighter
+drone), `amb="wind"` etc. Per shot: `rank=N`, `label`, `stat` (+ `unit`, ticks up to the value), `sub` (date/source line), `prev`
+(where the meter starts). Each rank shot automatically gets whoosh + impact + counter ticks. Scene `polar` (aurora, ice, cabins with
+smoke, research station, satellite, wind, frost) is the first non-horror scene; add a scene per topic in the same lit, textured style.
+Next improvements: split each rank into 2 shots (item reveal, then a close-up), so the picture changes every ~2.5 s, not 5.5 s.
