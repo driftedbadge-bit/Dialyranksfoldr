@@ -321,10 +321,20 @@ def sc_stairs(P, t):
             d.line((110 + i * 26, CH - i * 105, 110 + i * 26, CH - i * 105 - 170), fill=(18, 16, 18, 255), width=8)
     shapes(img, steps)
     glow(img, CW / 2, CH, 500, (255, 170, 100), 0.35)
+    tl_ = P.get("top_light", 0)            # hall light at the top of the stairs (0..1): warm backlight, rims the figure
+    if tl_:
+        glow(img, CW / 2, CH - 12 * 105 - 60, 420, (255, 200, 140), 0.9 * tl_)
+        glow(img, CW / 2, CH - 12 * 105 - 60, 120, (255, 230, 190), 1.2 * tl_)
     if P.get("figure", 0) > 0:
-        h = P.get("fh", 560); fy = CH - 11 * 105
-        shapes(img, lambda d: person(d, CW / 2, fy, h, kind=P.get("fig_kind", "thing"), tall=1.4, fill=(3, 3, 5, 255)), alpha=P["figure"], blur=1.2)
+        st = P.get("step", 0.0)              # 0 = top step, 1 = halfway down (bigger, closer)
+        i = 11 - 6 * st; h = P.get("fh", 560) * (1 + 0.9 * st); fy = CH - i * 105
+        crawl = P.get("crawl", 0)
+        shapes(img, lambda d: person(d, CW / 2, fy, h, kind=P.get("fig_kind", "thing"), tall=1.4, lean=0.35 * crawl, arms="up" if crawl else "down",
+                                     fill=(3, 3, 5, 255)), alpha=P["figure"], blur=1.2)
         hx, hy, hr = head_of(CW / 2, fy, h, P.get("fig_kind", "thing"), 1.4)
+        # rim light so the silhouette reads on a phone (from below + from the hall light)
+        add_layer(img, lambda d: d.arc((hx - hr * 1.1, hy - hr * 1.3, hx + hr * 1.1, hy + hr * 1.3), 190, 350, fill=(255, 190, 130), width=5),
+                  (0.35 + 0.5 * tl_) * P["figure"], blur=3)
         eyes(img, hx, hy, hr, P.get("eyes", 0), grin=P.get("grin", 0))
     if P.get("wet", 0):
         for i in range(0, 12):

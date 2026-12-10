@@ -152,6 +152,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(lp(rng.standard_normal(len(tt)), 8) * e, at, 0.35)
             tt, e = env(0.12, 0.0005, 40)
             add((np.sin(2 * np.pi * 180 * tt) + lp(rng.standard_normal(len(tt)), 3)) * e, at + 0.22, 0.8)
+        elif name in ("whistle", "whistle3", "whistle_low"):  # Mom's two-note "come up to bed" whistle (high, then a falling third), breathy
+            notes = [(1568, 0.32), (1318.5, 0.5)]
+            if name == "whistle3": notes.append((1174.7, 0.6))
+            if name == "whistle_low": notes = [(f * 0.84, d_ * 1.25) for f, d_ in notes]   # same tune, slower and lower: not quite her
+            k = 0.08
+            for f, d_ in notes:
+                tt = np.arange(int(d_ * SR)) / SR
+                fr = f * (1 + 0.006 * np.sin(2 * np.pi * 6 * tt)) * (1 + 0.02 * np.exp(-tt * 30))
+                ph = 2 * np.pi * np.cumsum(fr) / SR
+                e = np.minimum(1, tt / 0.03) * np.minimum(1, (d_ - tt) / 0.06)
+                add((np.sin(ph) + 0.08 * lp(rng.standard_normal(len(tt)), 3)) * e, at + k, 0.13); k += d_ + 0.06
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

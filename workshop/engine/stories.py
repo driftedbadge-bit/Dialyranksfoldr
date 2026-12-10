@@ -332,4 +332,28 @@ HONKS2 = dict(
         dict(scene="face", say="Bud? I'm home.", cam=[1.0, 1.3, 0.5, 0.43], fx=["red", "glitch"], sfx=["sting"], p=dict(grin=1, glow=1), hold=0.5),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2]
+# Reel 16 - trend slot: "5 stages of ..." countdown format (template: shot key stage="N|WORD", story key pill=...)
+WHISTLE = dict(
+    slug="16-moms-whistle", style="noir", title="Mom's Whistle", amb="bedroom", end=4.5, pill="5 STAGES",
+    choice=(("GO UP", "run"), ("STAY", "sleep")),
+    shots=[
+        dict(scene="stairs", hook="Don't whistle back. 5 stages of Mom's whistle at 3 AM.", card="5 STAGES OF MOM'S WHISTLE",
+             cam=[1.15, 1.35, 0.5, 0.3], fx=["shake"], sfx=["whistle"], p=dict(figure=1, eyes=[0.3, 1], step=0.1, top_light=0.25, fh=270)),
+        dict(scene="stairs", text="Every night, Mom whistles *twice* from the top of the stairs.", cam=[1.0, 1.15, 0.5, 0.45], sfx=["whistle"], p=dict(top_light=1)),
+        dict(scene="living", text="It means come up to *bed.*", cam=[1.05, 1.2, 0.45, 0.62], p=dict(tv=0.6)),
+        dict(scene="black", text="*3:02 AM.*", sfx=["riser"], hold=0.3),
+        dict(scene="living", stage="1|Denial", text="You fell asleep on the couch. *Two notes.*", cam=[1.1, 1.25, 0.45, 0.6], sfx=["whistle"], p=dict(tv=0.35)),
+        dict(scene="stairs", text="She's just *checking* on you.", cam=[1.05, 1.2, 0.5, 0.4], p=dict(top_light=0)),
+        dict(scene="stairs", stage="2|Logic", text="But the whistle is getting *lower.*", cam=[1.15, 1.3, 0.5, 0.3], sfx=["whistle_low"],
+             p=dict(figure=[0, 0.9], step=[0, 0.25], eyes=0.4, fh=270)),
+        dict(scene="stairs", text="One step at a *time.*", cam=[1.3, 1.5, 0.5, 0.42], sfx=["steps"], p=dict(figure=0.9, step=[0.25, 0.6], eyes=[0.4, 1], fh=270)),
+        dict(scene="living", stage="3|Bargaining", text="If you don't move, it can't *see* you. *Right?*", cam=[1.15, 1.3, 0.45, 0.58], p=dict(tv=0.25)),
+        dict(scene="living", stage="4|Panic", text="Then it whistles right *behind* the couch.", cam=[1.3, 1.45, 0.5, 0.36], flash=True, fx=["shake"], sfx=["whistle_low", "sting"],
+             p=dict(tv=0.25, figure=1, fx=640, fh=900, eyes=[0, 1], grin=[0, 0.4])),
+        dict(scene="stairs", stage="5|Acceptance", text="Upstairs, the hall light clicks *on.*", cam=[1.1, 1.3, 0.5, 0.3], sfx=["click"], p=dict(top_light=[0, 1])),
+        dict(scene="stairs", text="Mom whispers, don't *answer* it.", cam=[1.3, 1.5, 0.5, 0.25], p=dict(top_light=1, figure=1, fig_kind="adult", step=0, fh=330, eyes=0)),
+        dict(scene="face", say="Whistle back, sweetie.", cam=[1.0, 1.25, 0.5, 0.45], fx=["red", "glitch"], sfx=["whistle_low"], p=dict(grin=[0.2, 1], eyes=1)),
+        dict(scene="black", text="Only one of them is *Mom.*", sfx=["sting"], hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE]

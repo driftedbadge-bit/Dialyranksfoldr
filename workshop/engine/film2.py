@@ -53,8 +53,11 @@ def words_of(text):
     return out
 
 def plan(story):
-    t = 0.0; P = []; clips = []
+    t = 0.0; P = []; clips = []; stage = None; stage_t = 0.0
     for sh in story["shots"]:
+        if "stage" in sh:
+            stage = sh["stage"]; stage_t = t
+        sh["_stage"] = (stage, stage_t) if stage else None
         if "hook" in sh:
             a = voice.speak(sh["hook"], "narrator"); d = 0.1 + len(a) / voice.SR + 0.25
             clips.append((t + 0.1, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0), sh=sh, words=[], kind="hook")); t += d + sh.get("hold", 0); continue
@@ -134,9 +137,19 @@ def draw_say(d, txt, tl, t):
         d.text((SAFE_X + jx, y + jy), l, font=f, fill=(255, 235, 230, a), anchor="mm", stroke_width=4, stroke_fill=(30, 0, 0, a))
         y += 118
 
+def draw_stage(d, stage, since):
+    """Countdown/stages template ("5 stages of ..."): big numbered badge at the top that pops in when a new stage starts.
+    stage = "1|DENIAL" (number | word). Carries over to later shots until the next stage."""
+    num, word = stage.split("|")
+    k = eob(since / 0.3); a = int(255 * min(1, since / 0.12))
+    # top-left, under the pill, so it never covers a subject framed at the centre of the shot
+    fn = font(ANTON, 118 * (0.7 + 0.3 * k)); fw = mont(44 * (0.8 + 0.2 * k), 900)
+    stroke_text(d, (44, 382), "STAGE " + num, fn, GOLD + (a,), sw=9, anchor="lm")
+    stroke_text(d, (48, 470), word.upper(), fw, WHITE + (a,), sw=7, anchor="lm")
+
 def draw_part(d, story):
     p = story.get("part", 1)
-    txt = f"PART {p}"
+    txt = story.get("pill") or f"PART {p}"
     f = mont(30, 800); w = f.getlength(txt) + 36
     d.rounded_rectangle((40, 250, 40 + w, 296), 23, fill=(200, 20, 20, 230))
     d.text((40 + w / 2, 273), txt, font=f, fill=WHITE, anchor="mm")
@@ -236,6 +249,7 @@ def frame_at(story, P, total, t, fi):
     d = ImageDraw.Draw(out, "RGBA")
     if t < total:
         if sh["scene"] != "black" or seg["kind"] != "text": draw_part(d, story)
+        if sh.get("_stage") and seg["kind"] != "hook": draw_stage(d, sh["_stage"][0], t - sh["_stage"][1])
         if seg["kind"] == "hook": draw_hook(d, sh["card"], tl)
         elif seg["kind"] == "say": draw_say(d, sh["say"], tl, t)
         else:
