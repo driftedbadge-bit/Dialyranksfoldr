@@ -55,3 +55,8 @@
 
 ## 2026-12-10 03:00 UTC
 - Quick scan only (posting blocked by hosting). Coverage this month keeps pointing at YouTube-native horror shorts growing into features (Iron Lung/Backrooms path) and single-location, one-idea shorts: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ , https://www.avclub.com/youtube-horror-is-the-new-mtv-music-video-hollywood-backrooms-together-iron-lung-obsession . Formula to borrow: one location, one wrong detail, no explanation. Fits our family-ritual shape.
+
+## 2026-12-10 21:45 UTC
+- "5 Stages of Being ..." (escalating numbered stages) is in this week's Instagram roundups; fits a faceless horror/rankings channel: numbered stages = countdown, escalation = dread. Early-ish (Instagram roundup Dec 4, not yet in TikTok format counts). Score: fit 9/10, safety 10, creators on it: mostly on-camera, few animated. ACT NEXT trend slot: "5 stages of hearing Dad's voice at 3 AM" style countdown, ending on a vote. Source: https://newengen.com/insights/instagram-trends/
+- "2026 Wrapped" year-end ranked stats (Instagram, this week): fits Daily Ranks as a "our scariest stories of 2026, ranked by your votes" countdown later in December. Source: https://newengen.com/insights/instagram-trends/
+- TikTok hook data this week: cliffhanger 33.5% and POV setup 33.4% hit rates lead; curiosity/mystery and shock statement 32.5%. Only new sound-format is "Panem today Panem tomorrow" (lip-sync, poor fit). Instagram ambient sound "December Magic" rising (37 new videos/7 days); we don't use licensed audio. Source: https://virlo.ai/trending-on-tiktok-this-week

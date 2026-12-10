@@ -246,3 +246,24 @@
 - 2026-12-10 08:55 HST: dailyranks account no longer reachable by Claude. Workshop (engine, animation-director skill, logs, captions, queue) copied to driftedbadge-bit/Dialyranksfoldr/workshop/. Media host is now this repo: videos/09-13 (re-encoded to ~11-18 MB, still queued for YouTube) and videos/14-porch-light-part1.mp4 (still pending for Instagram + YouTube). Paths in youtube_queue.md that say videos/NN-... now mean Dialyranksfoldr/videos/NN-...
 
 - 2026-12-10 ~19:05 UTC (08:55-09:10 HST, user: "start uploading"): new host driftedbadge-bit/Dialyranksfoldr WORKS. Instagram: posted Porch Light Part 1 (media 18228354697345467, first comment 17921023596509616). YouTube: uploaded Code Word Ex0NU-_nIMU, Page 13 NZVmvBF0XR8, The Wave nmGmh8_wsSA, Two Honks svBs9XB1LpU, Grandma's Carol eJxWHzz3rU8, Porch Light KVq3-dQkLJA (all public, no daily-limit error). YouTube queue is empty. Hourly task was auto-disabled for repo access (old dailyranks repos); needs recreating.
+
+## Leaderboard (2026-12-10 21:55 UTC)
+| Post | IG views | likes | avg watch | YT views | shape | directed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 1395 | 34 | 19.6 s | 1083 | dad's private knock faked | no (old) |
+| Grandma's Carol P1 | 161 | 3 | 11.5 s | 0 | grandma's carol from closet | yes |
+| Goodnight Tap P1 | 159 | 1 | 14.6 s | 4 | mom's tap copied | no |
+| Extra Gift P1 | 146 | 0 | 6.6 s | 4 | object | no |
+| Sleepover P1 | 143 | 3 | 11.5 s | 958 | friend replaced | no |
+| Two Honks P1 | 142 | 3 | 10.8 s | 388 (in ~2.5 h) | dad's honk mimicked | yes |
+| Mom at the Table P1 | 142/135 | 2 | 9.5 s | 432 | parent impostor | no |
+| Secret Knock P2 | 133 | 2 | 15.6 s | 3 | part 2 | no |
+| Code Word P1 | 124 | 6 | 10.0 s | 69 | family code word | yes |
+| Footprints P1 | 124 | 2 | 7.7 s | 1 | empty place | no |
+| Page 13 P1 | 116 | 2 | 10.6 s | 83 | dad's book via monitor | yes |
+| The Wave P1 | 114 | 1 | 9.0 s | 1 | mirror | yes |
+| Emergency Alert P1 | 108 | 0 | 2.7 s | 3 | analog/TV | no |
+| Porch Light P1 | 89 (2.8 h) | 3 | 14.9 s | 0 | grandpa's light rule + dog | yes |
+| Night Shift carousel | 8 | 0 | - | 15 | rules | no |
+- Top 3 (Secret Knock, Carol, Goodnight Tap) = a parent/grandparent's private signal copied inside the house; bottom 3 (carousel, Emergency Alert, Wave) = no family signal or a mood-only opener. YouTube now favours the impostor/mimic shape too (Sleepover 958, Mom 432, Two Honks 388 in 2.5 h). IG followers 2, YouTube subscribers 5: no money milestone.
+- 2026-12-10 21:30-21:55 UTC run (11:30 HST): all 15 YouTube videos public. Replied to 2 Instagram comments (@im._.swifty on Page 13: 18111334394251090; @1takee.dae RUN vote on Secret Knock P2: 17943433506402504). YouTube comments: none new. Votes: Two Honks WAKE DAD 1-0; Porch Light 0; Secret Knock P2 RUN 1 (off-ballot). Two Honks P1 hit 388 YouTube views in ~2.5 h (2x-median rule), so made Two Honks Part 2 (Reel 15, noir, 33.3 s, hook 84.4 "Don't trust the snoring. You woke Dad at 1:14 AM.", closet eyes visible in frame 1, new `snore` + `lock` sfx, score in projects/15-two-honks-part2/). check_animation: only the 2 intentional black-card frames. Posted Instagram Reel 17959994448313635 + first comment 18233976295334191; morning Story = the Reel (17870327550678930); YouTube SlJ-M86dnaw (public). Raw commit-SHA URLs on driftedbadge-bit/Dialyranksfoldr worked for all three. Trend slot is overdue (last 7 Reels all horror): next trend-slot Reel = "5 Stages of..." format as horror (see trends.md). Next horror: Sleepover Part 2 (HIDE won); Two Honks spin-off tomorrow.
