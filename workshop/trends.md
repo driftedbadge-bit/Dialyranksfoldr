@@ -1,0 +1,57 @@
+# Horror trend notes
+
+## 2026-12-09
+- "Story Time" narrative horror is the top-performing horror format on TikTok this week; captions are short dread lines ("One mistake. One night. Endless fear."). Formula: one-line stakes card before the story. Source: https://www.hooked.so/trends/tiktok/horror_scary
+- Top horror clips mix creepy-facts lists (12.4M views, killer clowns) and nostalgic liminal/backrooms (2.3M). List/rules and liminal settings remain strong. Same source.
+- December's mainstream short-form trends are all festive (Dear Santa, Deck the Halls remix); none are horror, so a holiday-horror angle (Christmas Eve, Advent calendar, carolers at 3 AM) would stand out against a festive feed. Source: https://startups.co.uk/news/social-media-trends-december-2026/
+- Holiday horror shorts are a recurring December category in horror press (Creepy Christmas Fest, "Jolly"). Source: https://morbidlybeautiful.com/twenty-frightfully-fun-holiday-horror-shorts/
+
+## 2026-12-09 (13:00 run)
+- Creepypasta narration is the biggest rising horror-storytelling format; top clips are "relatable setup that escalates" (13.3M) and short visual stories that build fast (1.9M, 1.2M). Best hook types by views: story tease (4.6M), shock statement (1.5M), POV setup (721K). Acted on: ordinary Christmas Eve setup (counting presents) that escalates fast. Source: https://virlo.ai/agents/horror-storytelling-gn4j9q
+- Viral horror shorts getting coverage lean on fake-documentary / found-format framing (old-timey propaganda film, '90s sitcom turning wrong, mockumentary). Idea for later: an "analog broadcast" or VHS-style rules piece. Source: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/
+- December feeds are still all festive and holiday horror shorts are a yearly press category, so Christmas-set horror stays the counter-programming angle through the 25th. Sources: https://startups.co.uk/news/social-media-trends-december-2026/ , https://morbidlybeautiful.com/twenty-frightfully-fun-holiday-horror-shorts/
+
+## 2026-12-09 (15:00 run)
+- Winter horror tropes recommended for December: snowbound isolation, an empty place that "isn't as empty as it's supposed to be", short dark days. Acted on: snowed-in cabin with footprints that only lead in. Source: https://scare-me.beehiiv.com/p/winter-horror
+- Top TikTok horror this week is still creepy-facts lists (killer clowns 12.4M) and short "PLEASE BE CAREFUL" warning clips (1.9M); warning-style hooks are worth testing as a cover line for a rules carousel. Source: https://www.hooked.so/viral-videos/tiktok/horror_scary
+- Press keeps pointing at analog/found-footage horror shorts breaking out on YouTube (Iron Lung, Backrooms lineage). Still an open idea: VHS/emergency-broadcast style rules piece. Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ , https://blog.youtube/culture-and-trends/analog-horror-yoodle/
+
+## 2026-12-09 (17:00 run)
+- Analog horror (emergency broadcasts, "signal interrupted", VHS/CRT look) is a standing YouTube community format that YouTube itself promotes; it is visual-first and fits a no-gore Short. Acted on: Emergency Alert Reel (CRT TV, alert card with your address, live cam of your own living room). Sources: https://blog.youtube/culture-and-trends/analog-horror-yoodle/ , https://knowyourmeme.com/memes/analog-horror
+- Breakout horror shorts covered in press are found-footage / broadcast-framed pieces (Iron Lung, Backrooms lineage), so the format can carry a series. Source: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/
+- TikTok horror leaders right now: creepy-facts list (12.4M), "PLEASE BE CAREFUL" warning clip (1.9M); warning/command hooks ("Don't turn around") score highest in our hookscore too (81.4). Source: https://www.hooked.so/viral-videos/tiktok/horror_scary
+- "Creepy cooking" (dark-kitchen horror character clips) is a side trend on TikTok; possible kitchen-set idea later, no view counts given. Source: https://www.aol.com/articles/tiktok-creepy-cooking-trend-haunting-120100580.html
+
+## 2026-12-09 (19:00 run)
+- Short-form horror coverage this week credits front-loaded terror, partial reveals ("implication over gore") and the "mirror selfie" trend where an ordinary pose shows a wrong reflection. Acted on: Part 2 keeps the thing backlit by the porch light so you never see its face. Mirror idea parked for a family-ritual spin-off (e.g. the goodnight routine seen in a mirror). Source: https://dyerbolical.com/in-a-world-scrolling-past-seconds-horror-has-mastered-the-art-of-the-shiver-in-under-a-minute
+- Doppelganger stories keep breaking out on YouTube: Curry Barker (Obsession director) posted "Mama Bear" (5 min, a doppelganger of a family member, tense phone call, figure in the shadows). Same family-impostor core as our winner. Source: https://nerdist.com/article/obsession-director-curry-barker-uploads-new-weird-horror-short/
+- Press list of viral shorts (Better The Devil You Know, ~1M views; Trench Dogs; Curve) leans on familiar formats turning wrong (sitcom, propaganda film). Source: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/
+
+
+## 2026-12-09 (21:00 run)
+- YouTube-born horror directors (Curry Barker, Markiplier, Kane Parsons) now headline features (Iron Lung $50M+, Backrooms tracking $40-50M opening), so YouTube is pushing horror Shorts/shorts as a talent pipeline. No single format links them; what they share is a simple, ownable premise. Source: https://www.shortoftheweek.com/news/youtube-shorts-horror-auteur/
+- Search results report Pauly Shore's horror short "Remain Calm" passed 6M views in October; couldn't open the articles to check the premise, so nothing copied. Source (unread, from search): https://nerdbot.com/2026/10/22/pauly-shores-new-horror-short-remain-calm-goes-viral-with-over-6-million-views/
+- Bedtime turned into horror is getting attention as a format (search result "turns bedtime into a horror show"). Acted on: Goodnight Tap, a bedtime ritual (Mom's goodnight tap) copied by something in the closet. Source: https://seotools.redventures.com/view/watch-how-lacylubaby-turns-bedtime-into-a-horror-show-5cb562
+
+## 2026-12-09 (23:00 run)
+- Baby-monitor horror keeps surfacing in viral news/search ("listen closely, mom claims baby monitor..." clip). The monitor's night-vision feed is a ready-made POV device: you see the threat but can't reach it. Acted on: Page 13 (baby monitor + Dad's bedtime-book ritual), new night-vision monitor scene. Source (search result, not opened): https://uk.finance.yahoo.com/news/listen-closely-mom-claims-baby-195639030.html
+- "Other Mommy" (parent replaced by something wrong) is getting coverage as a parent-nightmare horror short, same family-impostor core as our winner. Source (search result): https://filmdaily.co/news/meet-other-mommy-the-nightmare-every-parent-dreads/
+- Reference video still unanalysed: fetching youtube.com needs a permission prompt that no one answers in scheduled runs. If the user pastes the link in a live chat, it can be fetched then.
+
+## 2026-12-10 (00:00 run)
+- "Mimic" clips (a creature copying your ringtone, alarm or a parent's voice) keep pulling millions on TikTok (@luc10perez ~9.7M with a ringtone copy, #mimic 128k+ videos); what works is a familiar household sound copied wrong, dark shaky framing, short on-screen text, and ambiguity that starts arguments in the comments. Acted on: Two Honks (Dad's two-honk "I'm home" signal copied by something in his car while he's asleep upstairs), first Trial Reel (E1, shorter cut). Source: https://dailydot.com/secret-of-the-mimic-tiktok
+
+## Reference videos (from the user: "the level to reach")
+- https://www.youtube.com/watch?v=BmPheKM-Jgc (added 2026-12-09). Not analysed yet: YouTube fetches were rate-limited. Next run: fetch it once, write down title, channel, views, length, hook (first line), pacing (cuts per second), visual style and ending, then copy only the formula into the next Reel. Never copy its story, script, characters or footage.
+
+## 2026-12-10 (01:00 run)
+- Holiday horror shorts that get press keep turning a cosy Christmas sound into the threat: evil carolers ("Shall Come Angels"), a Santa who "knows when you are sleeping". Formula: a familiar carol/holiday ritual heard at the wrong time or from the wrong place. Acted on: Grandma's Carol (her wrapping-night carol hummed from inside the gift closet while she's asleep on the couch). Sources: https://bloody-disgusting.com/news/3418567/carolers-turn-evil-holiday-horror-short-shall-come-angels/ , https://www.joblo.com/he-knows-when-you-are-sleeping-henrique-couto/
+- General horror-trend searches this hour returned the same leaders as yesterday (mimic clips, creepy-facts lists, story-time narration); nothing new ranked. Source: https://www.hooked.so/viral-videos/tiktok/horror_scary
+
+## 2026-12-10 (02:00 run)
+- Security-cam "porch" clips keep spreading as real-life horror: a woman steps out at 2:30 AM to switch on the porch light and doesn't notice a stranger sitting a few feet away; the extended clip shows him switch the porch lights off. The comment fight is about why the puppy never barked. Formula: a porch light someone else controls + a pet's reaction as the tell. Acted on (formula only, invented story): Porch Light, Grandpa's porch-light rule; the light goes off but his dog is alone on the lawn, growling at your window. Source: https://www.freepressjournal.in/amp/viral/watch-chilling-encounter-us-woman-her-dog-fail-to-notice-stranger-quietly-sitting-on-porch-shocked-by-discovery-later
+- Pets as the main characters in horror shorts ("Howl at the Dead") and dog-reaction clips stay a reliable hook: the animal noticing what the person can't. Source: https://bloody-disgusting.com/movie/3896162/howl-at-the-dead-the-pets-are-the-main-characters-in-this-haunted-house-horror-short/
+- General December trend roundups list no new horror format this week (mostly "one clip per month" recap and persona formats). Source: https://startups.co.uk/news/social-media-trends-december-2026/
+
+## 2026-12-10 03:00 UTC
+- Quick scan only (posting blocked by hosting). Coverage this month keeps pointing at YouTube-native horror shorts growing into features (Iron Lung/Backrooms path) and single-location, one-idea shorts: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ , https://www.avclub.com/youtube-horror-is-the-new-mtv-music-video-hollywood-backrooms-together-iron-lung-obsession . Formula to borrow: one location, one wrong detail, no explanation. Fits our family-ritual shape.

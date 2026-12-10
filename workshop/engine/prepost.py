@@ -1,0 +1,54 @@
+"""Pre-post check + Instagram-safe re-encode (added 2026-12-10 after Porch Light failed twice with "container status: ERROR").
+
+    python3 engine/prepost.py videos/NN-name-partK.mp4          # check only
+    python3 engine/prepost.py videos/NN-name-partK.mp4 --fix    # re-encode in place to the safe spec, then check
+
+Safe spec (Meta's Reels recommendations): H.264 High <= level 4.0, yuv420p, 30 fps, closed 2 s GOP, ~4.5 Mbps,
+AAC 48 kHz stereo, moov atom first (faststart), 3-90 s, under 50 MB.
+After pushing, post with the commit-SHA raw URL (https://raw.githubusercontent.com/dailyranks/Ranksfolder/<sha>/<path>):
+it is a brand-new URL, so no CDN-cached error response can be served to Instagram's fetcher.
+"""
+import json, os, struct, subprocess, sys
+
+def probe(p):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", p], capture_output=True, text=True)
+    return json.loads(r.stdout)
+
+def atoms(p):
+    out = []
+    with open(p, "rb") as f:
+        while True:
+            h = f.read(8)
+            if len(h) < 8: break
+            sz, t = struct.unpack(">I4s", h); out.append(t.decode("latin1"))
+            if sz == 1: sz = struct.unpack(">Q", f.read(8))[0]; f.seek(sz - 16, 1)
+            elif sz == 0: break
+            else: f.seek(sz - 8, 1)
+    return out
+
+def check(p):
+    j = probe(p); v = next(s for s in j["streams"] if s["codec_type"] == "video"); a = [s for s in j["streams"] if s["codec_type"] == "audio"]
+    dur = float(j["format"]["duration"]); size = int(j["format"]["size"]); br = int(v.get("bit_rate", 0))
+    fps = eval(v["r_frame_rate"]); at = atoms(p)
+    rules = [
+        ("h264", v["codec_name"] == "h264"), ("1080x1920", (v["width"], v["height"]) == (1080, 1920)),
+        ("yuv420p", v["pix_fmt"] == "yuv420p"), ("level<=4.0", int(v.get("level", 99)) <= 40), ("30 fps", abs(fps - 30) < 0.01),
+        ("video <= 5.5 Mbps", br <= 5_500_000), ("aac audio", bool(a) and a[0]["codec_name"] == "aac"),
+        ("audio 48 kHz", bool(a) and a[0]["sample_rate"] == "48000"), ("3-90 s", 3 <= dur <= 90),
+        ("< 50 MB", size < 50_000_000), ("moov before mdat", "moov" in at and at.index("moov") < at.index("mdat")),
+    ]
+    for name, ok in rules: print(("PASS " if ok else "FAIL ") + name)
+    print(f"{dur:.1f} s, {size / 1e6:.1f} MB, video {br / 1e6:.2f} Mbps")
+    return all(ok for _, ok in rules)
+
+def fix(p):
+    tmp = p + ".safe.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", p, "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-pix_fmt", "yuv420p",
+                    "-r", "30", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0", "-b:v", "4500k", "-maxrate", "5000k", "-bufsize", "10000k",
+                    "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, p)
+
+if __name__ == "__main__":
+    p = sys.argv[1]
+    if "--fix" in sys.argv: fix(p)
+    sys.exit(0 if check(p) else 1)

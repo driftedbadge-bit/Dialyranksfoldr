@@ -1,0 +1,280 @@
+"""Engine v2 ("noir"): cinematic night scenes (noir.py) + TikTok-style word-by-word captions synced to the narration.
+
+Story format (same dict as v1, with style="noir"):
+  shots: list of dict(scene=<noir scene>, one of:
+           hook="spoken hook line", card="ON-SCREEN HOOK, MAX 6 WORDS"   (first shot only)
+           text="Narration. *Highlight* words with stars."                (narrator, captions word by word)
+           say="Line the thing says."                                     (monster voice, big red-white italic line)
+         cam=[zoom_from, zoom_to, cx, cy]  (cx/cy 0..1 or [from, to]); fx=["shake","flicker","red","glitch"]; flash=True;
+         sfx=["knock","sting","riser","buzz","steps"]; p=dict(scene params, numbers or [from, to] pairs); hold=extra seconds)
+  choice=(("WORD", icon), ("WORD", icon)) or 4 options for the A-D grid.
+"""
+import math, os, re, subprocess
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw, ImageFont
+import noir, sound, voice
+
+W, H, FPS = 1080, 1920, 30
+SAFE_X = (W - 230) / 2 + 40      # optical centre of the Instagram safe zone (right 230 px kept clear)
+SAFE_W = 760
+CAP_Y = 1180                      # caption line (inside y 230..1440)
+GOLD = (255, 214, 64); WHITE = (255, 255, 255); RED = (255, 60, 60)
+MONT = "/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf"
+ANTON = "/usr/share/fonts/truetype/google-fonts/ofl/anton/" + next((f for f in os.listdir("/usr/share/fonts/truetype/google-fonts/ofl/anton/") if f.endswith(".ttf")), "")
+SERIF_I = "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"
+
+_fc = {}
+def mont(size, wght=900):
+    k = ("m", int(size), wght)
+    if k not in _fc:
+        f = ImageFont.truetype(MONT, int(size)); f.set_variation_by_axes([wght]); _fc[k] = f
+    return _fc[k]
+def font(path, size):
+    k = (path, int(size))
+    if k not in _fc: _fc[k] = ImageFont.truetype(path, int(size))
+    return _fc[k]
+
+def eio(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def eob(x):
+    x = min(1, max(0, x)); c1 = 1.70158; c3 = c1 + 1
+    return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2
+def V(v, k):
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v): return v[0] + (v[1] - v[0]) * eio(k)
+    return v
+
+# ------------------------------------------------------------------ timing: narration + word timings
+def words_of(text):
+    """[(word, highlighted)] from narration with *stars*; '|' (v1 chunk marks) is ignored."""
+    out = []
+    for part in re.split(r"(\*[^*]+\*)", text.replace("|", " ")):
+        hl = part.startswith("*")
+        for w in part.strip("*").split(): out.append((w, hl))
+    return out
+
+def plan(story):
+    t = 0.0; P = []; clips = []
+    for sh in story["shots"]:
+        if "hook" in sh:
+            a = voice.speak(sh["hook"], "narrator"); d = 0.1 + len(a) / voice.SR + 0.25
+            clips.append((t + 0.1, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0), sh=sh, words=[], kind="hook")); t += d + sh.get("hold", 0); continue
+        if "say" in sh:
+            a = voice.speak(sh["say"], "monster"); d = 0.2 + len(a) / voice.SR + 0.35
+            clips.append((t + 0.2, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0.2), sh=sh, words=[], kind="say")); t += d + sh.get("hold", 0.2); continue
+        ws = words_of(sh["text"]); sents = []; cur = []
+        for w in ws:
+            cur.append(w)
+            if w[0][-1:] in ".?!": sents.append(cur); cur = []
+        if cur: sents.append(cur)
+        timed = []; at = 0.08
+        for s in sents:
+            a = voice.speak(" ".join(w for w, _ in s), "narrator"); L = len(a) / voice.SR
+            clips.append((t + at, a))
+            wt = [len(w) + 2.5 for w, _ in s]; tot = sum(wt); c = at + 0.04
+            for (w, hl), x in zip(s, wt):
+                timed.append((c, c + L * 0.96 * x / tot, w, hl)); c += L * 0.96 * x / tot
+            at += L + 0.22
+        d = at + sh.get("hold", 0.15)
+        P.append(dict(st=t, dur=d, sh=sh, words=timed, kind="text")); t += d
+    story["_voice"] = clips
+    return P, t
+
+def groups(words, maxw=3):
+    """Caption pages: up to 3 words, broken after punctuation."""
+    out = []; cur = []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= maxw or w[2][-1:] in ".?!,": out.append(cur); cur = []
+    if cur: out.append(cur)
+    return out
+
+# ------------------------------------------------------------------ text drawing
+def stroke_text(d, xy, txt, f, fill, sw=8, anchor="mm", shadow=True):
+    if shadow: d.text((xy[0] + 5, xy[1] + 7), txt, font=f, fill=(0, 0, 0, 150), anchor=anchor, stroke_width=sw, stroke_fill=(0, 0, 0, 150))
+    d.text(xy, txt, font=f, fill=fill, anchor=anchor, stroke_width=sw, stroke_fill=(0, 0, 0))
+
+def draw_caption(d, page, tl):
+    """One caption page centred at CAP_Y; the word being spoken pops and turns gold; *highlighted* words stay gold."""
+    f = mont(92)
+    toks = [w[2].upper() for w in page]
+    space = f.getlength(" ")
+    widths = [f.getlength(x) for x in toks]; tot = sum(widths) + space * (len(toks) - 1)
+    scale = min(1.0, SAFE_W / max(1, tot))
+    f = mont(92 * scale); widths = [f.getlength(x) for x in toks]; space = f.getlength(" "); tot = sum(widths) + space * (len(toks) - 1)
+    x = SAFE_X - tot / 2
+    for (s, e, w, hl), tok, wd in zip(page, toks, widths):
+        if tl < s - 0.02: x += wd + space; continue
+        active = s - 0.02 <= tl < e
+        pop = 1.0 + (0.12 * (1 - eio((tl - s) / 0.12)) if active else 0)
+        ff = mont(f.size * pop) if pop > 1.001 else f
+        col = GOLD if (active or hl) else WHITE
+        stroke_text(d, (x + wd / 2, CAP_Y), tok, ff, col, sw=9)
+        x += wd + space
+
+def draw_hook(d, card, tl):
+    words = card.upper().split(); mid = (len(words) + 1) // 2
+    lines = [" ".join(words[:mid]), " ".join(words[mid:])] if len(words) > 3 else [" ".join(words)]
+    k = eob(tl / 0.25)
+    for j, l in enumerate(lines):
+        f = font(ANTON, 150 * (0.85 + 0.15 * k))
+        while f.getlength(l) > SAFE_W + 40: f = font(ANTON, f.size - 4)
+        stroke_text(d, (SAFE_X, 520 + j * 165), l, f, WHITE if j == 0 else GOLD, sw=10)
+
+def draw_say(d, txt, tl, t):
+    a = int(255 * eio(tl / 0.25))
+    f = font(SERIF_I, 100); words = txt.split(); lines = []; cur = ""
+    for w in words:
+        if f.getlength((cur + " " + w).strip()) > SAFE_W: lines.append(cur); cur = w
+        else: cur = (cur + " " + w).strip()
+    lines.append(cur)
+    y = 1150 - (len(lines) - 1) * 58
+    for l in lines:
+        jx = math.sin(t * 40) * 2; jy = math.cos(t * 33) * 2
+        d.text((SAFE_X + 6 + jx, y + 8 + jy), l, font=f, fill=(120, 0, 0, a), anchor="mm")
+        d.text((SAFE_X + jx, y + jy), l, font=f, fill=(255, 235, 230, a), anchor="mm", stroke_width=4, stroke_fill=(30, 0, 0, a))
+        y += 118
+
+def draw_part(d, story):
+    p = story.get("part", 1)
+    txt = f"PART {p}"
+    f = mont(30, 800); w = f.getlength(txt) + 36
+    d.rounded_rectangle((40, 250, 40 + w, 296), 23, fill=(200, 20, 20, 230))
+    d.text((40 + w / 2, 273), txt, font=f, fill=WHITE, anchor="mm")
+
+# ------------------------------------------------------------------ vote card
+def icon(d, kind, cx, cy, s, col=WHITE):
+    s *= 1.1
+    if kind == "door":
+        d.rectangle((cx - 22 * s, cy - 34 * s, cx + 22 * s, cy + 34 * s), outline=col, width=int(6 * s)); d.ellipse((cx + 8 * s, cy - 2 * s, cx + 16 * s, cy + 6 * s), fill=col)
+    elif kind == "run":
+        d.line((cx - 30 * s, cy, cx + 26 * s, cy), fill=col, width=int(8 * s)); d.polygon([(cx + 34 * s, cy), (cx + 10 * s, cy - 20 * s), (cx + 10 * s, cy + 20 * s)], fill=col)
+    elif kind == "eye":
+        d.ellipse((cx - 34 * s, cy - 18 * s, cx + 34 * s, cy + 18 * s), outline=col, width=int(6 * s)); d.ellipse((cx - 10 * s, cy - 10 * s, cx + 10 * s, cy + 10 * s), fill=col)
+    elif kind == "hand":
+        d.rounded_rectangle((cx - 26 * s, cy - 6 * s, cx + 26 * s, cy + 34 * s), 10, fill=col)
+        for i in range(4): d.rounded_rectangle((cx - 26 * s + i * 14 * s, cy - 34 * s, cx - 16 * s + i * 14 * s, cy), 5, fill=col)
+    elif kind == "gift":
+        d.rectangle((cx - 30 * s, cy - 10 * s, cx + 30 * s, cy + 32 * s), outline=col, width=int(6 * s)); d.rectangle((cx - 36 * s, cy - 24 * s, cx + 36 * s, cy - 10 * s), fill=col)
+    elif kind == "sleep":
+        d.arc((cx - 34 * s, cy - 10 * s, cx - 2 * s, cy + 14 * s), 20, 160, fill=col, width=int(6 * s)); d.arc((cx + 2 * s, cy - 10 * s, cx + 34 * s, cy + 14 * s), 20, 160, fill=col, width=int(6 * s))
+    elif kind == "note":
+        d.ellipse((cx - 30 * s, cy + 8 * s, cx - 2 * s, cy + 32 * s), fill=col); d.rectangle((cx - 8 * s, cy - 34 * s, cx - 1 * s, cy + 20 * s), fill=col)
+        d.polygon([(cx - 1 * s, cy - 34 * s), (cx + 28 * s, cy - 20 * s), (cx + 28 * s, cy - 8 * s), (cx - 1 * s, cy - 20 * s)], fill=col)
+    elif kind == "bulb":
+        d.ellipse((cx - 24 * s, cy - 36 * s, cx + 24 * s, cy + 12 * s), outline=col, width=int(6 * s)); d.rectangle((cx - 12 * s, cy + 14 * s, cx + 12 * s, cy + 30 * s), fill=col)
+    else:  # hide / default: triangle
+        d.polygon([(cx - 36 * s, cy + 26 * s), (cx, cy - 30 * s), (cx + 36 * s, cy + 26 * s)], outline=col, width=int(6 * s))
+
+COLS = [(205, 30, 30), (30, 95, 210), (215, 150, 20), (35, 150, 75)]
+def vote_card(frame, story, u):
+    d = ImageDraw.Draw(frame, "RGBA")
+    d.rectangle((0, 0, W, H), fill=(0, 0, 0, int(170 * eio(u / 0.4))))
+    ch = story["choice"]; n = len(ch)
+    if u > 0.05: stroke_text(d, (SAFE_X, 560), "WHAT DO YOU DO?", font(ANTON, 110), WHITE, sw=9)
+    for i, (txt, ic) in enumerate(ch):
+        k = eob((u - 0.15 - i * 0.12) / 0.35)
+        if k <= 0: continue
+        if n == 2: cx = SAFE_X + (-190 if i == 0 else 190); cy = 900; w, h = 330 * k, 230 * k
+        else: cx = SAFE_X + (-190 if i % 2 == 0 else 190); cy = 830 + (i // 2) * 240; w, h = 350 * k, 210 * k
+        d.rounded_rectangle((cx - w / 2 + 6, cy - h / 2 + 10, cx + w / 2 + 6, cy + h / 2 + 10), 34, fill=(0, 0, 0, 170))
+        d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 34, fill=COLS[i])
+        if k > 0.6:
+            if n == 4: d.text((cx - w / 2 + 36, cy - h / 2 + 36), "ABCD"[i], font=mont(52), fill=WHITE, anchor="mm")
+            icon(d, ic, cx, cy - 38, 0.9)
+            f = mont(56);
+            while f.getlength(txt) > w - 40: f = mont(f.size - 3)
+            d.text((cx, cy + 58), txt, font=f, fill=WHITE, anchor="mm")
+    if u > 0.7:
+        pulse = 1 + 0.05 * math.sin(u * 7)
+        stroke_text(d, (SAFE_X, 1240), "COMMENT ONE LETTER" if n == 4 else "COMMENT ONE WORD", mont(70 * pulse), GOLD, sw=8)
+        stroke_text(d, (SAFE_X, 1330), "THE MAJORITY WRITES PART " + str(story.get("part", 1) + 1), mont(40, 800), WHITE, sw=6)
+
+# ------------------------------------------------------------------ finishing
+_VIG = None; _GR = None
+def finish(frame, fi, fx, tl, t):
+    global _VIG, _GR
+    if _VIG is None:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        dd = np.sqrt(((xx - W / 2) / (W * 0.6)) ** 2 + ((yy - H * 0.47) / (H * 0.62)) ** 2)
+        _VIG = np.clip(1.15 - dd * 0.75, 0.15, 1)[..., None].astype(np.float32)
+        rng = np.random.default_rng(3); _GR = [rng.normal(0, 0.035, (H // 2, W // 2)).astype(np.float32) for _ in range(8)]
+    f = frame * 1.45 * _VIG
+    if "red" in fx: f = f * np.array([1.25, 0.75, 0.75], np.float32) + np.array([0.06, 0, 0], np.float32) * (0.6 + 0.4 * math.sin(t * 6))
+    if "flicker" in fx and ((math.sin(fi * 12.9898) * 43758.5453) % 1) < 0.14: f = f * 0.35
+    if "glitch" in fx or ("shake" in fx and tl < 0.35):   # chromatic split on scares
+        sft = 10 if "glitch" in fx else int(14 * (1 - tl / 0.35))
+        if sft > 0: f = np.dstack([np.roll(f[..., 0], sft, 1), f[..., 1], np.roll(f[..., 2], -sft, 1)])
+    g = cv2.resize(_GR[fi % 8], (W, H), interpolation=cv2.INTER_NEAREST)[..., None]
+    f = f + g
+    # filmic contrast curve
+    f = np.clip(f, 0, 1); f = f * f * (3 - 2 * f) * 0.35 + f * 0.65
+    return f
+
+def frame_at(story, P, total, t, fi):
+    if t >= total: seg = P[-1]; k = 1.0; tl = seg["dur"]
+    else:
+        seg = next(s for s in P if t < s["st"] + s["dur"]); tl = t - seg["st"]; k = tl / seg["dur"]
+    sh = seg["sh"]
+    params = {key: V(v, k) for key, v in sh.get("p", {}).items()}
+    img = noir.render(sh["scene"], params, t)
+    cam = sh.get("cam", [1.0, 1.08, 0.5, 0.5])
+    z = cam[0] + (cam[1] - cam[0]) * eio(min(1, k))
+    if tl < 0.18 and t < total: z *= 1 + 0.05 * (1 - tl / 0.18)        # punch-in on every cut
+    cx = V(cam[2], k) * noir.CW; cy = V(cam[3], k) * noir.CH
+    cx += math.sin(t * 0.7) * 6; cy += math.cos(t * 0.5) * 5            # handheld drift
+    fx = sh.get("fx", [])
+    if "shake" in fx and t < total:
+        a = 26 * math.exp(-tl * 3) + 3; cx += math.sin(t * 57) * a; cy += math.cos(t * 43) * a
+    ww, hh = noir.CW / z, noir.CH / z
+    x0 = min(max(cx - ww / 2, 0), noir.CW - ww); y0 = min(max(cy - hh / 2, 0), noir.CH - hh)
+    M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
+    fr = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    if sh.get("flash") and tl < 0.2 and t < total: fr = fr + (1 - tl / 0.2) * 0.85
+    if t < total and tl < 0.07 and seg is not P[0]: fr = fr * (tl / 0.07)  # quick dip between shots
+    fr = finish(fr, fi, fx if t < total else [], tl, t)
+    out = Image.fromarray((np.clip(fr, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(out, "RGBA")
+    if t < total:
+        if sh["scene"] != "black" or seg["kind"] != "text": draw_part(d, story)
+        if seg["kind"] == "hook": draw_hook(d, sh["card"], tl)
+        elif seg["kind"] == "say": draw_say(d, sh["say"], tl, t)
+        else:
+            pages = groups(seg["words"]); page = None
+            for pg in pages:
+                if tl >= pg[0][0] - 0.02: page = pg
+            if page and tl < page[-1][1] + 0.6: draw_caption(d, page, tl)
+    else:
+        vote_card(out, story, t - total)
+    return out
+
+def encoder(path):
+    return subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", path],
+                            stdin=subprocess.PIPE)
+
+END = 5.0
+def render(story, out, stills=None):
+    P, total_story = plan(story)
+    total = total_story + story.get("end", END)
+    if stills: return [frame_at(story, P, total_story, t, int(t * FPS)) for t in stills]
+    vt = out + ".v.tmp.mp4"; p = encoder(vt)
+    for i in range(int(total * FPS)):
+        p.stdin.write(frame_at(story, P, total_story, i / FPS, i).tobytes())
+    p.stdin.close(); assert p.wait() == 0
+    ev = []
+    for s in P:
+        for x in s["sh"].get("sfx", []): ev.append((s["st"] + 0.02, x, s["dur"]))
+        if s["sh"].get("flash"): ev.append((s["st"], "whoosh", 0))
+    ev.append((total_story, "boom", 0)); ev.append((total_story + 0.1, "whoosh", 0))
+    ch = story["choice"]
+    if len(ch) == 4: outro = "What do you do? " + " ".join(f"{'ABCD'[i]}, {c[0].lower()}." for i, c in enumerate(ch)) + " Comment one letter."
+    else: outro = f"Comment one word. {ch[0][0].lower()}, or {ch[1][0].lower()}."
+    clips = story["_voice"] + [(total_story + 0.75, voice.speak(outro, "narrator"))]
+    wav = out + ".wav"
+    sound.build(total, ev, story.get("amb", "bedroom"), True, wav, seed=hash(story["slug"]) % 1000, voice=clips)
+    tmp = out + ".tmp.mp4"
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vt, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", tmp])
+    if r.returncode == 0:
+        os.replace(tmp, out + ".mp4"); os.remove(vt); os.remove(wav)
+    return total

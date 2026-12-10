@@ -1,0 +1,246 @@
+# Daily Ranks log
+
+## Pending Instagram (post these first, one try each; see README "Run rules")
+- Porch Light Part 1: videos/14-porch-light-part1.mp4 (17 MB, prepost PASS), caption captions/14-porch-light.txt, first comment: "Biscuit still hasn't stopped growling at your window, and the leash is still out on the grass. So who flipped the switch? LIGHT ON or HIDE, one word." Failed 5x on 2026-12-10 02:40-02:57 UTC with container ERROR (raw, commit-SHA raw, jsDelivr; a Story teaser failed the same way), Windsor ticket 68708977. 2026-12-10 03:02 UTC run: one more try (commit-SHA raw URL), same container ERROR. 2nd run in a row, so per README rule 4 Instagram attempts are PAUSED until a new public host exists. When it posts, add it to youtube_queue.md and remove this entry.
+
+## Posts
+- 2026-12-09 ~11:00 UTC | Instagram | Story Reel Part 1 | videos/03-secret-knock-part1.mp4 | "what if" POV + binary choice | (scored in earlier run) | media 17967910983251868 | first comment 18137811511685142
+- 2026-12-09 ~13:10 UTC | Instagram | Survival choice Reel, 4 options (A-D) | videos/04-extra-gift-part1.mp4 | time + place + concrete detail ("2:40 AM, Christmas Eve. One gift has your name and no sender.") | 81.6 | media 18059051237815681 | first comment 18156497125534510
+- 2026-12-09 ~13:12 UTC | YouTube | Survival choice Reel | videos/04-extra-gift-part1.mp4 | same hook | 81.6 | LEjFqZSdA4I (public)
+- 2026-12-09 ~15:25 UTC | Instagram | Story Reel Part 1 (winter cabin) | videos/05-footprints-part1.mp4 | paradox + number ("No one lives out here. Still, 12 bare footprints stop at your door.") | 88.0 | media 18094671716243712 | first comment 18136262255509956
+- 2026-12-09 ~15:26 UTC | YouTube | Story Reel Part 1 | videos/05-footprints-part1.mp4 | same hook | 88.0 | ahe8c0J2oJY (public)
+- 2026-12-09 ~17:10 UTC | Instagram | Analog-horror story Reel (emergency broadcast + live cam) | videos/06-emergency-alert-part1.mp4 | warning/command ("Don't turn around. The TV is showing what's behind you.") | 81.4 | media 18118523954466904 | first comment 18126704524902646
+- 2026-12-09 ~17:11 UTC | YouTube | Analog-horror story Reel | videos/06-emergency-alert-part1.mp4 | same hook | 81.4 | hTLpRW4DhbQ (public)
+- 2026-12-09 ~19:40 UTC | Instagram | Story Reel Part 2 (HIDE result) | videos/07-secret-knock-part2.mp4 | vote recap + proximity threat ("You voted hide. But it still did Dad's knock, right above your head.") | 81.6 | media 18116351996125662 | first comment 18105201743534025
+- 2026-12-09 ~19:41 UTC | Instagram | Story (31 s teaser of Secret Knock Part 2, ends on "PART 2 IS UP / VOTE ON THE REEL") | stories/07-secret-knock-part2-teaser.mp4 | media 18136693681688360
+- 2026-12-09 ~19:43 UTC | YouTube | Story Reel Part 2 | videos/07-secret-knock-part2.mp4 | same hook | 81.6 | FfcndA6q2OU (public)
+- 2026-12-09 ~21:10 UTC | Instagram | Story Reel Part 1 (Secret Knock spin-off, closet) | videos/08-goodnight-tap-part1.mp4 | warning/command + trusted ritual ("Don't answer Mom's goodnight tap tonight. She's at work.") | 83.2 | media 18067495043531187 | first comment 18055030832607970
+- 2026-12-09 ~21:12 UTC | YouTube | Story Reel Part 1 | videos/08-goodnight-tap-part1.mp4 | same hook | 83.2 | GN1KdrV4-4M (public)
+
+- 2026-12-09 ~22:50 UTC | Instagram | Story Reel Part 1, FIRST NOIR-STYLE REEL (engine v2) | videos/09-code-word-part1.mp4 | time + secret + contradiction ("3 AM. Only your family knows the code word. But it's outside saying it.") | 82.3 | media 18050699768635706 | first comment 18071764628792898
+- 2026-12-09 ~22:51 UTC | YouTube | Code Word Part 1 | NOT UPLOADED: YouTube "The user has exceeded the number of videos they may upload" (channel's daily upload limit, not Windsor's). Left queued.
+- 2026-12-09 ~23:25 UTC | Instagram | Story Reel Part 1, noir (engine v2), 53 s | videos/10-page-thirteen-part1.mp4 | warning/command + family ritual ("Don't trust the baby monitor tonight. It's reading page 13.") | 80.2 | media 17907286461673053 | first comment 18140841967630248
+- 2026-12-09 ~23:25 UTC | YouTube | Page 13 Part 1 | NOT UPLOADED: daily upload limit still active (Code Word retried once at 23:05 UTC, same error). Both queued.
+
+- 2026-12-10 ~00:05 UTC | Instagram | Story Reel Part 1, noir, 47.5 s | videos/11-mirror-wave-part1.mp4 | time + contradiction ("11 PM. Your sister is still. Her reflection is waving.") | 84.4 | media 18401711440161687 | first comment 17917060422586792
+- 2026-12-10 ~00:05 UTC | YouTube | NOT UPLOADED: Code Word retried, still over YouTube's daily upload limit. Code Word, Page 13, The Wave queued.
+- 2026-12-10 ~00:15 UTC | Instagram | Story Reel Part 1, noir, 32.7 s (E1 short-cut experiment; Trial Reel refused: "account does not meet the trial reel follower requirement", posted as a normal Reel) | videos/12-two-honks-part1.mp4 | warning/command + family ritual ("Don't unlock the door for Dad's two honks tonight. He's upstairs.") | 81.8 | media 18159970099535260 | first comment 17908633917460662
+- 2026-12-10 ~00:15 UTC | YouTube | NOT UPLOADED: Code Word retried at 00:04 UTC, still over YouTube's daily upload limit. Code Word, Page 13, The Wave, Two Honks queued.
+- 2026-12-10 ~01:36 UTC | Instagram | Story Reel Part 1, noir, 51.9 s (Christmas angle, plan #9) | videos/13-grandmas-carol-part1.mp4 | warning/command + family ritual ("Don't hum back tonight. Grandma is asleep downstairs.") | 80.2 | media 18084590663441037 | first comment 18119676602600390
+- 2026-12-10 ~01:36 UTC | YouTube | NOT UPLOADED: Code Word retried at 01:02 UTC, still over YouTube's daily upload limit. Code Word, Page 13, The Wave, Two Honks, Grandma's Carol queued.
+- 2026-12-10 ~02:40 UTC | Instagram | NOT POSTED: Porch Light (videos/14-porch-light-part1.mp4, noir, 46.5 s, hook "Don't trust the porch light tonight. Grandpa's still not back." 84.4) failed twice with "Instagram could not process the video (container status: ERROR)". File is public on GitHub (36.7 MB, same h264/aac 1080x1920 30 fps format as Grandma's Carol, which posted fine). get_data shows nothing posted after 02:00. Next run: post Porch Light as its Reel (one try; caption captions/14-porch-light.txt; first comment draft: "Biscuit still hasn't stopped growling at your window, and the leash is still out on the grass. So who flipped the switch? LIGHT ON or HIDE, one word.").
+- 2026-12-10 ~02:10 UTC | YouTube | NOT UPLOADED: Code Word retried, still "exceeded the number of videos they may upload". 5 queued.
+
+## Vote tally (Instagram + YouTube)
+- Sleepover (LOOK/HIDE): HIDE 3, LOOK 0
+- Mom at the Table (RUN/SIT): RUN 1, SIT 0
+- Night Shift Rules (rule number): 0 votes
+- Secret Knock (OPEN/HIDE): HIDE 2, OPEN 1 (all YouTube; one OPEN voter wants to fight the mimic; @StephanieCasires also backs HIDE, not counted as a vote). CLOSED: HIDE won, Part 2 posted 2026-12-09 19:40 UTC.
+- Secret Knock Part 2 (KNOCK/SILENT): 0 votes (posted 2026-12-09 19:40)
+- The Extra Gift (A run / B hide / C sit on it / D open it): 0 votes (posted 2026-12-09 13:10)
+- Footprints (UPSTAIRS/OUTSIDE): 0 votes (posted 2026-12-09 15:25)
+- Emergency Alert (TURN/FREEZE): 0 votes (posted 2026-12-09 17:10)
+- Goodnight Tap (RUN/BLANKET): 0 votes (posted 2026-12-09 21:10)
+- Code Word (OPEN/RUN): 0 votes (posted 2026-12-09 22:45)
+- Page 13 (BRING IT/STAY): 0 votes (posted 2026-12-09 23:25)
+- The Wave (WAVE/RUN): 0 votes (posted 2026-12-10 00:05)
+- Two Honks (WAKE DAD/LIGHTS OFF): 0 votes (posted 2026-12-10 00:15)
+- Grandma's Carol (OPEN IT/HUM BACK): 0 votes (posted 2026-12-10 01:36)
+- Secret Knock P1 late Instagram votes (found 23:05 run, replied): OPEN @im._.swifty, HIDE @manal_slayss. Overall HIDE 3, OPEN 2 (already closed, HIDE won).
+
+## Results (2026-12-09, all posts < 1 day old)
+- Instagram: Sleepover 133 views / 2 likes / 1 vote; Mom RUN/SIT 126 views; Come Sit (old) 119 views / 2 likes; Night Shift carousel 2 views. Reels far ahead of carousels so far.
+- YouTube: no comments yet.
+
+## Results (2026-12-09 15:20 UTC)
+- Instagram: Secret Knock 442 views / 4 likes / 3 comments (clear leader, ~3x the rest); Sleepover 136; Mom RUN/SIT 131; Come Sit 141; Extra Gift 126 in 2 h; Night Shift carousel 2. Winner so far: dad/parent impostor + door/peephole, binary choice. Carousels still near zero on IG.
+- YouTube: comments arriving on Shorts (7 total), votes mostly HIDE.
+
+## Results (2026-12-09 17:00 UTC)
+- YouTube: Secret Knock 1058 views / 12 likes / 9 comments; Sleepover 757 / 10 / 3; Mom 228; Night Shift Short 13; Extra Gift 4; Footprints 0 (both under 4 h old). Parent/friend impostor + choice keeps winning on YouTube.
+- Instagram: Secret Knock 499; Sleepover 136; Come Sit 141; Mom 132; Extra Gift 129; Footprints 79 in 2 h; Night Shift carousel 2.
+
+## Leaderboard (2026-12-09 19:00 UTC, IG views / likes / shares / saves / avg watch % of length | YT views)
+| Post | IG views | likes | shares | saves | avg watch | YT views | hook formula | shape |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 569 | 6 | 1 | 1 | 23.9 s (~54%) | 1063 | what-if + trusted person | dad's ritual known by something else, binary |
+| Come Sit (old) | 141 | 2 | 0 | 0 | 9.7 s | - | time + impossibility | mom impostor, binary |
+| Sleepover P1 | 136 | 2 | 0 | 0 | 11.6 s | 829 | what-if + trusted person | best friend impostor, binary |
+| Mom at the Table P1 | 132 | 0 | 0 | 1 | 8.8 s | 228 | time + impossibility | mom impostor, binary |
+| Extra Gift P1 | 129 | 0 | 0 | 0 | 6.7 s | 4 | time + place + detail | object horror, 4 choices |
+| Footprints P1 | 91 | 1 | 0 | 0 | 8.6 s | 0 | paradox + number | empty place, binary |
+| Emergency Alert P1 | 32 (2 h) | 0 | 0 | 0 | 3.8 s | 0 | warning/command | analog TV, binary |
+| Night Shift carousel | 2 | 0 | 0 | 0 | - | 14 | rules list | carousel |
+- Top 3 vs bottom 3: the top 3 all fake a trusted family member or best friend inside your own home; the bottom 3 have no trusted person (rules, TV broadcast, empty cabin) and the TV/analog one held only 3.8 s. Steer: every next Part 1 centres a trusted person or a family ritual; drop analog/object concepts as main slots.
+- Median IG views of last 10 posts ~130; 2x = 261. Secret Knock (569) qualified: Part 2 posted this run; a same-shape spin-off is due 2026-12-10.
+
+## Leaderboard (2026-12-09 21:00 UTC)
+| Post | IG views | likes | shares | saves | avg watch | YT views | hook formula | shape |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 600 | 6 | 1 | 1 | 23.6 s (~53%) | 1077 | what-if + trusted person | dad's ritual known by something else, binary |
+| Come Sit (old) | 141 | 2 | 0 | 0 | 9.7 s | - | time + impossibility | mom impostor, binary |
+| Sleepover P1 | 136 | 2 | 0 | 0 | 11.6 s | 829 | what-if + trusted person | best friend impostor, binary |
+| Mom at the Table P1 | 132 | 0 | 0 | 1 | 8.8 s | 305 | time + impossibility | mom impostor, binary |
+| Extra Gift P1 | 129 | 0 | 0 | 0 | 6.7 s | 4 | time + place + detail | object horror, 4 choices |
+| Footprints P1 | 95 | 1 | 0 | 0 | 8.4 s | 0 | paradox + number | empty place, binary |
+| Emergency Alert P1 | 65 | 0 | 0 | 0 | 3.0 s | 0 | warning/command | analog TV, binary |
+| Secret Knock P2 | 30 (2 h) | 0 | 0 | 0 | 14.1 s | 1 | vote recap + proximity | dad's ritual, part 2 |
+| Night Shift carousel | 2 | 0 | 0 | 0 | - | 14 | rules list | carousel |
+- Top 3 vs bottom 3: top 3 still all put a trusted person (dad, best friend, mom) inside your own home; bottom 3 have none (TV, empty cabin, rules). Secret Knock P2 is early but its 14.1 s average watch is the second-best hold we've had. Steer: keep trusted-person/ritual Part 1s; Goodnight Tap posted in that shape.
+- Median IG views of last 10 posts ~129; 2x = 258. Only Secret Knock P1 qualifies (Part 2 done, spin-off Goodnight Tap done this run).
+- YouTube: 3 subscribers. Extra Gift / Footprints / Emergency Alert / SK P2 are at 0-4 YouTube views after 2-8 h, while the earlier Shorts got 300-1000. Watch whether new uploads are getting tested at all.
+
+## Leaderboard (2026-12-09 23:05 UTC)
+| Post | IG views | likes | shares | saves | avg watch | YT views | hook formula | shape | style |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 639 | 8 | 1 | 1 | 22.5 s (~51%) | 1077 | what-if + trusted person | dad's ritual known by something else | old |
+| Come Sit (old) | 141 | 2 | 0 | 0 | 9.7 s | - | time + impossibility | mom impostor | old |
+| Sleepover P1 | 136 | 2 | 0 | 0 | 11.6 s | 872 | what-if + trusted person | best friend impostor | old |
+| Extra Gift P1 | 132 | 0 | 0 | 0 | 6.7 s | 4 | time + place + detail | object, 4 choices | old |
+| Mom at the Table P1 | 132 | 0 | 0 | 1 | 8.8 s | 313 | time + impossibility | mom impostor | old |
+| Goodnight Tap P1 | 129 (2 h) | 0 | 0 | 0 | 15.7 s | 0 | warning/command + ritual | mom's tap copied | old |
+| Footprints P1 | 104 | 1 | 0 | 0 | 8.0 s | 0 | paradox + number | empty place | old |
+| Emergency Alert P1 | 87 | 0 | 0 | 0 | 2.6 s | 0 | warning/command | analog TV | old |
+| Secret Knock P2 | 56 | 0 | 0 | 0 | 16.2 s | 1 | vote recap | dad's ritual P2 | old |
+| Code Word P1 | 0 (20 min) | 0 | 0 | 0 | - | not up (YT limit) | time + secret | family code word | noir |
+| Night Shift carousel | 2 | 0 | 0 | 0 | - | 15 | rules list | carousel | old |
+- Top 3 vs bottom 3: the best holds (Secret Knock P1 22.5 s, SK P2 16.2 s, Goodnight Tap 15.7 s) are all a parent's private ritual copied by something in the house; the bottom 3 (carousel, Emergency Alert 2.6 s, Footprints 8.0 s) have no trusted person. Steer: keep family-ritual Part 1s; Page 13 posted in that shape. Noir vs old: no noir numbers yet.
+- Median IG views of last 10 posts ~117; 2x = 234. Only Secret Knock P1 qualifies (Part 2 + spin-off done).
+- YouTube: 3 subscribers. Every Short uploaded after 13:00 UTC sits at 0-4 views (Extra Gift, Footprints, Emergency Alert, SK P2, Goodnight Tap) while the morning ones got 300-1000. Possibly the burst of uploads is being throttled; the daily upload cap now limits us anyway.
+- Instagram followers_count read as 0 via Windsor this run (likely a reporting gap, not a real drop).
+
+## Leaderboard (2026-12-10 00:05 UTC)
+| Post | IG views | likes | shares | saves | avg watch | YT views | hook formula | shape | style |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 675 | 9 | 1 | 1 | 22.7 s (~51%) | 1081 | what-if + trusted person | dad's ritual known by something else | old |
+| Come Sit (old) | 141 | 2 | 0 | 0 | 9.7 s | - | time + impossibility | mom impostor | old |
+| Goodnight Tap P1 | 136 (3 h) | 0 | 0 | 0 | 15.0 s | 0 | warning/command + ritual | mom's tap copied | old |
+| Sleepover P1 | 136 | 2 | 0 | 0 | 11.6 s | 903 | what-if + trusted person | best friend impostor | old |
+| Extra Gift P1 | 132 | 0 | 0 | 0 | 6.6 s | 4 | time + place + detail | object, 4 choices | old |
+| Mom at the Table P1 | 132 | 0 | 0 | 1 | 8.8 s | 313 | time + impossibility | mom impostor | old |
+| Footprints P1 | 107 | 1 | 0 | 0 | 7.9 s | 0 | paradox + number | empty place | old |
+| Emergency Alert P1 | 89 | 0 | 0 | 0 | 2.5 s | 0 | warning/command | analog TV | old |
+| Secret Knock P2 | 58 | 0 | 0 | 0 | 15.9 s | 1 | vote recap | dad's ritual P2 | old |
+| Code Word P1 | 36 (75 min) | 1 | 0 | 0 | 8.1 s | not up (YT limit) | time + secret | family code word | noir |
+| Page 13 P1 | 3 (45 min) | 0 | 0 | 0 | 2.8 s | not up | warning/command + ritual | bedtime book + monitor | noir |
+| The Wave P1 | 0 (10 min) | 0 | 0 | 0 | - | not up | time + contradiction | sister's mirror ritual | noir |
+| Night Shift carousel | 2 | 0 | 0 | 0 | - | 15 | rules list | carousel | old |
+- Top 3 vs bottom 3: the top holds (Secret Knock P1 22.7 s, Secret Knock P2 15.9 s, Goodnight Tap 15.0 s) are all a parent's private signal copied by something in the house; the bottom 3 (carousel, Emergency Alert 2.5 s, Footprints 7.9 s) have no trusted person. Steer: Two Honks (Dad's two-honk signal) stays in that shape. Noir vs old: too early; Code Word's first 75 min (36 views, 8.1 s) trail Goodnight Tap's first hours, but 3 Reels went up within 70 minutes, so they're splitting the same early audience.
+- Median IG views of last 10 posts ~74 (dragged down by 3 brand-new Reels); 2x = 147. Only Secret Knock P1 qualifies (Part 2 + spin-off done). Goodnight Tap (136 in 3 h) is close: if it passes ~150 it gets a Part 2.
+- YouTube: 4 subscribers. Still over YouTube's daily upload limit (Code Word retried 00:04 UTC, same error).
+
+## Leaderboard (2026-12-10 01:05 UTC)
+| Post | IG views | likes | shares | saves | avg watch | YT views | hook formula | shape | style |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 691 | 9 | 1 | 1 | 22.6 s (~51%) | 1081 | what-if + trusted person | dad's ritual known by something else | old |
+| Come Sit (old) | 141 | 2 | 0 | 0 | 9.6 s | - | time + impossibility | mom impostor | old |
+| Goodnight Tap P1 | 137 (4 h) | 0 | 0 | 0 | 14.7 s | 0 | warning/command + ritual | mom's tap copied | old |
+| Sleepover P1 | 136 | 2 | 0 | 0 | 11.6 s | 903 | what-if + trusted person | best friend impostor | old |
+| Extra Gift P1 | 133 | 0 | 0 | 0 | 6.5 s | 4 | time + place + detail | object, 4 choices | old |
+| Mom at the Table P1 | 132 | 0 | 0 | 1 | 8.8 s | 336 | time + impossibility | mom impostor | old |
+| Footprints P1 | 116 | 2 | 0 | 0 | 7.7 s | 0 | paradox + number | empty place | old |
+| Emergency Alert P1 | 92 | 0 | 0 | 0 | 2.5 s | 0 | warning/command | analog TV | old |
+| Two Honks P1 | 74 (50 min) | 1 | 0 | 0 | 8.9 s (~27%) | not up | warning/command + ritual | dad's honk copied | noir |
+| Secret Knock P2 | 60 | 0 | 0 | 0 | 15.9 s | 1 | vote recap | dad's ritual P2 | old |
+| Code Word P1 | 40 (2.3 h) | 1 | 0 | 0 | 9.0 s | not up | time + secret | family code word | noir |
+| Page 13 P1 | 10 (1.8 h) | 0 | 0 | 0 | 4.7 s | not up | warning/command + ritual | bedtime book + monitor | noir |
+| The Wave P1 | 7 (70 min) | 0 | 0 | 0 | 4.4 s | not up | time + contradiction | sister's mirror ritual | noir |
+| Night Shift carousel | 2 | 0 | 0 | 0 | - | 15 | rules list | carousel | old |
+- Top 3 vs bottom 3: the top holds are still a parent's private signal copied inside the house (Secret Knock, Goodnight Tap 14.7 s); the bottom 3 (carousel, The Wave 7 views, Page 13 10 views) never got tested by Instagram: they were posted 35-40 min after another Reel. Two Honks (posted ~60 min after The Wave, warning/command hook) got 74 views in 50 min, so spacing posts ~1 h+ apart looks like it matters. Steer: Grandma's Carol uses the warning/command + family-ritual hook (80.2) and goes up ~70 min after Two Honks.
+- Noir vs old so far: noir Reels hold 4.4-9.0 s vs 7.7-22.6 s for old-style family-ritual Reels, but the noir ones are 0.8-2.3 h old and were bunched together. Not a fair read yet.
+- Median IG views of last 10 posts ~83; 2x = 166. Only Secret Knock P1 qualifies (Part 2 + spin-off done). Goodnight Tap 137, not yet.
+- YouTube: 4 subscribers. Upload retried at 01:02 UTC (Code Word): still "exceeded the number of videos they may upload". 4 queued + this run's Reel.
+- Instagram followers_count still reads 0 via Windsor (reporting gap).
+
+## Leaderboard (2026-12-10 02:10 UTC)
+| Post | IG views | likes | shares | saves | avg watch | YT views | hook formula | shape | style |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 705 | 10 | 1 | 1 | 22.3 s (~50%) | 1081 | what-if + trusted person | dad's ritual known by something else | old |
+| Come Sit (old) | 141 | 2 | 0 | 0 | 9.6 s | - | time + impossibility | mom impostor | old |
+| Goodnight Tap P1 | 137 (5 h) | 0 | 0 | 0 | 14.6 s | 0 | warning/command + ritual | mom's tap copied | old |
+| Sleepover P1 | 136 | 2 | 0 | 0 | 11.6 s | 903 | what-if + trusted person | best friend impostor | old |
+| Extra Gift P1 | 133 | 0 | 0 | 0 | 6.5 s | 4 | time + place + detail | object, 4 choices | old |
+| Mom at the Table P1 | 132 | 0 | 0 | 1 | 8.8 s | 336 | time + impossibility | mom impostor | old |
+| Two Honks P1 | 123 (1.9 h) | 2 | 0 | 0 | 11.5 s (~35%) | not up | warning/command + ritual | dad's honk copied | noir |
+| Footprints P1 | 116 | 2 | 0 | 0 | 7.7 s | 0 | paradox + number | empty place | old |
+| Emergency Alert P1 | 94 | 0 | 0 | 0 | 2.4 s | 0 | warning/command | analog TV | old |
+| Secret Knock P2 | 60 | 0 | 0 | 0 | 15.4 s | 1 | vote recap | dad's ritual P2 | old |
+| The Wave P1 | 45 (2.2 h) | 0 | 0 | 0 | 10.0 s (~21%) | not up | time + contradiction | sister's mirror ritual | noir |
+| Code Word P1 | 43 (3.4 h) | 1 | 0 | 0 | 9.5 s | not up | time + secret | family code word | noir |
+| Page 13 P1 | 17 (2.9 h) | 0 | 0 | 0 | 6.5 s | not up | warning/command + ritual | bedtime book + monitor | noir |
+| Grandma's Carol P1 | 0 (30 min, not tested yet) | 0 | 0 | 0 | - | not up | warning/command + ritual | grandma's carol copied | noir |
+| Night Shift carousel | 2 | 0 | 0 | 0 | - | 15 | rules list | carousel | old |
+- Top 3 vs bottom 3: top (Secret Knock, Come Sit, Goodnight Tap) are a parent's private signal or presence faked inside your own house; bottom (carousel, Page 13, Code Word) are noir Reels posted <40 min apart or a carousel. Two Honks is the best noir Reel (123 views, 11.5 s, ~35%): parent ritual + a clear silhouette in light. Steer: Porch Light keeps a grandparent's ritual + one clear silhouette (the dog) and is spaced 60+ min after Grandma's Carol.
+- Median IG views of last 10 posts ~77; 2x = 154. Only Secret Knock P1 qualifies (Part 2 + spin-off done). Two Honks (123) is closest.
+- YouTube: 4 subscribers. Code Word upload retried 02:10 UTC: still "exceeded the number of videos they may upload". 5 queued + Porch Light.
+- Instagram followers_count still reads 0 via Windsor (reporting gap); media_count 15.
+
+## Leaderboard (2026-12-10 03:00 UTC)
+| Post | IG views | likes | avg watch | YT views | style |
+| --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 705 | 10 | 22.3 s | 1083 | old |
+| Come Sit (old) | 141 | 2 | 9.6 s | - | old |
+| Goodnight Tap P1 | 137 | 0 | 14.6 s | 3 | old |
+| Sleepover P1 | 136 | 2 | 11.6 s | 930 | old |
+| Extra Gift P1 | 133 | 0 | 6.5 s | 4 | old |
+| Mom at the Table P1 | 132 | 0 | 8.8 s | 352 | old |
+| Two Honks P1 | 123 | 2 | 11.5 s | not up | noir |
+| Footprints P1 | 116 | 2 | 7.7 s | 0 | old |
+| Emergency Alert P1 | 94 | 0 | 2.4 s | 1 | old |
+| Secret Knock P2 | 60 | 0 | 15.4 s | 1 | old |
+| The Wave P1 | 45 | 0 | 10.0 s | not up | noir |
+| Code Word P1 | 43 | 1 | 9.5 s | not up | noir |
+| Page 13 P1 | 17 | 0 | 6.5 s | not up | noir |
+| Grandma's Carol P1 | 0 (1.4 h, IG cache 1 h) | 0 | - | not up | noir |
+- Numbers barely moved in the last hour. Top 3 vs bottom 3 unchanged: a parent's private ritual faked in your own home wins; bunched noir posts and no-trusted-person concepts lose. Median IG of last 10 = 77, 2x = 154: nothing new qualifies for a Part 2. YouTube 4 subscribers.
+
+## Requests / feedback
+- 2026-12-09: @crembrulee (YouTube, Secret Knock) wants to open the door and fight the mimic. Possible Part 2 beat if OPEN catches up.
+
+## Run notes
+- 2026-12-09 run: all 4 YouTube videos already public. Replied to 1 Instagram comment. YouTube queue empty. Next run: make a new Reel (holiday horror angle from trends.md), Part 2s become eligible after 24 h of voting.
+- 2026-12-09 13:00 run: all 4 YouTube videos already public. Instagram comment cache was 2 h old (no on-demand refresh on this Windsor plan), no new IG comments. Replied to 3 YouTube comments (Secret Knock). Posted The Extra Gift (first 4-choice Reel, holiday angle) to IG + YouTube. Engine: living-room scene, choice_grid 2x2, story part label, per-story end length. Next run: not a survival Reel; Sleepover/Mom/Night Shift Part 2s become eligible after ~09:10 UTC 2026-12-10.
+- 2026-12-09 15:00 run: all 5 YouTube videos already public. IG comment cache 4 h old (no on-demand refresh), no new IG comments visible though Secret Knock/Sleepover show 3 comments each. Replied to 3 YouTube comments (Mom, Sleepover, Secret Knock); skipped 1 empty comment. Posted Footprints (story Reel, winter snowed-in angle) to IG + YouTube. Engine: snowyard scene, barefoot footprints, wet prints on hall stairs, stair watcher. Next run: not a story Reel (rotate to carousel or survival); Part 2s eligible after ~09:10 UTC 2026-12-10, Secret Knock Part 2 (HIDE leads) is the best candidate.
+- 2026-12-09 17:00 run: all 6 YouTube videos already public. IG comment cache 6 h old (no on-demand refresh on this plan), no new IG comments visible. Replied to 1 YouTube comment (Samix1x13 on Sleepover, HIDE vote). Posted Emergency Alert (new analog-horror format: CRT TV, emergency card, live cam) to IG + YouTube. Engine: tvroom/tv scenes, crt() + tv_content() (static/alert/cam), 'TV' added to voice EXTRA. Next run: not an analog Reel; a carousel or survival piece is due; Part 2s eligible after ~09:10 UTC 2026-12-10 (Secret Knock HIDE, Sleepover HIDE).
+- 2026-12-09 19:00 run (08:59 HST): all 7 YouTube videos already public. IG comment cache 8 h old (no on-demand refresh), no new IG comments; no new YouTube comments since the 17:00 run (all replied). DMs could not be read: Windsor's Instagram sign-in lacks the messaging permission (reconnecting does not add it), so ig-dm is blocked. Posted Secret Knock Part 2 (HIDE won) to IG + YouTube, first comment, and the morning Story (31 s teaser). Engine: understairs scene (stair slats, door swinging open, backlit silhouette), PART env var in run.py, 'voted' in voice EXTRA. hookscore: any line starting with "You" loses 30 on FRONTLOAD (the "yo" weak opener matches "you"), so vote-recap hooks need "But" or a number by word 4. Next run: a spin-off in the winning shape (trusted person / family ritual) is due by 2026-12-10; Sleepover Part 2 (HIDE 3-0) eligible after ~09:10 UTC 2026-12-10.
+- 2026-12-09 21:00 run (11:00 HST): all 8 YouTube videos already public. IG comment cache 10 h old (no on-demand refresh), no new IG comments; no new YouTube comments since 15:05 UTC (all replied earlier). DMs still blocked (no messaging permission). No YouTube playlists exist, so Secret Knock P1/P2 aren't grouped. Posted Goodnight Tap (Secret Knock spin-off: Mom's two-tap goodnight, third tap from inside the closet) to IG + YouTube with first comment. Engine: closetroom scene (closet_doors with gap/eyes/fingers, tap_marks, mom_in_doorway). No Story this run (morning done, evening due first run after 6 PM HST = 04:00 UTC). Next: Sleepover Part 2 (HIDE 3-0) after 09:10 UTC 2026-12-10, else slate #5 (family code word). Reel #12 is the first Trial Reel experiment (E1, 25 s).
+- 2026-12-09 22:50 live session: the user said the old cartoon style "looks sloppy" next to big TikTok/Reels/Shorts horror accounts, so engine v2 (noir) replaced it: lit night scenes, silhouettes with glowing eyes, word-by-word captions, punch-ins/shake/flash. Every new Reel uses style="noir". Code Word posted to IG in the new style. YouTube refused the upload: the channel hit YouTube's own daily upload limit (raising it needs phone verification of the channel by the user). Track noir vs old style in the leaderboard.
+- 2026-12-09 23:05 run (13:05 HST): all 9 YouTube videos public. IG comment cache 12 h old; found 2 unreplied Secret Knock P1 votes (im._.swifty OPEN, manal_slayss HIDE) and replied. No new YouTube comments. Code Word YouTube upload retried once: still 'exceeded the number of videos they may upload', so no uploads this run (Code Word + Page 13 queued). Posted Page 13 (plan #6, bedtime-book ritual + baby monitor) to Instagram, noir style, with first comment. Engine: new noir scenes `monitor` (handheld baby monitor, night-vision crib cam with IR eyes, sound LEDs) and `book` (open picture book under the lamp, page numbers, The End). Reference video still not fetchable (YouTube fetch needs approval). No Story (evening one due first run after 04:00 UTC). Next: plan #7 (mirror) or #8 (two honks); Reel #12 = Trial Reel E1 (25 s); Sleepover P2 after 09:10 UTC 2026-12-10.
+- 2026-12-09 ~23:40 UTC (user live: "do everything necessary"): retried Code Word YouTube upload once more, still over YouTube's daily upload limit. Reference video fetch failed at YouTube's side (client_error). Instagram profile still name "brian", bio "Helping entertain others", followers_count 0, 12 posts: profile.md fixes not applied yet (only the user can).
+- 2026-12-10 00:05 UTC (user live: "keep on uploading to YouTube and Instagram and do the GitHub code"): posted The Wave (plan #7, mirror) to Instagram. Engine: new `mirror` scene (bathroom mirror, reflections act on their own, foreground backs), `engine/teaser.py` (Story teaser with burned-in end line; stories/11-mirror-wave-part1-teaser.mp4 ready for the 04:00 UTC evening Story). YouTube still capped; hourly runs keep retrying the queue oldest first.
+- 2026-12-10 00:07 UTC: user says the YouTube channel is now phone-verified. Code Word upload retried right after: still 'exceeded the number of videos they may upload' (today's count is already over; expected to clear when YouTube's daily window resets, around 08:00 UTC). Hourly runs keep retrying the queue.
+- 2026-12-10 00:00 run (14:00 HST): all 9 YouTube videos public. IG comment cache 13 h old; no new comments on IG or YouTube (all replied). YouTube upload retried once (Code Word): still over the daily limit, so no uploads; 4 queued. Trend: "mimic" clips (a household sound copied wrong). Posted Two Honks (plan #8) to Instagram, noir, 32.7 s, with first comment. Trial Reels are NOT available yet: Instagram refused trial_params because the account is under the trial-reel follower requirement, so experiments post as normal Reels until then. Engine: noir `driveway` scene (upstairs-window view, headlights with fog beams, driver door + dome light, backlit figure, waving), `honk` sfx, `bulb` vote icon, voice EXTRA opens/honks/snoring. No Story (evening one due first run after 04:00 UTC; stories/11-mirror-wave-part1-teaser.mp4 ready, or cut one from Two Honks). Next: plan #9 (Grandma's carol), Goodnight Tap Part 2 if it passes ~150 views, Sleepover P2 after 09:10 UTC.
+- 2026-12-10 01:00 run (15:00 HST): all 9 YouTube videos public. IG comment cache 14 h old; no new comments on IG or YouTube (all replied). YouTube upload retried once (Code Word): still over the daily limit; 5 queued. Trend: holiday horror built on a cosy carol/ritual turned wrong. Posted Grandma's Carol (plan #9) to Instagram, noir, 51.9 s, with first comment. Engine: noir `giftcloset` (hall gift closet with Christmas lights, presents, light under the door that breathes with the humming, gift tag sliding out, eyes in the door gap) and `stairview` (through the banister down to Grandma asleep on the couch by the tree, eyes open, finger to lips), `hum` sfx, `note` vote icon, voice EXTRA 'puts'. Observation: Reels posted <45 min after the previous one (Page 13, The Wave) got 7-10 views; Two Honks (~60 min gap) got 74 in 50 min, so keep each Reel ~60+ min apart. No Story (evening one due first run after 04:00 UTC; stories/11-mirror-wave-part1-teaser.mp4 ready, or cut one from the newest Reel). Next: slate is empty after #9: add new family-ritual ideas; Sleepover P2 after 09:10 UTC; Goodnight Tap P2 if it passes ~166 views.
+- 2026-12-10 02:00 run (16:00 HST): all 9 YouTube videos public. IG comment cache 15 h old; no new comments on IG or YouTube (all replied). YouTube upload retried once (Code Word): still over the daily limit; 5 queued. Trend: porch-light security-cam clips (someone else switches the light off; the pet's reaction is the tell). Made Porch Light (plan #11): new noir `porch` scene (yard from upstairs window, porch light pool, sitting dog silhouette with eyeshine, hackles, trailing leash, dog-walker on the street), `dog()` silhouette, `click` + `growl` sfx. Instagram refused the video twice (container ERROR) so nothing was posted; next run posts it.
+- 2026-12-10 ~02:50 UTC (user live: "Fix it and make sure we do better evolve and become better"): diagnosed the Instagram failure. Not the file: re-encoded to Meta spec (engine/prepost.py, 48 kHz AAC, closed GOP), tried a commit-SHA raw URL and a jsDelivr URL (video/mp4), and a Story teaser from the same pipeline that worked yesterday; all return container ERROR, while Grandma's Carol (posted 01:38) is still getting views. Looks account/pipeline-side; reported to Windsor (ticket 68708977). film2 now outputs 48 kHz audio. Added README "Run rules learned from our own numbers" (posting fallback, pending-first, 60 min spacing, 30-38 s length, threat visible in frame 1, rotate twists).
+- 2026-12-10 ~03:00 UTC (user live: "Just figure out what's wrong"): ROOT CAUSE found. An image Story test returned Meta's real error: "Die Mediendatei konnte nicht von dieser URI abgerufen werden" = "the media file could not be fetched from this URI" for a raw.githubusercontent.com JPEG. Video posts hide the same failure behind "container status: ERROR". So Meta's servers can no longer download from GitHub raw (most likely GitHub rate-limiting/blocking Meta's fetcher; Carol at 01:38 was the last success). The jsDelivr test was invalid: jsDelivr refuses GitHub repos over 50 MB and this repo is ~740 MB. Fix needs a different public host (e.g. GitHub Pages for this repo, which the session was not allowed to switch on). YouTube uploads use the same raw URLs but are currently blocked by YouTube's own daily cap, so that part is untested.
+- 2026-12-10 03:00 run (17:00 HST): all 9 YouTube videos public. No new comments on IG (cache 16 h) or YouTube; nothing to reply to. Porch Light Instagram retry (raw commit-SHA URL): container ERROR again. NEW FINDING: the YouTube retry of Code Word did not hit the daily cap this time; Windsor reported "Could not download the video ... the server answered HTTP 404" from raw.githubusercontent.com, for both the main-branch URL and the exact-case URL, although the contents API shows the file public on main (55.6 MB). So GitHub raw has stopped serving this repo's files to outside servers (likely because the ~740 MB repo is being used as a video CDN); it is not Meta-specific. Creating a GitHub Release (as an alternative host) is refused for this session type, and switching on GitHub Pages was denied, so it needs the user. User notified by push. No new Reel rendered (pending-first rule; nothing could be posted). No Story (evening Story due first run after 04:00 UTC, also blocked by hosting).
+- 2026-12-10 ~03:10 UTC (user: "Do it"): tried to switch on GitHub Pages and to host via Git LFS (media.githubusercontent.com); both are blocked from this cloud session (Pages API path not permitted by the proxy; LFS storage host not allowed). Added .nojekyll and the Pages URL rule to README. Waiting for the user to switch Pages on in the repo settings; then Porch Light posts from https://dailyranks.github.io/Ranksfolder/videos/14-porch-light-part1.mp4.
+- 2026-12-10 ~03:20 UTC (user live: "Do everything", approved enabling Pages): Pages API is blocked by the proxy, so pushed main to a new gh-pages branch; the repo now reports has_pages=true. Pushing this commit to main and gh-pages to trigger the first Pages build.
+- 2026-12-10 ~03:55 UTC: ROOT CAUSE (updated). Not Meta, not raw specifically: the whole repo is invisible to logged-out visitors. github.com/dailyranks/Ranksfolder, raw links, and dailyranks.github.io/Ranksfolder all return 4xx to outside fetchers, while the API (logged in) says public + has_pages=true. GitHub Actions also never starts a run (0 runs after pushing a Pages deploy workflow). This is the pattern of a GitHub account that has been flagged/restricted (public content hidden), most likely for using a repo as a video CDN. Only the account owner can fix it (check the repo in a private window; contact GitHub Support). Until the repo is visible logged-out, or the user gives another public host, no Reel or Short can be posted. Added .github/workflows/pages.yml (harmless if Actions stays off).
+
+## Leaderboard (2026-12-10 04:05 UTC)
+| Post | IG views | likes | avg watch | YT views | style |
+| --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 750 | 11 | 22.0 s | 1083 | old |
+| Come Sit (old) | 142 | 2 | 9.5 s | - | old |
+| Goodnight Tap P1 | 139 | 0 | 14.5 s | 3 | old |
+| Sleepover P1 | 137 | 2 | 11.5 s | 903 | old |
+| Extra Gift P1 | 134 | 0 | 6.5 s | 4 | old |
+| Mom at the Table P1 | 133 | 0 | 8.7 s | 336 | old |
+| Two Honks P1 | 124 | 2 | 11.3 s | not up | noir |
+| Footprints P1 | 117 | 2 | 7.7 s | 0 | old |
+| Emergency Alert P1 | 96 | 0 | 2.4 s | 1 | old |
+| Grandma's Carol P1 | 75 | 1 | 9.5 s | not up | noir |
+| Secret Knock P2 | 63 | 0 | 15.5 s | 1 | old |
+| Code Word P1 | 57 | 1 | 9.6 s | not up | noir |
+| The Wave P1 | 54 | 0 | 9.4 s | not up | noir |
+| Page 13 P1 | 24 | 0 | 6.3 s | not up | noir |
+| Night Shift carousel | 2 | 0 | - | 15 | old |
+- Top 3 vs bottom 3 unchanged: a parent's private signal faked inside your own home wins; bunched noir posts and the carousel lose. Median of last 10 ~110, 2x = 220: only Secret Knock P1 qualifies (P2 + spin-off done). YouTube 4 subscribers. IG followers_count still null/0 via Windsor.
+- 2026-12-10 04:00 run (18:00 HST): all 9 YouTube videos public. Replied to 2 late Instagram replies from @im._.swifty on Secret Knock P1 (ids 18139267255591644, 18104116202080960). No new YouTube comments. HOSTING STILL BLOCKED: github.com/dailyranks/Ranksfolder returns 404 logged-out, and the YouTube probe of Code Word got "server answered HTTP 404" from raw.githubusercontent.com. So no Reel, no evening Story, no YouTube uploads this run; Porch Light stays pending (no new render under the pending-first rule). Trend research skipped this run since nothing can post. Needs the user: restore the GitHub account's public visibility (GitHub Support) or give another public video host.
+- 2026-12-10 ~04:30 UTC (user: "Post it" / "You fix it"): Porch Light tried once from the Pages URL: container ERROR. The GitHub profile github.com/dailyranks itself returns 4xx to logged-out visitors, confirming the account is hidden/flagged. No tool in this session can reach GitHub Support or another public host; user given the reinstatement steps and the Drive/Dropbox fallback.
+- 2026-12-10 05:00 run (19:00 HST): all 9 YouTube videos public. No new comments on IG (cache 1 h) or YouTube; nothing to reply to. Numbers: Secret Knock P1 809 IG / 1,083 YT, Sleepover 941 YT, Mom 368 YT; Grandma's Carol up to 103 IG (12.1 s avg), Goodnight Tap 141 IG (14.5 s). HOSTING STILL BLOCKED: github.com/dailyranks/Ranksfolder 404 logged-out; YouTube probe of Code Word got "server answered HTTP 404" from raw.githubusercontent.com. No Reel, no evening Story, no uploads; Porch Light + 5 YouTube items stay queued. User already has the fix steps (GitHub Support to restore the account's public visibility, or a different public video host); no new notification.
+- 2026-12-10 ~05:20 UTC (user live): user created a new GitHub account/repo for hosting: https://github.com/driftedbadge-bit/Dialyranksfoldr (public, visible logged-out, currently EMPTY). This scheduled task's session can't reach it (repos are fixed when the task is created; runs can't add repos). Needs: a new chat on claude.ai that adds BOTH repos (driftedbadge-bit/Dialyranksfoldr + Jakeschincariol/instagram-agent-skill) and replaces this scheduled task. Advice given: don't re-upload ~780 MB of videos there; push only the videos still to post, keep files small, prefer a real media host.
+
+- 2026-12-10 08:55 HST: dailyranks account no longer reachable by Claude. Workshop (engine, animation-director skill, logs, captions, queue) copied to driftedbadge-bit/Dialyranksfoldr/workshop/. Media host is now this repo: videos/09-13 (re-encoded to ~11-18 MB, still queued for YouTube) and videos/14-porch-light-part1.mp4 (still pending for Instagram + YouTube). Paths in youtube_queue.md that say videos/NN-... now mean Dialyranksfoldr/videos/NN-...

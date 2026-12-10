@@ -1,0 +1,163 @@
+import wave
+import numpy as np
+
+SR = 44100
+
+def lp(x, n):
+    if n <= 1: return x
+    return np.convolve(x, np.ones(n) / n, "same")
+
+def env(d, a=0.005, r=8):
+    tt = np.arange(int(d * SR)) / SR
+    return tt, np.minimum(1, tt / max(a, 1e-4)) * np.exp(-tt * r)
+
+def build(total, events, kind, horror, path, seed=0, voice=None):
+    n = int(SR * total); out = np.zeros(n); rng = np.random.default_rng(seed)
+    t = np.arange(n) / SR
+    def add(sig, at, g):
+        i = int(at * SR)
+        if i < 0 or i >= n: return
+        m = min(len(sig), n - i); out[i:i + m] += sig[:m] * g
+    # ---- ambience
+    f0 = 49 if horror else 55
+    drone = np.sin(2 * np.pi * f0 * t) + 0.6 * np.sin(2 * np.pi * f0 * 1.498 * t + np.sin(t * 0.5) * 2)
+    if horror: drone += 0.35 * np.sin(2 * np.pi * f0 * 2.12 * t) + 0.25 * np.sin(2 * np.pi * 311 * t) * (0.5 + 0.5 * np.sin(t * 0.3))
+    out += drone * np.minimum(1, t / 1.0) * 0.07
+    noise = rng.standard_normal(n)
+    if kind == "forest":
+        out += lp(noise, 60) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t)) * 0.6 * 0.18
+        for i in range(int(total * 2)):
+            at = rng.uniform(0, total); tt, e = env(0.08, 0.01, 30)
+            add(np.sin(2 * np.pi * 4200 * tt) * (np.sin(2 * np.pi * 40 * tt) > 0) * e, at, 0.02)
+    elif kind == "street":
+        out += lp(noise, 120) * 0.25 * 0.3
+    elif kind == "car":
+        out += lp(noise, 200) * 0.6 * 0.5
+    elif kind == "fire":
+        out += lp(noise, 40) * 0.12
+        for i in range(int(total * 14)):
+            at = rng.uniform(0, total); tt, e = env(0.02, 0.0005, 200)
+            add(rng.standard_normal(len(tt)) * e, at, rng.uniform(0.05, 0.2))
+    elif kind == "bedroom":
+        out += lp(noise, 300) * 0.15
+    # ---- events
+    for at, name, dur in events:
+        if name == "boom":
+            tt, e = env(1.2, 0.002, 3.5)
+            add(np.sin(2 * np.pi * (35 + 90 * np.exp(-tt * 18)) * tt) * e, at, 1.0)
+        elif name == "sting":
+            tt, e = env(2.0, 0.003, 2.2)
+            cl = sum(np.sin(2 * np.pi * f * tt + 0.3 * np.sin(2 * np.pi * 6 * tt)) for f in (233.1, 246.9, 261.6, 349.2, 370.0)) / 5
+            add(cl * e, at, 0.55)
+            add(np.sin(2 * np.pi * (40 + 70 * np.exp(-tt * 15)) * tt) * e, at, 0.9)
+            tt2, e2 = env(0.4, 0.001, 10)
+            add(np.diff(rng.standard_normal(len(tt2)), prepend=0) * e2, at, 0.25)
+        elif name == "steps":
+            k = 0.0
+            while k < max(dur - 0.2, 0.4):
+                tt, e = env(0.12, 0.001, 40)
+                s = lp(rng.standard_normal(len(tt)), 12) * 3 + np.sin(2 * np.pi * 70 * tt)
+                add(s * e, at + k, 0.35); k += 0.46
+        elif name == "creak":
+            tt = np.arange(int(1.3 * SR)) / SR
+            fr = 260 - 90 * tt + 25 * np.sin(2 * np.pi * 9 * tt)
+            ph = 2 * np.pi * np.cumsum(fr) / SR
+            saw = (ph / (2 * np.pi)) % 1 * 2 - 1
+            add(lp(saw, 4) * np.sin(np.pi * tt / 1.3) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * tt)), at, 0.28)
+        elif name == "snap":
+            tt, e = env(0.15, 0.0005, 45)
+            add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e * 2, at + 0.2, 0.6)
+        elif name == "splash":
+            tt, e = env(1.8, 0.01, 2.5)
+            add(lp(rng.standard_normal(len(tt)), 6) * e * 2, at, 0.7)
+        elif name == "bubbles":
+            for i in range(int(max(dur, 1) * 14)):
+                b = at + rng.uniform(0, max(dur, 1)); tt, e = env(0.06, 0.002, 50)
+                f = rng.uniform(300, 900)
+                add(np.sin(2 * np.pi * (f + 2500 * tt) * tt) * e, b, 0.2)
+        elif name in ("thud", "thud2"):
+            tt, e = env(0.35, 0.001, 14)
+            off = 0.9 if name == "thud2" else 0.3
+            add(np.sin(2 * np.pi * (55 + 40 * np.exp(-tt * 30)) * tt) * e, at + off, 0.9)
+        elif name == "whoosh":
+            tt = np.arange(int(0.3 * SR)) / SR
+            add(lp(rng.standard_normal(len(tt)), 8) * np.sin(np.pi * tt / 0.3) ** 2 * 2, at - 0.05, 0.18)
+        elif name == "tick":
+            tt, e = env(0.05, 0.0005, 80); add(np.sin(2 * np.pi * 2100 * tt) * e, at, 0.3)
+        elif name == "heart":
+            for hb, g in ((0, 0.9), (0.2, 0.6)):
+                tt, e = env(0.18, 0.003, 25); add(np.sin(2 * np.pi * 58 * tt) * e, at + hb, g)
+        elif name == "buzzer":
+            tt, e = env(0.45, 0.003, 4)
+            add(np.sign(np.sin(2 * np.pi * 98 * tt)) * lp(np.ones(len(tt)), 1) * e, at, 0.16)
+        elif name == "chime":
+            tt, e = env(2.0, 0.004, 1.8)
+            add(sum(np.sin(2 * np.pi * f * tt) for f in (523.25, 659.25, 783.99, 1046.5)) / 4 * e, at, 0.55)
+        elif name == "fireburst":
+            tt, e = env(1.5, 0.05, 2.0)
+            add(lp(rng.standard_normal(len(tt)), 5) * e * 2.5, at, 0.6)
+        elif name == "buzz":
+            for k in range(3):
+                tt = np.arange(int(0.35 * SR)) / SR
+                add(np.sin(2 * np.pi * 150 * tt) * (np.sin(2 * np.pi * 30 * tt) > 0) * np.sin(np.pi * tt / 0.35), at + k * 0.5, 0.35)
+        elif name == "ping":
+            tt, e = env(0.6, 0.002, 7); add((np.sin(2 * np.pi * 1318 * tt) + 0.5 * np.sin(2 * np.pi * 1760 * tt)) * e, at, 0.3)
+        elif name == "voice":
+            tt = np.arange(int(max(dur, 1.0) * SR)) / SR
+            v = sum(np.sin(2 * np.pi * f * tt + 2 * np.sin(2 * np.pi * 0.7 * tt)) for f in (82, 123, 164.5))
+            add(v * np.sin(np.pi * tt / tt[-1]) * lp(np.abs(rng.standard_normal(len(tt))), 400) * 0.6, at, 0.35)
+        elif name == "knock":
+            for k_, off in enumerate((0, 0.32, 0.64, 1.25, 1.5)):
+                tt, e = env(0.18, 0.001, 30)
+                add((np.sin(2 * np.pi * 95 * tt) + lp(rng.standard_normal(len(tt)), 6) * 1.5) * e, at + off, 0.9)
+        elif name == "honk":    # two short car-horn honks (dad's signal)
+            for off in (0, 0.42):
+                tt = np.arange(int(0.26 * SR)) / SR
+                h = sum(np.sign(np.sin(2 * np.pi * f * tt)) for f in (370, 465)) * 0.5
+                add(lp(h, 3) * np.minimum(1, tt / 0.01) * np.minimum(1, (0.26 - tt) / 0.03), at + off, 0.22)
+        elif name == "hum":     # an old woman humming a slow carol behind a closed door (muffled, wavering)
+            notes = [(392, 0.55), (440, 0.25), (392, 0.4), (330, 1.0), (392, 0.55), (440, 0.25), (392, 0.4), (330, 1.0)]
+            k = 0.0
+            for f, d_ in notes:
+                if k >= max(dur, 1.0): break
+                tt = np.arange(int(d_ * SR)) / SR
+                vib = 1 + 0.012 * np.sin(2 * np.pi * 5.2 * tt)
+                ph = 2 * np.pi * np.cumsum(f * 0.5 * vib) / SR
+                v = np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
+                e = np.minimum(1, tt / 0.06) * np.minimum(1, (d_ - tt) / 0.08)
+                add(lp(v * e, 18), at + k, 0.16); k += d_
+        elif name == "click":   # a wall switch flipped: sharp double click
+            for off, g in ((0, 0.7), (0.035, 0.4)):
+                tt, e = env(0.05, 0.0005, 120)
+                add((lp(rng.standard_normal(len(tt)), 2) + np.sin(2 * np.pi * 2400 * tt)) * e, at + off, g)
+        elif name == "growl":   # a dog's low growl, rumbling and rough
+            tt = np.arange(int(max(dur, 1.6) * SR)) / SR
+            am = 0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 11 * tt + 2 * np.sin(2 * np.pi * 0.8 * tt)))
+            g = sum(np.sin(2 * np.pi * f * tt + 0.8 * np.sin(2 * np.pi * 31 * tt)) for f in (72, 108, 151)) / 3
+            g = g * am + lp(rng.standard_normal(len(tt)), 25) * 0.6 * am
+            e = np.minimum(1, tt / 0.3) * np.minimum(1, (tt[-1] - tt) / 0.4)
+            add(lp(g * e, 6), at, 0.5)
+        elif name == "riser":
+            tt = np.arange(int(max(dur, 1.0) * SR)) / SR
+            fr = 80 + 300 * (tt / tt[-1]) ** 2
+            add(np.sin(2 * np.pi * np.cumsum(fr) / SR) * (tt / tt[-1]) ** 2, at, 0.25)
+        elif name == "siren":
+            tt = np.arange(int(dur * SR)) / SR
+            fr = np.where((tt * 2).astype(int) % 2 == 0, 760, 960)
+            ph = 2 * np.pi * np.cumsum(fr) / SR
+            add(np.sin(ph) * np.minimum(1, tt / 0.5) * 0.5 * (1 - tt / dur), at, 0.12)
+    fl = int(0.5 * SR); out[-fl:] *= np.linspace(1, 0, fl)
+    out = np.tanh(out * 1.25) * 0.88
+    if voice:
+        vo = np.zeros(n)
+        for at, a in voice:
+            i = int(at * SR)
+            if 0 <= i < n: m = min(len(a), n - i); vo[i:i + m] += a[:m]
+        # duck the music/ambience under the narration, then mix the voice on top
+        duck = 1 - 0.55 * np.clip(lp(np.abs(vo), 4000) * 6, 0, 1)
+        out = out * duck * 0.8 + vo * 1.05
+        out[-fl:] *= np.linspace(1, 0, fl)
+        out = out / max(1.0, np.abs(out).max() / 0.97)
+    pcm = (out * 32767).astype(np.int16)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(np.stack([pcm, pcm], 1).tobytes())

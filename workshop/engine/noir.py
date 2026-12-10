@@ -1,0 +1,881 @@
+"""Noir scene kit (engine v2): moody, cinematic night scenes built from light, not lines.
+
+Everything is a dark silhouette lit by a few real light sources (moonlight, a lamp, a porch light, a phone screen),
+with soft glow, fog and colour grading. No cartoon faces: people are silhouettes, monsters are silhouettes with eyes.
+Canvas is CW x CH (portrait); film2 crops/zooms it to 1080x1920.
+
+Every scene function: scene(P, t) -> float32 HxWx3 array in 0..1, P = dict of params (already interpolated by k).
+"""
+import math
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw
+
+CW, CH = 900, 1600
+FLOORY = 1240
+
+# ------------------------------------------------------------------ helpers
+def canvas(top, bottom):
+    y = np.linspace(0, 1, CH, dtype=np.float32)[:, None, None]
+    a = np.array(top, np.float32) / 255; b = np.array(bottom, np.float32) / 255
+    return np.broadcast_to(a + (b - a) * y, (CH, CW, 3)).copy()
+
+def glow(img, x, y, r, col, s=1.0, sy=1.0):
+    """Additive soft light at (x, y), radius r (gaussian), sy squashes it vertically."""
+    x0, x1 = int(max(0, x - 3 * r)), int(min(CW, x + 3 * r)); y0, y1 = int(max(0, y - 3 * r * sy)), int(min(CH, y + 3 * r * sy))
+    if x1 <= x0 or y1 <= y0: return
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    g = np.exp(-(((xx - x) / r) ** 2 + ((yy - y) / (r * sy)) ** 2))
+    img[y0:y1, x0:x1] += g[..., None] * (np.array(col, np.float32) / 255 * s)
+
+def shapes(img, fn, alpha=1.0, blur=0):
+    """Draw with PIL onto a mask layer: fn(draw) draws RGBA shapes; composited over img."""
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); fn(ImageDraw.Draw(lay))
+    a = np.asarray(lay, np.float32) / 255
+    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
+    m = a[..., 3:4] * alpha
+    img[:] = img * (1 - m) + a[..., :3] * m
+
+def add_layer(img, fn, s=1.0, blur=0):
+    """Additive light layer drawn with PIL (light shafts, light leaks)."""
+    lay = Image.new("RGB", (CW, CH), (0, 0, 0)); fn(ImageDraw.Draw(lay))
+    a = np.asarray(lay, np.float32) / 255
+    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
+    img += a * s
+
+def bloom(img, s=0.55):
+    small = cv2.resize(img, (CW // 4, CH // 4), interpolation=cv2.INTER_AREA)
+    br = np.clip(small - 0.45, 0, None)
+    b = cv2.GaussianBlur(br, (0, 0), 9) + cv2.GaussianBlur(br, (0, 0), 22)
+    img += cv2.resize(b, (CW, CH), interpolation=cv2.INTER_LINEAR) * s
+
+_FOG = None
+def fog(img, t, amt=0.10, col=(120, 140, 190), speed=12):
+    global _FOG
+    if _FOG is None:
+        rng = np.random.default_rng(7)
+        n = sum(cv2.resize(rng.random((max(2, CH // s), max(2, CW * 2 // s)), dtype=np.float32), (CW * 2, CH), interpolation=cv2.INTER_CUBIC) / (i + 1)
+                for i, s in enumerate((400, 160, 60)))
+        _FOG = (n - n.min()) / (n.max() - n.min())
+    off = int(t * speed) % CW
+    f = _FOG[:, off:off + CW]
+    ramp = np.linspace(0.4, 1.0, CH, dtype=np.float32)[:, None]
+    img += (f * ramp)[..., None] * (np.array(col, np.float32) / 255 * amt)
+
+def particles(img, t, kind="dust", n=60, box=(0, 0, CW, CH), seed=1, col=(200, 210, 255), s=0.5):
+    rng = np.random.default_rng(seed); x0, y0, x1, y1 = box
+    xs = rng.uniform(x0, x1, n); ys = rng.uniform(y0, y1, n); sp = rng.uniform(0.5, 1.5, n)
+    for i in range(n):
+        if kind == "snow":
+            y = y0 + (ys[i] - y0 + t * 60 * sp[i]) % (y1 - y0); x = xs[i] + math.sin(t * sp[i] + i) * 12; r = 1.5 + sp[i] * 1.5
+        else:
+            y = ys[i] + math.sin(t * 0.3 * sp[i] + i) * 20; x = xs[i] + math.cos(t * 0.2 * sp[i] + i) * 20; r = 1.0 + sp[i]
+        glow(img, x, y, r, col, s * (0.6 + 0.4 * math.sin(t * 2 + i)))
+
+def grade(img, shadows=(0.02, 0.05, 0.10), gain=1.0):
+    img *= gain
+    img += np.array(shadows, np.float32) * (1 - np.clip(img.mean(axis=2, keepdims=True) * 3, 0, 1))
+    return img
+
+# ------------------------------------------------------------------ silhouettes
+INK = (6, 6, 9, 255)
+
+def person(d, x, fy, h, kind="adult", tall=1.0, lean=0.0, arms="down", rim=None, side=1, head_tilt=0.0, fill=INK):
+    """Silhouette of a person standing with feet at (x, fy), height h. kind: adult | child | thing (too tall, too thin, hunched)."""
+    thing = kind == "thing"; th = tall if thing else 1.0
+    hr = h * (0.068 if kind != "child" else 0.09) / (th ** 0.3)
+    sw = h * (0.12 if not thing else 0.075)
+    hip_y = fy - h * 0.47 * th ** 0.6
+    sh_y = fy - h * 0.80 * th ** 0.9
+    lx = lean * h * 0.15
+    hx = x + lx * 1.3 + head_tilt * hr + (hr * 0.5 if thing else 0)
+    hy = sh_y - hr * (1.35 if not thing else 0.85)          # the thing's head hangs low, hunched forward
+    polys = []
+    polys.append([(x + lx - sw, sh_y + sw * 0.25), (x + lx - sw * 0.7, sh_y - sw * 0.1), (x + lx + sw * 0.7, sh_y - sw * 0.1), (x + lx + sw, sh_y + sw * 0.25),
+                  (x + sw * 0.62, hip_y - h * 0.1), (x + sw * 0.7, hip_y), (x - sw * 0.7, hip_y), (x - sw * 0.62, hip_y - h * 0.1)])
+    lw = sw * (0.42 if not thing else 0.35)
+    for s_ in (-1, 1):
+        kx = x + s_ * sw * 0.45; ky = (hip_y + fy) / 2
+        polys.append([(x + s_ * sw * 0.05, hip_y), (x + s_ * sw * 0.72, hip_y), (kx + s_ * lw * 0.55, ky), (x + s_ * sw * 0.42 + s_ * lw * 0.4, fy),
+                      (x + s_ * sw * 0.42 - s_ * lw * 0.45, fy), (kx - s_ * lw * 0.55, ky)])
+    alen = h * 0.40 * (th ** 1.2 if thing else 1.0)
+    for s_ in (-1, 1):
+        sx = x + lx + s_ * sw * 0.92; sy = sh_y + sw * 0.15
+        if arms == "reach": ex, ey = sx + s_ * alen * 0.5, sy + alen * 0.3
+        elif arms == "up": ex, ey = sx + s_ * alen * 0.2, sy - alen * 0.9
+        else: ex, ey = sx + s_ * alen * 0.10, sy + alen
+        mx, my = (sx + ex) / 2 + s_ * alen * 0.04, (sy + ey) / 2
+        w = h * (0.026 if not thing else 0.016)
+        polys.append([(sx - w * 1.3, sy), (sx + w * 1.3, sy), (mx + w, my), (ex + w * 0.7, ey), (ex - w * 0.7, ey), (mx - w, my)])
+        if thing:
+            for f in range(4):
+                ang = math.radians(90 + s_ * (f * 10 - 15)); L = h * 0.085
+                polys.append([(ex - 1.5, ey), (ex + 1.5, ey), (ex + math.cos(ang) * L + 1, ey + math.sin(ang) * L), (ex + math.cos(ang) * L - 1, ey + math.sin(ang) * L)])
+    polys.append([(hx - hr * 0.32, hy + hr * 0.7), (hx + hr * 0.32, hy + hr * 0.7), (x + lx + hr * 0.45, sh_y + 4), (x + lx - hr * 0.45, sh_y + 4)])
+    if rim:
+        for p in polys: d.polygon([(a + side * 3, b) for a, b in p], fill=rim)
+        d.ellipse((hx - hr + side * 3, hy - hr * 1.15, hx + hr + side * 3, hy + hr * 1.15), fill=rim)
+    for p in polys: d.polygon(p, fill=fill)
+    for s_ in (-1, 1): d.ellipse((x + lx + s_ * sw * 0.8 - sw * 0.28, sh_y - sw * 0.05, x + lx + s_ * sw * 0.8 + sw * 0.28, sh_y + sw * 0.5), fill=fill)
+    d.ellipse((hx - hr, hy - hr * 1.15, hx + hr, hy + hr * 1.15), fill=fill)
+    return (hx, hy), hr
+
+def head_of(x, fy, h, kind="adult", tall=1.0):
+    thing = kind == "thing"; th = tall if thing else 1.0
+    hr = h * (0.068 if kind != "child" else 0.09) / (th ** 0.3)
+    sh_y = fy - h * 0.80 * th ** 0.9
+    sw = h * (0.12 if not thing else 0.075)
+    return x + (hr * 0.5 if thing else 0), sh_y - hr * (1.35 if not thing else 0.85), hr
+
+def eyes(img, hx, hy, hr, k=1.0, col=(255, 250, 235), grin=0.0):
+    if k <= 0: return
+    for s in (-1, 1):
+        glow(img, hx + s * hr * 0.38, hy - hr * 0.05, hr * 0.10, col, 2.4 * k)
+        glow(img, hx + s * hr * 0.38, hy - hr * 0.05, hr * 0.45, col, 0.25 * k)
+    if grin > 0:
+        w = hr * (0.35 + 0.45 * grin)
+        for i in range(13):
+            u = (i - 6) / 6
+            glow(img, hx + u * w, hy + hr * 0.45 + (1 - u * u) * hr * 0.18 * grin, hr * 0.035, (235, 230, 215), 1.5 * grin, sy=2.6)
+
+def window(img, x0, y0, x1, y1, t, moon=1.0, snow=False, figure=0.0, fig_close=0.0, grin=0.0):
+    """Night window: cold sky, moon, mullions, light shaft onto the floor."""
+    sky = canvas((14, 22, 48), (30, 44, 80))[y0:y1, x0:x1]
+    img[y0:y1, x0:x1] = sky
+    glow(img, x1 - (x1 - x0) * 0.3, y0 + (y1 - y0) * 0.22, (x1 - x0) * 0.08, (230, 235, 255), 1.3 * moon)
+    glow(img, x1 - (x1 - x0) * 0.3, y0 + (y1 - y0) * 0.22, (x1 - x0) * 0.35, (110, 140, 220), 0.35 * moon)
+    def trees(d):
+        rng = np.random.default_rng(3)
+        for i in range(9):
+            tx = x0 + rng.uniform(0, x1 - x0); th = rng.uniform(0.25, 0.45) * (y1 - y0)
+            d.polygon([(tx, y1 - th), (tx - th * 0.25, y1), (tx + th * 0.25, y1)], fill=(8, 12, 22, 255))
+        d.rectangle((x0, y1 - (y1 - y0) * 0.12, x1, y1), fill=(40, 48, 70, 255) if snow else (10, 14, 22, 255))
+    shapes(img, trees)
+    if figure > 0:
+        keep = img.copy()
+        hh = (y1 - y0) * (0.25 + 1.9 * fig_close); fy = y1 - (y1 - y0) * 0.05 + fig_close * hh * 0.76
+        cxw = (x0 + x1) / 2
+        shapes(img, lambda d: person(d, cxw, fy, hh, kind="thing", tall=1.25, fill=(4, 4, 8, 255)), alpha=figure, blur=1.2)
+        hx, hy, hr = head_of(cxw, fy, hh, "thing", 1.25)
+        eyes(img, hx, hy, hr, figure, grin=grin)
+        if fig_close > 0.5:   # breath fog and hand on the glass
+            glow(img, hx, hy + hr * 1.6, hr * 0.9, (170, 180, 210), 0.25 * figure)
+        outside = np.ones((CH, CW, 1), np.float32); outside[y0:y1, x0:x1] = 0
+        img[:] = img * (1 - outside) + keep * outside
+    if snow: particles(img, t, "snow", 50, (x0, y0, x1, y1), col=(230, 235, 255), s=0.7)
+    def frame(d):
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), outline=(10, 10, 14, 255), width=22)
+        d.rectangle((mx - 7, y0, mx + 7, y1), fill=(10, 10, 14, 255)); d.rectangle((x0, my - 7, x1, my + 7), fill=(10, 10, 14, 255))
+    shapes(img, frame)
+
+def shaft(img, x0, x1, ytop, floor_x0, floor_x1, col=(120, 150, 230), s=0.16):
+    add_layer(img, lambda d: d.polygon([(x0, ytop), (x1, ytop), (floor_x1, CH), (floor_x0, CH)], fill=col), s, blur=18)
+
+def door(img, x0, y0, x1, y1, open_=0.0, light=(255, 190, 120), leak=1.0, feet=0.0, figure=0.0, fig_kind="adult", fig_eyes=0.0, grin=0.0, t=0.0, swing=1):
+    """A door in the wall. open_ 0..1 swings it inward; light behind it leaks under the gap and spills on the floor."""
+    w = x1 - x0
+    if open_ > 0.01:
+        img[y0:y1, x0:x1] = np.array(light, np.float32) / 255 * 0.55
+        glow(img, (x0 + x1) / 2, y0 + (y1 - y0) * 0.3, w * 0.6, light, 0.5)
+        if figure > 0:
+            def fig(d):
+                h = (y1 - y0) * (0.92 if fig_kind != "thing" else 1.02)
+                return person(d, (x0 + x1) / 2, y1, h, kind=fig_kind, tall=1.3, fill=(5, 4, 6, 255))
+            shapes(img, fig, alpha=figure, blur=1.2)
+            h = (y1 - y0) * (0.92 if fig_kind != "thing" else 1.02)
+            hx, hy, hr = head_of((x0 + x1) / 2, y1, h, fig_kind, 1.3)
+            eyes(img, hx, hy, hr, fig_eyes, grin=grin)
+        add_layer(img, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 + w * 0.9 * open_, CH), (x0 - w * 0.4 * open_, CH)], fill=light), 0.22 * open_, blur=14)
+        pw = w * (1 - 0.85 * open_)
+        if swing > 0:
+            shapes(img, lambda d: d.polygon([(x0, y0), (x0 + pw, y0 - 30 * open_), (x0 + pw, y1 + 30 * open_), (x0, y1)], fill=(22, 16, 14, 255)))
+        else:
+            shapes(img, lambda d: d.polygon([(x1, y0), (x1 - pw, y0 - 30 * open_), (x1 - pw, y1 + 30 * open_), (x1, y1)], fill=(22, 16, 14, 255)))
+    else:
+        shapes(img, lambda d: (d.rectangle((x0, y0, x1, y1), fill=(20, 15, 13, 255)),
+                               d.rectangle((x0 + w * 0.1, y0 + 40, x1 - w * 0.1, y0 + (y1 - y0) * 0.45), outline=(30, 23, 20, 255), width=5),
+                               d.rectangle((x0 + w * 0.1, y0 + (y1 - y0) * 0.52, x1 - w * 0.1, y1 - 40), outline=(30, 23, 20, 255), width=5)))
+        glow(img, x1 - w * 0.14, y0 + (y1 - y0) * 0.52, 7, (255, 220, 160), 0.6)          # knob glint
+        if leak > 0:
+            add_layer(img, lambda d: d.rectangle((x0 + 6, y1 - 7, x1 - 6, y1), fill=light), 1.0 * leak)
+            add_layer(img, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 + w * 0.35, y1 + 170), (x0 - w * 0.35, y1 + 170)], fill=light), 0.16 * leak, blur=16)
+            if feet > 0:   # two shadows breaking the light under the door
+                shapes(img, lambda d: [d.rectangle((cx - 36, y1 - 8, cx + 36, y1 + 1), fill=(0, 0, 0, 255)) for cx in ((x0 + x1) / 2 - 70, (x0 + x1) / 2 + 70)], alpha=feet)
+                shapes(img, lambda d: [d.polygon([(cx - 36, y1), (cx + 36, y1), (cx + 60, y1 + 160), (cx - 60, y1 + 160)], fill=(0, 0, 0, 255)) for cx in ((x0 + x1) / 2 - 70, (x0 + x1) / 2 + 70)], alpha=0.8 * feet, blur=10)
+    shapes(img, lambda d: d.rectangle((x0 - 18, y0 - 18, x1 + 18, y1), outline=(12, 10, 10, 255), width=18))
+
+def room(wall=(16, 20, 34), wall2=(6, 8, 14), floor=(9, 9, 13)):
+    img = canvas(wall, wall2)
+    img[FLOORY:] = canvas(floor, (3, 3, 5))[FLOORY:]
+    add_layer(img, lambda d: d.rectangle((0, FLOORY - 4, CW, FLOORY), fill=(40, 46, 70)), 0.5)
+    return img
+
+# ------------------------------------------------------------------ scenes
+def sc_bedroom(P, t):
+    """Your room at night: window right (moonlight), bed bottom-left with you in it, door left (hall light), closet back wall.
+    door_open, figure (in doorway), fig_kind, eyes, grin, closet (gap 0..1), closet_eyes, lamp (bedside lamp 0..1), snow."""
+    img = room((18, 22, 40), (8, 10, 18))
+    window(img, 560, 330, 820, 760, t, snow=P.get("snow", False), figure=P.get("win_figure", 0), fig_close=P.get("win_close", 0), grin=P.get("win_grin", 0))
+    shaft(img, 560, 820, 760, 300, 760)
+    # closet on back wall
+    cx0, cx1 = 250, 470; gap = P.get("closet", 0)
+    shapes(img, lambda d: (d.rectangle((cx0, 520, cx1, FLOORY), fill=(14, 13, 16, 255)),
+                           [d.line((x, 540, x, FLOORY - 20), fill=(24, 22, 26, 255), width=3) for x in range(cx0 + 20, cx1 - 10, 22)]))
+    if gap > 0:
+        mid = (cx0 + cx1) / 2
+        shapes(img, lambda d: d.rectangle((mid - 70 * gap, 525, mid + 70 * gap, FLOORY - 5), fill=(0, 0, 0, 255)))
+        if P.get("closet_eyes", 0): eyes(img, mid, 690, 60, P["closet_eyes"], grin=P.get("grin", 0))
+        if P.get("fingers", 0):
+            shapes(img, lambda d: [d.line((mid + 70 * gap - 2, y, mid + 70 * gap + 26, y + 6), fill=(150, 150, 160, 255), width=6) for y in (760, 790, 820, 850)], alpha=P["fingers"])
+    door(img, 40, 560, 220, FLOORY, open_=P.get("door_open", 0), light=(255, 180, 110), leak=P.get("leak", 1.0),
+         figure=P.get("figure", 0), fig_kind=P.get("fig_kind", "adult"), fig_eyes=P.get("eyes", 0), grin=P.get("grin", 0), t=t)
+    # bed: you are the lump under the blanket
+    def bed(d):
+        d.rounded_rectangle((-40, 1180, 700, 1420), 40, fill=(10, 10, 15, 255))
+        d.ellipse((60, 1110, 240, 1220), fill=(12, 12, 18, 255))                    # pillow
+        d.rounded_rectangle((120, 1150, 680, 1300), 80, fill=(16, 18, 30, 255))     # blanket over you
+        d.rectangle((-40, 1420, 700, 1600), fill=(5, 5, 7, 255))
+    shapes(img, bed)
+    add_layer(img, lambda d: d.rounded_rectangle((300, 1152, 690, 1175), 20, fill=(90, 110, 170)), 0.35, blur=6)  # moon rim on blanket
+    if P.get("lamp", 0): glow(img, 760, 1100, 120, (255, 170, 90), 0.9 * P["lamp"])
+    fog(img, t, 0.05)
+    return img
+
+def sc_hall(P, t):
+    """Long hallway in one-point perspective, door at the far end. figure 0..1 visibility, dist 0 (far) .. 1 (close), lamp flicker."""
+    img = canvas((10, 12, 20), (4, 4, 8))
+    vx, vy = CW / 2, 760
+    def walls(d):
+        d.polygon([(0, 0), (vx - 120, vy - 260), (vx - 120, vy + 230), (0, CH)], fill=(16, 18, 28, 255))
+        d.polygon([(CW, 0), (vx + 120, vy - 260), (vx + 120, vy + 230), (CW, CH)], fill=(13, 15, 24, 255))
+        d.polygon([(0, CH), (vx - 120, vy + 230), (vx + 120, vy + 230), (CW, CH)], fill=(9, 9, 13, 255))
+        for i, s in enumerate((0.25, 0.5, 0.75)):
+            for side in (-1, 1):   # side doors
+                x = vx + side * (120 + (CW / 2 - 120) * (1 - s) ** 1.6 * 0.95)
+                hh = 480 * (1 - s) + 140
+                d.rectangle((min(x, x + side * 40 * (1 - s)), vy + 230 - (vy + 230 - 0) * 0 - hh * 0.2 - 60, max(x, x + side * 40 * (1 - s)), vy + 230 + 200 * (1 - s)), fill=(8, 8, 12, 255))
+    shapes(img, walls)
+    end_open = P.get("end_open", 0.6)
+    door(img, int(vx - 90), int(vy - 200), int(vx + 90), int(vy + 230), open_=end_open, light=P.get("light", (190, 205, 255)), leak=1)
+    lamp = P.get("lamp", 1.0) * (0.25 if (P.get("flicker", 0) and math.sin(t * 37) * math.sin(t * 13) > 0.6) else 1.0)
+    glow(img, vx, 200, 70, (255, 200, 140), 1.2 * lamp); glow(img, vx, 260, 380, (255, 170, 100), 0.22 * lamp)
+    f = P.get("figure", 0)
+    if f > 0:
+        dist = P.get("dist", 0.0); h = 360 + 1100 * dist ** 1.5; fy = vy + 230 + 420 * dist ** 1.3
+        shapes(img, lambda d: person(d, vx, fy, h, kind=P.get("fig_kind", "thing"), tall=1.3, arms=P.get("arms", "down"), fill=(3, 3, 5, 255)), alpha=f, blur=1.2)
+        hx, hy, hr = head_of(vx, fy, h, P.get("fig_kind", "thing"), 1.3)
+        eyes(img, hx, hy, hr, P.get("eyes", 0) * f, grin=P.get("grin", 0))
+    fog(img, t, 0.08, (140, 150, 200))
+    return img
+
+def sc_frontdoor(P, t):
+    """Front door from inside the dark entryway. Porch light leaks under it; feet (two shadows in the gap), knock (door shakes),
+    door_open, figure, eyes, grin, peep (peephole glows), stairs on the left."""
+    img = room((14, 16, 26), (6, 7, 12))
+    k = P.get("knock", 0); dx = (math.sin(t * 60) * 4 if (t * 3) % 1 < 0.3 else 0) * k
+    door(img, int(250 + dx), 380, int(650 + dx), FLOORY, open_=P.get("door_open", 0), light=(255, 200, 130), feet=P.get("feet", 0),
+         figure=P.get("figure", 0), fig_kind=P.get("fig_kind", "adult"), fig_eyes=P.get("eyes", 0), grin=P.get("grin", 0), t=t)
+    if P.get("door_open", 0) < 0.01:
+        glow(img, 450 + dx, 640, 9, (255, 220, 150), 1.4 * P.get("peep", 0.6))
+    def stairs(d):
+        for i in range(10):
+            y = FLOORY - i * 70
+            d.rectangle((0, y - 70, 190 - i * 14, y), fill=(10 + i, 9, 10, 255))
+            d.line((0, y - 70, 190 - i * 14, y - 70), fill=(40, 40, 55, 255), width=3)
+        d.line((205, 640, 205, FLOORY), fill=(12, 10, 12, 255), width=14)
+    shapes(img, stairs)
+    def coats(d):
+        d.line((790, 600, 790, FLOORY), fill=(10, 9, 10, 255), width=12)
+        d.polygon([(745, 640), (835, 640), (860, 1000), (725, 1000)], fill=(9, 8, 10, 255))
+    shapes(img, coats)
+    fog(img, t, 0.05)
+    return img
+
+def sc_peephole(P, t):
+    """Fisheye view through the peephole: porch light, a figure standing too close. smile 0..1, press 0..1 (face nears the glass)."""
+    img = canvas((40, 30, 22), (14, 10, 8))
+    glow(img, CW / 2, 330, 60, (255, 225, 160), 1.5); glow(img, CW / 2, 330, 320, (255, 180, 100), 0.35)
+    press = P.get("press", 0); h = 900 + 1500 * press; fy = 1300 + 900 * press
+    shapes(img, lambda d: person(d, CW / 2, fy, h, kind="adult", rim=(140, 100, 60, 255), side=1, fill=(10, 7, 6, 255)))
+    hx, hy, hr = head_of(CW / 2, fy, h)
+    eyes(img, hx, hy, hr, P.get("eyes", 0.0), col=(255, 240, 220), grin=P.get("smile", 0))
+    # fisheye: radial distortion + circular mask
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32); cx, cy = CW / 2, CH * 0.45
+    dx, dy = (xx - cx) / 430, (yy - cy) / 430; r = np.sqrt(dx * dx + dy * dy)
+    f = 1 + 0.35 * r * r
+    img = cv2.remap(img, (cx + dx * 430 / f).astype(np.float32), (cy + dy * 430 / f).astype(np.float32), cv2.INTER_LINEAR)
+    mask = np.clip((1.0 - r) * 6, 0, 1)[..., None]
+    return img * mask
+
+def sc_stairs(P, t):
+    """Looking up the stairs into the dark landing. figure at the top (sitting or standing), eyes, grin, light from below."""
+    img = canvas((8, 9, 16), (14, 14, 22))
+    def steps(d):
+        for i in range(12):
+            y = CH - i * 105; inset = i * 26
+            d.rectangle((120 + inset, y - 95, CW - 120 - inset, y), fill=(14 + i, 13 + i, 18 + i, 255))
+            d.line((120 + inset, y - 95, CW - 120 - inset, y - 95), fill=(60, 62, 80, 255), width=4)
+        d.line((110, CH, 110 + 11 * 26, CH - 12 * 105), fill=(20, 18, 20, 255), width=18)
+        for i in range(0, 12, 2):
+            d.line((110 + i * 26, CH - i * 105, 110 + i * 26, CH - i * 105 - 170), fill=(18, 16, 18, 255), width=8)
+    shapes(img, steps)
+    glow(img, CW / 2, CH, 500, (255, 170, 100), 0.35)
+    if P.get("figure", 0) > 0:
+        h = P.get("fh", 560); fy = CH - 11 * 105
+        shapes(img, lambda d: person(d, CW / 2, fy, h, kind=P.get("fig_kind", "thing"), tall=1.4, fill=(3, 3, 5, 255)), alpha=P["figure"], blur=1.2)
+        hx, hy, hr = head_of(CW / 2, fy, h, P.get("fig_kind", "thing"), 1.4)
+        eyes(img, hx, hy, hr, P.get("eyes", 0), grin=P.get("grin", 0))
+    if P.get("wet", 0):
+        for i in range(0, 12):
+            glow(img, CW / 2 + (-30 if i % 2 else 30), CH - i * 105 - 20, 14, (170, 190, 255), 0.5 * P["wet"], sy=0.4)
+    fog(img, t, 0.07)
+    return img
+
+def sc_kitchen(P, t):
+    """Dark kitchen: window over the sink, table centre with a figure sitting at it. fridge (open glow 0..1), figure, eyes, grin, stand (0..1 rises)."""
+    img = room((14, 18, 26), (6, 8, 12), (10, 10, 12))
+    window(img, 340, 360, 640, 700, t)
+    shaft(img, 340, 640, 700, 200, 900, s=0.12)
+    def counters(d):
+        d.rectangle((0, 760, CW, 820), fill=(16, 16, 20, 255)); d.rectangle((0, 820, CW, FLOORY), fill=(10, 10, 13, 255))
+        d.rectangle((40, 360, 240, FLOORY), fill=(13, 13, 16, 255))
+    shapes(img, counters)
+    if P.get("fridge", 0):
+        add_layer(img, lambda d: d.rectangle((40, 360, 240, FLOORY), fill=(200, 230, 255)), 0.5 * P["fridge"])
+        glow(img, 140, 900, 260, (180, 220, 255), 0.4 * P["fridge"])
+    st = P.get("stand", 0); h = 620 + 520 * st * P.get("tall", 0)
+    if P.get("figure", 1):
+        def fig(d):
+            fy = 1330 + 60 * (1 - st)
+            return person(d, 590, fy, h * (0.78 + 0.22 * st), kind="thing" if st > 0.5 else "adult", tall=1 + 0.6 * st, fill=(4, 4, 6, 255))
+        shapes(img, fig, alpha=P.get("figure", 1), blur=1.2)
+        fy = 1330 + 60 * (1 - st); hh = h * (0.78 + 0.22 * st)
+        hx, hy, hr = head_of(590, fy, hh, "thing" if st > 0.5 else "adult", 1 + 0.6 * st)
+        eyes(img, hx, hy, hr, P.get("eyes", 0), grin=P.get("grin", 0))
+    shapes(img, lambda d: (d.rectangle((300, 1160, 880, 1200), fill=(14, 12, 12, 255)), d.rectangle((330, 1200, 350, 1420), fill=(10, 9, 9, 255)),
+                           d.rectangle((830, 1200, 850, 1420), fill=(10, 9, 9, 255))))
+    fog(img, t, 0.05)
+    return img
+
+def sc_living(P, t):
+    """Living room: TV glow, couch with you on it (back of your head), Christmas tree lights optional, figure behind the couch."""
+    img = room((12, 14, 24), (5, 6, 10))
+    tv = P.get("tv", 1.0)
+    shapes(img, lambda d: d.rectangle((300, 560, 700, 820), fill=(6, 6, 8, 255)))
+    if tv:
+        flick = 0.8 + 0.2 * math.sin(t * 23) * math.sin(t * 7)
+        add_layer(img, lambda d: d.rectangle((312, 572, 688, 808), fill=tuple(int(c) for c in P.get("tv_col", (120, 160, 255)))), 0.9 * tv * flick)
+        glow(img, 500, 690, 420, P.get("tv_col", (120, 160, 255)), 0.35 * tv * flick)
+    if P.get("tree", 0):
+        shapes(img, lambda d: d.polygon([(110, 420), (0, 1200), (230, 1200)], fill=(6, 10, 8, 255)))
+        rng = np.random.default_rng(5)
+        for i in range(26):
+            yy = rng.uniform(480, 1180); xx = 110 + rng.uniform(-1, 1) * (yy - 420) * 0.14
+            glow(img, xx, yy, 9, [(255, 80, 60), (255, 200, 80), (80, 200, 255), (120, 255, 120)][i % 4], 1.2 * P["tree"] * (0.6 + 0.4 * math.sin(t * 3 + i)))
+    if P.get("figure", 0):
+        h = P.get("fh", 1150)
+        shapes(img, lambda d: person(d, P.get("fx", 640), 1330, h, kind="thing", tall=1.35, fill=(3, 3, 5, 255)), alpha=P["figure"], blur=1.2)
+        hx, hy, hr = head_of(P.get("fx", 640), 1330, h, "thing", 1.35)
+        eyes(img, hx, hy, hr, P.get("eyes", 0), grin=P.get("grin", 0))
+    def couch(d):
+        d.rounded_rectangle((60, 1150, 840, 1420), 50, fill=(9, 9, 13, 255)); d.rectangle((0, 1420, CW, CH), fill=(4, 4, 6, 255))
+        d.ellipse((380, 1010, 530, 1170), fill=(7, 7, 10, 255))                       # back of your head
+        d.rounded_rectangle((330, 1140, 580, 1300), 60, fill=(7, 7, 10, 255))         # your shoulders
+    shapes(img, couch)
+    add_layer(img, lambda d: d.arc((380, 1010, 530, 1170), 200, 340, fill=(120, 160, 255), width=4), 0.6 * tv, blur=2)
+    fog(img, t, 0.04)
+    return img
+
+def sc_snowyard(P, t):
+    """Outside at night in deep snow: cabin wall/porch light at right, treeline, footprints leading to the door. prints 0..1, figure at treeline."""
+    img = canvas((10, 16, 34), (40, 50, 74))
+    glow(img, 720, 180, 40, (235, 240, 255), 1.2); glow(img, 720, 180, 260, (120, 150, 230), 0.25)
+    def land(d):
+        rng = np.random.default_rng(9)
+        for i in range(18):
+            x = rng.uniform(-40, CW + 40); h = rng.uniform(260, 520)
+            d.polygon([(x, 880 - h), (x - h * 0.28, 900), (x + h * 0.28, 900)], fill=(6, 9, 16, 255))
+        d.rectangle((0, 880, CW, CH), fill=(58, 66, 92, 255))
+        d.rectangle((640, 520, CW, 1280), fill=(14, 12, 14, 255)); d.rectangle((700, 860, 820, 1280), fill=(22, 17, 15, 255))
+    shapes(img, land)
+    img[880:] = img[880:] * np.linspace(0.8, 1.15, CH - 880, dtype=np.float32)[:, None, None]
+    glow(img, 760, 830, 30, (255, 200, 130), 1.4); glow(img, 760, 1000, 330, (255, 170, 90), 0.3)
+    k = P.get("prints", 1.0); n = 14
+    for i in range(int(n * k)):
+        u = i / n; x = 150 + (720 - 150) * u + (14 if i % 2 else -14); y = 960 + (1270 - 960) * u
+        shapes(img, lambda d, x=x, y=y, u=u: d.ellipse((x - 9 - 9 * u, y - 4 - 3 * u, x + 9 + 9 * u, y + 4 + 3 * u), fill=(26, 32, 52, 255)))
+    if P.get("figure", 0):
+        shapes(img, lambda d: person(d, 160, 900, 330, kind="thing", tall=1.4, fill=(3, 4, 8, 255)), alpha=P["figure"], blur=1.2)
+        hx, hy, hr = head_of(160, 900, 330, "thing", 1.4)
+        eyes(img, hx, hy, hr, P.get("eyes", 0))
+    particles(img, t, "snow", 120, (0, 0, CW, CH), col=(230, 235, 255), s=0.6)
+    return img
+
+def sc_face(P, t):
+    """Close-up of the thing in the dark: a head shape against faint backlight, eyes ignite, grin spreads. grin, eyes, red."""
+    img = canvas((6, 6, 10), (2, 2, 4))
+    glow(img, CW / 2, 520, 520, P.get("back", (60, 70, 110)), 0.45)
+    hx, hy, hr = CW / 2 + math.sin(t * 0.9) * 6, 700 + math.sin(t * 0.7) * 5, 330
+    shapes(img, lambda d: (d.ellipse((hx - hr, hy - hr * 1.25, hx + hr, hy + hr * 1.25), fill=(3, 3, 5, 255)),
+                           d.polygon([(hx - hr * 0.6, hy + hr), (hx + hr * 0.6, hy + hr), (hx + hr * 2.2, CH), (hx - hr * 2.2, CH)], fill=(3, 3, 5, 255))))
+    add_layer(img, lambda d: d.arc((hx - hr, hy - hr * 1.25, hx + hr, hy + hr * 1.25), 200, 340, fill=(80, 95, 150), width=5), 0.7, blur=3)
+    eyes(img, hx, hy, hr, P.get("eyes", 1.0), col=P.get("eye_col", (255, 250, 235)), grin=P.get("grin", 1.0))
+    return img
+
+def sc_eye(P, t):
+    """Extreme close-up of your eye in the dark; the pupil widens and the thing is reflected in it. reflect 0..1."""
+    img = canvas((40, 28, 26), (20, 14, 13))
+    cx, cy = CW / 2, 760
+    def lids(d):
+        d.ellipse((cx - 420, cy - 180, cx + 420, cy + 180), fill=(78, 70, 68, 255))
+    shapes(img, lids)
+    img[:] = img * 0.75
+    rr = 165; pr = 50 + 45 * P.get("dilate", 0.5)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32); d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2); a = np.arctan2(yy - cy, xx - cx)
+    iris = (d < rr).astype(np.float32)
+    tex = 0.6 + 0.4 * np.sin(a * 60 + d * 0.05) * np.exp(-d / 220)
+    col = np.stack([0.20 * tex, 0.28 * tex, 0.38 * tex], -1)
+    img[:] = img * (1 - iris[..., None]) + col * iris[..., None]
+    img[d < pr] = 0.01
+    r = P.get("reflect", 0)
+    if r > 0:
+        shapes(img, lambda dr: person(dr, cx + 20, cy + 70, 150, kind="thing", tall=1.3, fill=(200, 190, 170, 255)), alpha=0.35 * r)
+    glow(img, cx - 60, cy - 60, 16, (255, 255, 255), 2.2)
+    lid = Image.new("L", (CW, CH), 0); ImageDraw.Draw(lid).ellipse((cx - 420, cy - 180, cx + 420, cy + 180), fill=255)
+    m = cv2.GaussianBlur(np.asarray(lid, np.float32) / 255, (0, 0), 14)[..., None]
+    skin = canvas((52, 36, 32), (26, 18, 16))
+    img[:] = img * m + skin * (1 - m)
+    glow(img, cx, cy - 300, 600, (90, 110, 180), 0.12)
+    return img
+
+def sc_phone(P, t):
+    """A phone glowing in the dark, held in two hands. Uses the old phone UI (art.phone) for the screen."""
+    from art import phone as ui_phone
+    img = canvas((5, 6, 10), (2, 2, 4))
+    lay = Image.new("RGB", (CW, CH), (0, 0, 0)); d = ImageDraw.Draw(lay)
+    bz = P.get("buzz", 0); dx = math.sin(t * 90) * 6 * bz
+    ui_phone(d, CW / 2 + dx, 760, 0.95, mode=P.get("mode", "lock"), time_=P.get("clock", "3:12"), date=P.get("date", ""),
+             contact=P.get("contact", ""), msgs=P.get("msgs", ()), stamp=P.get("stamp", ""))
+    a = np.asarray(lay, np.float32) / 255
+    img += a * 0.95
+    glow(img, CW / 2, 760, 520, (90, 120, 220), 0.35)
+    shapes(img, lambda dd: (dd.ellipse((90 + dx, 980, 330 + dx, 1500), fill=(10, 9, 10, 255)), dd.ellipse((570 + dx, 980, 810 + dx, 1500), fill=(10, 9, 10, 255))))
+    return img
+
+def _nv_screen(P, t, w=560, h=420):
+    """Night-vision baby-monitor picture of a crib seen from a high corner camera. fig 0..1 (something bent over the crib),
+    look 0..1 (it raises its head to the camera, eyes flare), rock (crib sways), book (it holds an open book)."""
+    from PIL import ImageFont
+    im = Image.new("L", (w, h), 38); d = ImageDraw.Draw(im)
+    d.polygon([(0, h), (0, 150), (w, 120), (w, h)], fill=52)                       # floor
+    sway = math.sin(t * 2.2) * 6 * P.get("rock", 0)
+    cx0, cy0, cx1, cy1 = 120 + sway, 170, 420 + sway, 360
+    d.rectangle((cx0, cy0, cx1, cy1), fill=70)                                     # mattress
+    d.ellipse((cx0 + 60, cy0 + 50, cx0 + 140, cy0 + 120), fill=120)                # baby's head
+    d.rounded_rectangle((cx0 + 110, cy0 + 60, cx0 + 260, cy0 + 150), 40, fill=96)  # blanket
+    for x in range(int(cx0), int(cx1) + 1, 22): d.line((x, cy0 - 40, x, cy1 + 10), fill=150, width=4)   # bars
+    d.line((cx0 - 4, cy0 - 40, cx1 + 4, cy0 - 40), fill=170, width=8); d.line((cx0 - 4, cy1 + 10, cx1 + 4, cy1 + 10), fill=150, width=8)
+    f = P.get("fig", 0); lk = P.get("look", 0)
+    if f > 0:
+        lay = Image.new("L", (w, h), 0); dl = ImageDraw.Draw(lay)
+        hx, hy = 330 + sway - 30 * lk, 150 - 120 * lk
+        dl.polygon([(w + 40, -40), (w + 40, 260), (hx + 30, hy + 40), (hx - 10, hy - 30)], fill=255)          # long bent body from the right
+        dl.ellipse((hx - 46, hy - 60, hx + 46, hy + 54), fill=255)                                         # head
+        for i, ax in enumerate((cx0 + 150, cx1 - 30)):                                                    # thin arms down to the rail
+            dl.line((hx + 20, hy + 40, ax, cy0 - 40), fill=255, width=10)
+            for k in range(4): dl.line((ax, cy0 - 40, ax - 18 + k * 12, cy0 - 8), fill=255, width=4)
+        if P.get("book", 0):
+            dl.polygon([(hx - 90, hy + 70), (hx - 10, hy + 90), (hx - 20, hy + 140), (hx - 100, hy + 120)], fill=255)
+        im.paste(8, mask=lay.point(lambda v: int(v * f)))
+    a = np.asarray(im, np.float32) / 255
+    rng = np.random.default_rng(int(t * 30) % 997)
+    a = a + rng.normal(0, 0.06, a.shape).astype(np.float32)
+    a[::3] *= 0.82                                                                  # scanlines
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    a *= np.clip(1.25 - np.sqrt(((xx - w / 2) / w) ** 2 + ((yy - h / 2) / h) ** 2) * 1.3, 0.2, 1)
+    if P.get("glitch", 0) and (t * 7) % 1 < 0.25:
+        sh = int(rng.integers(-30, 30)); a = np.roll(a, sh, axis=1)
+    rgb = np.stack([a * 0.62, a * 0.95, a * 0.66], -1)
+    if f > 0 and lk > 0:                                                            # eyes flare white in IR
+        ex, ey = 330 + sway - 30 * lk, 150 - 120 * lk
+        for s in (-1, 1):
+            g = np.exp(-(((xx - ex - s * 17) / 7) ** 2 + ((yy - ey) / 6) ** 2)) * 2.2 * lk * f
+            rgb += g[..., None]
+    o = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)); od = ImageDraw.Draw(o)
+    try: fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22)
+    except Exception: fnt = None
+    od.text((16, 12), "CAM 1  NURSERY", fill=(200, 255, 200), font=fnt)
+    od.text((w - 150, h - 36), P.get("clock", "02:17 AM"), fill=(200, 255, 200), font=fnt)
+    if int(t * 2) % 2 == 0: od.ellipse((w - 40, 14, w - 22, 32), fill=(255, 40, 40))
+    return np.asarray(o, np.float32) / 255
+
+def sc_monitor(P, t):
+    """A baby monitor glowing in the dark in your hands: green night-vision screen of your sister's crib, sound LEDs.
+    fig, look, rock, book, glitch (screen params), talk 0..1 (sound LEDs jump), clock."""
+    img = canvas((4, 5, 8), (2, 2, 3))
+    bz = P.get("talk", 0); dx = math.sin(t * 70) * 3 * bz
+    x0, y0, x1, y1 = 140 + dx, 430, 760 + dx, 1180
+    shapes(img, lambda d: (d.rounded_rectangle((x0, y0, x1, y1), 60, fill=(20, 21, 24, 255)),
+                           d.rounded_rectangle((x0 + 520, y0 - 170, x0 + 560, y0 + 20), 18, fill=(18, 19, 22, 255))))
+    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 60, outline=(70, 90, 80), width=3), 0.6, blur=2)
+    scr = _nv_screen(P, t)
+    sx, sy = int(x0 + 30), y0 + 40
+    img[sy:sy + scr.shape[0], sx:sx + scr.shape[1]] = scr
+    glow(img, (x0 + x1) / 2, sy + 210, 480, (90, 200, 120), 0.22)
+    for i in range(5):                                                               # sound level LEDs
+        on = bz > 0 and (0.5 + 0.5 * math.sin(t * 17 + i * 1.3)) > i / 5
+        glow(img, x0 + 210 + i * 50, y0 + 560, 9, (80, 255, 120) if i < 3 else (255, 180, 60), 2.0 if on else 0.15)
+    shapes(img, lambda d: [d.ellipse((x0 + 240 + c * 26, y0 + 620 + r * 26, x0 + 252 + c * 26, y0 + 632 + r * 26), fill=(8, 8, 9, 255)) for r in range(3) for c in range(6)])
+    shapes(img, lambda dd: (dd.ellipse((60 + dx, 960, 300 + dx, 1500), fill=(10, 9, 10, 255)), dd.ellipse((600 + dx, 960, 840 + dx, 1500), fill=(10, 9, 10, 255))))
+    return img
+
+def sc_book(P, t):
+    """An open picture book under a warm bedside lamp. page = the right-hand page number; end=1 prints 'The End.'
+    hand 0..1 (Dad's hand closing it), dark 0..1 (lamp off, moonlight only)."""
+    from PIL import ImageFont
+    dk = P.get("dark", 0)
+    img = canvas((24, 16, 10), (8, 5, 4))
+    glow(img, 620, 200, 380, (255, 170, 90), 0.8 * (1 - dk))
+    glow(img, 450, 800, 700, (80, 100, 170), 0.15 * dk)
+    def pages(d):
+        d.polygon([(90, 520), (450, 560), (450, 1180), (70, 1130)], fill=(205, 186, 150, 255))
+        d.polygon([(450, 560), (810, 520), (830, 1130), (450, 1180)], fill=(222, 204, 168, 255))
+        d.line((450, 560, 450, 1180), fill=(120, 100, 80, 255), width=6)
+        for i in range(7):
+            y = 640 + i * 48
+            d.line((140, y, 400, y + 14), fill=(110, 95, 80, 255), width=9)
+        d.ellipse((540, 620, 740, 800), fill=(60, 50, 60, 255))                     # picture: a moon over a house
+        d.polygon([(560, 900), (640, 830), (720, 900), (720, 980), (560, 980)], fill=(70, 58, 55, 255))
+    shapes(img, pages)
+    try:
+        fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf", 52)
+        fn = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 34)
+    except Exception: fs = fn = None
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    if P.get("end", 0): d.text((650, 1050), "The End.", font=fs, fill=(70, 45, 35, 255), anchor="mm")
+    d.text((780, 1110), str(P.get("page", 12)), font=fn, fill=(70, 55, 45, 255), anchor="mm")
+    d.text((120, 1090), str(P.get("page", 12) - 1), font=fn, fill=(70, 55, 45, 255), anchor="mm")
+    a = np.asarray(lay, np.float32) / 255; m = a[..., 3:4]; img[:] = img * (1 - m) + a[..., :3] * m
+    img[:] = img * (1 - 0.65 * dk)
+    if P.get("hand", 0):
+        shapes(img, lambda dd: dd.rounded_rectangle((640, 1000 - 300 * P["hand"], 900, 1260 - 300 * P["hand"]), 70, fill=(14, 10, 9, 255)), blur=2)
+    fog(img, t, 0.03, (200, 150, 110))
+    return img
+
+def _wave_arm(d, x, sh_y, h, up, side, t, fill):
+    """One raised arm waving from the shoulder (up 0..1)."""
+    if up <= 0: return
+    L = h * 0.36; ang = math.radians(-90 * up + side * (20 + 18 * math.sin(t * 7)) * up)
+    sx = x + side * h * 0.10; sy = sh_y + h * 0.02
+    ex, ey = sx + math.cos(ang) * L * side * (1 - up) + math.sin(-ang) * 0 , sy - L * up + L * (1 - up)
+    ex = sx + side * (L * 0.25 + math.sin(t * 7) * L * 0.18 * up)
+    w = h * 0.022
+    d.polygon([(sx - w, sy), (sx + w, sy), (ex + w * 0.7, ey), (ex - w * 0.7, ey)], fill=fill)
+    d.ellipse((ex - w * 1.6, ey - w * 2.4, ex + w * 1.6, ey + w * 0.6), fill=fill)
+
+def sc_mirror(P, t):
+    """Bathroom mirror at night, one warm vanity light above it. You (left) and your little sister (right) seen from behind in
+    the foreground; your reflections face you inside the mirror. wave (both real arms up 0..1), sis_wave (only her REFLECTION waves),
+    ref_eyes (her reflection's eyes glow), ref_grin, you_still (your reflection turns its head to her 0..1), lean (her reflection
+    leans toward the glass 0..1), light (vanity light 0..1)."""
+    lt = P.get("light", 1.0) * (0.35 if (P.get("flicker", 0) and math.sin(t * 31) * math.sin(t * 11) > 0.55) else 1.0)
+    img = room((22, 20, 26), (8, 8, 11), (12, 11, 13))
+    mx0, my0, mx1, my1 = 150, 330, 750, 1010
+    ref = canvas((26, 30, 44), (10, 11, 16))
+    glow(ref, 450, 330, 260, (255, 190, 120), 0.45 * lt)                       # vanity light reflected
+    shapes(ref, lambda d: d.rectangle((0, 900, CW, CH), fill=(16, 16, 20, 255)))  # reflected back wall/door
+    shapes(ref, lambda d: d.rectangle((560, 470, 720, 900), fill=(10, 10, 13, 255)))   # dark doorway behind you, in the mirror
+    lean = P.get("lean", 0)
+    def refl(d):
+        person(d, 320, 1180, 760, kind="adult", fill=(18, 16, 18, 255), rim=(90, 70, 55, 255), side=1, head_tilt=-0.6 * P.get("you_still", 0))
+        person(d, 560 - 40 * lean, 1180, 560 + 140 * lean, kind="child" if lean < 0.5 else "thing", tall=1.0 + 0.3 * lean,
+               fill=(18, 16, 18, 255), rim=(90, 70, 55, 255), side=-1)
+        _wave_arm(d, 320, 1180 - 760 * 0.80, 760, P.get("wave", 0), 1, t, (18, 16, 18, 255))
+        _wave_arm(d, 560 - 40 * lean, 1180 - (560 + 140 * lean) * 0.80, 560 + 140 * lean, max(P.get("wave", 0), P.get("sis_wave", 0)), -1, t, (18, 16, 18, 255))
+    shapes(ref, refl, blur=1.0)
+    hx, hy, hr = head_of(560 - 40 * lean, 1180, 560 + 140 * lean, "child" if lean < 0.5 else "thing", 1.0 + 0.3 * lean)
+    eyes(ref, hx, hy, hr, P.get("ref_eyes", 0), grin=P.get("ref_grin", 0))
+    img[my0:my1, mx0:mx1] = ref[my0:my1, mx0:mx1] * 0.9
+    add_layer(img, lambda d: d.line((mx0 + 60, my0 + 40, mx0 + 260, my1 - 300), fill=(120, 130, 160), width=30), 0.05, blur=20)  # glass sheen
+    shapes(img, lambda d: d.rectangle((mx0 - 14, my0 - 14, mx1 + 14, my1 + 14), outline=(30, 26, 24, 255), width=16))
+    shapes(img, lambda d: d.rounded_rectangle((330, 250, 570, 290), 16, fill=(40, 34, 30, 255)))
+    glow(img, 450, 290, 30, (255, 220, 160), 1.6 * lt); glow(img, 450, 330, 330, (255, 180, 110), 0.35 * lt)
+    shapes(img, lambda d: (d.rectangle((60, 1040, 840, 1100), fill=(30, 28, 30, 255)), d.rectangle((90, 1100, 810, 1600), fill=(12, 11, 13, 255))))
+    add_layer(img, lambda d: d.line((60, 1040, 840, 1040), fill=(255, 190, 120), width=4), 0.35 * lt, blur=2)
+    def backs(d):   # the real you and your sister, from behind
+        person(d, 290, 1960, 980, kind="adult", fill=(4, 4, 6, 255))
+        person(d, 620, 1960, 700, kind="child", fill=(4, 4, 6, 255))
+        _wave_arm(d, 290, 1960 - 980 * 0.80, 980 * 0.8, P.get("wave", 0), -1, t, (4, 4, 6, 255))
+        _wave_arm(d, 620, 1960 - 700 * 0.80, 700 * 0.8, P.get("wave", 0), 1, t, (4, 4, 6, 255))
+    shapes(img, backs, blur=2.5)
+    for x, h, k in ((290, 980, "adult"), (620, 700, "child")):
+        hx, hy, hr = head_of(x, 1960, h, k)
+        add_layer(img, lambda d, hx=hx, hy=hy, hr=hr: d.arc((hx - hr, hy - hr * 1.15, hx + hr, hy + hr * 1.15), 200, 340, fill=(255, 170, 100), width=4), 0.5 * lt, blur=3)
+    fog(img, t, 0.03, (200, 170, 140))
+    return img
+
+def sc_driveway(P, t):
+    """Looking down from your upstairs window at the driveway: a car idling with its headlights on, fog in the beams.
+    car 0..1 (visible), lights 0..1, blink (headlights flash on/off), honk 0..1 (car rocks), door (driver door open 0..1),
+    figure 0..1 (something standing in the beams), eyes, wave (arm up 0..1), close 0..1 (it walks toward the house)."""
+    img = canvas((8, 12, 26), (22, 26, 40))
+    glow(img, 150, 170, 26, (225, 232, 255), 1.0); glow(img, 150, 170, 200, (100, 130, 210), 0.22)
+    def land(d):
+        rng = np.random.default_rng(21)
+        for i in range(14):
+            x = rng.uniform(-40, CW + 40); h = rng.uniform(140, 300)
+            d.polygon([(x, 560 - h), (x - h * 0.3, 575), (x + h * 0.3, 575)], fill=(5, 8, 14, 255))
+        d.rectangle((0, 560, CW, CH), fill=(12, 16, 20, 255))                                   # lawn
+        d.polygon([(330, 560), (570, 560), (900, CH), (60, CH)], fill=(30, 30, 36, 255))         # driveway
+        d.rectangle((0, 540, CW, 575), fill=(20, 20, 26, 255))                                   # street
+        d.line((690, 300, 690, 560), fill=(8, 8, 10, 255), width=8)                              # street lamp pole
+    shapes(img, land)
+    glow(img, 690, 300, 16, (255, 190, 120), 1.0); glow(img, 690, 520, 140, (255, 160, 80), 0.18, sy=0.5)
+    k = P.get("car", 1.0); L = P.get("lights", 1.0)
+    if P.get("blink", 0) and (t * 2.6) % 1 < 0.45: L *= 0.05
+    rock = math.sin(t * 40) * 5 * P.get("honk", 0) if (t * 1.6) % 1 < 0.5 else 0
+    cx, cy = 450, 1020 + rock
+    if k > 0:
+        def car(d):
+            d.rounded_rectangle((cx - 260, cy - 60, cx + 260, cy + 110), 40, fill=(5, 5, 8, 255))
+            d.polygon([(cx - 170, cy - 60), (cx - 120, cy - 170), (cx + 120, cy - 170), (cx + 170, cy - 60)], fill=(5, 5, 8, 255))
+            d.polygon([(cx - 140, cy - 70), (cx - 105, cy - 150), (cx + 105, cy - 150), (cx + 140, cy - 70)], fill=(16, 20, 30, 255))  # windshield
+            d.rectangle((cx - 270, cy + 100, cx + 270, cy + 140), fill=(3, 3, 5, 255))
+        shapes(img, car, alpha=k)
+        add_layer(img, lambda d: d.arc((cx - 250, cy - 175, cx + 250, cy + 40), 200, 340, fill=(90, 100, 140), width=4), 0.4 * k, blur=3)
+        dd = P.get("door", 0)
+        if dd > 0:   # driver door swings open: dome light glows inside
+            glow(img, cx - 60, cy - 110, 60, (255, 210, 150), 0.9 * dd)
+            shapes(img, lambda d: d.polygon([(cx - 260, cy - 50), (cx - 260 - 140 * dd, cy - 30), (cx - 260 - 140 * dd, cy + 100), (cx - 260, cy + 100)], fill=(4, 4, 6, 255)))
+        if L > 0:   # beams toward the house (toward camera, down-screen)
+            for hx in (cx - 190, cx + 190):
+                add_layer(img, lambda d, hx=hx: d.polygon([(hx - 30, cy + 20), (hx + 30, cy + 20), (hx + (hx - cx) * 1.2 + 260, CH), (hx + (hx - cx) * 1.2 - 260, CH)], fill=(255, 235, 190)), 0.16 * L * k, blur=30)
+                glow(img, hx, cy + 20, 30, (255, 250, 230), 2.4 * L * k); glow(img, hx, cy + 20, 120, (255, 230, 180), 0.5 * L * k)
+            glow(img, cx, cy + 20, 420, (255, 230, 180), 0.08 * L * k, sy=0.4)
+    f = P.get("figure", 0)
+    if f > 0:
+        c = P.get("close", 0); fx = cx - 110 + 40 * c; fy = cy + 250 + 300 * c; fh = 460 + 500 * c
+        rim = None
+        glow(img, fx, fy - fh * 0.55, fh * 0.35, (255, 225, 170), 0.35 * f * L, sy=1.6)   # backlit by the headlights
+        shapes(img, lambda d: person(d, fx, fy, fh, kind="thing", tall=1.3, arms="up" if P.get("wave", 0) > 0.5 else "down",
+                                     rim=rim, side=1, fill=(3, 3, 5, 255)), alpha=f, blur=1.0)
+        hx, hy, hr = head_of(fx, fy, fh, "thing", 1.3)
+        eyes(img, hx, hy, hr, P.get("eyes", 0) * f, grin=P.get("grin", 0))
+    fog(img, t, 0.09, col=(150, 150, 170))
+    def frame(d):   # your window frame from inside
+        d.rectangle((0, 0, CW, 110), fill=(4, 4, 6, 255)); d.rectangle((0, 1500, CW, CH), fill=(4, 4, 6, 255))
+        d.rectangle((0, 0, 60, CH), fill=(4, 4, 6, 255)); d.rectangle((CW - 60, 0, CW, CH), fill=(4, 4, 6, 255))
+        d.rectangle((CW / 2 - 9, 110, CW / 2 + 9, 1500), fill=(5, 5, 7, 255)); d.rectangle((60, 800, CW - 60, 816), fill=(5, 5, 7, 255))
+    shapes(img, frame)
+    add_layer(img, lambda d: d.rectangle((60, 1490, CW - 60, 1500), fill=(80, 90, 130)), 0.4, blur=4)
+    return img
+
+def xmas_lights(img, pts, t, s=1.0, seed=3):
+    """A string of small coloured Christmas bulbs along a list of points (twinkling)."""
+    cols = [(255, 70, 50), (255, 200, 80), (80, 190, 255), (120, 255, 130)]
+    shapes(img, lambda d: d.line(pts, fill=(10, 10, 10, 255), width=3))
+    for i, (x, y) in enumerate(pts):
+        k = s * (0.65 + 0.35 * math.sin(t * 2.6 + i * 1.7 + seed))
+        glow(img, x, y, 7, cols[i % 4], 1.6 * k); glow(img, x, y, 40, cols[i % 4], 0.2 * k)
+
+def gift_pile(img, boxes, tint=(255, 190, 120), lit=1.0):
+    """Wrapped presents as dark boxes with a ribbon cross catching the light. boxes = [(x0, y0, x1, y1), ...]."""
+    def draw(d):
+        for i, (x0, y0, x1, y1) in enumerate(boxes):
+            d.rectangle((x0, y0, x1, y1), fill=[(58, 16, 18, 255), (16, 42, 26, 255), (52, 40, 18, 255)][i % 3])
+    shapes(img, draw)
+    for x0, y0, x1, y1 in boxes:   # paper sheen from the warm light
+        add_layer(img, lambda d, b=(x0, y0, x1, y1): d.rectangle((b[0], b[1], b[2], b[1] + 10), fill=tint), 0.18 * lit, blur=4)
+    def ribbons(d):
+        for x0, y0, x1, y1 in boxes:
+            cx = (x0 + x1) / 2; cy = (y0 + y1) / 2
+            d.rectangle((cx - 5, y0, cx + 5, y1), fill=tint); d.rectangle((x0, cy - 5, x1, cy + 5), fill=tint)
+            d.ellipse((cx - 22, y0 - 16, cx - 2, y0 + 2), outline=tint, width=5); d.ellipse((cx + 2, y0 - 16, cx + 22, y0 + 2), outline=tint, width=5)
+    add_layer(img, ribbons, 0.55 * lit, blur=1)
+
+def sc_giftcloset(P, t):
+    """The hall closet where presents get wrapped: closed door with warm light under it, Christmas lights around the frame,
+    presents stacked on both sides. hum 0..1 (the light under the door breathes with the humming), feet (shadows break the
+    light), tag 0..1 (a gift tag slides out under the door), open (door ajar), figure/eyes/grin (in the gap), dark (lights die 0..1)."""
+    img = room((30, 22, 28), (12, 9, 12), (16, 12, 13))
+    dk = 1 - 0.85 * P.get("dark", 0)
+    glow(img, 450, 300, 70, (255, 200, 140), 0.9 * dk); glow(img, 450, 420, 420, (255, 170, 110), 0.22 * dk)   # hall night-light above the closet
+    hum = P.get("hum", 0); breathe = 1 + 0.35 * hum * math.sin(t * 5.5) * math.sin(t * 1.3 + 0.5)
+    x0, y0, x1, y1 = 300, 520, 600, FLOORY
+    door(img, x0, y0, x1, y1, open_=P.get("open", 0), light=(255, 185, 110), leak=1.0 * breathe * dk, feet=P.get("feet", 0),
+         figure=P.get("figure", 0), fig_kind="thing", fig_eyes=P.get("eyes", 0), grin=P.get("grin", 0), t=t)
+    if P.get("gap_eyes", 0):   # something looking out through the gap of the barely open door
+        eyes(img, x1 - 15, 820, 30, P["gap_eyes"], grin=P.get("grin", 0))
+    n = 22; pts = []
+    for i in range(n + 1):
+        u = i / n
+        if u < 0.35: pts.append((x0 - 34, y1 - 40 - (y1 - 40 - (y0 - 34)) * u / 0.35))
+        elif u < 0.65: pts.append((x0 - 34 + (x1 - x0 + 68) * (u - 0.35) / 0.3, y0 - 34 + 14 * math.sin((u - 0.35) / 0.3 * math.pi)))
+        else: pts.append((x1 + 34, y0 - 34 + (y1 - 40 - (y0 - 34)) * (u - 0.65) / 0.35))
+    xmas_lights(img, pts, t, 1.0 * dk)
+    gift_pile(img, [(60, 1120, 230, 1240), (90, 1020, 210, 1120), (700, 1100, 860, 1240), (730, 990, 830, 1100), (640, 1160, 720, 1240)], lit=dk)
+    tg = P.get("tag", 0)
+    if tg > 0:
+        tx = 450 + 40 * tg; ty = y1 + 10 + 120 * tg
+        add_layer(img, lambda d: d.polygon([(tx - 110, ty - 30), (tx + 95, ty - 30), (tx + 120, ty), (tx + 95, ty + 30), (tx - 110, ty + 30)], fill=(225, 215, 195)), 0.85 * tg)
+        add_layer(img, lambda d: d.line((tx - 135, ty, tx - 110, ty), fill=(200, 40, 40), width=5), 0.8 * tg)
+        try:
+            from PIL import ImageFont as _F
+            f = _F.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf", 26)
+            lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); ImageDraw.Draw(lay).text((tx + 5, ty), P.get("tag_text", "for you"), font=f, fill=(60, 30, 25, int(255 * tg)), anchor="mm")
+            a = np.asarray(lay, np.float32) / 255; m = a[..., 3:4]; img[:] = img * (1 - m) + a[..., :3] * m
+        except Exception: pass
+    img[:] = img * (0.35 + 0.65 * dk)
+    fog(img, t, 0.04, (220, 170, 130))
+    return img
+
+def sc_stairview(P, t):
+    """From the top of the stairs, through the banister, down into the living room: Christmas tree lights, Grandma asleep on the
+    couch under a blanket. eyes 0..1 (her eyes are open, two small glints), shh 0..1 (a finger raised to her lips), tree 0..1,
+    empty 0..1 (couch empty), closet_glow 0..1 (warm light from the hall closet spilling at left)."""
+    img = canvas((10, 10, 18), (6, 6, 10))
+    def lower(d):
+        d.rectangle((0, 760, CW, CH), fill=(12, 11, 15, 255))                       # living-room floor seen from above
+        d.rectangle((0, 600, CW, 760), fill=(15, 14, 20, 255))                       # far wall
+    shapes(img, lower)
+    tr = P.get("tree", 1.0)
+    shapes(img, lambda d: d.polygon([(170, 430), (40, 900), (300, 900)], fill=(6, 10, 8, 255)))
+    rng = np.random.default_rng(7)
+    for i in range(30):
+        yy = rng.uniform(480, 880); xx = 170 + rng.uniform(-1, 1) * (yy - 430) * 0.26
+        glow(img, xx, yy, 8, [(255, 80, 60), (255, 200, 80), (80, 200, 255), (120, 255, 120)][i % 4], 1.3 * tr * (0.6 + 0.4 * math.sin(t * 3 + i)))
+    glow(img, 170, 700, 300, (255, 170, 110), 0.18 * tr)
+    if P.get("closet_glow", 0):
+        glow(img, 40, 700, 220, (255, 180, 100), 0.35 * P["closet_glow"] * (1 + 0.3 * math.sin(t * 5.5)))
+    em = P.get("empty", 0)
+    glow(img, 600, 1010, 300, (255, 160, 100), 0.22 * tr, sy=0.6)   # tree light washing over the couch
+    def couch(d):
+        d.rounded_rectangle((330, 900, 860, 1130), 50, fill=(10, 9, 13, 255))        # couch back
+        d.rounded_rectangle((330, 1020, 860, 1180), 40, fill=(13, 12, 17, 255))      # seat
+        d.rounded_rectangle((300, 960, 380, 1180), 30, fill=(9, 8, 12, 255)); d.rounded_rectangle((810, 960, 890, 1180), 30, fill=(9, 8, 12, 255))
+    shapes(img, couch)
+    if em < 1:
+        def gran(d):
+            d.ellipse((380, 960, 470, 1040), fill=(20, 18, 22, 255))                 # head on the armrest
+            d.ellipse((392, 944, 452, 984), fill=(26, 24, 28, 255))                  # hair bun
+            d.rounded_rectangle((440, 985, 820, 1075), 45, fill=(52, 34, 44, 255))   # blanket mound
+            for x in range(470, 810, 34): d.line((x, 990, x + 10, 1070), fill=(70, 46, 58, 255), width=3)   # knit lines
+            if P.get("shh", 0) > 0:
+                k = P["shh"]; d.line((470, 1060, 452, 1060 - 50 * k), fill=(20, 18, 22, 255), width=12)
+        shapes(img, gran, alpha=1 - em, blur=1.2)
+        add_layer(img, lambda d: d.arc((380, 960, 470, 1040), 150, 260, fill=(255, 150, 110), width=4), 0.5 * tr * (1 - em), blur=2)
+        if P.get("eyes", 0):
+            for ex in (412, 438):
+                glow(img, ex, 1000, 4, (255, 245, 225), 1.6 * P["eyes"] * (1 - em)); glow(img, ex, 1000, 14, (255, 230, 200), 0.2 * P["eyes"] * (1 - em))
+    def rail(d):   # banister in the foreground
+        d.rectangle((0, 1320, CW, 1370), fill=(5, 4, 5, 255))
+        for x in range(60, CW, 170): d.rectangle((x, 0, x + 16, 1330), fill=(4, 3, 4, 255))
+        d.rectangle((0, 1370, CW, CH), fill=(7, 6, 8, 255))
+    shapes(img, rail, blur=3.5)
+    add_layer(img, lambda d: [d.line((x + 14, 300, x + 14, 1320), fill=(255, 160, 110), width=3) for x in range(60, CW, 170)], 0.12 * tr, blur=3)
+    fog(img, t, 0.05, (190, 160, 150))
+    return img
+
+def dog(d, x, fy, h, fill=INK, head_turn=0.0, hackles=0.0):
+    """Silhouette of a medium dog sitting on its haunches, facing the camera, paws at (x, fy), height h."""
+    w = h * 0.5
+    d.ellipse((x - w * 0.75, fy - h * 0.45, x + w * 0.75, fy + h * 0.03), fill=fill)                    # haunches
+    d.polygon([(x - w * 0.55, fy - h * 0.25), (x - w * 0.42, fy - h * 0.62), (x - w * 0.2, fy - h * 0.72), (x + w * 0.2, fy - h * 0.72),
+               (x + w * 0.42, fy - h * 0.62), (x + w * 0.55, fy - h * 0.25)], fill=fill)               # chest
+    for s_ in (-1, 1):                                                                                   # front legs + paws
+        d.rectangle((x + s_ * w * 0.22 - w * 0.09, fy - h * 0.40, x + s_ * w * 0.22 + w * 0.09, fy), fill=fill)
+        d.ellipse((x + s_ * w * 0.22 - w * 0.14, fy - h * 0.05, x + s_ * w * 0.22 + w * 0.14, fy + h * 0.02), fill=fill)
+    if hackles > 0:                                                                                      # raised fur along the shoulders
+        for i in range(11):
+            u = (i - 5) / 5; bx = x + u * w * 0.45; by = fy - h * 0.66 + abs(u) * h * 0.04
+            d.polygon([(bx - w * 0.05, by), (bx + w * 0.05, by), (bx + u * w * 0.08, by - h * 0.08 * hackles)], fill=fill)
+    hx = x + head_turn * w * 0.2; hy = fy - h * 0.80; hr = h * 0.17
+    d.ellipse((hx - hr, hy - hr, hx + hr, hy + hr * 0.95), fill=fill)
+    d.ellipse((hx - hr * 0.5, hy + hr * 0.1, hx + hr * 0.5, hy + hr * 1.25), fill=fill)                # muzzle
+    for s_ in (-1, 1):                                                                                   # floppy ears hanging at the sides
+        d.polygon([(hx + s_ * hr * 0.55, hy - hr * 0.85), (hx + s_ * hr * 1.3, hy - hr * 0.35), (hx + s_ * hr * 1.15, hy + hr * 0.7), (hx + s_ * hr * 0.75, hy + hr * 0.55)], fill=fill)
+    return hx, hy, hr
+
+def sc_porch(P, t):
+    """From your upstairs window down at the front yard: porch roof edge at the bottom with the porch light under it,
+    the front walk, lawn, mailbox, a bare tree, a street lamp far off, moon.
+    light 0..1 (porch light; set click to flicker it off), dog 0..1 (Grandpa's dog sitting on the lawn, facing the house),
+    dog_eyes 0..1 (eyeshine), growl 0..1 (hackles up + dog trembles), leash 0..1 (leash trailing behind it on the grass),
+    close 0..1 (dog nearer the porch), walker 0..1 (an old man walking the dog away down the street), stare (dog looks up at your window)."""
+    img = canvas((7, 11, 24), (18, 22, 34))
+    glow(img, 700, 190, 30, (228, 234, 255), 1.1); glow(img, 700, 190, 230, (100, 130, 210), 0.24)
+    def land(d):
+        rng = np.random.default_rng(33)
+        for i in range(12):
+            x = rng.uniform(-40, CW + 40); h = rng.uniform(120, 260)
+            d.polygon([(x, 600 - h), (x - h * 0.3, 612), (x + h * 0.3, 612)], fill=(5, 8, 14, 255))
+        d.rectangle((0, 600, CW, CH), fill=(13, 18, 20, 255))                                   # lawn
+        d.rectangle((0, 585, CW, 615), fill=(20, 20, 26, 255))                                  # street
+        d.polygon([(410, 612), (490, 612), (560, 1330), (340, 1330)], fill=(22, 23, 29, 255))   # front walk
+        d.line((140, 330, 140, 600), fill=(8, 8, 10, 255), width=7)                            # street lamp
+        d.rectangle((640, 560, 652, 660), fill=(6, 6, 9, 255)); d.rounded_rectangle((612, 520, 690, 572), 14, fill=(6, 6, 9, 255))  # mailbox
+        tx, ty = 200, 980                                                                       # bare tree on the lawn
+        d.polygon([(tx - 14, ty), (tx + 14, ty), (tx + 6, ty - 420), (tx - 6, ty - 420)], fill=(4, 5, 8, 255))
+        for a, L in ((-0.9, 230), (-0.5, 260), (0.4, 240), (0.9, 200), (-0.2, 300), (0.15, 280)):
+            y0 = ty - 200 - abs(a) * 120
+            d.line((tx, y0, tx + math.sin(a) * L, y0 - math.cos(a) * L), fill=(4, 5, 8, 255), width=6)
+    shapes(img, land)
+    glow(img, 140, 330, 14, (255, 190, 120), 0.9); glow(img, 140, 580, 120, (255, 160, 80), 0.15, sy=0.5)
+    L = P.get("light", 1.0)
+    if P.get("click", 0):   # buzz, then dies
+        c = P["click"]; L = L * (1 if (t * 9) % 1 < 0.6 else 0.3) if c < 0.5 else L
+    if L > 0:   # porch light pool on the walk and lawn below the roof edge
+        glow(img, 450, 1330, 380, (255, 190, 120), 0.55 * L, sy=0.55)
+        glow(img, 450, 1300, 160, (255, 215, 160), 0.45 * L, sy=0.5)
+    wk = P.get("walker", 0)
+    if wk > 0:
+        wx = 300 + 40 * math.sin(t * 0.3)
+        shapes(img, lambda d: (person(d, wx, 606, 120, kind="adult", fill=(4, 4, 7, 255)), dog(d, wx + 46, 606, 40, fill=(4, 4, 7, 255)),
+                               d.line((wx + 14, 540, wx + 46, 580), fill=(4, 4, 7, 255), width=2)), alpha=wk)
+    dk = P.get("dog", 0)
+    if dk > 0:
+        c = P.get("close", 0); g = P.get("growl", 0)
+        dx = 640 - 20 * c + (math.sin(t * 55) * 2.5 * g); dfy = 1080 + 170 * c; dh = 190 + 130 * c
+        if P.get("leash", 0):
+            k = P["leash"]
+            shapes(img, lambda d: d.line([(dx - 4, dfy - dh * 0.72), (dx - 60, dfy - dh * 0.2), (dx - 140, dfy + 8), (dx - 260, dfy - 10), (dx - 420 * k, dfy - 70)],
+                                         fill=(3, 3, 5, 255), width=4), blur=0.6)
+        if L > 0: glow(img, dx, dfy - dh * 0.5, dh * 0.7, (255, 200, 140), 0.18 * L)   # rim from the porch light
+        res = {}
+        add_layer(img, lambda d: dog(d, dx + 3, dfy - 3, dh, fill=(70, 85, 130), hackles=g), 0.5 * dk, blur=2)
+        shapes(img, lambda d: res.update(h=dog(d, dx, dfy, dh, fill=(3, 3, 5, 255), hackles=g)), alpha=dk, blur=0.8)
+        hx, hy, hr = res["h"]
+        ek = P.get("dog_eyes", 0) * dk
+        if ek > 0:
+            up = -hr * 0.15 if P.get("stare", 0) else 0
+            for s_ in (-1, 1):
+                glow(img, hx + s_ * hr * 0.36, hy + up, hr * 0.13, (200, 255, 190), 2.6 * ek)
+                glow(img, hx + s_ * hr * 0.36, hy + up, hr * 0.5, (120, 220, 140), 0.25 * ek)
+    fog(img, t, 0.08, col=(150, 150, 175))
+    def frame(d):   # porch roof edge + your window frame from inside
+        d.polygon([(0, 1360), (CW, 1360), (CW, 1500), (0, 1500)], fill=(5, 5, 8, 255))
+        d.rectangle((0, 0, CW, 110), fill=(4, 4, 6, 255)); d.rectangle((0, 1500, CW, CH), fill=(4, 4, 6, 255))
+        d.rectangle((0, 0, 60, CH), fill=(4, 4, 6, 255)); d.rectangle((CW - 60, 0, CW, CH), fill=(4, 4, 6, 255))
+        d.rectangle((CW / 2 - 9, 110, CW / 2 + 9, 1500), fill=(5, 5, 7, 255)); d.rectangle((60, 800, CW - 60, 816), fill=(5, 5, 7, 255))
+    shapes(img, frame)
+    if L > 0:   # the fixture itself glows on the roof edge (seen from above)
+        glow(img, 450, 1368, 14, (255, 235, 190), 2.2 * L); glow(img, 450, 1368, 60, (255, 190, 120), 0.5 * L)
+    add_layer(img, lambda d: d.rectangle((60, 1352, CW - 60, 1360), fill=(255, 190, 120)), 0.25 * L, blur=4)
+    return img
+
+def sc_black(P, t):
+    img = canvas((3, 3, 5), (0, 0, 0))
+    if P.get("red", 0): glow(img, CW / 2, CH / 2, 600, (160, 10, 10), 0.3 * P["red"])
+    return img
+
+SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
+          "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
+          "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch}
+
+def render(scene, P, t):
+    img = SCENES[scene](P, t)
+    if scene not in ("black",):
+        bloom(img, P.get("bloom", 0.55))
+    return np.clip(grade(img), 0, 1)

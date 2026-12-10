@@ -1,0 +1,33 @@
+# STYLE CHANGE 2026-12-09: every new Reel uses engine v2 (style="noir", engine/film2.py + engine/noir.py). The user found the old cartoon style sloppy. See README.md "Engine v2".
+
+# Plan (ig-plan) - Wed 2026-12-09 to Sun 2026-12-13
+
+Runs every 2 h, one Reel per run. Follow this slate in order; skip anything already posted (check log.md).
+Shape that wins (log.md leaderboard): a trusted person or private family ritual that something else knows, ordinary home at night, impossibility in the first 2 s, binary vote at the end. Analog/object/rules concepts are paused as main slots. Carousels paused.
+Never reuse the "text message proves the person is somewhere else" twist.
+
+## Due first
+1. Secret Knock spin-off (due by 2026-12-10, same shape, new ritual): "Mom taps your door frame twice every night. Tonight it tapped three times." Mom is on a night shift. Vote: OPEN / PRETEND (to sleep).
+2. Sleepover Part 2 (HIDE 3-0, eligible after 09:10 UTC 2026-12-10). Open with "You voted hide." Put "But" or a number by word 4 so hookscore clears 75.
+3. Mom at the Table Part 2 (RUN 1-0, eligible after 09:10 UTC 2026-12-10).
+4. Secret Knock Part 3 once KNOCK/SILENT has ~12 h of votes.
+
+## Slate (fresh Part 1s, each a new ritual/monster/twist)
+5. [TAKEN by the live session 2026-12-09 ~23:00 UTC, first Reel in the new noir style] Family code word: only for emergencies. Something outside the window just said it, in your little brother's voice. Vote: ANSWER / CURTAINS.
+6. [TAKEN 2026-12-09 23:25 UTC as Page 13] Bedtime story: Dad reads the same book every night and stops on page 12. Tonight the baby monitor reads page 13. Vote: CHECK / STAY.
+7. [TAKEN 2026-12-10 00:05 UTC as The Wave] Mirror (trend: wrong reflection): you and your sister wave goodnight in the hall mirror every night. Tonight her reflection waves first. Vote: WAVE / RUN.
+8. [TAKEN 2026-12-10 00:15 UTC as Two Honks, Trial Reel E1] Two honks: Dad always honks twice before pulling in. Two honks, headlights in the driveway. His car's been in the garage all night. Vote: LOOK / LIGHTS OFF.
+9. [TAKEN 2026-12-10 01:36 UTC as Grandma's Carol] Christmas angle: Grandma hums the same carol while she wraps presents at 2 AM. The humming is coming from inside the closed gift closet. Vote: OPEN / HUM BACK.
+10. Advent calendar: every morning Mom leaves one chocolate in the next little door, and you open it before school. At 3 AM you hear a tiny door click, then another. Tomorrow's door is open and there's a tooth-sized hole bitten in the cardboard from the inside. Vote: CHECK / STAY IN BED.
+11. [TAKEN 2026-12-10 ~02:40 UTC as Porch Light; jumped ahead of #10 because object concepts underperform] Grandpa's porch-light rule: if the porch light is on, he's still out walking the dog; he switches it off when he's in. Light goes off at 11. He's still out there, on the lawn, waving. Vote: LIGHT ON / LOCK UP.
+12. Lullaby on the phone: Mom sings the same two lines to you on video call every night she's travelling. Tonight she sings a third line. Not the twist "text proves elsewhere": she's on screen, and something behind her camera is mouthing the words with her. Vote: HANG UP / TELL HER.
+
+## Experiments (every 4th Reel, posted as Trial Reels; normal on YouTube)
+- E1: a 25-second version: hook, 4 beats, vote. Tests whether shorter lifts average watch % above Secret Knock's 54%.
+- E2: same family shape but the vote is 4 letters (A-D) to test whether more options get more comments (Extra Gift got 0 votes, so this is the risky one).
+
+## Stories
+First run after 8 AM and after 6 PM Hawaii time: 15-30 s teaser of the newest Reel ending on "VOTE ON THE REEL" or "PART 2 TONIGHT".
+
+## Engagement (by hand, Windsor can't comment elsewhere)
+See comments_to_post.md.

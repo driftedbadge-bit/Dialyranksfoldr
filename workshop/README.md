@@ -1,0 +1,35 @@
+# Daily Ranks video factory
+
+Short-form "What if" horror stories for YouTube Shorts and Instagram Reels.
+
+- `engine/` - the code that draws and renders each video (Python, Pillow, numpy, ffmpeg)
+- `engine/stories.py` - the stories; add a new dict and run `python3 engine/run.py out`
+- `videos/` - finished videos (public so they can be posted by link)
+- `captions/` - captions checked with the instagram-agent-skill caption linter and humanizer
+
+Every video ends with a two-word choice. Part 2 follows whatever wins in the comments.
+
+## Engine v2 ("noir") - use this for every new Reel (from 2026-12-09)
+The user asked for a cleaner, more professional look like the big TikTok/Reels/Shorts horror accounts. v1 (film.py, art.py stick figures) is kept only for old stories.
+- `engine/noir.py` - cinematic night scenes made of light: moonlight, light leaking under doors, lamps, fog, bloom, silhouettes with glowing eyes. Scenes: `bedroom`, `hall`, `frontdoor`, `peephole`, `stairs`, `kitchen`, `living`, `snowyard`, `face`, `eye`, `phone`, `monitor` (night-vision baby monitor), `book` (picture book under a lamp), `mirror` (bathroom mirror, reflections act on their own), `driveway` (from your upstairs window: car with headlights, driver door, figure in the beams), `black` (params documented in each function's docstring). Add new scenes in the same style (dark silhouettes + real light sources), never cartoon faces.
+- `engine/film2.py` - renderer: punch-in on every cut, handheld drift, shake + chromatic split on scares, grain, vignette, filmic contrast; TikTok-style captions (Montserrat Black, 1-3 words, spoken word pops gold); Anton hook card; red "PART N" pill; clean vote card.
+- Story dict: add `style="noir"`; `text` is plain narration (`*word*` = gold highlight, `|` not needed); `say` = the thing speaking; `hook` + `card` on the first shot. Picture should change every 1.5-2 s: use several short shots rather than one long one.
+
+## Story teasers
+`python3 engine/teaser.py videos/NN-name-partK.mp4 stories/NN-name-partK-teaser.mp4 --secs 24 --line "VOTE ON THE REEL"` cuts the first N seconds and ends on a 3 s held frame with a burned-in line (Stories are 3-60 s; stickers aren't possible via the API).
+
+## Run rules learned from our own numbers (2026-12-10, user: "evolve and become better")
+Every hourly run follows these on top of the scheduled prompt. Update this section when the numbers change.
+
+**Posting reliability**
+1. Before posting, run `python3 engine/prepost.py videos/NN-name-partK.mp4 --fix` (Meta-safe encode: closed GOP, ~4.5 Mbps, AAC 48 kHz, faststart). Keep the file under 20 MB when you can (`-b:v 3000k` is fine for our dark scenes), so it can also be served from jsDelivr.
+2. **Media host (from 2026-12-10):** Instagram's servers can no longer fetch from raw.githubusercontent.com. Use the GitHub Pages URL `https://dailyranks.github.io/Ranksfolder/<path>` (e.g. `.../videos/14-porch-light-part1.mp4`) for Instagram and YouTube. Pages has to be switched on once by the user (repo Settings > Pages > Deploy from a branch > main, / (root)); `.nojekyll` is in the repo so files are served as-is. A new push takes ~1-2 min to appear on Pages, so post a minute or two after pushing. If Pages is not on yet, notify the user instead of retrying raw URLs. Old rule, kept for reference: post with an immutable URL: `https://raw.githubusercontent.com/dailyranks/Ranksfolder/<commit-sha>/<path>`. If Instagram returns `container status: ERROR` or "could not fetch media from this URI", the problem is the host, not the file (diagnosed 2026-12-10: Meta's fetcher can no longer download from raw.githubusercontent.com). jsDelivr does NOT work as a fallback: it refuses GitHub repos over 50 MB and ours is ~740 MB. Don't retry the same host in the same run; the fix is a different public host (see log.md).
+3. **Pending Instagram Reels go first.** If `log.md` lists a Reel under "Pending Instagram", the next run posts that one (one try) instead of rendering a new Reel. Don't stack more unposted Reels behind it.
+4. If every Instagram attempt fails across 2 runs in a row (different files and hosts), treat it as a platform/Windsor problem: stop Instagram attempts, notify the user, and keep doing comments, YouTube and research. Windsor support ticket 68708977 covers the 2026-12-10 failures.
+
+**What makes a Reel do well (our data, 15 Reels)**
+5. Space Instagram Reels 60+ min apart. The two posted 35-40 min after another Reel (Page 13, The Wave) got 17-48 views; Two Honks, posted 60 min after the previous one, got 123.
+6. Length 30-38 s for a Part 1. Two Honks (32.7 s) holds ~35% on average; The Wave (47.5 s) ~21%, Grandma's Carol (51.9 s) ~19%. Cut the setup to 2 lines max: hook, one line of ritual, then the break.
+7. The threat must be visible and moving in the first frame (a silhouette in light, eyes, something already wrong), not just a mood shot. The best noir hold (Two Honks) opens on headlights and a honk.
+8. Keep the winning shape: a parent/grandparent's private ritual faked by something in or at the house, binary vote. Rotate who is faked and *how* it's faked (sound, light, gesture, object), and stop opening every story with "X is somewhere else": use it at most every other Reel.
+9. Noir vs old style: the old-style family Reels still hold longer (15-22 s) than noir ones (9-11 s). Noir stays (the user asked for it), but every run improves one thing that makes noir easier to read on a phone: brighter rim light on silhouettes, bigger subjects, fewer near-black frames.
