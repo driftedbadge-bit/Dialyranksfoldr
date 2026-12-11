@@ -175,3 +175,7 @@ countdowns, fact videos, quizzes or "most searched" lists. The ranks template an
 - Every flash shot gets an automatic HUSH (room drops 0.55 s before the scare). Put "..." before the reveal line; one-word sentences on the peak.
 - Hook shot: zoom >= 1.3 on the impossible thing so it reads at phone size.
 - After every render: sound.report() on the final wav (no PHONE-INAUDIBLE, nothing QUIET) and look at the spectrogram.
+- REAL FOLEY (user allowed CC0, 2026-12-11): workshop/sfx_cc0/ holds Kenney RPG Audio + Impact Sounds (CC0, SOURCES.md). New sfx names:
+  steps (recorded wood floor), steps_snow, steps_carpet, steps_grass, steps_concrete, steps_slow (pitched down, heavy: something big),
+  door_open, door_close, cloth, latch, glass, thud_wood; `creak` is now a recorded creak pitched down 4 semitones. Synthesis stays for
+  stings, drones, bells, radio. Add more only from clearly CC0 packs and list them in SOURCES.md.

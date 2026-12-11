@@ -1,4 +1,4 @@
-import wave
+import wave, os
 import numpy as np
 
 SR = 44100
@@ -63,6 +63,28 @@ def report(path, events, png=None):
         plt.tight_layout(); plt.savefig(png, dpi=80); plt.close()
     return rows, clip
 
+# ---- real recorded CC0 foley (Kenney packs, workshop/sfx_cc0/SOURCES.md). Recorded sounds beat synthesis for footsteps, doors,
+# creaks and cloth; synthesis stays for tonal/abstract things (stings, drones, bells, radio).
+_CC0_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sfx_cc0")
+_CC0_CACHE = {}
+def _cc0(pattern, rng):
+    """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
+    import glob, subprocess
+    files = sorted(glob.glob(os.path.join(_CC0_DIR, pattern)))
+    if not files: return None
+    f = files[int(rng.random() * len(files))]
+    if f not in _CC0_CACHE:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+        a = np.frombuffer(raw, np.float32).astype(np.float64)
+        _CC0_CACHE[f] = a / (np.abs(a).max() + 1e-9)
+    return _CC0_CACHE[f]
+
+def _pitch(a, semis):
+    """Resample-based pitch/speed change (down = slower, heavier, creepier)."""
+    if not semis: return a
+    r = 2 ** (semis / 12.0); idx = np.arange(0, len(a) - 1, r)
+    return np.interp(idx, np.arange(len(a)), a)
+
 def build(total, events, kind, horror, path, seed=0, voice=None):
     n = int(SR * total); out = np.zeros(n); rng = np.random.default_rng(seed)
     t = np.arange(n) / SR
@@ -121,6 +143,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(sw, at - 0.45, 0.35)
             tt3, e3 = env(0.6, 0.002, 6)
             add(np.sin(2 * np.pi * np.cumsum(2600 + 900 * np.sin(2 * np.pi * 7 * tt3)) / SR) * e3 * (0.6 + 0.4 * rng.random(len(tt3))), at, 0.05)
+        elif name.startswith("steps") and _cc0("kenney_impactsounds/footstep_wood_*.ogg", rng) is not None:
+            # recorded footsteps: steps (wood floor), steps_snow, steps_carpet, steps_slow (heavy, pitched down: something big)
+            surf = {"steps_snow": "snow", "steps_carpet": "carpet", "steps_grass": "grass", "steps_concrete": "concrete"}.get(name, "wood")
+            slow = name == "steps_slow"; k = 0.0; gap = 0.78 if slow else 0.5
+            while k < max(dur - 0.2, 0.4):
+                a = _cc0(f"kenney_impactsounds/footstep_{surf}_*.ogg", rng)
+                g = {"snow": 0.30, "grass": 0.35}.get(surf, 0.75) * (1.25 if slow else 1.0)   # wood/carpet thumps are quiet: lift them
+                st_ = _pitch(a, -5 if slow else rng.uniform(-1.5, 1.0))
+                st_ = st_ + (1.6 * _bq(st_, "highpass", 900) if surf in ("wood", "carpet") else 0)   # heel/board click a phone can play
+                add(st_, at + k, g * (0.85 + 0.3 * rng.random())); k += gap * (0.92 + 0.16 * rng.random())
+        elif name in ("door_open", "door_close", "cloth", "latch", "glass", "thud_wood"):
+            pat = {"door_open": "kenney_rpgaudio/doorOpen_*.ogg", "door_close": "kenney_rpgaudio/doorClose_*.ogg", "cloth": "kenney_rpgaudio/cloth*.ogg",
+                   "latch": "kenney_rpgaudio/metalLatch.ogg", "glass": "kenney_impactsounds/impactGlass_light_*.ogg",
+                   "thud_wood": "kenney_impactsounds/impactWood_heavy_*.ogg"}[name]
+            a = _cc0(pat, rng)
+            if a is not None: add(_pitch(a, -2 if name.startswith("door") else 0), at, 0.4)
+        elif name == "creak" and _cc0("kenney_rpgaudio/creak*.ogg", rng) is not None:
+            a = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+            add(_pitch(a, -4), at, 0.45)                       # recorded wood creak, pitched down + slowed: bigger, older house
         elif name == "steps":
             k = 0.0
             while k < max(dur - 0.2, 0.4):
