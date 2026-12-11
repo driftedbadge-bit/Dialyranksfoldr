@@ -1481,7 +1481,13 @@ def _call_screen(P, t, w=520, h=1000):
             im -= g[..., None] * 0.30 * mk
             g = np.exp(-(((xx - mx - s_ * mr * 0.34) / (mr * 0.04)) ** 2 + ((yy - my + mr * 0.08) / (mr * 0.035)) ** 2))
             im += g[..., None] * 0.55 * mk
-        sg = P.get("sing", 0.0) * (0.45 + 0.55 * abs(math.sin(tt * 4.5)))
+        tu = P.get("mturn", 0.0)
+        if tu > 0:                                                                                 # she turns to look behind her: back of the head
+            bm = Image.new("L", (w, h), 0); bd = ImageDraw.Draw(bm)
+            bd.ellipse((mx - mr * 0.9 - 30 * tu, my - mr * 1.2, mx + mr * 0.9 - 30 * tu, my + mr * 1.2), fill=255)
+            bmm = cv2.GaussianBlur(np.asarray(bm, np.float32) / 255, (0, 0), 4) * tu * mk
+            im = im * (1 - bmm[..., None]) + np.array((0.05, 0.045, 0.045), np.float32) * bmm[..., None] * (0.8 + 0.6 * np.clip((yy - my) / (2 * mr), 0, 1))[..., None]
+        sg = P.get("sing", 0.0) * (0.45 + 0.55 * abs(math.sin(tt * 4.5))) * (1 - tu)
         g = np.exp(-(((xx - mx) / (mr * (0.20 + 0.06 * sg))) ** 2 + ((yy - my - mr * 0.52) / (mr * (0.035 + 0.11 * sg))) ** 2))
         im -= g[..., None] * 0.45 * mk
         g = np.exp(-(((xx - mx) / (mr * 0.7)) ** 2 + ((yy - my - mr * 0.9) / (mr * 0.5)) ** 2))   # under-light bloom on chin
@@ -1494,6 +1500,79 @@ def _call_screen(P, t, w=520, h=1000):
     if P.get("freeze", 0) > 0.5 and (t * 5) % 1 < 0.2:
         sh = int(rng.integers(-24, 24)); im[h // 3: h // 2] = np.roll(im[h // 3: h // 2], sh, axis=1)
     return np.clip(im, 0, 1)
+
+def _self_view(P, t, w, h):
+    """Your own front-camera picture on the call (2026-12-11, Reel 27 Lullaby Part 2). One source: your phone screen, a cool light
+    from below on your face. Behind you, your bedroom wall and the door you closed. Params: pdoor 0..1 (door open on a black hall),
+    pfig 0..1 (something pale standing in it), plean 0..1 (it bends down beside your ear), peyes 0..1, pmouth 0..1 (its mouth opens
+    and stays open, waiting), you 0..1. Same soft, noisy video-call look as Mom's picture."""
+    W, H = 280, 440                                        # drawn at a fixed size, resized to the pip box
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    im = np.zeros((H, W, 3), np.float32) + np.array((0.045, 0.05, 0.08), np.float32)
+    im *= (0.55 + 0.6 * np.clip(1 - yy / H, 0, 1))[..., None] ** 0.3
+    # the door, upper right of the picture: frame catching screen light, a black gap growing as it swings
+    do = P.get("pdoor", 0.0); dx0, dx1, dy0, dy1 = 168, 262, 36, 330
+    im[dy0:dy1, dx0 - 6:dx0] = (0.10, 0.11, 0.16); im[dy0 - 6:dy0, dx0 - 6:dx1 + 6] = (0.10, 0.11, 0.16)
+    gap = int((dx1 - dx0) * do)
+    if gap > 0: im[dy0:dy1, dx0:dx0 + gap] = (0.008, 0.008, 0.012)
+    im[dy0:dy1, dx0 + gap:dx1] = (0.07, 0.075, 0.10)            # the door leaf
+    # something in the doorway
+    f = P.get("pfig", 0.0); ln = P.get("plean", 0.0)
+    if f > 0:
+        hx = dx0 + 44 - 70 * ln; hy = 110 + 70 * ln; hr = 24 + 16 * ln
+        lay = Image.new("L", (W, H), 0); d = ImageDraw.Draw(lay)
+        sy_ = hy + hr * 1.55                                                # neck, sloped shoulders, narrow waist, long arms
+        d.polygon([(hx - hr * 0.3, hy + hr), (hx + hr * 0.3, hy + hr), (hx + hr * 0.35, sy_ - hr * 0.2), (hx + hr * 1.7, sy_ + hr * 0.25),
+                   (hx + hr * 1.15, H), (hx - hr * 1.15, H), (hx - hr * 1.7, sy_ + hr * 0.25), (hx - hr * 0.35, sy_ - hr * 0.2)], fill=255)
+        for s_ in (-1, 1):
+            d.polygon([(hx + s_ * hr * 1.5, sy_ + hr * 0.2), (hx + s_ * hr * 1.85, sy_ + hr * 0.4), (hx + s_ * hr * 1.75, sy_ + hr * 4.6),
+                       (hx + s_ * hr * 1.45, sy_ + hr * 4.7)], fill=255)
+        d.ellipse((hx - hr, hy - hr * 1.3, hx + hr, hy + hr * 1.3), fill=255)
+        if ln < 0.3:                                                        # still inside the doorway: only what the gap shows
+            d.rectangle((0, 0, dx0 - 2, H), fill=0); d.rectangle((dx0 + gap + 1, 0, W, dy1), fill=0)
+        m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 2) * f
+        shade = 0.55 + 0.45 * np.clip(1 - (yy - hy) / (4 * hr), 0, 1)
+        im = im * (1 - m[..., None]) + np.array((0.30, 0.30, 0.31), np.float32) * (shade * m)[..., None]
+        for s_ in (-1, 1):                                                  # sockets
+            g = np.exp(-(((xx - hx - s_ * hr * 0.36) / (hr * 0.18)) ** 2 + ((yy - hy + hr * 0.1) / (hr * 0.14)) ** 2))
+            im -= g[..., None] * 0.22 * f
+        mo = P.get("pmouth", 0.0)
+        g = np.exp(-(((xx - hx) / (hr * (0.16 + 0.10 * mo))) ** 2 + ((yy - hy - hr * 0.55) / (hr * (0.05 + 0.30 * mo))) ** 2))
+        im -= g[..., None] * 0.30 * f
+        fe = P.get("peyes", 0.0)
+        if fe > 0:
+            for s_ in (-1, 1):
+                g = np.exp(-(((xx - hx - s_ * hr * 0.36) / (hr * 0.11)) ** 2 + ((yy - hy + hr * 0.1) / (hr * 0.095)) ** 2))
+                im += g[..., None] * np.array((1.0, 0.97, 0.88), np.float32) * 2.2 * fe * f
+    # you: head + shoulders, low in the frame, lit from below by this screen
+    yk = P.get("you", 1.0)
+    if yk > 0:
+        mx, my, mr = 112, 300, 62
+        lay = Image.new("L", (W, H), 0); d = ImageDraw.Draw(lay)
+        d.ellipse((mx - mr * 2.2, my + mr * 1.1, mx + mr * 2.2, my + mr * 4), fill=255)
+        d.rectangle((mx - mr * 0.34, my + mr * 0.6, mx + mr * 0.34, my + mr * 1.5), fill=255)
+        d.ellipse((mx - mr * 0.8, my - mr * 1.05, mx + mr * 0.8, my + mr * 1.0), fill=255)
+        sil = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 1.6) * yk
+        lit = np.clip(0.9 - np.abs(yy - (my + mr * 0.5)) / (mr * 1.6), 0.05, 0.8)
+        col = np.array((0.42, 0.48, 0.66), np.float32) * lit[..., None]
+        col = np.where((yy > my + mr * 1.4)[..., None], np.array((0.05, 0.05, 0.08), np.float32), col)
+        im = im * (1 - sil[..., None]) + col * sil[..., None]
+        hair = Image.new("L", (W, H), 0); hd = ImageDraw.Draw(hair)
+        hd.ellipse((mx - mr * 0.95, my - mr * 1.25, mx + mr * 0.95, my + mr * 0.1), fill=255)
+        hd.ellipse((mx - mr * 0.68, my - mr * 0.7, mx + mr * 0.68, my + mr * 1.0), fill=0)
+        hm = cv2.GaussianBlur(np.asarray(hair, np.float32) / 255, (0, 0), 2) * yk
+        im = im * (1 - hm[..., None] * 0.9) + 0.03 * hm[..., None]
+        for s_ in (-1, 1):
+            g = np.exp(-(((xx - mx - s_ * mr * 0.33) / (mr * 0.16)) ** 2 + ((yy - my + mr * 0.05) / (mr * 0.10)) ** 2))
+            im -= g[..., None] * 0.22 * yk
+            g = np.exp(-(((xx - mx - s_ * mr * 0.33) / (mr * 0.045)) ** 2 + ((yy - my + mr * 0.05) / (mr * 0.04)) ** 2))
+            im += g[..., None] * 0.5 * yk
+    # video-call look
+    small = cv2.resize(np.clip(im, 0, 1), (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    im = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC)
+    rng = np.random.default_rng(int(t * 24) % 991 + 7)
+    im += rng.normal(0, 0.016, im.shape).astype(np.float32)
+    return np.clip(cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA), 0, 1)
 
 def sc_videocall(P, t):
     """Your phone at night, held in both hands, on a video call with Mom (2026-12-11, Reel 22 Lullaby). One motivated source:
@@ -1526,11 +1605,20 @@ def sc_videocall(P, t):
         d.rounded_rectangle(((x0 + x1) / 2 - 18, by - 5, (x0 + x1) / 2 + 18, by + 7), 6, fill=(230, 230, 235, 255))
     shapes(img, btns)
     pk = P.get("pip", 1.0)
-    if pk > 0:   # your self-view: a dark blue face lit by this screen
+    if pk > 0 and P.get("psz", 1.0) <= 1.0 and not any(P.get(k, 0) for k in ("pdoor", "pfig")):   # plain self-view (Part 1)
         px0, py0 = int(x1 - 175), int(y0 + 230)
         img[py0:py0 + 220, px0:px0 + 140] = img[py0:py0 + 220, px0:px0 + 140] * (1 - pk) + np.array((0.05, 0.06, 0.10), np.float32) * pk
         glow(img, px0 + 70, py0 + 120, 40, (120, 140, 200), 0.5 * pk, sy=1.25)
         add_layer(img, lambda d: d.rounded_rectangle((px0, py0, px0 + 140, py0 + 220), 16, outline=(200, 205, 220), width=2), 0.6 * pk)
+    elif pk > 0:   # Part 2: a real self-view (your face + your bedroom door behind you); psz grows it toward the screen centre
+        s = P.get("psz", 1.0)
+        pw, ph = int(140 * s), int(220 * s)
+        px1 = int(x1 - 35 - (s - 1) * 70); py0 = int(y0 + 215)
+        px0 = max(int(x0 + 24), px1 - pw); pw = px1 - px0
+        sv = _self_view(P, t, pw, ph)
+        ph2 = min(ph, CH - py0)
+        img[py0:py0 + ph2, px0:px0 + pw] = img[py0:py0 + ph2, px0:px0 + pw] * (1 - pk) + sv[:ph2] * pk
+        add_layer(img, lambda d: d.rounded_rectangle((px0, py0, px0 + pw, py0 + ph), int(16 * s), outline=(200, 205, 220), width=max(2, int(2 * s))), 0.7 * pk)
     # music notes drifting off the screen while she sings
     nk = P.get("notes", 0.0)
     if nk > 0:

@@ -627,4 +627,28 @@ ICE = dict(
              p=dict(view="bank", dad=1, beam=1, under=1, near=0.75, feyes=1, crack=[0.4, 0.7], skates=1, thumps=(0.32,)), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE]
+# Reel 27 - Lullaby Part 2 (Lullaby P1 hit 310 IG views = 2x+ the median of our last 10 -> Part 2 as the next Reel; vote TELL HER won).
+# Twist: Mom turns, her doorway is empty - because the thing has left her call and is now standing in YOUR bedroom door, seen only
+# in your own little self-view box. New: noir `_self_view` (your face + your door + the thing, psz grows the box), plean/pmouth.
+# Research rules: ~105 words, end=3.0, "..." before the reveal, one-word beats, last shot = hook framing (loop).
+LULL2 = dict(
+    slug="27-lullaby", part=2, style="noir", title="Lullaby", amb="bedroom", end=3.0,
+    choice=(("SING", "phone"), ("TURN AROUND", "eye")),
+    shots=[
+        dict(scene="videocall", hook="Don't sing your line. It's behind you now, not Mom.", card="IT'S BEHIND YOU NOW",
+             cam=[1.45, 1.6, 0.6, 0.36], fx=["shake"], sfx=["sting"], p=dict(sing=0, door=1, fig=0, psz=2.3, pdoor=1, pfig=1, peyes=1, plean=0.15, clock=95)),
+        dict(scene="videocall", text="You voted *tell her.* So you whisper... Mom. Something's *behind* you.", cam=[1.25, 1.4, 0.4, 0.38], p=dict(sing=0, door=1, fig=1, lean=0.8, feyes=1, clock=70)),
+        dict(scene="videocall", text="She turns around. The bathroom door is wide open. *Empty.*", cam=[1.1, 1.3, 0.35, 0.4], sfx=["creak"], p=dict(sing=0, door=1, fig=0, mturn=[0, 1], clock=76)),
+        dict(scene="videocall", say="There's nothing here, sweetie. Sing me your line.", radio=True, cam=[1.35, 1.55, 0.5, 0.42], p=dict(sing=0.6, door=1, fig=0, clock=81)),
+        dict(scene="black", text="Then you see the little box in the corner. *Your* camera.", hold=0.3),
+        dict(scene="videocall", text="Your bedroom door is behind you. You *closed* it.", cam=[1.6, 1.9, 0.66, 0.36], sfx=["door_open"], p=dict(sing=0, door=1, fig=0, psz=1.6, pdoor=[0, 1], clock=86)),
+        dict(scene="videocall", text="It's open now... and something *pale* is standing in it.", cam=[1.7, 2.0, 0.64, 0.36], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(sing=0, door=1, fig=0, psz=1.6, pdoor=1, pfig=[0, 1], peyes=[0, 1], clock=89)),
+        dict(scene="videocall", text="It left Mom's call. It's in *your* room.", cam=[1.3, 1.5, 0.6, 0.38], fx=["red"], p=dict(sing=0, door=1, fig=0, psz=2.0, pdoor=1, pfig=1, peyes=1, clock=91)),
+        dict(scene="videocall", text="It bends down... right beside your *ear.*", cam=[1.55, 1.8, 0.6, 0.4], fx=["red"], sfx=["cloth"], p=dict(sing=0, door=1, fig=0, psz=2.0, pdoor=1, pfig=1, peyes=1, plean=[0.15, 1], clock=93)),
+        dict(scene="videocall", say="Go on, baby. Sing it.", radio=True, cam=[1.2, 1.4, 0.4, 0.42], p=dict(sing=0.4, door=1, fig=0, psz=1.4, pdoor=1, pfig=1, peyes=1, plean=1, clock=96)),
+        dict(scene="videocall", text="Its mouth is already open. *Waiting* for your line.", cam=[1.6, 1.85, 0.6, 0.4], fx=["red"], p=dict(sing=0, door=1, fig=0, psz=2.0, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=[0, 1], clock=99)),
+        dict(scene="videocall", text="Sing, and it sings *with* you. Turn around, and you'll see it.", cam=[1.45, 1.6, 0.6, 0.36], fx=["red"], p=dict(sing=0, door=1, fig=0, psz=2.3, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=1, clock=102), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2]
