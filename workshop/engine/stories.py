@@ -435,4 +435,27 @@ HOT = dict(
         dict(scene="desert", text="That's *twice* as hot as a hot *tub.*", cam=[1.3, 1.55, 0.5, 0.6], p=dict(yardang=1, dunes=0.3, heat=1, dust=1, dusk=0.4, seed=12)),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT]
+# Reel 20 - Walkie (horror, fresh Part 1 in the winning shape: a sibling's private bedtime ritual copied by something else).
+# Family-signal impostor (Secret Knock / Two Honks shape), impossibility visible in frame 1 (brother asleep beside you while
+# his walkie talks). New noir scene `walkie`, new `static` sfx, radio voice filter (say=..., radio=True).
+WALKIE = dict(
+    slug="20-walkie", style="noir", title="Walkie", amb="bedroom", end=4.5,
+    choice=(("ANSWER", "radio"), ("SILENT", "sleep")),
+    shots=[
+        dict(scene="walkie", hook="Don't answer the walkie tonight. Your brother's asleep next to you.", card="HE'S ASLEEP NEXT TO YOU",
+             cam=[1.05, 1.18, 0.42, 0.62], fx=["shake"], sfx=["static"], p=dict(rx=1, kid=1)),
+        dict(scene="walkie", text="Every night, Max radios you from *his* room.", cam=[1.0, 1.12, 0.55, 0.5], p=dict(rx=[0.6, 0], kid=0, wide=0.3)),
+        dict(scene="walkie", text="He always signs off the same way. *Over and out.*", cam=[1.25, 1.4, 0.58, 0.45], sfx=["static"], p=dict(rx=[1, 0])),
+        dict(scene="bedroom", text="But tonight he got *scared*, and crawled into *your* bed.", cam=[1.1, 1.25, 0.3, 0.75], p=dict(door_open=0, leak=0.4)),
+        dict(scene="black", text="*2:31 AM.*", sfx=["static"], hold=0.4),
+        dict(scene="walkie", text="The walkie *clicks* on.", cam=[1.4, 1.6, 0.58, 0.45], fx=["shake"], p=dict(rx=1, kid=1, wide=0.2)),
+        dict(scene="walkie", say="Come to my room. Over.", radio=True, cam=[1.6, 1.8, 0.6, 0.4], sfx=["static"], p=dict(rx=1)),
+        dict(scene="walkie", text="That's *his* voice. Max is right here. *Asleep.*", cam=[1.15, 1.3, 0.3, 0.72], p=dict(rx=0.4, kid=1)),
+        dict(scene="hall", text="Across the hall, his door is *open.*", cam=[1.0, 1.15, 0.5, 0.5], sfx=["creak"], p=dict(end_open=[0.1, 0.5], lamp=0.4, light=(120, 200, 140))),
+        dict(scene="hall", text="Something in his doorway is holding *his* walkie.", cam=[1.25, 1.5, 0.5, 0.52], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(end_open=0.5, lamp=0.35, light=(120, 200, 140), figure=[0, 1], dist=0.15, eyes=[0, 1])),
+        dict(scene="walkie", say="I can hear you breathing. Over.", radio=True, cam=[1.5, 1.75, 0.56, 0.42], fx=["red"], sfx=["static"], p=dict(rx=1, hand=[0, 0.6])),
+        dict(scene="walkie", text="Then Max opens his eyes, and whispers, *don't press it.*", cam=[1.2, 1.45, 0.3, 0.72], fx=["red"], p=dict(rx=0.5, kid=1, kid_eyes=[0, 1], hand=0.6), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE]

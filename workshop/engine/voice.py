@@ -272,3 +272,15 @@ def speak(text, kind="narrator"):
 
 def dur(text, kind="narrator"):
     return len(speak(text, kind)) / SR
+
+
+def radio(a, seed=3):
+    """Make a line sound like it comes out of a cheap walkie-talkie speaker: band-pass ~350-2800 Hz, soft clipping,
+    a thin hiss bed and a few crackles. Used by film2 for say= shots with radio=True."""
+    import numpy as _np
+    n = len(a); f = _np.fft.rfftfreq(n, 1 / SR); X = _np.fft.rfft(a)
+    X *= 1 / (1 + (350 / _np.maximum(f, 1)) ** 4) / (1 + (f / 2800) ** 4)
+    y = _np.fft.irfft(X, n); y = _np.tanh(y / (_np.abs(y).max() or 1) * 2.2)
+    rng = _np.random.default_rng(seed)
+    y += rng.standard_normal(n) * 0.025 + (rng.random(n) > 0.9993) * rng.standard_normal(n) * 0.25
+    return y / (_np.abs(y).max() or 1) * 0.8

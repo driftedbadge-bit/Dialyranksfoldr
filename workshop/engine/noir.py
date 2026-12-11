@@ -1191,6 +1191,81 @@ def sc_underbed(P, t):
     fog(img, t, 0.05)
     return img
 
+def sc_walkie(P, t):
+    """Close-up on your nightstand at night: a kid's walkie-talkie stands upright, moonlit window behind (soft), your little
+    brother asleep on the pillow in the near foreground. One motivated source: the moon (cold rim light); the walkie adds a
+    small LCD glow and an LED. Params: rx 0..1 (receiving: LED red + pulsing, LCD flickers, grille glows faintly), kid 0..1
+    (brother's head on the pillow, bottom-left), kid_eyes 0..1 (his eyes open, looking at you), hand 0..1 (your hand reaching
+    in from the right toward the talk button), wide 0..1 (pulls the walkie smaller / further back), lamp (warm nightlight)."""
+    img = canvas((12, 16, 32), (5, 6, 11))
+    wide = P.get("wide", 0.0); rx = P.get("rx", 0.0)
+    # soft moonlit window, out of focus behind
+    win = canvas((22, 32, 66), (34, 48, 88))[200:900, 520:860]
+    img[200:900, 520:860] = img[200:900, 520:860] * 0.3 + win * 0.7
+    glow(img, 760, 330, 60, (230, 235, 255), 1.0); glow(img, 760, 330, 260, (110, 140, 220), 0.35)
+    shapes(img, lambda d: (d.rectangle((686, 200, 700, 900), fill=(8, 9, 14, 255)), d.rectangle((520, 540, 860, 556), fill=(8, 9, 14, 255))), blur=6)
+    shaft(img, 520, 860, 900, 260, 900, s=0.10)
+    # nightstand top (lit edge) and front
+    ty = 1080 - 60 * wide
+    shapes(img, lambda d: (d.polygon([(0, ty), (CW, ty - 30), (CW, CH), (0, CH)], fill=(14, 11, 12, 255)),))
+    add_layer(img, lambda d: d.line((0, ty, CW, ty - 30), fill=(120, 140, 200), width=4), 0.5, blur=2)
+    if P.get("lamp", 0): glow(img, 140, ty - 40, 70, (255, 170, 90), 0.8 * P["lamp"])
+    # the walkie (breathes very slightly with the handheld camera, sways on rx)
+    sc = 1.0 - 0.35 * wide; cx = 520 + math.sin(t * 0.8) * 3; by = ty - 18
+    bw, bh = 210 * sc, 430 * sc; x0, x1, y0 = cx - bw / 2, cx + bw / 2, by - bh
+    def body(d):
+        d.line((x0 + bw * 0.22, y0 + 10, x0 + bw * 0.22 - 6, y0 - 230 * sc), fill=(10, 10, 12, 255), width=int(16 * sc))    # antenna
+        d.rounded_rectangle((x0, y0, x1, by), int(34 * sc), fill=(26, 24, 28, 255))
+        d.rounded_rectangle((x0 + 18 * sc, y0 + 40 * sc, x1 - 18 * sc, y0 + 120 * sc), int(10 * sc), fill=(8, 10, 8, 255))   # LCD
+        for i in range(7):                                                                                                  # grille
+            yy = y0 + (160 + i * 30) * sc
+            d.rounded_rectangle((x0 + 34 * sc, yy, x1 - 34 * sc, yy + 12 * sc), int(6 * sc), fill=(6, 6, 8, 255))
+        d.rounded_rectangle((x0 - 14 * sc, y0 + 150 * sc, x0 + 4 * sc, y0 + 270 * sc), int(6 * sc), fill=(36, 32, 36, 255))   # talk button
+        d.ellipse((x1 - 60 * sc, y0 - 34 * sc, x1 - 16 * sc, y0 + 4 * sc), fill=(18, 18, 20, 255))                            # knob
+    shapes(img, body)
+    add_layer(img, lambda d: d.rounded_rectangle((x1 - 14 * sc, y0 + 30, x1, by - 30), int(8 * sc), fill=(110, 130, 200)), 0.45, blur=5)  # moon rim
+    pulse = 0.5 + 0.5 * math.sin(t * 18) * math.sin(t * 7.3)
+    lcd = (255, 170, 60)
+    lk = 0.55 + rx * (0.45 * pulse)
+    add_layer(img, lambda d: d.rounded_rectangle((x0 + 22 * sc, y0 + 44 * sc, x1 - 22 * sc, y0 + 116 * sc), int(8 * sc), fill=lcd), 0.35 * lk, blur=2)
+    add_layer(img, lambda d: [d.rectangle((x0 + (40 + j * 26) * sc, y0 + (64 + (6 if (j + int(t * 9 * rx)) % 3 == 0 else 0)) * sc,
+                                           x0 + (54 + j * 26) * sc, y0 + 98 * sc), fill=(255, 210, 120)) for j in range(int(1 + 4 * (0.3 + 0.7 * rx * pulse)))], 0.55 * lk, blur=1)
+    glow(img, cx, y0 + 80 * sc, 120 * sc, lcd, 0.18 * lk)
+    led = (255, 40, 30) if rx > 0.05 else (60, 255, 120)
+    glow(img, x1 - 38 * sc, y0 - 14 * sc, 7 * sc, led, 2.0 * (0.4 + 0.6 * (pulse if rx > 0.05 else 1)))
+    glow(img, x1 - 38 * sc, y0 - 14 * sc, 50 * sc, led, 0.25 * (0.3 + 0.7 * rx * pulse))
+    if rx > 0: glow(img, cx, y0 + 250 * sc, 110 * sc, (255, 80, 60), 0.10 * rx * pulse)
+    # your hand reaching for the talk button from the right edge
+    hk = P.get("hand", 0.0)
+    if hk > 0:
+        hx = CW + 40 - (CW + 40 - x1 - 30) * eio_(hk); hy = y0 + 230 * sc
+        shapes(img, lambda d: (d.polygon([(CW + 60, hy + 90), (hx + 60, hy + 40), (hx + 20, hy - 30), (CW + 60, hy - 80)], fill=(8, 7, 8, 255)),
+                               d.rounded_rectangle((hx - 10, hy - 22, hx + 70, hy + 6), 12, fill=(8, 7, 8, 255))), blur=1.5)
+        add_layer(img, lambda d: d.line((hx - 6, hy - 20, CW, hy - 70), fill=(110, 130, 200), width=4), 0.35 * hk, blur=3)
+    # brother asleep in the foreground (out of focus, big, moon rim on hair)
+    k = P.get("kid", 0.0)
+    if k > 0:
+        br = math.sin(t * 1.6) * 6 * (1 - P.get("kid_eyes", 0.0))          # slow sleeping breath lifts the blanket
+        def kid(d):
+            d.ellipse((-180, 1230, 560, 1700), fill=(20, 23, 36, 255))              # pillow
+            d.ellipse((60, 1060, 380, 1380), fill=(9, 8, 11, 255))                  # head
+            for i, (hx_, hy_, r_) in enumerate(((110, 1080, 60), (190, 1055, 70), (280, 1068, 62), (340, 1110, 48))):
+                d.ellipse((hx_ - r_, hy_ - r_ * 0.8, hx_ + r_, hy_ + r_ * 0.8), fill=(9, 8, 11, 255))   # messy hair
+            d.rounded_rectangle((-220, 1360 - br, 780, 1700), 140, fill=(16, 19, 32, 255))  # blanket edge
+        shapes(img, kid, alpha=k, blur=4)
+        add_layer(img, lambda d: d.arc((40, 995, 400, 1390), 225, 335, fill=(140, 160, 230), width=14), 0.8 * k, blur=5)   # moon rim
+        glow(img, 330, 1230, 90, (255, 160, 70), 0.16 * k * (0.6 + 0.4 * rx))                                                # walkie LCD on his cheek
+        add_layer(img, lambda d: d.arc((-220, 1360 - br, 780, 1500), 200, 300, fill=(110, 130, 200), width=6), 0.45 * k, blur=4)
+        ke = P.get("kid_eyes", 0.0)
+        if ke > 0:
+            for ex in (170, 270):
+                glow(img, ex, 1225, 8, (240, 240, 250), 1.8 * ke); glow(img, ex, 1225, 34, (150, 170, 230), 0.22 * ke)
+        else:
+            add_layer(img, lambda d: [d.arc((ex - 22, 1205, ex + 22, 1235), 20, 160, fill=(90, 100, 140), width=4) for ex in (170, 270)], 0.5 * k, blur=1)  # closed eyes
+    particles(img, t, "dust", 40, (0, 300, CW, 1300), seed=5, col=(180, 190, 240), s=0.35)
+    fog(img, t, 0.04)
+    return img
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1198,7 +1273,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

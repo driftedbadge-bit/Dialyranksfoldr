@@ -178,6 +178,13 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j in range(n_):
                 off = 1.4 * (j / n_) ** 0.8; tt, e = env(0.012, 0.0003, 260)
                 add((lp(rng.standard_normal(len(tt)), 2) + 0.5 * np.sin(2 * np.pi * 2400 * tt)) * e, at + off, 0.18)
+        elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
+            tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)
+            tt = np.arange(int(0.9 * SR)) / SR
+            h = lp(rng.standard_normal(len(tt)), 3500) - lp(rng.standard_normal(len(tt)), 300)
+            crackle = (rng.random(len(tt)) > 0.9985) * rng.standard_normal(len(tt)) * 4
+            add((h + crackle) * np.minimum(1, tt / 0.02) * np.exp(-tt * 1.6), at + 0.03, 0.3)
+            tt, e = env(0.12, 0.002, 18); add(np.sin(2 * np.pi * 1750 * tt) * e, at + 0.95, 0.12)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

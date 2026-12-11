@@ -62,7 +62,9 @@ def plan(story):
             a = voice.speak(sh["hook"], "narrator"); d = 0.1 + len(a) / voice.SR + 0.25
             clips.append((t + 0.1, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0), sh=sh, words=[], kind="hook")); t += d + sh.get("hold", 0); continue
         if "say" in sh:
-            a = voice.speak(sh["say"], "monster"); d = 0.2 + len(a) / voice.SR + 0.35
+            a = voice.speak(sh["say"], "monster")
+            if sh.get("radio"): a = voice.radio(a)     # line heard through a walkie-talkie / phone speaker
+            d = 0.2 + len(a) / voice.SR + 0.35
             clips.append((t + 0.2, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0.2), sh=sh, words=[], kind="say")); t += d + sh.get("hold", 0.2); continue
         # Human-sounding read (2026-12-10, user: "make the voice sound like a person made it"): the whole shot is spoken as ONE
         # utterance, so the model carries intonation across sentences and makes its own natural pauses, instead of restarting
@@ -209,6 +211,10 @@ def icon(d, kind, cx, cy, s, col=WHITE):
         d.polygon([(cx - 1 * s, cy - 34 * s), (cx + 28 * s, cy - 20 * s), (cx + 28 * s, cy - 8 * s), (cx - 1 * s, cy - 20 * s)], fill=col)
     elif kind == "bulb":
         d.ellipse((cx - 24 * s, cy - 36 * s, cx + 24 * s, cy + 12 * s), outline=col, width=int(6 * s)); d.rectangle((cx - 12 * s, cy + 14 * s, cx + 12 * s, cy + 30 * s), fill=col)
+    elif kind == "radio":   # walkie-talkie: body, antenna, grille
+        d.rounded_rectangle((cx - 20 * s, cy - 22 * s, cx + 20 * s, cy + 36 * s), int(8 * s), outline=col, width=int(6 * s))
+        d.line((cx - 10 * s, cy - 22 * s, cx - 12 * s, cy - 44 * s), fill=col, width=int(6 * s))
+        for i in range(3): d.line((cx - 9 * s, cy + (2 + i * 10) * s, cx + 9 * s, cy + (2 + i * 10) * s), fill=col, width=int(4 * s))
     else:  # hide / default: triangle
         d.polygon([(cx - 36 * s, cy + 26 * s), (cx, cy - 30 * s), (cx + 36 * s, cy + 26 * s)], outline=col, width=int(6 * s))
 

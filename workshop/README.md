@@ -120,3 +120,9 @@ to low orange sun), `dunes` (3 layers with lit crest rims + near wind ripples), 
 houses + swaying palms), `sign` (roadside sign), `yardang` (wind-carved ridges), `sat`, `dust`, `mirage` (sky reflected below the horizon).
 `heat_haze(img, t, s, y0, y1)` in noir.py is reusable on any hot scene: rows wobble like air over hot ground. Ranks Reels now give each
 rank 2 shots (reveal + a closer push-in with one extra fact) so the picture changes every ~2.5-3 s.
+
+**Scene `walkie` + `static` sfx + radio voice (2026-12-11, Reel 20 Walkie):** close-up on a nightstand: a kid's walkie-talkie (LCD + LED
+practicals) against a soft moonlit window, your little brother asleep in the out-of-focus foreground. Params: rx (receiving: LED red and
+pulsing, LCD bars jump), kid / kid_eyes (closed-eye lines, breathing blanket, eyes open), hand (your hand easing toward the talk button),
+wide, lamp. `static` = squelch click + band-limited hiss with crackle + roger beep. Any `say=` shot with `radio=True` runs the line through
+`voice.radio()` (band-pass 350-2800 Hz, soft clip, hiss): use it for walkie, phone-speaker, baby-monitor or intercom lines. New vote icon `radio`.

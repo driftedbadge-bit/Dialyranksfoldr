@@ -1,7 +1,7 @@
 # STYLE CHANGE 2026-12-09: every new Reel uses engine v2 (style="noir", engine/film2.py + engine/noir.py). The user found the old cartoon style sloppy. See README.md "Engine v2".
 
 # MIX CHANGE 2026-12-10 (user): every other Reel is a non-horror format (see README, bottom). Queue:
-# N1 [DONE 17 Coldest Ever, ranks] -> [DONE 18 Sleepover Part 2] -> [DONE 19 Hottest Ever, ranks follow-up: Coldest held 16.2 s] -> horror Reel 20: Two Honks spin-off (or Sleepover Part 3 if STAY/RUN gets votes) -> Reel 21 by Dec 13 00:00 UTC: GEMINIDS (peak night Dec 13-14, dark moon) ranks/facts Reel, night-sky scene with meteors -> N2 "5 stages of hearing your name called at 3 AM" (stages trend, light horror-comedy)
+# N1 [DONE 17 Coldest Ever, ranks] -> [DONE 18 Sleepover Part 2] -> [DONE 19 Hottest Ever, ranks follow-up: Coldest held 16.2 s] -> [DONE 20 Walkie, fresh horror Part 1: sibling's walkie sign-off copied] -> Reel 21 by Dec 13 00:00 UTC: GEMINIDS (peak night Dec 13-14, dark moon) ranks/facts Reel, night-sky scene with meteors -> N2 "5 stages of hearing your name called at 3 AM" (stages trend, light horror-comedy)
 # -> horror: Two Honks spin-off -> N3 would-you-rather vote ("spend 1 night at Vostok or 1 week in Oymyakon"), -> N4 "only 1% know #1" quiz,
 # -> N5 year-end "2026 Wrapped" ranking of our own stories by your votes (late December).
 
