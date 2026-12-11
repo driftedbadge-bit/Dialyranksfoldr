@@ -1270,6 +1270,152 @@ def sc_walkie(P, t):
     fog(img, t, 0.04)
     return img
 
+# ------------------------------------------------------------------ night sky + meteors (2026-12-11, Reel 21 Meteor Showers)
+_MW = None
+def _milkyway():
+    """Cached Milky Way texture: a diagonal band of layered noise with dark dust lanes (computed once)."""
+    global _MW
+    if _MW is None:
+        rng = np.random.default_rng(21)
+        n = sum(cv2.resize(rng.random((max(2, CH // q), max(2, CW // q)), dtype=np.float32), (CW, CH), interpolation=cv2.INTER_CUBIC) / (i + 1)
+                for i, q in enumerate((300, 90, 30, 10)))
+        n = (n - n.min()) / (n.max() - n.min())
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        dist = ((yy - 0.95 * xx - 60) / 1.38)                       # distance from the band axis (bottom-left to top-right)
+        band = np.exp(-(dist / 230) ** 2)
+        lanes = np.clip(1 - 0.75 * np.exp(-((dist + 40 + 90 * (n - 0.5)) / 60) ** 2), 0, 1)
+        lanes = cv2.GaussianBlur(lanes.astype(np.float32), (0, 0), 6)
+        _MW = (band * (0.35 + 0.9 * n) * lanes).astype(np.float32)
+    return _MW
+
+_MET = None
+def _meteor_list():
+    """400 meteors over 200 s with fixed random starts, so showers stay continuous across cuts. (ts, dur, angle, d0, L, hash, width)"""
+    global _MET
+    if _MET is None:
+        r = np.random.default_rng(1213)
+        _MET = [(r.uniform(0, 200), r.uniform(0.45, 0.95), r.uniform(-math.pi, math.pi), r.uniform(30, 260), r.uniform(160, 520), r.random(), r.uniform(1.6, 3.2))
+                for _ in range(900)]
+    return _MET
+
+def meteor(img, x0, y0, ang, d0, L, u, col, w=2.4, s=1.0):
+    """One meteor streak at progress u (0..1): it flies away from its radiant (x0,y0) along ang, fast at first and easing out,
+    with a tapered trail and a bright head that flares then burns out (sin envelope). Eased, never constant speed."""
+    if not (0 <= u <= 1): return
+    e = 1 - (1 - u) ** 2.2; bright = s * math.sin(math.pi * u) ** 0.6
+    ca, sa = math.cos(ang), math.sin(ang)
+    hx, hy = x0 + ca * (d0 + L * e), y0 + sa * (d0 + L * e)
+    tl = L * (0.18 + 0.32 * u)                                     # the trail grows as it burns
+    lay = np.zeros((CH, CW), np.float32)
+    for k in range(7):
+        a0, a1 = k / 7, (k + 1) / 7
+        p0 = (int(hx - ca * tl * (1 - a0)), int(hy - sa * tl * (1 - a0))); p1 = (int(hx - ca * tl * (1 - a1)), int(hy - sa * tl * (1 - a1)))
+        cv2.line(lay, p0, p1, float(a1 ** 1.6), max(1, int(round(w * (0.4 + 0.6 * a1)))), cv2.LINE_AA)
+    lay = cv2.GaussianBlur(lay, (0, 0), 1.1)
+    img += lay[..., None] * (np.array(col, np.float32) / 255 * 1.6 * bright)
+    glow(img, hx, hy, 3 + w, (255, 255, 255), 1.8 * bright); glow(img, hx, hy, 14 + 4 * w, col, 0.35 * bright)
+    return hx, hy, bright
+
+def sc_sky(P, t):
+    """Stargazing night (2026-12-11, Reel 21). One motivated source: starlight (+ a thin moon, + meteor flashes on the ground).
+    rate 0..1 (meteors per second), rx/ry radiant, col (meteor colour), milky 0..1 (Milky Way band), moon 0..1 (thin crescent, low),
+    snow 0..1 (winter ground), trees 0..1 (pine line), people 0..1 (two stargazers on the hill, one pointing), lamp 0..1 (red headlamp),
+    fireball (time in seconds inside the shot clock when one huge green fireball crosses, uses P['_tl']), comet 0..1 (Halley-style comet),
+    asteroid 0..1 (Phaethon: a lumpy rock baking near the sun, shedding grit), radiant 0..1 (soft marker ring), warm 0..1 (summer night tint), seed."""
+    wm = P.get("warm", 0)
+    img = canvas(tuple(int(a + (b - a) * wm) for a, b in zip((2, 4, 14), (6, 6, 20))), tuple(int(a + (b - a) * wm) for a, b in zip((22, 30, 58), (40, 30, 60))))
+    mw = P.get("milky", 0.6)
+    if mw: img += _milkyway()[..., None] * np.array([0.20, 0.20, 0.30], np.float32) * mw
+    rng = np.random.default_rng(int(P.get("seed", 7)))
+    for i in range(240):
+        x, y = rng.uniform(0, CW), rng.uniform(0, 1050); r0 = rng.uniform(0.7, 2.0); tint = rng.choice([0, 1, 2])
+        c = ((255, 230, 200), (220, 230, 255), (255, 255, 255))[tint]
+        glow(img, x, y, r0, c, rng.uniform(0.35, 1.1) * (0.75 + 0.25 * math.sin(t * rng.uniform(2, 5) + i)))
+    mo = P.get("moon", 0)
+    if mo:
+        glow(img, 760, 900, 22, (255, 240, 210), 1.0 * mo); glow(img, 774, 893, 21, (255, 240, 210), -1.0 * mo)   # crescent: a lit disc with a dark bite
+        glow(img, 760, 900, 160, (120, 130, 200), 0.10 * mo)
+    rx, ry = P.get("rx", 560), P.get("ry", 300); col = tuple(P.get("col", (210, 230, 255)))
+    if P.get("radiant", 0):
+        pulse = 0.8 + 0.2 * math.sin(t * 3)
+        glow(img, rx, ry, 30, col, 0.25 * P["radiant"] * pulse); glow(img, rx, ry, 70, col, 0.10 * P["radiant"])
+    cm = P.get("comet", 0)
+    if cm:
+        cx, cy = 300 + t * 2, 360
+        for k in range(40):   # dust tail fanning away from the (offscreen) sun, ion tail straight and blue
+            u = k / 40
+            glow(img, cx + 420 * u, cy - 160 * u + 30 * u * u, 10 + 50 * u, (235, 225, 200), 0.16 * cm * (1 - u) ** 1.3)
+            glow(img, cx + 460 * u, cy - 230 * u, 5 + 14 * u, (120, 170, 255), 0.12 * cm * (1 - u))
+        glow(img, cx, cy, 6, (255, 255, 240), 2.0 * cm); glow(img, cx, cy, 30, (200, 230, 255), 0.5 * cm)
+    ast = P.get("asteroid", 0)
+    if ast:
+        ax, ay, R = 430, 500, 150; rot = t * 0.22
+        glow(img, CW + 60, ay - 80, 300, (255, 190, 120), 0.30 * ast)                      # the sun just off frame right: the one light
+        rr = lambda a: R * (0.84 + 0.14 * math.sin(3 * a + 1.3) + 0.07 * math.sin(7 * a + 0.4))
+        pts = [(ax + rr(a) * math.cos(a + rot), ay + 0.8 * rr(a) * math.sin(a + rot)) for a in np.linspace(0, 2 * math.pi, 64, endpoint=False)]
+        mask = Image.new("L", (CW, CH), 0); ImageDraw.Draw(mask).polygon(pts, fill=255)
+        m = np.asarray(mask, np.float32) / 255
+        dist = cv2.distanceTransform((m > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+        xx = np.arange(CW, dtype=np.float32)[None, :]
+        lit = np.clip((xx - ax) / R, -1, 1) * 0.5 + 0.5                                    # lit from the right, terminator across the middle
+        rim = np.exp(-dist / 7) * (lit ** 2)
+        nz = cv2.resize(np.random.default_rng(17).random((40, 24)).astype(np.float32), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        rock = (0.05 + 0.32 * lit ** 2.2 * (0.7 + 0.5 * nz))[..., None] * np.array([1.0, 0.72, 0.52], np.float32) + rim[..., None] * np.array([1.0, 0.75, 0.45], np.float32) * 0.9
+        for (cx_, cy_, cr) in ((ax + 40, ay - 30, 22), (ax - 30, ay + 40, 16), (ax + 80, ay + 50, 12)):   # craters: dark bowl, lit far rim
+            glow(rock, cx_, cy_, cr, (255, 255, 255), -0.10); glow(rock, cx_ + cr * 0.6, cy_, cr * 0.4, (255, 200, 150), 0.08)
+        img[:] = img * (1 - m[..., None] * ast) + rock * m[..., None] * ast
+        for i in range(40):   # it cracks in the heat and sheds grit: the trail Earth flies through every December
+            u = ((t * 0.16 + i / 40) % 1)
+            glow(img, ax - R * 0.6 - u * 430 + math.sin(i * 3.1) * 30 * u, ay + 10 + math.sin(i * 1.7) * 80 * u, 1.3 + 2 * u, (230, 205, 175), 0.8 * ast * (1 - u))
+    rate = P.get("rate", 0.4)
+    flash = 0.0
+    for (ts, du, ang, d0, L, h, w) in _meteor_list():
+        if h > rate: continue
+        u = (t - ts) / du
+        if 0 <= u <= 1:
+            r = meteor(img, rx, ry, ang, d0, L, u, col, w)
+            if r: flash = max(flash, r[2] * 0.15)
+    fb = P.get("fireball")
+    if fb is not None:
+        u = (P.get("_tl", 0) - fb) / 1.3
+        if 0 <= u <= 1:
+            r = meteor(img, 120, 120, 0.62, 0, 900, u, (150, 255, 170), w=6, s=1.6)
+            flash = max(flash, r[2] * 0.6)
+            for k in range(5):   # fragments breaking off behind the head
+                if u > 0.55: glow(img, r[0] - 40 * (k + 1) * (u - 0.5), r[1] - 26 * (k + 1) * (u - 0.5), 3, (200, 255, 210), 1.2 * (1 - u))
+    HZ = 1150; sn = P.get("snow", 0)
+    def land(d):
+        far = [(0, CH)] + [(x, HZ - 70 - 50 * math.sin(x * 0.006 + 1) - 20 * math.sin(x * 0.02)) for x in range(0, CW + 30, 30)] + [(CW, CH)]
+        d.polygon(far, fill=(14, 16, 28, 255))
+        near = [(0, CH)] + [(x, HZ + 60 - 90 * math.exp(-((x - 330) / 300) ** 2) + 8 * math.sin(x * 0.05)) for x in range(0, CW + 20, 20)] + [(CW, CH)]
+        lo = tuple(int(a + (b - a) * sn) for a, b in zip((6, 7, 10), (46, 54, 80)))
+        d.polygon(near, fill=lo + (255,))
+    shapes(img, land, blur=0.8)
+    if sn:   # snow crust catches the starlight toward the camera
+        img[HZ - 20:] += np.linspace(0, 0.06, CH - HZ + 20, dtype=np.float32)[:, None, None] * sn
+    if P.get("trees", 0):
+        def trees(d):
+            r2 = np.random.default_rng(31)
+            for i in range(int(30 * P["trees"])):
+                x = r2.uniform(500, CW + 40); h = r2.uniform(90, 260); b = HZ - 40 + r2.uniform(-10, 30) + (x - 500) * 0.05
+                for j in range(5):
+                    wj = h * (0.24 - 0.04 * j); yj = b - h * (0.15 + 0.18 * j)
+                    d.polygon([(x, yj - h * 0.28), (x - wj, yj + h * 0.1), (x + wj, yj + h * 0.1)], fill=(4, 5, 9, 255))
+        shapes(img, trees)
+    pp = P.get("people", 0)
+    if pp:
+        def ppl(d):
+            person(d, 300, HZ - 26, 240, arms="up", side=1, head_tilt=-0.25, fill=(3, 3, 6, 255))
+            person(d, 380, HZ - 24, 190, kind="child", side=-1, head_tilt=-0.3, fill=(3, 3, 6, 255))
+        shapes(img, ppl, alpha=pp)
+        glow(img, 300, HZ - 26 - 240 * 0.9, 5, (255, 40, 30), 1.4 * P.get("lamp", 0) * pp)    # red astronomer's headlamp
+        glow(img, 300, HZ - 26 - 240 * 0.9, 40, (255, 30, 20), 0.15 * P.get("lamp", 0) * pp)
+    if flash:   # a bright meteor lights the ground for a moment
+        img[HZ - 200:] += flash * np.array([0.10, 0.14, 0.12], np.float32) * np.linspace(0.3, 1, CH - HZ + 200, dtype=np.float32)[:, None, None]
+    particles(img, t, "snow" if sn > 0.5 else "dust", 30, (0, 0, CW, CH), seed=9, col=(200, 210, 255), s=0.25)
+    fog(img, t, 0.035, (110, 130, 190), speed=8)
+    return img
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1277,7 +1423,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

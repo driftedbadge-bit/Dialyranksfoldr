@@ -458,4 +458,40 @@ WALKIE = dict(
         dict(scene="walkie", text="Then Max opens his eyes, and whispers, *don't press it.*", cam=[1.2, 1.45, 0.3, 0.72], fx=["red"], p=dict(rx=0.5, kid=1, kid_eyes=[0, 1], hand=0.6), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE]
+# Reel 21 - Meteor Showers ranked (ranks, non-horror; early seasonal trend: Geminids peak Sun night Dec 13-14, 2026).
+# New noir scene `sky` (Milky Way, meteors streaming from a radiant with eased trails, comet, asteroid, stargazers with a red headlamp,
+# shot-clock fireball) + `night` ambience + `streak` sfx. Facts checked 2026-12-11 (IMO calendar), sources in captions/21-meteor-showers.sources.md
+SKY = dict(
+    slug="21-meteor-showers", fmt="ranks", style="noir", title="Meteor Showers", amb="night", horror=False, end=4.5,
+    series="DAILY RANKS \u00b7 METEOR SHOWERS", pill_col=(60, 70, 170), stat_col=(200, 225, 255), meter_col=(170, 150, 255),
+    meter=dict(range=(0, 160), ticks=[0, 50, 100, 150]),
+    ask="EVER SEEN A SHOOTING STAR?", ask_foot="#1 PEAKS SUNDAY NIGHT",
+    outro="Have you ever seen a shooting star? Comment yes, or no.",
+    choice=(("YES", "eye"), ("NO", "sleep")),
+    pron={"aquariids": "\u0259kw\u02c8\u025b\u0279i\u026adz", "orionids": "\u0254\u0279\u02c8a\u026a\u0259n\u026adz", "quadrantids": "kw\u0251d\u0279\u02c8\u00e6nt\u026adz",
+          "perseids": "p\u02c8\u025c\u0279si\u026adz", "geminids": "\u02a4\u02c8\u025bm\u026an\u026adz", "eta": "\u02c8e\u026at\u0259"},
+    shots=[
+        dict(scene="sky", hook="Look up Sunday night. Number 1 drops 150 shooting stars an hour.", card="#1 PEAKS THIS SUNDAY",
+             cam=[1.05, 1.2, 0.5, [0.55, 0.45]], fx=["shake"], sfx=["riser", "streak"], p=dict(rate=[0.5, 1.0], rx=600, ry=260, people=1, lamp=1, snow=0.7, trees=1, milky=0.7, radiant=0.6, seed=3)),
+        dict(scene="sky", text="Meteor showers, ranked by shooting stars per *hour.*", cam=[1.25, 1.05, [0.35, 0.6], 0.4], sfx=["streak"],
+             p=dict(rate=0.25, rx=500, ry=200, milky=1, trees=1, snow=0.3, seed=4)),
+        dict(scene="sky", rank=5, label="Orionids", stat=20, unit="/HR", sub="OCTOBER \u00b7 HALLEY'S COMET", prev=0,
+             text="*Orionids.* About *20* an hour, every *October.*", cam=[1.1, 1.25, 0.55, 0.45], sfx=["streak"], p=dict(rate=0.12, rx=650, ry=330, warm=0.3, milky=0.5, trees=0.6, seed=5)),
+        dict(scene="sky", text="Crumbs from *Halley's* comet, at *67* kilometers a *second.*", cam=[1.15, 1.45, [0.4, 0.55], 0.3], sfx=["streak"],
+             p=dict(comet=1, rate=0.15, rx=650, ry=330, warm=0.3, milky=0.4, seed=5)),
+        dict(scene="sky", rank=4, label="Eta Aquariids", stat=50, unit="/HR", sub="MAY \u00b7 HALLEY'S COMET AGAIN", prev=20,
+             text="*Eta Aquariids.* Up to *50* an hour, every *May.*", cam=[1.1, 1.3, 0.5, 0.5], sfx=["streak"], p=dict(rate=0.3, rx=300, ry=560, warm=0.5, milky=0.9, seed=6)),
+        dict(scene="sky", text="Same comet. *Halley* hits us *twice* a year.", cam=[1.5, 1.25, 0.45, 0.28], p=dict(comet=[0.4, 1], rate=0.1, rx=300, ry=560, warm=0.5, milky=0.6, seed=6)),
+        dict(scene="sky", rank=3, label="Quadrantids", stat=80, unit="/HR", sub="JANUARY \u00b7 PEAK LASTS HOURS", prev=50,
+             text="*Quadrantids.* Up to *80,* but only for a few *hours.*", cam=[1.1, 1.3, 0.6, 0.55], sfx=["streak"], p=dict(rate=0.5, rx=450, ry=150, snow=1, trees=1, milky=0.4, seed=7)),
+        dict(scene="sky", rank=2, label="Perseids", stat=100, unit="/HR", sub="AUGUST \u00b7 COMET SWIFT-TUTTLE", prev=80,
+             text="*Perseids.* About *100,* on warm *August* nights.", cam=[1.1, 1.3, 0.45, 0.5], sfx=["streak"], p=dict(rate=0.6, rx=720, ry=240, col=(255, 240, 205), warm=1, milky=1, people=1, seed=8)),
+        dict(scene="sky", text="The most *famous* one. But not the *best.*", cam=[1.45, 1.7, 0.4, 0.68], p=dict(rate=0.45, rx=720, ry=240, col=(255, 240, 205), warm=1, milky=1, people=1, seed=8)),
+        dict(scene="sky", rank=1, label="Geminids", stat=150, unit="/HR", sub="DEC 13-14 \u00b7 ASTEROID PHAETHON", prev=100, flash=True, fx=["shake"], sfx=["chime", "streak"],
+             text="Number *one.* The *Geminids.* Up to *150* an hour.", cam=[1.15, 1.35, 0.55, 0.42], p=dict(rate=1.0, rx=600, ry=260, snow=0.7, trees=1, milky=0.7, radiant=1, fireball=1.2, seed=3)),
+        dict(scene="sky", text="And they come from an *asteroid,* not a *comet.*", cam=[1.2, 1.45, 0.5, 0.3], sfx=["streak"], p=dict(asteroid=1, rate=0.2, rx=600, ry=260, milky=0.3, seed=9)),
+        dict(scene="sky", text="They peak *this Sunday* night. The moon sets *early.*", cam=[1.0, 1.2, [0.55, 0.7], 0.6], sfx=["streak"], p=dict(rate=0.7, rx=600, ry=260, moon=1, snow=0.7, trees=1, people=1, lamp=1, milky=0.6, seed=3)),
+        dict(scene="sky", text="Go somewhere *dark* after *ten.* Give your eyes *20* minutes.", cam=[1.35, 1.6, 0.36, 0.7], sfx=["streak"], p=dict(rate=0.9, rx=600, ry=260, snow=0.7, trees=1, people=1, lamp=[1, 0], milky=0.8, radiant=0.5, seed=3)),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY]

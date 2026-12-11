@@ -302,6 +302,7 @@ def frame_at(story, P, total, t, fi):
         seg = next(s for s in P if t < s["st"] + s["dur"]); tl = t - seg["st"]; k = tl / seg["dur"]
     sh = seg["sh"]
     params = {key: V(v, k) for key, v in sh.get("p", {}).items()}
+    params["_tl"] = tl                                                  # shot-local clock (timed events like a fireball)
     img = noir.render(sh["scene"], params, t)
     cam = sh.get("cam", [1.0, 1.08, 0.5, 0.5])
     z = cam[0] + (cam[1] - cam[0]) * eio(min(1, k))

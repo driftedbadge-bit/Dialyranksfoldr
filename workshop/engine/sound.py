@@ -43,6 +43,9 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
     elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls
         gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + np.sin(2 * np.pi * 0.023 * t) * 2)
         out += (lp(noise, 120) * 0.5 + lp(rng.standard_normal(n), 12) * 0.25) * gust * 0.22
+    elif kind == "night":  # open field on a cold clear night: a faint breath of air, far-off highway hush, very low
+        sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)
+        out += (lp(noise, 60) * 0.35 + lp(rng.standard_normal(n), 400) * 0.06) * sway * 0.18
     # ---- events
     for at, name, dur in events:
         if name == "boom":
@@ -185,6 +188,12 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             crackle = (rng.random(len(tt)) > 0.9985) * rng.standard_normal(len(tt)) * 4
             add((h + crackle) * np.minimum(1, tt / 0.02) * np.exp(-tt * 1.6), at + 0.03, 0.3)
             tt, e = env(0.12, 0.002, 18); add(np.sin(2 * np.pi * 1750 * tt) * e, at + 0.95, 0.12)
+        elif name == "streak":  # a meteor: an airy hiss that swells and darts across (band-passed noise, pitch rising), with a glassy shimmer tail
+            tt, e = env(0.9, 0.05, 4)
+            nz = rng.standard_normal(len(tt)); hi = nz - lp(nz, 40); air = lp(hi, 6)
+            sw = np.sin(np.pi * np.clip(tt / 0.7, 0, 1)) ** 1.5
+            shim = sum(np.sin(2 * np.pi * f * tt * (1 + 0.15 * tt)) * (0.5 ** i) for i, f in enumerate((2093, 3136, 4186))) * np.exp(-((tt - 0.35) / 0.25) ** 2)
+            add(air * sw * 1.4 + shim * 0.25, at, 0.16)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

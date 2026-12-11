@@ -129,3 +129,6 @@ practicals) against a soft moonlit window, your little brother asleep in the out
 pulsing, LCD bars jump), kid / kid_eyes (closed-eye lines, breathing blanket, eyes open), hand (your hand easing toward the talk button),
 wide, lamp. `static` = squelch click + band-limited hiss with crackle + roger beep. Any `say=` shot with `radio=True` runs the line through
 `voice.radio()` (band-pass 350-2800 Hz, soft clip, hiss): use it for walkie, phone-speaker, baby-monitor or intercom lines. New vote icon `radio`.
+
+## Night sky scene (Reel 21, 2026-12-11)
+noir `sky`: star field + cached Milky Way texture (soft dust lanes), meteors streaming from a radiant (`rx`, `ry`, `rate` 0..1, `col`), `noir.meteor()` draws one eased streak (fast start, ease-out, growing tapered trail, flare-and-burn-out head) and is reusable in any scene; `fireball=<sec>` fires a big green fireball at that time on the shot clock (film2 now passes `_tl`, the shot-local time, to every scene, so any scene can time an event inside a shot); `comet`, `asteroid` (shaded rock lit from one side, rim light, craters, shedding grit), `people` + red `lamp`, `moon`, `snow`, `trees`, `warm` (summer tint), `radiant` marker. Sound: `amb="night"` (cold open-field air) and sfx `streak` (airy meteor swoosh with a glassy shimmer). Ranks template works with any unit (`unit="/HR"`, meter range 0..160).
