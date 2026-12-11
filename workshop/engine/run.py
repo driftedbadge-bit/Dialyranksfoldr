@@ -16,7 +16,24 @@ for S in STORIES:
         if os.environ.get("SHOW_VOICE"): print("  SAY:", said)
     if voice.MISSING and not os.environ.get("VOICE_OK"):
         print("STOP: the narrator can't pronounce", voice.MISSING, "- add pron={...} to the story or reword (VOICE_OK=1 to force)"); sys.exit(2)
-    if os.environ.get("DRY"): print("voice ok:", S["slug"], len(lines), "lines"); continue
+    # story lint (research rules): dead black shots, hook card length, word count, loop, pause before the reveal
+    sh_ = S["shots"]; lint = []; stop = []
+    for i, sh in enumerate(sh_):
+        nw = len(voice.clean(sh.get("text", "") or "").split())
+        if sh.get("scene") == "black" and 0 < i < len(sh_) - 1 and nw > 5:
+            stop.append("shot %d is a BLACK screen under %d narrated words (dead visual mid-story: show the thing the line describes)" % (i, nw))
+    card = sh_[0].get("card", "")
+    if len(card.split()) > 6: lint.append("hook card has %d words (max 6)" % len(card.split()))
+    words = sum(len(voice.clean(l).split()) for l in lines)
+    if not 85 <= words <= 130: lint.append("narration is %d words (target 95-115)" % words)
+    if sh_[-1].get("scene") != sh_[0].get("scene"): lint.append("last shot is not back at the hook location (no loop)")
+    fl = [i for i, sh in enumerate(sh_) if sh.get("flash")]
+    if fl and not any("..." in (sh_[j].get("text", "") or "") or "…" in (sh_[j].get("text", "") or "") for j in range(max(0, fl[0] - 1), fl[0] + 1)):
+        lint.append("no '...' pause in or right before the reveal shot %d" % fl[0])
+    for m in lint: print("  LINT:", m)
+    if stop and not os.environ.get("LINT_OK"):
+        print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
+    if os.environ.get("DRY"): print("voice ok:", S["slug"], len(lines), "lines,", words, "words"); continue
     if S.get("style") == "noir":
         from film2 import render       # engine v2 (cinematic noir + word-by-word captions): use for every new Reel
     else:

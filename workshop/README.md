@@ -191,3 +191,9 @@ countdowns, fact videos, quizzes or "most searched" lists. The ranks template an
 - film2 now runs sound.report() on EVERY render and writes OUT/<slug>-partN-sound.txt + -sound.png (spectrogram) next to the video.
   Note: the report measures the final mix, so cues under narration read HOT from the voice peaks; look for clipping (must be 0),
   QUIET/PHONE-INAUDIBLE flags and a full-band hiss block in the PNG.
+
+## Story lint in run.py (2026-12-11 11:35 UTC)
+run.py now lints every story before rendering (also in DRY mode): STOPS when a mid-story shot is a plain BLACK screen under more than
+5 narrated words (a dead visual that holds the line the viewer should SEE; Candle, Sleigh Bell and Lullaby P1 all had one;
+LINT_OK=1 forces), and warns on a hook card over 6 words, narration outside ~85-130 words, a last shot that is not back at the hook
+scene (no loop) and no "..." pause in/right before the first flash reveal. Short black beats ("So who | is at the *table?*") still pass.

@@ -640,7 +640,7 @@ LULL2 = dict(
         dict(scene="videocall", text="You voted *tell her.* So you whisper... Mom. Something's *behind* you.", cam=[1.25, 1.4, 0.4, 0.38], p=dict(sing=0, door=1, fig=1, lean=0.8, feyes=1, clock=70)),
         dict(scene="videocall", text="She turns around. The bathroom door is wide open. *Empty.*", cam=[1.1, 1.3, 0.35, 0.4], sfx=["creak"], p=dict(sing=0, door=1, fig=0, mturn=[0, 1], clock=76)),
         dict(scene="videocall", say="There's nothing here, sweetie. Sing me your line.", radio=True, cam=[1.35, 1.55, 0.5, 0.42], p=dict(sing=0.6, door=1, fig=0, clock=81)),
-        dict(scene="black", text="Then you see the little box in the corner. *Your* camera.", hold=0.3),
+        dict(scene="videocall", text="Then you see the little box in the corner. *Your* camera.", cam=[1.05, 1.75, 0.68, 0.34], hold=0.3, p=dict(sing=0.3, door=1, fig=0, psz=1.15, pdoor=0, clock=84)),
         dict(scene="videocall", text="Your bedroom door is behind you. You *closed* it.", cam=[1.6, 1.9, 0.66, 0.36], sfx=["door_open"], p=dict(sing=0, door=1, fig=0, psz=1.6, pdoor=[0, 1], clock=86)),
         dict(scene="videocall", text="It's open now... and something *pale* is standing in it.", cam=[1.7, 2.0, 0.64, 0.36], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(sing=0, door=1, fig=0, psz=1.6, pdoor=1, pfig=[0, 1], peyes=[0, 1], clock=89)),
