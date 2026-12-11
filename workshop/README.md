@@ -217,3 +217,9 @@ scene (no loop) and no "..." pause in/right before the first flash reveal. Short
 - `wind` no longer uses a 12-tap moving average (it leaked hiss to 12 kHz): low body + a gust-swept 450-1500 Hz howl.
 - sound.report() spectrogram now has a FIXED 75 dB colour window under the loudest bin. Before, auto-scaling painted -50 dB room tone as a
   "bright block"; now a bright block up to 12 kHz really means hiss.
+
+## Roof scene cached (2026-12-11 14:40 UTC)
+- `sc_roof` static layers now come from `_roof_static(frost)` (lru-cached): ceiling planks, sky + moon + roof/chimney, skylight mask,
+  frost noise, and the whole post chain (frost tint, glass streak, frame, moon shaft, blanket). The post chain is only `img*(1-a)+c*a`
+  and `img+a` ops, so it folds EXACTLY into one per-pixel affine map `img*A + B` (A, B found by running it on all-0 and all-1 images).
+  Output is identical (max diff 2e-7); 0.87 -> 0.43 s/frame. Use the same trick on any scene whose foreground overlays don't move.

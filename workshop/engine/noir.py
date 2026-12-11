@@ -6,6 +6,7 @@ Canvas is CW x CH (portrait); film2 crops/zooms it to 1080x1920.
 
 Every scene function: scene(P, t) -> float32 HxWx3 array in 0..1, P = dict of params (already interpolated by k).
 """
+from functools import lru_cache
 import math
 import numpy as np
 import cv2
@@ -1797,23 +1798,11 @@ def sc_roof(P, t):
     Params: prints 0..1 (bare footprints across the roof snow, drawn chimney -> glass), fig 0..1 (a long thin thing crouched on the
     glass, head hanging over it), feyes 0..1, lean 0..1 (its face pressed closer to the glass), bell 0..1 (Dad's sleigh bell in its
     hand), ring 0..1 (bell swings), hand 0..1 (its long fingers spread on the glass), lamp (warm nightlight), wide 0..1."""
-    img = canvas((10, 9, 14), (4, 4, 7))
-    shapes(img, lambda d: [d.line((0, 120 + i * 120, CW, 60 + i * 120), fill=(16, 14, 18, 255), width=3) for i in range(-6, 14)])   # ceiling planks
-    # skylight quad (perspective: narrower at the top) in the sloped ceiling
-    x0t, x1t, y0, x1b, x0b, y1 = 250, 650, 230, 740, 160, 1010
-    sky = canvas((10, 16, 38), (30, 42, 78))
-    mask = Image.new("L", (CW, CH), 0); ImageDraw.Draw(mask).polygon([(x0t, y0), (x1t, y0), (x1b, y1), (x0b, y1)], fill=255)
-    m = (np.asarray(mask, np.float32) / 255.0)[..., None]
-    out = sky.copy()
-    glow(out, 560, 360, 46, (235, 238, 255), 1.4); glow(out, 560, 360, 260, (110, 140, 220), 0.4)
-    # chimney + roof ridge outside (snow on top)
-    def roofline(d):
-        d.polygon([(0, 720), (CW, 640), (CW, CH), (0, CH)], fill=(52, 60, 88, 255))           # the snowy slope rising towards you
-        d.rectangle((230, 560, 350, 712), fill=(12, 10, 14, 255))                              # brick chimney
-        for k in range(5): d.line((230, 590 + k * 26, 350, 590 + k * 26), fill=(22, 16, 18, 255), width=3)
-        d.rounded_rectangle((218, 546, 362, 572), 8, fill=(80, 90, 122, 255))                  # snow cap
-    shapes(out, roofline)
-    add_layer(out, lambda d: d.line((0, 720, CW, 640), fill=(170, 190, 240), width=5), 0.6, blur=3)   # moonlit snow edge
+    # Static layers are CACHED (_roof_static): the old version rebuilt sky, roof, frost noise and the whole frame/bed chain every
+    # frame (~0.87 s/frame). Only the moving parts (fog, prints, the thing, snow, lamp, dust) are drawn per frame now.
+    bg, out0, m, A, B = _roof_static(round(float(P.get("frost", 1.0)), 2))
+    x0t, x1t, y0, x1b, x0b, y1 = _ROOF_Q
+    img = bg.copy(); out = out0.copy()
     fog(out, t, 0.06, col=(150, 160, 200), speed=5)
     pk = P.get("prints", 0.0)
     if pk > 0:
@@ -1860,31 +1849,51 @@ def sc_roof(P, t):
             shapes(out, hand, alpha=fk * hk)
     particles(out, t, "snow", 70, (x0b, y0, x1b, y1), col=(230, 235, 255), s=0.8)
     img[:] = img * (1 - m) + out * m
-    # frost creeping in from the glass edges (texture), plus glass reflection streak
-    fr = np.asarray(Image.new("L", (CW, CH), 0).filter(ImageFilter.GaussianBlur(0)), np.float32)
-    edge = np.asarray(mask.filter(ImageFilter.GaussianBlur(26)), np.float32) / 255.0
-    rng = np.random.default_rng(11); noise = rng.random((CH // 4, CW // 4)).astype(np.float32)
-    noise = np.asarray(Image.fromarray((noise * 255).astype(np.uint8)).resize((CW, CH), Image.BICUBIC), np.float32) / 255.0
-    frost = np.clip((1 - edge) * 2.2, 0, 1) * m[..., 0] * (0.5 + 0.5 * noise) * (0.6 + 0.15 * P.get("frost", 1.0))
-    img[:] = img * (1 - frost[..., None] * 0.6) + np.array([0.55, 0.62, 0.80], np.float32) * frost[..., None] * 0.6
-    add_layer(img, lambda d: d.line((x1t - 60, y0 + 20, x1b - 140, y1 - 30), fill=(200, 210, 255), width=26), 0.05, blur=14)
-    # ceiling planks + skylight frame (wood, catching moonlight on the inner edge)
-    def frame(d):
-        d.polygon([(x0t - 30, y0 - 30), (x1t + 30, y0 - 30), (x1b + 34, y1 + 34), (x0b - 34, y1 + 34)], outline=(8, 7, 9, 255), width=40)
-        d.line((CW / 2, y0, CW / 2, y1), fill=(8, 7, 9, 255), width=12)
-    shapes(img, frame)
-    add_layer(img, lambda d: d.line((x0b + 6, y1 - 4, x1b - 6, y1 - 4), fill=(140, 160, 230), width=6), 0.5, blur=2)
-    # moon shaft falling onto your blanket, blanket + your knees in the foreground (out of focus)
-    shaft(img, x0b, x1b, y1, 40, CW - 40, s=0.12)
-    def bed(d):
-        d.polygon([(-60, 1380), (300, 1260), (560, 1300), (CW + 60, 1250), (CW + 60, CH), (-60, CH)], fill=(18, 20, 34, 255))
-        d.ellipse((240, 1180, 560, 1420), fill=(20, 22, 38, 255))   # your knees under the blanket
-    shapes(img, bed, blur=5)
-    add_layer(img, lambda d: d.arc((240, 1180, 560, 1420), 200, 330, fill=(140, 160, 230), width=8), 0.6, blur=4)
+    img[:] = img * A + B                     # frost, glass streak, frame, moon shaft, blanket (static, folded into one affine map)
     if P.get("lamp", 0): glow(img, 90, 1450, 90, (255, 170, 90), 0.7 * P["lamp"])
     particles(img, t, "dust", 40, (0, 1000, CW, 1500), seed=7, col=(180, 190, 240), s=0.35)
     fog(img, t, 0.03)
     return img
+
+_ROOF_Q = (250, 650, 230, 740, 160, 1010)
+
+@lru_cache(maxsize=4)
+def _roof_static(frost_k):
+    x0t, x1t, y0, x1b, x0b, y1 = _ROOF_Q
+    bg = canvas((10, 9, 14), (4, 4, 7))
+    shapes(bg, lambda d: [d.line((0, 120 + i * 120, CW, 60 + i * 120), fill=(16, 14, 18, 255), width=3) for i in range(-6, 14)])   # ceiling planks
+    out = canvas((10, 16, 38), (30, 42, 78))
+    mask = Image.new("L", (CW, CH), 0); ImageDraw.Draw(mask).polygon([(x0t, y0), (x1t, y0), (x1b, y1), (x0b, y1)], fill=255)
+    m = (np.asarray(mask, np.float32) / 255.0)[..., None]
+    glow(out, 560, 360, 46, (235, 238, 255), 1.4); glow(out, 560, 360, 260, (110, 140, 220), 0.4)
+    def roofline(d):
+        d.polygon([(0, 720), (CW, 640), (CW, CH), (0, CH)], fill=(52, 60, 88, 255))           # the snowy slope rising towards you
+        d.rectangle((230, 560, 350, 712), fill=(12, 10, 14, 255))                              # brick chimney
+        for k in range(5): d.line((230, 590 + k * 26, 350, 590 + k * 26), fill=(22, 16, 18, 255), width=3)
+        d.rounded_rectangle((218, 546, 362, 572), 8, fill=(80, 90, 122, 255))                  # snow cap
+    shapes(out, roofline)
+    add_layer(out, lambda d: d.line((0, 720, CW, 640), fill=(170, 190, 240), width=5), 0.6, blur=3)   # moonlit snow edge
+    edge = np.asarray(mask.filter(ImageFilter.GaussianBlur(26)), np.float32) / 255.0
+    rng = np.random.default_rng(11); noise = rng.random((CH // 4, CW // 4)).astype(np.float32)
+    noise = np.asarray(Image.fromarray((noise * 255).astype(np.uint8)).resize((CW, CH), Image.BICUBIC), np.float32) / 255.0
+    frost = np.clip((1 - edge) * 2.2, 0, 1) * m[..., 0] * (0.5 + 0.5 * noise) * (0.6 + 0.15 * frost_k)
+    def post(img):   # every op here is img*(1-a)+c*a or img+a, so the chain is one per-pixel affine map
+        img[:] = img * (1 - frost[..., None] * 0.6) + np.array([0.55, 0.62, 0.80], np.float32) * frost[..., None] * 0.6
+        add_layer(img, lambda d: d.line((x1t - 60, y0 + 20, x1b - 140, y1 - 30), fill=(200, 210, 255), width=26), 0.05, blur=14)
+        def frame(d):
+            d.polygon([(x0t - 30, y0 - 30), (x1t + 30, y0 - 30), (x1b + 34, y1 + 34), (x0b - 34, y1 + 34)], outline=(8, 7, 9, 255), width=40)
+            d.line((CW / 2, y0, CW / 2, y1), fill=(8, 7, 9, 255), width=12)
+        shapes(img, frame)
+        add_layer(img, lambda d: d.line((x0b + 6, y1 - 4, x1b - 6, y1 - 4), fill=(140, 160, 230), width=6), 0.5, blur=2)
+        shaft(img, x0b, x1b, y1, 40, CW - 40, s=0.12)
+        def bed(d):
+            d.polygon([(-60, 1380), (300, 1260), (560, 1300), (CW + 60, 1250), (CW + 60, CH), (-60, CH)], fill=(18, 20, 34, 255))
+            d.ellipse((240, 1180, 560, 1420), fill=(20, 22, 38, 255))   # your knees under the blanket
+        shapes(img, bed, blur=5)
+        add_layer(img, lambda d: d.arc((240, 1180, 560, 1420), 200, 330, fill=(140, 160, 230), width=8), 0.6, blur=4)
+        return img
+    B = post(np.zeros((CH, CW, 3), np.float32)); A = post(np.ones((CH, CW, 3), np.float32)) - B
+    return bg, out, m, A, B
 
 # ------------------------------------------------------------------ Reel 25 Candle (2026-12-11)
 def storm_snow(img, t, n=140, box=(0, 0, CW, CH), wind=0.6, seed=5, s=0.7, near=0):
