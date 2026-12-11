@@ -286,3 +286,12 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
   relay clack, tape whir, 1 kHz beep). SCENE_AMB landline = house.
 - Hook framing lesson: the hook card sits at ~25-40% of the frame height; put the impossible detail (here the LCD) BELOW it
   (cam cy ~0.33 clamps to the top of the canvas) or the card hides the very thing frame 1 must show.
+
+## Frame-1 check before animating (2026-12-11 23:45 UTC)
+- `python3 engine/hookframe.py <slug> <dir>` (PART=n for Part 2s; also runs automatically at the end of engine/stills.py) renders in ~2 s,
+  with no voice synthesis, the exact frame 1 (hook camera, grade, pill, hook card) next to the clean frame and the last shot's final
+  framing, saves hookframe.jpg, and prints: card = share of the strong, bright shapes in the safe column that sit under the hook card
+  box (y 430-780); below = share below the card (y 800-1450); loop = mean difference between frame 1 and the loop end.
+- WARN when card > 0.40 (move hook cam cy), below < 0.25, or loop > 0.18. Calibrated on Two Rings: the framing that hid the LCD
+  (cy 0.42) scores card 0.52 = WARN; the fixed one (cy 0.33) 0.27 = OK. Posted Reels: 0.03-0.28, loop 0.08-0.14.
+- Catches at the stills stage what cost Two Rings a full re-render.

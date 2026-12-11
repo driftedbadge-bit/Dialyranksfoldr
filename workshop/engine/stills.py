@@ -20,3 +20,12 @@ for i, sh in enumerate(S["shots"]):
 sheet = Image.new("RGB", (225 * 7, 400 * ((len(ims) + 6) // 7)))
 for i, im in enumerate(ims): sheet.paste(im, ((i % 7) * 225, (i // 7) * 400))
 sheet.save(os.path.join(out, "stills-sheet.jpg"), quality=80); print("stills", len(ims))
+# Frame-1 check at the stills stage (2026-12-11): exact hook frame with card, card cover / subject / loop numbers.
+try:
+    import hookframe, cv2 as _cv
+    wc, cl, en = hookframe.frames(S); c, b, lp = hookframe.measure(cl, en)
+    sh3 = np.concatenate([_cv.resize(x, (360, 640)) for x in (wc, cl, en)], axis=1)
+    Image.fromarray((np.clip(sh3, 0, 1) * 255).astype(np.uint8)).save(os.path.join(out, "hookframe.jpg"), quality=82)
+    print("hookframe: card %.2f below %.2f loop %.3f%s" % (c, b, lp, "  WARN" if (c > 0.40 or b < 0.25 or lp > 0.18) else "  OK"))
+except Exception as ex:
+    print("hookframe skipped:", ex)
