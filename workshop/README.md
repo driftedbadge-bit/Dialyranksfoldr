@@ -240,3 +240,9 @@ scene (no loop) and no "..." pause in/right before the first flash reveal. Short
 
 ## Function words + heteronyms (2026-12-11 17:40 UTC)
 voice.py now reads function words the way misaki (Kokoro's own phonemizer, which the model was trained on) does: article "a" = ɐ (was the letter "ay" in every line), "an" = ɐn, "the" = ðə before consonants / ði before vowels (was always "thee"), "to" = tə / tʊ, "used to" = jˈust. New heteronym rules: wound (past of wind vs injury), use / excuse (noun after no/an/the...), dove (he dove), bow (bow your head), bass (bAs), does (the does), lead (pencil lead). PRON overrides still win. Test: 43 sentences in log 17:40 entry all correct; synthesis level and length unchanged (4.60 vs 4.62 s). Already-rendered Reels keep their old audio (re-voicing would shift shot timing).
+
+## Times, years, titles + voice_test (2026-12-11 18:45 UTC)
+- Bug: the function-word rule (17:40) reduced the "A" in "2:14 AM" to a schwa ("two fourteen uh-em"). Now a capital "A" before "M" is the letter (ˌA ˈɛm).
+- Bare years read as years: "Driveway 2026" = twenty twenty six, "1999" = nineteen ninety nine (was "one thousand nine hundred..."), unless a counted noun follows ("1500 people").
+- Dr./Mr./Mrs./Ms./St. before a name expand to Doctor/Mister/Missus/Miz/Saint (no full-stop pause).
+- NEW `python3 engine/voice_test.py` (10 cases, no audio, ~5 s): run it after ANY voice.py change; it must say 10/10 pass.

@@ -105,6 +105,8 @@ def _numbers(t):
     t = re.sub(r"\b(1[1-9]\d\d|20\d\d)s\b", lambda m: _year(m.group(1)) .rstrip() + "s", t)   # the 1990s
     t = re.sub(r"\b(?:in|of|since|from|year|summer|winter|spring|fall|until|by)\s+(1[1-9]\d\d|20\d\d)\b",
                lambda m: m.group(0)[:-4] + _year(m.group(1)), t, flags=re.I)
+    # bare years: "Driveway 2026" / "it was 1999" -> twenty twenty six / nineteen ninety nine, unless a counted noun follows ("1500 people")
+    t = re.sub(r"\b(19\d\d|20\d\d)\b(?![,.]\d)(?!\s+(?:[A-Za-z]+s|feet|foot|km|kg|lb|mph|percent|degrees?)\b)", lambda m: _year(m.group(1)), t)
     t = re.sub(r"\b(\d+)\.(\d+)\b", lambda m: _num(m.group(1)) + " point " + " ".join(ONES[int(c)] for c in m.group(2)), t)
     t = re.sub(r"\b(\d+)-(\d+)\b", lambda m: _num(m.group(1)) + " to " + _num(m.group(2)), t)
     t = re.sub(r"\b\d{1,3}(?:,\d{3})+\b", lambda m: _num(m.group(0).replace(",", "")), t)
@@ -113,6 +115,8 @@ def _numbers(t):
 
 def clean(text):
     t = text.replace("*", "").replace("|", " ")
+    for ab, full in (("Dr", "Doctor"), ("Mr", "Mister"), ("Mrs", "Missus"), ("Ms", "Miz"), ("St", "Saint")):   # no full-stop pause after titles
+        t = re.sub(r"\b" + ab + r"\.\s+(?=[A-Z])", full + " ", t)
     t = _numbers(t)
     t = t.replace("...", "…").replace("&", " and ")
     return re.sub(r"\s+", " ", t).strip()
@@ -186,6 +190,7 @@ def _starts_vowel(w):
 
 def _function(tok, prev, nxt):
     lw = tok.lower()
+    if tok == "A" and nxt == "m": return "ˌA"   # "A M" from 2:14 AM is the letter, not the article (2026-12-11 18:45 fix)
     if lw == "a":
         if nxt and prev not in {"plan", "vitamin", "grade", "letter", "option", "door", "side", "part", "type"}: return "ɐ"
         return "ˈA"
