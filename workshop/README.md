@@ -256,3 +256,11 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
 - Static layers (room, tree, ornaments, presents, chair, light positions) are built ONCE in `_tree_static()` (lru-cached): ~0.3 s/frame,
   the 51 s Reel rendered in 12 min. `_pickle()` draws any hanging glass ornament (reusable for other ornament stories).
 - SCENE_AMB "tree" = house. Reuse for any Christmas-tree / living-room-at-night story (felt reindeer, bitten cookie, Christmas loop).
+
+## Real "..." pauses (2026-12-11 20:40 UTC)
+- Measured with a silence detector: Kokoro reads a mid-line "..." like a comma. "Last night... halfway down." had 0 ms of silence
+  (same as with a comma); "Then... a long pale hand" too. So the research rule "use ... before the reveal" never produced a pause.
+- film2.plan() now splits a narration line after every word ending in "..." / "…": each part is its own utterance (the first keeps
+  its trailing intonation) with DOT_PAUSE = 0.45 s between them (+ the 0.25 s voice tail = ~0.7 s of room tone). Caption words are
+  timed per part, so captions stay in sync after the pause. A leading "...and" is unaffected. DRY voice check unchanged.
+- Re-rendered Sleigh Bell P2 and Pickle with it (next two posts).

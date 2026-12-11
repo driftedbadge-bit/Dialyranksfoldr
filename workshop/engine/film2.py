@@ -18,6 +18,7 @@ import noir, sound, voice
 W, H, FPS = 1080, 1920, 30
 SAFE_X = (W - 230) / 2 + 40      # optical centre of the Instagram safe zone (right 230 px kept clear)
 SAFE_W = 760
+DOT_PAUSE = 0.45                  # seconds of near-silence a mid-line "..." really gets
 CAP_Y = 1180                      # caption line (inside y 230..1440)
 GOLD = (255, 214, 64); WHITE = (255, 255, 255); RED = (255, 60, 60)
 MONT = "/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf"
@@ -70,15 +71,25 @@ def plan(story):
         # utterance, so the model carries intonation across sentences and makes its own natural pauses, instead of restarting
         # flat on every sentence. Caption words are spread over the clip by length, with extra time after punctuation.
         ws = words_of(sh["text"])
-        a = voice.speak(" ".join(w for w, _ in ws), "narrator"); L = len(a) / voice.SR
-        at = 0.08; clips.append((t + at, a))
-        wt = [len(w) + 2.5 + (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) for w, _ in ws]; tot = sum(wt); c = at + 0.04
-        timed = []
-        for (w, hl), x in zip(ws, wt):
-            span = L * 0.96 * x / tot
-            pause = (L * 0.96 * (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) / tot)
-            timed.append((c, c + span - pause, w, hl)); c += span
-        at += L + 0.22
+        # REAL "..." PAUSES (2026-12-11 20:40 UTC): measured, Kokoro speaks a mid-line "..." like a comma (0 ms of silence in
+        # "Last night... halfway down."), so the dramatic pause before a reveal never happened. Now the line is split after
+        # every word ending in "..." / "…"; each part is its own utterance (trailing intonation on the first) and DOT_PAUSE s
+        # of room tone sits between them. Caption words are timed inside each part, so they also stay in sync past the pause.
+        segs = [[]]
+        for w in ws:
+            segs[-1].append(w)
+            if w[0].endswith("...") or w[0].endswith("\u2026"): segs.append([])
+        segs = [g for g in segs if g]
+        at = 0.08; timed = []
+        for gi, seg in enumerate(segs):
+            a = voice.speak(" ".join(w for w, _ in seg), "narrator"); L = len(a) / voice.SR
+            clips.append((t + at, a))
+            wt = [len(w) + 2.5 + (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) for w, _ in seg]; tot = sum(wt); c = at + 0.04
+            for (w, hl), x in zip(seg, wt):
+                span = L * 0.96 * x / tot
+                pause = (L * 0.96 * (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) / tot)
+                timed.append((c, c + span - pause, w, hl)); c += span
+            at += L + (DOT_PAUSE if gi < len(segs) - 1 else 0.22)
         d = at + sh.get("hold", 0.15)
         P.append(dict(st=t, dur=d, sh=sh, words=timed, kind="text")); t += d
     story["_voice"] = clips
