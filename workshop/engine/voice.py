@@ -158,6 +158,43 @@ def _hetero(lw, prev, nxt):
         return ["VERB"] if (prev in AUX or prev in SUBJ) else None
     if lw == "lives":
         return ["VERB"] if (prev in SUBJ or prev in {"still", "who", "that"}) else None
+    # 2026-12-11 17:40 UTC heteronym pass (test sentences in README "Function words + heteronyms")
+    if lw == "wound":  # past of wind (wound the music box / wound up) vs injury (the wound)
+        if prev in SUBJ or prev in {"was", "were", "got", "had", "been", "be", "is", "and", "then"} or nxt in {"up", "around", "round", "through", "its", "his", "her", "their", "the", "back", "down", "tight"}: return ["VBD"]
+        return None
+    if lw == "use":
+        return ["NOUN"] if prev in {"no", "any", "the", "what's", "of", "much", "good", "in", "for"} else None
+    if lw == "excuse":
+        return ["NOUN"] if prev in {"an", "the", "no", "my", "his", "her", "your", "good", "every", "their", "one"} else None
+    if lw == "dove":
+        return ["VERB"] if (prev in SUBJ or prev in {"and", "then", "just"}) else None
+    if lw == "bow":
+        return ["VERB"] if (nxt in {"your", "his", "her", "their", "its", "my", "our", "down", "low"} or prev in AUX or prev in SUBJ) else None
+    if lw == "bass": return ["ADJ"]
+    return None
+
+# function words the way misaki (Kokoro's own phonemizer) reads them: "a" = ɐ not the letter A, "the" = ðə before
+# consonants, "to" = tə/tʊ. Without this the narrator said "ay" and "thee" in every line, which sounds read-aloud.
+VOWEL_PH = set("aeiouɑɔəɛɪʊʌæAIOWYɐɜ")
+def _starts_vowel(w):
+    if not w: return False
+    p = _lookup(w) or EXTRA.get(w.lower())
+    if p:
+        s = p.lstrip("ˈˌ")
+        return bool(s) and s[0] in VOWEL_PH
+    return w[0].lower() in "aeio"
+
+def _function(tok, prev, nxt):
+    lw = tok.lower()
+    if lw == "a":
+        if nxt and prev not in {"plan", "vitamin", "grade", "letter", "option", "door", "side", "part", "type"}: return "ɐ"
+        return "ˈA"
+    if lw == "an" and nxt: return "ɐn"
+    if lw == "the" and nxt: return "ði" if _starts_vowel(nxt) else "ðə"
+    if lw == "to" and nxt: return "tʊ" if _starts_vowel(nxt) else "tə"
+    if lw == "used" and nxt == "to": return "jˈust"
+    if lw == "does" and prev in {"the", "two", "three", "few", "some", "deer"}: return "dˈOz"
+    if lw == "lead" and (prev in {"pencil", "of", "heavy"} or nxt in {"pipe", "paint", "weight", "pencil"}): return "lˈɛd"
     return None
 
 SUFFIX = [("ies", lambda b: b + "iz", "y"), ("es", None, ""), ("s", None, ""), ("ed", None, ""), ("ied", lambda b: b + "id", "y"),
@@ -215,7 +252,8 @@ def phonemize(text):
             out.append(tok); continue
         prev = words[i - 1] if i and toks[i - 1][0].isalpha() else ""
         nxt = words[i + 1] if i + 1 < len(toks) and toks[i + 1][0].isalpha() else ""
-        p = _word(tok, prev, nxt)
+        p = None if tok.lower() in PRON else _function(tok, prev, nxt)
+        if p is None: p = _word(tok, prev, nxt)
         if p is None:  # spell it out letter by letter as a last resort, and remember it so run.py can refuse to render
             p = " ".join(_entry(_lex.get(c.upper(), "")) or "" for c in tok)
             print("voice: no pronunciation for", repr(tok), flush=True); MISSING.append(tok)

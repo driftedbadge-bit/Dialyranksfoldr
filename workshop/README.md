@@ -237,3 +237,6 @@ scene (no loop) and no "..." pause in/right before the first flash reveal. Short
   warpAffine INTER_NEAREST; hands use BORDER_REPLICATE so the frame edge never shows a gap). 0.47 -> 0.30 s/frame (Part 1 look) and
   0.46 -> 0.29 (Part 2 self-view). Output vs before: mean abs diff 1e-4; only 1-px anti-aliased rings on the three call buttons differ.
 - Same recipe for any scene with a hand-held prop: draw at zero offset, cache, shift per frame.
+
+## Function words + heteronyms (2026-12-11 17:40 UTC)
+voice.py now reads function words the way misaki (Kokoro's own phonemizer, which the model was trained on) does: article "a" = ɐ (was the letter "ay" in every line), "an" = ɐn, "the" = ðə before consonants / ði before vowels (was always "thee"), "to" = tə / tʊ, "used to" = jˈust. New heteronym rules: wound (past of wind vs injury), use / excuse (noun after no/an/the...), dove (he dove), bow (bow your head), bass (bAs), does (the does), lead (pencil lead). PRON overrides still win. Test: 43 sentences in log 17:40 entry all correct; synthesis level and length unchanged (4.60 vs 4.62 s). Already-rendered Reels keep their old audio (re-voicing would shift shot timing).
