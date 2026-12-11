@@ -92,3 +92,6 @@ report() with phone check + spectrogram; voice.py radio hiss band-limited; AUDIO
 - https://deapi.ai/blog/kokoro-tts-guide-how-to-control-41-voices-with-nothing-but-punctuation
 - https://blitzcutai.com/blog/best-caption-size-instagram-reels-2026
 - https://opengameart.org/content/cc0-sounds-library , https://relatedrepos.com/gh/lavenderdotpet/CC0-Public-Domain-Sounds
+
+## Added 2026-12-11 16:35 UTC (shortsfast format guide, checked Dec 6 2026)
+- Repetition with one break: keep the same framing/layout for 3+ beats so a single change carries the scare (Monthly Photo already does this; use it in the Christmas loop idea). Give each discovery its own beat, never two in one shot. Make the changed detail big (enlarge numerals/objects) if a phone test would miss it. Source: https://shortsfast.com/blog/original-horror-stories-youtube-channels-best-examples-by-format/

@@ -230,3 +230,10 @@ scene (no loop) and no "..." pause in/right before the first flash reveal. Short
   you with a moon rim, one spider arm down to your pillow; lean 0..1 brings the head closer), pbell 0..1 (Dad's sleigh bell lying on
   your pillow under its fingers; ring swings it). Static layers stay cached, so the 49 s Reel rendered in ~15 min.
 - `PART=2 python3 engine/stills.py <slug> <dir>`: stills.py now honours PART (Part 2s share the Part 1 slug; before, it always drew Part 1).
+
+## Videocall scene cached (2026-12-11 16:40 UTC)
+- `sc_videocall` (Lullaby P1/P2, and the parent-on-a-call spin-off due next) now draws the phone body, rim, call buttons, hands +
+  screen-lit thumbs and blanket ONCE (`_vc_static()`, lru-cached) and shifts them by the whole-pixel hand sway/bob (`_vc_shift`,
+  warpAffine INTER_NEAREST; hands use BORDER_REPLICATE so the frame edge never shows a gap). 0.47 -> 0.30 s/frame (Part 1 look) and
+  0.46 -> 0.29 (Part 2 self-view). Output vs before: mean abs diff 1e-4; only 1-px anti-aliased rings on the three call buttons differ.
+- Same recipe for any scene with a hand-held prop: draw at zero offset, cache, shift per frame.

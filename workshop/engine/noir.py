@@ -1575,15 +1575,60 @@ def _self_view(P, t, w, h):
     im += rng.normal(0, 0.016, im.shape).astype(np.float32)
     return np.clip(cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA), 0, 1)
 
+# videocall static layers (2026-12-11 16:40 UTC): the phone body, rim, buttons, hands and blanket never change shape, they only
+# follow the hand sway (whole pixels, which is all PIL draws anyway). Drawn once at zero sway, then shifted (0.47 -> 0.30 s/frame).
+def _vc_layer(fn, blur=0):
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); fn(ImageDraw.Draw(lay))
+    a = np.asarray(lay, np.float32) / 255
+    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
+    m = np.ascontiguousarray(a[..., 3:4]); return (m, np.ascontiguousarray(a[..., :3] * m))
+
+def _vc_add(fn, s, blur=0):
+    lay = Image.new("RGB", (CW, CH), (0, 0, 0)); fn(ImageDraw.Draw(lay))
+    a = np.asarray(lay, np.float32) / 255
+    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
+    return a * s
+
+def _vc_shift(a, dx, dy, rep=False):
+    if dx == 0 and dy == 0: return a
+    M = np.float32([[1, 0, dx], [0, 1, dy]])
+    out = cv2.warpAffine(a, M, (CW, CH), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE if rep else cv2.BORDER_CONSTANT)
+    return out.reshape(a.shape)
+
+def _vc_over(img, L, dx, dy, rep=False):
+    m, cm = L; m = _vc_shift(m, dx, dy, rep); cm = _vc_shift(cm, dx, dy, rep)
+    img *= (1 - m); img += cm
+
+@lru_cache(maxsize=1)
+def _vc_static():
+    x0, y0, x1, y1 = 170, 190, 730, 1370; by = y1 - 110
+    V = {"bg": canvas((6, 7, 12), (3, 3, 5))}
+    V["body"] = _vc_layer(lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, fill=(14, 14, 17, 255)))
+    V["outline"] = _vc_add(lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, outline=(70, 80, 110), width=3), 0.5, blur=2)
+    def btns(d):
+        for cx, col in ((x0 + 150, (40, 42, 50, 220)), ((x0 + x1) / 2, (150, 30, 34, 235)), (x1 - 150, (40, 42, 50, 220))):
+            d.ellipse((cx - 36, by - 36, cx + 36, by + 36), fill=col)
+        d.rounded_rectangle(((x0 + x1) / 2 - 18, by - 5, (x0 + x1) / 2 + 18, by + 7), 6, fill=(230, 230, 235, 255))
+    V["btns"] = _vc_layer(btns)
+    def hands(d):
+        d.polygon([(0, CH), (0, 1180), (x0 - 10, y1 - 260), (x0 + 60, y1 - 200), (x0 + 90, y1 + 40), (300, CH)], fill=(10, 9, 11, 255))
+        d.polygon([(CW, CH), (CW, 1180), (x1 + 10, y1 - 260), (x1 - 60, y1 - 200), (x1 - 90, y1 + 40), (600, CH)], fill=(10, 9, 11, 255))
+        d.ellipse((x0 + 20, y1 - 250, x0 + 110, y1 - 160), fill=(10, 9, 11, 255)); d.ellipse((x1 - 110, y1 - 250, x1 - 20, y1 - 160), fill=(10, 9, 11, 255))
+    V["hands"] = _vc_layer(hands, blur=2.5)
+    V["rims"] = _vc_add(lambda d: (d.arc((x0 + 20, y1 - 250, x0 + 110, y1 - 160), 180, 320, fill=(100, 120, 190), width=5),
+                                   d.arc((x1 - 110, y1 - 250, x1 - 20, y1 - 160), 220, 360, fill=(100, 120, 190), width=5)), 0.6, blur=3)
+    V["blanket"] = _vc_layer(lambda d: d.polygon([(0, 1480), (CW, 1440), (CW, CH), (0, CH)], fill=(12, 14, 24, 255)), blur=8)
+    return V
+
 def sc_videocall(P, t):
     """Your phone at night, held in both hands, on a video call with Mom (2026-12-11, Reel 22 Lullaby). One motivated source:
     the phone screen (cool light on your thumbs and the blanket). Screen params as _call_screen, plus clock (call timer start,
     seconds), notes 0..1 (faint music notes drift off the screen while she sings), pip 0..1 (your own little self-view)."""
-    img = canvas((6, 7, 12), (3, 3, 5))
     sway = math.sin(t * 0.9) * 4; bob = math.sin(t * 1.3) * 3
     x0, y0, x1, y1 = 170 + sway, 190 + bob, 730 + sway, 1370 + bob
-    shapes(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, fill=(14, 14, 17, 255)))
-    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, outline=(70, 80, 110), width=3), 0.5, blur=2)
+    V = _vc_static(); dx, dy = int(round(sway)), int(round(bob))
+    img = V["bg"].copy()
+    _vc_over(img, V["body"], dx, dy); img += _vc_shift(V["outline"], dx, dy)          # phone body + rim (cached, shifted)
     scr = _call_screen(P, t)
     sx, sy = int(x0 + 20), int(y0 + 90)
     sh_, sw_ = min(scr.shape[0], CH - sy), min(scr.shape[1], CW - sx)
@@ -1599,12 +1644,7 @@ def sc_videocall(P, t):
         by = y1 - 120
         d.text(((x0 + x1) / 2, y0 + 128), P.get("name", "Mom"), fill=(245, 245, 250), font=f1, anchor="mm")
     add_layer(img, ui, 0.95)
-    by = y1 - 110
-    def btns(d):
-        for cx, col in ((x0 + 150, (40, 42, 50, 220)), ((x0 + x1) / 2, (150, 30, 34, 235)), (x1 - 150, (40, 42, 50, 220))):
-            d.ellipse((cx - 36, by - 36, cx + 36, by + 36), fill=col)
-        d.rounded_rectangle(((x0 + x1) / 2 - 18, by - 5, (x0 + x1) / 2 + 18, by + 7), 6, fill=(230, 230, 235, 255))
-    shapes(img, btns)
+    _vc_over(img, V["btns"], dx, dy)
     pk = P.get("pip", 1.0)
     if pk > 0 and P.get("psz", 1.0) <= 1.0 and not any(P.get(k, 0) for k in ("pdoor", "pfig")):   # plain self-view (Part 1)
         px0, py0 = int(x1 - 175), int(y0 + 230)
@@ -1632,14 +1672,8 @@ def sc_videocall(P, t):
     # screen light spills onto your thumbs, the blanket and the air
     glow(img, (x0 + x1) / 2, (y0 + y1) / 2, 520, (110, 130, 200), 0.22)
     glow(img, (x0 + x1) / 2, y1 + 120, 300, (120, 140, 210), 0.18, sy=0.4)
-    def hands(d):
-        d.polygon([(0, CH), (0, 1180), (x0 - 10, y1 - 260), (x0 + 60, y1 - 200), (x0 + 90, y1 + 40), (300, CH)], fill=(10, 9, 11, 255))
-        d.polygon([(CW, CH), (CW, 1180), (x1 + 10, y1 - 260), (x1 - 60, y1 - 200), (x1 - 90, y1 + 40), (600, CH)], fill=(10, 9, 11, 255))
-        d.ellipse((x0 + 20, y1 - 250, x0 + 110, y1 - 160), fill=(10, 9, 11, 255)); d.ellipse((x1 - 110, y1 - 250, x1 - 20, y1 - 160), fill=(10, 9, 11, 255))
-    shapes(img, hands, blur=2.5)
-    add_layer(img, lambda d: (d.arc((x0 + 20, y1 - 250, x0 + 110, y1 - 160), 180, 320, fill=(100, 120, 190), width=5),
-                              d.arc((x1 - 110, y1 - 250, x1 - 20, y1 - 160), 220, 360, fill=(100, 120, 190), width=5)), 0.6, blur=3)
-    shapes(img, lambda d: d.polygon([(0, 1480), (CW, 1440), (CW, CH), (0, CH)], fill=(12, 14, 24, 255)), blur=8)   # blanket edge
+    _vc_over(img, V["hands"], dx, dy, rep=True); img += _vc_shift(V["rims"], dx, dy)  # your hands + screen-lit thumbs
+    _vc_over(img, V["blanket"], 0, 0)                                                     # blanket edge (static)
     particles(img, t, "dust", 30, (0, 0, CW, CH), seed=22, col=(150, 170, 230), s=0.3)
     fog(img, t, 0.03)
     return img
@@ -2400,11 +2434,11 @@ def sc_photos(P, t):
     """Your phone at night, scrolling Dad's shared album 'Driveway 2026' (Reel 28 Monthly Photo). Same hand-held phone as the
     video call (one source: the screen). Params: view grid|photo, sel, new (grid); kind drive|room, m, hand (photo);
     glare 0..1 = a slow screen reflection sheen; flashk 0..1 = a camera flash going off behind YOU (white bloom from the top)."""
-    img = canvas((6, 7, 12), (3, 3, 5))
     sway = math.sin(t * 0.9) * 4; bob = math.sin(t * 1.3) * 3
     x0, y0, x1, y1 = 170 + sway, 190 + bob, 730 + sway, 1370 + bob
-    shapes(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, fill=(14, 14, 17, 255)))
-    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, outline=(70, 80, 110), width=3), 0.5, blur=2)
+    V = _vc_static(); dx, dy = int(round(sway)), int(round(bob))
+    img = V["bg"].copy()
+    _vc_over(img, V["body"], dx, dy); img += _vc_shift(V["outline"], dx, dy)          # phone body + rim (cached, shifted)
     scr = _album_screen(P, t)
     sx, sy = int(x0 + 20), int(y0 + 90)
     sh_, sw_ = min(scr.shape[0], CH - sy), min(scr.shape[1], CW - sx)
