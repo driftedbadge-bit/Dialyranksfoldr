@@ -7,6 +7,7 @@
 
 # NEXT UP (user, 2026-12-10 23:20 UTC: "just copy other people's formats"; see README "Copy proven formats")
 Each run: pick one currently viral video from another creator (any topic), write its reference block, copy its FORMAT with our own content. Due Part 2s of anything that popped still come first. The old slate below is a fallback only when no reference video is found.
+Next explainer/what-if Reel (non-horror or light horror): build it on the novitckii stick-figure engine (README), our own script and characters, e.g. "What if you never slept again?" (facts checked).
 
 # Plan (ig-plan) - Wed 2026-12-09 to Sun 2026-12-13
 
