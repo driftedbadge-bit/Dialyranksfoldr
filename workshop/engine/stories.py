@@ -517,4 +517,37 @@ LULLABY = dict(
         dict(scene="videocall", text="And Mom just *smiles.* She thinks *you* sang it.", cam=[1.15, 1.35, 0.5, 0.42], fx=["red"], p=dict(sing=0.2, door=1, fig=1, lean=0.8, feyes=1, mouth=0.4, freeze=1, clock=68), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY]
+# Reel 23 - Most searched games of 2026 (non-horror, ranks; early trend: Google Year in Search 2026 published Dec 9, "Wrapped"
+# season). New noir scene `gamer` (over-the-shoulder gaming setup lit by the monitor, live-typing search bar + climbing trend
+# chart, RGB, steam, gold confetti burst for #1), `keys` sfx, `room` ambience, vote icons `check` / `cross`.
+# Facts: Google Year in Search 2026, Games (global), data Jan 1 - Nov 23 2026. Sources in captions/23-most-searched-games.sources.md
+GAMES = dict(
+    slug="23-most-searched-games", fmt="ranks", style="noir", title="Most Searched Games", amb="room", horror=False, end=4.5,
+    series="DAILY RANKS · 2026 WRAPPED", pill_col=(150, 40, 120),
+    ask="DID YOU GUESS #1?", ask_foot="FULL TOP 10 IN THE CAPTION",
+    outro="Did you guess number one? Comment yes, or no.",
+    choice=(("YES", "check"), ("NO", "cross")),
+    pron={"pokopia": "pˌOkˈOpiə", "forza": "fˈɔɹzə", "requiem": "ɹˈɛkwiəm", "ocarina": "ˌɑkəɹˈinə", "zelda": "zˈɛldə", "pokemon": "pˈOkimˌɑn"},
+    shots=[
+        dict(scene="gamer", hook="Google just ranked the most searched games of this year. Guess number 1.", card="GUESS #1 BEFORE THE END",
+             cam=[1.0, 1.18, 0.5, 0.52], sfx=["keys", "riser"], p=dict(q="most searched games 2026", chart=[0, 1], hue=[110, 170, 255], kid=1, lean=[0, 0.6])),
+        dict(scene="gamer", text="Ranked by Google searches, *January* to *November.*", cam=[1.3, 1.5, 0.5, 0.45], p=dict(q="most searched games 2026", typed=1, chart=1, hue=[110, 170, 255], kid=0.6)),
+        dict(scene="gamer", rank=5, label="Resident Evil Requiem", sub="THE ONLY HORROR GAME IN THE TOP 5", sfx=["keys"],
+             text="Number *five.* Resident Evil *Requiem.*", cam=[1.1, 1.25, 0.5, 0.55], p=dict(q="resident evil requiem", chart=[0, 0.5], hue=[230, 50, 50], kid=1)),
+        dict(scene="gamer", text="The *only* horror game in the top *five.*", cam=[1.55, 1.75, 0.5, 0.48], p=dict(q="resident evil requiem", typed=1, chart=[0.5, 0.8], hue=[230, 50, 50], kid=0.3, leds=0.3)),
+        dict(scene="gamer", rank=4, label="Zelda: Ocarina of Time", sub="FIRST RELEASED IN 1998", sfx=["keys"],
+             text="Number *four.* Zelda, *Ocarina of Time.*", cam=[1.1, 1.3, 0.45, 0.55], p=dict(q="zelda ocarina of time", chart=[0, 0.6], hue=[70, 220, 130], kid=1)),
+        dict(scene="gamer", text="A game from *1998,* searched like it's *brand new.*", cam=[1.45, 1.25, 0.55, 0.5], p=dict(q="zelda ocarina of time", typed=1, chart=[0.6, 1], hue=[70, 220, 130], kid=0.8, mug=1)),
+        dict(scene="gamer", rank=3, label="Forza Horizon 6", sub="RACING · SET IN JAPAN", sfx=["keys"],
+             text="Number *three.* Forza Horizon *6.*", cam=[1.1, 1.3, 0.55, 0.55], p=dict(q="forza horizon 6", chart=[0, 0.8], hue=[255, 150, 40], kid=1, leds=1)),
+        dict(scene="gamer", rank=2, label="Pokémon Pokopia", sub="A COZY POKÉMON LIFE SIM", sfx=["keys"],
+             text="Number *two.* Pokemon *Pokopia.* A cozy *life sim.*", cam=[1.1, 1.3, 0.45, 0.52], p=dict(q="pokemon pokopia", chart=[0, 0.9], hue=[255, 200, 60], kid=1)),
+        dict(scene="gamer", text="It beat almost *every* game on Earth. Except *one.*", cam=[1.6, 1.9, 0.5, 0.5], fx=["shake"], sfx=["riser"],
+             p=dict(q="most searched game 2026", typed=1, chart=1, hue=[200, 210, 230], kid=0.5, lean=[0.3, 1])),
+        dict(scene="gamer", rank=1, label="Grand Theft Auto VI", sub="MOST SEARCHED GAME OF 2026", flash=True, fx=["shake"], sfx=["chime", "keys"],
+             text="Number *one.* Grand Theft Auto *Six.*", cam=[1.15, 1.35, 0.5, 0.5], p=dict(q="gta 6", chart=[0, 1], hue=[255, 70, 190], kid=1, burst=1, leds=1)),
+        dict(scene="gamer", text="The most searched game on the *planet* this year.", cam=[1.0, 1.2, [0.5, 0.5], 0.55], p=dict(q="gta 6", typed=1, chart=1, hue=[255, 70, 190], kid=1, burst=0.6, leds=1, lean=[0, 0.5])),
+        dict(scene="gamer", text="Numbers *six* to *ten* are in the *caption.*", cam=[1.35, 1.15, 0.5, 0.45], p=dict(q="top 10 games 2026", chart=1, hue=[110, 170, 255], kid=0.7)),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES]

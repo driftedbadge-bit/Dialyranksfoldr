@@ -218,6 +218,10 @@ def icon(d, kind, cx, cy, s, col=WHITE):
     elif kind == "phone":   # hang-up handset
         d.arc((cx - 36 * s, cy - 20 * s, cx + 36 * s, cy + 40 * s), 200, 340, fill=col, width=int(10 * s))
         d.rounded_rectangle((cx - 40 * s, cy - 6 * s, cx - 18 * s, cy + 14 * s), int(5 * s), fill=col); d.rounded_rectangle((cx + 18 * s, cy - 6 * s, cx + 40 * s, cy + 14 * s), int(5 * s), fill=col)
+    elif kind == "check":   # tick mark (yes / got it)
+        d.line([(cx - 32 * s, cy + 2 * s), (cx - 8 * s, cy + 26 * s), (cx + 34 * s, cy - 26 * s)], fill=col, width=int(11 * s), joint="curve")
+    elif kind == "cross":   # X (no / missed it)
+        d.line((cx - 28 * s, cy - 28 * s, cx + 28 * s, cy + 28 * s), fill=col, width=int(11 * s)); d.line((cx - 28 * s, cy + 28 * s, cx + 28 * s, cy - 28 * s), fill=col, width=int(11 * s))
     else:  # hide / default: triangle
         d.polygon([(cx - 36 * s, cy + 26 * s), (cx, cy - 30 * s), (cx + 36 * s, cy + 26 * s)], outline=col, width=int(6 * s))
 
@@ -361,7 +365,8 @@ def render(story, out, stills=None):
         if s["sh"].get("flash"): ev.append((s["st"], "whoosh", 0))
         if s["sh"].get("tr") == "whip": ev.append((s["st"] + s["dur"] - 0.05, "whoosh", 0))
         if s["sh"].get("rank"):   # countdown beats: whoosh into the slam, impact on the number, ticks while the stat counts
-            ev += [(max(0, s["st"] - 0.15), "whoosh", 0), (s["st"] + 0.1, "thud", 0), (s["st"] + 0.3, "tick", 0)]
+            ev += [(max(0, s["st"] - 0.15), "whoosh", 0), (s["st"] + 0.1, "thud", 0)]
+            if s["sh"].get("stat") is not None: ev.append((s["st"] + 0.3, "tick", 0))   # ticks only when a number actually counts
     ev.append((total_story, "boom", 0)); ev.append((total_story + 0.1, "whoosh", 0))
     ch = story["choice"]
     if story.get("outro"): outro = story["outro"]

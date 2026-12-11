@@ -1,0 +1,13 @@
+FILE       23-most-searched-games-part1.mp4: 1080x1920, 30 fps, 1405 frames, 46.83 s
+BLANK      none
+FLASHES    none
+FROZEN     none
+LOW MOTION none
+CUTS       11 cuts, 12 shots, average shot 3.90 s (shortest 2.63, longest 7.43)
+           cut frames: f144, f263, f360, f439, f536, f669, f760, f888, f1002, f1092, f1182
+MOTION     average change per frame 2.36 (0 = still, above 3 = busy), busiest f1002
+LOOK HINTS tonal range 206 of 255 (under about 110 on most frames often means flat light); 1% of the frame is perfectly flat fill (over about 35% often means no texture)
+           these are hints. Look at the sheet before deciding.
+SOUND      present, loudness -15.0 LUFS (about -14 is the usual target), peak -0.6 dB
+
+RESULT     nothing broken was found. Now look at the sheet and the frames around each action.

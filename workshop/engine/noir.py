@@ -1555,6 +1555,138 @@ def sc_videocall(P, t):
     fog(img, t, 0.03)
     return img
 
+# ------------------------------------------------------------------ gamer's room + live search bar (2026-12-11, Reel 23 Most Searched Games)
+def _search_screen(P, t, w=600, h=380):
+    """A dark-mode search page drawn on the monitor: a search bar where the query types itself (P q, typing starts at
+    _tl 0.15, ~16 chars/s, blinking caret), result lines that fade in under it, and a trend chart whose line climbs (P chart 0..1)
+    in the accent colour (P hue). P rank (1..5) adds a big faint rank number in the corner. Generic UI, no real logo."""
+    from PIL import ImageFont
+    hue = tuple(int(c) for c in P.get("hue", (120, 170, 255)))
+    im = Image.new("RGB", (w, h), (14, 15, 20)); d = ImageDraw.Draw(im)
+    try:
+        fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30); fr = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
+    except Exception: fb = fr = None
+    q = str(P.get("q", "")); tl = P.get("_tl", t)
+    n = len(q) if P.get("typed", 0) >= 1 else int(max(0, min(len(q), (tl - 0.15) * 16)))
+    d.rounded_rectangle((30, 30, w - 30, 92), 31, fill=(34, 36, 46), outline=hue, width=3)
+    d.ellipse((52, 48, 74, 70), outline=(200, 205, 220), width=3); d.line((71, 67, 80, 76), fill=(200, 205, 220), width=3)   # magnifier
+    shown = q[:n]
+    if fb:   # shrink the font to fit the whole query instead of scrolling it off the left edge
+        sz = 30
+        while sz > 16 and ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", sz).getlength(q) > w - 150: sz -= 2
+        fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", sz)
+    d.text((96, 61), shown, font=fb, fill=(240, 242, 248), anchor="lm")
+    if (t * 2.2) % 1 < 0.55:
+        cx = 98 + (fb.getlength(shown) if fb else 10 * len(shown)); d.line((cx, 44, cx, 78), fill=(240, 242, 248), width=3)
+    done = n >= len(q)
+    if done:
+        a = min(1.0, max(0.0, (tl - 0.15 - len(q) / 16) * 2.5)) if P.get("typed", 0) < 1 else 1.0
+        for i, ww in enumerate((0.62, 0.48, 0.55)):
+            c = tuple(int(36 + 30 * a) for _ in range(3))
+            d.rounded_rectangle((40, 120 + i * 34, 40 + (w - 80) * ww, 136 + i * 34), 8, fill=c)
+    ch = P.get("chart", 0.0)
+    if ch > 0:
+        x0, y0, x1, y1 = 40, 240, w - 40, h - 26
+        d.line((x0, y1, x1, y1), fill=(60, 64, 78), width=2)
+        pts = []
+        for i in range(41):
+            u = i / 40
+            if u > ch: break
+            v = 0.12 + 0.55 * u ** 2.2 + 0.05 * math.sin(i * 1.7) + 0.06 * math.sin(i * 0.6 + 1)
+            pts.append((x0 + (x1 - x0) * u, y1 - (y1 - y0) * min(1, v + (0.3 * u ** 6))))
+        if len(pts) > 1:
+            d.polygon(pts + [(pts[-1][0], y1), (pts[0][0], y1)], fill=tuple(int(c * 0.25) for c in hue))
+            d.line(pts, fill=hue, width=5, joint="curve")
+            d.ellipse((pts[-1][0] - 8, pts[-1][1] - 8, pts[-1][0] + 8, pts[-1][1] + 8), fill=(255, 255, 255))
+    a = np.asarray(im, np.float32) / 255
+    a = a * (0.92 + 0.08 * np.sin(np.arange(h)[:, None, None] * 2.2))          # fine scanline texture
+    return a
+
+def sc_gamer(P, t):
+    """A teen's gaming setup at night, seen over their shoulder (2026-12-11, Reel 23). One motivated source: the monitor (its
+    accent hue P hue spills on the desk, the wall and the rim of the player's head + headset). The screen runs _search_screen
+    (q, typed, chart, hue). Params: kid 0..1 (player silhouette in the chair, foreground), wide 0..1 (pulls back to show the
+    shelf + window blinds), leds 0..1 (RGB strip under the desk edge, slowly cycling), mug (steam rising), burst 0..1 (gold
+    confetti + light pulse for a number 1 reveal), lean 0..1 (the player leans in toward the screen)."""
+    hue = tuple(int(c) for c in P.get("hue", (120, 170, 255)))
+    img = canvas((10, 11, 18), (5, 5, 8))
+    wide = P.get("wide", 0.0)
+    # back wall: shelf with game-box silhouettes, a poster frame, closed blinds with a thin cold line of street light
+    def wall(d):
+        d.rectangle((40, 260, 330, 272), fill=(16, 16, 22, 255))
+        for i, (bw, bh) in enumerate(((34, 120), (30, 110), (36, 126), (28, 104), (40, 118), (30, 112))):
+            x = 52 + sum(b[0] + 6 for b in ((34, 120), (30, 110), (36, 126), (28, 104), (40, 118), (30, 112))[:i])
+            d.rectangle((x, 260 - bh, x + bw, 260), fill=(13, 13, 19, 255))
+        d.rectangle((600, 150, 840, 470), fill=(12, 12, 18, 255))
+    shapes(img, wall, blur=3)
+    for i in range(9):
+        add_layer(img, lambda d, i=i: d.line((610, 165 + i * 34, 830, 165 + i * 34), fill=(70, 90, 140), width=2), 0.18, blur=1.5)
+    # monitor on the desk
+    mx0, my0, mx1, my1 = 140, 610, 760, 1010
+    scr = _search_screen(P, t, mx1 - mx0 - 20, my1 - my0 - 20)
+    br = 1.0 + 0.6 * P.get("burst", 0.0) * max(0.0, math.sin(t * 9))
+    shapes(img, lambda d: (d.rounded_rectangle((mx0, my0, mx1, my1), 14, fill=(6, 6, 8, 255)),
+                           d.rectangle((420, my1, 480, 1110), fill=(8, 8, 10, 255)), d.ellipse((340, 1095, 560, 1130), fill=(8, 8, 10, 255))))
+    img[my0 + 10:my1 - 10, mx0 + 10:mx1 - 10] = np.clip(scr * br, 0, 1)
+    # the screen is the light: spill on wall, desk, air
+    hcol = tuple(min(255, int(c * 0.7 + 60)) for c in hue)
+    glow(img, 450, 810, 520, hcol, 0.30 * br)
+    glow(img, 450, 1130, 420, hcol, 0.22 * br, sy=0.3)
+    # desk with lit front edge + keyboard, mouse, mug
+    dy = 1120
+    shapes(img, lambda d: (d.polygon([(0, dy), (CW, dy - 10), (CW, CH), (0, CH)], fill=(12, 11, 13, 255)),
+                           d.rounded_rectangle((230, dy + 40, 640, dy + 92), 10, fill=(20, 20, 26, 255)),
+                           d.ellipse((690, dy + 42, 746, dy + 110), fill=(20, 20, 26, 255)),
+                           d.rounded_rectangle((60, dy - 120, 150, dy + 10), 14, fill=(18, 16, 18, 255))))
+    add_layer(img, lambda d: d.line((0, dy, CW, dy - 10), fill=hcol, width=4), 0.45, blur=2)
+    lk = P.get("leds", 0.6)
+    if lk > 0:   # keyboard + desk-edge RGB, a slow travelling rainbow
+        for i in range(14):
+            hh = (i / 14 + t * 0.12) % 1
+            c = tuple(int(255 * v) for v in (0.5 + 0.5 * math.cos(6.283 * (hh)), 0.5 + 0.5 * math.cos(6.283 * (hh - 0.33)), 0.5 + 0.5 * math.cos(6.283 * (hh - 0.66))))
+            glow(img, 250 + i * 28, dy + 66, 16, c, 0.35 * lk)
+            glow(img, i * 66 + 20, dy + 26, 40, c, 0.16 * lk, sy=0.3)
+    # steam from the mug: soft rising wisps
+    if P.get("mug", 1.0) > 0:
+        for j in range(3):
+            ph = (t * 0.28 + j / 3) % 1
+            sx = 105 + math.sin(t * 1.3 + j * 2) * 14 * ph; sy = dy - 130 - ph * 220
+            glow(img, sx, sy, 22 + 30 * ph, (170, 180, 210), 0.10 * math.sin(math.pi * ph) * P.get("mug", 1.0))
+    # the player, over-the-shoulder, foreground, rim-lit by the screen
+    k = P.get("kid", 1.0); ln = P.get("lean", 0.0)
+    if k > 0:
+        hx, hy = 470, 1290 - 70 * ln; hr = 150 + 20 * ln
+        def kid(d):
+            d.rounded_rectangle((170, 1180, 770, CH + 60), 120, fill=(8, 8, 11, 255))                 # chair back
+            d.ellipse((hx - hr * 1.9, hy + hr * 0.75, hx + hr * 1.9, hy + hr * 3.4), fill=(6, 6, 8, 255))   # shoulders
+            d.ellipse((hx - hr, hy - hr * 1.05, hx + hr, hy + hr * 1.05), fill=(6, 6, 8, 255))         # head
+            d.arc((hx - hr * 1.12, hy - hr * 1.25, hx + hr * 1.12, hy + hr * 0.9), 190, 350, fill=(14, 14, 18, 255), width=26)   # headset band
+            d.rounded_rectangle((hx - hr * 1.2, hy - hr * 0.2, hx - hr * 0.85, hy + hr * 0.55), 30, fill=(14, 14, 18, 255))       # ear cups
+            d.rounded_rectangle((hx + hr * 0.85, hy - hr * 0.2, hx + hr * 1.2, hy + hr * 0.55), 30, fill=(14, 14, 18, 255))
+        shapes(img, kid, alpha=k, blur=5)
+        add_layer(img, lambda d: (d.arc((hx - hr, hy - hr * 1.05, hx + hr, hy + hr * 1.05), 200, 340, fill=hcol, width=10),
+                                  d.arc((hx - hr * 1.12, hy - hr * 1.25, hx + hr * 1.12, hy + hr * 0.9), 200, 340, fill=hcol, width=6)), 0.55 * k, blur=5)
+        add_layer(img, lambda d: (d.arc((hx - hr * 1.9, hy + hr * 0.75, hx + hr * 1.9, hy + hr * 3.4), 200, 340, fill=hcol, width=8),
+                                  d.rounded_rectangle((hx - hr * 1.2, hy - hr * 0.2, hx - hr * 0.85, hy + hr * 0.55), 30, outline=hcol, width=4),
+                                  d.rounded_rectangle((hx + hr * 0.85, hy - hr * 0.2, hx + hr * 1.2, hy + hr * 0.55), 30, outline=hcol, width=4)), 0.4 * k, blur=4)   # screen light on shoulders + ear cups
+        glow(img, hx, hy - hr * 0.9, hr * 1.3, hcol, 0.10 * k, sy=0.5)    # light catching the top of the hair
+    # number-1 burst: gold confetti falling through the screen light
+    bk = P.get("burst", 0.0)
+    if bk > 0:
+        rng = np.random.default_rng(7)
+        for i in range(70):
+            x = rng.uniform(60, CW - 60); v = rng.uniform(120, 260); ph = rng.uniform(0, 6.28)
+            y = (rng.uniform(0, CH) + t * v) % (CH * 0.85)
+            c = (255, 214, 64) if i % 3 else tuple(min(255, c_ + 60) for c_ in hue)
+            sz = 5 + 4 * abs(math.sin(t * 5 + ph))
+            add_layer(img, lambda d, x=x, y=y, c=c, sz=sz, ph=ph: d.rectangle((x - sz, y - 3, x + sz, y + 3), fill=c), 0.8 * bk)
+        glow(img, 450, 810, 700, (255, 214, 64), 0.12 * bk * (0.5 + 0.5 * math.sin(t * 6)))
+    particles(img, t, "dust", 50, (100, 500, 800, 1150), seed=31, col=hcol, s=0.35)
+    fog(img, t, 0.03, col=hcol)
+    if wide > 0:
+        img[:] = img * (1 - 0.0 * wide)
+    return img
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1562,7 +1694,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

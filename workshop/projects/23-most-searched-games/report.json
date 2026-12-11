@@ -1,0 +1,167 @@
+{
+ "file": "../videos/23-most-searched-games-part1.mp4",
+ "info": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 46.833333,
+  "channels": 2,
+  "sample_rate": 48000,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "frames": 1405,
+  "codec": "h264"
+ },
+ "blank_frames": [],
+ "flashes": [],
+ "frozen": [],
+ "low_motion": [],
+ "cuts": [
+  144,
+  263,
+  360,
+  439,
+  536,
+  669,
+  760,
+  888,
+  1002,
+  1092,
+  1182
+ ],
+ "shots": [
+  [
+   0,
+   143
+  ],
+  [
+   144,
+   262
+  ],
+  [
+   263,
+   359
+  ],
+  [
+   360,
+   438
+  ],
+  [
+   439,
+   535
+  ],
+  [
+   536,
+   668
+  ],
+  [
+   669,
+   759
+  ],
+  [
+   760,
+   887
+  ],
+  [
+   888,
+   1001
+  ],
+  [
+   1002,
+   1091
+  ],
+  [
+   1092,
+   1181
+  ],
+  [
+   1182,
+   1404
+  ]
+ ],
+ "look_hints": [
+  {
+   "frame": 0,
+   "tonal_range": 251.1,
+   "flat_fill": 0.0,
+   "saturation": 0.569
+  },
+  {
+   "frame": 128,
+   "tonal_range": 251.1,
+   "flat_fill": 0.014,
+   "saturation": 0.562
+  },
+  {
+   "frame": 255,
+   "tonal_range": 201.2,
+   "flat_fill": 0.002,
+   "saturation": 0.523
+  },
+  {
+   "frame": 383,
+   "tonal_range": 171.6,
+   "flat_fill": 0.004,
+   "saturation": 0.467
+  },
+  {
+   "frame": 511,
+   "tonal_range": 209.9,
+   "flat_fill": 0.01,
+   "saturation": 0.54
+  },
+  {
+   "frame": 638,
+   "tonal_range": 201.7,
+   "flat_fill": 0.011,
+   "saturation": 0.532
+  },
+  {
+   "frame": 766,
+   "tonal_range": 209.4,
+   "flat_fill": 0.014,
+   "saturation": 0.376
+  },
+  {
+   "frame": 893,
+   "tonal_range": 199.6,
+   "flat_fill": 0.011,
+   "saturation": 0.289
+  },
+  {
+   "frame": 1021,
+   "tonal_range": 209.8,
+   "flat_fill": 0.03,
+   "saturation": 0.427
+  },
+  {
+   "frame": 1149,
+   "tonal_range": 151.1,
+   "flat_fill": 0.007,
+   "saturation": 0.482
+  },
+  {
+   "frame": 1276,
+   "tonal_range": 175.2,
+   "flat_fill": 0.126,
+   "saturation": 0.55
+  },
+  {
+   "frame": 1404,
+   "tonal_range": 250.4,
+   "flat_fill": 0.322,
+   "saturation": 0.632
+  }
+ ],
+ "sound": {
+  "present": true,
+  "peak_db": -0.6,
+  "loudness_lufs": -15.0,
+  "silent_start_s": 0.0,
+  "silent_end_s": 0.05,
+  "silent_stretches": [],
+  "clipped_samples": 0
+ },
+ "problems": [],
+ "failed": []
+}

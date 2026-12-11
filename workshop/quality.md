@@ -5,6 +5,7 @@ Scale: 0 = looks/sounds machine-made or broken, 1 = fine, 2 = as good as a top c
 | Reel | hook (2 s) | picture | motion | voice | sound | captions/text | pacing | ending/CTA | total /16 | upgrade shipped | IG views | avg watch % | follows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 16 Mom's Whistle | 2 | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 11 | stage template, whistle sfx, rim light | | | |
+| 23 Most Searched Games | 2 | 2 | 1 | 1 | 2 | 2 | 1 | 2 | 13 | gamer scene + live-typing search bar, keys sfx, room amb, no ticks without a stat; avg shot 3.9 s (was 4.4) | | | |
 
 ## Upgrade backlog (pick from the top, move done items to the bottom with the Reel number)
 - Voice: test 2-3 Kokoro voices/blends and speeds on the same hook, keep the one that sounds most like a real storyteller; soft breath before the hook.

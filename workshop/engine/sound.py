@@ -43,6 +43,9 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
     elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls
         gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + np.sin(2 * np.pi * 0.023 * t) * 2)
         out += (lp(noise, 120) * 0.5 + lp(rng.standard_normal(n), 12) * 0.25) * gust * 0.22
+    elif kind == "room":   # a bedroom with a gaming PC on: low fan hum, faint coil whine, soft air
+        hum = np.sin(2 * np.pi * 60 * t) * 0.5 + np.sin(2 * np.pi * 120 * t) * 0.25
+        out += (lp(noise, 90) * 0.25 + hum * 0.04 + np.sin(2 * np.pi * 7400 * t) * 0.004) * 0.3
     elif kind == "night":  # open field on a cold clear night: a faint breath of air, far-off highway hush, very low
         sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)
         out += (lp(noise, 60) * 0.35 + lp(rng.standard_normal(n), 400) * 0.06) * sway * 0.18
@@ -199,6 +202,13 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, f in enumerate(notes):
                 tt, e = env(1.2, 0.002, 3.2)
                 add((np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 6)) * e, at + j * 0.36, 0.10)
+        elif name == "keys":    # typing on a mechanical keyboard: ~20 uneven key clicks with a heavier space bar, then the enter key
+            at2 = at
+            for j in range(20):
+                tt, e = env(0.035, 0.0004, 140); g = 0.10 + 0.05 * rng.random()
+                add((np.diff(rng.standard_normal(len(tt)), prepend=0) * 0.6 + np.sin(2 * np.pi * rng.uniform(1800, 2600) * tt) * 0.4) * e, at2, g)
+                at2 += rng.uniform(0.045, 0.09) + (0.08 if j % 6 == 5 else 0)
+            tt, e = env(0.08, 0.0005, 60); add((np.diff(rng.standard_normal(len(tt)), prepend=0) + np.sin(2 * np.pi * 700 * tt)) * e, at2 + 0.12, 0.2)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

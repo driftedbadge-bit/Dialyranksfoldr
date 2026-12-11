@@ -136,3 +136,12 @@ noir `sky`: star field + cached Milky Way texture (soft dust lanes), meteors str
 
 ## Video call scene (Reel 22, 2026-12-11)
 noir `videocall`: your phone held in both hands at night; the screen is a live video call (`_call_screen`): Mom in a dim hotel room lit from below by her own phone, a bathroom doorway behind her (`door` 0..1), something standing in it (`fig`), mouthing her words (`mouth`), leaning forward over her shoulder (`lean`), eyes catching the light (`feyes`); `sing` moves her mouth, `freeze` makes the call stutter, `notes` floats music notes off the screen, `pip` self-view, `clock` call-timer start, `name` caller name. Video-call look = downscale/upscale softness + per-frame noise. Sound: sfx `lullaby` (original music-box phrase). Use it for any "on the call / on FaceTime" horror or for split-screen formats. Vote icon `phone` (hang-up handset).
+
+## Gamer scene + live search bar (Reel 23, 2026-12-11)
+noir `gamer`: over-the-shoulder gaming setup at night; the monitor is the only light and its accent `hue` (RGB list) tints the wall, desk edge
+and the player's rim, ear cups and shoulders. The screen runs `_search_screen`: `q` types itself from the shot start (~16 chars/s, blinking
+caret, font shrinks to fit), result lines fade in, `chart` 0..1 climbs a trend line, `typed=1` shows the query already complete. Other params:
+kid (player silhouette with headset), lean (leans toward the screen), leds (RGB keyboard/desk strip cycling), mug (steam), burst (gold
+confetti + light pulse for a number 1 reveal). Use it for any "most searched / most played / most watched X" ranking (Year in Search,
+Wrapped season), quizzes ("type this into Google") and internet-facts Reels. Sound: `amb="room"` (PC fan hum), sfx `keys` (typing + enter).
+Ranks template: shots without a `stat` no longer get counter ticks. New vote icons `check` and `cross` for YES / NO votes.
