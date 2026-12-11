@@ -205,3 +205,15 @@ scene (no loop) and no "..." pause in/right before the first flash reveal. Short
   kind="room": you asleep, the thing reflected in the window holding a phone with its flash). flashk 0..1 = a camera flash behind you.
 - Photos are STILLS, so `_photo()` is lru-cached: frames cost ~0.5-1 s. `_stamp()` burns an orange digital date stamp into a photo.
 - New sfx `shutter` (band-passed two-blade click, 1.5-6 kHz so phones play it). Reusable for any camera/photo story.
+
+## Per-shot ambience + honest spectrogram (2026-12-11 13:40 UTC)
+- Set `amb_map=True` on every new story: film2.amb_segments() gives each location its own room tone (SCENE_AMB: kitchen/living/stairs =
+  `house`, pond = `ice`, polar/desert/snowyard = `wind`, sky/driveway/porch = `night`, gamer = `room`, candle = `storm`; black/face/phone/
+  photos/videocall shots keep the previous bed). A shot can force one with `amb="..."`. sound.build() takes a list of (start_s, kind),
+  builds each bed once (seeded per kind so a place sounds the same when we cut back) and crossfades them over 0.35 s. Effects reverb uses
+  the room we spend longest in. A single kind still works exactly as before.
+- New ambience `house`: fridge hum with 120/240/360/480 Hz harmonics (phones can't play 60 Hz), faint wall-clock tick every second,
+  the odd settle tick.
+- `wind` no longer uses a 12-tap moving average (it leaked hiss to 12 kHz): low body + a gust-swept 450-1500 Hz howl.
+- sound.report() spectrogram now has a FIXED 75 dB colour window under the loudest bin. Before, auto-scaling painted -50 dB room tone as a
+  "bright block"; now a bright block up to 12 kHz really means hiss.

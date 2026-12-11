@@ -364,6 +364,24 @@ def encoder(path):
                              "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", path],
                             stdin=subprocess.PIPE)
 
+# PER-SHOT AMBIENCE (2026-12-11): the room tone follows the location. A shot may set amb="..." itself; with story amb_map=True
+# (set it on every new story) each scene gets its own bed from SCENE_AMB, black/face/close-up shots keep the previous bed,
+# and the story's amb is the fallback. Returns a plain kind string when nothing changes (old renders sound identical).
+SCENE_AMB = {"kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
+             "pond": "ice", "polar": "wind", "desert": "wind", "sky": "night", "snowyard": "wind", "driveway": "night", "porch": "night",
+             "gamer": "room", "candle": "storm"}
+KEEP_AMB = {"black", "face", "eye", "herohead", "phone", "photos", "videocall", "book"}
+def amb_segments(story, P):
+    base = story.get("amb", "bedroom"); segs = []; cur = base
+    for s in P:
+        sh = s["sh"]; k = sh.get("amb")
+        if k is None and story.get("amb_map"):
+            sc = sh.get("scene"); k = cur if sc in KEEP_AMB else SCENE_AMB.get(sc, base)
+        k = k or cur
+        if not segs or segs[-1][1] != k: segs.append((s["st"], k))
+        cur = k
+    return segs[0][1] if len(segs) <= 1 else segs
+
 END = 5.0
 def render(story, out, stills=None):
     P, total_story = plan(story)
@@ -394,7 +412,7 @@ def render(story, out, stills=None):
     else: outro = f"Comment one word. {ch[0][0].lower()}, or {ch[1][0].lower()}."
     clips = story["_voice"] + [(total_story + 0.75, voice.speak(outro, "narrator"))]
     wav = out + ".wav"
-    sound.build(total, ev, story.get("amb", "bedroom"), story.get("horror", True), wav, seed=hash(story["slug"]) % 1000, voice=clips)
+    sound.build(total, ev, amb_segments(story, P), story.get("horror", True), wav, seed=hash(story["slug"]) % 1000, voice=clips)
     try:   # automatic sound QC on every render (2026-12-11): per-cue levels + spectrogram next to the video, read before posting
         rows, clip = sound.report(wav, ev, out + "-sound.png")
         with open(out + "-sound.txt", "w") as f:

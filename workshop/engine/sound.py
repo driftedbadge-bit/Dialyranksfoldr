@@ -68,7 +68,10 @@ def report(path, events, png=None):
     clip = int(np.sum(np.abs(a) > 0.99))
     if png:
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-        plt.figure(figsize=(14, 4)); plt.specgram(a, NFFT=2048, Fs=SR, noverlap=1024, cmap="magma"); plt.ylim(0, 12000)
+        plt.figure(figsize=(14, 4)); Pxx, _, _, _ = plt.specgram(a, NFFT=2048, Fs=SR, noverlap=1024, cmap="magma"); plt.clf()
+        # fixed 75 dB window under the loudest bin (2026-12-11): auto-scaling painted -50 dB room tone as a "bright hiss block"
+        top = 10 * np.log10(Pxx.max() + 1e-20)
+        plt.specgram(a, NFFT=2048, Fs=SR, noverlap=1024, cmap="magma", vmin=top - 75, vmax=top); plt.ylim(0, 12000)
         for at, name, _ in events: plt.axvline(at, color="cyan", lw=0.6); plt.text(at, 11000, name, color="cyan", fontsize=7, rotation=90)
         plt.tight_layout(); plt.savefig(png, dpi=80); plt.close()
     return rows, clip
@@ -107,45 +110,81 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
     drone = np.sin(2 * np.pi * f0 * t) + 0.6 * np.sin(2 * np.pi * f0 * 1.498 * t + np.sin(t * 0.5) * 2)
     if horror: drone += 0.35 * np.sin(2 * np.pi * f0 * 2.12 * t) + 0.25 * np.sin(2 * np.pi * 311 * t) * (0.5 + 0.5 * np.sin(t * 0.3))
     out += drone * np.minimum(1, t / 1.0) * 0.07
-    noise = rng.standard_normal(n)
-    if kind == "forest":
-        out += lp(noise, 60) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t)) * 0.6 * 0.18
-        for i in range(int(total * 2)):
-            at = rng.uniform(0, total); tt, e = env(0.08, 0.01, 30)
-            add(np.sin(2 * np.pi * 4200 * tt) * (np.sin(2 * np.pi * 40 * tt) > 0) * e, at, 0.02)
-    elif kind == "street":
-        out += lp(noise, 120) * 0.25 * 0.3
-    elif kind == "car":
-        out += lp(noise, 200) * 0.6 * 0.5
-    elif kind == "fire":
-        out += lp(noise, 40) * 0.12
-        for i in range(int(total * 14)):
-            at = rng.uniform(0, total); tt, e = env(0.02, 0.0005, 200)
-            add(rng.standard_normal(len(tt)) * e, at, rng.uniform(0.05, 0.2))
-    elif kind == "bedroom":
-        out += lp(noise, 300) * 0.15
-    elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls
-        gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + np.sin(2 * np.pi * 0.023 * t) * 2)
-        out += (lp(noise, 120) * 0.5 + lp(rng.standard_normal(n), 12) * 0.25) * gust * 0.22
-    elif kind == "room":   # a bedroom with a gaming PC on: low fan hum, faint coil whine, soft air
-        hum = np.sin(2 * np.pi * 60 * t) * 0.5 + np.sin(2 * np.pi * 120 * t) * 0.25
-        out += (lp(noise, 90) * 0.25 + hum * 0.04 + np.sin(2 * np.pi * 7400 * t) * 0.004) * 0.3
-    elif kind == "night":  # open field on a cold clear night: a faint breath of air, far-off highway hush, very low
-        sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)
-        out += (lp(noise, 60) * 0.35 + lp(rng.standard_normal(n), 400) * 0.06) * sway * 0.18
-    elif kind == "storm":  # inside a house in a winter storm, power out (no fridge/HVAC hum): wind pressing on the walls in
-        # slow gusts, a thin whistle through a window gap that rises with each gust, and the odd soft thump of snow off the roof
-        gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 1.5 * np.sin(2 * np.pi * 0.019 * t)), 0, 1) ** 1.5
-        body = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [380, 1400]) * 0.25
-        whistle = _bq(rng.standard_normal(n), "bandpass", [690, 740], 2) * 2.2
-        out += (body * (0.35 + 0.65 * gust) + whistle * gust ** 2) * 0.16
-        for i in range(int(total / 9)):
-            tt, e = env(0.5, 0.01, 7); add(_bq(rng.standard_normal(len(tt)), "lowpass", 300) * e, rng.uniform(2, total - 2), 0.10)
-    elif kind == "ice":    # a frozen pond on a still night: almost silent air, the faintest moving breeze in the pines, and every few
-        # seconds the ice itself 'singing' far away (quiet dispersive pew chirps, the sound frozen lakes really make)
-        out += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1800]) * 0.05) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.14
-        for i in range(int(total / 6)):
-            add(ice_chirp(rng.uniform(0.6, 1.2), rng.uniform(1800, 3200), rng.uniform(120, 260), rng), rng.uniform(1.5, total - 2), rng.uniform(0.012, 0.025))
+    def bed(kind):   # one ambience bed (room tone) for `kind`; seeded per kind so a scene sounds the same every time it returns
+        o = np.zeros(n); rng = np.random.default_rng(seed * 31 + sum(map(ord, kind)))
+        def addo(sig, at, g):
+            i = int(at * SR)
+            if i < 0 or i >= n: return
+            m = min(len(sig), n - i); o[i:i + m] += sig[:m] * g
+        noise = rng.standard_normal(n)
+        if kind == "forest":
+            o += lp(noise, 60) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t)) * 0.6 * 0.18
+            for i in range(int(total * 2)):
+                at = rng.uniform(0, total); tt, e = env(0.08, 0.01, 30)
+                addo(np.sin(2 * np.pi * 4200 * tt) * (np.sin(2 * np.pi * 40 * tt) > 0) * e, at, 0.02)
+        elif kind == "street":
+            o += lp(noise, 120) * 0.25 * 0.3
+        elif kind == "car":
+            o += lp(noise, 200) * 0.6 * 0.5
+        elif kind == "fire":
+            o += lp(noise, 40) * 0.12
+            for i in range(int(total * 14)):
+                at = rng.uniform(0, total); tt, e = env(0.02, 0.0005, 200)
+                addo(rng.standard_normal(len(tt)) * e, at, rng.uniform(0.05, 0.2))
+        elif kind == "bedroom":
+            o += lp(noise, 300) * 0.15
+        elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls
+            gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + np.sin(2 * np.pi * 0.023 * t) * 2)
+            # 2026-12-11: was lp(noise, 12) = a 12-tap moving average that let hiss through up to 12 kHz (a bright full-band block on the
+            # spectrogram). Now a real low body + a gust-swept band (the 'howl') that rises in pitch as the gust builds, nothing above ~2 kHz
+            body = _bq(noise, "lowpass", 300) * 0.9
+            howl = _bq(rng.standard_normal(n), "bandpass", [450, 1500]) * 0.35 * gust
+            o += (body + howl) * gust * 0.22
+        elif kind == "room":   # a bedroom with a gaming PC on: low fan hum, faint coil whine, soft air
+            hum = np.sin(2 * np.pi * 60 * t) * 0.5 + np.sin(2 * np.pi * 120 * t) * 0.25
+            o += (lp(noise, 90) * 0.25 + hum * 0.04 + np.sin(2 * np.pi * 7400 * t) * 0.004) * 0.3
+        elif kind == "night":  # open field on a cold clear night: a faint breath of air, far-off highway hush, very low
+            sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)
+            o += (lp(noise, 60) * 0.35 + lp(rng.standard_normal(n), 400) * 0.06) * sway * 0.18
+        elif kind == "storm":  # inside a house in a winter storm, power out (no fridge/HVAC hum): wind pressing on the walls in
+            # slow gusts, a thin whistle through a window gap that rises with each gust, and the odd soft thump of snow off the roof
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 1.5 * np.sin(2 * np.pi * 0.019 * t)), 0, 1) ** 1.5
+            body = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [380, 1400]) * 0.25
+            whistle = _bq(rng.standard_normal(n), "bandpass", [690, 740], 2) * 2.2
+            o += (body * (0.35 + 0.65 * gust) + whistle * gust ** 2) * 0.16
+            for i in range(int(total / 9)):
+                tt, e = env(0.5, 0.01, 7); addo(_bq(rng.standard_normal(len(tt)), "lowpass", 300) * e, rng.uniform(2, total - 2), 0.10)
+        elif kind == "ice":    # a frozen pond on a still night: almost silent air, the faintest moving breeze in the pines, and every few
+            # seconds the ice itself 'singing' far away (quiet dispersive pew chirps, the sound frozen lakes really make)
+            o += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1800]) * 0.05) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.14
+            for i in range(int(total / 6)):
+                addo(ice_chirp(rng.uniform(0.6, 1.2), rng.uniform(1800, 3200), rng.uniform(120, 260), rng), rng.uniform(1.5, total - 2), rng.uniform(0.012, 0.025))
+        elif kind == "house":  # kitchen / living room at night: fridge compressor hum WITH harmonics (phones can't play 60 Hz),
+            # a faint wall-clock tick every second, the odd pipe/house settle tick
+            hum = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((120, 0.5), (240, 0.35), (360, 0.2), (480, 0.1)))
+            o += (hum * (0.8 + 0.2 * np.sin(2 * np.pi * 0.13 * t)) * 0.035 + _bq(rng.standard_normal(n), "lowpass", 260) * 0.05)
+            for k in range(int(total)):
+                tt, e = env(0.03, 0.0005, 160)
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2500, 5000]) * e, k + 0.37, 0.05 if k % 2 else 0.035)
+            for i in range(int(total / 8)):
+                tt, e = env(0.08, 0.001, 60); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [600, 2400]) * e, rng.uniform(1, total - 1), 0.06)
+        return o
+    # PER-SHOT AMBIENCE (2026-12-11 13:40 UTC): kind may be a list of (start_s, kind) segments -> each bed is built once and the
+    # beds crossfade over 0.35 s at the cuts, so the roof sounds like wind and the kitchen hums instead of one bedroom tone throughout
+    if isinstance(kind, (list, tuple)):
+        segs = sorted(kind); beds = {k: bed(k) for k in {k for _, k in segs}}
+        span = {}
+        for j, (t0, k) in enumerate(segs): span[k] = span.get(k, 0) + ((segs[j + 1][0] if j + 1 < len(segs) else total) - t0)
+        rkind = max(span, key=span.get)   # effects reverb: the room we spend the most time in
+        w = {k: np.zeros(n) for k in beds}; xf = int(0.35 * SR)
+        for j, (t0, k) in enumerate(segs):
+            i0 = 0 if j == 0 else int(t0 * SR); i1 = n if j == len(segs) - 1 else int(segs[j + 1][0] * SR)
+            w[k][i0:i1] = 1.0
+        for k in w:   # smooth each weight with a short moving average = equal-length linear crossfades at every change
+            w[k] = np.convolve(w[k], np.ones(xf) / xf, mode="same")
+            out += beds[k] * w[k]
+    else:
+        out += bed(kind); rkind = kind
     # ---- events go on their own bus (2026-12-11): filtered, placed in a small room with a reverb tail, then mixed back
     amb = out.copy(); out[:] = 0
     for at, name, dur in events:
@@ -394,7 +433,7 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             i0, i1 = int(at * SR), int((at + dur) * SR); r = int(0.06 * SR)
             hush[i0:i1] = 0.12; hush[max(0, i0 - r):i0] = np.linspace(1, 0.12, len(hush[max(0, i0 - r):i0]))
     amb *= hush   # room tone: no hiss on top (moving-average lp leaks highs)
-    out = amb + space(out, room=ROOMS.get(kind, ROOMS["bedroom"]), seed=seed)
+    out = amb + space(out, room=ROOMS.get(rkind, ROOMS["bedroom"]), seed=seed)
     fl = int(0.5 * SR); out[-fl:] *= np.linspace(1, 0, fl)
     out = np.tanh(out * 1.25) * 0.88
     if voice:
