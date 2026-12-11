@@ -153,3 +153,5 @@ or private family ritual that something else knows, ordinary home at night, impo
 vote at the end). Story-shaped formats copied from other creators are fine (POV, "5 stages of ...", choose-your-path, Part 2s). No ranked
 countdowns, fact videos, quizzes or "most searched" lists. The ranks template and the polar/desert/sky/gamer scenes stay in the engine
 (scenes can be reused as story locations), but do not make fact Reels with them.
+
+**YouTube visibility check exception (user 2026-12-11):** JbZFTc9Eh-U (5 Coldest Temperatures Ever) was made PRIVATE on purpose. Never set it back to public. Fact/ranking Reels never go to YouTube.
