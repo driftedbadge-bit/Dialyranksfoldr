@@ -11,6 +11,55 @@ def env(d, a=0.005, r=8):
     tt = np.arange(int(d * SR)) / SR
     return tt, np.minimum(1, tt / max(a, 1e-4)) * np.exp(-tt * r)
 
+# Rooms for the effects bus. A dry synthetic effect sounds like it is inside your head; a short early-reflection
+# pattern plus a filtered decaying-noise tail puts it in a space. rt = RT60 in s, wet = send level, damp = tail low-pass (Hz).
+ROOMS = {"bedroom": dict(rt=0.45, wet=0.20, damp=4500, pre=0.008), "room": dict(rt=0.5, wet=0.18, damp=5000, pre=0.010),
+         "wind": dict(rt=1.6, wet=0.12, damp=3000, pre=0.030), "night": dict(rt=1.4, wet=0.14, damp=3500, pre=0.025),
+         "forest": dict(rt=1.2, wet=0.12, damp=3000, pre=0.020), "street": dict(rt=0.9, wet=0.14, damp=4000, pre=0.015)}
+
+def _bq(x, kind, f, order=2):
+    from scipy.signal import butter, sosfilt
+    return sosfilt(butter(order, f, kind, fs=SR, output="sos"), x)
+
+def space(fx, room, seed=0):
+    """Effects bus: high-pass 45 Hz (no sub mud), low-pass 11 kHz (synth noise gets harsh above that), a gentle 3 kHz dip
+    so effects never mask the narrator's consonants, then a room reverb. Returns dry + wet."""
+    from scipy.signal import fftconvolve
+    if not np.any(fx): return fx
+    x = _bq(_bq(fx, "highpass", 45), "lowpass", 11000)
+    x = x - 0.25 * _bq(_bq(x, "highpass", 2200), "lowpass", 4200)      # presence dip for the voice
+    rng = np.random.default_rng(seed + 99)
+    L = int(room["rt"] * 1.2 * SR); tt = np.arange(L) / SR
+    ir = rng.standard_normal(L) * np.exp(-6.9 * tt / room["rt"])       # -60 dB at rt
+    ir = _bq(ir, "lowpass", room["damp"]); ir[:int(room["pre"] * SR)] = 0
+    for d_, g_ in ((0.011, 0.5), (0.017, 0.35), (0.023, 0.3), (0.031, 0.2)):   # early reflections (walls, ceiling)
+        ir[int(d_ * SR)] += g_ * 3
+    ir /= np.sqrt(np.sum(ir ** 2)) + 1e-9
+    wet = fftconvolve(x, ir)[:len(x)]
+    return x + room["wet"] * wet * 2.2
+
+def report(path, events, png=None):
+    """Sound QC without ears: per-event peak/RMS level around each cue, spectral centroid, clipping, and an optional
+    spectrogram picture to look at. Flags events that are too quiet to notice (< -38 dBFS RMS) or too hot (> -3 dBFS peak)."""
+    import wave as _w
+    with _w.open(path) as w: a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2)[:, 0] / 32768.0
+    rows = []
+    for at, name, dur in events:
+        i = int(at * SR); seg = a[i:i + int(0.6 * SR)]
+        if len(seg) < 100: continue
+        pk = 20 * np.log10(np.abs(seg).max() + 1e-9); rms = 20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-9)
+        sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))); fr = np.fft.rfftfreq(len(seg), 1 / SR)
+        cen = float((sp * fr).sum() / (sp.sum() + 1e-9))
+        flag = "QUIET" if rms < -38 else ("HOT" if pk > -3 else "ok")
+        rows.append((round(at, 2), name, round(pk, 1), round(rms, 1), int(cen), flag))
+    clip = int(np.sum(np.abs(a) > 0.99))
+    if png:
+        import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+        plt.figure(figsize=(14, 4)); plt.specgram(a, NFFT=2048, Fs=SR, noverlap=1024, cmap="magma"); plt.ylim(0, 12000)
+        for at, name, _ in events: plt.axvline(at, color="cyan", lw=0.6); plt.text(at, 11000, name, color="cyan", fontsize=7, rotation=90)
+        plt.tight_layout(); plt.savefig(png, dpi=80); plt.close()
+    return rows, clip
+
 def build(total, events, kind, horror, path, seed=0, voice=None):
     n = int(SR * total); out = np.zeros(n); rng = np.random.default_rng(seed)
     t = np.arange(n) / SR
@@ -49,7 +98,8 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
     elif kind == "night":  # open field on a cold clear night: a faint breath of air, far-off highway hush, very low
         sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)
         out += (lp(noise, 60) * 0.35 + lp(rng.standard_normal(n), 400) * 0.06) * sway * 0.18
-    # ---- events
+    # ---- events go on their own bus (2026-12-11): filtered, placed in a small room with a reverb tail, then mixed back
+    amb = out.copy(); out[:] = 0
     for at, name, dur in events:
         if name == "boom":
             tt, e = env(1.2, 0.002, 3.5)
@@ -209,6 +259,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 add((np.diff(rng.standard_normal(len(tt)), prepend=0) * 0.6 + np.sin(2 * np.pi * rng.uniform(1800, 2600) * tt) * 0.4) * e, at2, g)
                 at2 += rng.uniform(0.045, 0.09) + (0.08 if j % 6 == 5 else 0)
             tt, e = env(0.08, 0.0005, 60); add((np.diff(rng.standard_normal(len(tt)), prepend=0) + np.sin(2 * np.pi * 700 * tt)) * e, at2 + 0.12, 0.2)
+        elif name == "bell":    # one shake of a brass sleigh bell: 3-4 jingles, each = a pellet hitting the shell -> a short click
+            # plus a cluster of inharmonic modes (modal synthesis, ratios of a thin brass sphere), slightly detuned per jingle
+            nj = 3 + int(rng.random() * 2); at2 = at
+            for j in range(nj):
+                tt = np.arange(int(0.9 * SR)) / SR; f0 = 2350 * (1 + rng.uniform(-0.02, 0.02))
+                sig = np.zeros(len(tt))
+                for ratio, amp, dec in ((1.0, 1.0, 9), (1.52, 0.6, 12), (2.41, 0.45, 16), (3.17, 0.3, 22), (0.62, 0.35, 7)):
+                    sig += amp * np.sin(2 * np.pi * f0 * ratio * tt + rng.uniform(0, 6.3)) * np.exp(-tt * dec * (1 + 0.3 * rng.random()))
+                click = np.diff(rng.standard_normal(len(tt)), prepend=0) * np.exp(-tt * 400)
+                g = (0.16 if j == 0 else 0.10) * (0.8 + 0.4 * rng.random())
+                add((sig * np.minimum(1, tt / 0.0015) + click * 0.8), at2, g)
+                at2 += rng.uniform(0.07, 0.13)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2
@@ -218,6 +280,8 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             fr = np.where((tt * 2).astype(int) % 2 == 0, 760, 960)
             ph = 2 * np.pi * np.cumsum(fr) / SR
             add(np.sin(ph) * np.minimum(1, tt / 0.5) * 0.5 * (1 - tt / dur), at, 0.12)
+    amb = _bq(_bq(amb, "highpass", 30), "lowpass", 6500, 4)   # room tone: no hiss on top (moving-average lp leaks highs)
+    out = amb + space(out, room=ROOMS.get(kind, ROOMS["bedroom"]), seed=seed)
     fl = int(0.5 * SR); out[-fl:] *= np.linspace(1, 0, fl)
     out = np.tanh(out * 1.25) * 0.88
     if voice:

@@ -282,5 +282,8 @@ def radio(a, seed=3):
     X *= 1 / (1 + (350 / _np.maximum(f, 1)) ** 4) / (1 + (f / 2800) ** 4)
     y = _np.fft.irfft(X, n); y = _np.tanh(y / (_np.abs(y).max() or 1) * 2.2)
     rng = _np.random.default_rng(seed)
-    y += rng.standard_normal(n) * 0.025 + (rng.random(n) > 0.9993) * rng.standard_normal(n) * 0.25
+    # hiss + crackle go through the same speaker band (white hiss sounded harsh: full-band noise up to 20 kHz on the spectrogram)
+    hz = rng.standard_normal(n) * 0.018 + (rng.random(n) > 0.9993) * rng.standard_normal(n) * 0.2
+    H = _np.fft.rfft(hz) / (1 + (500 / _np.maximum(f, 1)) ** 4) / (1 + (f / 3200) ** 4)
+    y += _np.fft.irfft(H, n)
     return y / (_np.abs(y).max() or 1) * 0.8

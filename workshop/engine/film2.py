@@ -218,6 +218,9 @@ def icon(d, kind, cx, cy, s, col=WHITE):
     elif kind == "phone":   # hang-up handset
         d.arc((cx - 36 * s, cy - 20 * s, cx + 36 * s, cy + 40 * s), 200, 340, fill=col, width=int(10 * s))
         d.rounded_rectangle((cx - 40 * s, cy - 6 * s, cx - 18 * s, cy + 14 * s), int(5 * s), fill=col); d.rounded_rectangle((cx + 18 * s, cy - 6 * s, cx + 40 * s, cy + 14 * s), int(5 * s), fill=col)
+    elif kind == "bell":    # sleigh bell on a strap
+        d.line((cx, cy - 40 * s, cx, cy - 20 * s), fill=col, width=int(6 * s)); d.ellipse((cx - 26 * s, cy - 22 * s, cx + 26 * s, cy + 30 * s), outline=col, width=int(6 * s))
+        d.line((cx - 20 * s, cy + 6 * s, cx + 20 * s, cy + 6 * s), fill=col, width=int(5 * s)); d.ellipse((cx - 6 * s, cy + 12 * s, cx + 6 * s, cy + 24 * s), fill=col)
     elif kind == "check":   # tick mark (yes / got it)
         d.line([(cx - 32 * s, cy + 2 * s), (cx - 8 * s, cy + 26 * s), (cx + 34 * s, cy - 26 * s)], fill=col, width=int(11 * s), joint="curve")
     elif kind == "cross":   # X (no / missed it)
@@ -355,10 +358,14 @@ def render(story, out, stills=None):
     P, total_story = plan(story)
     total = total_story + story.get("end", END)
     if stills: return [frame_at(story, P, total_story, t, int(t * FPS)) for t in stills]
-    vt = out + ".v.tmp.mp4"; p = encoder(vt)
-    for i in range(int(total * FPS)):
-        p.stdin.write(frame_at(story, P, total_story, i / FPS, i).tobytes())
-    p.stdin.close(); assert p.wait() == 0
+    vt = out + ".v.tmp.mp4"
+    if os.environ.get("AUDIO_ONLY") and os.path.exists(out + ".mp4"):   # re-mix the sound only, keep the rendered picture (minutes, not 15+)
+        import shutil; shutil.copy(out + ".mp4", vt)
+    else:
+        p = encoder(vt)
+        for i in range(int(total * FPS)):
+            p.stdin.write(frame_at(story, P, total_story, i / FPS, i).tobytes())
+        p.stdin.close(); assert p.wait() == 0
     ev = []
     for s in P:
         for x in s["sh"].get("sfx", []): ev.append((s["st"] + 0.02, x, s["dur"]))

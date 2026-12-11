@@ -550,4 +550,29 @@ GAMES = dict(
         dict(scene="gamer", text="Numbers *six* to *ten* are in the *caption.*", cam=[1.35, 1.15, 0.5, 0.45], p=dict(q="top 10 games 2026", chart=1, hue=[110, 170, 255], kid=0.7)),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES]
+# Reel 24 - Sleigh Bell (horror, fresh Part 1 in the winning shape, seasonal: Dad's private Christmas Eve ritual - one ring of a
+# sleigh bell on the roof means "Santa's here, go to sleep" - copied by something on the roof while Dad sleeps on the couch).
+# Impossibility visible in frame 1 (a long thin thing crouched on the skylight holding the bell). New noir scene `roof` (attic
+# skylight over your bed, frost, footprints in roof snow), new modal-synthesis `bell` sfx, effects bus with room reverb, vote icon `bell`.
+BELL = dict(
+    slug="24-sleigh-bell", style="noir", title="Sleigh Bell", amb="bedroom", end=4.5, pron={"santa's": "sˈæntəz"},
+    choice=(("PRETEND", "sleep"), ("WAKE DAD", "bell")),
+    shots=[
+        dict(scene="roof", hook="Don't look up. Dad's bell is ringing, but he's asleep.", card="DAD'S ASLEEP DOWNSTAIRS",
+             cam=[1.2, 1.35, 0.5, 0.42], fx=["shake"], sfx=["bell"], p=dict(fig=1, feyes=1, bell=1, ring=1, prints=1, lean=0.3)),
+        dict(scene="bedroom", text="Every Christmas Eve, Dad climbs onto the roof and rings *one* sleigh bell.", cam=[1.0, 1.12, 0.4, 0.6], p=dict(door_open=0, leak=0.3)),
+        dict(scene="roof", text="One ring means, *Santa's here. Go to sleep.*", cam=[1.05, 1.2, 0.5, 0.45], sfx=["bell"], p=dict(fig=0, prints=0)),
+        dict(scene="bedroom", text="You're twelve now. You *know* it's him. You never tell him.", cam=[1.15, 1.3, 0.3, 0.72], p=dict(door_open=0, leak=0.3)),
+        dict(scene="black", text="This year, Dad hurt his back. *No ladder. No bell.*", hold=0.3),
+        dict(scene="living", text="He fell asleep on the couch at ten, under the tree.", cam=[1.0, 1.15, 0.45, 0.6], p=dict(tv=0.25, tv_col=(90, 110, 170), tree=1)),
+        dict(scene="black", text="*Eleven fifty eight.*", hold=0.4),
+        dict(scene="roof", text="The bell rings. *Once.* Right above your bed.", cam=[1.3, 1.5, 0.5, 0.45], fx=["shake"], sfx=["bell"], p=dict(fig=0, prints=0)),
+        dict(scene="roof", text="Bare footprints in the snow, from the chimney to *your* window.", cam=[1.2, 1.45, [0.38, 0.48], [0.4, 0.55]], sfx=["creak"], p=dict(fig=0, prints=[0, 1])),
+        dict(scene="roof", text="Something long and thin is crouched on the glass, holding *Dad's* bell.", cam=[1.25, 1.55, 0.5, 0.45], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(fig=[0, 1], feyes=[0, 1], bell=1, ring=0.4, prints=1, lean=[0, 0.4])),
+        dict(scene="roof", say="Santa's here. Go to sleep.", radio=True, cam=[1.5, 1.8, 0.52, 0.48], fx=["red"], sfx=["bell"], p=dict(fig=1, feyes=1, bell=1, ring=1, prints=1, lean=[0.4, 0.8])),
+        dict(scene="roof", text="*Dad's* words. *Dad's* voice. And it puts one hand on the glass.", cam=[1.35, 1.6, 0.45, 0.5], fx=["red"], p=dict(fig=1, feyes=1, bell=1, prints=1, lean=0.8, hand=[0, 1])),
+        dict(scene="roof", text="Then it rings the bell *twice.* Dad never rings it *twice.*", cam=[1.2, 1.4, 0.5, 0.46], fx=["red"], sfx=["bell"], p=dict(fig=1, feyes=1, bell=1, ring=1, prints=1, lean=0.8, hand=1), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL]

@@ -9,7 +9,7 @@ Every scene function: scene(P, t) -> float32 HxWx3 array in 0..1, P = dict of pa
 import math
 import numpy as np
 import cv2
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 CW, CH = 900, 1600
 FLOORY = 1240
@@ -1687,6 +1687,117 @@ def sc_gamer(P, t):
         img[:] = img * (1 - 0.0 * wide)
     return img
 
+
+# ------------------------------------------------------------------ attic skylight over your bed (2026-12-11, Reel 24 Sleigh Bell)
+def _sleigh_bell(img, bx, by, r, ang, k=1.0, glint=1.0):
+    """A brass sleigh bell hanging from a leather strap at (bx, by) swinging by ang (radians). Lit by the moon (cold rim) only."""
+    L = r * 2.6; cx = bx + math.sin(ang) * L; cy = by + math.cos(ang) * L
+    def b(d):
+        d.line((bx, by, cx, cy - r * 0.8), fill=(30, 20, 14, 255), width=max(3, int(r * 0.22)))
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(70, 52, 24, 255))
+        d.line((cx - r * 0.75, cy + r * 0.15, cx + r * 0.75, cy + r * 0.15), fill=(14, 10, 6, 255), width=max(2, int(r * 0.16)))
+        d.ellipse((cx - r * 0.22, cy + r * 0.25, cx + r * 0.22, cy + r * 0.55), fill=(14, 10, 6, 255))
+    shapes(img, b, alpha=k)
+    add_layer(img, lambda d: d.arc((cx - r, cy - r, cx + r, cy + r), 200, 300, fill=(255, 230, 160), width=max(2, int(r * 0.2))), 0.7 * k, blur=1.5)
+    glow(img, cx - r * 0.5, cy - r * 0.55, r * 0.10, (255, 240, 200), 1.6 * k * glint)
+    glow(img, cx, cy, r * 2.2, (200, 170, 110), 0.10 * k * glint)
+    return cx, cy
+
+def sc_roof(P, t):
+    """Lying in bed in the attic room, looking up through the skylight in the sloped ceiling: snowy roof, chimney, moon, falling
+    snow. One motivated source: the moon through the glass (cold shaft onto your blanket); frost creeps round the glass edges.
+    Params: prints 0..1 (bare footprints across the roof snow, drawn chimney -> glass), fig 0..1 (a long thin thing crouched on the
+    glass, head hanging over it), feyes 0..1, lean 0..1 (its face pressed closer to the glass), bell 0..1 (Dad's sleigh bell in its
+    hand), ring 0..1 (bell swings), hand 0..1 (its long fingers spread on the glass), lamp (warm nightlight), wide 0..1."""
+    img = canvas((10, 9, 14), (4, 4, 7))
+    shapes(img, lambda d: [d.line((0, 120 + i * 120, CW, 60 + i * 120), fill=(16, 14, 18, 255), width=3) for i in range(-6, 14)])   # ceiling planks
+    # skylight quad (perspective: narrower at the top) in the sloped ceiling
+    x0t, x1t, y0, x1b, x0b, y1 = 250, 650, 230, 740, 160, 1010
+    sky = canvas((10, 16, 38), (30, 42, 78))
+    mask = Image.new("L", (CW, CH), 0); ImageDraw.Draw(mask).polygon([(x0t, y0), (x1t, y0), (x1b, y1), (x0b, y1)], fill=255)
+    m = (np.asarray(mask, np.float32) / 255.0)[..., None]
+    out = sky.copy()
+    glow(out, 560, 360, 46, (235, 238, 255), 1.4); glow(out, 560, 360, 260, (110, 140, 220), 0.4)
+    # chimney + roof ridge outside (snow on top)
+    def roofline(d):
+        d.polygon([(0, 720), (CW, 640), (CW, CH), (0, CH)], fill=(52, 60, 88, 255))           # the snowy slope rising towards you
+        d.rectangle((230, 560, 350, 712), fill=(12, 10, 14, 255))                              # brick chimney
+        for k in range(5): d.line((230, 590 + k * 26, 350, 590 + k * 26), fill=(22, 16, 18, 255), width=3)
+        d.rounded_rectangle((218, 546, 362, 572), 8, fill=(80, 90, 122, 255))                  # snow cap
+    shapes(out, roofline)
+    add_layer(out, lambda d: d.line((0, 720, CW, 640), fill=(170, 190, 240), width=5), 0.6, blur=3)   # moonlit snow edge
+    fog(out, t, 0.06, col=(150, 160, 200), speed=5)
+    pk = P.get("prints", 0.0)
+    if pk > 0:
+        n = 9
+        for i in range(int(n * pk + 0.999)):
+            u = i / (n - 1); px = 300 + (440 - 300) * u + (20 if i % 2 else -20); py = 730 + (990 - 730) * u ** 1.5
+            a = min(1.0, n * pk - i)
+            sz = 12 + 22 * u
+            def foot(d, px=px, py=py, sz=sz, sd=(1 if i % 2 else -1)):   # sole + heel + five toes, pressed into the snow
+                d.ellipse((px - sz * 0.32, py - sz * 0.5, px + sz * 0.32, py + sz * 0.25), fill=(14, 16, 30, 255))
+                d.ellipse((px - sz * 0.26, py + sz * 0.15, px + sz * 0.26, py + sz * 0.6), fill=(14, 16, 30, 255))
+                for k in range(5):
+                    tx = px + (k - 2) * sz * 0.17 * sd * -1; ty = py - sz * (0.62 + 0.06 * (2 - abs(k - 1.5)))
+                    d.ellipse((tx - sz * 0.07, ty - sz * 0.08, tx + sz * 0.07, ty + sz * 0.08), fill=(14, 16, 30, 255))
+            shapes(out, foot, alpha=0.85 * a, blur=1)
+    fk = P.get("fig", 0.0)
+    if fk > 0:
+        ln = eio_(P.get("lean", 0.0)); hx = 575 + 14 * math.sin(t * 0.7); hy = 760 + 140 * ln; hr = 70 + 40 * ln
+        def thing(d):
+            d.polygon([(hx - 260, 1010), (hx - 120, hy + hr * 0.3), (hx + 90, hy + hr * 0.2), (hx + 300, 1010)], fill=(3, 3, 6, 255))   # hunched back
+            for sd in (-1, 1):   # long thin arms: shoulder high and wide, elbow out, wrist down at the glass edge
+                sx_, sy_ = hx + sd * hr * 1.5, hy + hr * 0.6; ex_, ey_ = hx + sd * hr * 3.4, hy - hr * 0.4; wx_, wy_ = hx + sd * hr * 2.6, 1005
+                d.line((sx_, sy_, ex_, ey_), fill=(3, 3, 6, 255), width=int(hr * 0.32)); d.line((ex_, ey_, wx_, wy_), fill=(3, 3, 6, 255), width=int(hr * 0.26))
+                d.ellipse((ex_ - hr * 0.2, ey_ - hr * 0.2, ex_ + hr * 0.2, ey_ + hr * 0.2), fill=(3, 3, 6, 255))
+            d.ellipse((hx - hr, hy - hr * 1.2, hx + hr, hy + hr * 1.2), fill=(2, 2, 5, 255))
+        shapes(out, thing, alpha=fk, blur=1.0)
+        add_layer(out, lambda d: d.arc((hx - hr, hy - hr * 1.2, hx + hr, hy + hr * 1.2), 200, 320, fill=(150, 170, 230), width=5), 0.55 * fk, blur=2)
+        eyes(out, hx, hy, hr, P.get("feyes", 0.0) * fk)
+        bk = P.get("bell", 0.0)
+        if bk > 0:
+            ax, ay = hx - hr * 1.7, hy - hr * 0.3   # strap pinched in long fingers raised by its cheek
+            shapes(out, lambda d: [d.line((hx - hr * 1.3, hy + hr * 0.7, ax, ay - 6), fill=(3, 3, 6, 255), width=int(hr * 0.22))] +
+                   [d.line((ax, ay - 6, ax + (f - 1) * 14, ay - 34), fill=(3, 3, 6, 255), width=7) for f in range(3)], alpha=fk)
+            ang = P.get("ring", 0.0) * 0.5 * math.sin(t * 9.0) * math.exp(-((t * 0.7) % 1.6))
+            _sleigh_bell(out, ax, ay, 34, ang, bk * fk)
+        hk = P.get("hand", 0.0)
+        if hk > 0:
+            gx, gy = 330, 900
+            def hand(d):
+                d.ellipse((gx - 40, gy - 30, gx + 40, gy + 30), fill=(2, 2, 4, 255))
+                for f in range(4):
+                    ang = math.radians(-150 + f * 28); L = 130 * eio_(hk)
+                    d.line((gx, gy, gx + math.cos(ang) * L, gy + math.sin(ang) * L), fill=(2, 2, 4, 255), width=12)
+            shapes(out, hand, alpha=fk * hk)
+    particles(out, t, "snow", 70, (x0b, y0, x1b, y1), col=(230, 235, 255), s=0.8)
+    img[:] = img * (1 - m) + out * m
+    # frost creeping in from the glass edges (texture), plus glass reflection streak
+    fr = np.asarray(Image.new("L", (CW, CH), 0).filter(ImageFilter.GaussianBlur(0)), np.float32)
+    edge = np.asarray(mask.filter(ImageFilter.GaussianBlur(26)), np.float32) / 255.0
+    rng = np.random.default_rng(11); noise = rng.random((CH // 4, CW // 4)).astype(np.float32)
+    noise = np.asarray(Image.fromarray((noise * 255).astype(np.uint8)).resize((CW, CH), Image.BICUBIC), np.float32) / 255.0
+    frost = np.clip((1 - edge) * 2.2, 0, 1) * m[..., 0] * (0.5 + 0.5 * noise) * (0.6 + 0.15 * P.get("frost", 1.0))
+    img[:] = img * (1 - frost[..., None] * 0.6) + np.array([0.55, 0.62, 0.80], np.float32) * frost[..., None] * 0.6
+    add_layer(img, lambda d: d.line((x1t - 60, y0 + 20, x1b - 140, y1 - 30), fill=(200, 210, 255), width=26), 0.05, blur=14)
+    # ceiling planks + skylight frame (wood, catching moonlight on the inner edge)
+    def frame(d):
+        d.polygon([(x0t - 30, y0 - 30), (x1t + 30, y0 - 30), (x1b + 34, y1 + 34), (x0b - 34, y1 + 34)], outline=(8, 7, 9, 255), width=40)
+        d.line((CW / 2, y0, CW / 2, y1), fill=(8, 7, 9, 255), width=12)
+    shapes(img, frame)
+    add_layer(img, lambda d: d.line((x0b + 6, y1 - 4, x1b - 6, y1 - 4), fill=(140, 160, 230), width=6), 0.5, blur=2)
+    # moon shaft falling onto your blanket, blanket + your knees in the foreground (out of focus)
+    shaft(img, x0b, x1b, y1, 40, CW - 40, s=0.12)
+    def bed(d):
+        d.polygon([(-60, 1380), (300, 1260), (560, 1300), (CW + 60, 1250), (CW + 60, CH), (-60, CH)], fill=(18, 20, 34, 255))
+        d.ellipse((240, 1180, 560, 1420), fill=(20, 22, 38, 255))   # your knees under the blanket
+    shapes(img, bed, blur=5)
+    add_layer(img, lambda d: d.arc((240, 1180, 560, 1420), 200, 330, fill=(140, 160, 230), width=8), 0.6, blur=4)
+    if P.get("lamp", 0): glow(img, 90, 1450, 90, (255, 170, 90), 0.7 * P["lamp"])
+    particles(img, t, "dust", 40, (0, 1000, CW, 1500), seed=7, col=(180, 190, 240), s=0.35)
+    fog(img, t, 0.03)
+    return img
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1694,7 +1805,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

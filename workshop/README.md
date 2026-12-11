@@ -155,3 +155,16 @@ countdowns, fact videos, quizzes or "most searched" lists. The ranks template an
 (scenes can be reused as story locations), but do not make fact Reels with them.
 
 **YouTube visibility check exception (user 2026-12-11):** JbZFTc9Eh-U (5 Coldest Temperatures Ever) was made PRIVATE on purpose. Never set it back to public. Fact/ranking Reels never go to YouTube.
+
+## Sound without ears (2026-12-11, Reel 24)
+- sound.py: every sfx event now goes on an effects bus -> high-pass 45 Hz, low-pass 11 kHz, small presence dip (2.2-4.2 kHz) so effects
+  never mask the narrator, then `space()` = synthetic room reverb (early reflections + filtered decaying-noise tail; ROOMS per ambience).
+  Room tone is low-passed at 6.5 kHz (the moving-average `lp` leaked hiss across the whole spectrum).
+- `sound.report(wav, events, png)`: per-cue peak/RMS/centroid, flags QUIET (< -38 dBFS RMS) or HOT, and a spectrogram PNG with cue
+  markers. LOOK at the spectrogram before posting: a solid bright block up to 12 kHz = harsh hiss.
+- voice.radio(): hiss/crackle now band-limited to the speaker band (was white noise = a harsh full-band block on every radio line).
+- New sfx `bell` (sleigh bell by modal synthesis: inharmonic brass-shell modes + pellet click, 3-4 jingles per shake).
+- `AUDIO_ONLY=1 ONLY=<slug> python3 engine/run.py OUT` re-mixes the sound of an already rendered OUT/<slug>-partN.mp4 in ~1 min.
+- engine/stills.py <slug> <dir>: one still per shot + sheet (no captions) for the review step.
+- New noir scene `roof` (attic skylight over your bed: snowy roof, brick chimney, footprints, frost, thing on the glass holding a
+  sleigh bell; params prints/fig/feyes/lean/bell/ring/hand). Slow (~1.5 s/frame) because frost is recomputed per frame: cache it next time.
