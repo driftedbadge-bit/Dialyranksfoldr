@@ -197,3 +197,11 @@ run.py now lints every story before rendering (also in DRY mode): STOPS when a m
 5 narrated words (a dead visual that holds the line the viewer should SEE; Candle, Sleigh Bell and Lullaby P1 all had one;
 LINT_OK=1 forces), and warns on a hook card over 6 words, narration outside ~85-130 words, a last shot that is not back at the hook
 scene (no loop) and no "..." pause in/right before the first flash reveal. Short black beats ("So who | is at the *table?*") still pass.
+
+## Photo album scene (Reel 28 Monthly Photo, 2026-12-11)
+- New noir scene `photos`: the same hand-held phone as `videocall`, showing a shared album. view="grid" (12 monthly tiles, centre-cropped,
+  sel = highlighted month (tween it to scroll), new 0..1 = tonight's photo fades into the empty DEC tile with a "Dad added 1 photo" banner) or
+  view="photo" (kind="drive" m=1..11 hand=0/1: you at the end of the driveway, flash-lit, a pale thing one step closer each month;
+  kind="room": you asleep, the thing reflected in the window holding a phone with its flash). flashk 0..1 = a camera flash behind you.
+- Photos are STILLS, so `_photo()` is lru-cached: frames cost ~0.5-1 s. `_stamp()` burns an orange digital date stamp into a photo.
+- New sfx `shutter` (band-passed two-blade click, 1.5-6 kHz so phones play it). Reusable for any camera/photo story.
