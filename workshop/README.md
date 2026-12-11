@@ -246,3 +246,13 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
 - Bare years read as years: "Driveway 2026" = twenty twenty six, "1999" = nineteen ninety nine (was "one thousand nine hundred..."), unless a counted noun follows ("1500 people").
 - Dr./Mr./Mrs./Ms./St. before a name expand to Doctor/Mister/Missus/Miz/Saint (no full-stop pause).
 - NEW `python3 engine/voice_test.py` (10 cases, no audio, ~5 s): run it after ANY voice.py change; it must say 10/10 pass.
+
+## Christmas tree scene (Reel 30 Pickle, 2026-12-11 19:40 UTC)
+- New noir scene `tree`: living-room Christmas tree at night (7 drooping tiers, 5,200 needle strokes, hollow dark core, 16 glass ornaments
+  with one glint each, presents, star), Dad asleep in a wing chair at right (red plaid flannel, beard, warm rim from the tree, chest rises
+  with the snore), moonlit snowy window behind. Params: py 0..1 (glass pickle position: 0 by the star .. 1 lowest branch), pk, arm 0..1
+  (a long pale arm slides out of the dark core and its fingers close round the pickle; it fades in from the dark with an alpha ramp),
+  teyes + ey (two eyes in a soft dark pocket inside the branches), lights 0..1, dad, dadeyes, sway 0..1 (ornaments + pickle swing).
+- Static layers (room, tree, ornaments, presents, chair, light positions) are built ONCE in `_tree_static()` (lru-cached): ~0.3 s/frame,
+  the 51 s Reel rendered in 12 min. `_pickle()` draws any hanging glass ornament (reusable for other ornament stories).
+- SCENE_AMB "tree" = house. Reuse for any Christmas-tree / living-room-at-night story (felt reindeer, bitten cookie, Christmas loop).

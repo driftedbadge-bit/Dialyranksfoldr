@@ -704,4 +704,31 @@ BELL2 = dict(
         dict(scene="roof", text="Dad's on the stairs now. And it hasn't moved.", cam=[1.35, 1.5, 0.5, 0.62], fx=["red"], sfx=["steps"], p=dict(open=1, inside=1, feyes=1, lean=0.7, pbell=1, prints=1), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2]
+# Reel 30 - Pickle (horror, fresh Part 1, winning family-ritual shape; trends 18:50 "weird family holiday traditions" premise bank,
+# our own ritual): every December 1st Dad hides one glass pickle deep in the tree, first to find it opens the first present, nobody
+# touches it after. It's been moving one tier lower every night; tonight it's on the lowest branch facing the stairs, Dad is asleep in
+# his chair beside the tree, and a long pale hand from inside the branches holds it. It whispers Dad's hunt line, "warmer, kiddo",
+# though you haven't moved: it's the one getting closer. New noir scene `tree` (cached static layers). ~105 words, end=3.0, loop.
+PICKLE = dict(
+    slug="30-pickle", style="noir", title="Pickle", amb="house", amb_map=True, end=3.0,
+    choice=(("GRAB IT", "hand"), ("WAKE DAD", "eye")),
+    shots=[
+        dict(scene="tree", hook="Don't grab the pickle. Dad's asleep, but it's moving.", card="DAD'S ASLEEP. IT MOVED.",
+             cam=[1.4, 1.55, 0.55, 0.62], fx=["shake"], sfx=["glass"], p=dict(py=0.9, arm=1, sway=0.4)),
+        dict(scene="tree", text="Every December first, Dad hides one glass pickle deep in the tree.", cam=[1.0, 1.12, 0.5, 0.45], sfx=["cloth"], p=dict(py=0.15)),
+        dict(scene="tree", text="Find it first, and you open the first present. Nobody touches it after that.", cam=[1.5, 1.7, 0.46, 0.3], p=dict(py=0.15)),
+        dict(scene="tree", text="Three nights ago, it was up by the star.", cam=[1.6, 1.8, 0.45, 0.27], sfx=["tick"], p=dict(py=0.15)),
+        dict(scene="tree", text="Last night... halfway down.", cam=[1.6, 1.8, 0.49, 0.46], sfx=["tick"], p=dict(py=0.5)),
+        dict(scene="tree", text="Tonight it's on the lowest branch. Facing the stairs. Facing *you.*", cam=[1.3, 1.6, 0.54, 0.64], sfx=["glass"], p=dict(py=0.9, sway=0.25)),
+        dict(scene="tree", text="Dad's asleep in his chair, both hands on his chest.", cam=[1.25, 1.4, 0.75, 0.62], sfx=["snore"], p=dict(py=0.9)),
+        dict(scene="tree", text="So who moved it?", cam=[1.3, 1.7, 0.45, 0.6], p=dict(py=0.9)),
+        dict(scene="tree", text="Then... a long pale hand slides out of the branches and closes around it.", cam=[1.5, 1.75, 0.5, 0.64], flash=True, fx=["shake"], sfx=["cloth", "sting"],
+             p=dict(py=0.9, arm=[0, 1], sway=0.3)),
+        dict(scene="tree", say="Warmer, kiddo.", radio=True, cam=[1.6, 1.9, 0.42, 0.5], fx=["red"], p=dict(py=0.9, arm=1, teyes=[0, 1], ey=760)),
+        dict(scene="tree", text="That's Dad's line when you hunt for it. Warmer means *closer.*", cam=[1.35, 1.5, 0.75, 0.64], fx=["red"], sfx=["snore"], p=dict(py=0.9, arm=1, teyes=1, ey=760)),
+        dict(scene="tree", text="But you haven't moved...", cam=[1.5, 1.8, 0.42, 0.5], fx=["red"], p=dict(py=0.9, arm=1, teyes=1, ey=[760, 800])),
+        dict(scene="tree", say="Warmer.", radio=True, cam=[1.8, 2.1, 0.42, 0.52], fx=["red", "shake"], sfx=["glass"], p=dict(py=0.9, arm=1, teyes=1, ey=800, sway=0.6)),
+        dict(scene="tree", text="It's the one getting *closer.* And Dad's still snoring.", cam=[1.4, 1.55, 0.55, 0.62], fx=["red"], sfx=["snore"], p=dict(py=0.9, arm=1, teyes=1, ey=800, sway=0.4), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE]

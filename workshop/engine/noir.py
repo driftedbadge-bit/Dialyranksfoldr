@@ -2465,6 +2465,188 @@ def sc_photos(P, t):
     return img
 
 
+# ------------------------------------------------------------------ tree (Reel 30 Pickle, 2026-12-11)
+TREE_CX, TREE_TOP, TREE_BASE, TREE_HW = 360, 230, 1235, 330
+
+def _tree_half(y):
+    """Half-width of the tree at height y (tiered: each tier flares out then steps in)."""
+    u = (y - TREE_TOP) / (TREE_BASE - TREE_TOP)
+    if u < 0: return 0.0
+    tiers = 6; f = (u * tiers) % 1.0
+    return TREE_HW * (0.12 + 0.88 * u) * (0.78 + 0.22 * f)
+
+@lru_cache(maxsize=1)
+def _tree_static():
+    """Cached layers of the living-room tree scene: room + floor + tree body (tiered, needle texture, hollow dark core,
+    ornaments) + armchair. Returns (base RGB, tree RGBA) as float32 arrays. Only lights, pickle, arm, eyes, Dad and snow move."""
+    img = room((14, 16, 26), (6, 7, 12), (11, 10, 13))
+    glow(img, TREE_CX, 900, 520, (255, 150, 90), 0.16)                      # warm tree light on the wall
+    glow(img, TREE_CX, TREE_BASE + 40, 380, (255, 160, 100), 0.20, sy=0.25) # pooled on the floor
+    rng = np.random.default_rng(11)
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    # tiers, back to front: jagged drooping skirts
+    for i in range(7):
+        y0 = TREE_TOP + i * (TREE_BASE - TREE_TOP) / 6.6; y1 = min(TREE_BASE, y0 + (TREE_BASE - TREE_TOP) / 4.2)
+        hw = _tree_half(y1 - 1)
+        pts = [(TREE_CX, y0)]
+        n = 9
+        for j in range(n + 1):
+            x = TREE_CX + hw - 2 * hw * j / n
+            pts.append((x + rng.uniform(-12, 12), y1 + (18 if j % 2 == 0 else -6) + rng.uniform(-8, 8)))
+        g = 13 + i * 1.2
+        d.polygon(pts, fill=(int(g * 0.45), int(g), int(g * 0.62), 255))
+    # needle texture: short angled strokes, lighter on the left (lamp side) edges
+    for _ in range(5200):
+        y = rng.uniform(TREE_TOP + 20, TREE_BASE); hw = _tree_half(y)
+        if hw < 6: continue
+        x = TREE_CX + rng.uniform(-hw, hw)
+        edge = abs(x - TREE_CX) / hw
+        L = rng.uniform(8, 20); a = rng.uniform(0.3, 1.0) * (1 if x > TREE_CX else -1)
+        c = int(16 + 26 * edge * rng.uniform(0.5, 1.0))
+        d.line((x, y, x + L * a, y + L * 0.55), fill=(int(c * 0.5), c, int(c * 0.66), 255), width=2)
+    # hollow dark core where the trunk is (something can hide in it)
+    core = Image.new("L", (CW, CH), 0); ImageDraw.Draw(core).polygon([(TREE_CX, 430), (TREE_CX - 120, 1180), (TREE_CX + 120, 1180)], fill=255)
+    core = np.asarray(core.filter(ImageFilter.GaussianBlur(40)), np.float32) / 255
+    a = np.asarray(lay, np.float32) / 255
+    a[..., :3] *= (1 - 0.75 * core[..., None])
+    # trunk + stand + presents underneath
+    base = img
+    m = a[..., 3:4]; base[:] = base * (1 - m) + a[..., :3] * m
+    shapes(base, lambda d: (d.rectangle((TREE_CX - 22, TREE_BASE - 40, TREE_CX + 22, TREE_BASE + 15), fill=(14, 9, 7, 255)),
+                            d.ellipse((TREE_CX - 90, TREE_BASE, TREE_CX + 90, TREE_BASE + 34), fill=(40, 10, 12, 255))))
+    gift_pile(base, [(80, 1190, 230, 1290), (230, 1225, 330, 1300), (440, 1200, 590, 1300), (500, 1140, 580, 1200)], lit=0.9)
+    # glass ornaments: a dark ball + coloured body + one specular highlight from the lights
+    orn = []
+    for _ in range(16):
+        y = rng.uniform(TREE_TOP + 120, TREE_BASE - 80); hw = _tree_half(y) * 0.85
+        x = TREE_CX + rng.uniform(-hw, hw); r = rng.uniform(12, 18)
+        col = [(150, 20, 30), (20, 60, 150), (170, 130, 30), (120, 120, 140)][len(orn) % 4]
+        orn.append((x, y, r, col))
+    for x, y, r, col in orn:
+        shapes(base, lambda d, x=x, y=y, r=r, col=col: (d.line((x, y - r - 10, x, y - r), fill=(60, 55, 40, 255), width=2),
+                                                         d.ellipse((x - r, y - r, x + r, y + r), fill=col + (255,))))
+        glow(base, x - r * 0.35, y - r * 0.35, r * 0.18, (255, 235, 210), 1.4)
+        glow(base, x, y, r * 1.6, col, 0.15)
+    # armchair at right (Dad sits in it): high back, arm, seat; rim of warm light on its left edge
+    def chair(d):
+        d.rounded_rectangle((610, 860, 900, 1330), 60, fill=(12, 10, 14, 255))
+        d.rounded_rectangle((570, 1080, 680, 1360), 40, fill=(15, 12, 16, 255))
+        d.rectangle((560, 1330, 900, 1400), fill=(8, 7, 9, 255))
+    shapes(base, chair, blur=1.0)
+    add_layer(base, lambda d: d.arc((570, 1080, 680, 1360), 150, 230, fill=(255, 150, 100), width=5), 0.35, blur=3)
+    # string of lights: positions spiral down the tiers (stored for per-frame glow)
+    lights = []
+    for k in range(70):
+        u = k / 70; y = TREE_TOP + 40 + u * (TREE_BASE - TREE_TOP - 80)
+        hw = _tree_half(y) * 0.92; x = TREE_CX + hw * math.sin(u * 2 * math.pi * 5.5)
+        if math.cos(u * 2 * math.pi * 5.5) < -0.35: continue    # behind the tree
+        lights.append((x, y))
+    return base, tuple(lights)
+
+def _pickle_xy(py):
+    y = TREE_TOP + 110 + py * (TREE_BASE - TREE_TOP - 210)
+    x = TREE_CX + _tree_half(y) * 0.42
+    return x, y
+
+def _pickle(img, x, y, sway, k=1.0, glint=1.0, sc=1.35):
+    """The glass pickle ornament: a long bumpy green gherkin hanging from a gold cap, lit green glass with a hot highlight."""
+    ang = 0.12 * sway
+    def p(d):
+        d.line((x, y - 70 * sc, x, y - 52 * sc), fill=(150, 130, 60, 255), width=3)
+        pts = []
+        for i in range(25):
+            v = i / 24; yy = y - 50 * sc + v * 110 * sc
+            w = sc * (20 * math.sin(math.pi * (0.08 + 0.84 * v)) + 2.5 * math.sin(v * 31))
+            pts.append((x + w + ang * (yy - y + 50), yy))
+        for i in range(24, -1, -1):
+            v = i / 24; yy = y - 50 * sc + v * 110 * sc
+            w = sc * (20 * math.sin(math.pi * (0.08 + 0.84 * v)) + 2.5 * math.cos(v * 27))
+            pts.append((x - w + ang * (yy - y + 50), yy))
+        d.polygon(pts, fill=(46, 120, 40, 255))
+        d.rounded_rectangle((x - 10 * sc, y - 58 * sc, x + 10 * sc, y - 46 * sc), 3, fill=(190, 160, 70, 255))
+    shapes(img, p, alpha=k, blur=0.6)
+    for i in range(5):   # bumps catching light
+        glow(img, x - 8 * sc + ang * (i * 20), y + (-30 + i * 18) * sc, 3.5 * sc, (170, 255, 150), 0.9 * k)
+    glow(img, x - 9 * sc, y - 22 * sc, 6 * sc, (235, 255, 220), 1.6 * k * glint, sy=2.2)
+    glow(img, x, y + 5, 60, (90, 220, 90), 0.20 * k * glint)
+
+def sc_tree(P, t):
+    """Living-room Christmas tree at night, Dad asleep in the armchair beside it, snow in the window behind.
+    py 0..1 = where the glass pickle hangs (0 by the star, 1 lowest branch); pk 0..1 pickle visible; arm 0..1 = a long pale arm
+    slides out of the dark core and its fingers close around the pickle; teyes 0..1 = two eyes deep in the branches; lights 0..1;
+    dad 0..1 (asleep in the chair, chest rising with the snore); dadeyes 0..1; sway 0..1 = ornaments + pickle swing (it moved)."""
+    base, lights = _tree_static()
+    img = base.copy()
+    window(img, 600, 220, 840, 640, t, moon=0.8, snow=True)
+    glow(img, 720, 430, 260, (120, 150, 230), 0.10)
+    li = P.get("lights", 1.0)
+    cols = [(255, 70, 50), (255, 200, 80), (80, 190, 255), (120, 255, 130)]
+    for i, (x, y) in enumerate(lights):
+        k = li * (0.62 + 0.38 * math.sin(t * 2.3 + i * 1.9))
+        glow(img, x, y, 6, cols[i % 4], 1.7 * k); glow(img, x, y, 34, cols[i % 4], 0.16 * k)
+    glow(img, TREE_CX, TREE_TOP - 6, 16, (255, 220, 140), 1.6 * li); glow(img, TREE_CX, TREE_TOP - 6, 90, (255, 200, 120), 0.3 * li)   # star
+    # Dad asleep in the chair: head tipped back against the wing, hands on his chest, chest rising slowly
+    dk = P.get("dad", 1.0)
+    if dk > 0:
+        br = 6 * math.sin(t * 1.4)
+        def dad(d):
+            d.rounded_rectangle((640, 985 - br, 880, 1235), 70, fill=(58, 20, 24, 255))   # red flannel torso
+            for yy in range(1005, 1230, 34): d.line((650, yy - br, 875, yy - br), fill=(30, 10, 14, 255), width=5)   # check lines
+            for xx in range(665, 880, 40): d.line((xx, 995 - br, xx, 1230), fill=(30, 10, 14, 255), width=5)
+            d.rounded_rectangle((650, 1180, 900, 1330), 40, fill=(24, 24, 34, 255))         # jeans
+            d.ellipse((680, 890, 790, 1010), fill=(62, 44, 38, 255))                         # head tipped back on the wing
+            d.chord((680, 930, 790, 1030), 0, 180, fill=(26, 18, 16, 255))                   # beard
+            d.ellipse((664, 925, 694, 965), fill=(70, 50, 42, 255))                          # nose toward the tree
+            d.arc((700, 930, 730, 950), 20, 160, fill=(20, 14, 12, 255), width=3)            # closed eye
+            d.ellipse((690, 1070 - br, 760, 1120 - br), fill=(88, 62, 52, 255)); d.ellipse((745, 1080 - br, 815, 1130 - br), fill=(88, 62, 52, 255))  # hands
+        shapes(img, dad, alpha=dk, blur=1.0)
+        add_layer(img, lambda d: d.arc((664, 890, 790, 1010), 120, 250, fill=(255, 160, 110), width=6), 0.6 * dk * li, blur=2)
+        add_layer(img, lambda d: d.arc((640, 985 - br, 880, 1235), 160, 230, fill=(255, 140, 100), width=7), 0.4 * dk * li, blur=3)
+        glow(img, 700, 960, 90, (255, 150, 100), 0.10 * dk * li)
+        if P.get("dadeyes", 0) > 0:
+            for ex in (715, 745):
+                glow(img, ex, 940, 3.5, (255, 245, 225), 1.8 * P["dadeyes"] * dk)
+    # eyes deep in the tree
+    te = P.get("teyes", 0)
+    if te > 0:
+        ey = P.get("ey", 760)
+        y0 = int(ey - 200); yy, xx = np.mgrid[y0:y0 + 400, TREE_CX - 220:TREE_CX + 220].astype(np.float32)
+        g = np.exp(-(((xx - TREE_CX) / 110) ** 2 + ((yy - ey) / 80) ** 2))   # a soft pocket of dark around the face
+        img[y0:y0 + 400, TREE_CX - 220:TREE_CX + 220] *= (1 - 0.6 * te * g)[..., None]
+        eyes(img, TREE_CX - 6, ey, 64, te)
+    # the pickle + the arm that holds it
+    sway = P.get("sway", 0) * math.sin(t * 7)
+    px, pyy = _pickle_xy(P.get("py", 0.9))
+    arm = P.get("arm", 0)
+    if arm > 0:
+        sx, sy = TREE_CX - 10, pyy - 40                       # shoulder hidden in the dark core
+        ex, ey2 = sx + (px - sx) * arm, pyy - 10 + 30 * (1 - arm)
+        def armf(d):
+            n = 14; top, bot = [], []
+            for i in range(n + 1):
+                v = i / n; x = sx + (ex - sx) * v; y = sy + (ey2 - sy) * v - 18 * math.sin(math.pi * v)
+                w = 11 - 5 * v
+                top.append((x, y - w)); bot.append((x, y + w))
+            d.polygon(top + bot[::-1], fill=(150, 150, 158, 255))
+            if arm > 0.85:   # long fingers curling round the pickle
+                for j, dy in enumerate((-40, -16, 8, 32)):
+                    d.line([(ex - 4, ey2 + dy * 0.3), (px + 26, pyy + dy), (px + 34, pyy + dy + 14)], fill=(160, 160, 168, 255), width=6)
+        _pickle(img, px, pyy, sway, P.get("pk", 1.0))
+        lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); armf(ImageDraw.Draw(lay))
+        a = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 1.4)
+        ramp = np.clip((np.arange(CW, dtype=np.float32) - sx) / 110.0, 0, 1)[None, :, None]   # the arm comes out of the dark
+        m = a[..., 3:4] * ramp; lit = 0.55 + 0.45 * ramp                                      # and catches more light near the hand
+        img[:] = img * (1 - m) + a[..., :3] * lit * m
+        add_layer(img, lambda d: d.line([(sx + (ex - sx) * v, sy + (ey2 - sy) * v - 18 * math.sin(math.pi * v) - 13 + 6 * v) for v in np.linspace(0, 1, 12)],
+                                        fill=(255, 190, 150), width=4), 0.5, blur=2)   # tree-light rim on the top of the arm
+    else:
+        _pickle(img, px, pyy, sway, P.get("pk", 1.0))
+    particles(img, t, "dust", 26, (0, 0, CW, CH), seed=31, col=(255, 210, 170), s=0.25)
+    fog(img, t, 0.035, (200, 160, 140))
+    img[:] = img * (0.45 + 0.55 * li) if li < 1 else img
+    return img
+
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -2472,7 +2654,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

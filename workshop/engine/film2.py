@@ -369,7 +369,7 @@ def encoder(path):
 # and the story's amb is the fallback. Returns a plain kind string when nothing changes (old renders sound identical).
 SCENE_AMB = {"kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
              "pond": "ice", "polar": "wind", "desert": "wind", "sky": "night", "snowyard": "wind", "driveway": "night", "porch": "night",
-             "gamer": "room", "candle": "storm"}
+             "gamer": "room", "candle": "storm", "tree": "house"}
 KEEP_AMB = {"black", "face", "eye", "herohead", "phone", "photos", "videocall", "book"}
 def amb_segments(story, P):
     base = story.get("amb", "bedroom"); segs = []; cur = base
