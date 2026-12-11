@@ -173,6 +173,11 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
         elif name == "chime":   # a cold glassy chime for the number one reveal
             tt, e = env(2.0, 0.002, 2.2)
             add(sum(np.sin(2 * np.pi * f * tt) * (0.6 ** i) for i, f in enumerate((1318.5, 1975.5, 2637, 3951))) * e, at, 0.22)
+        elif name == "zip":     # a sleeping-bag zipper pulled slowly open: a train of tiny teeth clicks that speeds up
+            n_ = 70
+            for j in range(n_):
+                off = 1.4 * (j / n_) ** 0.8; tt, e = env(0.012, 0.0003, 260)
+                add((lp(rng.standard_normal(len(tt)), 2) + 0.5 * np.sin(2 * np.pi * 2400 * tt)) * e, at + off, 0.18)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

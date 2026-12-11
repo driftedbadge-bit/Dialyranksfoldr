@@ -383,4 +383,25 @@ COLD = dict(
         dict(scene="polar", text="That's *80* degrees colder than your *freezer.*", cam=[1.3, 1.5, 0.5, 0.45], p=dict(ice=0.1, wind=1, frost=1, moon=0.6)),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD]
+# Reel 18 - Sleepover Part 2 (HIDE won P1 3-0; Sleepover P1 = 961 YouTube views). New scene: underbed. New sfx: zip.
+SLEEP2 = dict(
+    slug="02-sleepover", part=2, style="noir", title="Sleepover", amb="bedroom", end=4.5,
+    choice=(("STAY", "hide"), ("RUN", "run")),
+    shots=[
+        dict(scene="underbed", hook="Don't trust the sleeping bag. The real Jay is under your bed.", card="REAL JAY'S UNDER YOUR BED",
+             cam=[1.2, 1.35, 0.42, 0.66], fx=["shake"], sfx=["riser"], p=dict(jay=1, jay_eyes=[0.2, 1], shush=[0, 1], bag_eyes=[0.6, 1.4])),
+        dict(scene="underbed", text="You voted *hide.* So you slid under your *bed.*", cam=[1.0, 1.15, 0.5, 0.5], sfx=["creak"], p=dict(bag_eyes=0.5)),
+        dict(scene="underbed", text="Then a hand grabbed your *wrist.*", cam=[1.25, 1.45, 0.32, 0.76], flash=True, fx=["shake"], sfx=["sting"], p=dict(hand=[0, 1], bag_eyes=0.3)),
+        dict(scene="underbed", text="It's *Jay.* The real one. Finger to his *lips.*", cam=[1.5, 1.7, 0.26, 0.78], p=dict(jay=[0.3, 1], jay_eyes=1, shush=[0, 1], hand=1)),
+        dict(scene="phone", text="He *never* sent you that text.", sfx=["ping"],
+             p=dict(mode="chat", contact="Jay", stamp="Yesterday 9:02 PM", msgs=[("in", "bro my mom said no"), ("in", "can't come tonight, sorry")])),
+        dict(scene="underbed", text="He whispers, it took my *phone.* Then my *sleeping bag.*", cam=[1.45, 1.6, 0.27, 0.76], p=dict(jay=1, jay_eyes=1, shush=0.3, hand=1)),
+        dict(scene="underbed", text="Across the room, the bag *unzips.*", cam=[1.35, 1.55, 0.6, 0.6], sfx=["zip"], p=dict(unzip=[0, 1], bag_eyes=0)),
+        dict(scene="underbed", text="Two bare feet walk to your *bed.*", cam=[1.1, 1.3, 0.62, 0.74], sfx=["steps"], p=dict(unzip=1, feet=[0, 1])),
+        dict(scene="underbed", text="Then it *kneels.*", cam=[1.15, 1.3, 0.62, 0.72], sfx=["creak"], p=dict(unzip=1, feet=1, kneel=[0, 1])),
+        dict(scene="underbed", say="Which one of us is Jay?", cam=[1.3, 1.6, 0.66, 0.52], flash=True, fx=["shake", "red"], sfx=["sting"],
+             p=dict(unzip=1, feet=1, kneel=1, head=[0, 1], eyes=[0, 1], grin=[0, 0.7])),
+        dict(scene="underbed", text="Jay's still holding your wrist. Way too *tight.*", cam=[1.5, 1.75, 0.3, 0.8], fx=["red"], p=dict(jay=1, jay_eyes=1, hand=1, unzip=1, head=1, eyes=0.6, grin=0.5)),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2]

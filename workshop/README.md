@@ -108,3 +108,9 @@ drone), `amb="wind"` etc. Per shot: `rank=N`, `label`, `stat` (+ `unit`, ticks u
 (where the meter starts). Each rank shot automatically gets whoosh + impact + counter ticks. Scene `polar` (aurora, ice, cabins with
 smoke, research station, satellite, wind, frost) is the first non-horror scene; add a scene per topic in the same lit, textured style.
 Next improvements: split each rank into 2 shots (item reveal, then a close-up), so the picture changes every ~2.5 s, not 5.5 s.
+
+**Scene `underbed` (2026-12-10, Sleepover P2):** POV lying under your bed. Params: jay / jay_eyes / shush (a friend lying beside you,
+rim-lit by the door), hand (a hand sliding onto your wrist), bag / unzip / bag_eyes (sleeping bag on the floor with eyes in the hood,
+unzips and sags), feet (bare feet slide in to the bed), kneel, head (a head lowers into the gap, hair hanging) + eyes / grin.
+New sfx `zip` (accelerating zipper teeth). Note: renders now take ~8 min; the Bash tool caps a foreground call at 10 min, so start
+`run.py` with nohup in the background and poll the output folder.

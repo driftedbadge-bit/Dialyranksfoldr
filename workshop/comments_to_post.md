@@ -17,3 +17,6 @@ Windsor can't comment on other accounts, so these are ready to paste if you want
 ## 2026-12-10 (02:00 run)
 - "Howl at the Dead" (haunted-house horror short told through the pets): https://bloody-disgusting.com/movie/3896162/howl-at-the-dead-the-pets-are-the-main-characters-in-this-haunted-house-horror-short/
   Comment: Letting the pets carry it is smart. Dogs reacting to something you can't see is scarier than any reveal, because you trust the dog more than yourself.
+
+## 2026-12-10 23:55 UTC
+- No verified rising creator Reel to comment on this run (trend roundups unchanged since 21:45; virlo's December list is lip-sync/outfit trends, no fit). Nothing added.

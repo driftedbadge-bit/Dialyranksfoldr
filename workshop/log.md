@@ -287,3 +287,21 @@
 - [POSTED 23:3x UTC, see below] Was pending Instagram: videos/17-coldest-ever-part1.mp4 (caption captions/17-coldest-ever.txt; first comment idea: "Be honest: how long would you last at minus 98? I'd give myself four seconds and one very bad decision."; YouTube title "Don't step outside at number 1. It's colder than dry ice #shorts", category 27). Next run posts it first (50+ min after Mom's Whistle).
 
 - 2026-12-10 ~23:35 UTC run (13:35 HST): POSTED Reel 17 Coldest Ever (ranks, non-horror): Instagram 18026490017955166 (trial refused again: too few followers; posted normally), first comment 17955158970055732; YouTube JbZFTc9Eh-U (public, cat 27). Raw commit-SHA URL worked. Pending Instagram: none.
+
+## Leaderboard (2026-12-11 00:05 UTC; IG insights cache ~17 h old on this plan)
+| Post | IG views | likes | avg watch | YT views | shape | format | directed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 1395 | 34 | 19.6 s | 1088 | dad's private knock faked | story | no (old) |
+| Grandma's Carol P1 | 161 | 3 | 11.5 s | 2 | grandma's carol from closet | story | yes |
+| Goodnight Tap P1 | 159 | 1 | 14.6 s | 4 | mom's tap copied | story | no |
+| Two Honks P1 | 142 | 3 | 10.8 s | 600 | dad's honk mimicked | story | yes |
+| Sleepover P1 | 143 | 3 | 11.5 s | 961 | friend replaced | story | no |
+| Mom at the Table P1 | 142/135 | 2 | 9.5 s | 458 | parent impostor | story | no |
+| Porch Light P1 | 117 | 3 | 14.2 s | 1 | grandpa's light rule + dog | story | yes |
+| Two Honks P2 | 112 | 2 | 5.1 s | 1 | part 2 | story | yes |
+| Mom's Whistle P1 | 26 (cache) | 0 | 5.6 s | 1 | mom's whistle copied | 5 stages | yes |
+| Coldest Ever | new | - | - | new | - | ranks (non-horror) | yes |
+| Night Shift carousel | 9 | 0 | - | 16 | rules | carousel | no |
+- Top 3 (Secret Knock, Carol, Goodnight Tap) vs bottom 3 (carousel, Mom's Whistle so far, Two Honks P2): a parent's private signal copied inside the house in a Part 1 wins; Part 2s and the stage format hold far shorter on IG (5-6 s). YouTube keeps rewarding the impostor shape (Two Honks P1 now 600, Sleepover 961). Horror vs non-horror: first non-horror (Coldest Ever) just posted; compare next run. IG followers 2, YouTube subscribers 7: no money milestone.
+- 2026-12-11 00:05 UTC (same run as 23:35): all 17 YouTube videos public. No new comments (IG cache 17 h old; YouTube all replied). Votes: Sleepover HIDE 3-0 (closed); Two Honks P2, Porch Light, Mom's Whistle: 0 so far. Trends: roundups unchanged, nothing new and early (trends.md). Rendered Reel 18 Sleepover Part 2 (HIDE won; Sleepover P1 961 YT views): noir, 37.2 s, hook 83.0 "Don't trust the sleeping bag. The real Jay is under your bed.", bag eyes + Jay visible in frame 1; score + stills in projects/18-sleepover-part2/. ENGINE: new noir scene `underbed` (POV under the bed: box-spring underside, floor-level gap, moon shaft on boards, door leak, sleeping bag that unzips, bare feet, kneel, head lowering with hanging hair, friend beside you, hand on wrist) + new `zip` sfx; fixed a crash when knees start dropping. check_animation: no blank/flash/frozen frames (1 intentional white flash on the grab), avg shot 3.7 s, -14.8 LUFS; hint: narrow tonal range (dark noir). Voice check: all 11 lines read correctly (DRY SHOW_VOICE).
+- Pending Instagram: videos/18-sleepover-part2.mp4 (caption captions/18-sleepover-part2.txt, detect PASS 82.9, caption READY; first comment idea: "The Jay holding your wrist hasn't blinked once since you slid under. STAY or RUN? One word, Part 3 follows the winner."; YouTube title "Don't trust the sleeping bag. The real Jay is under your bed #shorts", category 24). Post next run, 50+ min after Coldest Ever (posted ~23:33 UTC). Next render slot is non-horror (see trends.md).

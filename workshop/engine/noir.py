@@ -961,10 +961,132 @@ def sc_polar(P, t):
     fog(img, t, 0.06, (150, 170, 220), speed=30 + 60 * w)
     return img
 
+def sc_underbed(P, t):
+    """POV lying under your bed (2026-12-10, Sleepover P2). Top: bed underside (slats, sagging springs). A low gap shows the room
+    at floor level: far wall + door light (left), moonlight shaft on the boards, the sleeping bag on the floor. Foreground: you on
+    the floor. Params: jay (friend's head lying beside you, rim-lit), jay_eyes, shush (finger to lips), hand (hand on your wrist),
+    bag (0..1), unzip (0..1 zip opens, bag sags empty), feet (0..1 bare feet slide in to the bed), kneel (0..1 knees drop),
+    head (0..1 a head lowers into the gap sideways, hair hanging), eyes, grin."""
+    GT, HZ = 560, 985                                   # bed rail bottom edge, far wall base
+    img = canvas((10, 12, 22), (4, 4, 8))
+    # far wall + floor in the gap
+    img[GT:HZ] = canvas((22, 26, 46), (14, 16, 28))[GT:HZ]
+    fl = canvas((16, 16, 24), (6, 6, 9)); img[HZ:] = fl[HZ:]
+    def boards(d):
+        vx = 470
+        for i in range(-9, 11):
+            d.line((vx + i * 40, HZ, vx + i * 260, CH), fill=(24, 24, 34, 255), width=2)
+        for j, y in enumerate((1010, 1045, 1095, 1170, 1280, 1440)):
+            d.line((0, y, CW, y), fill=(20, 20, 28, 255), width=1)
+    shapes(img, boards, 0.8)
+    # door far left: warm light leaking under it
+    dl = P.get("door_light", 1.0)
+    shapes(img, lambda d: d.rectangle((40, GT - 10, 210, HZ), fill=(12, 12, 18, 255)))
+    add_layer(img, lambda d: d.polygon([(40, HZ - 6), (210, HZ - 6), (330, HZ + 60), (-60, HZ + 60)], fill=(255, 170, 90)), 0.35 * dl, blur=14)
+    glow(img, 125, HZ - 4, 70, (255, 175, 95), 0.5 * dl, sy=0.15)
+    # moonlight shaft across the boards (window off-frame right)
+    add_layer(img, lambda d: d.polygon([(560, HZ), (900, HZ), (900, 1250), (330, 1250)], fill=(120, 150, 235)), 0.22, blur=22)
+    # the sleeping bag on the floor, mid distance
+    bag = P.get("bag", 1.0); uz = P.get("unzip", 0.0)
+    if bag > 0:
+        def sbag(d):
+            top = 905 + 45 * uz                                         # sags when empty
+            d.rounded_rectangle((340, top, 800, 1035), 60, fill=(26, 30, 48, 255))
+            d.ellipse((300, top - 15, 430, 1040), fill=(30, 34, 54, 255))   # hood end
+            if uz > 0:
+                d.polygon([(400, top + 20), (400 + 380 * uz, top + 30), (400 + 380 * uz, top + 70), (400, top + 75)], fill=(2, 2, 4, 255))
+        shapes(img, sbag, bag)
+        add_layer(img, lambda d: d.line((360, 912 + 45 * uz, 780, 912 + 45 * uz), fill=(140, 160, 220), width=6), 0.35 * bag, blur=4)
+        if P.get("bag_eyes", 0) > 0 and uz < 0.5: eyes(img, 372, 968, 46, P["bag_eyes"] * bag)
+        if uz > 0: glow(img, 400 + 380 * uz, 930 + 45 * uz, 10, (200, 210, 255), 1.2 * min(1, uz * 3) * (1 - uz) * bag)   # zipper pull glint
+    particles(img, t, "dust", 45, (0, GT, CW, HZ + 120), seed=5, col=(170, 190, 255), s=0.35)
+    # bare feet sliding in from the right, then knees
+    ft = P.get("feet", 0.0); kn = P.get("kneel", 0.0)
+    if ft > 0:
+        off = (1 - ft) * 520
+        def feet(d):
+            for fx in (520 + off, 660 + off):
+                if kn < 0.5:
+                    d.polygon([(fx - 40, GT), (fx + 38, GT), (fx + 22, 1125), (fx - 16, 1125)], fill=(5, 5, 8, 255)); d.ellipse((fx - 30, 1095, fx + 10, 1150), fill=(5, 5, 8, 255))      # tapered shin + heel
+                    d.polygon([(fx - 40, 1110), (fx + 40, 1110), (fx + 120, 1170), (fx - 36, 1180)], fill=(5, 5, 8, 255))  # long foot
+                    for k in range(5): d.line((fx + 70 + k * 12, 1150 + k * 3, fx + 112 + k * 12, 1172 + k * 2), fill=(5, 5, 8, 255), width=7)
+            if kn > 0:
+                ky = GT + (1150 - GT) * eio_(kn)
+                for fx in (500 + off, 690 + off):
+                    d.ellipse((fx - 70, ky - 80, fx + 70, ky + 40), fill=(5, 5, 8, 255))
+                    d.rectangle((fx - 62, GT - 10, fx + 62, max(GT - 10, ky - 20)), fill=(5, 5, 8, 255))
+        glow(img, 600 + off * 0.5, 1150, 260, (110, 140, 230), 0.35 * ft, sy=0.25)
+        shapes(img, feet)
+        add_layer(img, lambda d: [d.line((fx - 36, 1112, fx + 118, 1168), fill=(140, 165, 235), width=3) for fx in (520 + off, 660 + off)], 0.6 * (1 - kn), blur=2)
+        add_layer(img, lambda d: [d.line((fx + 34, GT + 40, fx + 38, 1125), fill=(110, 135, 210), width=4) for fx in (520 + off, 660 + off)], 0.5 * (1 - kn), blur=3)
+    # a head lowering into the gap from above, sideways, hair hanging down
+    hd = P.get("head", 0.0)
+    if hd > 0:
+        hx, hy = 600, GT - 200 + 470 * eio_(hd)
+        def head(d):
+            rng_ = np.random.default_rng(11)
+            for i in range(34):
+                u = i / 33; x = hx - 130 + u * 260; L = hy + 150 + rng_.uniform(0, 140)
+                sw_ = math.sin(t * 1.1 + i * 0.7) * 6
+                d.polygon([(x - 6, GT - 20), (x + 6, GT - 20), (x + (u - 0.5) * 120 + sw_ + 2, L), (x + (u - 0.5) * 120 + sw_ - 2, L)], fill=(4, 4, 7, 255))
+            d.ellipse((hx - 150, hy - 120, hx + 150, hy + 150), fill=(4, 4, 7, 255))
+        shapes(img, head)
+        add_layer(img, lambda d: d.arc((hx - 150, hy - 120, hx + 150, hy + 150), 300, 60, fill=(120, 145, 220), width=6), 0.6 * hd, blur=3)
+        eyes(img, hx, hy + 10, 150, P.get("eyes", 0) * hd, grin=P.get("grin", 0))
+    # the bed underside on top: frame rail, slats, sagging springs
+    def bedunder(d):
+        d.rectangle((0, 0, CW, GT), fill=(9, 9, 13, 255))
+        for i in range(9):
+            y = 40 + i * 58; sag = 30
+            d.line((0, y, CW, y), fill=(16, 15, 20, 255), width=16)
+        for x in range(0, CW, 70):
+            for y in range(70, GT - 60, 58):
+                d.arc((x, y, x + 60, y + 36), 0, 180, fill=(22, 22, 28, 255), width=2)
+        d.rectangle((0, GT - 46, CW, GT), fill=(13, 12, 16, 255))          # side rail
+    shapes(img, bedunder)
+    add_layer(img, lambda d: d.line((0, GT - 2, CW, GT - 2), fill=(90, 110, 170), width=3), 0.5, blur=2)
+    # foreground floor (you): dark and close
+    shapes(img, lambda d: d.polygon([(0, 1330), (CW, 1380), (CW, CH), (0, CH)], fill=(5, 5, 7, 255)), blur=6)
+    # Jay lying beside you, foreground left, rim lit from the door
+    jy = P.get("jay", 0.0)
+    if jy > 0:
+        jx, jyy, jr = 210, 1270, 160
+        def jay(d):
+            d.ellipse((jx - jr, jyy - jr * 1.1, jx + jr, jyy + jr * 1.1), fill=(6, 6, 9, 255))
+            for i, (ox, oy, rr) in enumerate(((-110, -150, 70), (-40, -185, 80), (40, -180, 75), (110, -140, 65), (-150, -60, 60))):
+                d.ellipse((jx + ox - rr, jyy + oy - rr * 0.8, jx + ox + rr, jyy + oy + rr * 0.8), fill=(6, 6, 9, 255))     # messy hair, soft lumps
+            d.polygon([(jx - jr, jyy + jr * 0.7), (jx + jr * 1.2, jyy + jr * 0.6), (jx + jr * 2.2, CH), (jx - jr * 1.4, CH)], fill=(6, 6, 9, 255))
+            if P.get("shush", 0) > 0:
+                sh = P["shush"]
+                d.rounded_rectangle((jx + 14, jyy + 70 - 110 * sh, jx + 46, jyy + 260), 14, fill=(8, 8, 11, 255))
+        add_layer(img, lambda d: d.arc((jx - jr - 40, jyy - jr * 1.1 - 60, jx + jr, jyy + jr * 1.1), 200, 280, fill=(255, 170, 100), width=4), 0.5 * jy, blur=4)
+        je = P.get("jay_eyes", 0.0)
+        if je > 0:
+            for s_ in (-1, 1):
+                ex, ey = jx + s_ * 55 + 18, jyy - 4 + s_ * 6
+                shapes(img, lambda d, ex=ex, ey=ey: (d.ellipse((ex - 22, ey - 11, ex + 22, ey + 11), fill=(150, 146, 140, 255)), d.ellipse((ex - 8, ey - 8, ex + 8, ey + 8), fill=(10, 8, 8, 255))), je * jy)
+                glow(img, ex - 6, ey - 6, 4, (255, 255, 255), 1.2 * je * jy)
+    hand = P.get("hand", 0.0)
+    if hand > 0:
+        def hnd(d):
+            x0 = -220 + 560 * eio_(hand)
+            d.polygon([(-60, 1330), (x0, 1235), (x0 + 30, 1290), (-60, 1420)], fill=(7, 7, 10, 255))
+            for k in range(4): d.rounded_rectangle((x0 - 14 + k * 30, 1200 + k * 6, x0 + 12 + k * 30, 1320), 12, fill=(7, 7, 10, 255))
+        glow(img, 300, 1280, 200, (255, 170, 100), 0.18 * hand, sy=0.5)
+        shapes(img, hnd)
+        add_layer(img, lambda d: (d.line((-60, 1328, -220 + 560 * eio_(hand), 1233), fill=(255, 175, 110), width=5),
+                                  [d.line((-234 + 560 * eio_(hand) + k * 30, 1202 + k * 6, -234 + 560 * eio_(hand) + k * 30, 1300), fill=(255, 175, 110), width=3) for k in range(4)]), 0.6 * hand, blur=2)
+    fog(img, t, 0.05)
+    return img
+
+def eio_(x):
+    x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
