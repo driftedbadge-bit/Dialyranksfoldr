@@ -13,7 +13,7 @@ Scale: 0 = looks/sounds machine-made or broken, 1 = fine, 2 = as good as a top c
 - Pacing: average shot 1.8-2.5 s; no text card longer than 2 s.
 - Sound: room tone per location (fridge hum, clock, wind), foley on every action (door, steps, fabric).
 - Captions: test 1-word vs 3-word caption pages on two Reels, keep the better avg watch.
-- Engines: PS1 low-poly horror look (dither + vertex wobble), bright cartoon template for explainers on the stick-figure engine.
+- Engines: PS1 low-poly horror Reel on the kit's /low-poly template (now runs here: source engine/kitenv.sh), 3D what-if explainer on /zach-d-films, space facts on /kurzgesagt, explainers on /stick-figure.
 - Thumbnails/covers: a designed cover frame (thumb_offset or cover_url) with the card text readable at grid size.
 ## Done
 - 2026-12-11: black text cards are never dead black (breathing glow, dust, haze).
