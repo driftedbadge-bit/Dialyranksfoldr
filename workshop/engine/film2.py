@@ -102,10 +102,10 @@ def draw_caption(d, page, tl):
     """One caption page centred at CAP_Y; the word being spoken pops and turns gold; *highlighted* words stay gold."""
     f = mont(92)
     toks = [w[2].upper() for w in page]
-    space = f.getlength(" ")
+    space = f.getlength(" ") + 30          # + room for the 9 px strokes on both words and the pop, or words run together
     widths = [f.getlength(x) for x in toks]; tot = sum(widths) + space * (len(toks) - 1)
     scale = min(1.0, SAFE_W / max(1, tot))
-    f = mont(92 * scale); widths = [f.getlength(x) for x in toks]; space = f.getlength(" "); tot = sum(widths) + space * (len(toks) - 1)
+    f = mont(92 * scale); widths = [f.getlength(x) for x in toks]; space = f.getlength(" ") + 30 * scale; tot = sum(widths) + space * (len(toks) - 1)
     x = SAFE_X - tot / 2
     for (s, e, w, hl), tok, wd in zip(page, toks, widths):
         if tl < s - 0.02: x += wd + space; continue
@@ -318,6 +318,14 @@ def frame_at(story, P, total, t, fi):
     z = cam[0] + (cam[1] - cam[0]) * eio(min(1, k))
     if tl < 0.18 and t < total: z *= 1 + 0.05 * (1 - tl / 0.18)        # punch-in on every cut
     cx = V(cam[2], k) * noir.CW; cy = V(cam[3], k) * noir.CH
+    # AUTO-CUT (2026-12-11 research: Shorts hold best with a visual change every 1.5-2.5 s; our shots averaged 4+ s). A long shot
+    # is split into ~2.2 s beats; odd beats cut to a tighter detail framing on the same subject (scene action stays continuous).
+    nb = max(1, int(seg["dur"] / 2.2 + 0.5)) if (t < total and seg["dur"] > 2.6 and sh["scene"] != "black" and not sh.get("nocut")) else 1
+    if nb > 1:
+        bl = seg["dur"] / nb; j = min(nb - 1, int(tl / bl)); bt = tl - j * bl
+        if j % 2 == 1:
+            z *= 1.32 + 0.04 * eio(bt / bl); cx += (0.05 if (j // 2) % 2 == 0 else -0.05) * noir.CW; cy -= 0.02 * noir.CH
+        if j > 0 and bt < 0.15: z *= 1 + 0.04 * (1 - bt / 0.15)          # small punch on each beat cut
     cx += math.sin(t * 0.7) * 6; cy += math.cos(t * 0.5) * 5            # handheld drift
     fx = sh.get("fx", [])
     if "shake" in fx and t < total:
@@ -369,7 +377,9 @@ def render(story, out, stills=None):
     ev = []
     for s in P:
         for x in s["sh"].get("sfx", []): ev.append((s["st"] + 0.02, x, s["dur"]))
-        if s["sh"].get("flash"): ev.append((s["st"], "whoosh", 0))
+        if s["sh"].get("flash"):
+            ev.append((s["st"], "whoosh", 0))
+            ev.append((max(0, s["st"] - 0.6), "hush", 0.55))   # drop the room to near-silence right before the scare
         if s["sh"].get("tr") == "whip": ev.append((s["st"] + s["dur"] - 0.05, "whoosh", 0))
         if s["sh"].get("rank"):   # countdown beats: whoosh into the slam, impact on the number, ticks while the stat counts
             ev += [(max(0, s["st"] - 0.15), "whoosh", 0), (s["st"] + 0.1, "thud", 0)]

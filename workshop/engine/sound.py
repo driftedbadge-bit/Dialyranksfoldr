@@ -51,7 +51,10 @@ def report(path, events, png=None):
         sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))); fr = np.fft.rfftfreq(len(seg), 1 / SR)
         cen = float((sp * fr).sum() / (sp.sum() + 1e-9))
         flag = "QUIET" if rms < -38 else ("HOT" if pk > -3 else "ok")
-        rows.append((round(at, 2), name, round(pk, 1), round(rms, 1), int(cen), flag))
+        hp = _bq(seg, "highpass", 250, 4)                                      # what a phone speaker can actually play
+        phone = round(20 * np.log10(np.sqrt(np.mean(hp ** 2)) + 1e-9), 1)
+        if phone < -40: flag += " PHONE-INAUDIBLE"
+        rows.append((round(at, 2), name, round(pk, 1), round(rms, 1), int(cen), round(phone, 2), flag))
     clip = int(np.sum(np.abs(a) > 0.99))
     if png:
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -103,14 +106,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
     for at, name, dur in events:
         if name == "boom":
             tt, e = env(1.2, 0.002, 3.5)
-            add(np.sin(2 * np.pi * (35 + 90 * np.exp(-tt * 18)) * tt) * e, at, 1.0)
+            b_ = np.sin(2 * np.pi * (35 + 90 * np.exp(-tt * 18)) * tt) * e
+            add(b_, at, 0.8); add(_bq(np.tanh(b_ * 5), "bandpass", [140, 900]), at, 0.55)          # harmonics so the boom exists on phone speakers
         elif name == "sting":
             tt, e = env(2.0, 0.003, 2.2)
             cl = sum(np.sin(2 * np.pi * f * tt + 0.3 * np.sin(2 * np.pi * 6 * tt)) for f in (233.1, 246.9, 261.6, 349.2, 370.0)) / 5
             add(cl * e, at, 0.55)
-            add(np.sin(2 * np.pi * (40 + 70 * np.exp(-tt * 15)) * tt) * e, at, 0.9)
+            sub = np.sin(2 * np.pi * (40 + 70 * np.exp(-tt * 15)) * tt) * e
+            add(sub, at, 0.75); add(_bq(np.tanh(sub * 5), "bandpass", [140, 900]), at, 0.55)               # saturated copy: harmonics phones can play
             tt2, e2 = env(0.4, 0.001, 10)
             add(np.diff(rng.standard_normal(len(tt2)), prepend=0) * e2, at, 0.25)
+            # pre-hit reverse swell (0.45 s of rising filtered noise that stops ON the hit) + a short high screech layer
+            ts = np.arange(int(0.45 * SR)) / SR; sw = _bq(rng.standard_normal(len(ts)), "bandpass", [400, 3000]) * (ts / ts[-1]) ** 3
+            add(sw, at - 0.45, 0.35)
+            tt3, e3 = env(0.6, 0.002, 6)
+            add(np.sin(2 * np.pi * np.cumsum(2600 + 900 * np.sin(2 * np.pi * 7 * tt3)) / SR) * e3 * (0.6 + 0.4 * rng.random(len(tt3))), at, 0.05)
         elif name == "steps":
             k = 0.0
             while k < max(dur - 0.2, 0.4):
@@ -271,6 +281,8 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 g = (0.16 if j == 0 else 0.10) * (0.8 + 0.4 * rng.random())
                 add((sig * np.minimum(1, tt / 0.0015) + click * 0.8), at2, g)
                 at2 += rng.uniform(0.07, 0.13)
+        elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
+            pass
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2
@@ -280,7 +292,14 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             fr = np.where((tt * 2).astype(int) % 2 == 0, 760, 960)
             ph = 2 * np.pi * np.cumsum(fr) / SR
             add(np.sin(ph) * np.minimum(1, tt / 0.5) * 0.5 * (1 - tt / dur), at, 0.12)
-    amb = _bq(_bq(amb, "highpass", 30), "lowpass", 6500, 4)   # room tone: no hiss on top (moving-average lp leaks highs)
+    amb = _bq(_bq(amb, "highpass", 30), "lowpass", 6500, 4)
+    amb += 0.35 * _bq(np.tanh(amb * 6), "bandpass", [150, 600])          # drone harmonics a phone speaker can reproduce
+    hush = np.ones(n)
+    for at, name, dur in events:
+        if name == "hush":
+            i0, i1 = int(at * SR), int((at + dur) * SR); r = int(0.06 * SR)
+            hush[i0:i1] = 0.12; hush[max(0, i0 - r):i0] = np.linspace(1, 0.12, len(hush[max(0, i0 - r):i0]))
+    amb *= hush   # room tone: no hiss on top (moving-average lp leaks highs)
     out = amb + space(out, room=ROOMS.get(kind, ROOMS["bedroom"]), seed=seed)
     fl = int(0.5 * SR); out[-fl:] *= np.linspace(1, 0, fl)
     out = np.tanh(out * 1.25) * 0.88

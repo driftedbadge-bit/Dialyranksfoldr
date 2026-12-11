@@ -168,3 +168,10 @@ countdowns, fact videos, quizzes or "most searched" lists. The ranks template an
 - engine/stills.py <slug> <dir>: one still per shot + sheet (no captions) for the review step.
 - New noir scene `roof` (attic skylight over your bed: snowy roof, brick chimney, footprints, frost, thing on the glass holding a
   sleigh bell; params prints/fig/feyes/lean/bell/ring/hand). Slow (~1.5 s/frame) because frost is recomputed per frame: cache it next time.
+
+## 2026-12-11 RESEARCH RULES (read research/2026-12-11-make-videos-better.md)
+- Narration 35-45 s (~95-115 words), story end=3.0 (not 4.5), last shot returns to the hook location so the Reel loops.
+- film2 AUTO-CUT gives a visual change every ~2.2 s on long shots automatically; add nocut=True to a shot only when a long hold is the point.
+- Every flash shot gets an automatic HUSH (room drops 0.55 s before the scare). Put "..." before the reveal line; one-word sentences on the peak.
+- Hook shot: zoom >= 1.3 on the impossible thing so it reads at phone size.
+- After every render: sound.report() on the final wav (no PHONE-INAUDIBLE, nothing QUIET) and look at the spectrogram.
