@@ -404,4 +404,35 @@ SLEEP2 = dict(
         dict(scene="underbed", text="Jay's still holding your wrist. Way too *tight.*", cam=[1.5, 1.75, 0.3, 0.8], fx=["red"], p=dict(jay=1, jay_eyes=1, hand=1, unzip=1, head=1, eyes=0.6, grin=0.5)),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2]
+# Reel 19 - Hottest Ever (ranks, non-horror; follow-up to Coldest Ever, which held 16.2 s avg watch = our best non-Secret-Knock hold).
+# New scene: desert (+ reusable heat_haze). Each rank gets 2 shots (reveal, then a closer look) so the picture changes every ~2.5 s.
+# Facts checked 2026-12-11, sources in captions/19-hottest-ever.sources.md
+HOT = dict(
+    slug="19-hottest-ever", fmt="ranks", style="noir", title="Hottest Ever", amb="wind", horror=False, end=4.5,
+    series="DAILY RANKS \u00b7 HOTTEST EVER", pill_col=(210, 80, 30), stat_col=(255, 150, 60), meter_col=(255, 90, 40),
+    meter=dict(range=(40, 85), ticks=[40, 50, 60, 70, 80]),
+    ask="10 STEPS BAREFOOT AT #1?", ask_foot="NEW RANKING EVERY DAY",
+    outro="Could you take ten steps barefoot at number one? Comment yes, or no.",
+    choice=(("YES", "hand"), ("NO", "hide")),
+    pron={"oodnadatta": "ˌudnədˈætə", "mitribah": "mˈɪtɹəbə", "kebili": "kəbˈili", "lut": "lˈut"},
+    shots=[
+        dict(scene="desert", hook="Don't walk barefoot at number 1. The ground hit 80 degrees.", card="#1: THE GROUND HIT 80\u00b0C",
+             cam=[1.25, 1.4, 0.55, 0.5], fx=["shake"], sfx=["riser"], p=dict(dunes=0.9, heat=1, dust=0.5, dusk=0.35, sun_x=600)),
+        dict(scene="desert", text="A hot tub is about *40* degrees. Remember that *number.*", cam=[1.0, 1.15, 0.5, 0.55], p=dict(dunes=0.6, heat=0.6, dusk=0.5, mirage=0.8, seed=4)),
+        dict(scene="desert", rank=5, label="Oodnadatta, Australia", stat=50.7, unit="\u00b0C", sub="JANUARY 1960", prev=40,
+             text="*Oodnadatta,* Australia. In the middle of *summer.*", cam=[1.1, 1.3, 0.45, 0.55], p=dict(rock=1, dunes=0.4, dusk=0.7, heat=0.7, seed=6)),
+        dict(scene="desert", text="It's still the hottest ever recorded in *Australia.*", cam=[1.35, 1.5, 0.3, 0.62], p=dict(rock=1, dunes=0.4, dusk=0.75, heat=0.9, dust=0.6, seed=6)),
+        dict(scene="desert", rank=4, label="Mitribah, Kuwait", stat=53.9, unit="\u00b0C", sub="JULY 2016", prev=50.7,
+             text="*Mitribah,* Kuwait. The hottest ever measured in *Asia.*", cam=[1.15, 1.35, 0.55, 0.6], p=dict(dunes=1, heat=1, dust=0.7, dusk=0.25, seed=8)),
+        dict(scene="desert", rank=3, label="Kebili, Tunisia", stat=55.0, unit="\u00b0C", sub="JULY 1931", prev=53.9,
+             text="*Kebili,* Tunisia. An oasis town on the edge of the *Sahara.*", cam=[1.1, 1.3, 0.5, 0.58], p=dict(town=4, dunes=0.3, dusk=0.6, heat=0.8, seed=9)),
+        dict(scene="desert", text="Africa's record has stood since *1931.*", cam=[1.4, 1.6, 0.7, 0.6], p=dict(town=4, dunes=0.3, dusk=0.65, heat=1, seed=9)),
+        dict(scene="desert", rank=2, label="Death Valley, USA", stat=56.7, unit="\u00b0C", sub="JULY 1913 \u00b7 WORLD RECORD", prev=55.0,
+             text="*Death Valley,* California. The hottest *air* ever officially *recorded.*", cam=[1.15, 1.4, 0.6, 0.6], p=dict(flat=1, sign=1, dunes=0.2, heat=1, dusk=0.2, mirage=0.8, seed=10)),
+        dict(scene="desert", text="That's *134* degrees *Fahrenheit.* In the *shade.*", cam=[1.5, 1.75, 0.72, 0.6], p=dict(flat=1, sign=1, dunes=0.2, heat=1, dusk=0.25, seed=10)),
+        dict(scene="desert", rank=1, label="Lut Desert, Iran", stat=80.8, unit="\u00b0C", sub="GROUND \u00b7 SEEN BY SATELLITE", prev=56.7, flash=True, fx=["shake"], sfx=["chime"],
+             text="And number *one.* Iran's *Lut* desert. Satellites saw the *ground* hit *80.8.*", cam=[1.2, 1.45, 0.5, 0.5], p=dict(yardang=1, sat=1, dunes=0.3, heat=1, dusk=0.15, seed=12)),
+        dict(scene="desert", text="That's *twice* as hot as a hot *tub.*", cam=[1.3, 1.55, 0.5, 0.6], p=dict(yardang=1, dunes=0.3, heat=1, dust=1, dusk=0.4, seed=12)),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT]

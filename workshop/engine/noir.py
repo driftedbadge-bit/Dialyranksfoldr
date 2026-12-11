@@ -961,6 +961,118 @@ def sc_polar(P, t):
     fog(img, t, 0.06, (150, 170, 220), speed=30 + 60 * w)
     return img
 
+def heat_haze(img, t, s=1.0, y0=700, y1=CH):
+    """Heat shimmer: rows wobble sideways (and a little up/down) like air over hot ground; strongest just above the horizon band.
+    Reusable for any hot scene (desert, asphalt, fire). s 0..1."""
+    if s <= 0: return img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    band = np.clip((yy - y0) / 120.0, 0, 1) * np.clip((y1 - yy) / 200.0, 0, 1)
+    dx = (np.sin(yy * 0.11 + t * 9.0) * np.sin(xx * 0.017 + t * 2.3) * 4.5 + np.sin(yy * 0.37 - t * 13) * 1.6) * band * s
+    dy = np.sin(xx * 0.05 + t * 7.0) * 1.8 * band * s
+    return cv2.remap(img, xx + dx, yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+def sc_desert(P, t):
+    """Desert under a punishing sun (2026-12-11, Reel 19 Hottest Ever). One motivated source: the sun (sun 0..1, sun_x, sun_y).
+    dusk 0..1 (white noon -> orange low sun), dunes 0..1 (lit/shadowed sand ridges), flat 0..1 (cracked salt-flat foreground),
+    rock 0..1 (red mesas, outback), town n (flat-roof houses + palms, shimmering), sign 0..1 (roadside thermometer post),
+    yardang 0..1 (Lut-style wind-carved ridges in rows), sat 0..1 (satellite crossing), dust 0..1 (blowing sand), heat 0..1 (shimmer),
+    mirage 0..1 (sky reflected on the ground band), seed."""
+    du = P.get("dusk", 0.3); HZ = int(P.get("hz", 960))
+    top = tuple(int(a + (b - a) * du) for a, b in zip((80, 125, 190), (60, 50, 90)))
+    mid = tuple(int(a + (b - a) * du) for a, b in zip((232, 190, 140), (255, 150, 70)))
+    img = canvas(top, mid)
+    sx, sy, sn = P.get("sun_x", 640), P.get("sun_y", 360 + 260 * du), P.get("sun", 1.0)
+    glow(img, sx, sy, 230, (255, 170, 90), 0.28 * sn); glow(img, sx, sy, 70, (255, 220, 170), 0.45 * sn); glow(img, sx, sy, 34, (255, 250, 230), 1.6 * sn)
+    rng = np.random.default_rng(int(P.get("seed", 3)))
+    sat = P.get("sat", 0)
+    if sat:
+        for i in range(60): glow(img, rng.uniform(0, CW), rng.uniform(0, 500), 1.2, (255, 255, 255), 0.25 * sat)
+        u = (t * 0.08) % 1; glow(img, 80 + u * 760, 240 - u * 90, 3, (255, 255, 255), 2.2 * sat); glow(img, 80 + u * 760, 240 - u * 90, 16, (255, 220, 160), 0.35 * sat)
+    sand_hi = np.array((236, 170, 104)) * (1 - 0.25 * du); sand_lo = np.array((120, 64, 40))
+    rk = P.get("rock", 0)
+    if rk:
+        def mesas(d):
+            for (x0, w, h) in ((60, 260, 150), (420, 180, 95), (640, 300, 190)):
+                d.polygon([(x0, HZ), (x0 + 30, HZ - h), (x0 + w - 40, HZ - h - 8), (x0 + w, HZ)], fill=(150, 64, 40, 255))
+                d.polygon([(x0 + w * 0.55, HZ - h - 6), (x0 + w - 40, HZ - h - 8), (x0 + w, HZ), (x0 + w * 0.62, HZ)], fill=(96, 40, 30, 255))
+        shapes(img, mesas, alpha=rk, blur=1.0)
+    dn = P.get("dunes", 0.6)
+    def dunes(d):
+        for layer in range(3):
+            base = HZ + 10 + layer * 70; amp = dn * (60 + layer * 50)
+            pts = [(0, CH)]
+            for x in range(0, CW + 30, 30):
+                pts.append((x, base - amp * (0.5 + 0.5 * math.sin(x * 0.006 + layer * 2.1 + 0.4)) - 14 * math.sin(x * 0.021 + layer)))
+            pts.append((CW, CH))
+            k = 0.55 + layer * 0.2
+            d.polygon(pts, fill=tuple(int(c) for c in (sand_lo + (sand_hi - sand_lo) * k)) + (255,))
+            # lit rim along the crest (sun behind/right), shade falls on the near face
+            crest = pts[1:-1]
+            d.line(crest, fill=(255, 226, 170, 210), width=3)
+            d.line([(x, y + 10 + layer * 6) for x, y in crest], fill=tuple(int(c * 0.7) for c in (sand_lo + (sand_hi - sand_lo) * k)) + (170,), width=14 + layer * 8)
+    shapes(img, dunes, blur=2.0)
+    def ripples(d):   # wind ripples in the near sand: thin dark/light pairs, wider and further apart toward the camera
+        r4 = np.random.default_rng(5)
+        for i in range(70):
+            f = (i / 70) ** 1.4; y = HZ + 140 + f * (CH - HZ - 140); x0 = r4.uniform(-200, CW); L = 120 + 500 * f; a = 4 + 10 * f
+            pts = [(x0 + u * L, y + a * math.sin(u * 6.3 + i)) for u in np.linspace(0, 1, 14)]
+            d.line(pts, fill=(110, 58, 36, 120), width=1 + int(3 * f)); d.line([(x, y - 2 - 2 * f) for x, y in pts], fill=(255, 214, 160, 90), width=1 + int(2 * f))
+    shapes(img, ripples, alpha=dn, blur=0.7)
+    yd = P.get("yardang", 0)
+    if yd:
+        def ridges(d):
+            for i in range(14):
+                y = HZ + 20 + (i / 14) ** 1.5 * 560; L = 120 + 420 * i / 14; x = (i * 211) % CW - 120
+                d.polygon([(x, y), (x + L * 0.2, y - 14 - 40 * i / 14), (x + L, y - 4), (x + L, y + 6)], fill=(170, 96, 60, 255))
+                d.polygon([(x, y), (x + L * 0.2, y - 14 - 40 * i / 14), (x + L * 0.25, y + 8)], fill=(92, 46, 32, 255))
+        shapes(img, ridges, alpha=yd, blur=0.8)
+    fl = P.get("flat", 0)
+    if fl:
+        g = canvas((228, 214, 196), (196, 176, 150))
+        m = np.zeros((CH, CW, 1), np.float32); m[HZ + 60:] = fl
+        img[:] = img * (1 - m) + g * m
+        def cracks(d):
+            r3 = np.random.default_rng(21)
+            for i in range(120):
+                y = HZ + 60 + (r3.random() ** 1.7) * (CH - HZ - 60); x = r3.uniform(0, CW); L = 10 + 90 * (y - HZ) / (CH - HZ)
+                ang = r3.uniform(0, math.pi)
+                d.line((x, y, x + L * math.cos(ang), y + L * math.sin(ang) * 0.35), fill=(110, 90, 70, 230), width=1 + int(3 * (y - HZ) / (CH - HZ)))
+        shapes(img, cracks, alpha=fl, blur=0.6)
+    n = int(P.get("town", 0))
+    for i in range(n):
+        x = 90 + i * (720 / max(1, n - 1)) if n > 1 else 450; w = 110 + (i * 37) % 60; h = 70 + (i * 53) % 60; y = HZ + 30
+        shapes(img, lambda d, x=x, w=w, h=h, y=y: (d.rectangle((x - w / 2, y - h, x + w / 2, y), fill=(218, 190, 150, 255)),
+                                                d.rectangle((x - w / 2, y - h, x - w / 2 + w * 0.35, y), fill=(150, 116, 84, 255)),
+                                                d.rectangle((x + w * 0.1, y - h * 0.6, x + w * 0.22, y - h * 0.35), fill=(40, 30, 28, 255))))
+        if i % 2 == 0:   # date palm, fronds sway in the hot wind
+            px = x + w * 0.65
+            shapes(img, lambda d, px=px, y=y: (d.line((px, y, px + 8, y - 170), fill=(70, 44, 30, 255), width=8),
+                                               [d.line((px + 8, y - 170, px + 8 + 70 * math.cos(a + 0.08 * math.sin(t * 2 + a)), y - 170 + 40 * math.sin(a) + 30),
+                                                       fill=(52, 80, 40, 255), width=6) for a in np.linspace(-2.9, -0.2, 6)]))
+    sg = P.get("sign", 0)
+    if sg:
+        def sign(d):
+            d.rectangle((640, 980, 656, 1420), fill=(60, 52, 48, 255)); d.rectangle((560, 900, 740, 1010), fill=(120, 40, 30, 255))
+            d.rectangle((574, 914, 726, 996), fill=(30, 22, 20, 255))
+        shapes(img, sign, alpha=sg)
+        glow(img, 650, 955, 30, (255, 120, 50), 0.9 * sg * (0.85 + 0.15 * math.sin(t * 6)))
+    mi = P.get("mirage", 0.5)
+    if mi:   # the sky reflected on the hot ground just below the horizon
+        band = img[HZ - 120:HZ][::-1].copy(); hgt = band.shape[0]
+        a = (np.linspace(0.55, 0, hgt, dtype=np.float32) * mi)[:, None, None]
+        img[HZ:HZ + hgt] = img[HZ:HZ + hgt] * (1 - a) + band * a
+    img = heat_haze(img, t, P.get("heat", 0.7), y0=HZ - 260, y1=HZ + 220)
+    ds = P.get("dust", 0.3)
+    for i in range(int(110 * ds)):
+        sp = 0.4 + (i * 0.618) % 1; x = ((i * 89.1 + t * (60 + 340 * ds) * sp) % (CW + 200)) - 100; y = HZ - 200 + (i * 47.3) % 820
+        glow(img, x, y, 1.2 + sp, (255, 210, 150), 0.35 * sp, sy=0.6)
+    fog(img, t, 0.07 + 0.08 * ds, (255, 190, 130), speed=40 + 80 * ds)
+    # vignette keeps the eye on the sun side
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    v = 1 - 0.38 * (((xx - CW * 0.55) / CW) ** 2 + ((yy - CH * 0.45) / CH) ** 2) * 2.2
+    img *= np.clip(v, 0.45, 1)[..., None]
+    return img
+
 def sc_underbed(P, t):
     """POV lying under your bed (2026-12-10, Sleepover P2). Top: bed underside (slats, sagging springs). A low gap shows the room
     at floor level: far wall + door light (left), moonlight shaft on the boards, the sleeping bag on the floor. Foreground: you on
@@ -1086,7 +1198,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

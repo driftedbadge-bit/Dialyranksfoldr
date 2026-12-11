@@ -1,7 +1,7 @@
 # Daily Ranks log
 
 ## Pending Instagram
-- (none)
+- videos/19-hottest-ever-part1.mp4 (Reel 19 Hottest Ever, ranks; caption captions/19-hottest-ever.txt; details in the 2026-12-11 ~00:58 entry at the bottom)
 
 ## Posts
 - 2026-12-09 ~11:00 UTC | Instagram | Story Reel Part 1 | videos/03-secret-knock-part1.mp4 | "what if" POV + binary choice | (scored in earlier run) | media 17967910983251868 | first comment 18137811511685142
@@ -307,3 +307,23 @@
 - Pending Instagram: videos/18-sleepover-part2.mp4 (caption captions/18-sleepover-part2.txt, detect PASS 82.9, caption READY; first comment idea: "The Jay holding your wrist hasn't blinked once since you slid under. STAY or RUN? One word, Part 3 follows the winner."; YouTube title "Don't trust the sleeping bag. The real Jay is under your bed #shorts", category 24). Post next run, 50+ min after Coldest Ever (posted ~23:33 UTC). Next render slot is non-horror (see trends.md).
 
 - 2026-12-11 ~00:35 UTC run (14:35 HST): all 18 YouTube videos public. POSTED Reel 18 Sleepover Part 2 (backlog): Instagram 18141331792709210, first comment 18082416797734569; YouTube cs9AiKgBWy0 (public, cat 24). Raw commit-SHA URL (7c3fe65) worked. Pending Instagram: none.
+
+## Leaderboard (2026-12-11 00:55 UTC; IG insights cache ~18 h old on this plan)
+| Post | IG views | likes | avg watch | YT views | shape | format | directed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Secret Knock P1 | 1395 | 34 | 19.6 s | 1088 | dad's private knock faked | story | no (old) |
+| Grandma's Carol P1 | 161 | 3 | 11.5 s | 2 | grandma's carol from closet | story | yes |
+| Goodnight Tap P1 | 159 | 1 | 14.6 s | 4 | mom's tap copied | story | no |
+| Sleepover P1 | 143 | 3 | 11.5 s | 961 | friend replaced | story | no |
+| Two Honks P1 | 142 | 3 | 10.8 s | 682 | dad's honk mimicked | story | yes |
+| Porch Light P1 | 130 | 6 | 16.1 s | 1 | grandpa's light rule + dog | story | yes |
+| Two Honks P2 | 116 | 2 | 5.1 s | 1 | part 2 | story | yes |
+| Mom's Whistle P1 | 58 | 0 | 9.9 s | 1 | mom's whistle copied | 5 stages | yes |
+| Coldest Ever | 37 (cache) | 0 | 16.2 s (37% of 44 s) | 0 | - | ranks (non-horror) | yes |
+| Sleepover P2 | new | - | - | new | part 2 | story | yes |
+| Night Shift carousel | 9 | 0 | - | 16 | rules | carousel | no |
+- Top 3 (Secret Knock, Carol, Goodnight Tap) vs bottom 3 (carousel, Coldest Ever views so far, Mom's Whistle): family-signal Part 1s still lead on reach. But on HOLD, the first non-horror ranks Reel (Coldest Ever, 16.2 s) ties our best noir horror (Porch Light 16.1 s) and beats the ~10 s median, while Part 2s hold worst (5 s). Horror vs non-horror: non-horror holds better so far, reach not yet known (cache). Steer: keep ranks in the non-horror slot (Reel 19 Hottest Ever = follow-up); horror slot favours fresh Part 1s over Part 2s on IG (YouTube still rewards P1 impostors). IG followers 2, YouTube subscribers 7: no money milestone.
+- Comments: none new (IG cache 18 h old; all YouTube comments already replied). Votes: Sleepover P2 STAY/RUN just opened; others unchanged.
+- Note: the instagram-agent-skill repo (hookscore.py, ig-human detect.py, caption.py) is not reachable in this session (repo scope + no add_repo tool), so hook and caption were self-scored against the skill rules used in earlier runs.
+- 2026-12-11 ~00:58 UTC (same run): RENDERED Reel 19 "Hottest Ever" (ranks, non-horror, follow-up to Coldest Ever's 16.2 s hold): 51.5 s, 17.8 MB, hook "Don't walk barefoot at number 1. The ground hit 80 degrees." (card "#1: THE GROUND HIT 80°C"), facts in captions/19-hottest-ever.sources.md (WMO table + NASA MODIS), score + stills + contact sheet in projects/19-hottest-ever/. Voice check: all 11 lines correct after adding pron for Oodnadatta, Mitribah, Kebili, Lut. check_animation: no blank/flash/frozen/low-motion, -14.9 LUFS, avg shot 4.7 s (ranks shots carry 3 overlays; next: trim reveal holds). ENGINE: new noir scene `desert` + reusable `heat_haze` shimmer; ranks template now takes story-level `stat_col` / `meter_col` (heat orange instead of ice blue) and the stat counts up from the previous item instead of from 0.
+- Pending Instagram: videos/19-hottest-ever-part1.mp4 (caption captions/19-hottest-ever.txt; trial_params SS_PERFORMANCE then normal if refused; first comment idea: "Honest answer: I'd make it about three steps on the Lut sand before I started hopping. YES or NO, how far would you get?"; YouTube title "Don't walk barefoot at number 1. The ground hit 80 degrees #shorts", category 27, tags hottest place on earth / death valley / lut desert / ranking / facts). Post next run, 50+ min after Sleepover P2 (posted ~00:35 UTC). Next render: horror slot (Two Honks spin-off or Sleepover P3), then Geminids Reel by Dec 13 00:00 UTC (trends.md).

@@ -166,23 +166,23 @@ def draw_rank(d, sh, tl, story):
         while f2.getlength(sh["label"].upper()) > SAFE_W - 150: f2 = mont(f2.size - 3, 800)
         stroke_text(d, (SAFE_X, 610 + 20 * (1 - a)), sh["label"].upper(), f2, WHITE, sw=7)
     if sh.get("stat") is not None and tl > 0.3:
-        v = sh["stat"]; u = eio((tl - 0.3) / 0.9); val = v * u
+        v = sh["stat"]; u = eio((tl - 0.3) / 0.9); p0 = sh.get("prev", 0) if story.get("meter") else 0; val = p0 + (v - p0) * u   # counts up from the last item
         dec = 1 if (abs(v) % 1) > 0.01 else 0
         txt = ("\u2212" if val < 0 else "") + f"{abs(val):.{dec}f}" + sh.get("unit", "")
         f3 = font(ANTON, 210)
-        stroke_text(d, (SAFE_X, 790), txt, f3, sh.get("stat_col", ICE), sw=12)
+        stroke_text(d, (SAFE_X, 790), txt, f3, sh.get("stat_col", story.get("stat_col", ICE)), sw=12)
     if sh.get("sub") and tl > 0.9:
         stroke_text(d, (SAFE_X, 935), sh["sub"], mont(40, 700), (220, 230, 245), sw=5)
     m = story.get("meter")
     if m and sh.get("stat") is not None:   # vertical thermometer on the left edge, fills from the previous item's level
-        lo, hi = m["range"]; prev = sh.get("prev", hi)
+        lo, hi = m["range"]; prev = sh.get("prev", hi); MC = tuple(story.get("meter_col", ICE))   # mercury colour (ice blue / heat orange)
         lv = prev + (sh["stat"] - prev) * eio((tl - 0.3) / 0.9)
         x0, x1, y0, y1 = 52, 92, 430, 1330
         d.rounded_rectangle((x0 - 6, y0 - 6, x1 + 6, y1 + 46), 26, fill=(0, 0, 0, 140))
         d.rounded_rectangle((x0, y0, x1, y1), 20, outline=(230, 240, 255, 220), width=4)
-        d.ellipse((x0 - 12, y1 - 10, x1 + 12, y1 + 44), fill=ICE + (255,))
+        d.ellipse((x0 - 12, y1 - 10, x1 + 12, y1 + 44), fill=MC + (255,))
         frac = (lv - lo) / (hi - lo); yt = y1 - (y1 - y0 - 10) * max(0.02, min(1, frac))   # mercury drops as it gets colder
-        d.rounded_rectangle((x0 + 8, yt, x1 - 8, y1 + 10), 12, fill=ICE + (255,))
+        d.rounded_rectangle((x0 + 8, yt, x1 - 8, y1 + 10), 12, fill=MC + (255,))
         for tv in m.get("ticks", []):
             ty = y1 - (y1 - y0 - 10) * (tv - lo) / (hi - lo)
             d.line((x1 + 6, ty, x1 + 22, ty), fill=(230, 240, 255, 200), width=3)

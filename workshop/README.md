@@ -114,3 +114,9 @@ rim-lit by the door), hand (a hand sliding onto your wrist), bag / unzip / bag_e
 unzips and sags), feet (bare feet slide in to the bed), kneel, head (a head lowers into the gap, hair hanging) + eyes / grin.
 New sfx `zip` (accelerating zipper teeth). Note: renders now take ~8 min; the Bash tool caps a foreground call at 10 min, so start
 `run.py` with nohup in the background and poll the output folder.
+
+**Scene `desert` + `heat_haze` (2026-12-11, Reel 19 Hottest Ever):** one motivated source (the sun: sun, sun_x, sun_y), `dusk` 0..1 (white-hot noon
+to low orange sun), `dunes` (3 layers with lit crest rims + near wind ripples), `flat` (cracked salt flat), `rock` (red mesas), `town` n (flat-roof
+houses + swaying palms), `sign` (roadside sign), `yardang` (wind-carved ridges), `sat`, `dust`, `mirage` (sky reflected below the horizon).
+`heat_haze(img, t, s, y0, y1)` in noir.py is reusable on any hot scene: rows wobble like air over hot ground. Ranks Reels now give each
+rank 2 shots (reveal + a closer push-in with one extra fact) so the picture changes every ~2.5-3 s.

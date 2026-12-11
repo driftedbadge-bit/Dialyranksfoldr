@@ -1,0 +1,5 @@
+# Sources: Reel 19 Hottest Ever (checked 2026-12-11)
+- WMO World Weather & Climate Extremes table (25 Jul 2025): World/North America 56.7 °C (134 °F), Furnace Creek (Greenland Ranch), Death Valley, CA, 10 July 1913; Africa 55.0 °C, Kebili, Tunisia, 7 July 1931; Asia 53.9 °C, Mitribah, Kuwait, 21 July 2016; Southwest Pacific/Australia 50.7 °C, Oodnadatta, 2 January 1960. https://public.wmo.int/sites/default/files/2025-07/Table_Records_25Jul2025.pdf
+- NASA Earth Observatory, "Iran's Lut Desert": MODIS land-surface temperature 2002-2019; hottest surface 80.8 °C (177.4 °F), Lut Desert (tied with the Sonoran Desert). Land surface temperature = the ground, not the air. https://science.nasa.gov/earth/earth-observatory/irans-lut-desert-153634
+- Hot tub ~40 °C (104 °F): the widely used maximum recommended hot-tub temperature (US CPSC guidance). Said as "about 40".
+- Wording kept honest: the video says "5 of the hottest places ever measured" via the ranking, not "the 5 hottest temperatures" (Turbat 53.7 and Tirat Tsvi 54.0 also exist); #1 is labelled GROUND / SEEN BY SATELLITE.
