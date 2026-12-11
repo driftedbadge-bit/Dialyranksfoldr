@@ -179,3 +179,15 @@ countdowns, fact videos, quizzes or "most searched" lists. The ranks template an
   steps (recorded wood floor), steps_snow, steps_carpet, steps_grass, steps_concrete, steps_slow (pitched down, heavy: something big),
   door_open, door_close, cloth, latch, glass, thud_wood; `creak` is now a recorded creak pitched down 4 semitones. Synthesis stays for
   stings, drones, bells, radio. Add more only from clearly CC0 packs and list them in SOURCES.md.
+
+## Frozen pond scene + automatic sound QC (Reel 26 Thin Ice, 2026-12-11)
+- New noir scene `pond`: view="bank" (from the shore: moon + its reflection streak widening toward us, far treeline + tiny warm cabin,
+  skate scratches/snow streaks, Dad big in the left foreground with a beanie and flashlight, dead reeds; params dad, dadice, beam, under,
+  near, scarf, feyes, crack, thumps=(times,), skates) and view="down" (black ice with bubbles + old cracks, your skates, a hand under them).
+  Static layers are CACHED (`_pond_bg`), so frames cost ~0.2-0.4 s: the 45 s Reel rendered in ~11 min (roof scene was ~1.5 s/frame).
+  Pass time lists as TUPLES (thumps=(0.32, 0.87)): a 2-number LIST is treated as a [from, to] tween by film2/stills.
+- New sfx `ice_thump` (two stomps from under the ice: deep boom + pitched-down CC0 wood knock + dispersive "pew"), `ice_thump1` (one),
+  `ice_crack` (snap + splinter ticks + long pew); `sound.ice_chirp()`; ambience `ice` (still air + distant ice singing); room `ice`.
+- film2 now runs sound.report() on EVERY render and writes OUT/<slug>-partN-sound.txt + -sound.png (spectrogram) next to the video.
+  Note: the report measures the final mix, so cues under narration read HOT from the voice peaks; look for clipping (must be 0),
+  QUIET/PHONE-INAUDIBLE flags and a full-band hiss block in the PNG.

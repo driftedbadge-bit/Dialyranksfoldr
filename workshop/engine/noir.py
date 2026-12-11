@@ -1937,6 +1937,188 @@ def sc_candle(P, t):
     return img
 
 
+# ------------------------------------------------------------------ frozen pond (Reel 26 Thin Ice)
+_POND_BG = {}
+def _pond_bg(view):
+    """Static layers of the pond scene, built once and cached (sky, moon, stars, treeline, ice texture): the per-frame cost is only
+    the moving parts, so a 50 s render does not redo ~1 s of numpy per frame."""
+    if view in _POND_BG: return _POND_BG[view].copy()
+    rng = np.random.default_rng(26)
+    if view == "down":   # looking straight down through black ice at your skates: depth bubbles, white fracture planes
+        img = canvas((12, 18, 30), (8, 12, 22))
+        for _ in range(260):   # trapped air bubbles at different depths (small = deep, dim)
+            x, y, r = rng.uniform(0, CW), rng.uniform(0, CH), rng.uniform(1.5, 9)
+            glow(img, x, y, r, (170, 190, 220), 0.10 + 0.05 * r / 9)
+        lay = Image.new("RGB", (CW, CH)); d = ImageDraw.Draw(lay)
+        for _ in range(14):    # old pressure cracks, frozen in
+            x, y = rng.uniform(0, CW), rng.uniform(0, CH); a = rng.uniform(0, math.pi)
+            pts = [(x, y)]
+            for k in range(6):
+                a += rng.uniform(-0.5, 0.5); x += math.cos(a) * 60; y += math.sin(a) * 60; pts.append((x, y))
+            d.line(pts, fill=(120, 140, 170), width=2)
+        img += cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 1.2) * 0.35
+        _POND_BG[view] = img; return img.copy()
+    img = canvas((6, 9, 22), (22, 32, 60))
+    for _ in range(140):
+        glow(img, rng.uniform(0, CW), rng.uniform(0, 520), rng.uniform(0.8, 1.8), (220, 230, 255), rng.uniform(0.3, 1.0))
+    mx, my = 640, 230
+    glow(img, mx, my, 34, (240, 244, 255), 1.6); glow(img, mx, my, 150, (120, 150, 230), 0.35); glow(img, mx, my, 420, (60, 80, 150), 0.18)
+    HZ = 600
+    def land(d):
+        d.rectangle((0, HZ, CW, CH), fill=(26, 34, 52, 255))                       # the ice sheet
+        for i in range(34):                                                         # far treeline: pines on the far bank
+            tx = i / 33 * CW * 1.1 - 40 + rng.uniform(-14, 14); th = rng.uniform(90, 200)
+            d.polygon([(tx, HZ - th), (tx - th * 0.24, HZ + 4), (tx + th * 0.24, HZ + 4)], fill=(6, 8, 14, 255))
+        d.rectangle((0, HZ - 6, CW, HZ + 10), fill=(40, 46, 66, 255))              # snow line on the far shore
+        d.rectangle((70, HZ - 34, 118, HZ - 4), fill=(8, 9, 14, 255))               # little cabin on the far bank
+        d.polygon([(62, HZ - 34), (94, HZ - 58), (126, HZ - 34)], fill=(8, 9, 14, 255))
+    shapes(img, land)
+    glow(img, 84, HZ - 20, 4, (255, 190, 110), 1.6); glow(img, 84, HZ - 20, 26, (255, 150, 70), 0.25)   # its lit window, tiny + warm
+    ice = np.zeros((CH, CW, 3), np.float32)
+    yy = np.linspace(0, 1, CH - HZ, dtype=np.float32)[:, None]
+    xx = np.linspace(-1, 1, CW, dtype=np.float32)[None, :]
+    streak = np.exp(-((xx - 0.42) / (0.05 + 0.22 * yy)) ** 2) * (0.55 - 0.35 * yy)   # the moon's reflection, widening toward us
+    ice[HZ:, :, :] = streak[..., None] * np.array([0.55, 0.62, 0.80], np.float32)
+    lay = Image.new("RGB", (CW, CH)); d = ImageDraw.Draw(lay)
+    for _ in range(60):   # skate scratches and wind-swept snow streaks, flattened by perspective
+        y = rng.uniform(HZ + 20, CH); w = 30 + (y - HZ) * 0.5 * rng.uniform(0.3, 1.0); x = rng.uniform(-50, CW)
+        d.line((x, y, x + w, y + rng.uniform(-4, 4) * (y - HZ) / 400), fill=(90, 105, 135), width=1 + int((y - HZ) / 400))
+    for _ in range(9):    # thin drifts of snow lying on the ice
+        y = rng.uniform(HZ + 40, CH); w = 80 + (y - HZ) * 0.9; x = rng.uniform(-100, CW)
+        d.ellipse((x, y, x + w, y + 6 + (y - HZ) * 0.03), fill=(70, 80, 104))
+    ice += cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 1.0) * 0.45
+    img += ice
+    _POND_BG[view] = img; return img.copy()
+
+def _under_ice(img, x, y, s, t, k=1.0, scarf=1.0, feyes=0.0, reach=0.5):
+    """A pale body pressed flat against the underside of the ice, seen through it from the bank: head toward us, body
+    foreshortened away (q squashes depth), arms spread wide with palms flat on the ice. Soft and blue-shifted by the ice.
+    (x, y) = head, s = scale (perspective). Wearing a red scarf (Dad's)."""
+    if k <= 0: return
+    q = 0.42; wob = math.sin(t * 0.8) * 3 * s; c = (120, 138, 166, 255)
+    def body(d):
+        d.ellipse((x - 40 * s, y - 110 * s * q, x + 40 * s, y + 6 * s * q), fill=c)                             # shoulders
+        d.polygon([(x - 38 * s, y - 60 * s * q), (x + 38 * s, y - 60 * s * q), (x + 26 * s, y - 330 * s * q), (x - 26 * s, y - 330 * s * q)], fill=c)  # torso, away
+        for sd in (-1, 1):
+            sx, sy = x + sd * 34 * s, y - 70 * s * q
+            ex, ey = x + sd * (95 + 35 * reach) * s, y + (20 + 160 * reach) * s * q
+            d.line((sx, sy, ex, ey), fill=c, width=int(15 * s))
+            d.ellipse((ex - 16 * s, ey - 12 * s * q * 2, ex + 16 * s, ey + 16 * s * q * 2), fill=c)                # palm, flat on the ice
+            for f in range(4):
+                a = math.radians(90 + sd * (f * 16 - 26)); L = 36 * s
+                d.line((ex, ey, ex + math.cos(a) * L, ey + math.sin(a) * L * q * 1.6), fill=c, width=max(2, int(6 * s)))
+        d.ellipse((x - 34 * s + wob, y - 30 * s * q * 1.8, x + 34 * s + wob, y + 34 * s * q * 1.8), fill=c)         # head, face up against the ice
+    shapes(img, body, alpha=0.48 * k, blur=max(2, int(4 * s)))
+    shapes(img, lambda d: [d.polygon([(x + sd * 6 * s, y - 320 * s * q), (x + sd * 26 * s, y - 320 * s * q), (x + sd * 24 * s, y - 470 * s * q), (x + sd * 10 * s, y - 470 * s * q)], fill=c) for sd in (-1, 1)],
+           alpha=0.28 * k, blur=max(3, int(7 * s)))   # legs: deeper under the ice, so fainter and softer
+    shapes(img, lambda d: [d.ellipse((x + sx * 11 * s - 7 * s + wob, y - 2 * s, x + sx * 11 * s + 7 * s + wob, y + 9 * s), fill=(30, 40, 60, 255)) for sx in (-1, 1)] +
+           [d.ellipse((x - 8 * s + wob, y + 16 * s, x + 8 * s + wob, y + 23 * s), fill=(40, 50, 70, 255))], alpha=0.7 * k, blur=max(1, int(2 * s)))  # sockets + mouth
+    if scarf > 0:
+        shapes(img, lambda d: [d.ellipse((x - 36 * s, y + 10 * s * q, x + 36 * s, y + 40 * s * q), fill=(160, 26, 32, 255)),
+                               d.polygon([(x + 14 * s, y + 30 * s * q), (x + 32 * s, y + 30 * s * q), (x + 52 * s + wob, y + 170 * s * q), (x + 32 * s + wob, y + 172 * s * q)], fill=(150, 24, 30, 255))],
+               alpha=0.8 * k * scarf, blur=max(1, int(2.5 * s)))
+    glow(img, x, y - 100 * s * q, 160 * s, (90, 120, 170), 0.12 * k, sy=0.45)   # cold sheen where it presses on the ice
+    if feyes > 0:
+        for sx in (-1, 1): glow(img, x + sx * 11 * s + wob, y + 3 * s, 3.5 * s, (225, 240, 255), 2.2 * feyes * k); glow(img, x + sx * 11 * s + wob, y + 3 * s, 14 * s, (180, 210, 255), 0.3 * feyes * k)
+
+def _cracks(img, x, y, s, amt, seed=4):
+    """White fracture lines radiating from (x, y); amt 0..1 grows them outward (ice giving way)."""
+    if amt <= 0: return
+    rng = np.random.default_rng(seed)
+    def fn(d):
+        for i in range(9):
+            a = rng.uniform(0, 2 * math.pi); px, py = x, y; L = rng.uniform(60, 170) * s * amt
+            pts = [(px, py)]
+            for k in range(5):
+                a += rng.uniform(-0.45, 0.45); px += math.cos(a) * L / 5; py += math.sin(a) * L / 5 * 0.45; pts.append((px, py))
+            d.line(pts, fill=(200, 220, 255), width=max(1, int(2.2 * s)))
+    add_layer(img, fn, 0.6, blur=1)
+    add_layer(img, fn, 0.2, blur=4)
+
+def _thump_rings(img, x, y, s, tl, times):
+    """Each stomp from below = a ring of light that runs out through the ice from (x, y) and fades (it reads as a sound you can see)."""
+    if isinstance(times, (int, float)): times = (times,)
+    for tp in times or ():
+        u = tl - tp
+        if u < 0 or u > 1.1: continue
+        r = (20 + 260 * (1 - (1 - u / 1.1) ** 3)) * s; a = (1 - u / 1.1) ** 2
+        add_layer(img, lambda d: d.ellipse((x - r, y - r * 0.35, x + r, y + r * 0.35), outline=(170, 200, 255), width=max(2, int(4 * s))), 0.45 * a, blur=3)
+        glow(img, x, y, 50 * s, (160, 190, 255), 0.22 * a * (u < 0.3))
+
+def sc_pond(P, t):
+    """Frozen pond at night (Reel 26 Thin Ice). One motivated cold source: the moon (its streak on the ice); Dad's flashlight is the
+    second, warm-white and moving. view="bank": from the shore over the ice. Params: dad 0..1 (Dad beside you in the left foreground),
+    dadice 0..1 (Dad out on the ice instead, small, mid-pond), beam 0..1 (his flashlight finds the shape), under 0..1 (the pale shape
+    under the ice), near 0..1 (where it is: 0 mid-pond, 1 right under the bank), scarf, feyes, crack 0..1, thumps = [times in the
+    shot clock] (rings of light), skates 0..1 (your skates on the ice edge, bottom). view="down": straight down through black ice at
+    your skates, the hand pressed under them (hand 0..1)."""
+    tl = P.get("_tl", t); view = P.get("view", "bank")
+    if view == "down":
+        img = _pond_bg("down")
+        hk = P.get("hand", 0.0)
+        if hk > 0:   # a pale palm and fingers pressed flat to the underside, right between your blades
+            def hand(d):
+                c = (150, 166, 190, 255); cx, cy = 450, 860
+                d.ellipse((cx - 110, cy - 90, cx + 110, cy + 120), fill=c)
+                for f, (dx, L) in enumerate(((-95, 170), (-40, 230), (15, 240), (70, 215))):
+                    d.line((cx + dx, cy - 40, cx + dx * 1.25, cy - 40 - L), fill=c, width=40)
+                d.line((cx + 105, cy + 20, cx + 210, cy - 70), fill=c, width=42)
+                d.polygon([(cx - 90, cy + 100), (cx + 80, cy + 100), (cx + 50, cy + 520), (cx - 60, cy + 520)], fill=c)
+            shapes(img, hand, alpha=0.6 * hk, blur=7)
+        _thump_rings(img, 450, 860, 1.6, tl, P.get("thumps"))
+        _cracks(img, 450, 860, 2.2, P.get("crack", 0.0), seed=9)
+        def skates(d):   # your two skates from above: boot, laces, blade glinting
+            for sx in (250, 650):
+                d.rounded_rectangle((sx - 85, 1000, sx + 85, 1600), 70, fill=(10, 10, 14, 255))
+                d.rounded_rectangle((sx - 60, 1040, sx + 60, 1300), 50, fill=(18, 18, 24, 255))
+                for i in range(6): d.line((sx - 40, 1300 + i * 40, sx + 40, 1310 + i * 40), fill=(70, 70, 82, 255), width=6)
+        shapes(img, skates)
+        for sx in (250, 650):
+            add_layer(img, lambda d, sx=sx: d.line((sx, 960, sx, 1010), fill=(220, 230, 255), width=4), 0.8, blur=2)
+        glow(img, 450, 300, 600, (90, 110, 170), 0.08)
+        particles(img, t, "snow", 40, (0, 0, CW, CH), col=(220, 230, 255), s=0.4)
+        return img
+    img = _pond_bg("bank")
+    near = eio_(P.get("near", 0.0)); uk = P.get("under", 0.0)
+    ux, uy = 470 - 40 * near, 760 + 560 * near ** 1.2; us = 0.55 + 1.9 * near ** 1.3
+    if uk > 0:
+        _under_ice(img, ux, uy, us, t, uk, P.get("scarf", 1.0), P.get("feyes", 0.0), reach=0.3 + 0.7 * near)
+    cyy = uy - 150 * us * 0.42          # stomps land on its chest, behind the head, so the face stays readable
+    _thump_rings(img, ux, cyy, us * 1.2, tl, P.get("thumps"))
+    _cracks(img, ux, cyy, us * 1.2, P.get("crack", 0.0))
+    dk = P.get("dadice", 0.0)
+    if dk > 0:   # Dad out on the ice, testing it: small silhouette mid-pond with a long moon shadow
+        walk = math.sin(tl * 3.0) * 6
+        shapes(img, lambda d: d.polygon([(470, 830), (500, 828), (620, 880), (590, 884)], fill=(10, 13, 22, 255)), alpha=0.6 * dk, blur=3)
+        shapes(img, lambda d: person(d, 480 + walk, 830, 220, kind="adult", fill=(5, 6, 10, 255), rim=(70, 90, 140, 255), side=1), alpha=dk)
+    bk = P.get("beam", 0.0)
+    dad = P.get("dad", 0.0)
+    if dad > 0:
+        hx, hy = 225, 1060
+        if bk > 0:   # flashlight cone across the ice onto the shape
+            add_layer(img, lambda d: d.polygon([(hx, hy - 6), (hx, hy + 6), (ux + 120 * us, uy + 20), (ux - 120 * us, uy - 20)], fill=(200, 205, 225)), 0.20 * bk, blur=14)
+            glow(img, ux, uy - 60 * us, 150 * us, (230, 232, 245), 0.22 * bk, sy=0.4)
+        def dadfig(d):
+            (hx_, hy_), hr_ = person(d, 110, 1760, 1080, kind="adult", fill=(4, 5, 8, 255), rim=(60, 80, 130, 255), side=1, head_tilt=0.3 * bk)
+            d.chord((hx_ - hr_ * 1.08, hy_ - hr_ * 1.45, hx_ + hr_ * 1.08, hy_ + hr_ * 0.55), 180, 360, fill=(4, 5, 8, 255))   # winter beanie
+            d.ellipse((hx_ - hr_ * 0.3, hy_ - hr_ * 1.7, hx_ + hr_ * 0.3, hy_ - hr_ * 1.15), fill=(4, 5, 8, 255))
+        shapes(img, dadfig, alpha=dad)
+        if bk > 0: glow(img, hx, hy, 14, (255, 250, 235), 1.6 * bk)
+        shapes(img, lambda d: d.polygon([(110, 1060), (215, 1060), (205, 1110), (120, 1110)], fill=(110, 20, 26, 255)), alpha=0.0)   # (Dad's scarf is gone: he lost it out here)
+    def bank(d):   # the near bank: snow mound and dead reeds, foreground depth
+        d.polygon([(0, 1380), (260, 1430), (520, 1500), (900, 1470), (900, 1600), (0, 1600)], fill=(34, 40, 58, 255))
+        rng = np.random.default_rng(2)
+        for i in range(26):
+            x = rng.uniform(560, 900); h = rng.uniform(120, 300)
+            d.line((x, 1500, x + rng.uniform(-30, 30), 1500 - h), fill=(8, 9, 14, 255), width=4)
+    shapes(img, bank, blur=1)
+    if P.get("skates", 0.0) > 0:   # your skates, already on the ice at the bottom edge
+        shapes(img, lambda d: [d.rounded_rectangle((330, 1440, 450, 1640), 40, fill=(10, 10, 14, 255)), d.rounded_rectangle((470, 1450, 590, 1650), 40, fill=(10, 10, 14, 255))], alpha=P["skates"])
+    storm_snow(img, t, 50, (0, 0, CW, CH), wind=0.15, s=0.45, near=2)
+    fog(img, t, 0.06, (120, 140, 190), speed=5)
+    return img
+
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1944,7 +2126,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

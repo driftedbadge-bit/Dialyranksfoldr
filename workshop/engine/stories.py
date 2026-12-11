@@ -601,4 +601,30 @@ CANDLE = dict(
         dict(scene="candle", text="The candle is at your door now.", cam=[1.1, 1.3, 0.45, 0.4], fx=["red"], sfx=["creak"], p=dict(view="hall", lit=1, fig=1, feyes=1, carry=[0.7, 1], blown=[0, 0.4], dad=1), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE]
+# Reel 26 - Thin Ice (horror, fresh Part 1, winning shape: Dad's private winter ritual - he walks out on the frozen pond first and
+# stomps twice = "safe, you can skate" - copied by something UNDER the ice while Dad stands right next to you on the bank).
+# New location (frozen pond at night), new monster (pressed under the ice, wearing the scarf Dad lost out there last winter).
+# Research rules: ~105 words, end=3.0, "..." before the reveal, one-word beats on the peak, last shot back on the bank (loop).
+# New noir scene `pond` (cached static layers), sfx `ice_thump` / `ice_crack` (dispersive ice "pew"), ambience `ice`, vote icons run/hand.
+ICE = dict(
+    slug="26-thin-ice", style="noir", title="Thin Ice", amb="ice", end=3.0,
+    choice=(("RUN", "run"), ("DON'T MOVE", "hand")),
+    shots=[
+        dict(scene="pond", hook="Don't step on the ice. Dad's stomp came from under it.", card="IT CAME FROM UNDER",
+             cam=[1.4, 1.55, 0.5, 0.5], fx=["shake"], sfx=["ice_thump"], p=dict(view="bank", dad=1, under=1, near=0.45, crack=[0.2, 0.5], feyes=0.7, beam=1, thumps=(0.32, 0.87))),
+        dict(scene="pond", text="Every winter, Dad walks out on the pond first.", cam=[1.0, 1.15, 0.5, 0.45], sfx=["steps_snow"], p=dict(view="bank", dadice=1)),
+        dict(scene="pond", text="*Two* stomps means the ice is safe.", cam=[1.3, 1.45, 0.52, 0.5], sfx=["ice_thump"], p=dict(view="bank", dadice=1, thumps=(0.32, 0.87))),
+        dict(scene="pond", text="Tonight he's still on the bank, lacing his boots. Right next to you.", cam=[1.05, 1.2, 0.35, 0.55], sfx=["cloth"], p=dict(view="bank", dad=1)),
+        dict(scene="pond", text="Then... *two stomps.* From the middle of the pond.", cam=[1.25, 1.45, 0.5, 0.48], sfx=["ice_thump"], p=dict(view="bank", dad=1, thumps=(0.32, 0.87))),
+        dict(scene="pond", text="Dad's flashlight finds a shape *under* the ice.", cam=[1.2, 1.4, 0.48, 0.48], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(view="bank", dad=1, beam=[0, 1], under=[0, 1], near=0.25, feyes=0)),
+        dict(scene="pond", text="It's wearing the red scarf Dad lost out here *last winter.*", cam=[1.6, 1.85, 0.52, 0.47], p=dict(view="bank", dad=1, beam=1, under=1, near=0.25, feyes=[0, 1])),
+        dict(scene="pond", text="It stomps again. *Closer.*", cam=[1.3, 1.5, 0.5, 0.55], fx=["shake"], sfx=["ice_thump"], p=dict(view="bank", dad=1, beam=1, under=1, near=[0.25, 0.55], feyes=1, crack=[0, 0.4], thumps=(0.32, 0.87))),
+        dict(scene="pond", say="It's safe, bud. Come on out.", cam=[1.5, 1.7, 0.5, 0.6], fx=["red"], p=dict(view="bank", dad=1, beam=1, under=1, near=0.6, feyes=1, crack=0.4)),
+        dict(scene="pond", text="*Dad's* voice. And Dad hasn't said a word.", cam=[1.2, 1.35, 0.35, 0.5], fx=["red"], p=dict(view="bank", dad=1, beam=1, under=1, near=0.6, feyes=1, crack=0.4)),
+        dict(scene="pond", text="That's when you look down. Your skates are already *on the ice.*", cam=[1.0, 1.15, 0.5, 0.5], sfx=["ice_crack"], p=dict(view="down", hand=[0, 1], crack=[0, 0.6])),
+        dict(scene="pond", text="Dad grabs your arm. *Don't. Move.*", cam=[1.35, 1.55, 0.45, 0.58], fx=["red"], sfx=["ice_thump1"],
+             p=dict(view="bank", dad=1, beam=1, under=1, near=0.75, feyes=1, crack=[0.4, 0.7], skates=1, thumps=(0.32,)), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE]

@@ -395,6 +395,13 @@ def render(story, out, stills=None):
     clips = story["_voice"] + [(total_story + 0.75, voice.speak(outro, "narrator"))]
     wav = out + ".wav"
     sound.build(total, ev, story.get("amb", "bedroom"), story.get("horror", True), wav, seed=hash(story["slug"]) % 1000, voice=clips)
+    try:   # automatic sound QC on every render (2026-12-11): per-cue levels + spectrogram next to the video, read before posting
+        rows, clip = sound.report(wav, ev, out + "-sound.png")
+        with open(out + "-sound.txt", "w") as f:
+            f.write("clipping: %s\n" % clip)
+            for r_ in rows: f.write(str(r_) + "\n")
+    except Exception as e:
+        print("sound report failed:", e)
     tmp = out + ".tmp.mp4"
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vt, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", tmp])

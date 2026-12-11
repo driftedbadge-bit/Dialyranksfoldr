@@ -16,7 +16,16 @@ def env(d, a=0.005, r=8):
 ROOMS = {"bedroom": dict(rt=0.45, wet=0.20, damp=4500, pre=0.008), "room": dict(rt=0.5, wet=0.18, damp=5000, pre=0.010),
          "wind": dict(rt=1.6, wet=0.12, damp=3000, pre=0.030), "night": dict(rt=1.4, wet=0.14, damp=3500, pre=0.025),
          "forest": dict(rt=1.2, wet=0.12, damp=3000, pre=0.020), "street": dict(rt=0.9, wet=0.14, damp=4000, pre=0.015),
-         "storm": dict(rt=0.7, wet=0.20, damp=4000, pre=0.012)}
+         "storm": dict(rt=0.7, wet=0.20, damp=4000, pre=0.012), "ice": dict(rt=2.2, wet=0.18, damp=2800, pre=0.045)}
+
+def ice_chirp(dur, f_hi, f_lo, rng, k=9.0):
+    """The 'pew' a frozen lake makes: a flexural wave in the ice is dispersive (high frequencies travel faster), so a crack or a
+    stomp arrives as a falling whistle, high first then low. Instantaneous freq glides f_hi -> f_lo exponentially."""
+    tt = np.arange(int(dur * SR)) / SR
+    fr = f_lo + (f_hi - f_lo) * np.exp(-tt * k)
+    ph = 2 * np.pi * np.cumsum(fr) / SR
+    e = np.minimum(1, tt / 0.004) * np.exp(-tt * 3.2)
+    return (np.sin(ph) + 0.35 * np.sin(2 * ph + 0.3)) * e
 
 def _bq(x, kind, f, order=2):
     from scipy.signal import butter, sosfilt
@@ -132,6 +141,11 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
         out += (body * (0.35 + 0.65 * gust) + whistle * gust ** 2) * 0.16
         for i in range(int(total / 9)):
             tt, e = env(0.5, 0.01, 7); add(_bq(rng.standard_normal(len(tt)), "lowpass", 300) * e, rng.uniform(2, total - 2), 0.10)
+    elif kind == "ice":    # a frozen pond on a still night: almost silent air, the faintest moving breeze in the pines, and every few
+        # seconds the ice itself 'singing' far away (quiet dispersive pew chirps, the sound frozen lakes really make)
+        out += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1800]) * 0.05) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.14
+        for i in range(int(total / 6)):
+            add(ice_chirp(rng.uniform(0.6, 1.2), rng.uniform(1800, 3200), rng.uniform(120, 260), rng), rng.uniform(1.5, total - 2), rng.uniform(0.012, 0.025))
     # ---- events go on their own bus (2026-12-11): filtered, placed in a small room with a reverb tail, then mixed back
     amb = out.copy(); out[:] = 0
     for at, name, dur in events:
@@ -342,6 +356,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(flare + crack * 0.8, at + 0.33, 0.20)
             tt = np.arange(int(1.2 * SR)) / SR
             add(_bq(rng.standard_normal(len(tt)), "lowpass", 250) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * tt)) * np.exp(-tt * 2), at + 0.6, 0.12)
+        elif name in ("ice_thump", "ice_thump1"):   # stomps from UNDER the ice: a deep muffled boom through solid ice (no air click on
+            # top, it is under you), a short wood-like knock, and the dispersive pew that runs off across the pond. Two stomps 0.55 s apart.
+            for j in range(1 if name == "ice_thump1" else 2):
+                a0 = at + 0.3 + j * 0.55
+                tt, e = env(0.9, 0.003, 6)
+                add(np.sin(2 * np.pi * (48 + 60 * np.exp(-tt * 25)) * tt) * e + 0.4 * np.sin(2 * np.pi * 96 * tt) * e * np.exp(-tt * 6), a0, 0.30)
+                kn = _cc0("kenney_impactsounds/impactWood_heavy*.ogg", rng)
+                if kn is not None: add(_bq(_pitch(kn, -7), "lowpass", 900), a0, 0.22)
+                add(ice_chirp(0.9, 2600, 160, rng), a0 + 0.03, 0.12)
+        elif name == "ice_crack":   # the ice giving way a little: sharp broadband snap, a splintering tick train, then a long pew
+            tt, e = env(0.05, 0.0005, 80); add(_bq(rng.standard_normal(len(tt)), "highpass", 600) * e, at + 0.2, 0.35)
+            for j in range(9): tt, e = env(0.02, 0.0005, 160); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 5000]) * e, at + 0.22 + j * rng.uniform(0.015, 0.05), 0.12)
+            add(ice_chirp(1.4, 3200, 120, rng, k=6), at + 0.24, 0.16)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":
