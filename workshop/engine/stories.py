@@ -494,4 +494,27 @@ SKY = dict(
         dict(scene="sky", text="Go somewhere *dark* after *ten.* Give your eyes *20* minutes.", cam=[1.35, 1.6, 0.36, 0.7], sfx=["streak"], p=dict(rate=0.9, rx=600, ry=260, snow=0.7, trees=1, people=1, lamp=[1, 0], milky=0.8, radiant=0.5, seed=3)),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY]
+# Reel 22 - Lullaby (horror, fresh Part 1 in the winning shape: Mom's private bedtime ritual - two sung lines, you sing the third -
+# copied by something standing behind her on the video call). Impossibility visible in frame 1 (a figure in the dark doorway behind
+# Mom, mouthing her song). New noir scene `videocall`, new `lullaby` sfx (original music-box phrase), vote icon `phone`.
+LULLABY = dict(
+    slug="22-lullaby", style="noir", title="Lullaby", amb="bedroom", end=4.5,
+    choice=(("HANG UP", "phone"), ("TELL HER", "eye")),
+    shots=[
+        dict(scene="videocall", hook="Don't sing back tonight. Something behind Mom knows the words.", card="SOMETHING BEHIND MOM",
+             cam=[1.25, 1.45, 0.42, 0.36], fx=["shake"], sfx=["lullaby"], p=dict(sing=1, fig=1, mouth=1, door=1, notes=0.6, clock=64)),
+        dict(scene="videocall", text="When Mom travels for work, she video calls you at *nine.*", cam=[1.0, 1.12, 0.5, 0.48], p=dict(sing=0.3, fig=0, door=0.25, clock=12)),
+        dict(scene="videocall", text="She sings the *same two lines* of your lullaby.", cam=[1.35, 1.6, 0.53, 0.4], sfx=["lullaby"], p=dict(sing=1, fig=0, door=0.25, notes=1, clock=30)),
+        dict(scene="bedroom", text="And you sing the *third* line back. *Only* you two know it.", cam=[1.1, 1.25, 0.3, 0.75], p=dict(door_open=0, leak=0.3)),
+        dict(scene="black", text="*Tonight,* she's in a hotel, *four hundred* miles away.", hold=0.3),
+        dict(scene="videocall", text="She starts to sing. Behind her, the bathroom door is *open.*", cam=[1.15, 1.35, [0.48, 0.38], 0.4], sfx=["lullaby"], p=dict(sing=1, door=[0.3, 1], notes=0.6, clock=41)),
+        dict(scene="videocall", text="Something in the dark is mouthing the words *with* her.", cam=[1.5, 1.9, 0.3, 0.3], fx=["shake"], sfx=["sting"], p=dict(sing=1, door=1, fig=[0, 1], mouth=1, clock=47)),
+        dict(scene="videocall", text="Mom can't see it. *Her camera can.*", cam=[1.2, 1.4, 0.45, 0.4], p=dict(sing=1, door=1, fig=1, mouth=1, clock=53)),
+        dict(scene="videocall", text="She stops after line *two,* and waits for *you.*", cam=[1.4, 1.65, 0.55, 0.42], p=dict(sing=0, door=1, fig=1, mouth=0, clock=58)),
+        dict(scene="videocall", say="And I'll be home by morning.", radio=True, cam=[1.6, 2.0, 0.36, 0.3], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(sing=0, door=1, fig=1, mouth=1, lean=[0, 0.8], feyes=[0, 1], clock=61)),
+        dict(scene="videocall", text="*Your* line. In *your* voice.", cam=[1.3, 1.55, 0.45, 0.35], fx=["red"], p=dict(sing=0, door=1, fig=1, lean=0.8, feyes=1, clock=64)),
+        dict(scene="videocall", text="And Mom just *smiles.* She thinks *you* sang it.", cam=[1.15, 1.35, 0.5, 0.42], fx=["red"], p=dict(sing=0.2, door=1, fig=1, lean=0.8, feyes=1, mouth=0.4, freeze=1, clock=68), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY]

@@ -29,7 +29,7 @@ Never reuse the "text message proves the person is somewhere else" twist.
 9. [TAKEN 2026-12-10 01:36 UTC as Grandma's Carol] Christmas angle: Grandma hums the same carol while she wraps presents at 2 AM. The humming is coming from inside the closed gift closet. Vote: OPEN / HUM BACK.
 10. Advent calendar: every morning Mom leaves one chocolate in the next little door, and you open it before school. At 3 AM you hear a tiny door click, then another. Tomorrow's door is open and there's a tooth-sized hole bitten in the cardboard from the inside. Vote: CHECK / STAY IN BED.
 11. [TAKEN 2026-12-10 ~02:40 UTC as Porch Light; jumped ahead of #10 because object concepts underperform] Grandpa's porch-light rule: if the porch light is on, he's still out walking the dog; he switches it off when he's in. Light goes off at 11. He's still out there, on the lawn, waving. Vote: LIGHT ON / LOCK UP.
-12. Lullaby on the phone: Mom sings the same two lines to you on video call every night she's travelling. Tonight she sings a third line. Not the twist "text proves elsewhere": she's on screen, and something behind her camera is mouthing the words with her. Vote: HANG UP / TELL HER.
+12. [TAKEN 2026-12-11 as Lullaby, Reel 22] Lullaby on the phone: Mom sings the same two lines to you on video call every night she's travelling. Tonight she sings a third line. Not the twist "text proves elsewhere": she's on screen, and something behind her camera is mouthing the words with her. Vote: HANG UP / TELL HER.
 
 ## Experiments (every 4th Reel, posted as Trial Reels; normal on YouTube)
 - E1: a 25-second version: hook, 4 beats, vote. Tests whether shorter lifts average watch % above Secret Knock's 54%.

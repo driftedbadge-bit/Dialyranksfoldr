@@ -1416,6 +1416,145 @@ def sc_sky(P, t):
     fog(img, t, 0.035, (110, 130, 190), speed=8)
     return img
 
+# ------------------------------------------------------------------ video call (2026-12-11, Reel 22 Lullaby)
+def _call_screen(P, t, w=520, h=1000):
+    """Mom on a video call from a dim hotel room, lit only by her own phone (cool light from below). Behind her, left, a bathroom
+    door stands open on black. Params: mom 0..1, sing 0..1 (her mouth moves), door 0..1 (how open), fig 0..1 (something in that
+    doorway), mouth 0..1 (it mouths along), lean 0..1 (it comes forward, over her shoulder), feyes 0..1, freeze 0..1 (video stutters)."""
+    tt = t if P.get("freeze", 0) < 0.5 else math.floor(t * 3) / 3        # a frozen call holds frames
+    im = canvas((34, 26, 22), (14, 11, 10))[:h, :w].copy()
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    # bathroom doorway, upper left: a black slot, door leaf swung in, faint tile edge
+    do = P.get("door", 1.0); dx0, dx1, dy0, dy1 = 40, 200, 150, 760
+    im[dy0:dy1, dx0:dx1] *= 1 - 0.92 * do
+    leaf = int(dx0 + (dx1 - dx0) * (1 - do))
+    im[dy0:dy1, leaf:dx1] = np.maximum(im[dy0:dy1, leaf:dx1], 0) * (1 if do < 0.98 else 1)
+    im[dy0:dy1, dx1:dx1 + 10] = (0.18, 0.13, 0.10)                                         # door frame catching the phone light
+    # headboard + wall lamp (off), out of focus
+    im[560:640, 260:w] = (0.10, 0.07, 0.06)
+    # something in the doorway
+    f = P.get("fig", 0.0); ln = P.get("lean", 0.0)
+    if f > 0:
+        lay = Image.new("L", (w, h), 0); d = ImageDraw.Draw(lay)
+        hx = 120 + 150 * ln; hy = 300 + 80 * ln; hr = 44 + 46 * ln
+        d.polygon([(hx - hr * 1.3, h), (hx - hr * 0.9, hy + hr * 1.2), (hx + hr * 0.9, hy + hr * 1.2), (hx + hr * 1.4, h)], fill=255)
+        d.ellipse((hx - hr, hy - hr * 1.25, hx + hr, hy + hr * 1.25), fill=255)
+        m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 3) * f
+        pale = np.array((0.16, 0.15, 0.15), np.float32)
+        im = im * (1 - m[..., None]) + pale * m[..., None] * (0.55 + 0.45 * np.clip((yy - hy + hr) / (3 * hr), 0, 1))[..., None] * 0.6
+        im[..., :] = im * (1 - 0.0 * m[..., None])
+        # face: barely-there features, mouth moving with Mom's
+        mo = P.get("mouth", 0.0) * (0.5 + 0.5 * math.sin(tt * 9.0))
+        for s_ in (-1, 1):
+            g = np.exp(-(((xx - hx - s_ * hr * 0.36) / (hr * 0.16)) ** 2 + ((yy - hy + hr * 0.1) / (hr * 0.12)) ** 2))
+            im -= g[..., None] * 0.10 * f
+        g = np.exp(-(((xx - hx) / (hr * (0.18 + 0.12 * mo))) ** 2 + ((yy - hy - hr * 0.5) / (hr * (0.05 + 0.22 * mo))) ** 2))
+        im -= g[..., None] * 0.16 * f
+        fe = P.get("feyes", 0.0)
+        if fe > 0:
+            for s_ in (-1, 1):
+                g = np.exp(-(((xx - hx - s_ * hr * 0.36) / (hr * 0.07)) ** 2 + ((yy - hy + hr * 0.1) / (hr * 0.06)) ** 2))
+                im += g[..., None] * np.array((1.0, 0.98, 0.9), np.float32) * 1.6 * fe * f
+    # Mom: shoulders + head, lit from below by her phone
+    mk = P.get("mom", 1.0)
+    if mk > 0:
+        mx, my, mr = 330, 600, 120
+        lay = Image.new("L", (w, h), 0); d = ImageDraw.Draw(lay)
+        d.ellipse((mx - mr * 2.4, my + mr * 1.15, mx + mr * 2.4, my + mr * 4.2), fill=255)        # shoulders
+        d.rectangle((mx - mr * 0.36, my + mr * 0.6, mx + mr * 0.36, my + mr * 1.6), fill=255)     # neck
+        d.ellipse((mx - mr * 0.82, my - mr * 1.08, mx + mr * 0.82, my + mr * 1.05), fill=255)     # face
+        sil = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 2.5) * mk
+        lit = np.clip(0.95 - np.abs(yy - (my + mr * 0.45)) / (mr * 1.7), 0.06, 0.85)                 # brightest at the chin, falls off both ways
+        skin = np.array((0.60, 0.64, 0.76), np.float32) * lit[..., None]
+        body = (yy > my + mr * 1.45).astype(np.float32)[..., None]                                 # below the collar: dark sweater
+        col = skin * (1 - body) + np.array((0.07, 0.07, 0.10), np.float32) * (0.6 + 0.8 * lit[..., None]) * body
+        im = im * (1 - sil[..., None]) + col * sil[..., None] * 0.85
+        hair = Image.new("L", (w, h), 0); hd = ImageDraw.Draw(hair)
+        hd.ellipse((mx - mr * 1.05, my - mr * 1.35, mx + mr * 1.05, my + mr * 0.2), fill=255)
+        hd.ellipse((mx - mr * 0.7, my - mr * 0.75, mx + mr * 0.7, my + mr * 1.05), fill=0)
+        hd.ellipse((mx - mr * 1.2, my - mr * 0.6, mx - mr * 0.6, my + mr * 1.9), fill=255)
+        hd.ellipse((mx + mr * 0.6, my - mr * 0.6, mx + mr * 1.2, my + mr * 1.9), fill=255)
+        hm = cv2.GaussianBlur(np.asarray(hair, np.float32) / 255, (0, 0), 3) * mk
+        im = im * (1 - hm[..., None] * 0.92) + np.array((0.05, 0.04, 0.04), np.float32) * hm[..., None] * 0.92
+        for s_ in (-1, 1):                                                                         # eye sockets, eyes catching the screen
+            g = np.exp(-(((xx - mx - s_ * mr * 0.34) / (mr * 0.17)) ** 2 + ((yy - my + mr * 0.08) / (mr * 0.10)) ** 2))
+            im -= g[..., None] * 0.30 * mk
+            g = np.exp(-(((xx - mx - s_ * mr * 0.34) / (mr * 0.04)) ** 2 + ((yy - my + mr * 0.08) / (mr * 0.035)) ** 2))
+            im += g[..., None] * 0.55 * mk
+        sg = P.get("sing", 0.0) * (0.45 + 0.55 * abs(math.sin(tt * 4.5)))
+        g = np.exp(-(((xx - mx) / (mr * (0.20 + 0.06 * sg))) ** 2 + ((yy - my - mr * 0.52) / (mr * (0.035 + 0.11 * sg))) ** 2))
+        im -= g[..., None] * 0.45 * mk
+        g = np.exp(-(((xx - mx) / (mr * 0.7)) ** 2 + ((yy - my - mr * 0.9) / (mr * 0.5)) ** 2))   # under-light bloom on chin
+        im += g[..., None] * np.array((0.10, 0.12, 0.16), np.float32) * mk
+    # video-call look: soft, slightly blocky, noisy, cool
+    small = cv2.resize(np.clip(im, 0, 1), (w // 5, h // 5), interpolation=cv2.INTER_AREA)
+    im = cv2.resize(small, (w, h), interpolation=cv2.INTER_CUBIC)
+    rng = np.random.default_rng(int(tt * 24) % 997)
+    im += rng.normal(0, 0.018, im.shape).astype(np.float32)
+    if P.get("freeze", 0) > 0.5 and (t * 5) % 1 < 0.2:
+        sh = int(rng.integers(-24, 24)); im[h // 3: h // 2] = np.roll(im[h // 3: h // 2], sh, axis=1)
+    return np.clip(im, 0, 1)
+
+def sc_videocall(P, t):
+    """Your phone at night, held in both hands, on a video call with Mom (2026-12-11, Reel 22 Lullaby). One motivated source:
+    the phone screen (cool light on your thumbs and the blanket). Screen params as _call_screen, plus clock (call timer start,
+    seconds), notes 0..1 (faint music notes drift off the screen while she sings), pip 0..1 (your own little self-view)."""
+    img = canvas((6, 7, 12), (3, 3, 5))
+    sway = math.sin(t * 0.9) * 4; bob = math.sin(t * 1.3) * 3
+    x0, y0, x1, y1 = 170 + sway, 190 + bob, 730 + sway, 1370 + bob
+    shapes(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, fill=(14, 14, 17, 255)))
+    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, outline=(70, 80, 110), width=3), 0.5, blur=2)
+    scr = _call_screen(P, t)
+    sx, sy = int(x0 + 20), int(y0 + 90)
+    sh_, sw_ = min(scr.shape[0], CH - sy), min(scr.shape[1], CW - sx)
+    img[sy:sy + sh_, sx:sx + sw_] = scr[:sh_, :sw_]
+    # call UI: name + timer on top, self-view, buttons
+    from PIL import ImageFont
+    try: f1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34); f2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24)
+    except Exception: f1 = f2 = None
+    sec = int(P.get("clock", 64) + t)
+    def ui(d):
+        d.text(((x0 + x1) / 2, y0 + 128), P.get("name", "Mom"), fill=(245, 245, 250), font=f1, anchor="mm")
+        d.text(((x0 + x1) / 2, y0 + 168), "%d:%02d" % (sec // 60, sec % 60), fill=(215, 220, 230), font=f2, anchor="mm")
+        by = y1 - 120
+        d.text(((x0 + x1) / 2, y0 + 128), P.get("name", "Mom"), fill=(245, 245, 250), font=f1, anchor="mm")
+    add_layer(img, ui, 0.95)
+    by = y1 - 110
+    def btns(d):
+        for cx, col in ((x0 + 150, (40, 42, 50, 220)), ((x0 + x1) / 2, (150, 30, 34, 235)), (x1 - 150, (40, 42, 50, 220))):
+            d.ellipse((cx - 36, by - 36, cx + 36, by + 36), fill=col)
+        d.rounded_rectangle(((x0 + x1) / 2 - 18, by - 5, (x0 + x1) / 2 + 18, by + 7), 6, fill=(230, 230, 235, 255))
+    shapes(img, btns)
+    pk = P.get("pip", 1.0)
+    if pk > 0:   # your self-view: a dark blue face lit by this screen
+        px0, py0 = int(x1 - 175), int(y0 + 230)
+        img[py0:py0 + 220, px0:px0 + 140] = img[py0:py0 + 220, px0:px0 + 140] * (1 - pk) + np.array((0.05, 0.06, 0.10), np.float32) * pk
+        glow(img, px0 + 70, py0 + 120, 40, (120, 140, 200), 0.5 * pk, sy=1.25)
+        add_layer(img, lambda d: d.rounded_rectangle((px0, py0, px0 + 140, py0 + 220), 16, outline=(200, 205, 220), width=2), 0.6 * pk)
+    # music notes drifting off the screen while she sings
+    nk = P.get("notes", 0.0)
+    if nk > 0:
+        for i in range(4):
+            ph = (t * 0.35 + i / 4) % 1
+            nx = x1 - 40 + ph * 120 + math.sin(t * 2 + i) * 18; ny = y0 + 600 - ph * 420
+            a = math.sin(math.pi * ph) * nk
+            add_layer(img, lambda d, nx=nx, ny=ny: (d.ellipse((nx - 12, ny + 8, nx + 6, ny + 22), fill=(200, 210, 255)), d.line((nx + 4, ny + 14, nx + 4, ny - 26), fill=(200, 210, 255), width=4),
+                                                      d.line((nx + 4, ny - 26, nx + 22, ny - 16), fill=(200, 210, 255), width=4)), 0.5 * a, blur=1.5)
+    # screen light spills onto your thumbs, the blanket and the air
+    glow(img, (x0 + x1) / 2, (y0 + y1) / 2, 520, (110, 130, 200), 0.22)
+    glow(img, (x0 + x1) / 2, y1 + 120, 300, (120, 140, 210), 0.18, sy=0.4)
+    def hands(d):
+        d.polygon([(0, CH), (0, 1180), (x0 - 10, y1 - 260), (x0 + 60, y1 - 200), (x0 + 90, y1 + 40), (300, CH)], fill=(10, 9, 11, 255))
+        d.polygon([(CW, CH), (CW, 1180), (x1 + 10, y1 - 260), (x1 - 60, y1 - 200), (x1 - 90, y1 + 40), (600, CH)], fill=(10, 9, 11, 255))
+        d.ellipse((x0 + 20, y1 - 250, x0 + 110, y1 - 160), fill=(10, 9, 11, 255)); d.ellipse((x1 - 110, y1 - 250, x1 - 20, y1 - 160), fill=(10, 9, 11, 255))
+    shapes(img, hands, blur=2.5)
+    add_layer(img, lambda d: (d.arc((x0 + 20, y1 - 250, x0 + 110, y1 - 160), 180, 320, fill=(100, 120, 190), width=5),
+                              d.arc((x1 - 110, y1 - 250, x1 - 20, y1 - 160), 220, 360, fill=(100, 120, 190), width=5)), 0.6, blur=3)
+    shapes(img, lambda d: d.polygon([(0, 1480), (CW, 1440), (CW, CH), (0, CH)], fill=(12, 14, 24, 255)), blur=8)   # blanket edge
+    particles(img, t, "dust", 30, (0, 0, CW, CH), seed=22, col=(150, 170, 230), s=0.3)
+    fog(img, t, 0.03)
+    return img
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1423,7 +1562,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

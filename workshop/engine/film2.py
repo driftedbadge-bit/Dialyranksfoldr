@@ -215,6 +215,9 @@ def icon(d, kind, cx, cy, s, col=WHITE):
         d.rounded_rectangle((cx - 20 * s, cy - 22 * s, cx + 20 * s, cy + 36 * s), int(8 * s), outline=col, width=int(6 * s))
         d.line((cx - 10 * s, cy - 22 * s, cx - 12 * s, cy - 44 * s), fill=col, width=int(6 * s))
         for i in range(3): d.line((cx - 9 * s, cy + (2 + i * 10) * s, cx + 9 * s, cy + (2 + i * 10) * s), fill=col, width=int(4 * s))
+    elif kind == "phone":   # hang-up handset
+        d.arc((cx - 36 * s, cy - 20 * s, cx + 36 * s, cy + 40 * s), 200, 340, fill=col, width=int(10 * s))
+        d.rounded_rectangle((cx - 40 * s, cy - 6 * s, cx - 18 * s, cy + 14 * s), int(5 * s), fill=col); d.rounded_rectangle((cx + 18 * s, cy - 6 * s, cx + 40 * s, cy + 14 * s), int(5 * s), fill=col)
     else:  # hide / default: triangle
         d.polygon([(cx - 36 * s, cy + 26 * s), (cx, cy - 30 * s), (cx + 36 * s, cy + 26 * s)], outline=col, width=int(6 * s))
 

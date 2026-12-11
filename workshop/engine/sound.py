@@ -194,6 +194,11 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             sw = np.sin(np.pi * np.clip(tt / 0.7, 0, 1)) ** 1.5
             shim = sum(np.sin(2 * np.pi * f * tt * (1 + 0.15 * tt)) * (0.5 ** i) for i, f in enumerate((2093, 3136, 4186))) * np.exp(-((tt - 0.35) / 0.25) ** 2)
             add(air * sw * 1.4 + shim * 0.25, at, 0.16)
+        elif name == "lullaby":  # an original 7-note music-box phrase (code-made, no borrowed melody): plucked sines with a soft decay
+            notes = (659.3, 784.0, 880.0, 784.0, 659.3, 587.3, 659.3)
+            for j, f in enumerate(notes):
+                tt, e = env(1.2, 0.002, 3.2)
+                add((np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 6)) * e, at + j * 0.36, 0.10)
         elif name == "riser":
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             fr = 80 + 300 * (tt / tt[-1]) ** 2

@@ -83,3 +83,8 @@
 ## 2026-12-11 02:40 UTC
 - Geminids now in mainstream coverage (Good Morning America, PBS NewsHour, Scientific American, ABC7, Fox 26 "look up this weekend"); still ahead of the Sunday Dec 13-14 peak. ACTED ON: Reel 21 "Meteor showers, ranked" (ranks format, #1 Geminids, new `sky` scene). Sources: https://www.goodmorningamerica.com/news/story/geminid-meteor-shower-peaks-weekend-spectacular-show-watch-116687147 , https://www.pbs.org/newshour/science/bundle-up-leave-the-city-and-put-away-the-phones-heres-how-to-watch-the-geminids-one-of-the-years-best-meteor-showers , https://www.imo.net/resources/calendar/
 - Instagram/Shorts weekly roundups: no new list since Dec 4 (newengen, mean.ceo). Nothing new and early that fits. Next seasonal: Ursids Dec 21-22 (small, ZHR 10: poor fit), winter solstice Dec 21 ("longest nights on Earth, ranked" fits the ranks series), "2026 Wrapped" countdown Dec 20-28.
+
+## 2026-12-11 03:45 UTC
+- Winter solstice Dec 21 coverage already starting (Fox affiliates, NBC Chicago, RMG, EarthSky): 10 days out, early. Candidate non-horror ranks Reel for Dec 18-20: "Longest nights on Earth, ranked" (polar scene reuse: Utqiagvik ~66 days of polar night, Longyearbyen, Tromso, Murmansk, Antarctica research stations). Score: fit 9/10, early 4/5, safety 10. Sources: https://www.fox5dc.com/news/winter-solstice-2026-exact-date-time-shortest-day-year-arrives , https://www.rmg.co.uk/stories/time/when-winter-solstice-shortest-day
+- Shorts roundups: no new list (mean.ceo December edition unchanged). Nothing new and early. https://blog.mean.ceo/viral-youtube-video-trends-december-2026/
+- Horror slot: Reel 22 Lullaby (Mom's video-call lullaby, something behind her sings your line) = plan.md slate #12.
