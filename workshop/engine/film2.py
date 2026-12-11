@@ -378,7 +378,7 @@ def encoder(path):
 # PER-SHOT AMBIENCE (2026-12-11): the room tone follows the location. A shot may set amb="..." itself; with story amb_map=True
 # (set it on every new story) each scene gets its own bed from SCENE_AMB, black/face/close-up shots keep the previous bed,
 # and the story's amb is the fallback. Returns a plain kind string when nothing changes (old renders sound identical).
-SCENE_AMB = {"kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
+SCENE_AMB = {"landline": "house", "kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
              "pond": "ice", "polar": "wind", "desert": "wind", "sky": "night", "snowyard": "wind", "driveway": "night", "porch": "night",
              "gamer": "room", "candle": "storm", "tree": "house"}
 KEEP_AMB = {"black", "face", "eye", "herohead", "phone", "photos", "videocall", "book"}

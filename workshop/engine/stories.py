@@ -731,4 +731,38 @@ PICKLE = dict(
         dict(scene="tree", text="It's the one getting *closer.* And Dad's still snoring.", cam=[1.4, 1.55, 0.55, 0.62], fx=["red"], sfx=["snore"], p=dict(py=0.9, arm=1, teyes=1, ey=800, sway=0.4), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE]
+# Reel 31 - Two Rings (horror, the Lullaby spin-off due Dec 12: Lullaby hit 2x median, so one spin-off in the same shape = a parent's
+# private ritual over a phone call that something else knows). NEW location + look: a dark kitchen with a cream wall phone, a green
+# caller-ID LCD, an answering machine, Mom asleep on the couch through the doorway. Ritual: Mom works nights; on her break she lets the
+# house phone ring exactly twice = "love you, go to sleep", you never pick up. Tonight she's home sick, asleep on the couch, and the
+# house phone rings: MOM CELL. Her phone is gone from her chest. Third ring (she never rings three), the machine picks up in her voice:
+# "Sweetie, pick up. I'm in the kitchen." Behind you the pantry opens: something tall holding Mom's lit phone. Loop: back to the wall
+# phone + sleeping Mom. New noir scene `landline` (cached static layers), sfx `ring`/`ring2`/`ring3`/`machine`. ~110 words, end=3.0.
+RINGS = dict(
+    slug="31-two-rings", style="noir", title="Two Rings", amb="house", amb_map=True, end=3.0,
+    choice=(("PICK UP", "phone"), ("WAKE MOM", "eye")),
+    shots=[
+        dict(scene="landline", hook="Don't pick up. Mom's calling, but she's asleep right there.", card="MOM'S ASLEEP. SHE'S CALLING.",
+             cam=[1.35, 1.5, 0.47, 0.33], fx=["shake"], sfx=["ring"], p=dict(ring=1, momphone=0, calls="RING 2")),
+        dict(scene="landline", text="Mom works nights at the hospital.", cam=[1.0, 1.12, 0.5, 0.45], p=dict(mom=0, lcd=0.25, calls="")),
+        dict(scene="landline", text="On her break, she lets the house phone ring twice.", cam=[1.0, 1.15, 0.5, 0.43], sfx=["ring2"],
+             p=dict(view="id", ring=1, when="2:10 AM", calls="RING 2")),
+        dict(scene="landline", text="Two rings means, love you, go to sleep. You never pick up.", cam=[1.5, 1.7, 0.33, 0.37], p=dict(mom=0, calls="RING 2")),
+        dict(scene="landline", text="Tonight she's home sick, asleep on the couch.", cam=[1.6, 1.8, 0.7, 0.55], sfx=["cloth"], p=dict(momphone=0.5, lcd=0.25, calls="")),
+        dict(scene="landline", text="At 11:40... the house phone rings.", cam=[1.3, 1.5, 0.4, 0.42], sfx=["ring"], p=dict(ring=1, momphone=0.5, calls="RING 1")),
+        dict(scene="landline", text="Twice. *Mom cell.*", cam=[1.2, 1.35, 0.5, 0.43], sfx=["ring"], p=dict(view="id", ring=1, calls="RING 2")),
+        dict(scene="landline", text="Her phone isn't on her chest anymore.", cam=[1.7, 1.95, 0.72, 0.55], p=dict(momphone=0, calls="RING 2")),
+        dict(scene="landline", text="Then it rings a *third* time.", cam=[1.25, 1.45, 0.5, 0.43], sfx=["ring"], p=dict(view="id", ring=1, calls="RING 3")),
+        dict(scene="landline", text="Mom never rings three.", cam=[1.15, 1.3, 0.45, 0.45], p=dict(momphone=0, calls="RING 3")),
+        dict(scene="landline", text="The answering machine clicks on.", cam=[1.6, 1.85, 0.3, 0.52], sfx=["machine"], p=dict(momphone=0, calls="RING 3", machine=[0, 1])),
+        dict(scene="landline", say="Sweetie, pick up. I'm in the kitchen.", radio=True, cam=[1.8, 2.0, 0.3, 0.53], fx=["red"], p=dict(momphone=0, calls="RING 3", machine=1)),
+        dict(scene="landline", text="But you're alone in the kitchen...", cam=[1.2, 1.35, 0.4, 0.5], p=dict(momphone=0, calls="RING 3", machine=1)),
+        dict(scene="landline", text="Then... the pantry door creaks open behind you.", cam=[1.2, 1.4, 0.5, 0.45], flash=True, fx=["shake"], sfx=["creak", "sting"],
+             p=dict(view="pantry", open=[0, 1], figure=1, feyes=[0, 1], tphone=1)),
+        dict(scene="landline", text="Something tall is holding *Mom's phone.*", cam=[1.5, 1.75, 0.6, 0.55], fx=["red"], sfx=["steps_slow"], p=dict(view="pantry", open=1, figure=1, feyes=1, tphone=1)),
+        dict(scene="landline", say="Pick up, sweetie.", radio=True, cam=[1.7, 1.95, 0.53, 0.33], fx=["red"], p=dict(view="pantry", open=1, figure=1, feyes=1, tphone=1)),
+        dict(scene="landline", text="And on the couch... Mom still hasn't woken up.", cam=[1.35, 1.5, 0.47, 0.33], fx=["red"], sfx=["ring"],
+             p=dict(ring=1, momphone=0, calls="RING 4"), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS]

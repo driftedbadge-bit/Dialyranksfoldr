@@ -10,7 +10,7 @@ from functools import lru_cache
 import math
 import numpy as np
 import cv2
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 CW, CH = 900, 1600
 FLOORY = 1240
@@ -2647,6 +2647,172 @@ def sc_tree(P, t):
     return img
 
 
+# ------------------------------------------------------------------ landline (Reel 31 Two Rings, 2026-12-11)
+_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+LL_PX, LL_PY = 250, 600          # wall phone centre
+
+@lru_cache(maxsize=2)
+def _ll_static():
+    """Kitchen corner at night (static, cached): wall, counter, answering machine, wall phone body, the doorway into the living room
+    with the couch. Returns (img, mom_layer) where mom_layer = RGBA of Mom asleep on the couch (composited with alpha per frame)."""
+    img = room((15, 17, 24), (6, 7, 10), (9, 9, 11))
+    # living room seen through the doorway: dark blue room, couch against the far wall
+    x0, y0, x1, y1 = 520, 330, 860, FLOORY
+    img[y0:y1, x0:x1] = canvas((10, 13, 26), (4, 5, 10))[y0:y1, x0:x1]
+    def far(d):
+        d.rectangle((x0, 1010, x1, y1), fill=(7, 8, 12, 255))                                  # far floor
+        d.rounded_rectangle((x0 - 10, 880, x1 + 30, 1060), 30, fill=(16, 18, 30, 255))          # couch back + seat
+        d.rounded_rectangle((x0 + 4, 840, x0 + 80, 1060), 26, fill=(18, 20, 34, 255))           # armrest (her head end)
+        d.rectangle((x0 + 120, 330, x0 + 230, 520), outline=(20, 24, 40, 255), width=6)        # picture frame on the far wall
+    shapes(img, far)
+    # kitchen wall: counter + cabinets on the left, the doorway frame
+    def kit(d):
+        d.rectangle((0, 900, 500, 960), fill=(20, 19, 22, 255)); d.rectangle((0, 960, 500, FLOORY), fill=(11, 11, 13, 255))
+        for cx in (20, 180, 340): d.rectangle((cx, 990, cx + 140, 1200), outline=(17, 16, 19, 255), width=5)
+        d.rectangle((x0 - 26, y0 - 26, x0, y1), fill=(12, 11, 13, 255)); d.rectangle((x1, y0 - 26, x1 + 26, y1), fill=(12, 11, 13, 255))
+        d.rectangle((x0 - 26, y0 - 26, x1 + 26, y0), fill=(12, 11, 13, 255))
+        # answering machine on the counter under the phone
+        d.rounded_rectangle((150, 820, 390, 902), 10, fill=(14, 14, 17, 255))
+        d.rectangle((200, 838, 300, 878), fill=(8, 8, 10, 255))                                 # tape window
+        for i in range(4): d.ellipse((318 + i * 15, 850, 328 + i * 15, 860), fill=(30, 30, 34, 255))
+        # wall phone: cream body, keypad, LCD bezel, the hook
+        px, py = LL_PX, LL_PY
+        d.rounded_rectangle((px - 95, py - 170, px + 95, py + 150), 22, fill=(118, 108, 92, 255))
+        d.rounded_rectangle((px - 70, py - 140, px + 70, py - 60), 8, fill=(30, 34, 28, 255))    # LCD bezel
+        for r in range(4):
+            for c in range(3):
+                bx, by = px - 48 + c * 48, py - 20 + r * 38
+                d.rounded_rectangle((bx - 17, by - 12, bx + 17, by + 12), 5, fill=(140, 130, 112, 255), outline=(90, 82, 70, 255), width=2)
+    shapes(img, kit, blur=0.8)
+    # Mom asleep on the couch, lying along it, head on the armrest, blanket to her shoulders, face turned up into the TV light
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((x0 + 70, 880, x1 + 10, 975), 40, fill=(74, 62, 92, 255))                # blanket over her
+    for fx_ in (640, 700, 770): d.arc((fx_ - 40, 900, fx_ + 40, 990), 200, 330, fill=(52, 44, 66, 255), width=4)   # folds
+    d.ellipse((x0 + 92, 870, x0 + 172, 960), fill=(74, 62, 92, 255))                             # shoulder under the blanket
+    d.ellipse((x0 + 20, 815, x0 + 120, 915), fill=(20, 14, 13, 255))                             # hair spread on the armrest
+    d.ellipse((x0 + 40, 832, x0 + 116, 912), fill=(96, 80, 76, 255))                             # face
+    d.arc((x0 + 60, 862, x0 + 80, 874), 20, 160, fill=(40, 30, 28, 255), width=3)                # closed eyes
+    d.arc((x0 + 86, 862, x0 + 106, 874), 20, 160, fill=(40, 30, 28, 255), width=3)
+    d.chord((x0 + 22, 812, x0 + 120, 880), 180, 360, fill=(22, 15, 14, 255))                     # fringe
+    mom = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 1.2)
+    return img, mom
+
+def _ll_handset(d, px, py, dx, dy):
+    """The handset hanging on the side hook (drawn per frame because it rattles when it rings)."""
+    hx = px + 118 + dx; top = py - 175 + dy
+    d.rounded_rectangle((hx - 26, top, hx + 26, top + 330), 24, fill=(124, 114, 98, 255))
+    d.ellipse((hx - 40, top - 16, hx + 40, top + 62), fill=(124, 114, 98, 255))                  # earpiece
+    d.ellipse((hx - 40, top + 268, hx + 40, top + 346), fill=(124, 114, 98, 255))                # mouthpiece
+    for i in range(3): d.ellipse((hx - 16 + i * 12, top + 14, hx - 10 + i * 12, top + 20), fill=(70, 64, 54, 255))
+
+def _ll_cord(d, x0, y0, x1, y1, coils=14, r=13, col=(110, 100, 86, 255)):
+    pts = []
+    for i in range(coils * 12 + 1):
+        v = i / (coils * 12); a = v * coils * 2 * math.pi
+        x = x0 + (x1 - x0) * v + math.cos(a) * r; y = y0 + (y1 - y0) * v + math.sin(v * math.pi) * 60 + math.sin(a) * r * 0.6
+        pts.append((x, y))
+    d.line(pts, fill=col, width=5)
+
+def _ll_lcd(img, x0, y0, x1, y1, lines, k=1.0, sizes=None):
+    """Green backlit caller-ID LCD with dark segment text."""
+    if k <= 0: return
+    add_layer(img, lambda d: d.rectangle((x0, y0, x1, y1), fill=(120, 190, 90)), 0.75 * k)
+    glow(img, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.55, (120, 220, 110), 0.22 * k, sy=0.6)
+    sizes = sizes or [int((y1 - y0) * 0.42)] + [int((y1 - y0) * 0.24)] * (len(lines) - 1)
+    def txt(d):
+        y = y0 + (y1 - y0) * 0.08
+        for ln, sz in zip(lines, sizes):
+            f = ImageFont.truetype(_MONO, sz); w = f.getlength(ln)
+            d.text(((x0 + x1) / 2 - w / 2, y), ln, font=f, fill=(14, 30, 12, 255)); y += sz * 1.15
+    shapes(img, txt, alpha=min(1.0, 0.4 + 0.6 * k))
+
+def sc_landline(P, t):
+    """Kitchen wall phone at night (Reel 31 Two Rings). view="wall": the cream wall phone with a caller-ID LCD + handset on its hook,
+    answering machine on the counter, and through the doorway Mom asleep on the couch in blue TV glow. view="id": close-up of the
+    caller-ID LCD. view="pantry": turning around: the pantry door behind you, a tall thing inside holding Mom's lit phone.
+    Params: ring 0..1 (handset rattles, LCD pulses), lcd 0..1, who (LCD top line, default "MOM CELL"), when ("11:40 PM"), calls ("RING 2"),
+    mom 0..1, momphone 0..1 (her phone lit on her chest; 0 = gone), momeyes 0..1, led 0..1 (machine's red LED; machine 0..1 = recording,
+    tape glows + LED solid), open 0..1 + figure 0..1 + feyes 0..1 + tphone 0..1 for the pantry."""
+    view = P.get("view", "wall")
+    ring = P.get("ring", 0)
+    if view == "id":
+        img = canvas((20, 19, 17), (8, 8, 8))
+        shapes(img, lambda d: (d.rounded_rectangle((60, 380, 840, 1300), 60, fill=(118, 108, 92, 255)),
+                               d.rounded_rectangle((110, 480, 790, 900), 18, fill=(30, 34, 28, 255))), blur=1.0)
+        jx = math.sin(t * 95) * 3 * ring
+        k = P.get("lcd", 1.0) * (0.85 + 0.15 * ring * (0.5 + 0.5 * math.sin(t * 40)))
+        _ll_lcd(img, 135 + jx, 505, 765 + jx, 875, [P.get("who", "MOM CELL"), P.get("when", "11:40 PM"), P.get("calls", "RING 2")], k,
+                sizes=[118, 64, 64])
+        add_layer(img, lambda d: d.arc((60, 380, 840, 1300), 200, 320, fill=(140, 210, 120), width=6), 0.25 * k, blur=6)
+        for r in range(2):
+            for c in range(3):
+                bx, by = 250 + c * 200, 1010 + r * 150
+                shapes(img, lambda d, bx=bx, by=by: d.rounded_rectangle((bx - 70, by - 45, bx + 70, by + 45), 14, fill=(140, 130, 112, 255),
+                                                                         outline=(90, 82, 70, 255), width=4), blur=1.0)
+        glow(img, 450, 690, 420, (120, 220, 110), 0.10 * k)
+        particles(img, t, "dust", 18, (0, 0, CW, CH), seed=41, col=(180, 230, 170), s=0.2)
+        return img
+    if view == "pantry":
+        img = room((13, 14, 20), (5, 6, 9), (9, 9, 11))
+        x0, y0, x1, y1 = 260, 330, 640, FLOORY
+        door(img, x0, y0, x1, y1, open_=P.get("open", 0), light=(28, 30, 40), leak=0.0, t=t)
+        fig = P.get("figure", 0)
+        if fig > 0 and P.get("open", 0) > 0.05:
+            h = (y1 - y0) * 0.80; cx = (x0 + x1) / 2 + 20
+            keep = img.copy()
+            shapes(img, lambda d: person(d, cx, y1, h, kind="thing", tall=1.3, fill=(3, 3, 5, 255)), alpha=fig, blur=1.2)
+            th = 1.3; sw = h * 0.075; sh_y = y1 - h * 0.8 * th ** 0.9; alen = h * 0.40 * th ** 1.2
+            ex, ey = cx + sw * 0.92 + alen * 0.10, sh_y + sw * 0.15 + alen
+            tp = P.get("tphone", 0) * fig
+            if tp > 0:   # Mom's phone in its fingers, screen lit: the only light in the pantry, catching the fingers and the chest
+                add_layer(img, lambda d: d.rounded_rectangle((ex - 20, ey - 8, ex + 20, ey + 62), 6, fill=(200, 220, 255)), 0.9 * tp)
+                glow(img, ex, ey + 30, 120, (140, 170, 255), 0.35 * tp)
+                add_layer(img, lambda d: d.line([(ex - 4, sh_y + 60), (ex - 2, ey - 10)], fill=(140, 160, 230), width=3), 0.35 * tp, blur=2)
+            hx, hy, hr = head_of(cx, y1, h, "thing", 1.3)
+            eyes(img, hx, hy, hr, P.get("feyes", 0) * fig)
+            inside = np.zeros((CH, CW, 1), np.float32); inside[y0:y1, x0:x1] = 1
+            img[:] = img * inside + keep * (1 - inside)
+        # your own shadow on the floor from the LCD behind you
+        add_layer(img, lambda d: d.polygon([(0, CH), (CW, CH), (CW * 0.7, FLOORY + 80), (CW * 0.3, FLOORY + 80)], fill=(110, 190, 90)), 0.05, blur=30)
+        fog(img, t, 0.04)
+        return img
+    base, momL = _ll_static()
+    img = base.copy()
+    # TV glow in the living room (off-screen right), flickering on Mom and the couch
+    fl = 0.8 + 0.2 * math.sin(t * 23) * math.sin(t * 7)
+    glow(img, 860, 760, 320, (90, 130, 255), 0.28 * fl)
+    mk = P.get("mom", 1.0)
+    if mk > 0:
+        br = 2.5 * math.sin(t * 1.3)
+        m = momL[..., 3:4] * mk
+        sh = np.roll(momL, int(round(br)), axis=0) if br else momL
+        img[:] = img * (1 - sh[..., 3:4] * mk) + sh[..., :3] * sh[..., 3:4] * mk
+        add_layer(img, lambda d: (d.arc((560, 832, 636, 912), 250, 70, fill=(120, 160, 255), width=5), d.line([(600, 882), (880, 882)], fill=(120, 160, 255), width=5)), 0.55 * mk * fl, blur=2)
+        glow(img, 598, 872, 70, (110, 150, 255), 0.18 * mk * fl)
+        mp = P.get("momphone", 0)
+        if mp > 0:
+            add_layer(img, lambda d: d.rounded_rectangle((660, 878, 716, 898), 4, fill=(190, 210, 255)), 0.8 * mp)
+            glow(img, 688, 885, 60, (150, 180, 255), 0.3 * mp)
+        if P.get("momeyes", 0) > 0:
+            for ex in (590, 616): glow(img, ex, 868, 3.2, (255, 245, 230), 1.6 * P["momeyes"] * mk)
+    # the phone: LCD, handset (rattles when ringing), coiled cord
+    jx = math.sin(t * 95) * 4 * ring; jy = math.cos(t * 81) * 2 * ring
+    k = P.get("lcd", 1.0) * (0.8 + 0.2 * ring * (0.5 + 0.5 * math.sin(t * 40)))
+    _ll_lcd(img, LL_PX - 64, LL_PY - 134, LL_PX + 64, LL_PY - 66, [P.get("who", "MOM CELL").split()[0], P.get("calls", "RING 2")], k, sizes=[34, 20])
+    shapes(img, lambda d: (_ll_handset(d, LL_PX, LL_PY, jx, jy), _ll_cord(d, LL_PX + 118 + jx, LL_PY + 170 + jy, LL_PX + 40, LL_PY + 165, coils=9, r=11)), blur=0.8)
+    add_layer(img, lambda d: d.arc((LL_PX + 78 + jx, LL_PY - 190 + jy, LL_PX + 158 + jx, LL_PY + 170 + jy), 270, 360, fill=(140, 220, 120)), 0.25 * k, blur=3)
+    glow(img, LL_PX, LL_PY - 100, 170, (110, 210, 100), 0.12 * k)
+    if ring > 0: glow(img, LL_PX + 118, LL_PY - 140, 60, (230, 230, 210), 0.10 * ring * (0.5 + 0.5 * math.sin(t * 40)))
+    # answering machine LED / recording
+    mc = P.get("machine", 0); led = P.get("led", 1.0) * (1.0 if mc > 0.5 else (0.5 + 0.5 * (math.sin(t * 6) > 0)))
+    glow(img, 352, 838, 5, (255, 40, 30), 2.0 * led); glow(img, 352, 838, 30, (255, 40, 30), 0.25 * led)
+    if mc > 0:
+        add_layer(img, lambda d: d.rectangle((202, 840, 298, 876), fill=(255, 150, 70)), 0.25 * mc); glow(img, 250, 858, 70, (255, 140, 60), 0.18 * mc)
+    particles(img, t, "dust", 24, (0, 0, CW, CH), seed=43, col=(170, 210, 255), s=0.22)
+    fog(img, t, 0.035, (120, 140, 200))
+    return img
+
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -2654,7 +2820,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

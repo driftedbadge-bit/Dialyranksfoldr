@@ -414,6 +414,26 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             tt, e = env(0.05, 0.0005, 80); add(_bq(rng.standard_normal(len(tt)), "highpass", 600) * e, at + 0.2, 0.35)
             for j in range(9): tt, e = env(0.02, 0.0005, 160); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 5000]) * e, at + 0.22 + j * rng.uniform(0.015, 0.05), 0.12)
             add(ice_chirp(1.4, 3200, 120, rng, k=6), at + 0.24, 0.16)
+        elif name in ("ring", "ring2", "ring3"):   # an old wall phone's bell (2026-12-11, Reel 31): a clapper hits two small steel gongs
+            # ~20 times a second; each hit = a short cluster of inharmonic modes (modal synthesis) around 1-3 kHz, so it reads on phones.
+            # ring = one 1.0 s burst; ring2/ring3 = two/three bursts with 1.0 s gaps (a short version of the real 2 s on / 4 s off cadence)
+            nb = {"ring": 1, "ring2": 2, "ring3": 3}[name]
+            for b in range(nb):
+                t0 = at + b * 2.0; hits = 20
+                for j in range(hits):
+                    tt = np.arange(int(0.12 * SR)) / SR; f0 = (1180 if j % 2 == 0 else 1410) * (1 + rng.uniform(-0.004, 0.004))
+                    sig = sum(a_ * np.sin(2 * np.pi * f0 * r_ * tt + rng.uniform(0, 6.3)) * np.exp(-tt * d_)
+                              for r_, a_, d_ in ((1.0, 1.0, 22), (2.32, 0.45, 35), (3.9, 0.25, 50), (0.5, 0.2, 18)))
+                    click = _bq(rng.standard_normal(len(tt)), "bandpass", [2000, 6000]) * np.exp(-tt * 500) * 0.6
+                    g = 0.075 * min(1.0, (j + 1) / 3) * (1.0 if j < hits - 2 else 0.6)
+                    add((sig + click) * np.minimum(1, tt / 0.001), t0 + j * 0.05, g)
+        elif name == "machine":   # an answering machine picking up: relay clack, tape-motor whir, then a 1 kHz beep
+            tt, e = env(0.05, 0.0005, 90); add(_bq(rng.standard_normal(len(tt)), "bandpass", [600, 3500]) * e * 1.6, at, 0.5)
+            tt = np.arange(int(0.9 * SR)) / SR
+            whir = _bq(rng.standard_normal(len(tt)), "bandpass", [380, 900]) * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * tt))
+            add(whir * np.minimum(1, tt / 0.1) * np.minimum(1, (0.9 - tt) / 0.2), at + 0.08, 0.06)
+            tt = np.arange(int(0.45 * SR)) / SR
+            add(np.sin(2 * np.pi * 1000 * tt) * np.minimum(1, tt / 0.005) * np.minimum(1, (0.45 - tt) / 0.01), at + 1.05, 0.12)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":

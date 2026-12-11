@@ -272,3 +272,17 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
   "No one lives out here" (Footprints) was read as the noun lIvz. Fixed: `lives` is the verb unless an owner/number comes first
   (their/nine/saved lives); `live` is the verb unless it's the adjective (a live camera, it's live, go live). voice_test 14/14.
 - run.py's DRY voice check now also prints every GUESSED word for the Reel being rendered: look at each before rendering.
+
+## Landline scene + phone-bell sfx (Reel 31 Two Rings, 2026-12-11 22:40 UTC)
+- New noir scene `landline`: view="wall" (dark kitchen corner: cream wall phone with a green caller-ID LCD, handset on the side hook
+  with a coiled cord, answering machine on the counter with a red LED, and through the doorway Mom asleep on the couch in blue TV
+  flicker; params ring (handset rattles + LCD pulses), lcd, who ("MOM CELL"), calls ("RING 2"), mom, momphone (her lit phone on her
+  chest; 0 = gone), momeyes, led, machine (recording: tape window glows, LED solid)), view="id" (full-frame caller-ID LCD: who/when/
+  calls in big segment text, readable at phone size) and view="pantry" (turning round: pantry door opens on a tall thing holding a lit
+  phone, the screen the only light on its fingers; open/figure/feyes/tphone). Static kitchen + Mom are built once (`_ll_static`,
+  lru-cached): 0.14-0.38 s/frame, the 55 s Reel rendered in ~9 min. `_ll_lcd()` is reusable for any LCD/caller-ID/alarm-clock display.
+- New sfx `ring` / `ring2` / `ring3` (old electromechanical phone bell by modal synthesis: a clapper hitting two steel gongs ~20x a second,
+  inharmonic modes 1.2-5.5 kHz so it reads on phone speakers; one burst = 1 s, bursts 2 s apart) and `machine` (answering machine:
+  relay clack, tape whir, 1 kHz beep). SCENE_AMB landline = house.
+- Hook framing lesson: the hook card sits at ~25-40% of the frame height; put the impossible detail (here the LCD) BELOW it
+  (cam cy ~0.33 clamps to the top of the canvas) or the card hides the very thing frame 1 must show.
