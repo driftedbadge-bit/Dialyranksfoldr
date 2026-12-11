@@ -2212,6 +2212,186 @@ def sc_pond(P, t):
     return img
 
 
+# ------------------------------------------------------------------ monthly photo album (2026-12-11, Reel 28 Monthly Photo)
+from functools import lru_cache
+MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+def _stamp(img, txt, x, y, size=44):
+    """Orange digital date stamp burned into a photo (old-camera look), with its own soft glow."""
+    from PIL import ImageFont
+    try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", size)
+    except Exception: f = None
+    add_layer(img, lambda d: d.text((x, y), txt, fill=(255, 140, 40), font=f, anchor="rs"), 0.35, blur=5)
+    add_layer(img, lambda d: d.text((x, y), txt, fill=(255, 150, 60), font=f, anchor="rs"), 0.85)
+
+@lru_cache(maxsize=40)
+def _photo(kind, m=1, hand=0):
+    """A still flash photo (cached: photos don't move). One motivated source: the camera flash, so the foreground is lit
+    warm-white and everything falls off into the dark with distance.
+    kind 'drive': you at the end of the gravel driveway at dusk, pines behind; m = month 1..11, the pale thing one step closer each
+    month (treeline -> fence -> halfway -> right behind you); hand=1 its long fingers on your shoulder.
+    kind 'room': tonight's photo - you asleep in bed, shot from the doorway; the black window above the bed reflects the flash
+    and the one holding the phone (the thing, eyeshine)."""
+    rng = np.random.default_rng(40 + m)
+    if kind == "drive":
+        img = canvas((14, 18, 38), (20, 19, 23))
+        glow(img, 450, 690, 560, (120, 80, 120), 0.30, sy=0.28)                  # last dusk glow behind the trees
+        def land(d):
+            r = np.random.default_rng(12)
+            for i in range(30):
+                x = r.uniform(-40, CW + 40); h = r.uniform(170, 360)
+                d.polygon([(x, 705 - h), (x - h * 0.2, 712), (x + h * 0.2, 712)], fill=(7, 9, 13, 255))
+            d.rectangle((0, 705, CW, CH), fill=(17, 18, 21, 255))
+            d.polygon([(360, 705), (540, 705), (CW + 120, CH), (-120, CH)], fill=(36, 34, 36, 255))   # driveway widening toward us
+            for i in range(9):                                                                         # fence along the left
+                fx = 300 - i * 40; fy0 = 730 + i * 34; fh = 40 + i * 11
+                d.rectangle((fx - 3 - i, fy0 - fh, fx + 3 + i, fy0), fill=(10, 10, 12, 255))
+            d.line([(300 - k * 40, 730 + k * 34 - (40 + k * 11) * 0.7) for k in range(9)], fill=(10, 10, 12, 255), width=4)
+        shapes(img, land)
+        # gravel texture lit by the flash
+        g = rng.random((CH - 705, CW)).astype(np.float32)
+        ramp = np.linspace(0, 1, CH - 705, dtype=np.float32)[:, None] ** 1.5
+        img[705:] += ((g > 0.93) * 0.06 * ramp)[..., None]
+        u = (m - 1) / 10.0
+        fy = 712 + (1470 - 712) * u ** 1.15; h = 150 + (1150 - 150) * u ** 1.3; x = 650 - 110 * u
+        pale = 0.18 + 0.52 * u ** 1.2                                             # the flash catches it more as it gets closer
+        col = tuple(int(c * pale) for c in (210, 208, 200)) + (255,)
+        res = {}
+        shapes(img, lambda d: res.update(h=person(d, x, fy, h, kind="thing", tall=1.35, fill=col)), blur=max(0.6, 2.2 - 2 * u))
+        (hx, hy), hr = res["h"]
+        eyes(img, hx, hy, hr, k=0.55 + 0.45 * u, col=(255, 236, 205))                 # flash eyeshine
+        glow(img, 450, 1400, 560, (255, 235, 210), 0.42, sy=0.8)                       # flash falloff on the foreground
+        kid = {}
+        def you(d):
+            kid.update(h=person(d, 430, 1560, 700, kind="child", fill=(150, 44, 42, 255)))     # you, red winter coat
+        shapes(img, you, blur=0.6)
+        (kx, ky), kr = kid["h"]
+        shapes(img, lambda d: (d.ellipse((kx - kr * 0.9, ky - kr * 1.0, kx + kr * 0.9, ky + kr * 1.05), fill=(214, 176, 150, 255)),
+                               d.chord((kx - kr * 1.02, ky - kr * 1.22, kx + kr * 1.02, ky + kr * 0.5), 180, 360, fill=(52, 36, 30, 255)),
+                               d.arc((kx - kr * 0.35, ky + kr * 0.25, kx + kr * 0.35, ky + kr * 0.6), 30, 150, fill=(140, 90, 80, 255), width=3)), blur=0.8)
+        glow(img, kx - kr * 0.3, ky - kr * 0.4, kr * 0.5, (255, 240, 220), 0.25)       # flash hot spot on your face
+        if hand:
+            def fingers(d):
+                sx, sy = kx + kr * 1.6, ky + kr * 2.2
+                for f in range(4):
+                    a = math.radians(205 + f * 9); L = kr * (1.7 + 0.15 * (f % 2))
+                    d.line([(sx + 60, sy - 90), (sx + f * 6, sy - 10 + f * 4), (sx + math.cos(a) * L, sy + 30 - math.sin(a) * L * 0.4 + f * 12)],
+                           fill=(205, 202, 194, 255), width=9, joint="curve")
+            shapes(img, fingers, blur=1.0)
+        img *= np.clip(1.15 - ((np.mgrid[0:CH, 0:CW][1] - CW / 2) ** 2 / (CW * 0.75) ** 2
+                               + (np.mgrid[0:CH, 0:CW][0] - CH * 0.6) ** 2 / (CH * 0.8) ** 2), 0.35, 1)[..., None]   # lens vignette
+        _stamp(img, "01 %s '26" % MONTHS[m - 1], CW - 50, 1170)
+    else:
+        img = canvas((10, 11, 16), (16, 14, 15))
+        def roomd(d):
+            d.rectangle((0, 0, CW, 980), fill=(42, 40, 46, 255))                            # wall in the flash
+            d.rectangle((470, 170, 840, 700), fill=(8, 9, 14, 255))                         # black window over the bed
+            d.rectangle((470, 170, 840, 700), outline=(70, 66, 70, 255), width=14)
+            d.line((655, 170, 655, 700), fill=(70, 66, 70, 255), width=10); d.line((470, 435, 840, 435), fill=(70, 66, 70, 255), width=10)
+            d.rectangle((0, 980, CW, CH), fill=(30, 26, 28, 255))                           # floor
+            d.rounded_rectangle((60, 820, 860, 1380), 40, fill=(58, 64, 84, 255))         # bed, blue duvet
+            d.rounded_rectangle((90, 760, 430, 900), 40, fill=(150, 148, 146, 255))         # pillow
+            d.ellipse((150, 720, 330, 880), fill=(52, 36, 30, 255))                         # your hair
+            d.ellipse((190, 770, 320, 890), fill=(206, 170, 146, 255))                      # your sleeping face
+            d.arc((215, 815, 255, 835), 10, 170, fill=(90, 60, 55, 255), width=4); d.arc((262, 815, 302, 835), 10, 170, fill=(90, 60, 55, 255), width=4)
+            d.chord((40, 860, 880, 1180), 180, 360, fill=(66, 72, 94, 255))              # duvet over you
+        shapes(img, roomd, blur=0.7)
+        # the window reflects the room: the doorway behind the photographer, and the photographer (the thing holding Dad's phone)
+        res = {}
+        tmp = img.copy()   # the reflection lives only inside the glass
+        shapes(tmp, lambda d: res.update(h=person(d, 640, 760, 470, kind="thing", tall=1.3, arms="down", fill=(150, 150, 152, 255))), alpha=0.75, blur=1.6)
+        img[184:687, 484:827] = tmp[184:687, 484:827] * 0.9
+        (hx, hy), hr = res["h"]
+        glow(img, 600, 395, 16, (255, 255, 250), 3.0); glow(img, 600, 395, 70, (255, 245, 230), 0.6)   # its phone's flash in the glass
+        eyes(img, hx, hy, hr, k=1.0, col=(255, 236, 205))
+        glow(img, 330, 900, 520, (255, 235, 210), 0.10, sy=0.8)
+        img *= np.clip(1.15 - ((np.mgrid[0:CH, 0:CW][1] - CW / 2) ** 2 / (CW * 0.75) ** 2
+                               + (np.mgrid[0:CH, 0:CW][0] - CH * 0.55) ** 2 / (CH * 0.8) ** 2), 0.3, 1)[..., None]
+        _stamp(img, "11 DEC '26  2:14 AM", CW - 50, 1170, 40)
+    img += (rng.standard_normal((CH, CW, 1)).astype(np.float32) * 0.025)                # film grain, baked into the photo
+    return np.clip(img, 0, 1)
+
+@lru_cache(maxsize=40)
+def _thumb(kind, m, hand, w, h, crop=False):
+    ph = _photo(kind, m, hand)
+    if crop:   # gallery tiles: centre-crop to the tile's aspect instead of squashing the photo
+        ch = int(CW * h / w); y0 = max(0, min(CH - ch, int(CH * 0.62 - ch / 2))); ph = ph[y0:y0 + ch]
+    return cv2.resize(ph, (w, h), interpolation=cv2.INTER_AREA)
+
+def _album_screen(P, t, w=520, h=1000):
+    """The phone screen: view 'grid' = the shared album 'Driveway 2026' (12 monthly thumbnails, sel = highlighted month,
+    new 0..1 = tonight's December photo uploads into the empty last cell); view 'photo' = one photo full width with its header."""
+    from PIL import ImageFont
+    scr = np.zeros((h, w, 3), np.float32) + np.array((0.035, 0.035, 0.045), np.float32)
+    try: fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30); fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 21)
+    except Exception: fb = fs = None
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    if P.get("view", "grid") == "grid":
+        d.text((24, 40), "Driveway 2026", fill=(240, 240, 245), font=fb); d.text((24, 84), "Shared album \u00b7 Dad", fill=(150, 155, 170), font=fs)
+        tw = (w - 24 * 2 - 8 * 2) // 3; th = int(tw * 1.15)
+        sel = P.get("sel", -1); nk = P.get("new", 0)
+        for i in range(12):
+            r_, c_ = divmod(i, 3); x = 24 + c_ * (tw + 8); y = 125 + r_ * (th + 8)
+            if y + th > h: break
+            if i < 11:
+                scr[y:y + th, x:x + tw] = _thumb("drive", i + 1, int(i == 10), tw, th, True)
+            else:
+                scr[y:y + th, x:x + tw] = 0.09
+                if nk > 0: scr[y:y + th, x:x + tw] = scr[y:y + th, x:x + tw] * (1 - nk) + _thumb("room", 12, 0, tw, th, True) * nk
+                else: d.text((x + tw / 2, y + th / 2), "+", fill=(120, 120, 130), font=fb, anchor="mm")
+            d.text((x + 8, y + th - 10), MONTHS[i], fill=(255, 255, 255, 230), font=fs, anchor="ls")
+            if abs(sel - i) < 0.5: d.rectangle((x - 3, y - 3, x + tw + 3, y + th + 3), outline=(255, 255, 255, 255), width=4)
+        if nk > 0:
+            d.rounded_rectangle((20, 8, w - 20, 78), 22, fill=(40, 42, 52, int(235 * min(1, nk * 2))))
+            d.text((w / 2, 43), "Dad added 1 photo \u00b7 now", fill=(240, 240, 245, int(255 * min(1, nk * 2))), font=fs, anchor="mm")
+    else:
+        kind = P.get("kind", "drive"); m = int(round(P.get("m", 1)))
+        ph = int(w * CH / CW)
+        y0 = 120
+        scr[y0:y0 + ph] = _thumb(kind, m, int(P.get("hand", 0)), w, ph)[:max(0, min(ph, h - y0))]
+        title = "Tonight" if kind == "room" else MONTH_NAMES[m - 1] + " 1"
+        d.text((24, 36), title, fill=(240, 240, 245), font=fb)
+        d.text((24, 78), "Added by Dad" + (" \u00b7 2 min ago" if kind == "room" else ""), fill=(150, 155, 170), font=fs)
+    a = np.asarray(lay, np.float32) / 255
+    scr = scr * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
+    return scr
+
+def sc_photos(P, t):
+    """Your phone at night, scrolling Dad's shared album 'Driveway 2026' (Reel 28 Monthly Photo). Same hand-held phone as the
+    video call (one source: the screen). Params: view grid|photo, sel, new (grid); kind drive|room, m, hand (photo);
+    glare 0..1 = a slow screen reflection sheen; flashk 0..1 = a camera flash going off behind YOU (white bloom from the top)."""
+    img = canvas((6, 7, 12), (3, 3, 5))
+    sway = math.sin(t * 0.9) * 4; bob = math.sin(t * 1.3) * 3
+    x0, y0, x1, y1 = 170 + sway, 190 + bob, 730 + sway, 1370 + bob
+    shapes(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, fill=(14, 14, 17, 255)))
+    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 70, outline=(70, 80, 110), width=3), 0.5, blur=2)
+    scr = _album_screen(P, t)
+    sx, sy = int(x0 + 20), int(y0 + 90)
+    sh_, sw_ = min(scr.shape[0], CH - sy), min(scr.shape[1], CW - sx)
+    img[sy:sy + sh_, sx:sx + sw_] = scr[:sh_, :sw_]
+    gk = P.get("glare", 0.5)
+    if gk > 0:   # a slow diagonal sheen sliding over the glass
+        gx = x0 + ((t * 70) % 900) - 200
+        add_layer(img, lambda d: d.polygon([(gx, y0), (gx + 90, y0), (gx - 260, y1), (gx - 350, y1)], fill=(255, 255, 255)), 0.035 * gk, blur=30)
+    glow(img, (x0 + x1) / 2, (y0 + y1) / 2, 520, (150, 150, 170), 0.18)
+    glow(img, (x0 + x1) / 2, y1 + 120, 300, (150, 150, 170), 0.15, sy=0.4)
+    def hands(d):
+        d.polygon([(0, CH), (0, 1180), (x0 - 10, y1 - 260), (x0 + 60, y1 - 200), (x0 + 90, y1 + 40), (300, CH)], fill=(10, 9, 11, 255))
+        d.polygon([(CW, CH), (CW, 1180), (x1 + 10, y1 - 260), (x1 - 60, y1 - 200), (x1 - 90, y1 + 40), (600, CH)], fill=(10, 9, 11, 255))
+        d.ellipse((x0 + 20, y1 - 250, x0 + 110, y1 - 160), fill=(10, 9, 11, 255)); d.ellipse((x1 - 110, y1 - 250, x1 - 20, y1 - 160), fill=(10, 9, 11, 255))
+    shapes(img, hands, blur=2.5)
+    add_layer(img, lambda d: (d.arc((x0 + 20, y1 - 250, x0 + 110, y1 - 160), 180, 320, fill=(130, 130, 160), width=5),
+                              d.arc((x1 - 110, y1 - 250, x1 - 20, y1 - 160), 220, 360, fill=(130, 130, 160), width=5)), 0.6, blur=3)
+    shapes(img, lambda d: d.polygon([(0, 1480), (CW, 1440), (CW, CH), (0, CH)], fill=(18, 20, 34, 255)), blur=8)   # duvet edge
+    fk = P.get("flashk", 0)
+    if fk > 0:
+        glow(img, CW / 2, -60, 520, (255, 250, 240), 1.2 * fk, sy=0.8)   # a flash from behind you: bright edge, not a white-out
+    particles(img, t, "dust", 30, (0, 0, CW, CH), seed=23, col=(170, 170, 200), s=0.3)
+    fog(img, t, 0.03)
+    return img
+
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -2219,7 +2399,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

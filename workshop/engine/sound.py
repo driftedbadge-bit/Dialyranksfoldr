@@ -259,6 +259,12 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 v = np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
                 e = np.minimum(1, tt / 0.06) * np.minimum(1, (d_ - tt) / 0.08)
                 add(lp(v * e, 18), at + k, 0.16); k += d_
+        elif name == "shutter":   # a phone camera shutter (2026-12-11, Reel 28): band-passed mechanical click pair (blade close + open,
+            # 85 ms apart, the second lower) over a very short air puff; lives 1.5-6 kHz so it reads on phone speakers
+            for off, g, fc in ((0, 0.9, [1800, 6000]), (0.085, 0.6, [1200, 4500])):
+                tt, e = env(0.035, 0.0003, 160)
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", fc) * e * 2.2 + np.sin(2 * np.pi * 3100 * tt) * e * 0.3, at + off, g * 0.55)
+            tt, e = env(0.12, 0.001, 30); add(_bq(rng.standard_normal(len(tt)), "bandpass", [500, 2500]) * e, at, 0.08)
         elif name == "click":   # a wall switch flipped: sharp double click
             for off, g in ((0, 0.7), (0.035, 0.4)):
                 tt, e = env(0.05, 0.0005, 120)

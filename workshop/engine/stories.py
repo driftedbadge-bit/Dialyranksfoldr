@@ -651,4 +651,32 @@ LULL2 = dict(
         dict(scene="videocall", text="Sing, and it sings *with* you. Turn around, and you'll see it.", cam=[1.45, 1.6, 0.6, 0.36], fx=["red"], p=dict(sing=0, door=1, fig=0, psz=2.3, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=1, clock=102), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2]
+# Reel 28 - Monthly Photo (horror, fresh Part 1, winning shape: Dad's private ritual - one photo of you at the end of the driveway on
+# the 1st of every month, in a shared album - and a pale thing one step closer in every photo; Dad has been away all December, yet
+# tonight a new photo uploads from his phone: you asleep, the thing reflected in your window holding his phone).
+# Format copied (formula only): the year-end "camera roll / month by month" scroll, told as a story = a built-in visual change per beat.
+# New noir scene `photos` (phone album grid + cached flash photos with date stamps), sfx `shutter`. Research rules: ~105 words,
+# end=3.0, "..." before the reveal, last shot back on tonight's photo (loop).
+PHOTO = dict(
+    slug="28-monthly-photo", style="noir", title="Monthly Photo", amb="bedroom", end=3.0,
+    choice=(("DELETE IT", "cross"), ("CALL DAD", "phone")),
+    shots=[
+        dict(scene="photos", hook="Don't open Dad's new photo. He's been away all month.", card="DAD'S AWAY ALL MONTH",
+             cam=[1.55, 1.7, 0.62, 0.4], fx=["shake"], sfx=["ping"], p=dict(view="photo", kind="room")),
+        dict(scene="photos", text="On the first of every month, Dad takes one photo of you at the end of the driveway.", cam=[1.0, 1.15, 0.5, 0.42], sfx=["shutter"], p=dict(view="grid", sel=-1)),
+        dict(scene="photos", text="Same spot. Same smile. Every month.", cam=[1.2, 1.35, 0.5, 0.55], sfx=["shutter"], p=dict(view="photo", kind="drive", m=2)),
+        dict(scene="photos", text="Tonight you scroll back through all of them.", cam=[1.1, 1.25, 0.5, 0.45], sfx=["cloth"], p=dict(view="grid", sel=[0, 10])),
+        dict(scene="photos", text="January... something pale, at the edge of the trees.", cam=[1.5, 1.9, [0.5, 0.62], [0.45, 0.33]], p=dict(view="photo", kind="drive", m=1)),
+        dict(scene="photos", text="April. It's at the fence.", cam=[1.4, 1.6, 0.56, 0.4], sfx=["tick"], p=dict(view="photo", kind="drive", m=4)),
+        dict(scene="photos", text="August. Halfway up the driveway.", cam=[1.3, 1.5, 0.55, 0.42], sfx=["tick"], p=dict(view="photo", kind="drive", m=8)),
+        dict(scene="photos", text="November... its hand is on your *shoulder.*", cam=[1.3, 1.6, 0.55, 0.45], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(view="photo", kind="drive", m=11, hand=1)),
+        dict(scene="photos", text="Dad's been away since the first. There *is* no December photo.", cam=[1.2, 1.4, 0.5, 0.62], p=dict(view="grid", sel=11)),
+        dict(scene="photos", text="Then one uploads. From *Dad's* phone.", cam=[1.3, 1.5, 0.62, 0.6], sfx=["ping"], p=dict(view="grid", sel=11, new=[0, 1])),
+        dict(scene="photos", text="It's you... asleep. In this bed. *Two minutes ago.*", cam=[1.1, 1.3, 0.4, 0.5], fx=["red"], p=dict(view="photo", kind="room")),
+        dict(scene="photos", text="And in your window, something is holding Dad's phone.", cam=[1.5, 1.85, 0.63, 0.41], fx=["red"], p=dict(view="photo", kind="room")),
+        dict(scene="photos", say="Smile, kiddo.", radio=True, cam=[1.6, 1.9, 0.63, 0.41], fx=["red"], p=dict(view="photo", kind="room")),
+        dict(scene="photos", text="Then the flash goes off. *Behind you.*", cam=[1.5, 1.65, 0.62, 0.4], fx=["red", "shake"], sfx=["shutter"], p=dict(view="photo", kind="room", flashk=[0, 0.3]), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO]
