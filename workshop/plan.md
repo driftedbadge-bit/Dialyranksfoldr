@@ -1,3 +1,5 @@
+# 2026-12-11 USER: stories only, no facts/rankings. Every slot below = a story; skip the ranks / quiz / would-you-rather fact items.
+
 # STYLE CHANGE 2026-12-09: every new Reel uses engine v2 (style="noir", engine/film2.py + engine/noir.py). The user found the old cartoon style sloppy. See README.md "Engine v2".
 
 # MIX CHANGE 2026-12-10 (user): every other Reel is a non-horror format (see README, bottom). Queue:

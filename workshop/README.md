@@ -145,3 +145,11 @@ kid (player silhouette with headset), lean (leans toward the screen), leds (RGB 
 confetti + light pulse for a number 1 reveal). Use it for any "most searched / most played / most watched X" ranking (Year in Search,
 Wrapped season), quizzes ("type this into Google") and internet-facts Reels. Sound: `amb="room"` (PC fan hum), sfx `keys` (typing + enter).
 Ranks template: shots without a `stat` no longer get counter ticks. New vote icons `check` and `cross` for YES / NO votes.
+
+
+## 2026-12-11 user direction: STORIES, NOT FACTS (overrides the 1:1 non-horror mix above)
+"Just make sure to do stories not facts." Every Reel is a narrated story. Default: horror stories in the winning shape (a trusted person
+or private family ritual that something else knows, ordinary home at night, impossibility in the first 2 s and visible in frame 1, binary
+vote at the end). Story-shaped formats copied from other creators are fine (POV, "5 stages of ...", choose-your-path, Part 2s). No ranked
+countdowns, fact videos, quizzes or "most searched" lists. The ranks template and the polar/desert/sky/gamer scenes stay in the engine
+(scenes can be reused as story locations), but do not make fact Reels with them.
