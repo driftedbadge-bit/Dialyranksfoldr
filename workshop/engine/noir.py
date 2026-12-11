@@ -875,7 +875,11 @@ def sc_porch(P, t):
     return img
 
 def sc_black(P, t):
+    """Text card. Never dead black (2026-12-11 quality pass): a faint breathing glow, slow dust and haze keep it alive."""
     img = canvas((3, 3, 5), (0, 0, 0))
+    glow(img, CW / 2, CH * 0.55, 700, P.get("tint", (40, 50, 90)), 0.10 * (0.8 + 0.2 * math.sin(t * 1.3)))
+    particles(img, t, "dust", n=28, seed=11, s=0.25)
+    fog(img, t, 0.03)
     if P.get("red", 0): glow(img, CW / 2, CH / 2, 600, (160, 10, 10), 0.3 * P["red"])
     return img
 
