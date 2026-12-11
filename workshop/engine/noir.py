@@ -1850,6 +1850,36 @@ def sc_roof(P, t):
     particles(out, t, "snow", 70, (x0b, y0, x1b, y1), col=(230, 235, 255), s=0.8)
     img[:] = img * (1 - m) + out * m
     img[:] = img * A + B                     # frost, glass streak, frame, moon shaft, blanket (static, folded into one affine map)
+    ok = eio_(P.get("open", 0.0))
+    if ok > 0:   # Part 2: the skylight swings open from the bottom: the lifted pane's edge catches the moon, the bottom of the opening
+        lift = 110 * ok                      # is raw night (no glass, no frost), and snow falls INTO the room onto your blanket
+        def gap(d):
+            d.polygon([(x0b + 18, y1 - lift), (x1b - 18, y1 - lift), (x1b - 6, y1 - 4), (x0b + 6, y1 - 4)], fill=(70, 82, 120, 255))
+        shapes(img, gap, alpha=0.85 * ok, blur=2)
+        add_layer(img, lambda d: d.line((x0b + 10, y1 - lift, x1b - 10, y1 - lift), fill=(215, 228, 255), width=7), 0.95 * ok, blur=2)   # lifted pane edge
+        glow(img, (x0b + x1b) / 2, y1 + 60, 300, (120, 150, 230), 0.28 * ok, sy=0.5)
+        particles(img, t, "snow", int(110 * ok) + 1, (x0b - 60, y1 - lift, x1b + 60, 1500), seed=21, col=(230, 236, 255), s=1.1 * ok)
+    ik = P.get("inside", 0.0)
+    if ik > 0:   # Part 2: it's in the room now, a long thin body bent in from the top-left, head hanging over your face
+        ln = eio_(P.get("lean", 0.0)); hx = 330 + 120 * ln + 8 * math.sin(t * 0.6); hy = 820 + 260 * ln; hr = 120 + 60 * ln
+        def body(d):
+            d.polygon([(-60, -40), (150, -40), (hx + hr * 0.45, hy - hr * 0.9), (hx - hr * 0.7, hy + hr * 0.1), (-60, 560)], fill=(2, 2, 4, 255))   # thin hunched torso
+            d.ellipse((hx - hr, hy - hr * 1.25, hx + hr, hy + hr * 1.25), fill=(2, 2, 4, 255))
+            ax, ay = 600, 1255                                                    # one long arm down to your pillow (where the bell sits)
+            ex_, ey_ = hx + hr * 1.6, hy + hr * 0.35                             # elbow up and out, wrist down: spider-like
+            d.line((hx + hr * 0.3, hy + hr * 0.6, ex_, ey_), fill=(2, 2, 4, 255), width=int(hr * 0.24))
+            d.line((ex_, ey_, ax, ay), fill=(2, 2, 4, 255), width=int(hr * 0.18))
+            for f in range(4):
+                a_ = math.radians(40 + f * 22); d.line((ax, ay, ax + math.cos(a_) * hr * 0.9, ay + math.sin(a_) * hr * 0.9), fill=(2, 2, 4, 255), width=int(hr * 0.07))
+        shapes(img, body, alpha=ik, blur=1.5)
+        add_layer(img, lambda d: d.arc((hx - hr, hy - hr * 1.25, hx + hr, hy + hr * 1.25), 280, 400, fill=(150, 175, 240), width=6), 0.7 * ik, blur=3)   # moon rim
+        add_layer(img, lambda d: d.line((150, -40, hx + hr * 0.45, hy - hr * 0.9), fill=(120, 145, 220), width=5), 0.45 * ik, blur=4)   # moonlit spine
+        eyes(img, hx, hy + hr * 0.1, hr * 0.9, P.get("feyes", 0.0) * ik)
+    pb = P.get("pbell", 0.0)
+    if pb > 0:   # Dad's sleigh bell set down on your pillow, lit by the moon shaft
+        ang = P.get("ring", 0.0) * 0.5 * math.sin(t * 9.0) * math.exp(-((t * 0.7) % 1.6))
+        glow(img, 640, 1360, 120, (120, 150, 230), 0.25 * pb, sy=0.4)
+        _sleigh_bell(img, 640, 1300, 46, ang, pb)
     if P.get("lamp", 0): glow(img, 90, 1450, 90, (255, 170, 90), 0.7 * P["lamp"])
     particles(img, t, "dust", 40, (0, 1000, CW, 1500), seed=7, col=(180, 190, 240), s=0.35)
     fog(img, t, 0.03)

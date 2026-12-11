@@ -223,3 +223,10 @@ scene (no loop) and no "..." pause in/right before the first flash reveal. Short
   frost noise, and the whole post chain (frost tint, glass streak, frame, moon shaft, blanket). The post chain is only `img*(1-a)+c*a`
   and `img+a` ops, so it folds EXACTLY into one per-pixel affine map `img*A + B` (A, B found by running it on all-0 and all-1 images).
   Output is identical (max diff 2e-7); 0.87 -> 0.43 s/frame. Use the same trick on any scene whose foreground overlays don't move.
+
+## Roof scene Part 2 states + stills PART (2026-12-11 15:40 UTC, Reel 29 Sleigh Bell P2)
+- `roof` params: open 0..1 (skylight pane lifts from the bottom: moonlit lifted edge, a band of raw night with no glass/frost, snow falls
+  INTO the room onto the blanket), inside 0..1 (the thing is in the attic: thin hunched torso bent in from the ceiling, head hanging over
+  you with a moon rim, one spider arm down to your pillow; lean 0..1 brings the head closer), pbell 0..1 (Dad's sleigh bell lying on
+  your pillow under its fingers; ring swings it). Static layers stay cached, so the 49 s Reel rendered in ~15 min.
+- `PART=2 python3 engine/stills.py <slug> <dir>`: stills.py now honours PART (Part 2s share the Part 1 slug; before, it always drew Part 1).

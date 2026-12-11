@@ -679,4 +679,29 @@ PHOTO = dict(
         dict(scene="photos", text="Then the flash goes off. *Behind you.*", cam=[1.5, 1.65, 0.62, 0.4], fx=["red", "shake"], sfx=["shutter"], p=dict(view="photo", kind="room", flashk=[0, 0.3]), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO]
+# Reel 29 - Sleigh Bell Part 2 (PRETEND won 2-0; Sleigh Bell P1 had the best average hold we've had, 20-31 s). Christmas Eve ritual
+# continues: you pretend to sleep, the skylight opens, the thing comes INTO the attic room, says Dad's line over your bed; then the real
+# Dad calls up from the couch downstairs (he heard the bell too), and it sets Dad's bell on your pillow and rings it once by your ear.
+# New roof params: open (skylight swings open, snow falls into the room), inside (it's in the room, bent over your bed), pbell (bell
+# on your pillow). Research rules: ~105 words, end=3.0, "..." before the reveal, last shot = hook framing (loop), amb_map.
+BELL2 = dict(
+    slug="24-sleigh-bell", part=2, style="noir", title="Sleigh Bell", amb="bedroom", amb_map=True, end=3.0, pron={"santa's": "sˈæntəz"},
+    choice=(("OPEN YOUR EYES", "eye"), ("STAY STILL", "sleep")),
+    shots=[
+        dict(scene="roof", hook="Don't open your eyes. Dad's bell is on your pillow.", card="IT'S IN YOUR ROOM",
+             cam=[1.35, 1.5, 0.5, 0.62], fx=["shake"], sfx=["bell"], p=dict(open=1, inside=1, feyes=1, lean=0.7, pbell=1, ring=1, prints=1)),
+        dict(scene="roof", text="You voted *pretend.* So you shut your eyes and breathe slow.", cam=[1.1, 1.25, 0.5, 0.45], sfx=["cloth"], p=dict(fig=1, feyes=1, bell=1, prints=1, lean=0.8, hand=1)),
+        dict(scene="roof", text="The bell stops. Then... the skylight latch *clicks.*", cam=[1.3, 1.5, 0.5, 0.55], sfx=["latch"], p=dict(fig=[1, 0], prints=1, open=[0, 0.4])),
+        dict(scene="roof", text="Cold air pours in. Snow lands on your blanket.", cam=[1.15, 1.3, 0.5, 0.65], amb="wind", p=dict(prints=1, open=[0.4, 1])),
+        dict(scene="roof", text="Then... something drops onto the floor by your bed. *Bare feet.*", cam=[1.2, 1.4, 0.35, 0.6], flash=True, fx=["shake"], sfx=["thud_wood", "sting"],
+             p=dict(prints=1, open=1, inside=[0, 1], feyes=[0, 1], lean=0.1)),
+        dict(scene="roof", text="It leans over you. Its breath is *freezing.*", cam=[1.35, 1.6, 0.4, 0.6], fx=["red"], sfx=["steps_slow"], p=dict(prints=1, open=1, inside=1, feyes=1, lean=[0.1, 0.7])),
+        dict(scene="roof", say="Santa's here, kiddo. Go to sleep.", radio=True, cam=[1.55, 1.8, 0.45, 0.6], fx=["red"], p=dict(prints=1, open=1, inside=1, feyes=1, lean=0.7)),
+        dict(scene="stairview", text="Then, from the couch downstairs... *Dad's* real voice.", cam=[1.05, 1.2, 0.5, 0.6], amb="house", p=dict(tree=1, eyes=1)),
+        dict(scene="stairview", say="Kiddo? Did you hear the bell too?", cam=[1.2, 1.35, 0.5, 0.62], p=dict(tree=1, eyes=1)),
+        dict(scene="roof", text="The thing goes *still.* Then it sets Dad's bell on your pillow...", cam=[1.3, 1.5, 0.55, 0.7], fx=["red"], p=dict(prints=1, open=1, inside=1, feyes=1, lean=0.7, pbell=[0, 1])),
+        dict(scene="roof", text="...and rings it *once.* Right next to your ear.", cam=[1.6, 1.85, 0.62, 0.78], fx=["red", "shake"], sfx=["bell"], p=dict(prints=1, open=1, inside=1, feyes=1, lean=0.7, pbell=1, ring=1)),
+        dict(scene="roof", text="Dad's on the stairs now. And it hasn't moved.", cam=[1.35, 1.5, 0.5, 0.62], fx=["red"], sfx=["steps"], p=dict(open=1, inside=1, feyes=1, lean=0.7, pbell=1, prints=1), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2]

@@ -1,4 +1,4 @@
-"""One still per shot for review before animating: python3 engine/stills.py <slug> <outdir> [u=0.8]
+"""One still per shot for review before animating: [PART=n] python3 engine/stills.py <slug> <outdir> [u=0.8]
 Interpolates [a, b] params at u, renders the noir scene (no captions), saves still-NN.jpg + a stills sheet."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -7,7 +7,8 @@ import noir
 from stories import STORIES
 slug, out = sys.argv[1], sys.argv[2]; u = float(sys.argv[3]) if len(sys.argv) > 3 else 0.8
 os.makedirs(out, exist_ok=True)
-S = [s for s in STORIES if s["slug"] == slug][0]
+part = os.environ.get("PART")   # Part 2s share the slug: PART=2 picks the right story
+S = [s for s in STORIES if s["slug"] == slug and (not part or str(s.get("part", 1)) == part)][0]
 ims = []
 for i, sh in enumerate(S["shots"]):
     P = {k: (v[0] + (v[1] - v[0]) * u if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) else v)

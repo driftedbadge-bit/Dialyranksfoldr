@@ -1,0 +1,13 @@
+clipping: 0
+(0.02, 'bell', np.float64(-2.0), np.float64(-16.1), 1836, np.float64(-17.9), 'HOT')
+(3.84, 'cloth', np.float64(-3.0), np.float64(-15.7), 2488, np.float64(-17.8), 'HOT')
+(8.23, 'latch', np.float64(-2.2), np.float64(-15.9), 2994, np.float64(-18.3), 'HOT')
+(15.75, 'thud_wood', np.float64(-0.3), np.float64(-12.7), 3870, np.float64(-16.7), 'HOT')
+(15.75, 'sting', np.float64(-0.3), np.float64(-12.7), 3870, np.float64(-16.7), 'HOT')
+(15.73, 'whoosh', np.float64(-0.3), np.float64(-12.8), 3870, np.float64(-16.8), 'HOT')
+(15.13, 'hush', np.float64(-9.9), np.float64(-28.9), 2690, np.float64(-29.7), 'ok')
+(19.92, 'steps_slow', np.float64(-4.6), np.float64(-16.7), 1789, np.float64(-22.1), 'ok')
+(38.8, 'bell', np.float64(-3.9), np.float64(-17.4), 2250, np.float64(-22.2), 'ok')
+(42.17, 'steps', np.float64(-2.2), np.float64(-14.4), 2211, np.float64(-16.6), 'HOT')
+(45.81, 'boom', np.float64(-4.2), np.float64(-16.8), 2973, np.float64(-24.1), 'ok')
+(45.91, 'whoosh', np.float64(-6.6), np.float64(-20.6), 2652, np.float64(-24.8), 'ok')
