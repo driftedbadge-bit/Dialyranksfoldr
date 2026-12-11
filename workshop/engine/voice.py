@@ -136,6 +136,10 @@ def _entry(e, pos=None):
 SUBJ = {"i", "you", "we", "they", "he", "she", "it", "dad", "mom", "who", "grandma", "grandpa", "nobody", "someone", "something"}
 AUX = {"to", "will", "would", "can", "could", "should", "must", "don't", "didn't", "won't", "can't", "please", "let", "never", "just", "slowly", "quickly"}
 DET = {"the", "a", "your", "his", "her", "my", "their", "its", "it", "them", "him", "me", "us", "that", "this", "every", "up", "in", "behind", "off"}
+LIVE_ADJ_NEXT = {"camera", "cameras", "feed", "stream", "streams", "wire", "wires", "broadcast", "footage", "bait", "audience", "music",
+                 "tv", "show", "video", "call", "chat", "round", "rounds", "ammo", "coals", "coal", "oak", "on", "map", "update", "updates"}
+LIVES_NOUN_PREV = {"their", "our", "your", "my", "his", "her", "its", "whose", "nine", "two", "three", "many", "saved", "save", "saves",
+                   "risk", "risked", "own", "the", "ruined", "changed", "real", "past", "other", "both", "all", "whole", "entire", "of"}
 PAST = {"had", "has", "have", "i've", "you've", "we've", "they've", "was", "were", "been", "already", "is", "are"}
 
 def _hetero(lw, prev, nxt):
@@ -146,9 +150,9 @@ def _hetero(lw, prev, nxt):
         if prev in AUX or prev in SUBJ or nxt in DET or prev in {"door", "doors", "eyes"}: return ["VERB"]
         return None
     if lw in ("closes", "closed", "closing"): return None
-    if lw == "live":
-        if prev in AUX or prev in SUBJ or prev in {"still", "who", "that", "things", "people"}: return ["VERB"]
-        return None
+    if lw == "live":  # 2026-12-11 21:55 UTC: verb unless it's the adjective (a live camera, it's live, go live on air)
+        if nxt in LIVE_ADJ_NEXT or prev in {"a", "is", "was", "are", "were", "it's", "go", "goes", "went", "going", "gone", "being"}: return None
+        return ["VERB"]
     if lw == "tear":
         if nxt in {"up", "open", "off", "down", "apart", "it", "the", "through", "out"} or prev in AUX: return ["VERB"]
         return None
@@ -160,8 +164,8 @@ def _hetero(lw, prev, nxt):
         return None
     if lw in ("object", "record", "present", "content", "desert", "project", "subject", "refuse", "permit"):
         return ["VERB"] if (prev in AUX or prev in SUBJ) else None
-    if lw == "lives":
-        return ["VERB"] if (prev in SUBJ or prev in {"still", "who", "that"}) else None
+    if lw == "lives":  # 2026-12-11 21:55 UTC: "No one lives out here" was read as the noun (lIvz); noun only after owners/numbers
+        return None if prev in LIVES_NOUN_PREV else ["VERB"]
     # 2026-12-11 17:40 UTC heteronym pass (test sentences in README "Function words + heteronyms")
     if lw == "wound":  # past of wind (wound the music box / wound up) vs injury (the wound)
         if prev in SUBJ or prev in {"was", "were", "got", "had", "been", "be", "is", "and", "then"} or nxt in {"up", "around", "round", "through", "its", "his", "her", "their", "the", "back", "down", "tight"}: return ["VBD"]
@@ -236,16 +240,23 @@ def _word(w, prev="", nxt=""):
             for c in cands:
                 b = _lookup(c)
                 if b:
-                    if fn: return fn(b)
-                    return _past(b) if suf == "ed" else _plural(b)
+                    r = fn(b) if fn else (_past(b) if suf == "ed" else _plural(b))
+                    _guess(lw, r, f"{c}+{suf}"); return r
     # compound words the dictionary misses (Pinecrest = pine + crest): second part gets secondary stress
     for i in range(3, len(lw) - 2):
         a, b = _lex.get(lw[:i]), _lex.get(lw[i:])
         if a and b and _entry(a) and _entry(b):
-            return _entry(a) + _entry(b).replace("ˈ", "ˌ")
+            r = _entry(a) + _entry(b).replace("ˈ", "ˌ")
+            _guess(lw, r, f"{lw[:i]}+{lw[i:]}"); return r
     return None
 
 MISSING = []
+# words NOT in the dictionary that we built from a stem+suffix or a compound split (2026-12-11 21:50 UTC): these are where
+# "the words are sometimes wrong" comes from (e.g. a bad compound split), so run.py's DRY voice check lists them for a human-style
+# look, and voice_audit.py sweeps every story. Fix a wrong one with EXTRA (global) or pron= (one story).
+GUESSED = {}
+def _guess(w, ph, how):
+    GUESSED.setdefault(w, (ph, how))
 
 def phonemize(text):
     _load()

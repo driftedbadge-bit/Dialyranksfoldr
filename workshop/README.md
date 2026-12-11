@@ -264,3 +264,11 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
   its trailing intonation) with DOT_PAUSE = 0.45 s between them (+ the 0.25 s voice tail = ~0.7 s of room tone). Caption words are
   timed per part, so captions stay in sync after the pause. A leading "...and" is unaffected. DRY voice check unchanged.
 - Re-rendered Sleigh Bell P2 and Pickle with it (next two posts).
+
+## Voice audit: guessed words + heteronyms (2026-12-11 21:55 UTC)
+- `python3 engine/voice_audit.py` sweeps every line of every story and prints (1) words NOT in the dictionary that voice.py built from
+  stem+suffix or a compound split ("GUESSED"), and (2) every word with more than one real reading (stress-only variants skipped) with
+  its neighbours and the reading chosen. First sweep: 9 guesses (all fine except "halley" in a shelved fact Reel) and one real bug:
+  "No one lives out here" (Footprints) was read as the noun lIvz. Fixed: `lives` is the verb unless an owner/number comes first
+  (their/nine/saved lives); `live` is the verb unless it's the adjective (a live camera, it's live, go live). voice_test 14/14.
+- run.py's DRY voice check now also prints every GUESSED word for the Reel being rendered: look at each before rendering.

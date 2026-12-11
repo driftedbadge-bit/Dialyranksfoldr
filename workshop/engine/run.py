@@ -8,12 +8,14 @@ for S in STORIES:
     import voice, re as _re
     voice.PRON.clear(); voice.PRON.update({k.lower(): v for k, v in S.get("pron", {}).items()})
     lines = [sh[k] for sh in S["shots"] for k in ("hook", "text", "say") if sh.get(k)]
-    del voice.MISSING[:]
+    del voice.MISSING[:]; voice.GUESSED.clear()
     for ln in lines:
         said = voice.clean(ln)
         if _re.search(r"\d", said): voice.MISSING.append("digits in: " + said)
         voice.phonemize(said)
         if os.environ.get("SHOW_VOICE"): print("  SAY:", said)
+    for w, (ph, how) in sorted(voice.GUESSED.items()):
+        print("  GUESSED (not in dictionary, check it):", w, "->", ph, "(" + how + ")")
     if voice.MISSING and not os.environ.get("VOICE_OK"):
         print("STOP: the narrator can't pronounce", voice.MISSING, "- add pron={...} to the story or reword (VOICE_OK=1 to force)"); sys.exit(2)
     # story lint (research rules): dead black shots, hook card length, word count, loop, pause before the reveal

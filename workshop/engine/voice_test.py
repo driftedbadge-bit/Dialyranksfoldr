@@ -15,6 +15,10 @@ CASES = [
     ("A man stood there. Plan A.", ["ɐ mˈæn", "plˈæn ˈA"], []),
     ("Close the door. It's close.", ["klˈOz", "klˈOs"], []),
     ("I read it last night.", ["ɹˈɛd"], []),
+    ("No one lives out here. Nobody lives there.", ["lˈɪvz"], ["lˈIvz"]),
+    ("Cats have nine lives. It saved their lives.", ["lˈIvz"], ["lˈɪvz"]),
+    ("You'll live. Where we live.", ["lˈɪv"], ["lˈIv"]),
+    ("A live camera. The feed is live.", ["lˈIv"], ["lˈɪv"]),
 ]
 
 fails = 0
