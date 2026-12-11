@@ -611,7 +611,7 @@ ICE = dict(
     choice=(("RUN", "run"), ("DON'T MOVE", "hand")),
     shots=[
         dict(scene="pond", hook="Don't step on the ice. Dad's stomp came from under it.", card="IT CAME FROM UNDER",
-             cam=[1.4, 1.55, 0.5, 0.5], fx=["shake"], sfx=["ice_thump"], p=dict(view="bank", dad=1, under=1, near=0.45, crack=[0.2, 0.5], feyes=0.7, beam=1, thumps=(0.32, 0.87))),
+             cam=[1.4, 1.55, 0.5, 0.55], fx=["shake"], sfx=["ice_thump"], p=dict(view="bank", dad=1, under=1, near=0.62, crack=[0.1, 0.3], feyes=1.0, beam=1, thumps=(0.32, 0.87))),
         dict(scene="pond", text="Every winter, Dad walks out on the pond first.", cam=[1.0, 1.15, 0.5, 0.45], sfx=["steps_snow"], p=dict(view="bank", dadice=1)),
         dict(scene="pond", text="*Two* stomps means the ice is safe.", cam=[1.3, 1.45, 0.52, 0.5], sfx=["ice_thump"], p=dict(view="bank", dadice=1, thumps=(0.32, 0.87))),
         dict(scene="pond", text="Tonight he's still on the bank, lacing his boots. Right next to you.", cam=[1.05, 1.2, 0.35, 0.55], sfx=["cloth"], p=dict(view="bank", dad=1)),

@@ -2008,18 +2008,23 @@ def _under_ice(img, x, y, s, t, k=1.0, scarf=1.0, feyes=0.0, reach=0.5):
                 a = math.radians(90 + sd * (f * 16 - 26)); L = 36 * s
                 d.line((ex, ey, ex + math.cos(a) * L, ey + math.sin(a) * L * q * 1.6), fill=c, width=max(2, int(6 * s)))
         d.ellipse((x - 34 * s + wob, y - 30 * s * q * 1.8, x + 34 * s + wob, y + 34 * s * q * 1.8), fill=c)         # head, face up against the ice
-    shapes(img, body, alpha=0.48 * k, blur=max(2, int(4 * s)))
+    shapes(img, body, alpha=0.58 * k, blur=max(2, int(3 * s)))
+    # dark hair fanned out around the head (floating under the ice) so the head reads as a head against the pale body
+    shapes(img, lambda d: [d.line((x + wob + math.cos(a) * 30 * s, y + math.sin(a) * 30 * s * q * 1.8, x + wob + math.cos(a + 0.25 * math.sin(t + a)) * 66 * s, y + math.sin(a) * 66 * s * q * 1.8), fill=(18, 22, 34, 255), width=max(3, int(9 * s))) for a in np.linspace(math.pi * 0.08, math.pi * 0.92, 9)],
+           alpha=0.55 * k, blur=max(1, int(2 * s)))
+    # the face itself, paler than the body (it is pressed hardest against the ice) so the head reads at phone size
+    shapes(img, lambda d: d.ellipse((x - 30 * s + wob, y - 27 * s * q * 1.8, x + 30 * s + wob, y + 31 * s * q * 1.8), fill=(150, 166, 192, 255)), alpha=0.5 * k, blur=max(1, int(2 * s)))
     shapes(img, lambda d: [d.polygon([(x + sd * 6 * s, y - 320 * s * q), (x + sd * 26 * s, y - 320 * s * q), (x + sd * 24 * s, y - 470 * s * q), (x + sd * 10 * s, y - 470 * s * q)], fill=c) for sd in (-1, 1)],
            alpha=0.28 * k, blur=max(3, int(7 * s)))   # legs: deeper under the ice, so fainter and softer
-    shapes(img, lambda d: [d.ellipse((x + sx * 11 * s - 7 * s + wob, y - 2 * s, x + sx * 11 * s + 7 * s + wob, y + 9 * s), fill=(30, 40, 60, 255)) for sx in (-1, 1)] +
-           [d.ellipse((x - 8 * s + wob, y + 16 * s, x + 8 * s + wob, y + 23 * s), fill=(40, 50, 70, 255))], alpha=0.7 * k, blur=max(1, int(2 * s)))  # sockets + mouth
+    shapes(img, lambda d: [d.ellipse((x + sx * 11 * s - 7 * s + wob, y - 2 * s, x + sx * 11 * s + 7 * s + wob, y + 9 * s), fill=(14, 18, 30, 255)) for sx in (-1, 1)] +
+           [d.ellipse((x - 8 * s + wob, y + 16 * s, x + 8 * s + wob, y + 23 * s), fill=(40, 50, 70, 255))], alpha=0.85 * k, blur=max(1, int(1.5 * s)))  # sockets + mouth
     if scarf > 0:
         shapes(img, lambda d: [d.ellipse((x - 36 * s, y + 10 * s * q, x + 36 * s, y + 40 * s * q), fill=(160, 26, 32, 255)),
                                d.polygon([(x + 14 * s, y + 30 * s * q), (x + 32 * s, y + 30 * s * q), (x + 52 * s + wob, y + 170 * s * q), (x + 32 * s + wob, y + 172 * s * q)], fill=(150, 24, 30, 255))],
                alpha=0.8 * k * scarf, blur=max(1, int(2.5 * s)))
-    glow(img, x, y - 100 * s * q, 160 * s, (90, 120, 170), 0.12 * k, sy=0.45)   # cold sheen where it presses on the ice
+    glow(img, x, y - 100 * s * q, 160 * s, (90, 120, 170), 0.07 * k, sy=0.45)   # cold sheen where it presses on the ice
     if feyes > 0:
-        for sx in (-1, 1): glow(img, x + sx * 11 * s + wob, y + 3 * s, 3.5 * s, (225, 240, 255), 2.2 * feyes * k); glow(img, x + sx * 11 * s + wob, y + 3 * s, 14 * s, (180, 210, 255), 0.3 * feyes * k)
+        for sx in (-1, 1): glow(img, x + sx * 11 * s + wob, y + 3 * s, 2.4 * s, (225, 240, 255), 1.6 * feyes * k); glow(img, x + sx * 11 * s + wob, y + 3 * s, 7 * s, (180, 210, 255), 0.18 * feyes * k)   # smaller so the face keeps its features
 
 def _cracks(img, x, y, s, amt, seed=4):
     """White fracture lines radiating from (x, y); amt 0..1 grows them outward (ice giving way)."""
@@ -2097,7 +2102,7 @@ def sc_pond(P, t):
         hx, hy = 225, 1060
         if bk > 0:   # flashlight cone across the ice onto the shape
             add_layer(img, lambda d: d.polygon([(hx, hy - 6), (hx, hy + 6), (ux + 120 * us, uy + 20), (ux - 120 * us, uy - 20)], fill=(200, 205, 225)), 0.20 * bk, blur=14)
-            glow(img, ux, uy - 60 * us, 150 * us, (230, 232, 245), 0.22 * bk, sy=0.4)
+            glow(img, ux, uy - 20 * us, 120 * us, (230, 232, 245), 0.09 * bk, sy=0.4)   # 2026-12-11: was 0.22 at chest -> blew the body into a white blob
         def dadfig(d):
             (hx_, hy_), hr_ = person(d, 110, 1760, 1080, kind="adult", fill=(4, 5, 8, 255), rim=(60, 80, 130, 255), side=1, head_tilt=0.3 * bk)
             d.chord((hx_ - hr_ * 1.08, hy_ - hr_ * 1.45, hx_ + hr_ * 1.08, hy_ + hr_ * 0.55), 180, 360, fill=(4, 5, 8, 255))   # winter beanie
