@@ -15,7 +15,8 @@ def env(d, a=0.005, r=8):
 # pattern plus a filtered decaying-noise tail puts it in a space. rt = RT60 in s, wet = send level, damp = tail low-pass (Hz).
 ROOMS = {"bedroom": dict(rt=0.45, wet=0.20, damp=4500, pre=0.008), "room": dict(rt=0.5, wet=0.18, damp=5000, pre=0.010),
          "wind": dict(rt=1.6, wet=0.12, damp=3000, pre=0.030), "night": dict(rt=1.4, wet=0.14, damp=3500, pre=0.025),
-         "forest": dict(rt=1.2, wet=0.12, damp=3000, pre=0.020), "street": dict(rt=0.9, wet=0.14, damp=4000, pre=0.015)}
+         "forest": dict(rt=1.2, wet=0.12, damp=3000, pre=0.020), "street": dict(rt=0.9, wet=0.14, damp=4000, pre=0.015),
+         "storm": dict(rt=0.7, wet=0.20, damp=4000, pre=0.012)}
 
 def _bq(x, kind, f, order=2):
     from scipy.signal import butter, sosfilt
@@ -123,6 +124,14 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
     elif kind == "night":  # open field on a cold clear night: a faint breath of air, far-off highway hush, very low
         sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)
         out += (lp(noise, 60) * 0.35 + lp(rng.standard_normal(n), 400) * 0.06) * sway * 0.18
+    elif kind == "storm":  # inside a house in a winter storm, power out (no fridge/HVAC hum): wind pressing on the walls in
+        # slow gusts, a thin whistle through a window gap that rises with each gust, and the odd soft thump of snow off the roof
+        gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 1.5 * np.sin(2 * np.pi * 0.019 * t)), 0, 1) ** 1.5
+        body = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [380, 1400]) * 0.25
+        whistle = _bq(rng.standard_normal(n), "bandpass", [690, 740], 2) * 2.2
+        out += (body * (0.35 + 0.65 * gust) + whistle * gust ** 2) * 0.16
+        for i in range(int(total / 9)):
+            tt, e = env(0.5, 0.01, 7); add(_bq(rng.standard_normal(len(tt)), "lowpass", 300) * e, rng.uniform(2, total - 2), 0.10)
     # ---- events go on their own bus (2026-12-11): filtered, placed in a small room with a reverb tail, then mixed back
     amb = out.copy(); out[:] = 0
     for at, name, dur in events:
@@ -322,6 +331,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 g = (0.16 if j == 0 else 0.10) * (0.8 + 0.4 * rng.random())
                 add((sig * np.minimum(1, tt / 0.0015) + click * 0.8), at2, g)
                 at2 += rng.uniform(0.07, 0.13)
+        elif name == "match":   # striking a match: 2 dry scratches on the box, a crackling flare that whooshes up, then a soft flutter
+            for j, (d_, g_) in enumerate(((0.07, 0.10), (0.11, 0.16))):
+                tt, e = env(d_, 0.002, 25)
+                grit = _bq(rng.standard_normal(len(tt)), "bandpass", [1500, 6000]) * (rng.random(len(tt)) > 0.6)
+                add(grit * e, at + j * 0.16, g_)
+            tt = np.arange(int(0.7 * SR)) / SR; sw = np.minimum(1, tt / 0.05) * np.exp(-tt * 4.5)
+            flare = _bq(rng.standard_normal(len(tt)), "bandpass", [300, 3500]) * sw
+            crack = rng.standard_normal(len(tt)) * (rng.random(len(tt)) > 0.997) * np.exp(-tt * 6)
+            add(flare + crack * 0.8, at + 0.33, 0.20)
+            tt = np.arange(int(1.2 * SR)) / SR
+            add(_bq(rng.standard_normal(len(tt)), "lowpass", 250) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * tt)) * np.exp(-tt * 2), at + 0.6, 0.12)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":

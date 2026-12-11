@@ -1798,6 +1798,145 @@ def sc_roof(P, t):
     fog(img, t, 0.03)
     return img
 
+# ------------------------------------------------------------------ Reel 25 Candle (2026-12-11)
+def storm_snow(img, t, n=140, box=(0, 0, CW, CH), wind=0.6, seed=5, s=0.7, near=0):
+    """Wind-driven snow: flakes fall at a slant (wind 0..1), gusting; `near` big soft flakes drift past the lens (depth)."""
+    rng = np.random.default_rng(seed); x0, y0, x1, y1 = box; W_, H_ = x1 - x0, y1 - y0
+    xs = rng.uniform(0, W_, n); ys = rng.uniform(0, H_, n); sp = rng.uniform(0.6, 1.6, n)
+    gust = 1 + 0.35 * math.sin(t * 0.9) + 0.15 * math.sin(t * 2.3)
+    for i in range(n):
+        y = (ys[i] + t * 140 * sp[i]) % H_; x = (xs[i] + t * 220 * wind * sp[i] * gust + math.sin(t * 1.7 + i) * 8) % W_
+        glow(img, x0 + x, y0 + y, 1.2 + sp[i] * 1.3, (225, 232, 255), s * (0.55 + 0.45 * sp[i] / 1.6))
+    for i in range(near):
+        y = (rng.uniform(0, H_) + t * 260) % H_; x = (rng.uniform(0, W_) + t * 400 * wind * gust) % W_
+        glow(img, x0 + x, y0 + y, 9 + 6 * rng.random(), (200, 210, 240), 0.18)
+
+def candle_flame(img, x, y, sc, t, k=1.0, blown=0.0):
+    """One candle: wax stick + brass dish, a flickering teardrop flame and its warm light (the scene's only warm source).
+    sc = size scale (perspective), k = lit 0..1, blown 0..1 bends the flame sideways and thins it (someone breathing on it)."""
+    fl = (0.82 + 0.10 * math.sin(t * 23) + 0.06 * math.sin(t * 41 + 1.3) + 0.05 * math.sin(t * 7.1)) * k
+    shapes(img, lambda d: [d.rounded_rectangle((x - 9 * sc, y, x + 9 * sc, y + 58 * sc), int(3 * sc), fill=(40, 30, 22, 255)),
+                           d.ellipse((x - 30 * sc, y + 52 * sc, x + 30 * sc, y + 66 * sc), fill=(26, 20, 14, 255))])
+    if k <= 0: return
+    add_layer(img, lambda d: d.rounded_rectangle((x - 9 * sc, y, x + 9 * sc, y + 58 * sc), int(3 * sc), fill=(150, 110, 70)), 0.55 * fl, blur=2)   # lit wax
+    add_layer(img, lambda d: d.arc((x - 30 * sc, y + 52 * sc, x + 30 * sc, y + 66 * sc), 180, 360, fill=(200, 150, 80), width=max(2, int(3 * sc))), 0.6 * fl, blur=1)
+    sway = math.sin(t * 5.3) * 2.5 * sc + blown * 14 * sc
+    fx, fy = x + sway, y - 20 * sc * (1 - 0.4 * blown)
+    add_layer(img, lambda d: d.ellipse((fx - 6 * sc, fy - 17 * sc, fx + 6 * sc, fy + 12 * sc), fill=(255, 210, 140)), 1.3 * fl, blur=max(1, int(2 * sc)))
+    glow(img, fx, fy + 2 * sc, 4 * sc, (255, 245, 220), 2.2 * fl)
+    glow(img, fx, fy, 60 * sc, (255, 170, 80), 0.55 * fl)
+    glow(img, fx, fy, 260 * sc, (255, 140, 60), 0.16 * fl)
+
+def _dad_flashlight(img, x, fy, h, t, look=0.0, shovel=1.0, k=1.0):
+    """Dad out in the storm: small adult silhouette with a shovel and a flashlight. look 0..1 swings the beam up at the house."""
+    shapes(img, lambda d: person(d, x, fy, h, kind="adult", arms="down", fill=(6, 7, 12, 255)), alpha=k)
+    if shovel > 0:
+        dig = math.sin(t * 2.2) * 0.5 * (1 - look)
+        shapes(img, lambda d: [d.line((x + h * 0.12, fy - h * 0.45, x + h * (0.42 + 0.06 * dig), fy - h * 0.02), fill=(8, 8, 12, 255), width=max(2, int(h * 0.03))),
+                               d.polygon([(x + h * (0.38 + 0.06 * dig), fy - h * 0.04), (x + h * (0.52 + 0.06 * dig), fy - h * 0.06), (x + h * (0.5 + 0.06 * dig), fy + h * 0.03), (x + h * (0.36 + 0.06 * dig), fy + h * 0.03)], fill=(8, 8, 12, 255))], alpha=k)
+    hx, hy = x - h * 0.14, fy - h * 0.5
+    ang = math.radians(60 - 150 * eio_(look) + 8 * math.sin(t * 1.3))   # 60 deg = down at the snow; -90 = straight up at us
+    L = h * (2.2 + 1.5 * look)
+    ex, ey = hx + math.cos(ang) * L * (1 - look * 0.6), hy + math.sin(ang) * L
+    add_layer(img, lambda d: d.polygon([(hx, hy - 3), (hx, hy + 3), (ex + h * 0.6, ey), (ex - h * 0.6, ey)], fill=(170, 185, 230)), 0.32 * k, blur=int(h * 0.12) + 2)
+    if look < 0.5: glow(img, ex, ey, h * 0.6, (200, 210, 255), 0.35 * k * (1 - look * 2), sy=0.35)
+    glow(img, hx, hy, h * 0.05, (240, 245, 255), 2.0 * k * (1 + 2 * look))
+    glow(img, hx, hy, h * (0.3 + 0.5 * look), (190, 205, 255), (0.25 + 0.4 * look) * k)
+
+def _yard_view(out, x0, y0, x1, y1, t, P, sc=1.0):
+    """Snowy driveway at night in a storm, as seen from upstairs: buried car, Dad with a flashlight, the treeline."""
+    Wd, Hd = x1 - x0, y1 - y0; gy = y0 + Hd * 0.38
+    def land(d):
+        d.rectangle((x0, gy, x1, y1), fill=(46, 52, 74, 255))
+        rng = np.random.default_rng(11)
+        for i in range(14):
+            tx = x0 + rng.uniform(-0.05, 1.05) * Wd; th = rng.uniform(0.18, 0.34) * Hd
+            d.polygon([(tx, gy - th), (tx - th * 0.28, gy + 4), (tx + th * 0.28, gy + 4)], fill=(10, 13, 22, 255))
+        cx, cy = x0 + Wd * 0.3, y0 + Hd * 0.62; cw = Wd * 0.26                      # the car, half buried
+        d.rounded_rectangle((cx - cw, cy - cw * 0.32, cx + cw, cy + cw * 0.22), int(cw * 0.2), fill=(12, 13, 20, 255))
+        d.rounded_rectangle((cx - cw * 0.6, cy - cw * 0.6, cx + cw * 0.5, cy - cw * 0.2), int(cw * 0.15), fill=(12, 13, 20, 255))
+        d.ellipse((cx - cw * 0.65, cy - cw * 0.72, cx + cw * 0.55, cy - cw * 0.5), fill=(70, 78, 104, 255))   # snow on the roof
+        d.ellipse((cx - cw * 1.2, cy + cw * 0.05, cx + cw * 1.2, cy + cw * 0.5), fill=(56, 62, 88, 255))      # drift
+    shapes(out, land)
+    out[int(gy):int(y1), int(x0):int(x1)] *= np.linspace(0.85, 1.15, int(y1) - int(gy), dtype=np.float32)[:, None, None]
+    if P.get("lit", 0) > 0:   # the hall window's candle throws a warm patch onto the snow below the house
+        glow(out, x0 + Wd * 0.78, y1 - Hd * 0.08, Wd * 0.2, (255, 160, 80), 0.25 * P["lit"], sy=0.45)
+    if P.get("dad", 1.0) > 0:
+        _dad_flashlight(out, x0 + Wd * 0.62, y0 + Hd * 0.66, Hd * 0.26 * sc, t, look=P.get("look", 0.0), k=P.get("dad", 1.0))
+    fog(out, t, 0.10, (150, 160, 200), speed=25)
+    storm_snow(out, t, 90, (x0, y0, x1, y1), wind=0.7, s=0.6)
+
+def sc_candle(P, t):
+    """Power cut in a winter storm (Reel 25 Candle). One motivated warm source: Dad's candle. view="hall": POV from your bedroom
+    doorway down the dark upstairs hall; end window shows the storm, the driveway and Dad's flashlight out by the car.
+    Params: lit 0..1 (candle burning), carry 0..1 (candle carried toward you: 0 on the table under the window, 1 at your door),
+    fig 0..1 (the tall thing carrying it, underlit by the flame), feyes, dad 0..1, look 0..1 (Dad's beam swings up at the house),
+    blown 0..1 (flame bends), wide. view="yard": out your bedroom window at the driveway (frosted frame, heavy slanted snow)."""
+    view = P.get("view", "hall")
+    if view == "yard":
+        img = canvas((14, 18, 32), (30, 36, 56))
+        _yard_view(img, 0, 0, CW, CH, t, P, sc=1.0)
+        storm_snow(img, t, 30, (0, 0, CW, CH), wind=0.8, seed=8, s=0.5, near=6)
+        def frame(d):   # your window frame in the foreground (depth), frost in the corners
+            d.rectangle((0, 0, CW, CH), outline=(8, 8, 12, 255), width=46); d.rectangle((CW / 2 - 12, 0, CW / 2 + 12, CH), fill=(8, 8, 12, 255))
+            d.rectangle((0, CH * 0.52 - 12, CW, CH * 0.52 + 12), fill=(8, 8, 12, 255))
+        shapes(img, frame)
+        for (fx, fy) in ((60, 60), (CW - 60, 60), (60, CH - 60), (CW - 60, CH - 60)):
+            glow(img, fx, fy, 170, (170, 190, 230), 0.22)
+        return img
+    img = canvas((9, 10, 16), (4, 4, 7))
+    vx, vy = CW / 2, 760
+    ex0, ex1, ey0, ey1 = 290, 610, 520, 1000     # end wall
+    def walls(d):
+        d.polygon([(0, 0), (ex0, ey0), (ex0, ey1), (0, CH)], fill=(17, 17, 24, 255))
+        d.polygon([(CW, 0), (ex1, ey0), (ex1, ey1), (CW, CH)], fill=(14, 14, 21, 255))
+        d.polygon([(0, CH), (ex0, ey1), (ex1, ey1), (CW, CH)], fill=(11, 10, 12, 255))
+        d.polygon([(0, 0), (CW, 0), (ex1, ey0), (ex0, ey0)], fill=(8, 8, 12, 255))
+        d.rectangle((ex0, ey0, ex1, ey1), fill=(15, 15, 22, 255))
+        for side, xs in ((-1, (150, 220)), (1, (680, 750))):   # side doors (bedrooms), dark
+            for xd in xs[:1]:
+                u = (xd if side < 0 else CW - xd) / ex0
+                top = ey0 * u * 1.0 + 0; bot = CH - (CH - ey1) * u
+                d.polygon([(xd, top + (ey0 - top) * 0.25), (xd + side * 60, top + (ey0 - top) * 0.32), (xd + side * 60, bot - (bot - ey1) * 0.32), (xd, bot - (bot - ey1) * 0.25)], fill=(6, 6, 9, 255))
+        for i in range(1, 9):   # floorboards converging
+            fx = i / 9; d.line((ex0 + (ex1 - ex0) * fx, ey1, CW * (fx * 1.6 - 0.3), CH), fill=(15, 13, 15, 255), width=3)
+    shapes(img, walls)
+    wx0, wx1, wy0, wy1 = 336, 574, 580, 880       # window at the end of the hall
+    yard = canvas((14, 18, 32), (28, 34, 52))
+    _yard_view(yard, wx0, wy0, wx1, wy1, t, P, sc=1.8)
+    m = np.zeros((CH, CW, 1), np.float32); m[wy0:wy1, wx0:wx1] = 1
+    img[:] = img * (1 - m) + yard * m
+    glow(img, (wx0 + wx1) / 2, wy1 + 40, 260, (110, 130, 200), 0.12, sy=0.5)          # cold snow-light spilling in
+    shapes(img, lambda d: [d.rectangle((wx0 - 10, wy0 - 10, wx1 + 10, wy1 + 10), outline=(7, 7, 10, 255), width=16),
+                           d.rectangle(((wx0 + wx1) / 2 - 5, wy0, (wx0 + wx1) / 2 + 5, wy1), fill=(7, 7, 10, 255)),
+                           d.rectangle((300, 900, 600, 930), fill=(12, 10, 10, 255)), d.rectangle((320, 930, 340, 1000), fill=(10, 8, 8, 255)),
+                           d.rectangle((560, 930, 580, 1000), fill=(10, 8, 8, 255))])   # little hall table under the window
+    lit, carry, fk = P.get("lit", 0.0), eio_(P.get("carry", 0.0)), P.get("fig", 0.0)
+    if lit > 0:   # warm light washes the hall, falling off with distance from the flame
+        pass
+    if fk > 0:
+        h = 520 + 700 * carry ** 1.4; fx = 345 + 60 * carry; fyy = 1000 + 700 * carry ** 1.3
+        cx, cy, sc = fx - h * 0.11, fyy - h * 0.56, 0.9 + 2.0 * carry ** 1.5
+        glow(img, cx, cy, 700 * sc ** 0.6, (255, 140, 60), 0.10 * lit)
+        shapes(img, lambda d: person(d, fx, fyy, h, kind="thing", tall=1.35, arms="down", fill=(3, 3, 6, 255)), alpha=fk, blur=1.0)
+        shapes(img, lambda d: [d.line((fx - h * 0.05, fyy - h * 0.66, cx, cy + 50 * sc), fill=(3, 3, 6, 255), width=max(3, int(h * 0.02)))] +
+               [d.line((cx, cy + 56 * sc, cx + (f - 1.5) * 9 * sc, cy + 72 * sc), fill=(3, 3, 6, 255), width=max(2, int(4 * sc))) for f in range(4)], alpha=fk)
+        hx, hy, hr = head_of(fx, fyy, h, "thing", 1.35)
+        glow(img, cx, cy - h * 0.10, h * 0.10, (255, 150, 70), 0.30 * lit * fk, sy=1.6)   # underlight on its chest and chin
+        glow(img, hx, hy + hr * 0.6, hr * 0.9, (255, 140, 60), 0.22 * lit * fk, sy=0.6)
+        eyes(img, hx, hy, hr, P.get("feyes", 0.0) * fk, col=(255, 225, 180))
+        candle_flame(img, cx, cy, sc, t, lit, P.get("blown", 0.0))
+    else:
+        glow(img, 450, 820, 600, (255, 140, 60), 0.10 * lit)
+        candle_flame(img, 450, 840, 0.9, t, lit, P.get("blown", 0.0))
+    shapes(img, lambda d: [d.rectangle((0, 0, 64, CH), fill=(5, 5, 8, 255)), d.rectangle((CW - 64, 0, CW, CH), fill=(5, 5, 8, 255)),
+                           d.rectangle((0, 0, CW, 50), fill=(5, 5, 8, 255))])   # your own doorframe: foreground depth
+    if lit > 0: add_layer(img, lambda d: d.line((64, 50, 64, CH), fill=(120, 80, 50), width=3), 0.4 * lit, blur=2)
+    fog(img, t, 0.05, (140, 140, 170), speed=6)
+    particles(img, t, "dust", 26, (80, 300, CW - 80, 1500), col=(255, 200, 150), s=0.25 * max(lit, 0.3))
+    return img
+
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -1805,7 +1944,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

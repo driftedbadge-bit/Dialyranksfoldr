@@ -575,4 +575,30 @@ BELL = dict(
         dict(scene="roof", text="Then it rings the bell *twice.* Dad never rings it *twice.*", cam=[1.2, 1.4, 0.5, 0.46], fx=["red"], sfx=["bell"], p=dict(fig=1, feyes=1, bell=1, ring=1, prints=1, lean=0.8, hand=1), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL]
+# Reel 25 - Candle (horror, fresh Part 1, winning shape: Dad's private power-cut ritual - one candle in the hall window and his line
+# "stay where I can see you, kiddo" - copied by something in the house while Dad is visible outside shovelling in a winter storm).
+# Research rules: ~105 words, end=3.0, "..." before the reveal, last shot returns to the hook location (hall) so it loops.
+# New noir scene `candle` (dark upstairs hall lit by one candle, storm + Dad's flashlight seen through the end window; yard view),
+# `storm` ambience (wind gusts + window-gap whistle + snow thumps, no house hum: the power is out), `match` sfx, vote icon `candle`.
+CANDLE = dict(
+    slug="25-candle", style="noir", title="Candle", amb="storm", end=3.0,
+    choice=(("BLOW IT OUT", "candle"), ("CALL DAD", "hand")),
+    shots=[
+        dict(scene="candle", hook="Don't follow the candle. Dad's outside, but it's moving.", card="DAD'S OUTSIDE",
+             cam=[1.35, 1.5, 0.45, 0.44], fx=["shake"], sfx=["creak"], p=dict(view="hall", lit=1, fig=1, feyes=1, carry=[0.12, 0.2], dad=1)),
+        dict(scene="candle", text="When the power goes out, Dad lights *one* candle in the hall window.", cam=[1.0, 1.15, 0.5, 0.5], sfx=["match"], p=dict(view="hall", lit=[0.3, 1], dad=0)),
+        dict(scene="candle", text="And he always says, *stay where I can see you, kiddo.*", cam=[1.3, 1.5, 0.5, 0.52], p=dict(view="hall", lit=1, dad=0)),
+        dict(scene="black", text="Tonight the storm takes the power at *two.*", hold=0.3),
+        dict(scene="candle", text="Dad's already outside, digging out the car.", cam=[1.0, 1.15, 0.5, 0.5], sfx=["steps_snow"], p=dict(view="yard", dad=1, lit=0)),
+        dict(scene="candle", text="You can see his flashlight from your window.", cam=[1.5, 1.7, 0.6, 0.55], p=dict(view="yard", dad=1, lit=0)),
+        dict(scene="candle", text="Then... the candle in the hall lights. *By itself.*", cam=[1.2, 1.4, 0.5, 0.5], sfx=["match"], p=dict(view="hall", lit=[0, 1], dad=1)),
+        dict(scene="candle", text="Dad's flashlight is still out by the car.", cam=[1.6, 1.8, 0.6, 0.55], p=dict(view="yard", dad=1, lit=1)),
+        dict(scene="candle", text="And the candle starts down the hall... carried by something *way* too tall.", cam=[1.25, 1.45, 0.45, 0.45], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(view="hall", lit=1, fig=[0, 1], feyes=[0, 1], carry=[0, 0.3], dad=1)),
+        dict(scene="candle", say="Stay where I can see you, kiddo.", cam=[1.4, 1.6, 0.45, 0.35], fx=["red"], sfx=["steps_slow"], p=dict(view="hall", lit=1, fig=1, feyes=1, carry=[0.3, 0.55], dad=1)),
+        dict(scene="candle", text="*Dad's* words. *Dad's* voice.", cam=[1.3, 1.45, 0.45, 0.35], fx=["red"], p=dict(view="hall", lit=1, fig=1, feyes=1, carry=[0.55, 0.65], dad=1)),
+        dict(scene="candle", text="Outside, Dad's light swings up at your window. He's waving his arms. *No.*", cam=[1.3, 1.5, 0.6, 0.5], p=dict(view="yard", dad=1, lit=1, look=[0, 1])),
+        dict(scene="candle", text="The candle is at your door now.", cam=[1.1, 1.3, 0.45, 0.4], fx=["red"], sfx=["creak"], p=dict(view="hall", lit=1, fig=1, feyes=1, carry=[0.7, 1], blown=[0, 0.4], dad=1), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE]

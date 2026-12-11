@@ -221,6 +221,9 @@ def icon(d, kind, cx, cy, s, col=WHITE):
     elif kind == "bell":    # sleigh bell on a strap
         d.line((cx, cy - 40 * s, cx, cy - 20 * s), fill=col, width=int(6 * s)); d.ellipse((cx - 26 * s, cy - 22 * s, cx + 26 * s, cy + 30 * s), outline=col, width=int(6 * s))
         d.line((cx - 20 * s, cy + 6 * s, cx + 20 * s, cy + 6 * s), fill=col, width=int(5 * s)); d.ellipse((cx - 6 * s, cy + 12 * s, cx + 6 * s, cy + 24 * s), fill=col)
+    elif kind == "candle":  # candle with a flame (blow it out)
+        d.rectangle((cx - 9 * s, cy - 6 * s, cx + 9 * s, cy + 34 * s), fill=col)
+        d.ellipse((cx - 9 * s, cy - 36 * s, cx + 9 * s, cy - 10 * s), outline=col, width=int(5 * s))
     elif kind == "check":   # tick mark (yes / got it)
         d.line([(cx - 32 * s, cy + 2 * s), (cx - 8 * s, cy + 26 * s), (cx + 34 * s, cy - 26 * s)], fill=col, width=int(11 * s), joint="curve")
     elif kind == "cross":   # X (no / missed it)
