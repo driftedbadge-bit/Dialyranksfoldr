@@ -295,3 +295,14 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
 - WARN when card > 0.40 (move hook cam cy), below < 0.25, or loop > 0.18. Calibrated on Two Rings: the framing that hid the LCD
   (cy 0.42) scores card 0.52 = WARN; the fixed one (cy 0.33) 0.27 = OK. Posted Reels: 0.03-0.28, loop 0.08-0.14.
 - Catches at the stills stage what cost Two Rings a full re-render.
+
+## Bedroom-door POV + dead-screen reflection (Reel 32 Lullaby Part 3, 2026-12-12)
+- New noir scene `bedroomdoor`: POV sitting up in bed, phone glow from your lap, your door open on a long black corridor (side walls,
+  ceiling, floor in perspective) to a tiny moonlit window with mullions and a moon patch on the hall floor. Params turn 0..1 (eased
+  whip-turn from the left wall with horizontal smear; tween it [0, 1] for "you turn around"), door, hall, phone. Static wall/floor
+  texture cached (`_bd_static`). Reusable for any "you look at your doorway" beat.
+- videocall `ended` 0..1: the call drops, the screen dies to black glass that shows a dim, blurred reflection of the self-view
+  (you + whatever is behind you) with a moving glass sheen and "Call ended" in red; the self-view box fades out. Frame-1 friendly:
+  a dead screen with something in the reflection reads at phone size.
+- New sfx `hangup` (two falling tones 988 -> 740 Hz + dead click, phone-speaker band) and `glitch` (5 gated 1-3 kHz digital stutters
+  for a frozen call). Synth only, no borrowed audio.

@@ -1633,6 +1633,16 @@ def sc_videocall(P, t):
     sx, sy = int(x0 + 20), int(y0 + 90)
     sh_, sw_ = min(scr.shape[0], CH - sy), min(scr.shape[1], CW - sx)
     img[sy:sy + sh_, sx:sx + sw_] = scr[:sh_, :sw_]
+    ek = P.get("ended", 0.0)
+    if ek > 0:   # call dropped (2026-12-12, Lullaby P3): the screen dies to black glass that reflects you + what's behind you
+        rf = _self_view(dict(P, you=1.0), t, 520, 820)
+        rf = cv2.GaussianBlur(rf, (0, 0), 2.2) * 0.42 + 0.012           # a reflection is dim and soft, never a picture
+        yy_, xx_ = np.mgrid[0:sh_, 0:sw_].astype(np.float32)
+        black = np.zeros((sh_, sw_, 3), np.float32) + 0.012
+        r0 = 120; black[r0:r0 + min(820, sh_ - r0)] += rf[:min(820, sh_ - r0), :sw_]
+        sheen = np.exp(-(((xx_ - yy_ * 0.55 - 40 - 30 * math.sin(t * 0.7)) / 70) ** 2))[..., None] * 0.035   # glass sheen
+        black += sheen
+        img[sy:sy + sh_, sx:sx + sw_] = img[sy:sy + sh_, sx:sx + sw_] * (1 - ek) + black * ek
     # call UI: name + timer on top, self-view, buttons
     from PIL import ImageFont
     try: f1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34); f2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24)
@@ -1640,12 +1650,14 @@ def sc_videocall(P, t):
     sec = int(P.get("clock", 64) + t)
     def ui(d):
         d.text(((x0 + x1) / 2, y0 + 128), P.get("name", "Mom"), fill=(245, 245, 250), font=f1, anchor="mm")
+        if ek >= 0.5:
+            d.text(((x0 + x1) / 2, y0 + 168), "Call ended", fill=(235, 90, 90), font=f2, anchor="mm"); return
         d.text(((x0 + x1) / 2, y0 + 168), "%d:%02d" % (sec // 60, sec % 60), fill=(215, 220, 230), font=f2, anchor="mm")
         by = y1 - 120
         d.text(((x0 + x1) / 2, y0 + 128), P.get("name", "Mom"), fill=(245, 245, 250), font=f1, anchor="mm")
     add_layer(img, ui, 0.95)
     _vc_over(img, V["btns"], dx, dy)
-    pk = P.get("pip", 1.0)
+    pk = P.get("pip", 1.0) * (1 - ek)
     if pk > 0 and P.get("psz", 1.0) <= 1.0 and not any(P.get(k, 0) for k in ("pdoor", "pfig")):   # plain self-view (Part 1)
         px0, py0 = int(x1 - 175), int(y0 + 230)
         img[py0:py0 + 220, px0:px0 + 140] = img[py0:py0 + 220, px0:px0 + 140] * (1 - pk) + np.array((0.05, 0.06, 0.10), np.float32) * pk
@@ -2813,6 +2825,67 @@ def sc_landline(P, t):
     return img
 
 
+
+# ------------------------------------------------------------------ your bedroom door, from the bed (2026-12-12, Reel 32 Lullaby P3)
+@lru_cache(maxsize=1)
+def _bd_static():
+    """Static layers of the door view (cached): wall with faint striped paper, door frame, the black hall with a far moonlit window."""
+    img = canvas((14, 15, 22), (7, 7, 10))
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    img *= (0.93 + 0.07 * (np.sin(xx / 9.0) > 0.6))[..., None]                         # old striped wallpaper (texture)
+    rng = np.random.default_rng(32)
+    img *= (0.94 + 0.06 * cv2.GaussianBlur(rng.random((CH, CW)).astype(np.float32), (0, 0), 3))[..., None]
+    shapes(img, lambda d: d.rectangle((0, 1240, CW, CH), fill=(11, 10, 12, 255)))     # floorboards
+    add_layer(img, lambda d: [d.line((0, 1240 + i * i * 9, CW, 1240 + i * i * 9), fill=(40, 42, 56), width=2) for i in range(1, 9)], 0.35, blur=1)
+    shapes(img, lambda d: d.rectangle((70, 330, 330, 620), fill=(20, 21, 30, 255)))   # a poster on the wall (blank, no brand)
+    add_layer(img, lambda d: d.rectangle((70, 330, 330, 620), outline=(90, 100, 140), width=3), 0.25, blur=1)
+    return img
+
+def sc_bedroomdoor(P, t):
+    """POV sitting up in bed, your phone lowered in your lap (its glow is the one motivated source, from below), looking at your
+    own bedroom door: open on a black hall that runs away to a far moonlit window. Params: turn 0..1 (the camera whips round from
+    the left wall to the door, eased, with smear), door 0..1 (how open), hall 0..1 (far window brightness), phone 0..1 (glow)."""
+    tk = eio_(P.get("turn", 1.0)); pan = int((1 - tk) * 520)
+    img = _bd_static().copy()
+    dx0, dx1, dy0, dy1 = 380, 700, 360, 1250                                          # the doorway
+    do = P.get("door", 1.0); hl = P.get("hall", 1.0)
+    # the hall: black, a long corridor with a tiny moonlit window at the end (depth), a faint floor line leading to it
+    hall = canvas((3, 3, 5), (2, 2, 3))[dy0:dy1, dx0:dx1]
+    img[dy0:dy1, dx0:dx1] = hall
+    wx, wy = (dx0 + dx1) / 2 + 20, 690
+    vx0, vx1, vy0, vy1 = wx - 34, wx + 34, wy - 70, wy + 120                          # far end of the hall (vanishing box)
+    def walls(d):                                                                     # side walls + ceiling + floor of the corridor
+        d.polygon([(dx0, dy0), (vx0, vy0), (vx0, vy1), (dx0, dy1)], fill=(9, 10, 15, 255))
+        d.polygon([(dx1, dy0), (vx1, vy0), (vx1, vy1), (dx1, dy1)], fill=(7, 8, 12, 255))
+        d.polygon([(dx0, dy1), (vx0, vy1), (vx1, vy1), (dx1, dy1)], fill=(12, 13, 19, 255))
+        d.rectangle((vx0, vy0, vx1, vy1), fill=(5, 6, 9, 255))
+    shapes(img, walls, alpha=hl, blur=3)
+    add_layer(img, lambda d: (d.rectangle((wx - 16, wy - 26, wx + 16, wy + 26), fill=(120, 140, 210)),), 0.42 * hl, blur=3)   # small moonlit window
+    add_layer(img, lambda d: (d.line((wx, wy - 26, wx, wy + 26), fill=(0, 0, 0), width=3), d.line((wx - 16, wy, wx + 16, wy), fill=(0, 0, 0), width=3)), 0.0)
+    img[int(wy - 2):int(wy + 2), int(wx - 16):int(wx + 16)] *= 0.4; img[int(wy - 26):int(wy + 26), int(wx - 1):int(wx + 2)] *= 0.4   # mullions
+    glow(img, wx, wy, 60, (110, 130, 210), 0.18 * hl)
+    add_layer(img, lambda d: d.polygon([(wx - 16, vy1), (wx + 16, vy1), (wx + 70, dy1), (wx - 90, dy1)], fill=(70, 85, 140)), 0.10 * hl, blur=14)  # moon on the floor
+    # door frame catching phone light from below; the leaf swung inward on the right
+    shapes(img, lambda d: (d.rectangle((dx0 - 26, dy0 - 30, dx0, dy1), fill=(22, 22, 28, 255)), d.rectangle((dx1, dy0 - 30, dx1 + 26, dy1), fill=(22, 22, 28, 255)),
+                           d.rectangle((dx0 - 26, dy0 - 30, dx1 + 26, dy0), fill=(22, 22, 28, 255))))
+    lw = int((dx1 - dx0) * (1 - do))
+    shapes(img, lambda d: d.polygon([(dx1, dy0), (dx1 + 150 * do, dy0 - 40 * do), (dx1 + 150 * do, dy1 + 60 * do), (dx1, dy1)], fill=(16, 16, 21, 255)))
+    if lw > 0: img[dy0:dy1, dx1 - lw:dx1] = (0.07, 0.075, 0.10)
+    add_layer(img, lambda d: (d.line((dx0 - 2, dy0, dx0 - 2, dy1), fill=(120, 135, 190), width=3), d.line((dx1 + 2, dy0, dx1 + 2, dy1), fill=(120, 135, 190), width=3)), 0.35, blur=2)
+    ph = P.get("phone", 1.0) * (0.92 + 0.08 * math.sin(t * 5.1) * math.sin(t * 2.3))
+    glow(img, CW * 0.5, CH + 60, 520, (110, 130, 210), 0.42 * ph, sy=0.55)          # phone glow from your lap up the wall
+    # foreground: blanket over your knees, top edge lit by the phone (depth)
+    br = math.sin(t * 1.4) * 5
+    shapes(img, lambda d: d.polygon([(0, 1420 + br), (260, 1370 + br), (560, 1400 + br), (CW, 1360 + br), (CW, CH), (0, CH)], fill=(12, 13, 20, 255)), blur=6)
+    add_layer(img, lambda d: d.line([(0, 1420 + br), (260, 1370 + br), (560, 1400 + br), (CW, 1360 + br)], fill=(110, 130, 200), width=8), 0.35 * ph, blur=6)
+    particles(img, t, "dust", 35, (0, 300, CW, 1350), seed=32, col=(150, 170, 230), s=0.3)
+    fog(img, t, 0.03)
+    if pan:                                                                            # the whip-turn: slide in from the left wall + smear
+        img = np.roll(img, -pan, axis=1); img[:, CW - pan:] = img[:, CW - pan - 1:CW - pan]
+        k = int(9 + 60 * (1 - tk)) | 1
+        img = cv2.blur(img, (k, 1))
+    return img
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -2820,7 +2893,7 @@ def eio_(x):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

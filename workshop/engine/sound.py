@@ -371,6 +371,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, f in enumerate(notes):
                 tt, e = env(1.2, 0.002, 3.2)
                 add((np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 6)) * e, at + j * 0.36, 0.10)
+        elif name == "hangup":  # video call dropping: two short descending tones (phone-speaker band), then a dead click
+            for j, f in enumerate((988.0, 740.0)):
+                tt, e = env(0.16, 0.004, 22)
+                add((np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)) * e, at + j * 0.17, 0.22)
+            tt, e = env(0.03, 0.0005, 150); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at + 0.42, 0.12)
+        elif name == "glitch":  # a frozen video call: 5 short digital stutters (gated 1-3 kHz buzz + bit-crushed noise)
+            for j in range(5):
+                tt = np.arange(int(0.05 * SR)) / SR; g = np.sin(np.pi * tt / tt[-1])
+                z = np.round(rng.standard_normal(len(tt)) * 3) / 3
+                add((np.sin(2 * np.pi * rng.uniform(1000, 3000) * tt) * 0.5 + z * 0.3) * g, at + j * rng.uniform(0.08, 0.14), 0.12)
         elif name == "keys":    # typing on a mechanical keyboard: ~20 uneven key clicks with a heavier space bar, then the enter key
             at2 = at
             for j in range(20):

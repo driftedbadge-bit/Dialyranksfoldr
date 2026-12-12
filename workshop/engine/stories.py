@@ -765,4 +765,31 @@ RINGS = dict(
              p=dict(ring=1, momphone=0, calls="RING 4"), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS]
+# Reel 32 - Lullaby Part 3 (TURN AROUND won the Part 2 vote; Lullaby P2 is our most-watched recent YouTube Short, 1,101 views).
+# You turn around: your doorway is empty. Back on the call your self-view still shows it beside your ear (only the camera sees it).
+# Mom sees it too and tells you to walk to the hall; her picture freezes, the call drops, and in the black glass of the dead screen
+# its mouth opens. New: noir `bedroomdoor` (POV from your bed: your door open on a long black hall to a far moonlit window, whip-turn
+# smear), videocall `ended` (dead screen = dim soft reflection of you + it, glass sheen, "Call ended"), sfx `hangup` + `glitch`.
+LULL3 = dict(
+    slug="32-lullaby", part=3, style="noir", title="Lullaby", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("RUN", "run"), ("CALL MOM", "phone")),
+    shots=[
+        dict(scene="videocall", hook="Don't look back. Mom saw it behind you before the call dropped.", card="ONLY THE SCREEN SEES IT",
+             cam=[1.35, 1.5, 0.5, 0.42], fx=["shake"], sfx=["sting"], p=dict(ended=1, sing=0, door=1, fig=0, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=0.3, clock=120)),
+        dict(scene="bedroomdoor", text="You voted *turn around.* So you turn... slowly.", cam=[1.0, 1.12, 0.5, 0.5], sfx=["cloth"], p=dict(turn=[0, 1], door=1)),
+        dict(scene="bedroomdoor", text="Your door is open. The hall is black. *Nothing's* there.", cam=[1.15, 1.35, 0.5, 0.42], p=dict(door=1, hall=1)),
+        dict(scene="videocall", text="You look back at the call. In your little box... it's *still* right behind you.", cam=[1.6, 1.9, 0.64, 0.36], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(sing=0, door=1, fig=0, psz=[1.15, 2.0], pdoor=1, pfig=1, peyes=1, plean=1, clock=104)),
+        dict(scene="videocall", text="It's leaning right over you. You can't feel a *thing.*", cam=[1.55, 1.8, 0.6, 0.4], fx=["red"], p=dict(sing=0, door=1, fig=0, psz=2.0, pdoor=1, pfig=1, peyes=1, plean=1, clock=107)),
+        dict(scene="videocall", text="Mom sees it too. She stops *smiling.*", cam=[1.3, 1.5, 0.4, 0.4], p=dict(sing=0, door=1, fig=0, psz=1.15, pdoor=1, pfig=1, peyes=1, plean=1, clock=110)),
+        dict(scene="videocall", say="Walk to the hall, baby. Don't look back.", radio=True, cam=[1.4, 1.6, 0.42, 0.42], p=dict(sing=0.6, door=1, fig=0, psz=1.15, pdoor=1, pfig=1, peyes=1, plean=1, clock=112)),
+        dict(scene="videocall", text="Then her picture freezes...", cam=[1.25, 1.4, 0.45, 0.42], sfx=["glitch"], p=dict(sing=0, freeze=1, door=1, fig=0, psz=1.15, pdoor=1, pfig=1, peyes=1, plean=1, clock=115)),
+        dict(scene="videocall", text="And the call *drops.*", cam=[1.1, 1.25, 0.5, 0.45], hold=0.3, sfx=["hangup"], p=dict(ended=[0, 1], sing=0, freeze=1, door=1, fig=0, pdoor=1, pfig=1, peyes=1, plean=1, clock=117)),
+        dict(scene="videocall", text="In the black glass... its mouth *opens.*", cam=[1.5, 1.75, 0.5, 0.4], flash=True, fx=["shake", "red"], sfx=["sting"],
+             p=dict(ended=1, sing=0, door=1, fig=0, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=[0, 1], clock=120)),
+        dict(scene="bedroomdoor", text="The hall is seven steps away. Mom said *walk.*", cam=[1.2, 1.4, 0.5, 0.45], fx=["red"], sfx=["steps_slow"], p=dict(door=1, hall=1, phone=0.4)),
+        dict(scene="videocall", text="So do you run for it... or call Mom back?", cam=[1.35, 1.5, 0.5, 0.42], fx=["red"],
+             p=dict(ended=1, sing=0, door=1, fig=0, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=1, clock=120), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3]
