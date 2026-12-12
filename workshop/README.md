@@ -312,3 +312,9 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
 - film2.plan(): the hook is read at voice.HOOK_SPEED 1.0 (narration default stays 0.93) so it lands sooner (measured: Two Rings hook 3.55 s -> 3.39 s);
   every part after a "..." (the reveal) is read at voice.REVEAL_SPEED 0.86 (measured: Pickle's hand line 4.29 s -> 4.61 s, heavier). Env HOOK_SPEED /
   REVEAL_SPEED override. Applies to every render from now on; the two backlog Reels (Two Rings, Lullaby P3) keep their old read.
+
+## Caption <-> video check (2026-12-12 02:45 UTC)
+- `python3 engine/capcheck.py <slug> captions/<file>.txt [PART]` before every Instagram post (and after writing each caption).
+  FAIL (exit 1, don't post): line 1 misses a vote option from the story's `choice` or names the wrong next Part number; more than 4 hashtags
+  or hashtags outside the last line; no "scary story"/"horror story" in the body. WARN (read and judge): a clock time or a number word in the
+  caption that the narration never says (the Monthly Photo "at the fence" kind of drift). Pending Two Rings + Lullaby P3 both pass.
