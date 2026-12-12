@@ -27,7 +27,13 @@ for S in STORIES:
     card = sh_[0].get("card", "")
     if len(card.split()) > 6: lint.append("hook card has %d words (max 6)" % len(card.split()))
     words = sum(len(voice.clean(l).split()) for l in lines)
-    if not 85 <= words <= 130: lint.append("narration is %d words (target 95-115)" % words)
+    # length budget (2026-12-12 05:40 UTC): least-squares fit over the 25 posted noir Reels (words -> real file length, ffprobe):
+    # total s ~= 13.8 + 0.336 * words (+/- 4.5 s; intercept = hook card, "..." pauses, hush, 3 s end card). board.py: shortest
+    # Reels hold best in %, so fresh Part 1s aim at 32-38 s = ~55-72 words; Part 2+ may run to ~45 s (~92 words).
+    est = 13.8 + 0.336 * words; lo, hi = (55, 72) if int(S.get("part", 1)) == 1 else (55, 92)
+    if not lo <= words <= hi:
+        lint.append("narration is %d words = ~%.0f s total (target %d-%d words = %.0f-%.0f s for a Part %s)"
+                    % (words, est, lo, hi, 13.8 + 0.336 * lo, 13.8 + 0.336 * hi, S.get("part", 1)))
     if sh_[-1].get("scene") != sh_[0].get("scene"): lint.append("last shot is not back at the hook location (no loop)")
     fl = [i for i, sh in enumerate(sh_) if sh.get("flash")]
     if fl and not any("..." in (sh_[j].get("text", "") or "") or "…" in (sh_[j].get("text", "") or "") for j in range(max(0, fl[0] - 1), fl[0] + 1)):
@@ -35,7 +41,7 @@ for S in STORIES:
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
-    if os.environ.get("DRY"): print("voice ok:", S["slug"], len(lines), "lines,", words, "words"); continue
+    if os.environ.get("DRY"): print("voice ok:", S["slug"], len(lines), "lines,", words, "words, est %.1f s total" % est); continue
     if S.get("style") == "noir":
         from film2 import render       # engine v2 (cinematic noir + word-by-word captions): use for every new Reel
     else:

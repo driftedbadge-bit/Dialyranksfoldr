@@ -328,3 +328,10 @@ length (ffprobe of the posted file via youtube_queue.md), HOLD % (= avg watch / 
 plus before/after the 2026-12-11 research rules. First read: median hold 25% (benchmark for reach is 70%+), shortest Reels hold best in %
 (Sleepover P2 37 s = 38%, Two Honks 33 s = 33%), the 50-55 s ones sit at 20-27%. Research-rule Reels: median hold 27% vs 23% before.
 RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), not 50-55 s.
+
+## Length budget in the voice check (2026-12-12 05:40 UTC)
+- Least-squares fit over the 25 posted noir Reels (story word count -> real file length by ffprobe): total s ~= 13.8 + 0.336 x words
+  (max error 4.5 s; the 13.8 s intercept = hook card, "..." pauses, hush, 3 s end card). Two Honks 60 words = 32.7 s, Sleepover P2 82 = 37.4 s,
+  Two Rings 117 = 54.9 s.
+- CORRECTION to "Hold % + replay": 80-95 words is ~41-46 s, not 32-38 s. A 32-38 s fresh Part 1 = ~55-72 words. Part 2+: 55-92 words (<= ~45 s).
+- run.py (DRY too) now prints "est N s total" and LINTs outside those word ranges per Part. Write to the budget before stills.

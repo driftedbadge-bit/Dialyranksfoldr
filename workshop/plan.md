@@ -42,3 +42,9 @@ First run after 8 AM and after 6 PM Hawaii time: 15-30 s teaser of the newest Re
 
 ## Engagement (by hand, Windsor can't comment elsewhere)
 See comments_to_post.md.
+
+## NEXT fresh Part 1 draft (2026-12-12 05:40 UTC, not rendered; backlog is full) - "Window Heart"
+Winning shape: Mom's private ritual (she draws a heart on your fogged window from outside after her late shift, you draw one back from inside), Mom visible asleep across the hall in frame 1, impossibility = a heart squeaking onto a 2nd-floor window. New location/look: frosted bedroom window, finger squeak on glass (CC0 squeak or synth), streetlight + frost texture.
+Hook (hookscore 84.4 STRONG; alternates 47.0 / 34.3): "Don't trace it back. Mom's asleep, but the heart is still drawing." Card: MOM'S ASLEEP. IT'S DRAWING.
+Draft narration (~68 words = ~37 s by the length budget): Every night Mom gets home from her shift and draws a heart on your foggy window. You draw one back from inside. Tonight she's home sick, asleep across the hall. At 2:10, a heart squeaks onto the glass. Your room is on the second floor... Then it draws a second heart. On the inside. Right next to your pillow. Trace it back... or wake Mom?
+Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use only if no Part 2 is due (Pickle / Two Rings votes) when the backlog drops below 2.
