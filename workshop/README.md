@@ -353,3 +353,6 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
   `bedroomdoor` lift=1 (brighter moon/phone glow + gamma: frame average 18 -> 42), recentred cams; re-rendered.
 - Also useful: `eyes dna <id>` (cuts/min, shot mix, words/min, caption style, LUFS, palette) and `eyes compare REF CAND` to match a reference
   creator's pacing (index a downloaded reference only where the licence allows; never re-upload it).
+
+## video-by-reference skill (installed 2026-12-12, user approved)
+- workshop/.claude/skills/video-by-reference (MIT, ishuagrawal/skills). Read its DAILY-RANKS.md first: use it to measure reference Reels the user sends (style bible in research/refs/), copy the formula only, render with our engine.
