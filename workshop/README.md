@@ -321,3 +321,10 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
 
 ## Album Part 2 states + over-the-shoulder photo (Reel 33 Monthly Photo P2, 2026-12-12 03:40 UTC)
 `photos` scene new params: photo view `sheet` 0..1 (iOS-style Delete Photo / Cancel action sheet sliding up, ease-out cubic), `press` (red row lights), `deleted` 0..1 (photo fades out), `empty`=1 (the month's photo without the thing); grid `cleared`=1 (every month empty), `newkind` ("room"|"behind") for the new upload; both views `typing`=1 (Dad + pulsing dots) and `msg`/`msgk` (Dad's message bubble). New photo kind `behind`: flash photo from right behind you in bed (back of your head, phone glowing at your left, long grey fingers with knuckle creases and nails over your right shoulder). Lessons from stills: chat UI must sit ~240 px above the screen bottom or the viewer's thumbs cover it; a pale hand lit flat white reads as paper/fork: keep it mid-grey with one lit edge, thick fingers, knuckle creases.
+
+## Hold % + replay leaderboard (2026-12-12 04:45 UTC)
+`python3 engine/board.py ig.json [yt.json]` (Windsor Instagram rows saved as JSON) prints per story Reel: views, average watch, REAL
+length (ffprobe of the posted file via youtube_queue.md), HOLD % (= avg watch / length) and REPLAY ratio (views / reach; > 1 = rewatches),
+plus before/after the 2026-12-11 research rules. First read: median hold 25% (benchmark for reach is 70%+), shortest Reels hold best in %
+(Sleepover P2 37 s = 38%, Two Honks 33 s = 33%), the 50-55 s ones sit at 20-27%. Research-rule Reels: median hold 27% vs 23% before.
+RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), not 50-55 s.
