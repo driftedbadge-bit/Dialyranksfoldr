@@ -792,4 +792,33 @@ LULL3 = dict(
              p=dict(ended=1, sing=0, door=1, fig=0, pdoor=1, pfig=1, peyes=1, plean=1, pmouth=1, clock=120), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3]
+# Reel 33 - Monthly Photo Part 2 (DELETE IT won the Part 1 vote; Monthly Photo had our best recent IG hold, 16.4 s, and 855 YouTube
+# views). You delete tonight's photo; Dad starts typing in the album ("Don't delete them. It only stays in the pictures."); you scroll
+# back and the pale thing is gone from all eleven months: it's out. Then one new photo uploads: the back of your head, this phone in
+# your hands, its fingers on your shoulder, taken one second ago. Loop: back to that photo. New album states: delete action sheet,
+# "Dad is typing", Dad's message bubble, empty (thing-less) months, the over-the-shoulder 'behind' photo. ~100 words, end=3.0.
+PHOTO2 = dict(
+    slug="33-monthly-photo", part=2, style="noir", title="Monthly Photo", amb="bedroom", end=3.0,
+    choice=(("RUN", "run"), ("CALL DAD", "phone")),
+    shots=[
+        dict(scene="photos", hook="Don't turn around. Dad's album just took a photo of you.", card="TAKEN 1 SECOND AGO",
+             cam=[1.35, 1.5, 0.55, 0.45], fx=["shake"], sfx=["shutter"], p=dict(view="photo", kind="behind", hand=1)),
+        dict(scene="photos", text="You voted *delete.* So you hold your thumb on tonight's photo.", cam=[1.05, 1.18, 0.5, 0.5], sfx=["cloth"], p=dict(view="photo", kind="room", sheet=[0, 1])),
+        dict(scene="photos", text="Delete photo... *gone.*", cam=[1.2, 1.35, 0.5, 0.6], sfx=["whoosh"], p=dict(view="photo", kind="room", sheet=1, press=[0, 1], deleted=[0, 1])),
+        dict(scene="photos", text="Then, under the album... *Dad is typing.*", cam=[1.25, 1.45, 0.45, 0.72], sfx=["tick"], p=dict(view="grid", sel=-1, typing=1)),
+        dict(scene="photos", text="Don't delete them. It only stays in the *pictures.*", cam=[1.3, 1.5, 0.48, 0.72], sfx=["ping"],
+             p=dict(view="grid", sel=-1, msg="Don't delete them. It only stays in the pictures.", msgk=[0, 1])),
+        dict(scene="photos", text="You scroll back to January. Just you... and the trees.", cam=[1.3, 1.6, [0.5, 0.6], 0.47], p=dict(view="photo", kind="drive", m=1, empty=1)),
+        dict(scene="photos", text="April. *Empty.*", cam=[1.4, 1.6, 0.56, 0.42], sfx=["tick"], p=dict(view="photo", kind="drive", m=4, empty=1)),
+        dict(scene="photos", text="November. No hand on your shoulder.", cam=[1.3, 1.55, 0.55, 0.47], sfx=["tick"], p=dict(view="photo", kind="drive", m=11, hand=1, empty=1)),
+        dict(scene="photos", text="It's not in a single photo now... it's *out.*", cam=[1.1, 1.35, 0.5, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(view="grid", sel=[0, 10], cleared=1)),
+        dict(scene="photos", text="Then the album pings. One new photo.", cam=[1.3, 1.5, 0.62, 0.6], sfx=["ping"], p=dict(view="grid", sel=11, cleared=1, new=[0, 1], newkind="behind")),
+        dict(scene="photos", text="The back of your head. This phone, in *your* hands.", cam=[1.1, 1.3, 0.5, 0.5], fx=["red"], p=dict(view="photo", kind="behind", hand=0)),
+        dict(scene="photos", text="And on your shoulder... *its fingers.*", cam=[1.45, 1.75, 0.6, 0.5], flash=True, fx=["shake", "red"], sfx=["sting"],
+             p=dict(view="photo", kind="behind", hand=1)),
+        dict(scene="photos", say="Smile, kiddo.", radio=True, cam=[1.6, 1.85, 0.62, 0.5], fx=["red"], sfx=["shutter"], p=dict(view="photo", kind="behind", hand=1, flashk=[0, 0.3])),
+        dict(scene="photos", text="Dad's still typing. Do you run... or call Dad?", cam=[1.35, 1.5, 0.55, 0.45], fx=["red"], p=dict(view="photo", kind="behind", hand=1, typing=1), hold=0.3),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2]

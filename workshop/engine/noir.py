@@ -2311,13 +2311,16 @@ def _stamp(img, txt, x, y, size=44):
     add_layer(img, lambda d: d.text((x, y), txt, fill=(255, 150, 60), font=f, anchor="rs"), 0.85)
 
 @lru_cache(maxsize=40)
-def _photo(kind, m=1, hand=0):
+def _photo(kind, m=1, hand=0, empty=0):
     """A still flash photo (cached: photos don't move). One motivated source: the camera flash, so the foreground is lit
     warm-white and everything falls off into the dark with distance.
     kind 'drive': you at the end of the gravel driveway at dusk, pines behind; m = month 1..11, the pale thing one step closer each
     month (treeline -> fence -> halfway -> right behind you); hand=1 its long fingers on your shoulder.
     kind 'room': tonight's photo - you asleep in bed, shot from the doorway; the black window above the bed reflects the flash
-    and the one holding the phone (the thing, eyeshine)."""
+    and the one holding the phone (the thing, eyeshine).
+    empty=1 (drive): the same photo with the thing GONE (Monthly Photo Part 2: it left the pictures).
+    kind 'behind': a flash photo taken from right behind you, in bed, a second ago: the back of your head, your phone glowing
+    with this album, and its long pale fingers resting on your shoulder (you never felt them)."""
     rng = np.random.default_rng(40 + m)
     if kind == "drive":
         img = canvas((14, 18, 38), (20, 19, 23))
@@ -2342,10 +2345,11 @@ def _photo(kind, m=1, hand=0):
         fy = 712 + (1470 - 712) * u ** 1.15; h = 150 + (1150 - 150) * u ** 1.3; x = 650 - 110 * u
         pale = 0.18 + 0.52 * u ** 1.2                                             # the flash catches it more as it gets closer
         col = tuple(int(c * pale) for c in (210, 208, 200)) + (255,)
-        res = {}
-        shapes(img, lambda d: res.update(h=person(d, x, fy, h, kind="thing", tall=1.35, fill=col)), blur=max(0.6, 2.2 - 2 * u))
-        (hx, hy), hr = res["h"]
-        eyes(img, hx, hy, hr, k=0.55 + 0.45 * u, col=(255, 236, 205))                 # flash eyeshine
+        if not empty:
+            res = {}
+            shapes(img, lambda d: res.update(h=person(d, x, fy, h, kind="thing", tall=1.35, fill=col)), blur=max(0.6, 2.2 - 2 * u))
+            (hx, hy), hr = res["h"]
+            eyes(img, hx, hy, hr, k=0.55 + 0.45 * u, col=(255, 236, 205))             # flash eyeshine
         glow(img, 450, 1400, 560, (255, 235, 210), 0.42, sy=0.8)                       # flash falloff on the foreground
         kid = {}
         def you(d):
@@ -2356,7 +2360,7 @@ def _photo(kind, m=1, hand=0):
                                d.chord((kx - kr * 1.02, ky - kr * 1.22, kx + kr * 1.02, ky + kr * 0.5), 180, 360, fill=(52, 36, 30, 255)),
                                d.arc((kx - kr * 0.35, ky + kr * 0.25, kx + kr * 0.35, ky + kr * 0.6), 30, 150, fill=(140, 90, 80, 255), width=3)), blur=0.8)
         glow(img, kx - kr * 0.3, ky - kr * 0.4, kr * 0.5, (255, 240, 220), 0.25)       # flash hot spot on your face
-        if hand:
+        if hand and not empty:
             def fingers(d):
                 sx, sy = kx + kr * 1.6, ky + kr * 2.2
                 for f in range(4):
@@ -2367,6 +2371,50 @@ def _photo(kind, m=1, hand=0):
         img *= np.clip(1.15 - ((np.mgrid[0:CH, 0:CW][1] - CW / 2) ** 2 / (CW * 0.75) ** 2
                                + (np.mgrid[0:CH, 0:CW][0] - CH * 0.6) ** 2 / (CH * 0.8) ** 2), 0.35, 1)[..., None]   # lens vignette
         _stamp(img, "01 %s '26" % MONTHS[m - 1], CW - 50, 1170)
+    elif kind == "behind":
+        img = canvas((9, 10, 15), (14, 12, 14))
+        def roomb(d):
+            d.rectangle((0, 0, CW, 900), fill=(36, 34, 40, 255))                            # wall behind the bed, in the flash
+            d.rectangle((0, 900, CW, CH), fill=(26, 24, 28, 255))
+            d.rounded_rectangle((-40, 860, CW + 40, CH + 40), 50, fill=(54, 60, 80, 255))   # duvet, blue
+            for k in range(6):                                                              # duvet folds
+                d.arc((-200 + k * 190, 900 + (k % 2) * 40, 160 + k * 190, 1300), 200, 330, fill=(40, 45, 62, 255), width=6)
+            d.rounded_rectangle((80, 500, 820, 880), 60, fill=(64, 52, 44, 255))            # wooden headboard ahead of you
+            d.rounded_rectangle((110, 530, 790, 850), 46, outline=(84, 70, 60, 255), width=8)
+        shapes(img, roomb, blur=0.8)
+        glow(img, 450, 780, 260, (150, 170, 230), 0.35)                                     # your phone's glow on the headboard
+        def you(d):
+            d.ellipse((240, 640, 660, 1110), fill=(30, 22, 20, 255))                       # back of your head (hair)
+            d.polygon([(120, CH), (170, 1160), (300, 1060), (600, 1060), (730, 1160), (780, CH)], fill=(110, 36, 36, 255))   # red hoodie shoulders
+            for k in range(14):                                                             # hair strands catching the flash
+                x = 270 + k * 28; d.arc((x - 40, 660, x + 40, 1090), 250, 290, fill=(70, 54, 46, 255), width=3)
+        shapes(img, you, blur=0.9)
+        # the phone in your hands, peeking past the left of your head: tiny lit album grid
+        def ph(d):
+            d.rounded_rectangle((168, 990, 272, 1180), 14, fill=(20, 20, 24, 255))
+            for r_ in range(4):
+                for c_ in range(3):
+                    d.rectangle((177 + c_ * 30, 1016 + r_ * 38, 201 + c_ * 30, 1046 + r_ * 38), fill=(120, 118, 125, 255))
+        shapes(img, ph, blur=0.6)
+        glow(img, 220, 1085, 80, (170, 190, 255), 0.35)
+        if hand:   # its long fingers draped over your right shoulder from above/behind; grey-white, knuckles shaded, no blow-out
+            def fingers(d):
+                # wrist + back of the hand reaching in from the dark top right, tapering, rounded knuckle ridge
+                d.polygon([(CW + 20, 640), (CW + 20, 780), (820, 930), (720, 1010), (640, 990), (690, 900), (800, 760)], fill=(128, 124, 120, 255))
+                d.ellipse((630, 900, 800, 1030), fill=(136, 132, 127, 255))
+                for f in range(4):
+                    bx = 650 + f * 38; by = 975 + f * 10
+                    pts = [(bx + 10, by), (bx - 2, by + 80), (bx - 20 - f * 3, by + 165), (bx - 40 - f * 5, by + 230 + (f % 2) * 20)]
+                    d.line(pts, fill=(142, 138, 132, 255), width=30, joint="curve")
+                    d.line([(p_[0] + 7, p_[1]) for p_ in pts], fill=(165, 160, 154, 255), width=8, joint="curve")      # flash catching one edge
+                    d.arc((bx - 22, by + 66, bx + 14, by + 96), 200, 340, fill=(96, 92, 90, 255), width=4)              # knuckle crease
+                    d.ellipse((bx - 54 - f * 5, by + 214 + (f % 2) * 20, bx - 28 - f * 5, by + 244 + (f % 2) * 20), fill=(104, 96, 94, 255))  # long nail
+            shapes(img, fingers, blur=1.0)
+            glow(img, 700, 1060, 140, (255, 240, 225), 0.10)
+        glow(img, 450, 1200, 620, (255, 235, 210), 0.18, sy=0.8)                            # flash falloff, strongest close to the lens
+        img *= np.clip(1.15 - ((np.mgrid[0:CH, 0:CW][1] - CW / 2) ** 2 / (CW * 0.75) ** 2
+                               + (np.mgrid[0:CH, 0:CW][0] - CH * 0.6) ** 2 / (CH * 0.8) ** 2), 0.3, 1)[..., None]
+        _stamp(img, "12 DEC '26  2:31 AM", CW - 50, 1170, 40)
     else:
         img = canvas((10, 11, 16), (16, 14, 15))
         def roomd(d):
@@ -2398,11 +2446,37 @@ def _photo(kind, m=1, hand=0):
     return np.clip(img, 0, 1)
 
 @lru_cache(maxsize=40)
-def _thumb(kind, m, hand, w, h, crop=False):
-    ph = _photo(kind, m, hand)
+def _thumb(kind, m, hand, w, h, crop=False, empty=0):
+    ph = _photo(kind, m, hand, empty)
     if crop:   # gallery tiles: centre-crop to the tile's aspect instead of squashing the photo
         ch = int(CW * h / w); y0 = max(0, min(CH - ch, int(CH * 0.62 - ch / 2))); ph = ph[y0:y0 + ch]
     return cv2.resize(ph, (w, h), interpolation=cv2.INTER_AREA)
+
+def _album_chat(d, P, t, w, h, fs):
+    """Album activity at the bottom of the screen: typing 0..1 = 'Dad is typing' with three pulsing dots;
+    msg = a message bubble from Dad (wrapped), msgk 0..1 fades it in."""
+    from PIL import ImageFont
+    try: fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 27)
+    except Exception: pass
+    tk = P.get("typing", 0); mk = P.get("msgk", 1 if P.get("msg") else 0)
+    if tk > 0 and not P.get("msg"):
+        a = int(255 * min(1, tk * 2))
+        Y = h - 240
+        d.rounded_rectangle((70, Y - 78, 330, Y), 30, fill=(46, 48, 58, int(0.92 * a)))
+        d.text((94, Y - 39), "Dad", fill=(150, 200, 255, a), font=fs, anchor="lm")
+        for k in range(3):
+            ph_ = (math.sin(t * 6 - k * 0.9) + 1) / 2
+            r = 7 + 3 * ph_; cx = 180 + k * 34
+            d.ellipse((cx - r, Y - 39 - r, cx + r, Y - 39 + r), fill=(200, 200, 210, int(a * (0.45 + 0.55 * ph_))))
+    if P.get("msg") and mk > 0:
+        import textwrap
+        lines = textwrap.wrap(P["msg"], 22); a = int(255 * min(1, mk * 2))
+        bh = 62 + 40 * len(lines)
+        Y = h - 240
+        d.rounded_rectangle((60, Y - bh, w - 50, Y), 30, fill=(46, 48, 58, int(0.95 * a)))
+        d.text((84, Y - bh + 30), "Dad", fill=(150, 200, 255, a), font=fs, anchor="lm")
+        for i, ln in enumerate(lines):
+            d.text((84, Y - bh + 72 + 40 * i), ln, fill=(240, 240, 245, a), font=fs, anchor="lm")
 
 def _album_screen(P, t, w=520, h=1000):
     """The phone screen: view 'grid' = the shared album 'Driveway 2026' (12 monthly thumbnails, sel = highlighted month,
@@ -2420,24 +2494,38 @@ def _album_screen(P, t, w=520, h=1000):
             r_, c_ = divmod(i, 3); x = 24 + c_ * (tw + 8); y = 125 + r_ * (th + 8)
             if y + th > h: break
             if i < 11:
-                scr[y:y + th, x:x + tw] = _thumb("drive", i + 1, int(i == 10), tw, th, True)
+                scr[y:y + th, x:x + tw] = _thumb("drive", i + 1, int(i == 10), tw, th, True, int(P.get("cleared", 0) > 0.5))
             else:
                 scr[y:y + th, x:x + tw] = 0.09
-                if nk > 0: scr[y:y + th, x:x + tw] = scr[y:y + th, x:x + tw] * (1 - nk) + _thumb("room", 12, 0, tw, th, True) * nk
+                nkind = P.get("newkind", "room")
+                if nk > 0: scr[y:y + th, x:x + tw] = scr[y:y + th, x:x + tw] * (1 - nk) + _thumb(nkind, 12, int(nkind == "behind"), tw, th, True) * nk
                 else: d.text((x + tw / 2, y + th / 2), "+", fill=(120, 120, 130), font=fb, anchor="mm")
             d.text((x + 8, y + th - 10), MONTHS[i], fill=(255, 255, 255, 230), font=fs, anchor="ls")
             if abs(sel - i) < 0.5: d.rectangle((x - 3, y - 3, x + tw + 3, y + th + 3), outline=(255, 255, 255, 255), width=4)
         if nk > 0:
             d.rounded_rectangle((20, 8, w - 20, 78), 22, fill=(40, 42, 52, int(235 * min(1, nk * 2))))
             d.text((w / 2, 43), "Dad added 1 photo \u00b7 now", fill=(240, 240, 245, int(255 * min(1, nk * 2))), font=fs, anchor="mm")
+        _album_chat(d, P, t, w, h, fs)
     else:
         kind = P.get("kind", "drive"); m = int(round(P.get("m", 1)))
         ph = int(w * CH / CW)
         y0 = 120
-        scr[y0:y0 + ph] = _thumb(kind, m, int(P.get("hand", 0)), w, ph)[:max(0, min(ph, h - y0))]
-        title = "Tonight" if kind == "room" else MONTH_NAMES[m - 1] + " 1"
+        scr[y0:y0 + ph] = _thumb(kind, m, int(P.get("hand", 0)), w, ph, False, int(P.get("empty", 0) > 0.5))[:max(0, min(ph, h - y0))]
+        dk = P.get("deleted", 0)
+        if dk > 0: scr[y0:y0 + ph] *= (1 - dk)                                            # the deleted photo fades to black
+        title = {"room": "Tonight", "behind": "Just now"}.get(kind) or MONTH_NAMES[m - 1] + " 1"
         d.text((24, 36), title, fill=(240, 240, 245), font=fb)
-        d.text((24, 78), "Added by Dad" + (" \u00b7 2 min ago" if kind == "room" else ""), fill=(150, 155, 170), font=fs)
+        d.text((24, 78), "Added by Dad" + {"room": " \u00b7 2 min ago", "behind": " \u00b7 1 sec ago"}.get(kind, ""), fill=(150, 155, 170), font=fs)
+        sk = P.get("sheet", 0)
+        if sk > 0:   # iOS-style action sheet sliding up: Delete Photo (red) / Cancel; press = the red row lights up
+            e = 1 - (1 - min(1, sk)) ** 3; yb = h - 20 - 250 * e + 250
+            pr = P.get("press", 0)
+            d.rectangle((0, 0, w, h), fill=(0, 0, 0, int(110 * e)))
+            d.rounded_rectangle((18, yb - 250, w - 18, yb - 120), 22, fill=(int(48 + 60 * pr), 46, 52, 245))
+            d.text((w / 2, yb - 185), "Delete Photo", fill=(255, 80, 70), font=fb, anchor="mm")
+            d.rounded_rectangle((18, yb - 105, w - 18, yb - 20), 22, fill=(48, 48, 54, 245))
+            d.text((w / 2, yb - 62), "Cancel", fill=(120, 170, 255), font=fb, anchor="mm")
+        _album_chat(d, P, t, w, h, fs)
     a = np.asarray(lay, np.float32) / 255
     scr = scr * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
     return scr
