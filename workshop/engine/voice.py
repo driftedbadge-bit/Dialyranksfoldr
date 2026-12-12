@@ -297,9 +297,9 @@ def _kokoro(text, voice, speed):
             "speed": np.array([speed], dtype=np.float32)}
     return np.asarray(_sess.run(None, feed)[0]).ravel().astype(np.float32)
 
-def _render(text, kind):
-    v, speed, af = VOICES[kind]
-    a = _kokoro(text, v, speed)
+def _render(text, kind, speed=None):
+    v, sp, af = VOICES[kind]
+    a = _kokoro(text, v, speed or sp)
     with tempfile.TemporaryDirectory() as td:
         i, o = os.path.join(td, "i.wav"), os.path.join(td, "o.wav")
         with wave.open(i, "wb") as w:
@@ -312,12 +312,17 @@ def _render(text, kind):
     if len(nz): a = a[max(0, nz[0] - 400): nz[-1] + int(0.25 * SR)]
     return a
 
-def speak(text, kind="narrator"):
-    """Return mono float audio at 44.1 kHz for the caption text."""
+# DELIVERY (2026-12-12 01:45 UTC): a storyteller is not one flat pace. The hook is read a touch quicker (it must land inside
+# the first ~2 s) and the line right after a "..." (the reveal) a touch slower and heavier. film2.plan() passes these.
+HOOK_SPEED = float(os.environ.get("HOOK_SPEED", "1.0"))
+REVEAL_SPEED = float(os.environ.get("REVEAL_SPEED", "0.86"))
+
+def speak(text, kind="narrator", speed=None):
+    """Return mono float audio at 44.1 kHz for the caption text (speed=None = the voice's default pace)."""
     text = clean(text)
-    key = (text, kind)
+    key = (text, kind, speed)
     if key not in _cache:
-        a = _render(text, "monster" if kind == "monster" else "narrator")
+        a = _render(text, "monster" if kind == "monster" else "narrator", speed if kind != "monster" else None)
         if kind == "monster":
             b = _render(text, "whisper")
             m = np.zeros(max(len(a), len(b))); m[:len(a)] += a; m[:len(b)] += b; a = m

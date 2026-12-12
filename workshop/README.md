@@ -306,3 +306,9 @@ voice.py now reads function words the way misaki (Kokoro's own phonemizer, which
   a dead screen with something in the reflection reads at phone size.
 - New sfx `hangup` (two falling tones 988 -> 740 Hz + dead click, phone-speaker band) and `glitch` (5 gated 1-3 kHz digital stutters
   for a frozen call). Synth only, no borrowed audio.
+
+## Delivery pace: quicker hook, slower reveal (2026-12-12 01:45 UTC)
+- voice.speak(text, kind, speed=None) now takes a per-utterance Kokoro speed (model-native, no time-stretch artefacts; cache keyed by speed).
+- film2.plan(): the hook is read at voice.HOOK_SPEED 1.0 (narration default stays 0.93) so it lands sooner (measured: Two Rings hook 3.55 s -> 3.39 s);
+  every part after a "..." (the reveal) is read at voice.REVEAL_SPEED 0.86 (measured: Pickle's hand line 4.29 s -> 4.61 s, heavier). Env HOOK_SPEED /
+  REVEAL_SPEED override. Applies to every render from now on; the two backlog Reels (Two Rings, Lullaby P3) keep their old read.

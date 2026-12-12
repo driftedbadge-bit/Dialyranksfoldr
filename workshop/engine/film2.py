@@ -60,7 +60,7 @@ def plan(story):
             stage = sh["stage"]; stage_t = t
         sh["_stage"] = (stage, stage_t) if stage else None
         if "hook" in sh:
-            a = voice.speak(sh["hook"], "narrator"); d = 0.1 + len(a) / voice.SR + 0.25
+            a = voice.speak(sh["hook"], "narrator", voice.HOOK_SPEED); d = 0.1 + len(a) / voice.SR + 0.25
             clips.append((t + 0.1, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0), sh=sh, words=[], kind="hook")); t += d + sh.get("hold", 0); continue
         if "say" in sh:
             a = voice.speak(sh["say"], "monster")
@@ -82,7 +82,8 @@ def plan(story):
         segs = [g for g in segs if g]
         at = 0.08; timed = []
         for gi, seg in enumerate(segs):
-            a = voice.speak(" ".join(w for w, _ in seg), "narrator"); L = len(a) / voice.SR
+            # the part right after a "..." is the reveal: read slower (voice.REVEAL_SPEED); everything else at the normal pace
+            a = voice.speak(" ".join(w for w, _ in seg), "narrator", voice.REVEAL_SPEED if gi > 0 else None); L = len(a) / voice.SR
             clips.append((t + at, a))
             wt = [len(w) + 2.5 + (7 if w[-1:] in ".?!" else 3.5 if w[-1:] in ",:;" else 0) for w, _ in seg]; tot = sum(wt); c = at + 0.04
             for (w, hl), x in zip(seg, wt):
