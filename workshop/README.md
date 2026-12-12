@@ -335,3 +335,8 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
   Two Rings 117 = 54.9 s.
 - CORRECTION to "Hold % + replay": 80-95 words is ~41-46 s, not 32-38 s. A 32-38 s fresh Part 1 = ~55-72 words. Part 2+: 55-92 words (<= ~45 s).
 - run.py (DRY too) now prints "est N s total" and LINTs outside those word ranges per Part. Write to the budget before stills.
+
+## Opening pace + brighter door view (2026-12-12 06:40 UTC, Lullaby P3 fix)
+- Eyes review found two long near-black shots right after the hook (4.2 s + 3.8 s). Rule: no shot over ~3 s in the first 15 s; split long lines into two shots with different framing (wide -> tight push), and cut back to a face/screen between dark location shots.
+- bedroomdoor scene lit higher (phone glow 0.42 -> 0.62, door-frame edge light 0.35 -> 0.55, moon window and floor patch about 1.5x): dark scenes must still read at phone brightness.
+- Text near a zoomed edge clipped ("Mom"/clock at cx 0.64, zoom 1.9): keep cam cx within 0.4-0.6 when zoom > 1.6 on scenes with UI text near the top.
