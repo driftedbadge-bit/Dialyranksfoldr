@@ -824,4 +824,27 @@ PHOTO2 = dict(
         dict(scene="photos", text="Dad's still typing. Do you run... or call Dad?", cam=[1.35, 1.5, 0.55, 0.45], fx=["red"], p=dict(view="photo", kind="behind", hand=1, typing=1), hold=0.3),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2]
+ODK1 = dict(
+    slug="34-only-dad-knows-knock", style="noir", title="Only Dad Knows #1", series="ONLY DAD KNOWS #1", amb="house", amb_map=True, end=3.0,
+    choice=(("OPEN", "door"), ("HIDE", "hide")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. open, or hide. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="frontdoor", hook="Three knocks, then two. That's Dad's secret knock... and Dad is still at work.", card="DAD'S KNOCK. DAD'S AT WORK.",
+             cam=[1.3, 1.45, 0.5, 0.5], fx=["shake"], sfx=["knock"], p=dict(knock=1, feet=1, peep=0.8)),
+        dict(scene="phone", text="At 1:13 AM, your phone lights up.", sfx=["buzz"],
+             p=dict(buzz=[1, 0], clock="1:13", msgs=[("Dad", "Stuck at the plant until 6. Don't open the door for anyone.")])),
+        dict(scene="phone", text="It's *Dad.* Stuck at the plant until six.", sfx=["ping"],
+             p=dict(mode="chat", contact="Dad", stamp="Today 1:13 AM", msgs=[("in", "Stuck at the plant until 6"), ("in", "Don't open the door for anyone.")])),
+        dict(scene="phone", text="Don't open the door for *anyone.*", cam=[1.15, 1.3, 0.5, 0.55],
+             p=dict(mode="chat", contact="Dad", stamp="Today 1:13 AM", msgs=[("in", "Stuck at the plant until 6"), ("in", "Don't open the door for anyone.")])),
+        dict(scene="frontdoor", text="Then it knocks *again.*", cam=[1.0, 1.1, 0.5, 0.5], sfx=["knock"], p=dict(knock=1, feet=1, peep=0.8)),
+        dict(scene="frontdoor", text="Three. Then *two.*", cam=[1.15, 1.3, 0.5, 0.55], sfx=["knock"], p=dict(knock=1, feet=1, peep=0.9)),
+        dict(scene="frontdoor", say="Kiddo, I forgot my keys.", cam=[1.4, 1.6, 0.5, 0.45], p=dict(feet=1, peep=1.0)),
+        dict(scene="frontdoor", text="But the last knock... came *half a second late.*", cam=[1.2, 1.4, 0.5, 0.5], flash=True, fx=["shake"], sfx=["knock", "sting"],
+             p=dict(knock=1, feet=1, peep=1.0)),
+        dict(scene="peephole", text="Dad *never* pauses.", cam=[1.0, 1.12, 0.5, 0.45], fx=["flicker"], p=dict(smile=[0.2, 0.8], eyes=0.6)),
+        dict(scene="peephole", say="Open the door, kiddo.", cam=[1.1, 1.25, 0.5, 0.45], fx=["red"], sfx=["sting"], p=dict(smile=1, eyes=1, press=[0, 0.5])),
+        dict(scene="frontdoor", text="It's *still* waiting.", cam=[1.3, 1.45, 0.5, 0.5], fx=["red"], p=dict(feet=1, peep=1.0), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1]
