@@ -340,3 +340,16 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
 - Eyes review found two long near-black shots right after the hook (4.2 s + 3.8 s). Rule: no shot over ~3 s in the first 15 s; split long lines into two shots with different framing (wide -> tight push), and cut back to a face/screen between dark location shots.
 - bedroomdoor scene lit higher (phone glow 0.42 -> 0.62, door-frame edge light 0.35 -> 0.55, moon window and floor patch about 1.5x): dark scenes must still read at phone brightness.
 - Text near a zoomed edge clipped ("Mom"/clock at cx 0.64, zoom 1.9): keep cam cx within 0.4-0.6 when zoom > 1.6 on scenes with UI text near the top.
+## Eyes review: watch the render like a viewer (2026-12-12, user: "download Claude eyes and use it to improve our videos")
+- Tool: claude-eyes (github.com/moritzkremb/claude-eyes, MIT, runs locally, nothing uploaded) + whisper.cpp small.en.
+  Each run is a fresh container: `bash engine/eyes_setup.sh` first (~3-4 min, idempotent: pip install pinned commit, build whisper-cli, 466 MB model).
+- Gate, after check_animation and sound.report, before compressing/posting: `python3 engine/eyescheck.py <slug> <PART> <render.mp4>` (from workshop/).
+  WORDS = whisper's transcript of the render vs the story text, word by word: FAIL on any wrong/missing word (this finally checks what the
+  narrator ACTUALLY said, not just the phonemes we asked for). DARK >= 3 s under 20/255, PACE (shot > 3.5 s in the first 15 s; first-15 s cut rate
+  < 80% of the rest), CLIP (on-screen text touching the frame edge after a camera move) = WARN: fix and re-render unless there's a reason.
+  Then Read the LOOK contact sheets it prints (timestamped tiles of the whole Reel).
+- First findings: Lullaby P3 + Monthly Photo P2 narration 100% heard as written. Lullaby P3 opening = 4.2 s + 3.8 s near-black door shots
+  (16 cuts/min in the first 15 s vs 26 after) and the call header "Mom 1:59" cut off by 3 camera pushes -> split into four ~2 s shots,
+  `bedroomdoor` lift=1 (brighter moon/phone glow + gamma: frame average 18 -> 42), recentred cams; re-rendered.
+- Also useful: `eyes dna <id>` (cuts/min, shot mix, words/min, caption style, LUFS, palette) and `eyes compare REF CAND` to match a reference
+  creator's pacing (index a downloaded reference only where the licence allows; never re-upload it).

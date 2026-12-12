@@ -2948,26 +2948,32 @@ def sc_bedroomdoor(P, t):
         d.polygon([(dx0, dy1), (vx0, vy1), (vx1, vy1), (dx1, dy1)], fill=(12, 13, 19, 255))
         d.rectangle((vx0, vy0, vx1, vy1), fill=(5, 6, 9, 255))
     shapes(img, walls, alpha=hl, blur=3)
-    add_layer(img, lambda d: (d.rectangle((wx - 16, wy - 26, wx + 16, wy + 26), fill=(140, 160, 230)),), 0.62 * hl, blur=3)   # small moonlit window
+    add_layer(img, lambda d: (d.rectangle((wx - 16, wy - 26, wx + 16, wy + 26), fill=(120, 140, 210)),), 0.42 * hl, blur=3)   # small moonlit window
     add_layer(img, lambda d: (d.line((wx, wy - 26, wx, wy + 26), fill=(0, 0, 0), width=3), d.line((wx - 16, wy, wx + 16, wy), fill=(0, 0, 0), width=3)), 0.0)
     img[int(wy - 2):int(wy + 2), int(wx - 16):int(wx + 16)] *= 0.4; img[int(wy - 26):int(wy + 26), int(wx - 1):int(wx + 2)] *= 0.4   # mullions
-    glow(img, wx, wy, 90, (110, 130, 210), 0.28 * hl)
-    add_layer(img, lambda d: d.polygon([(wx - 16, vy1), (wx + 16, vy1), (wx + 70, dy1), (wx - 90, dy1)], fill=(80, 95, 150)), 0.20 * hl, blur=14)  # moon on the floor
+    glow(img, wx, wy, 60, (110, 130, 210), 0.18 * hl)
+    add_layer(img, lambda d: d.polygon([(wx - 16, vy1), (wx + 16, vy1), (wx + 70, dy1), (wx - 90, dy1)], fill=(70, 85, 140)), 0.10 * hl, blur=14)  # moon on the floor
     # door frame catching phone light from below; the leaf swung inward on the right
     shapes(img, lambda d: (d.rectangle((dx0 - 26, dy0 - 30, dx0, dy1), fill=(22, 22, 28, 255)), d.rectangle((dx1, dy0 - 30, dx1 + 26, dy1), fill=(22, 22, 28, 255)),
                            d.rectangle((dx0 - 26, dy0 - 30, dx1 + 26, dy0), fill=(22, 22, 28, 255))))
     lw = int((dx1 - dx0) * (1 - do))
     shapes(img, lambda d: d.polygon([(dx1, dy0), (dx1 + 150 * do, dy0 - 40 * do), (dx1 + 150 * do, dy1 + 60 * do), (dx1, dy1)], fill=(16, 16, 21, 255)))
     if lw > 0: img[dy0:dy1, dx1 - lw:dx1] = (0.07, 0.075, 0.10)
-    add_layer(img, lambda d: (d.line((dx0 - 2, dy0, dx0 - 2, dy1), fill=(120, 135, 190), width=3), d.line((dx1 + 2, dy0, dx1 + 2, dy1), fill=(130, 145, 200), width=4)), 0.55, blur=2)
+    add_layer(img, lambda d: (d.line((dx0 - 2, dy0, dx0 - 2, dy1), fill=(120, 135, 190), width=3), d.line((dx1 + 2, dy0, dx1 + 2, dy1), fill=(120, 135, 190), width=3)), 0.35, blur=2)
     ph = P.get("phone", 1.0) * (0.92 + 0.08 * math.sin(t * 5.1) * math.sin(t * 2.3))
-    glow(img, CW * 0.5, CH + 60, 620, (110, 130, 210), 0.62 * ph, sy=0.55)          # phone glow from your lap up the wall
+    glow(img, CW * 0.5, CH + 60, 520, (110, 130, 210), 0.42 * ph, sy=0.55)          # phone glow from your lap up the wall
     # foreground: blanket over your knees, top edge lit by the phone (depth)
     br = math.sin(t * 1.4) * 5
     shapes(img, lambda d: d.polygon([(0, 1420 + br), (260, 1370 + br), (560, 1400 + br), (CW, 1360 + br), (CW, CH), (0, CH)], fill=(12, 13, 20, 255)), blur=6)
     add_layer(img, lambda d: d.line([(0, 1420 + br), (260, 1370 + br), (560, 1400 + br), (CW, 1360 + br)], fill=(110, 130, 200), width=8), 0.35 * ph, blur=6)
     particles(img, t, "dust", 35, (0, 300, CW, 1350), seed=32, col=(150, 170, 230), s=0.3)
     fog(img, t, 0.03)
+    lift = P.get("lift", 0.0)                                                          # 2026-12-12 eyes: the door view read as a black screen on a phone
+    if lift:                                                                           # -> lift exposure: brighter moon, phone glow, gamma
+        glow(img, wx, wy, 110, (110, 130, 210), 0.28 * lift * hl)
+        add_layer(img, lambda d: d.polygon([(wx - 16, vy1), (wx + 16, vy1), (wx + 70, dy1), (wx - 90, dy1)], fill=(80, 95, 150)), 0.16 * lift * hl, blur=14)
+        glow(img, CW * 0.5, CH + 60, 620, (110, 130, 210), 0.25 * lift * ph, sy=0.55)
+        img = np.clip(img, 0, 1) ** (1 - 0.22 * lift)
     if pan:                                                                            # the whip-turn: slide in from the left wall + smear
         img = np.roll(img, -pan, axis=1); img[:, CW - pan:] = img[:, CW - pan - 1:CW - pan]
         k = int(9 + 60 * (1 - tk)) | 1
