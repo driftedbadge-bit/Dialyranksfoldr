@@ -867,4 +867,30 @@ ODK1P2 = dict(
         dict(scene="underbed", text="It's still knocking. Do you run... or *stay still?*", cam=[1.3, 1.45, 0.5, 0.55], fx=["red"], p=dict(bag=0, door_light=0.8, feet=1, eyes=1, head=1, grin=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2]
+# Reel 35 - Pickle Part 2 (WAKE DAD won the Part 1 vote: IG 2-0, YouTube 1-0; Pickle P1 is our most-viewed Reel, 1,465 IG views, 21 s
+# avg watch, 26% skip). You wake Dad; his eyes go straight to the tree and he whispers that he hasn't hidden the pickle yet: it's
+# still in a box in the attic (so every move this month was the thing's). The arm pulls back into the tree with the pickle, the
+# lights die, and the voice inside flips the game: "Your turn to hide, kiddo." Last shot: two eyes in the branches at your height.
+# Same `tree` scene (dadeyes, pk/arm tweens, lights down). Part 2 budget 55-92 words, end=3.0, loop to the hook framing.
+PICKLE2 = dict(
+    slug="30-pickle", part=2, style="noir", title="Pickle", series="GLASS PICKLE, PART 2", amb="house", amb_map=True, end=3.0,
+    choice=(("RUN", "run"), ("HIDE", "hide")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment one word. run, or hide. Follow so Part 3 lands in your feed.",
+    shots=[
+        dict(scene="tree", hook="You woke Dad. He never hid the pickle this year.", card="DAD NEVER HID IT",
+             cam=[1.4, 1.55, 0.55, 0.62], fx=["shake"], sfx=["glass"], p=dict(py=0.9, arm=1, sway=0.4, dadeyes=0.7)),
+        dict(scene="tree", text="You voted *wake Dad.* So you creep over to his chair.", cam=[1.0, 1.12, 0.6, 0.55], sfx=["steps_slow"], p=dict(py=0.9, arm=1)),
+        dict(scene="tree", text="You shake his shoulder.", cam=[1.25, 1.4, 0.75, 0.62], sfx=["cloth"], p=dict(py=0.9, arm=1)),
+        dict(scene="tree", text="His eyes open... and go straight to the tree.", cam=[1.45, 1.65, 0.72, 0.52], p=dict(py=0.9, arm=1, dadeyes=[0, 0.7])),
+        dict(scene="tree", text="He grabs your wrist and whispers...", cam=[1.3, 1.45, 0.7, 0.6], sfx=["cloth"], p=dict(py=0.9, arm=1, dadeyes=0.7)),
+        dict(scene="tree", text="I haven't hidden the pickle *yet.*", cam=[1.6, 1.8, 0.66, 0.52], p=dict(py=0.9, arm=1, dadeyes=0.7)),
+        dict(scene="tree", text="It's still in a box. Up in the *attic.*", cam=[1.5, 1.7, 0.47, 0.6], sfx=["glass"], p=dict(py=0.9, arm=1, sway=0.2, dadeyes=0.7)),
+        dict(scene="tree", text="Then... the arm slides back into the tree. *With the pickle.*", cam=[1.5, 1.75, 0.5, 0.64], flash=True, fx=["shake"], sfx=["cloth", "sting"],
+             p=dict(py=0.9, arm=[1, 0], pk=[1, 0], sway=0.5, dadeyes=0.7)),
+        dict(scene="tree", text="The lights go *out.*", cam=[1.05, 1.15, 0.5, 0.5], p=dict(py=0.9, pk=0, lights=[1, 0.15], dadeyes=0.7)),
+        dict(scene="tree", say="Your turn to hide, kiddo.", radio=True, cam=[1.6, 1.9, 0.42, 0.6], fx=["red"], p=dict(py=0.9, pk=0, lights=0.15, teyes=[0, 1], ey=900, dadeyes=0.7)),
+        dict(scene="tree", text="Two eyes in the tree. At *your* height. Run... or hide?", cam=[1.4, 1.55, 0.55, 0.62], fx=["red"], sfx=["snore"],
+             p=dict(py=0.9, pk=0, lights=0.15, teyes=1, ey=900, dadeyes=0.7), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2]
