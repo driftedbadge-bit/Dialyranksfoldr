@@ -39,3 +39,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 31 | Pickle Part 1 (horror, Instagram 2026-12-12 00:31 UTC, media 18627963274067465) | videos/30-pickle-part1.mp4 | uploaded: z8ESuO7m4oc (2026-12-12 ~00:33 UTC, public, cat 24) |
 | 32 | Two Rings Part 1 (horror, Instagram 2026-12-12 03:31 UTC, media 18122708545790941) | videos/31-two-rings-part1.mp4 | uploaded: EGoQIlPibZY (2026-12-12 ~03:33 UTC, public, cat 24) |
 | 33 | Monthly Photo Part 2 (horror, Instagram 2026-12-12 06:31 UTC, media 18149415463588042) | videos/33-monthly-photo-part2.mp4 | QUEUED: 06:32 UTC upload refused 'user has exceeded the number of videos they may upload' (YouTube daily cap); retry after 08:00 UTC. Title/description/tags in log.md 2026-12-12 03:30 + 06:30 entries |
+| 34 | Pickle Part 2 (horror, Instagram 2026-12-13 ~20:00 UTC, media 18120205484031011) | videos/30-pickle-part2.mp4 | uploaded: YjhfxsshoV8 (2026-12-13 ~20:00 UTC, public, cat 24) |
