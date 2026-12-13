@@ -847,4 +847,24 @@ ODK1 = dict(
         dict(scene="frontdoor", text="It's *still* waiting.", cam=[1.3, 1.45, 0.5, 0.5], fx=["red"], p=dict(feet=1, peep=1.0), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1]
+ODK1P2 = dict(
+    slug="34-only-dad-knows-knock", part=2, style="noir", title="Only Dad Knows #1", series="ONLY DAD KNOWS #1, PART 2", amb="bedroom", end=3.0,
+    choice=(("RUN", "run"), ("STAY STILL", "hide")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment one word. run, or stay still. Follow so Part 3 lands in your feed.",
+    shots=[
+        dict(scene="underbed", hook="You hid under the bed. Now Dad's secret knock is coming from *under here.*", card="THE KNOCK IS UNDER HERE",
+             cam=[1.3, 1.45, 0.5, 0.55], fx=["shake"], sfx=["knock"], p=dict(bag=0, door_light=0.8, eyes=0.4)),
+        dict(scene="frontdoor", text="You voted *hide.* So you ran upstairs and slid under your bed.", cam=[1.05, 1.2, 0.5, 0.5], sfx=["whoosh"], p=dict(feet=1, peep=0.9)),
+        dict(scene="underbed", text="The knocking stopped.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(bag=0, door_light=1.0)),
+        dict(scene="underbed", text="Then the front door... *clicked open.*", cam=[1.1, 1.25, 0.35, 0.6], sfx=["riser"], p=dict(bag=0, door_light=1.0)),
+        dict(scene="underbed", text="Footsteps. Slow. Up the stairs.", cam=[1.2, 1.35, 0.35, 0.62], sfx=["tick"], p=dict(bag=0, door_light=1.0, feet=[0, 0.6])),
+        dict(scene="underbed", say="Kiddo? I'm home.", cam=[1.3, 1.45, 0.4, 0.62], p=dict(bag=0, door_light=1.0, feet=0.8)),
+        dict(scene="underbed", text="You hold your breath. The feet stop *at your bed.*", cam=[1.35, 1.55, 0.45, 0.62], p=dict(bag=0, door_light=1.0, feet=1)),
+        dict(scene="underbed", text="Then, right beside your ear... three knocks.", cam=[1.2, 1.4, 0.6, 0.55], sfx=["knock"], fx=["shake"], p=dict(bag=0, door_light=1.0, feet=1)),
+        dict(scene="underbed", text="Then... *two.*", cam=[1.35, 1.6, 0.6, 0.5], flash=True, fx=["shake"], sfx=["knock", "sting"], p=dict(bag=0, door_light=1.0, feet=1, eyes=1)),
+        dict(scene="underbed", text="Not on the door. On the floor. *Under here.*", cam=[1.4, 1.7, 0.6, 0.5], fx=["red"], p=dict(bag=0, door_light=1.0, feet=1, eyes=1, head=[0.3, 1], grin=1)),
+        dict(scene="underbed", say="Found you, kiddo.", cam=[1.55, 1.8, 0.6, 0.5], fx=["red"], sfx=["sting"], p=dict(bag=0, door_light=1.0, feet=1, eyes=1, head=1, grin=1)),
+        dict(scene="underbed", text="It's still knocking. Do you run... or *stay still?*", cam=[1.3, 1.45, 0.5, 0.55], fx=["red"], p=dict(bag=0, door_light=0.8, feet=1, eyes=1, head=1, grin=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2]
