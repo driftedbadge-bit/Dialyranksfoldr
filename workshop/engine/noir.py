@@ -2684,7 +2684,16 @@ def sc_tree(P, t):
     for i, (x, y) in enumerate(lights):
         k = li * (0.62 + 0.38 * math.sin(t * 2.3 + i * 1.9))
         glow(img, x, y, 6, cols[i % 4], 1.7 * k); glow(img, x, y, 34, cols[i % 4], 0.16 * k)
-    glow(img, TREE_CX, TREE_TOP - 6, 16, (255, 220, 140), 1.6 * li); glow(img, TREE_CX, TREE_TOP - 6, 90, (255, 200, 120), 0.3 * li)   # star
+    if "star" in P:   # Only Dad Knows #2 (2026-12-14): a real 5-point star; starflip 0..1 turns it point-down
+        sk = P.get("star", 1.0); fl = P.get("starflip", 0.0)
+        if sk > 0:
+            ang0 = -math.pi / 2 + math.pi * fl
+            sxc, syc = TREE_CX, TREE_TOP - 18
+            pts = [(sxc + (40 if i % 2 == 0 else 16) * math.cos(ang0 + i * math.pi / 5), syc + (40 if i % 2 == 0 else 16) * math.sin(ang0 + i * math.pi / 5)) for i in range(10)]
+            shapes(img, lambda d: d.polygon(pts, fill=(230, 190, 90, 255)), alpha=sk, blur=0.8)
+            glow(img, sxc, syc, 18, (255, 220, 140), 1.2 * li * sk); glow(img, sxc, syc, 90, (255, 200, 120), 0.3 * li * sk)
+    else:
+        glow(img, TREE_CX, TREE_TOP - 6, 16, (255, 220, 140), 1.6 * li); glow(img, TREE_CX, TREE_TOP - 6, 90, (255, 200, 120), 0.3 * li)   # star
     # Dad asleep in the chair: head tipped back against the wing, hands on his chest, chest rising slowly
     dk = P.get("dad", 1.0)
     if dk > 0:
@@ -2706,6 +2715,31 @@ def sc_tree(P, t):
         if P.get("dadeyes", 0) > 0:
             for ex in (715, 745):
                 glow(img, ex, 940, 3.5, (255, 245, 225), 1.8 * P["dadeyes"] * dk)
+    # Only Dad Knows #2: something tall enough to reach the star without a ladder, standing left of the tree.
+    # tall 0..1 (visible), tall_eyes 0..1, reach 0..1 (its long arm rises to the star), tall_x (centre x)
+    tk = P.get("tall", 0)
+    if tk > 0:
+        fx0 = P.get("tall_x", 150); rch = P.get("reach", 0.0)
+        hx, hy = fx0, 168
+        shx, shy = fx0 + 20, 300
+        tx = shx + (TREE_CX - 30 - shx) * rch; ty = shy + 260 * (1 - rch) + (TREE_TOP - 10 - shy) * rch
+        def tall(d):
+            d.ellipse((hx - 34, hy - 48, hx + 34, hy + 52), fill=(14, 12, 18, 255))                       # long head
+            d.polygon([(hx - 12, hy + 40), (hx + 12, hy + 40), (hx + 16, shy - 10), (hx - 16, shy - 10)], fill=(14, 12, 18, 255))   # neck
+            d.polygon([(fx0 - 46, shy - 14), (fx0 + 46, shy - 14), (fx0 + 34, 900), (fx0 - 34, 900)], fill=(14, 12, 18, 255))       # torso
+            d.polygon([(fx0 - 32, 890), (fx0 - 6, 890), (fx0 - 14, 1330), (fx0 - 40, 1330)], fill=(12, 10, 16, 255))              # legs
+            d.polygon([(fx0 + 6, 890), (fx0 + 32, 890), (fx0 + 38, 1330), (fx0 + 12, 1330)], fill=(12, 10, 16, 255))
+            d.line([(fx0 - 40, shy), (fx0 - 70, 620), (fx0 - 60, 980)], fill=(14, 12, 18, 255), width=14)                         # hanging arm
+            d.line([(shx + 20, shy), ((shx + tx) / 2 + 10, (shy + ty) / 2 - 30 * rch), (tx, ty)], fill=(14, 12, 18, 255), width=13)   # reaching arm
+            for j in range(4):
+                d.line([(tx, ty), (tx + 18 + 6 * j, ty - 30 + 14 * j)], fill=(14, 12, 18, 255), width=5)
+        glow(img, fx0 - 10, 560, 300, (255, 150, 90), 0.55 * tk * li)        # tree lights wash the wall behind it, so the silhouette reads
+        glow(img, fx0, 200, 170, (255, 170, 120), 0.35 * tk * li)
+        shapes(img, tall, alpha=tk, blur=1.2)
+        add_layer(img, lambda d: d.line([(fx0 + 44, shy), (fx0 + 34, 900), (fx0 + 38, 1330)], fill=(255, 170, 110), width=6), 0.9 * tk * li, blur=3)   # tree-light rim
+        add_layer(img, lambda d: d.arc((hx - 34, hy - 48, hx + 34, hy + 52), 290, 70, fill=(255, 170, 110), width=6), 0.9 * tk * li, blur=2)
+        if P.get("tall_eyes", 0) > 0:
+            eyes(img, hx, hy, 40, P["tall_eyes"] * tk)
     # eyes deep in the tree
     te = P.get("teyes", 0)
     if te > 0:

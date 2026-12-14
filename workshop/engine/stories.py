@@ -930,4 +930,22 @@ ODK2 = dict(
         dict(scene="videocall", text="It changed one word. Hang up... or *tell her?*", cam=[1.25, 1.45, 0.42, 0.36], fx=["red"], p=dict(sing=0, door=1, fig=1, mouth=1, feyes=1, clock=74), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2]
+ODK3 = dict(
+    slug="36-only-dad-knows-star", style="noir", title="Only Dad Knows #2", series="ONLY DAD KNOWS #2", amb="house", end=3.0,
+    choice=(("FLIP IT", "hand"), ("WAKE DAD", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. flip it, or wake dad. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="tree", hook="Only Dad puts the star on the tree. Tonight it went up anyway.", card="NO LADDER. STAR'S UP.",
+             cam=[1.35, 1.55, 0.36, 0.3], fx=["shake"], sfx=["sting"], p=dict(pk=0, star=1, starflip=1, tall=1, tall_eyes=1, reach=0)),
+        dict(scene="tree", text="Every year he climbs the ladder and says *lights, kiddo.*", cam=[1.0, 1.12, 0.5, 0.45], p=dict(pk=0, star=0)),
+        dict(scene="tree", text="He caught a cold. Asleep in his chair by *nine.*", cam=[1.3, 1.45, 0.78, 0.62], sfx=["snore"], p=dict(pk=0, star=0)),
+        dict(scene="tree", text="At 12:20 AM, the star is *on top.*", cam=[1.4, 1.6, 0.4, 0.22], sfx=["steps_slow"], p=dict(pk=0, star=[0, 1])),
+        dict(scene="tree", text="Next to the tree stands something tall enough... *to reach it.*", cam=[1.15, 1.35, 0.25, 0.4], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(pk=0, star=1, tall=[0, 1], reach=[1, 0.3])),
+        dict(scene="tree", say="Lights, kiddo.", cam=[1.6, 1.9, 0.17, 0.13], fx=["red"], p=dict(pk=0, star=1, tall=1, tall_eyes=[0, 1], reach=0)),
+        dict(scene="tree", text="Dad's voice. Dad's *asleep.*", cam=[1.3, 1.45, 0.78, 0.62], fx=["red"], sfx=["snore"], p=dict(pk=0, star=1, tall=1, tall_eyes=1)),
+        dict(scene="tree", text="The star is... *upside down.* Flip it... or wake Dad?", cam=[1.35, 1.55, 0.36, 0.3], fx=["red"],
+             p=dict(pk=0, star=1, starflip=[0, 1], tall=1, tall_eyes=1, reach=0), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3]
