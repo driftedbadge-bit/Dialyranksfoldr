@@ -893,4 +893,41 @@ PICKLE2 = dict(
              p=dict(py=0.9, pk=0, lights=0.15, teyes=1, ey=900, dadeyes=0.7), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2]
+ODK1P3 = dict(
+    slug="34-only-dad-knows-knock", part=3, style="noir", title="Only Dad Knows #1", series="ONLY DAD KNOWS #1, PART 3", amb="house", amb_map=True, end=3.0,
+    choice=(("OUTSIDE", "run"), ("GO BACK IN", "door")), ask_foot="THE WINNER DECIDES PART 4",
+    outro="Comment one word. outside, or go back in. Follow so Part 4 lands in your feed.",
+    shots=[
+        dict(scene="frontdoor", hook="You ran. The front door was wide open... and Dad's keys were still in the lock.", card="DAD'S KEYS. NO DAD.",
+             cam=[1.3, 1.45, 0.5, 0.5], fx=["shake"], sfx=["riser"], p=dict(door_open=1, peep=0.4)),
+        dict(scene="underbed", text="You voted *run.* So you rolled out from under the bed.", cam=[1.05, 1.2, 0.5, 0.55], sfx=["whoosh"], p=dict(bag=0, door_light=1.0, feet=0)),
+        dict(scene="stairs", text="Down the stairs. *Don't* look back.", cam=[1.0, 1.15, 0.5, 0.6], sfx=["tick"], p=dict(top_light=0.3)),
+        dict(scene="frontdoor", text="The front door is wide open.", cam=[1.1, 1.25, 0.5, 0.5], p=dict(door_open=1, peep=0.4)),
+        dict(scene="frontdoor", text="Dad's keys hang in the lock... with his *work badge.*", cam=[1.35, 1.6, 0.6, 0.55], sfx=["tick"], p=dict(door_open=1, peep=0.4)),
+        dict(scene="frontdoor", text="He never forgot them. He was *here.*", cam=[1.2, 1.35, 0.5, 0.5], fx=["flicker"], p=dict(door_open=1, peep=0.4)),
+        dict(scene="stairs", text="Then, from the top of the stairs...", cam=[1.1, 1.3, 0.5, 0.35], p=dict(top_light=0.2, figure=[0, 0.6])),
+        dict(scene="stairs", text="Three knocks on the railing. Then... *two.*", cam=[1.3, 1.55, 0.5, 0.3], flash=True, fx=["shake"], sfx=["knock", "sting"], p=dict(top_light=0.2, figure=1, eyes=1)),
+        dict(scene="stairs", say="Kiddo, you forgot to close the door.", cam=[1.5, 1.75, 0.5, 0.28], fx=["red"], sfx=["sting"], p=dict(top_light=0.2, figure=1, eyes=1, grin=1)),
+        dict(scene="frontdoor", text="The street is empty. Do you go outside... or *back in?*", cam=[1.3, 1.45, 0.5, 0.5], fx=["red"], p=dict(door_open=1, peep=0.4), hold=0.4),
+    ])
+
+ODK2 = dict(
+    slug="35-only-dad-knows-lullaby", style="noir", title="Only Dad Knows #2", series="ONLY DAD KNOWS #2", amb="bedroom", end=3.0,
+    choice=(("HANG UP", "phone"), ("TELL HER", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. hang up, or tell her. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="videocall", hook="Mom sings two lines. You sing the third. Tonight, something sang it first.", card="YOUR LINE. NOT YOUR VOICE.",
+             cam=[1.25, 1.45, 0.42, 0.36], fx=["shake"], sfx=["lullaby"], p=dict(sing=1, fig=1, mouth=1, door=1, notes=0.6, clock=64)),
+        dict(scene="videocall", text="She's in a hotel, *four hundred* miles away.", cam=[1.0, 1.12, 0.5, 0.48], p=dict(sing=0.3, fig=0, door=0.25, clock=12)),
+        dict(scene="videocall", text="Behind her, the bathroom door is *open.*", cam=[1.15, 1.35, [0.48, 0.38], 0.4], sfx=["lullaby"], p=dict(sing=1, door=[0.3, 1], notes=0.6, clock=41)),
+        dict(scene="videocall", text="Something in the dark is mouthing the words *with* her.", cam=[1.5, 1.9, 0.3, 0.3], fx=["shake"], sfx=["sting"], p=dict(sing=1, door=1, fig=[0, 1], mouth=1, clock=47)),
+        dict(scene="videocall", text="She stops after line... *two.*", cam=[1.4, 1.65, 0.55, 0.42], p=dict(sing=0, door=1, fig=1, mouth=0, clock=58)),
+        dict(scene="videocall", say="And I'll be... in your room by morning.", radio=True, cam=[1.6, 2.0, 0.36, 0.3], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(sing=0, door=1, fig=1, mouth=1, lean=[0, 0.8], feyes=[0, 1], clock=61)),
+        dict(scene="videocall", text="*Your* line. In *your* voice.", cam=[1.3, 1.55, 0.45, 0.35], fx=["red"], p=dict(sing=0, door=1, fig=1, lean=0.8, feyes=1, clock=64)),
+        dict(scene="videocall", text="Mom *smiles.*", cam=[1.15, 1.35, 0.5, 0.42], fx=["red"], p=dict(sing=0.2, door=1, fig=1, lean=0.8, feyes=1, mouth=0.4, freeze=1, clock=68)),
+        dict(scene="videocall", text="The real line says *home.*", cam=[1.4, 1.7, 0.36, 0.3], fx=["red"], p=dict(sing=0, door=1, fig=1, lean=0.8, feyes=1, clock=71)),
+        dict(scene="videocall", text="It changed one word. Hang up... or *tell her?*", cam=[1.25, 1.45, 0.42, 0.36], fx=["red"], p=dict(sing=0, door=1, fig=1, mouth=1, feyes=1, clock=74), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2]
