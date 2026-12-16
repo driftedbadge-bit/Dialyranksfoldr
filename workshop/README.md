@@ -381,3 +381,9 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
   it as a print), drip 0..1, mom 0..1, steam. `_heart_pts()` / `_heart_part()` trace any heart progressively (reusable).
 - New sfx `squeak` (stick-slip fingertip on wet glass: 3-6 buzzy gliding squeaks, band-passed 900-4500 Hz so phones play it) and
   `tap_glass` (two fingertip taps with a glassy ring). Reusable for any window/mirror/frost story.
+
+## Winter-window ambience bed (2026-12-16 08:45 UTC)
+- sound.py bed `winterwin`: a closed fogged window on a snowy night = wind muffled by the glass (low body + gust band under ~1 kHz),
+  soft radiator tick pairs every ~2.6 s, rare tiny snow grains on the pane (3-6 kHz, very quiet), one far car hissing past on wet snow.
+- film2 SCENE_AMB maps `fogwindow` -> `winterwin` (before it fell back to the plain `bedroom` brown noise). Window Heart P1 re-mixed
+  with AUDIO_ONLY=1 (~1 min): clipping 0, no QUIET/PHONE-INAUDIBLE, no hiss block, -15.1 LUFS; eyescheck words 100%.

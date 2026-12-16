@@ -159,6 +159,20 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             o += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1800]) * 0.05) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.14
             for i in range(int(total / 6)):
                 addo(ice_chirp(rng.uniform(0.6, 1.2), rng.uniform(1800, 3200), rng.uniform(120, 260), rng), rng.uniform(1.5, total - 2), rng.uniform(0.012, 0.025))
+        elif kind == "winterwin":  # (2026-12-16 08:45) bedroom by a closed, fogged window on a snowy night: the glass muffles the
+            # outside, so the wind is a low pressing body (nothing above ~1 kHz), a soft radiator tick-tick in the room, the odd dry
+            # snow grain flicked against the pane (tiny 3-6 kHz ticks, rare and quiet), and one far car hissing by on wet snow
+            gust = np.clip(0.55 + 0.45 * np.sin(2 * np.pi * 0.05 * t + 1.2 * np.sin(2 * np.pi * 0.017 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 260) * 0.8 + _bq(rng.standard_normal(n), "bandpass", [300, 900]) * 0.12 * gust) * (0.4 + 0.6 * gust) * 0.16
+            for k in range(int(total / 2.6)):   # radiator: pairs of soft metallic ticks
+                at = 0.9 + k * 2.6 + rng.uniform(-0.3, 0.3)
+                for d in (0, rng.uniform(0.14, 0.22)):
+                    tt, e = env(0.04, 0.0005, 120); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1400, 2600]) * e, at + d, 0.022)
+            for i in range(int(total / 3)):     # snow grains on the glass
+                tt, e = env(0.012, 0.0003, 400); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [3000, 6000]) * e, rng.uniform(0.5, total - 0.5), rng.uniform(0.008, 0.016))
+            if total > 12:                       # one far car passing on wet snow: slow swell of filtered hiss, panned by level only
+                cl = 6.0; tt = np.arange(int(cl * SR)) / SR; sw = np.sin(np.pi * tt / cl) ** 2
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [250, 1200]) * sw, rng.uniform(4, total - cl - 1), 0.09)
         elif kind == "house":  # kitchen / living room at night: fridge compressor hum WITH harmonics (phones can't play 60 Hz),
             # a faint wall-clock tick every second, the odd pipe/house settle tick
             hum = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((120, 0.5), (240, 0.35), (360, 0.2), (480, 0.1)))
