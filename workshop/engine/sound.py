@@ -17,7 +17,7 @@ ROOMS = {"bedroom": dict(rt=0.45, wet=0.20, damp=4500, pre=0.008), "room": dict(
          "wind": dict(rt=1.6, wet=0.12, damp=3000, pre=0.030), "night": dict(rt=1.4, wet=0.14, damp=3500, pre=0.025),
          "forest": dict(rt=1.2, wet=0.12, damp=3000, pre=0.020), "street": dict(rt=0.9, wet=0.14, damp=4000, pre=0.015),
          "storm": dict(rt=0.7, wet=0.20, damp=4000, pre=0.012), "ice": dict(rt=2.2, wet=0.18, damp=2800, pre=0.045),
-         "car": dict(rt=0.18, wet=0.22, damp=3500, pre=0.003)}
+         "car": dict(rt=0.18, wet=0.22, damp=3500, pre=0.003), "fire": dict(rt=0.6, wet=0.18, damp=4500, pre=0.012)}
 
 def ice_chirp(dur, f_hi, f_lo, rng, k=9.0):
     """The 'pew' a frozen lake makes: a flexural wave in the ice is dispersive (high frequencies travel faster), so a crack or a
@@ -137,11 +137,31 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt, e = env(0.35, 0.05, 6); sq = np.sin(2 * np.pi * (900 + 500 * tt / 0.35) * tt) * (np.sin(2 * np.pi * 55 * tt) > 0.3)
                 addo(_bq(sq * e, "bandpass", [700, 2200]), at + 0.05, 0.010)
                 tt, e = env(0.12, 0.002, 40); addo(_bq(rng.standard_normal(len(tt)), "lowpass", 500) * e, at + 1.09, 0.08)
-        elif kind == "fire":
-            o += lp(noise, 40) * 0.12
-            for i in range(int(total * 14)):
-                at = rng.uniform(0, total); tt, e = env(0.02, 0.0005, 200)
-                addo(rng.standard_normal(len(tt)) * e, at, rng.uniform(0.05, 0.2))
+        elif kind == "fire":   # (2026-12-16 22:50) a dying fire in a living-room hearth (scene `hearth`). Was lp(noise,40) + raw
+            # white-noise clicks = full-band hiss up to 12 kHz. Now: a low breathing roar (gas flow, <300 Hz) that flickers on a slow
+            # irregular clock, a warm 300-900 Hz flutter that phones CAN play, crackles band-limited 1.2-4.5 kHz in little clusters
+            # (sap pockets pop in bursts, not evenly), a rare louder pop with a short low body, and every ~8 s a log settling (soft
+            # low thud + a 1 s ember sizzle). Nothing above ~5 kHz, so no hiss block on the spectrogram.
+            flick = np.clip(0.65 + 0.2 * np.sin(2 * np.pi * 0.31 * t) + 0.15 * np.sin(2 * np.pi * 0.83 * t + 1.1)
+                            + 0.1 * _bq(rng.standard_normal(n), "lowpass", 2) * 40, 0.25, 1.2)
+            roar = _bq(noise, "lowpass", 280) * 0.9
+            flutter = _bq(rng.standard_normal(n), "bandpass", [300, 900]) * 0.22
+            o += (roar + flutter) * flick * 0.10
+            k = 0
+            while k < int(total * 3):          # ~3 clusters a second, 1-5 crackles each, 8-40 ms apart
+                at = rng.uniform(0, total); k += 1
+                for j in range(int(rng.integers(1, 6))):
+                    tt, e = env(rng.uniform(0.006, 0.02), 0.0003, rng.uniform(250, 600))
+                    c = _bq(rng.standard_normal(len(tt)), "bandpass", [1200, 4500]) * e
+                    addo(c, at + j * rng.uniform(0.008, 0.04), rng.uniform(0.04, 0.12))
+            for i in range(int(total / 2.5)):   # louder pops with a body
+                at = rng.uniform(0.5, total - 0.5); tt, e = env(0.06, 0.0005, 90)
+                pop = _bq(rng.standard_normal(len(tt)), "bandpass", [900, 3500]) * e + np.sin(2 * np.pi * 140 * tt) * e * 0.6
+                addo(pop, at, rng.uniform(0.10, 0.18))
+            for i in range(int(total / 8)):     # a log settles
+                at = rng.uniform(2, total - 2); tt, e = env(0.35, 0.01, 9)
+                addo(_bq(rng.standard_normal(len(tt)), "lowpass", 220) * e, at, 0.22)
+                tt, e = env(1.0, 0.05, 3.5); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 4800]) * e, at + 0.1, 0.03)
         elif kind == "bedroom":
             o += lp(noise, 300) * 0.15
         elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls

@@ -491,3 +491,10 @@ Runs overlap. Right before every Instagram Reel post run `python3 engine/prepost
 
 ## Hook-formula variety check (2026-12-16 21:30 UTC)
 `python3 engine/hookvariety.py ["candidate hook"]` lists the last 10 story hooks with their formula and the Part 1 streak; with a candidate it says OK or REPEAT (exit 2 when it would make 3+ same-formula Part 1s in a row). Why: five Part 1s in a row opened "Don't X. <Parent>'s asleep, but Y." and two of them (Window Heart, Door Seventeen) had our slowest IG starts, while the top 3 all use different formulas. Rotate between: "Only <parent> <does ritual>. <Contradiction>." (Secret Knock), "Don't X. <Parent>'s asleep, but Y." (Pickle), a caller-ID / object contradiction (Two Rings), a timestamp opener. Run it next to hookscore for every new hook.
+
+## Real hearth-fire bed `fire` (2026-12-16 22:50 UTC, for Santa's Note Part 1, Dec 23-24)
+sound.py `fire` was lp(noise,40) + raw white-noise clicks (moving-average leaks hiss, clicks were full-band). Now a flickering low
+roar (<280 Hz) + a 300-900 Hz flutter phones can play, crackles in CLUSTERS (1-5 crackles 8-40 ms apart, band 1.2-4.5 kHz, like
+sap pockets), louder pops with a 140 Hz body every ~2.5 s, and a log settling (low thud + 1 s ember sizzle) every ~8 s. Energy above
+6 kHz 0.40% -> 0.03%; spectrogram = separate crackle streaks over a warm low band, no hiss block. ROOMS["fire"] (rt 0.6, living
+room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the bed automatically with amb_map=True.
