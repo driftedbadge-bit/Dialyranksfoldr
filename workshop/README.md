@@ -420,3 +420,8 @@ fire-crackle bed when the story is rendered).
   crease arcs, yellowed nails at the tips, dark contact outline, TV rim light along the fingers. The head peeks up between the hands.
 - Rule: a grabbing hand must show direction (fingers pointing over the edge toward us), joints and nails; a straight even-width
   stroke reads as an object. Same fix applies to any older "fingers" drawn as plain lines.
+
+## Heteronyms: imperative "Wind ..." and the gesture "bow" (2026-12-16 13:45 UTC)
+- "Wind the music box." at the start of a sentence was read as the weather (wˈɪnd); now verb (wˈInd) when it opens a sentence before a determiner/pronoun, or follows a subject.
+- "Take a bow." / "a deep bow" / "bow to" were read as the ribbon (bˈO); now bˈW. "a bow in her hair" stays bˈO.
+- voice_test.py 16/16 (two new cases). Still ambiguous, reword if it comes up: "a minute crack" (tiny) reads as the time unit.

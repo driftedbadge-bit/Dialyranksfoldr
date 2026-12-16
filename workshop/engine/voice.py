@@ -164,8 +164,9 @@ def _hetero(lw, prev, nxt):
     if lw == "tear":
         if nxt in {"up", "open", "off", "down", "apart", "it", "the", "through", "out"} or prev in AUX: return ["VERB"]
         return None
-    if lw == "wind":
-        if nxt in {"up", "down"} or prev in AUX: return ["VERB"]
+    if lw == "wind":  # 2026-12-16 13:45 UTC: sentence-initial imperative "Wind the music box." was read as the weather (wInd)
+        if nxt in {"up", "down"} or prev in AUX or prev in SUBJ: return ["VERB"]
+        if prev == "" and nxt in DET | {"back", "a"}: return ["VERB"]
         return None
     if lw in ("minute",):
         if prev in {"a", "one", "every", "the", "last", "next", "each", "per"} or nxt in {"later", "ago"}: return ["DEFAULT"]
@@ -184,7 +185,9 @@ def _hetero(lw, prev, nxt):
         return ["NOUN"] if prev in {"an", "the", "no", "my", "his", "her", "your", "good", "every", "their", "one"} else None
     if lw == "dove":
         return ["VERB"] if (prev in SUBJ or prev in {"and", "then", "just"}) else None
-    if lw == "bow":
+    if lw == "bow":  # 2026-12-16 13:45 UTC: the gesture noun ("take a bow", "a deep bow", "bow to") rhymes with cow too
+        if prev in {"deep", "low", "polite", "slight", "quick", "stiff", "formal", "final"} or nxt in {"to", "before"}: return ["VERB"]
+        if prev == "a" and nxt == "": return ["VERB"]
         return ["VERB"] if (nxt in {"your", "his", "her", "their", "its", "my", "our", "down", "low"} or prev in AUX or prev in SUBJ) else None
     if lw == "bass": return ["ADJ"]
     return None

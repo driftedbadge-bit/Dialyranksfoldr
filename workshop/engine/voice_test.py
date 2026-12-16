@@ -19,6 +19,8 @@ CASES = [
     ("Cats have nine lives. It saved their lives.", ["lˈIvz"], ["lˈɪvz"]),
     ("You'll live. Where we live.", ["lˈɪv"], ["lˈIv"]),
     ("A live camera. The feed is live.", ["lˈIv"], ["lˈɪv"]),
+    ("Wind the music box. The wind howled.", ["wˈInd ðə", "ðə wˈɪnd"], []),
+    ("She tied a bow in her hair. Take a bow. A deep bow to the crowd.", ["ɐ bˈO ɪn", "ɐ bˈW.", "dˈip bˈW"], []),
 ]
 
 fails = 0
