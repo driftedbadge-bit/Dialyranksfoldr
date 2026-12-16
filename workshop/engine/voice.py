@@ -131,6 +131,8 @@ def clean(text):
 
 # names and words the dictionaries miss
 EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks"}
+# FORCE beats the lexicon (EXTRA only fills gaps). 2026-12-16 18:45 UTC: solstice was sˈOlstəs (British "sole"), US says "sol".
+FORCE = {"solstice": "sˈɑlstɪs", "solstices": "sˈɑlstɪsᵻz"}
 
 def _entry(e, pos=None):
     if isinstance(e, dict):
@@ -189,6 +191,9 @@ def _hetero(lw, prev, nxt):
         if prev in {"deep", "low", "polite", "slight", "quick", "stiff", "formal", "final"} or nxt in {"to", "before"}: return ["VERB"]
         if prev == "a" and nxt == "": return ["VERB"]
         return ["VERB"] if (nxt in {"your", "his", "her", "their", "its", "my", "our", "down", "low"} or prev in AUX or prev in SUBJ) else None
+    if lw == "row":  # 2026-12-16 18:45 UTC: the argument ("had a row", "a row with Mom") rhymes with cow; seats/rows stay "roe"
+        if prev == "a" and nxt in {"about", "with", "over", ""} or prev in {"blazing", "huge", "big", "massive"}: return ["ARG"]
+        return None
     if lw == "bass": return ["ADJ"]
     return None
 
@@ -234,7 +239,10 @@ def _lookup(w, pos=None):
 def _word(w, prev="", nxt=""):
     lw = w.lower()
     if lw in PRON: return PRON[lw]
-    p = _lookup(w, _hetero(lw, prev, nxt))
+    if lw in FORCE: return FORCE[lw]
+    h = _hetero(lw, prev, nxt)
+    if h == ["ARG"]: return "ɹˈW"  # row = argument
+    p = _lookup(w, h)
     if p: return p
     if lw in EXTRA: return EXTRA[lw]
     if lw.endswith("'s"):

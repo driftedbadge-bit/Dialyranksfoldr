@@ -20,6 +20,8 @@ CASES = [
     ("You'll live. Where we live.", ["lˈɪv"], ["lˈIv"]),
     ("A live camera. The feed is live.", ["lˈIv"], ["lˈɪv"]),
     ("Wind the music box. The wind howled.", ["wˈInd ðə", "ðə wˈɪnd"], []),
+    ("They had a row about it. The last row of seats.", ["ɐ ɹˈW əbˈWt", "lˈæst ɹˈO"], []),
+    ("The solstice is the longest night.", ["sˈɑlstɪs"], ["sˈOlstəs"]),
     ("She tied a bow in her hair. Take a bow. A deep bow to the crowd.", ["ɐ bˈO ɪn", "ɐ bˈW.", "dˈip bˈW"], []),
 ]
 

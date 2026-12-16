@@ -467,3 +467,8 @@ a soft cold pool of windshield snow-light under the hand (cold vs the warm dash 
 highlight down the finger bones. First try at 150-grey + 0.35 highlight bloomed into an x-ray glow: keep the impossible thing
 2-3 stops above its surroundings, never as bright as the light source behind it. Rule: check frame 1 and ask "can I point at the
 impossible thing in a 1-second glance at 300 px wide?"; if not, light it (value + colour-temperature contrast), don't enlarge the card.
+
+## FORCE pronunciations + argument "row" (2026-12-16 18:45 UTC)
+- voice.py EXTRA only fills words the lexicon lacks, so it can't fix a word the lexicon has but says wrong. New `FORCE` dict is checked right after a story's pron= and beats the lexicon. First entry: "solstice" (lexicon said sˈOlstəs, British "sole"; now US sˈɑlstɪs) for the planned Dec 20-21 longest-night Part 1.
+- Heteronym "row": "had a row about/with", "a blazing row" = the argument (rhymes with cow, ɹˈW); seats, rows of trees stay "roe".
+- voice_test 18/18.
