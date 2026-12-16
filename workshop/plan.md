@@ -64,3 +64,9 @@ Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use 
 2. Window Heart Part 1 (RENDERED this run, fresh Part 1 in the winning shape, new fogwindow scene): posts 170+ min after Pickle P3 (~13:15 UTC). Vote DRAW BACK / WAKE MOM.
 3. Two Rings Part 3 once PICK UP / RUN has votes (Two Rings P2 posted 07:31 UTC); else Lullaby P4 (RUN / CALL MOM) if it pops.
 4. Christmas Eve Part 1 "Santa's Note" for Dec 23-24 (draft above).
+
+## 2026-12-16 11:55 UTC queue update
+1. Window Heart Part 1 (rendered, pending): first run after ~13:20 UTC.
+2. Stair Count Part 1 (RENDERING this run: fresh Part 1 in the top-3 shape, new `stairwell` scene): posts 170+ min after Window Heart. Vote SHUT / YELL.
+3. Two Rings P3 / Pickle P4 / Lullaby P4 if their votes come in; else the next fresh Part 1.
+4. Winter solstice Part 1 for Dec 20-21 ("longest night" family ritual; trends.md 11:55), then Christmas Eve "Santa's Note" Dec 23-24.

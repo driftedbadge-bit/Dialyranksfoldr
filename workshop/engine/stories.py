@@ -1032,4 +1032,31 @@ HEART = dict(
              p=dict(heart=1, heart2=1, hand2=[1, 0], drip=1, mom=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART]
+# Stair Count Part 1 (2026-12-16 11:50 UTC; fresh Part 1 in the winning shape: Dad's private ritual + Dad ASLEEP in frame 1 + one
+# household thing as the hero). New noir scene `stairwell` (POV from your bedroom doorway looking DOWN your stairs, the TV at the bottom
+# the one cold light, Dad asleep on the couch below). Ritual: Dad counts the 13 stairs out loud on his way to bed so you know it's him.
+# Tonight he's snoring on the couch... and his voice is counting up the stairs. It reaches thirteen, goes silent, then says "Fourteen."
+# Fourteen is your bedroom floor: long fingers curl over your top step. Vote SHUT / YELL. Loops to the hook framing.
+STAIRS = dict(
+    slug="39-stair-count", part=1, style="noir", title="Stair Count", series="STAIR COUNT, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("SHUT THE DOOR", "hand"), ("YELL FOR DAD", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. shut, or yell. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="stairwell", hook="Don't open your door. Dad's asleep, but someone's counting his stairs.", card="13 STAIRS. IT SAID 14.",
+             cam=[1.3, 1.38, 0.54, 0.42], fx=["shake"], sfx=["creak"], p=dict(dad=1, fig=1, climb=[0.50, 0.56], eyes=0.8, door=0.5)),
+        dict(scene="stairwell", text="Every night, Dad counts the stairs out loud on his way up.", cam=[1.0, 1.12, 0.5, 0.55], sfx=["steps"], p=dict(dad=0, fig=0)),
+        dict(scene="stairwell", text="Thirteen. Every single night.", cam=[1.15, 1.3, 0.5, 0.7], p=dict(dad=0, fig=0)),
+        dict(scene="stairwell", text="Tonight he fell asleep in front of the TV.", cam=[1.9, 2.1, 0.7, 0.37], sfx=["snore"], p=dict(dad=1, fig=0)),
+        dict(scene="stairwell", say="One... two... three...", voice="dad", cam=[1.5, 1.65, 0.55, 0.42], sfx=["creak"], p=dict(dad=1, fig=1, climb=[0.0, 0.12], eyes=0.4)),
+        dict(scene="stairwell", text="Dad's voice. But Dad is still *snoring.*", cam=[1.6, 1.8, 0.64, 0.38], sfx=["snore"],
+             p=dict(dad=1, fig=1, climb=[0.12, 0.25], eyes=0.6)),
+        dict(scene="stairwell", say="Eleven... twelve... thirteen.", voice="dad", cam=[1.2, 1.4, 0.5, 0.6], sfx=["creak", "cloth"], p=dict(dad=1, fig=1, climb=[0.55, 0.92], eyes=1, door=[0.0, 0.6])),
+        dict(scene="stairwell", text="Then... silence.", cam=[1.0, 1.05, 0.5, 0.6], p=dict(dad=1, fig=0, door=0.6), hold=0.3),
+        dict(scene="stairwell", say="Fourteen.", voice="dad", cam=[1.3, 1.5, 0.5, 0.78], flash=True, fx=["shake"], sfx=["sting"], p=dict(dad=1, fig=0, fingers=[0, 1], door=0.6)),
+        dict(scene="stairwell", text="There is no fourteenth stair.", cam=[1.2, 1.3, 0.5, 0.75], p=dict(dad=1, fig=0, fingers=1, door=0.6)),
+        dict(scene="stairwell", text="Fourteen... is your bedroom floor.", cam=[1.25, 1.4, 0.5, 0.8], fx=["red", "shake"], sfx=["cloth"], p=dict(dad=1, fig=0, fingers=1, peek=[0, 1], door=0.6)),
+        dict(scene="stairwell", text="Shut the door... or yell for Dad?", cam=[1.3, 1.36, 0.54, 0.42], fx=["red"],
+             p=dict(dad=1, fig=1, climb=0.56, eyes=0.8, door=0.5), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS]

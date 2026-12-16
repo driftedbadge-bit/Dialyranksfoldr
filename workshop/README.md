@@ -403,3 +403,12 @@ fingers on the pen), bite (a bite with too many small teeth marks), figure + fey
 stockings (sway), snow. view="note" = close-up of the card (dimmed paper so bloom doesn't blow it out) + the bitten cookie at the
 bottom edge. Test sheet: projects/38-santas-note-part1/hearth-scene-test.jpg. Not yet in SCENE_AMB (add "hearth": "house" or a
 fire-crackle bed when the story is rendered).
+
+## Stairwell scene `stairwell` (Reel 39 Stair Count, 2026-12-16 11:35 UTC)
+- POV from your bedroom doorway looking DOWN your own stairs (13 treads on a 1/z perspective: `_sw_y(i)`, `_sw_hw(i)`, i=0 your top
+  step, 13 the living-room floor). One light: the TV at the bottom (blue, two-sine flicker) rims tread noses, balusters, Dad's face.
+- Params: dad (asleep on the couch below, pillow on the armrest, breathing), tv, fig + climb 0..1 + eyes/grin (a spider-limbed crawler
+  climbing TOWARD camera: head nearest = lowest on screen, back trailing down the stairs, arms alternate reach), fingers 0..1 (long
+  grey fingers hooked over your top step), peek 0..1 (its head + eyes rising over your step), door 0..1 (your door edge, blurred, warm).
+- Lesson from the stills: an upright `person()` on stairs seen from above reads as floating; a top-down crawler reads instantly.
+  Keep the sleeping parent clear of the monster's silhouette in the hook frame (moved the couch so Dad's head sits right of the crawler).

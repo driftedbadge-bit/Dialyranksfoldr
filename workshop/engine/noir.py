@@ -3390,11 +3390,151 @@ def sc_hearth(P, t):
     fog(img, t, 0.02, col=(140, 110, 100))
     return img
 
+# ------------------------------------------------------------------ stairwell (Reel 39 Stair Count, 2026-12-16)
+SW_N = 13
+def _sw_z(i): return 1.0 + 0.30 * i                       # depth of tread edge i (0 = your top step, 13 = the floor below)
+def _sw_y(i): return 440 + 1230 / _sw_z(i)
+def _sw_hw(i): return 600 / _sw_z(i)
+SW_CX = 470
+_SW_ST = None
+def _sw_static():
+    """Looking DOWN your own staircase from your bedroom doorway at night. 13 treads recede to the living room, where the TV is the
+    one light: cold blue, flickering up the stairwell, rimming every tread nose and baluster. Static part cached."""
+    global _SW_ST
+    if _SW_ST is not None: return _SW_ST
+    img = canvas((5, 6, 10), (8, 8, 12))
+    yb = _sw_y(SW_N)
+    def room(d):                                           # the living room at the bottom: floor, far wall, couch
+        d.rectangle((0, 0, CW, yb), fill=(9, 10, 16, 255))
+        d.rectangle((0, yb - 40, CW, yb + 4), fill=(13, 14, 20, 255))
+    shapes(img, room)
+    def treads(d):
+        for i in range(SW_N):
+            ya, yb_ = _sw_y(i), _sw_y(i + 1); ha, hb = _sw_hw(i), _sw_hw(i + 1)
+            c = 14 + i
+            d.polygon([(SW_CX - ha, ya), (SW_CX + ha, ya), (SW_CX + hb, yb_), (SW_CX - hb, yb_)], fill=(c, c - 1, c + 3, 255))
+            d.rectangle((SW_CX - ha, ya - 10 / _sw_z(i), SW_CX + ha, ya), fill=(c + 6, c + 5, c + 9, 255))   # the nose
+        # carpet runner down the middle
+        for i in range(SW_N):
+            ya, yb_ = _sw_y(i), _sw_y(i + 1); ha, hb = _sw_hw(i) * 0.55, _sw_hw(i + 1) * 0.55
+            d.polygon([(SW_CX - ha, ya), (SW_CX + ha, ya), (SW_CX + hb, yb_), (SW_CX - hb, yb_)], fill=(28, 14, 18, 255))
+        # left wall (with two family photo frames) and right wall beyond the banister
+        d.polygon([(0, 0), (SW_CX - _sw_hw(SW_N), 0), (SW_CX - _sw_hw(SW_N), yb), (SW_CX - _sw_hw(0), _sw_y(0)), (0, CH)], fill=(11, 12, 18, 255))
+        for k, i in enumerate((3, 7)):
+            z = _sw_z(i); x = SW_CX - _sw_hw(i) - 10; y = _sw_y(i) - 420 / z; w, h = 120 / z, 150 / z
+            d.polygon([(x - w, y - h), (x - 4, y - h * 0.8), (x - 4, y + h * 0.8), (x - w, y + h)], fill=(30, 24, 20, 255))
+            d.polygon([(x - w + 10 / z, y - h + 14 / z), (x - 12 / z, y - h * 0.8 + 12 / z), (x - 12 / z, y + h * 0.8 - 12 / z), (x - w + 10 / z, y + h - 14 / z)], fill=(18, 20, 28, 255))
+    shapes(img, treads)
+    _SW_ST = img
+    return img
+
+def _sw_couch(img, P, t, tv):
+    """Dad asleep on the couch at the bottom of the stairs, face lit blue by the TV, chest rising (dad 0..1; 0 = empty couch)."""
+    yb = _sw_y(SW_N); cx = 545
+    shapes(img, lambda d: (d.rounded_rectangle((cx - 230, yb - 175, cx + 230, yb - 40), 30, fill=(12, 12, 18, 255)),
+                           d.rounded_rectangle((cx - 250, yb - 95, cx + 250, yb + 10), 26, fill=(16, 16, 23, 255)),
+                           d.rounded_rectangle((cx + 205, yb - 140, cx + 268, yb + 10), 22, fill=(11, 11, 16, 255))))
+    dd = P.get("dad", 1.0)
+    if dd > 0.01:
+        br = 4 * math.sin(t * 1.6)                                                     # breathing
+        hx, hy = cx + 175, yb - 118
+        def dad(d):
+            d.rounded_rectangle((cx - 220, yb - 112 - br, cx + 140, yb - 30), 34, fill=(34, 42, 66, 255))      # blanket
+            for x in range(int(cx - 200), int(cx + 130), 30): d.line((x, yb - 100 - br, x + 8, yb - 36), fill=(44, 54, 84, 255), width=3)
+            d.rounded_rectangle((hx - 60, hy - 6, hx + 70, hy + 52), 24, fill=(46, 50, 66, 255))                  # pillow on the armrest
+            d.ellipse((hx - 34, hy - 30, hx + 34, hy + 32), fill=(62, 66, 84, 255))                         # face (TV-lit)
+            d.chord((hx - 36, hy - 36, hx + 36, hy + 20), 180, 360, fill=(14, 12, 14, 255))                  # hair
+            d.line((hx - 18, hy + 4, hx - 2, hy + 4), fill=(20, 20, 28, 255), width=4)                       # closed eye
+            d.arc((hx - 30, hy + 8, hx - 6, hy + 24), 60, 170, fill=(30, 30, 40, 255), width=3)               # open, snoring mouth
+            d.ellipse((cx - 250, yb - 70, cx - 170, yb - 40), fill=(40, 46, 70, 255))                         # socks at the far end
+        shapes(img, dad, alpha=dd, blur=1.0)
+        add_layer(img, lambda d: d.arc((hx - 36, hy - 32, hx + 36, hy + 34), 200, 330, fill=(120, 170, 255), width=4), 0.6 * tv * dd, blur=2)
+        glow(img, hx, hy, 70, (90, 130, 230), 0.18 * tv * dd)
+
+def sc_stairwell(P, t):
+    """POV from your bedroom doorway, looking DOWN the stairs. TV light from the living room is the one source (blue, flickering).
+    Params: dad 0..1 (Dad asleep on the couch at the bottom), tv 0..1, climb 0..1 (a tall thin thing climbing on all fours,
+    0 = bottom step, 1 = the top step right below you), fig 0..1 (its visibility), eyes 0..1, grin 0..1, fingers 0..1 (long grey
+    fingers curling over the top tread at the bottom of the frame: step fourteen is your floor), door 0..1 (your door edge in the
+    left foreground, 1 = mostly shut, you peeking through the crack)."""
+    img = _sw_static().copy()
+    tv = P.get("tv", 1.0) * (0.85 + 0.15 * math.sin(t * 7.3) * math.sin(t * 2.9 + 1))
+    yb = _sw_y(SW_N)
+    glow(img, 160, yb - 60, 320, (70, 110, 230), 0.55 * tv, sy=0.7)                  # the TV (just off the bottom-left)
+    shapes(img, lambda d: d.rectangle((60, yb - 170, 230, yb - 60), fill=(150, 190, 255, 255)), alpha=0.55 * tv, blur=6)
+    _sw_couch(img, P, t, tv)
+    # TV light climbing the stairwell: rim on each tread nose, brighter near the bottom
+    add_layer(img, lambda d: [d.line((SW_CX - _sw_hw(i), _sw_y(i) - 10 / _sw_z(i), SW_CX + _sw_hw(i), _sw_y(i) - 10 / _sw_z(i)), fill=(110, 150, 255),
+                                     width=max(2, int(5 / _sw_z(i) * 2))) for i in range(1, SW_N)], 0.22 * tv, blur=1.5)
+    glow(img, SW_CX, yb, 380, (60, 90, 200), 0.22 * tv, sy=0.5)
+    # the thing on the stairs (climbing toward you)
+    fg = P.get("fig", 0.0)
+    if fg > 0.01:
+        c = P.get("climb", 0.5); i = (1 - c) * (SW_N - 1) + 0.9
+        z = _sw_z(i); S = 760 / z; hx = SW_CX + 20 / z + math.sin(t * 2.2) * 4 / z; hy = _sw_y(i) - 0.05 * S
+        reach = math.sin(t * 4.0)                                                     # alternating arm reach, spider-slow
+        hr = 0.085 * S
+        def crawler(d, col, grow=0):
+            g = grow
+            d.polygon([(hx - 0.13 * S - g, hy - 0.10 * S), (hx + 0.13 * S + g, hy - 0.10 * S), (hx + 0.09 * S + g, hy - 0.95 * S),
+                       (hx - 0.09 * S - g, hy - 0.95 * S)], fill=col)                                     # back, trailing down the stairs
+            d.ellipse((hx - 0.17 * S - g, hy - 0.30 * S - g, hx + 0.17 * S + g, hy - 0.02 * S + g), fill=col)   # hunched shoulders
+            for sd in (-1, 1):                                                        # arms: elbow high and out, hand on a nearer tread
+                k = 0.5 + 0.5 * reach * sd
+                sx, sy = hx + sd * 0.14 * S, hy - 0.18 * S
+                ex, ey = hx + sd * 0.42 * S, hy - 0.36 * S
+                wx, wy = hx + sd * (0.30 + 0.06 * k) * S, hy + (0.18 + 0.22 * k) * S
+                d.line((sx, sy, ex, ey, wx, wy), fill=col, width=max(3, int(0.045 * S + g)), joint="curve")
+                for f in range(4):
+                    a = math.radians(70 + sd * (f * 14 - 21) + (0 if sd > 0 else 40))
+                    d.line((wx, wy, wx + math.cos(a) * 0.12 * S * sd, wy + math.sin(a) * 0.12 * S), fill=col, width=max(2, int(0.016 * S + g)))
+                kx, ky = hx + sd * 0.30 * S, hy - 1.05 * S                            # hind legs folded high, knees up
+                d.line((hx + sd * 0.07 * S, hy - 0.90 * S, kx, ky - 0.15 * S, hx + sd * 0.22 * S, hy - 0.62 * S), fill=col, width=max(3, int(0.04 * S + g)), joint="curve")
+            d.ellipse((hx - hr - g, hy - hr * 1.1 - g, hx + hr + g, hy + hr * 1.1 + g), fill=col)
+        add_layer(img, lambda d: crawler(d, (100, 140, 255), grow=3), 0.30 * fg * tv, blur=3)          # cold TV rim
+        shapes(img, lambda d: crawler(d, (3, 3, 6, 255)), alpha=fg, blur=0.8)
+        eyes(img, hx, hy, hr, P.get("eyes", 0.0) * fg, grin=P.get("grin", 0.0))
+    # banister on the right: balusters receding, rail, rimmed blue
+    def rail(d, col, wd):
+        pts = []
+        for i in range(0, SW_N + 1):
+            z = _sw_z(i); x = SW_CX + _sw_hw(i) - 8 / z; y = _sw_y(i)
+            d.line((x, y, x + 20 / z, y - 330 / z), fill=col, width=max(2, int(wd / z)))
+            pts.append((x + 20 / z, y - 330 / z))
+        d.line(pts, fill=col, width=max(3, int(wd * 1.6)))
+    shapes(img, lambda d: rail(d, (6, 5, 7, 255), 22), blur=1.2)
+    add_layer(img, lambda d: rail(d, (100, 140, 255), 3), 0.16 * tv, blur=2)
+    # step fourteen: long grey fingers curling over YOUR top step, right at the bottom of the frame
+    fi = P.get("fingers", 0.0)
+    if fi > 0.01:
+        y0 = _sw_y(1) + 40
+        pk = P.get("peek", 0.0)
+        if pk > 0.01:                                                                 # the top of its head rising over your step
+            hy0 = y0 + 150 - 150 * pk
+            shapes(img, lambda d: d.ellipse((470 - 150, hy0 - 120, 470 + 150, hy0 + 160), fill=(4, 4, 7, 255)), blur=1.5)
+            add_layer(img, lambda d: d.arc((470 - 152, hy0 - 122, 470 + 152, hy0 + 162), 200, 340, fill=(120, 160, 255), width=5), 0.4 * pk * tv, blur=2)
+            eyes(img, 470, hy0 + 10, 150, pk)
+        def fingers(d, col, wd):
+            for k, x in enumerate((270, 375, 470, 565, 670)):
+                L = (230 + 60 * (k in (1, 2, 3)) - 40 * (k == 0)) * fi
+                d.line((x + (x - 470) * 0.15, y0 + 160, x, y0 - L * 0.30, x + (x - 470) * 0.10, y0 - L * 0.48, x + (x - 470) * 0.12, y0 - L * 0.40 + 34), fill=col, width=wd, joint="curve")
+        shapes(img, lambda d: fingers(d, (66, 68, 80, 255), 40), alpha=min(1, fi * 1.5), blur=1.0)
+        add_layer(img, lambda d: fingers(d, (120, 160, 255), 6), 0.45 * fi * tv, blur=2)
+    # your door edge in the left foreground (you are peeking through the crack): out-of-focus, warm nightlight from your room
+    do = P.get("door", 0.0)
+    if do > 0.01:
+        xe = 40 + 230 * do
+        shapes(img, lambda d: d.rectangle((0, 0, xe, CH), fill=(12, 10, 10, 255)), blur=9)
+        add_layer(img, lambda d: d.line((xe, 0, xe, CH), fill=(255, 170, 100), width=6), 0.25 * do, blur=6)
+    particles(img, t, "dust", 40, (150, 300, 800, 1400), seed=39, col=(150, 180, 255), s=0.35 * tv)
+    fog(img, t, 0.04, (90, 110, 180))
+    return img
+
 
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
