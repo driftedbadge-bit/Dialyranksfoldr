@@ -2681,8 +2681,11 @@ def sc_tree(P, t):
     glow(img, 720, 430, 260, (120, 150, 230), 0.10)
     li = P.get("lights", 1.0)
     cols = [(255, 70, 50), (255, 200, 80), (80, 190, 255), (120, 255, 130)]
+    lrun = P.get("lightsrun", None)   # Glass Pickle P3: lights come back on one branch at a time, top -> bottom (0..1 = how far down)
     for i, (x, y) in enumerate(lights):
         k = li * (0.62 + 0.38 * math.sin(t * 2.3 + i * 1.9))
+        if lrun is not None:
+            k *= float(np.clip(((TREE_TOP + lrun * (TREE_BASE - TREE_TOP + 60)) - y) / 40.0, 0, 1))
         glow(img, x, y, 6, cols[i % 4], 1.7 * k); glow(img, x, y, 34, cols[i % 4], 0.16 * k)
     if "star" in P:   # Only Dad Knows #2 (2026-12-14): a real 5-point star; starflip 0..1 turns it point-down
         sk = P.get("star", 1.0); fl = P.get("starflip", 0.0)
@@ -2775,6 +2778,47 @@ def sc_tree(P, t):
                                         fill=(255, 190, 150), width=4), 0.5, blur=2)   # tree-light rim on the top of the arm
     else:
         _pickle(img, px, pyy, sway, P.get("pk", 1.0))
+    # Glass Pickle P3 (2026-12-16): the HIDING view. hide 0..1 = we are crouched BEHIND Dad's armchair: its back fills the lower right
+    # foreground (rim-lit by the tree on its left edge), Dad crouched beside us peeking round the corner, finger to his lips (dadhide 0..1,
+    # dadlook 0..1 = his eye glint). curl 0..1 = long pale fingers curl over the top edge of the chair back, right above our heads.
+    hk = P.get("hide", 0)
+    if hk > 0:
+        CX0, CY0 = 470, 1040
+        def fgchair(d):
+            d.rounded_rectangle((CX0, CY0, CW + 60, CH + 80), 110, fill=(9, 8, 11, 255))
+            for yy in range(CY0 + 120, CH, 95): d.line((CX0 + 40, yy, CW, yy + 8), fill=(13, 11, 15, 255), width=3)   # upholstery seams
+        shapes(img, fgchair, alpha=hk, blur=1.5)
+        add_layer(img, lambda d: d.arc((CX0, CY0, CX0 + 260, CY0 + 260), 180, 265, fill=(255, 150, 100), width=7), 0.55 * hk * li + 0.12 * hk, blur=3)
+        add_layer(img, lambda d: d.line((CX0 + 2, CY0 + 120, CX0 + 6, CH), fill=(255, 140, 90), width=6), 0.35 * hk * li + 0.08 * hk, blur=4)
+        dh = P.get("dadhide", 0) * hk
+        if dh > 0:
+            hx, hy = CX0 + 30, CY0 + 260
+            def dadc(d):
+                d.ellipse((hx - 70, hy - 75, hx + 60, hy + 70), fill=(48, 34, 30, 255))                 # head, peeking round the chair
+                d.chord((hx - 70, hy - 20, hx + 58, hy + 95), 0, 180, fill=(24, 17, 15, 255))           # beard
+                d.ellipse((hx - 92, hy - 10, hx - 58, hy + 30), fill=(58, 42, 36, 255))                 # nose toward the tree
+                d.rounded_rectangle((hx - 60, hy + 70, hx + 80, hy + 330), 50, fill=(50, 17, 21, 255))  # red flannel shoulder
+                d.rounded_rectangle((hx - 104, hy + 18, hx - 84, hy + 100), 10, fill=(80, 58, 48, 255)) # finger to his lips
+                d.ellipse((hx - 118, hy + 80, hx - 70, hy + 140), fill=(80, 58, 48, 255))               # hand
+            shapes(img, dadc, alpha=dh, blur=1.0)
+            add_layer(img, lambda d: d.arc((hx - 70, hy - 75, hx + 60, hy + 70), 130, 250, fill=(255, 160, 110), width=6), 0.7 * dh * li + 0.15 * dh, blur=2)
+            if P.get("dadlook", 0) > 0:
+                glow(img, hx - 44, hy - 18, 4.5, (255, 245, 225), 2.0 * P["dadlook"] * dh)
+        ck = P.get("curl", 0) * hk
+        if ck > 0:
+            TY = 862   # top edge of the chair back (the part we see above us)
+            def tfingers(d):
+                for j, fx in enumerate((662, 700, 738, 774)):
+                    L = (95 + 22 * (1 - abs(j - 1.5) / 1.5)) * ck          # middle fingers longest
+                    pts = []
+                    for v in np.linspace(0, 1, 9):                            # tapered, slightly hooked finger hanging toward us
+                        x = fx + 10 * math.sin(v * 1.6) * ck; y = TY - 14 + L * v; w = 10 - 5.5 * v
+                        pts.append((x - w, y, x + w, y))
+                    d.polygon([(q[0], q[1]) for q in pts] + [(q[2], q[3]) for q in pts[::-1]], fill=(128, 128, 136, 255))
+                    d.ellipse((fx - 12, TY - 22, fx + 12, TY + 2), fill=(140, 140, 148, 255))   # knuckle on the top edge
+                    d.line([(fx - 6, TY + L * 0.35), (fx + 6, TY + L * 0.35)], fill=(90, 90, 98, 255), width=2)   # joint crease
+            shapes(img, tfingers, alpha=min(1.0, ck * 1.4), blur=1.2)
+            add_layer(img, lambda d: d.arc((650, TY - 26, 790, TY + 10), 200, 340, fill=(255, 190, 150), width=3), 0.45 * ck * li, blur=2)
     particles(img, t, "dust", 26, (0, 0, CW, CH), seed=31, col=(255, 210, 170), s=0.25)
     fog(img, t, 0.035, (200, 160, 140))
     img[:] = img * (0.45 + 0.55 * li) if li < 1 else img

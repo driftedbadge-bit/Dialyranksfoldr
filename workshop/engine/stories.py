@@ -974,4 +974,35 @@ RINGS2 = dict(
              p=dict(view="id", ring=1, who="YOUR CELL", when="11:52 PM", calls="RING 5"), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2]
+# Glass Pickle Part 3 (2026-12-16 05:50 UTC; Pickle P2 = 441 IG views = 2.5x median). Vote RUN/HIDE was 0-0, so the plan's HIDE path:
+# you and Dad crouch behind his armchair (NEW hiding view of the tree scene: chair back in the foreground, Dad peeking, finger to lips).
+# Something in the tree counts down hide-and-seek in Dad's voice while Dad's mouth is shut. Dad whispers the lore (his OWN voice, new
+# voice.py kind "dad"): the pickle was never a game, he hides it every year so IT has something to find. This year he forgot.
+# Lights come back on branch by branch toward the chair; fingers curl over the chair back; "Warmer, kiddo." Vote ATTIC / STAY HIDDEN.
+# Loops to the hook framing (behind the chair).
+PICKLE3 = dict(
+    slug="30-pickle", part=3, style="noir", title="Pickle", series="GLASS PICKLE, PART 3", amb="house", amb_map=True, end=3.0,
+    choice=(("ATTIC", "run"), ("STAY HIDDEN", "hide")), ask_foot="THE WINNER DECIDES PART 4",
+    outro="Comment one word. attic, or stay hidden. Follow so Part 4 lands in your feed.",
+    shots=[
+        dict(scene="tree", hook="Don't breathe. Dad's beside you, but his voice is counting.", card="DAD'S HERE. HIS VOICE COUNTS.",
+             cam=[1.35, 1.5, 0.5, 0.62], fx=["shake"], sfx=["cloth"], p=dict(dad=0, pk=0, lights=0.45, hide=1, dadhide=1, dadlook=1, teyes=1, ey=900)),
+        dict(scene="tree", text="You voted *hide.* You and Dad hide behind his chair.", cam=[1.0, 1.12, 0.5, 0.55], sfx=["steps_slow"],
+             p=dict(dad=0, pk=0, lights=0.45, hide=1, dadhide=1, dadlook=1)),
+        dict(scene="tree", say="Ten... nine... eight...", radio=True, cam=[1.6, 1.85, 0.4, 0.56], fx=["red"], p=dict(dad=0, pk=0, lights=0.45, teyes=[0, 1], ey=900)),
+        dict(scene="tree", text="That's *Dad's* voice. But Dad's mouth is shut.", cam=[1.7, 1.9, 0.56, 0.78], p=dict(dad=0, pk=0, lights=0.45, hide=1, dadhide=1, dadlook=1)),
+        dict(scene="tree", say="The pickle was never a game.", voice="dad", cam=[1.45, 1.6, 0.55, 0.74], p=dict(dad=0, pk=0, lights=0.45, hide=1, dadhide=1, dadlook=1)),
+        dict(scene="tree", say="Every year I hide it... so it has something to find.", voice="dad", cam=[1.2, 1.35, 0.45, 0.6], sfx=["glass"],
+             p=dict(dad=0, pk=0, lights=0.45, hide=1, dadhide=1, dadlook=1, teyes=1, ey=900)),
+        dict(scene="tree", text="This year... he forgot.", cam=[1.1, 1.25, 0.42, 0.5], p=dict(dad=0, pk=0, lights=0.45, teyes=1, ey=900)),
+        dict(scene="tree", say="Two... one.", radio=True, cam=[1.8, 2.05, 0.4, 0.56], fx=["red"], p=dict(dad=0, pk=0, lights=0.45, teyes=[1, 0], ey=900)),
+        dict(scene="tree", text="The lights come back on... branch by branch, toward the chair.", cam=[1.0, 1.15, 0.45, 0.5], sfx=["tick"],
+             p=dict(dad=0, pk=0, lights=1.0, lightsrun=[0, 1], hide=1, dadhide=1, dadlook=1)),
+        dict(scene="tree", text="Then... long fingers curl over the top of the chair.", cam=[1.5, 1.75, 0.7, 0.58], flash=True, fx=["shake"], sfx=["cloth", "sting"],
+             p=dict(dad=0, pk=0, lights=1.0, hide=1, dadhide=1, dadlook=1, curl=[0, 1])),
+        dict(scene="tree", say="Warmer, kiddo.", cam=[1.6, 1.8, 0.7, 0.6], fx=["red", "shake"], p=dict(dad=0, pk=0, lights=1.0, hide=1, dadhide=1, dadlook=1, curl=1)),
+        dict(scene="tree", text="The pickle is in the attic. Run for it... or stay hidden?", cam=[1.35, 1.5, 0.5, 0.62], fx=["red"], sfx=["snore"],
+             p=dict(dad=0, pk=0, lights=1.0, hide=1, dadhide=1, dadlook=1, curl=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3]

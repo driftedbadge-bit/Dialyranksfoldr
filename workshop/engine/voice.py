@@ -34,6 +34,9 @@ VOICES = {
     # a real family member speaking (2026-12-16, Two Rings P2: Mom's warning must NOT sound like the monster). Natural female voice,
     # slightly slower and soft (a scared whisper-ish delivery via gentle high-shelf cut + light room), no pitch shifting.
     "mom": ("af_sarah", 0.88, "highpass=f=90,treble=g=-3:f=6000,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.3:25:0.12"),
+    # a real DAD speaking (2026-12-16, Glass Pickle P3): the narrator is am_michael (male), so Dad's own whispered line needs a different,
+    # older/deeper male voice or viewers can't tell narrator from Dad. am_onyx, a touch slower, soft high-shelf cut + small room, no pitch shift.
+    "dad": ("am_onyx", 0.88, "highpass=f=80,treble=g=-4:f=5500,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.3:22:0.12"),
     # quiet breathy double just under the monster voice
     "whisper": ("af_nicole", 0.8, "rubberband=pitch=0.9,highpass=f=1400,aecho=0.6:0.5:60:0.3,volume=0.3"),
 }
@@ -325,7 +328,8 @@ def speak(text, kind="narrator", speed=None):
     text = clean(text)
     key = (text, kind, speed)
     if key not in _cache:
-        a = _render(text, kind if kind in ("monster", "mom") else "narrator", speed if kind not in ("monster", "mom") else None)
+        own = ("monster", "mom", "dad")   # kinds with their own voice + pace
+        a = _render(text, kind if kind in own else "narrator", speed if kind not in own else None)
         if kind == "monster":
             b = _render(text, "whisper")
             m = np.zeros(max(len(a), len(b))); m[:len(a)] += a; m[:len(b)] += b; a = m
