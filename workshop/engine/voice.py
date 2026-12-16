@@ -30,7 +30,9 @@ VOICES = {
     "narrator": (NARRATOR, float(os.environ.get("NARRATOR_SPEED", "0.93")), NARR_FX),
     # slowed in the model (natural slow speech), then pitched down with formants moved too (inhuman throat)
     "monster": ("am_fenrir", 0.8, "highpass=f=60,rubberband=pitch=0.8,equalizer=f=100:t=q:w=1:g=4,"
-                                  "acompressor=threshold=-18dB:ratio=3:makeup=2,aecho=0.8:0.5:90|200:0.25|0.12,tremolo=f=5:d=0.15"),
+                                  "equalizer=f=2600:t=q:w=1.2:g=4,acompressor=threshold=-18dB:ratio=3:makeup=2,aecho=0.8:0.5:90|200:0.14|0.06,tremolo=f=5:d=0.10"),
+    # 2026-12-16 06:55: clarity pass. Whisper missed "Warmer, kiddo" (monster, right after a sting) in 2 of 3 renders: the 90/200 ms
+    # echo at 0.25/0.12 + deep tremolo smeared the consonants. Echo tails halved, tremolo 0.15->0.10, +4 dB presence at 2.6 kHz.
     # a real family member speaking (2026-12-16, Two Rings P2: Mom's warning must NOT sound like the monster). Natural female voice,
     # slightly slower and soft (a scared whisper-ish delivery via gentle high-shelf cut + light room), no pitch shifting.
     "mom": ("af_sarah", 0.88, "highpass=f=90,treble=g=-3:f=6000,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.3:25:0.12"),

@@ -336,12 +336,16 @@ def frame_at(story, P, total, t, fi):
     cx = V(cam[2], k) * noir.CW; cy = V(cam[3], k) * noir.CH
     # AUTO-CUT (2026-12-11 research: Shorts hold best with a visual change every 1.5-2.5 s; our shots averaged 4+ s). A long shot
     # is split into ~2.2 s beats; odd beats cut to a tighter detail framing on the same subject (scene action stays continuous).
+    beatdip = None
     nb = max(1, int(seg["dur"] / 2.2 + 0.5)) if (t < total and seg["dur"] > 2.6 and sh["scene"] != "black" and not sh.get("nocut")) else 1
     if nb > 1:
         bl = seg["dur"] / nb; j = min(nb - 1, int(tl / bl)); bt = tl - j * bl
+        early = t < 15                                                  # 2026-12-16: opening beats read as REAL cuts (eyes PACE)
         if j % 2 == 1:
-            z *= 1.32 + 0.04 * eio(bt / bl); cx += (0.05 if (j // 2) % 2 == 0 else -0.05) * noir.CW; cy -= 0.02 * noir.CH
+            z *= (1.42 if early else 1.32) + 0.04 * eio(bt / bl)
+            cx += ((0.08 if early else 0.05) if (j // 2) % 2 == 0 else -(0.08 if early else 0.05)) * noir.CW; cy -= 0.02 * noir.CH
         if j > 0 and bt < 0.15: z *= 1 + 0.04 * (1 - bt / 0.15)          # small punch on each beat cut
+        if j > 0 and bt < 0.06: beatdip = bt / 0.06                     # same quick dip as a real shot change
     cx += math.sin(t * 0.7) * 6; cy += math.cos(t * 0.5) * 5            # handheld drift
     fx = sh.get("fx", [])
     if "shake" in fx and t < total:
@@ -354,6 +358,7 @@ def frame_at(story, P, total, t, fi):
     fr = whip(fr, story, P, seg, tl, t, total)
     if sh.get("flash") and tl < 0.2 and t < total: fr = fr + (1 - tl / 0.2) * 0.85
     if t < total and tl < 0.07 and seg is not P[0]: fr = fr * (tl / 0.07)  # quick dip between shots
+    if beatdip is not None and t < total: fr = fr * (0.35 + 0.65 * beatdip)  # softer dip on auto-cut beats
     fr = finish(fr, fi, fx if t < total else [], tl, t)
     out = Image.fromarray((np.clip(fr, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(out, "RGBA")
