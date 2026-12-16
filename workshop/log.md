@@ -611,3 +611,8 @@
 - ENGINE: (1) film2 auto-cut beats in the first 15 s punch tighter/slide further and dip like a real cut, so opening shots stop reading as one 4 s shot. (2) voice.py monster: shorter echo tails, lighter tremolo, +4 dB presence at 2.6 kHz (whisper missed a monster line after a sting). README "Opening beats as real cuts + clearer monster voice".
 - Trend scan (trends.md 06:40): no new early premise; Christmas Eve "Santa's Note" stays planned for Dec 23-24. comments_to_post: nothing verified, nothing added.
 - Pending Instagram (backlog 2, full): 1) videos/31-two-rings-part2.mp4 at the first run after ~07:23 UTC (caption captions/31-two-rings-part2.txt; first comment + YouTube title in the 04:30 entry); 2) videos/30-pickle-part3.mp4 (v2) 170+ min after Two Rings P2 (caption captions/30-pickle-part3.txt; first comment + YouTube title in the 05:30 entry).
+
+- 2026-12-16 ~07:29 UTC run (21:29 HST Dec 15, POST run: last Reel Lullaby P3 04:33 UTC, 176 min).
+- 2026-12-16 07:31 UTC | Instagram | REEL | Two Rings Part 2 (backlog) | videos/31-two-rings-part2.mp4 raw@8797db7 | media 18000966690118215, is_ai_generated false, thumb_offset 1500 | first comment 18114230917914463 ("Ring six just started, and Mom is mouthing don't. PICK UP or RUN? One word, Part 3 follows the winner.")
+- 2026-12-16 07:32 UTC | YouTube | UPLOAD | Two Rings Part 2 | qSrFvhvKYEg public cat 24, title "Don't pick up. Your own phone is calling the house #shorts"
+- Pending Instagram (backlog 1): videos/30-pickle-part3.mp4 (v2) at the first run after ~10:21 UTC (caption captions/30-pickle-part3.txt; first comment + YouTube title in the 05:30 entry).
