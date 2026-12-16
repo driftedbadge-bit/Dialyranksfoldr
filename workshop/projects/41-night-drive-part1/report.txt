@@ -1,13 +1,13 @@
-FILE       40-night-drive-part1.mp4: 1080x1920, 30 fps, 1117 frames, 37.23 s
+FILE       nd.mp4: 1080x1920, 30 fps, 1117 frames, 37.23 s
 BLANK      none
 FLASHES    none
 FROZEN     none
 LOW MOTION none
 CUTS       17 cuts, 18 shots, average shot 2.07 s (shortest 1.77, longest 2.97)
            cut frames: f60, f120, f183, f245, f300, f354, f428, f505, f565, f619, f674, f727, f792, f863, f920, f974, f1028
-MOTION     average change per frame 3.69 (0 = still, above 3 = busy), busiest f674
-LOOK HINTS tonal range 221 of 255 (under about 110 on most frames often means flat light); 1% of the frame is perfectly flat fill (over about 35% often means no texture)
+MOTION     average change per frame 3.67 (0 = still, above 3 = busy), busiest f674
+LOOK HINTS tonal range 222 of 255 (under about 110 on most frames often means flat light); 1% of the frame is perfectly flat fill (over about 35% often means no texture)
            these are hints. Look at the sheet before deciding.
-SOUND      present, loudness -15.7 LUFS (about -14 is the usual target), peak -1.2 dB
+SOUND      present, loudness -15.8 LUFS (about -14 is the usual target), peak -1.0 dB
 
 RESULT     nothing broken was found. Now look at the sheet and the frames around each action.

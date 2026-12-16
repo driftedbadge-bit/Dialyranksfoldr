@@ -459,3 +459,11 @@ fire-crackle bed when the story is rendered).
 noir.py `_ad_door`: once door 17 is open its compartment leaks a faint cold-blue light (glow + soft blue frame), so in the wide
 calendar shots the viewer's eye finds THE wrong door at once instead of hunting among 16 identical dark squares. Rule for any
 "one of many identical things is wrong" shot: give the wrong one a colour temperature opposite the key light (here cold vs the warm nightlight).
+
+### The impossible thing must be LIT, not just present (2026-12-16 17:29 run, Night Drive P1)
+noir `_bs_driver`: the thing's hand on the wheel was dark grey (70,70,80) on a black rim, so frame 1 showed "a driver + Mom asleep"
+and the one wrong detail (long grey fingers) was invisible at phone size. Now: pale grey skin (112,116,130), fingers ~30% longer,
+a soft cold pool of windshield snow-light under the hand (cold vs the warm dash = opposite colour temperature) and a thin cold
+highlight down the finger bones. First try at 150-grey + 0.35 highlight bloomed into an x-ray glow: keep the impossible thing
+2-3 stops above its surroundings, never as bright as the light source behind it. Rule: check frame 1 and ask "can I point at the
+impossible thing in a 1-second glance at 300 px wide?"; if not, light it (value + colour-temperature contrast), don't enlarge the card.

@@ -3836,7 +3836,7 @@ def _bs_driver(img, P, t, dash):
         # tapering segments curling in at the tip; the thumb hooks round on our side. Nails pale yellow.
         F = []
         for k in range(4):                                                                 # parallel, slightly fanned, all curling the same way
-            L = 30 + 6 * (1.5 - abs(k - 1.5)); a = math.radians(90 + (k - 1.5) * 12); x, y = gx - 36 + k * 25, gy + 4; pts = [(x, y)]
+            L = 40 + 7 * (1.5 - abs(k - 1.5)); a = math.radians(90 + (k - 1.5) * 12); x, y = gx - 36 + k * 25, gy + 4; pts = [(x, y)]
             for seg, bend in ((1.0, 0), (0.85, 14), (0.7, 26)):
                 a += math.radians(bend); x += math.cos(a) * L * seg; y += math.sin(a) * L * seg; pts.append((x, y))
             F.append(pts)
@@ -3848,8 +3848,12 @@ def _bs_driver(img, P, t, dash):
                     w = max(3, int(w0 * (1 - 0.22 * j_))); d.line((pts[j_], pts[j_ + 1]), fill=col, width=w)
                     x_, y_ = pts[j_ + 1]; d.ellipse((x_ - w * 0.6, y_ - w * 0.6, x_ + w * 0.6, y_ + w * 0.6), fill=col)      # knuckle
             d.line(((gx + 40, gy - 6), (gx + 58, gy + 18), (gx + 50, gy + 40)), fill=col, width=int(w0 * 0.9))               # thumb
-        add_layer(img, lambda d: hand(d, (255, 160, 80), 17), 0.18 * dash * hd, blur=3)              # amber rim around the silhouette
-        shapes(img, lambda d: hand(d, (70, 70, 80, 255), 10), alpha=hd, blur=0.6)
+        # it must READ at phone size in frame 1: the snow-light from the windshield falls on it from above (cold, opposite the warm
+        # dash), so the grey skin is pale against the black rim, with a cold top rim + the amber underglow from the cluster.
+        glow(img, gx - 10, gy + 40, 80, (170, 185, 230), 0.10 * hd, sy=0.7)                    # cold pool the hand sits in
+        add_layer(img, lambda d: hand(d, (255, 160, 80), 19), 0.22 * dash * hd, blur=3)              # amber rim around the silhouette
+        shapes(img, lambda d: hand(d, (112, 116, 130, 255), 11), alpha=hd, blur=0.6)
+        add_layer(img, lambda d: hand(d, (200, 210, 240), 3), 0.16 * hd, blur=1.2)                    # cold highlight down the bones
         add_layer(img, lambda d: [d.ellipse((p_[-1][0] - 4, p_[-1][1] - 4, p_[-1][0] + 4, p_[-1][1] + 5), fill=(190, 175, 110)) for p_ in F], 0.6 * hd, blur=0.5)
 
 def _bs_mirror(img, P, t, dash):
