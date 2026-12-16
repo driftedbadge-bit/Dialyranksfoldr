@@ -1017,8 +1017,8 @@ HEART = dict(
     outro="Comment one word. draw back, or wake Mom. Follow so Part 2 lands in your feed.",
     shots=[
         dict(scene="fogwindow", hook="Don't draw one back. Mom's asleep, but the heart is still drawing.", card="MOM'S ASLEEP. IT'S DRAWING.",
-             cam=[1.3, 1.38, 0.515, 0.42], fx=["shake"], sfx=["squeak"], p=dict(heart=[0.55, 0.97], finger=1, mom=1)),
-        dict(scene="fogwindow", text="After her night shift, Mom draws a heart on your window.", cam=[1.05, 1.15, 0.6, 0.42], sfx=["squeak"],
+             cam=[1.3, 1.38, 0.515, 0.36], fx=["shake"], sfx=["squeak"], p=dict(heart=[0.8, 1.0], finger=1, mom=1)),
+        dict(scene="fogwindow", text="When Mom gets home from work, she draws a heart on your window.", cam=[1.05, 1.15, 0.6, 0.42], sfx=["squeak"],
              p=dict(heart=[0, 1], finger=1, mom=0)),
         dict(scene="fogwindow", text="You draw one back... from inside.", cam=[1.7, 1.85, 0.53, 0.56], sfx=["squeak"], p=dict(heart=1, mine=[0, 1], mom=0)),
         dict(scene="fogwindow", text="Tonight she's home sick, fast asleep across the hall.", cam=[2.0, 2.2, 0.22, 0.57], p=dict(mom=1)),
@@ -1028,7 +1028,7 @@ HEART = dict(
              p=dict(heart=1, heart2=[0, 1], hand2=[0.2, 1], drip=[0, 0.6], mom=1)),
         dict(scene="fogwindow", text="Right next to your pillow.", cam=[1.7, 1.9, 0.78, 0.66], p=dict(heart=1, heart2=1, hand2=1, drip=[0.6, 1], mom=1)),
         dict(scene="fogwindow", say="Draw one back, sweetie.", cam=[1.45, 1.6, 0.7, 0.58], fx=["red"], p=dict(heart=1, heart2=1, hand2=1, drip=1, mom=1)),
-        dict(scene="fogwindow", text="Draw one back... or wake Mom?", cam=[1.3, 1.36, 0.515, 0.42], fx=["red"],
+        dict(scene="fogwindow", text="Draw one back... or wake Mom?", cam=[1.3, 1.36, 0.515, 0.36], fx=["red"],
              p=dict(heart=1, heart2=1, hand2=[1, 0], drip=1, mom=1), hold=0.4),
     ])
 
