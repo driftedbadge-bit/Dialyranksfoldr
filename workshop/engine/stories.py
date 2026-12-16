@@ -1146,4 +1146,35 @@ MUSICBOX = dict(
              p=dict(play=0.4, face=1, turn=[4, 4.6], hand=1, gma=1, mirror=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX]
+# Paper Star Part 1 (2026-12-16 23:30 UTC run; fresh Part 1 in the top-3 shape: Mom's private ritual + Mom AWAY (night shift, her
+# sticky-note heart in frame 1) + one household object (the tooth cup / the paper star). Hook formula = timestamp (breaks the
+# dont-asleep-but streak). New noir scene `toothpillow` (your bed at 3:10 AM from your pillow). Ritual: when you lose a tooth, Mom folds
+# a dollar into a paper star and draws a heart on one point. Tonight she's on a night shift. At 3:10 the cup tips over; a long grey hand
+# creeps over the mattress edge and under your pillow; paper crinkles; a star with her heart... inside, a tooth that isn't yours.
+# Vote CHECK UNDER THE BED / CALL MOM. Loops to the hook framing.
+TOOTH = dict(
+    slug="43-paper-star", part=1, style="noir", title="Paper Star", series="PAPER STAR, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("CHECK UNDER THE BED", "eye"), ("CALL MOM", "phone")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. check, or call. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="toothpillow", hook="3:10 AM. Mom's at work, but something took your tooth.", card="MOM'S AT WORK. WHO TOOK IT?",
+             cam=[1.3, 1.4, 0.4, 0.72], fx=["shake"], sfx=["cloth"], p=dict(tooth=0, tip=1, fingers=[0.55, 0.8], lift=0.3)),
+        dict(scene="toothpillow", text="Lose a tooth, and Mom folds a dollar into a paper star.", cam=[1.6, 1.75, 0.22, 0.86], sfx=["paper"],
+             p=dict(tooth=1, star=1)),
+        dict(scene="toothpillow", text="She draws a heart on one point.", cam=[2.3, 2.5, 0.21, 0.86], p=dict(tooth=1, star=1, heart=[0, 1])),
+        dict(scene="toothpillow", text="Tonight she's on a night shift.", cam=[1.5, 1.65, 0.6, 0.45], sfx=["creak"], p=dict(tooth=1)),
+        dict(scene="toothpillow", text="At three ten... the cup tips over.", cam=[2.0, 2.2, 0.2, 0.58], sfx=["cup_tip"], p=dict(tooth=[1, 0], tip=[0, 1])),
+        dict(scene="toothpillow", text="Your pillow lifts. *Just an inch.*", cam=[1.5, 1.7, 0.62, 0.8], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(tooth=0, tip=1, fingers=[0.3, 1], lift=[0, 1])),
+        dict(scene="toothpillow", text="Long grey fingers slide underneath.", cam=[1.8, 2.0, 0.5, 0.8], fx=["red"], sfx=["cloth"],
+             p=dict(tooth=0, tip=1, fingers=1, lift=1)),
+        dict(scene="toothpillow", text="Paper crinkles. A star... with her heart.", cam=[2.0, 2.2, 0.22, 0.86], sfx=["paper"], p=dict(tooth=0, tip=1, star=[0, 1], fingers=[1, 0], lift=[1, 0])),
+        dict(scene="toothpillow", text="Inside... a tooth. It isn't *yours.*", cam=[2.3, 2.5, 0.22, 0.87], fx=["red"], sfx=["paper", "sting"],
+             p=dict(tooth=0, tip=1, star=1, open=1)),
+        dict(scene="toothpillow", say="Now I need yours.", voice="monster", cam=[1.5, 1.7, 0.7, 0.68], fx=["red", "shake"],
+             p=dict(tooth=0, tip=1, star=1, open=1, peek=[0, 1])),
+        dict(scene="toothpillow", text="Check under the bed... or call Mom?", cam=[1.3, 1.4, 0.4, 0.72], fx=["red"],
+             p=dict(tooth=0, tip=1, star=1, open=1, peek=1, fingers=[0.55, 0.8], lift=0.3), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH]

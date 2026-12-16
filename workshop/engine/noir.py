@@ -4137,10 +4137,170 @@ def sc_musicbox(P, t):
         dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
     return img
 
+# ---- 2026-12-16 23:30 UTC run: `toothpillow` scene (Reel 43 Paper Star)
+TP_CUP = (150, 905, 212, 975)      # little clear cup on the nightstand (the tooth inside)
+TP_EDGE = 1110                     # far edge of the mattress (eye level from the pillow)
+TP_STAR = (190, 1400)              # where the paper star sits on the sheet, by the pillow
+
+_TP_CACHE = {}
+def _tp_static():
+    """Bedroom from your pillow, lying on your side: moon window upper left, the door ajar on the far wall with the warm hall light
+    Mom leaves on, the nightstand beyond the mattress edge (lamp off, Mom's yellow sticky note with a heart), the rumpled sheet."""
+    if "s" in _TP_CACHE: return _TP_CACHE["s"]
+    img = room((15, 19, 34), (6, 7, 14), (10, 10, 14))
+    add_layer(img, lambda d: [d.line((x, 0, x, TP_EDGE), fill=(30, 33, 56), width=6) for x in range(20, CW, 52)], 0.16, blur=3)
+    window(img, 70, 210, 320, 590, 0.0, moon=1.0, snow=False)
+    door(img, 560, 330, 790, 1060, open_=0.22, light=(255, 186, 110), leak=1.0)
+    glow(img, 640, 1050, 260, (255, 160, 80), 0.10, sy=0.4)                                  # hall light pooling on the floor
+    # nightstand (only its top + upper body shows above the mattress edge), lamp off
+    shapes(img, lambda d: (d.rectangle((40, 975, 380, TP_EDGE + 10), fill=(30, 21, 17, 255)),
+                           d.polygon([(26, 958), (394, 958), (384, 978), (36, 978)], fill=(52, 36, 28, 255)),
+                           d.rectangle((60, 992, 360, 1060), outline=(20, 14, 11, 255), width=4)), blur=0.8)
+    glow(img, 210, 1026, 5, (255, 205, 130), 0.8)                                            # drawer knob
+    add_layer(img, lambda d: d.line((26, 958, 394, 958), fill=(190, 205, 250), width=3), 0.35, blur=1.5)
+    shapes(img, lambda d: (d.polygon([(300, 950), (350, 950), (336, 820), (314, 820)], fill=(24, 22, 26, 255)),
+                           d.polygon([(270, 820), (380, 820), (360, 740), (290, 740)], fill=(48, 44, 52, 255))), blur=0.8)   # lamp (off)
+    # Mom's sticky note propped against the lamp: yellow square, two scribble lines, a red heart
+    shapes(img, lambda d: d.polygon([(232, 900), (296, 896), (300, 956), (236, 960)], fill=(196, 172, 70, 255)), blur=0.6)
+    add_layer(img, lambda d: (d.line((244, 914, 284, 912), fill=(60, 50, 30), width=3), d.line((244, 928, 278, 926), fill=(60, 50, 30), width=3)), -0.5)
+    shapes(img, lambda d: (d.ellipse((254, 932, 268, 946), fill=(190, 40, 50, 255)), d.ellipse((264, 932, 278, 946), fill=(190, 40, 50, 255)),
+                           d.polygon([(255, 941), (277, 941), (266, 954)], fill=(190, 40, 50, 255))), blur=0.4)
+    # the sheet: rumpled cool fabric from the far edge to us, folds catching the moon
+    shapes(img, lambda d: d.polygon([(0, TP_EDGE), (CW, TP_EDGE - 6), (CW, CH), (0, CH)], fill=(34, 38, 56, 255)), blur=1.2)
+    for k in range(7):
+        y = TP_EDGE + 40 + k * 70
+        add_layer(img, lambda d, y=y, k=k: d.arc((-200 + k * 40, y - 30, 700 + k * 30, y + 60), 195, 330, fill=(150, 165, 220), width=4), 0.10, blur=4)
+        shapes(img, lambda d, y=y, k=k: d.arc((-180 + k * 40, y - 10, 720 + k * 30, y + 80), 200, 330, fill=(12, 12, 20, 255), width=6), alpha=0.35, blur=5)
+    add_layer(img, lambda d: d.line((0, TP_EDGE, CW, TP_EDGE - 6), fill=(170, 185, 240), width=3), 0.30, blur=1.5)   # moon on the edge
+    shaft(img, 70, 320, 590, 300, 760, col=(120, 150, 230), s=0.08)
+    _TP_CACHE["s"] = img
+    return img
+
+def _tp_cup(img, P, t):
+    """Clear plastic cup on the nightstand. tooth 0..1 (your little tooth inside), tip 0..1 (knocked over, rolled onto its side)."""
+    x0, y0, x1, y1 = TP_CUP; tp = P.get("tip", 0.0); th = P.get("tooth", 1.0)
+    if tp < 0.5:
+        shapes(img, lambda d: d.polygon([(x0, y0), (x1, y0), (x1 - 8, y1), (x0 + 8, y1)], fill=(120, 140, 170, 255)), alpha=0.35, blur=0.6)
+        add_layer(img, lambda d: (d.line((x0, y0, x0 + 8, y1), fill=(200, 215, 255), width=2), d.ellipse((x0, y0 - 6, x1, y0 + 6), outline=(200, 215, 255), width=2)), 0.45, blur=0.6)
+        if th > 0.01:
+            cx = (x0 + x1) / 2
+            shapes(img, lambda d: (d.rounded_rectangle((cx - 11, y1 - 26, cx + 11, y1 - 8), 5, fill=(236, 232, 220, 255)),
+                                   d.polygon([(cx - 10, y1 - 10), (cx - 4, y1 - 10), (cx - 6, y1 - 2)], fill=(236, 232, 220, 255)),
+                                   d.polygon([(cx + 4, y1 - 10), (cx + 10, y1 - 10), (cx + 6, y1 - 2)], fill=(236, 232, 220, 255))), alpha=th, blur=0.5)
+            glow(img, cx, y1 - 18, 14, (255, 255, 240), 0.35 * th)
+    else:   # on its side, mouth toward us, empty
+        shapes(img, lambda d: d.polygon([(x0 - 10, y1 - 34), (x1 + 20, y1 - 30), (x1 + 20, y1), (x0 - 4, y1 - 2)], fill=(120, 140, 170, 255)), alpha=0.35, blur=0.6)
+        add_layer(img, lambda d: d.ellipse((x1 + 8, y1 - 34, x1 + 30, y1 + 2), outline=(200, 215, 255), width=2), 0.5, blur=0.6)
+
+def _tp_star(img, P, t):
+    """Mom's paper star on the sheet by the pillow. star 0..1 visible, heart 0..1 the red heart on one point, open 0..1 unfolded flat
+    with a tooth lying in the middle (grey, long, not a child's)."""
+    st = P.get("star", 0.0)
+    if st <= 0.01: return
+    cx, cy = TP_STAR; op = P.get("open", 0.0); hr = P.get("heart", 1.0)
+    if op < 0.5:
+        R1, R2 = 92, 38; pts = []
+        for k in range(10):
+            a = -math.pi / 2 + k * math.pi / 5; r = R1 if k % 2 == 0 else R2; pts.append((cx + r * math.cos(a), cy + r * 0.62 * math.sin(a)))
+        shapes(img, lambda d: d.polygon([(x + 4, y + 10) for x, y in pts], fill=(0, 0, 0, 255)), alpha=0.5 * st, blur=6)
+        shapes(img, lambda d: d.polygon(pts, fill=(214, 206, 180, 255)), alpha=st, blur=0.6)
+        add_layer(img, lambda d: [d.line((cx, cy, pts[k][0], pts[k][1]), fill=(255, 255, 255), width=2) for k in range(0, 10, 2)], 0.18 * st, blur=0.8)
+        if hr > 0.01:   # heart on the top point
+            hx, hy = pts[0][0], pts[0][1] + 14
+            shapes(img, lambda d: (d.ellipse((hx - 9, hy - 6, hx + 1, hy + 4), fill=(200, 36, 48, 255)), d.ellipse((hx - 1, hy - 6, hx + 9, hy + 4), fill=(200, 36, 48, 255)),
+                                   d.polygon([(hx - 9, hy), (hx + 9, hy), (hx, hy + 10)], fill=(200, 36, 48, 255))), alpha=st * hr, blur=0.3)
+    else:   # unfolded square with crease lines; a long grey adult tooth in the middle
+        q = [(cx - 92, cy - 40), (cx + 86, cy - 46), (cx + 96, cy + 52), (cx - 86, cy + 58)]
+        shapes(img, lambda d: d.polygon([(x + 5, y + 12) for x, y in q], fill=(0, 0, 0, 255)), alpha=0.5 * st, blur=8)
+        shapes(img, lambda d: d.polygon(q, fill=(206, 198, 172, 255)), alpha=st, blur=0.6)
+        add_layer(img, lambda d: (d.line(q[0] + q[2], fill=(0, 0, 0), width=2), d.line(q[1] + q[3], fill=(0, 0, 0), width=2)), -0.25 * st)
+        hx, hy = cx - 62, cy - 30
+        shapes(img, lambda d: (d.ellipse((hx - 9, hy - 6, hx + 1, hy + 4), fill=(200, 36, 48, 255)), d.ellipse((hx - 1, hy - 6, hx + 9, hy + 4), fill=(200, 36, 48, 255)),
+                               d.polygon([(hx - 9, hy), (hx + 9, hy), (hx, hy + 10)], fill=(200, 36, 48, 255))), alpha=st, blur=0.3)
+        shapes(img, lambda d: (d.rounded_rectangle((cx - 14, cy - 10, cx + 14, cy + 16), 6, fill=(150, 146, 128, 255)),
+                               d.polygon([(cx - 12, cy + 12), (cx - 2, cy + 12), (cx - 8, cy + 44)], fill=(130, 126, 110, 255)),
+                               d.polygon([(cx + 2, cy + 12), (cx + 12, cy + 12), (cx + 8, cy + 40)], fill=(130, 126, 110, 255))), alpha=st * min(1, (op - 0.5) * 2), blur=0.5)
+
+def _tp_hand(img, P, t):
+    """A long grey hand creeping up over the far mattress edge (from the gap by the nightstand) and along the sheet under the pillow.
+    fingers 0..1 = how far it has crept; peek 0..1 = the top of a grey head and two eyes rising over the mattress edge."""
+    pk = P.get("peek", 0.0); fg = P.get("fingers", 0.0)
+    if pk > 0.01:
+        hy = TP_EDGE + 70 - 120 * pk; hx = 640
+        def head(d, col):
+            d.ellipse((hx - 78, hy - 70, hx + 78, hy + 150), fill=col)
+            for s_ in (-1, 1):                                                                   # long fingers hooked over the edge
+                for k in range(4):
+                    fx = hx + s_ * (110 + k * 30); d.line((fx, TP_EDGE + 30, fx + s_ * 6, TP_EDGE - 26, fx + s_ * 20, TP_EDGE - 6, fx + s_ * 24, TP_EDGE + 10), fill=col, width=15, joint="curve")
+            d.rectangle((0, TP_EDGE - 2, CW, CH), fill=(0, 0, 0, 0))                           # clip: nothing below the mattress edge
+        shapes(img, lambda d: head(d, (96, 100, 112, 255)), alpha=min(1, pk * 1.3), blur=1.2)
+        add_layer(img, lambda d: (d.arc((hx - 78, hy - 70, hx + 78, hy + 150), 200, 330, fill=(200, 215, 255), width=4),
+                                  d.rectangle((0, TP_EDGE - 2, CW, CH), fill=(0, 0, 0))), 0.4 * pk, blur=1.2)
+        if hy + 20 < TP_EDGE - 8:
+            for s_ in (-1, 1):
+                glow(img, hx + s_ * 26, hy + 20, 5.0, (255, 252, 236), 2.0 * pk); glow(img, hx + s_ * 26, hy + 20, 18, (230, 235, 255), 0.25 * pk)
+    if fg <= 0.01: return
+    e = 1 - (1 - min(1, fg)) ** 3                                                             # eased creep
+    gx, gy = 290 + 150 * e, TP_EDGE + 30 + 200 * e                                            # back of the hand moves toward the pillow
+    F = []
+    for k in range(4):
+        L = (70, 82, 76, 60)[k]; an = math.radians(30 + k * 12 - 14 * e); x, y = gx + 18, gy - 16 + k * 13; pts = [(x, y)]
+        for seg, bend in ((1.0, 0), (0.9, 16), (0.75, 22)):
+            an += math.radians(bend); x += math.cos(an) * L * seg; y += math.sin(an) * L * seg; pts.append((x, y))
+        F.append(pts)
+    def arm(d, col, w0, poly=True):
+        d.line(((250, TP_EDGE - 20), (262, TP_EDGE + 10), (gx - 30, gy - 6)), fill=col, width=w0 + 4, joint="curve")
+        if poly: d.polygon([(gx - 40, gy - 32), (gx + 26, gy - 24), (gx + 30, gy + 44), (gx - 34, gy + 28)], fill=col)
+        d.line(((gx - 10, gy + 30), (gx + 10, gy + 70), (gx + 46, gy + 84)), fill=col, width=int(w0 * 0.6), joint='curve')
+        for pts in F:
+            for j_ in range(3):
+                w = max(3, int(w0 * (0.8 - 0.14 * j_))); d.line((pts[j_], pts[j_ + 1]), fill=col, width=w)
+                x_, y_ = pts[j_ + 1]; d.ellipse((x_ - w * 0.6, y_ - w * 0.6, x_ + w * 0.6, y_ + w * 0.6), fill=col)
+    shapes(img, lambda d: arm(d, (0, 0, 0, 255), 26), alpha=0.45 * e, blur=10)                # contact shadow on the sheet
+    shapes(img, lambda d: arm(d, (8, 8, 11, 255), 26), alpha=min(1, fg * 1.5), blur=2)
+    shapes(img, lambda d: arm(d, (126, 130, 144, 255), 18), alpha=min(1, fg * 1.5), blur=0.7)
+    add_layer(img, lambda d: arm(d, (210, 220, 250), 3, poly=False), 0.22 * e, blur=1.0)
+    add_layer(img, lambda d: arm(d, (255, 160, 80), 18), 0.06 * e, blur=3)                    # faint hall-light rim
+
+def _tp_pillow(img, P, t):
+    """Your pillow, huge in the right foreground (you're lying on it). lift 0..1 raises its near-left corner off the sheet, a black
+    gap underneath (the fingers go in there)."""
+    lf = P.get("lift", 0.0); br = math.sin(t * 1.4) * 3
+    up = 70 * lf * (0.9 + 0.1 * math.sin(t * 9))
+    shapes(img, lambda d: d.polygon([(540, 1290), (980, 1250), (980, 1640), (510, 1640)], fill=(0, 0, 0, 255)), alpha=0.6, blur=16)
+    if lf > 0.01:
+        shapes(img, lambda d: d.polygon([(518, 1330), (700, 1300), (740, 1420), (510, 1470)], fill=(2, 2, 5, 255)), alpha=min(1, lf * 2), blur=4)
+        if P.get("fingers", 0) > 0.6:   # pale fingertips glinting inside the gap
+            for k in range(3): glow(img, 560 + k * 26, 1390 + k * 6, 4, (210, 220, 250), 0.9 * lf)
+    def pil(d, col):
+        d.rounded_rectangle((530, 1240 - up + br, 1160, 1700), 120, fill=col)
+        d.polygon([(530, 1340 - up + br), (600, 1255 - up + br), (720, 1250 + br), (720, 1700), (510, 1700)], fill=col)
+    shapes(img, lambda d: pil(d, (58, 62, 84, 255)), blur=3)
+    add_layer(img, lambda d: d.arc((530, 1240 - up + br, 1160, 1500), 190, 290, fill=(170, 185, 240), width=6), 0.30, blur=3)   # moon on the top seam
+    add_layer(img, lambda d: d.line((600, 1260 - up + br, 1000, 1246 + br), fill=(255, 170, 90), width=4), 0.06, blur=4)
+    shapes(img, lambda d: [d.arc((560 + k * 90, 1300 + br, 740 + k * 90, 1460 + br), 200, 300, fill=(30, 32, 48, 255), width=5) for k in range(4)], alpha=0.4, blur=4)
+
+def sc_toothpillow(P, t):
+    """Your bed at 3:10 AM, POV from your pillow (lying on your side): moon window upper left, door ajar with the warm hall light Mom
+    leaves on, the nightstand beyond the mattress edge (tooth cup + Mom's sticky-note heart), your pillow huge in the right foreground.
+    Params: tooth, tip (the cup), star/heart/open (the paper star on the sheet), fingers (grey hand creeping over the edge and under the
+    pillow), lift (pillow corner rises), peek (a grey head + eyes over the mattress edge), shake."""
+    img = _tp_static().copy()
+    _tp_cup(img, P, t)
+    _tp_star(img, P, t)
+    _tp_hand(img, P, t)
+    _tp_pillow(img, P, t)
+    particles(img, t, "dust", 40, (80, 600, 760, 1100), seed=43, col=(200, 215, 255), s=0.35)
+    fog(img, t, 0.03)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

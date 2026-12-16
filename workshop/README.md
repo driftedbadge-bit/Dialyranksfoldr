@@ -498,3 +498,15 @@ roar (<280 Hz) + a 300-900 Hz flutter phones can play, crackles in CLUSTERS (1-5
 sap pockets), louder pops with a 140 Hz body every ~2.5 s, and a log settling (low thud + 1 s ember sizzle) every ~8 s. Energy above
 6 kHz 0.40% -> 0.03%; spectrogram = separate crackle streaks over a warm low band, no hiss block. ROOMS["fire"] (rt 0.6, living
 room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the bed automatically with amb_map=True.
+
+## Tooth-fairy bed scene `toothpillow` + `paper` / `cup_tip` foley (Reel 43 Paper Star, 2026-12-16 23:30 UTC)
+- New noir scene `toothpillow`: your bed at 3:10 AM from your pillow (lying on your side). Moon window upper left, the door ajar with
+  the warm hall light Mom leaves on (a vertical warm slit = the only warm thing), the nightstand beyond the mattress edge (lamp off,
+  clear tooth cup, Mom's yellow sticky note with a red heart = Mom present-by-absence in frame 1), rumpled sheet, your pillow huge in the
+  right foreground. Static layers cached (`_tp_static`, ~0.5 s/frame). Params: tooth 0..1 / tip 0..1 (cup), star / heart / open (Mom's
+  paper star; open = unfolded with a long grey adult tooth), fingers 0..1 (a long grey hand creeping over the mattress edge onto the
+  sheet toward the pillow, cubic ease-out, contact shadow), lift 0..1 (pillow corner rises with a tremor, black gap + fingertip glints),
+  peek 0..1 (a grey head + eyes + hooked fingers rising over the mattress edge; drawn on a layer and CLIPPED at the edge so the sheet
+  folds stay intact), shake. Reuse for any bed / pillow / under-the-bed story.
+- New sfx: `paper` (6-9 crinkle bursts = dense micro-click clusters band-passed 1.2-5.5 kHz over a soft 400-1200 Hz rustle, nothing
+  above 6 kHz) and `cup_tip` (plastic cup knocked over on wood: hollow 820/1340 Hz knock + short roll + three tiny tooth ticks).

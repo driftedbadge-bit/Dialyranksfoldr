@@ -522,6 +522,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt, e = env(0.18, 0.0005, 45)
                 ring_ = sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * d_) for f, d_ in ((1850, 30), (2930, 40), (4100, 55)))
                 add((_bq(rng.standard_normal(len(tt)), "bandpass", [700, 3000]) * np.exp(-tt * 160) + 0.35 * ring_) * e, at + j * 0.32, 0.30)
+        elif name == "paper":   # 2026-12-16 Reel 43: folded paper being opened/crinkled in the dark: 6-9 crinkle bursts, each a dense
+            # cluster of micro-clicks band-passed 1.2-5.5 kHz (phone-audible, no hiss above 6 kHz) over a soft 400-1200 Hz rustle
+            off = 0.0; k = 0
+            while off < max(dur, 0.9) and k < 9:
+                ln = rng.uniform(0.07, 0.2); m = int(ln * SR); burst = np.zeros(m)
+                for _ in range(rng.integers(6, 22)):
+                    i_ = rng.integers(0, max(1, m - 200)); cl = rng.integers(40, 160)
+                    burst[i_:i_ + cl] += rng.standard_normal(cl) * np.exp(-np.arange(cl) / rng.uniform(12, 40)) * rng.uniform(0.3, 1.0)
+                burst = _bq(burst, "bandpass", [1200, 5500]) + 0.5 * _bq(rng.standard_normal(m), "bandpass", [400, 1200]) * np.hanning(m)
+                add(burst, at + off, 0.20 * rng.uniform(0.6, 1.0)); off += ln + rng.uniform(0.03, 0.16); k += 1
+        elif name == "cup_tip":   # a small plastic cup knocked over on a wooden nightstand: hollow knock, a short roll, a tiny tooth rattle
+            tt, e = env(0.25, 0.0005, 30)
+            knock = (np.sin(2 * np.pi * 820 * tt) * 0.6 + np.sin(2 * np.pi * 1340 * tt) * 0.4) * np.exp(-tt * 38) + _bq(rng.standard_normal(len(tt)), "bandpass", [500, 2500]) * np.exp(-tt * 120)
+            add(knock * e, at, 0.30)
+            rl = 0.55; tt = np.arange(int(rl * SR)) / SR
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1400]) * (1 - tt / rl) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt)), at + 0.06, 0.07)
+            for j in range(3):
+                tt, e = env(0.05, 0.0003, 160); add(np.sin(2 * np.pi * rng.uniform(2600, 3400) * tt) * e, at + 0.12 + j * rng.uniform(0.06, 0.11), 0.10 / (j + 1))
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":
