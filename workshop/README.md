@@ -454,3 +454,8 @@ fire-crackle bed when the story is rendered).
 - sound.py bed `car` rebuilt (was one loud low-passed noise): engine hum 64-256 Hz harmonics (phones can play it), tyre roar on packed
   snow (< 1 kHz), slow sway, wiper rubber squeak + rest thunk on the same 3.4 s clock as the picture; ROOMS["car"] = tiny dry cabin.
   film2 SCENE_AMB backseat -> car.
+
+### The wrong door glows cold (2026-12-16 16:29 run)
+noir.py `_ad_door`: once door 17 is open its compartment leaks a faint cold-blue light (glow + soft blue frame), so in the wide
+calendar shots the viewer's eye finds THE wrong door at once instead of hunting among 16 identical dark squares. Rule for any
+"one of many identical things is wrong" shot: give the wrong one a colour temperature opposite the key light (here cold vs the warm nightlight).

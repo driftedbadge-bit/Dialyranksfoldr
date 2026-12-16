@@ -3640,6 +3640,10 @@ def _ad_door(img, n, op, t, bite=0.0, eye=0.0, wide=False):
         # compartment: dark recess, a little cardboard tray
         shapes(img, lambda d: arch(d, (x0, y0, x1, y1), (14, 6, 8, 255)), blur=0.6)
         add_layer(img, lambda d: d.rectangle((x0 + 4, y1 - 10, x1 - 4, y1 - 4), fill=(120, 70, 40)), 0.5, blur=1)
+        if n == 17 and not wide:   # door 17 is WRONG: a faint cold light leaks out of its compartment so the eye finds it in wide shots
+            ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
+            glow(img, ccx, ccy, w * 0.75, (110, 160, 255), 0.30 * op, sy=1.1)
+            add_layer(img, lambda d: d.rectangle((x0 + 2, y0 + 2, x1 - 2, y1 - 2), outline=(150, 190, 255), width=3), 0.45 * op, blur=2.5)
         if bite > 0.01:   # tooth-bitten hole through the BACK of the compartment, ragged edge, crumbs
             cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2 + 4, min(w, h) * 0.42 * bite
             pts = [(cx + math.cos(a) * r * (0.82 + 0.18 * ((k % 2) * 1.0)), cy + math.sin(a) * r * (0.82 + 0.18 * ((k % 2) * 1.0)))
