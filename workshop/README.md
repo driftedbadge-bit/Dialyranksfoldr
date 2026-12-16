@@ -387,3 +387,9 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
   soft radiator tick pairs every ~2.6 s, rare tiny snow grains on the pane (3-6 kHz, very quiet), one far car hissing past on wet snow.
 - film2 SCENE_AMB maps `fogwindow` -> `winterwin` (before it fell back to the plain `bedroom` brown noise). Window Heart P1 re-mixed
   with AUDIO_ONLY=1 (~1 min): clipping 0, no QUIET/PHONE-INAUDIBLE, no hiss block, -15.1 LUFS; eyescheck words 100%.
+
+## Mom readable at phone size in `fogwindow` (2026-12-16 09:40 UTC)
+- Before: Mom was a 42 px dark oval on a pillow, so "fast asleep across the hall" read as a blob (contact sheet 7-15 s).
+- Now `_fw_mom()` draws her live, ~1.6x bigger: hair fanned on a big pale pillow, nightlit face in profile with a closed-eye line
+  and relaxed mouth, a blanket lying along the bed, a shoulder hump that rises and falls (~12 breaths/min), nightlight rim lines.
+  mom=0 leaves the made bed + pillow (no blanket blob). Rule: a parent who is "asleep in frame" must read as a person at phone size.

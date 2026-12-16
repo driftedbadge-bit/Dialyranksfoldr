@@ -3119,17 +3119,38 @@ def _fw_static():
     tmp = img.copy(); tmp[my0:my1, mx0:mx1] = canvas((96, 62, 40), (52, 34, 24))[my0:my1, mx0:mx1]
     glow(tmp, 140, 1070, 90, (255, 170, 90), 0.7)                                     # her nightlight, kept inside her doorway
     def mom(d):
-        d.rectangle((mx0, 990, mx1, my1), fill=(14, 10, 9, 255))                     # bed
-        d.ellipse((128, 945, 172, 985), fill=(230, 220, 215, 255))                    # pale pillow
-        d.ellipse((136, 940, 178, 978), fill=(16, 11, 10, 255))                       # her head on it
-        d.rounded_rectangle((160, 955, mx1 + 10, 1012), 26, fill=(70, 48, 52, 255))  # the blanket rising over her
+        d.rectangle((mx0, 960, mx1, my1), fill=(14, 10, 9, 255))                     # bed (Mom herself is drawn live: _fw_mom)
+        d.ellipse((118, 890, 226, 966), fill=(200, 186, 176, 255))                    # big pale pillow
     shapes(tmp, mom)
-    add_layer(tmp, lambda d: (d.arc((136, 940, 178, 978), 150, 300, fill=(255, 190, 120), width=3),
-                              d.line((165, 956, mx1, 956), fill=(255, 180, 110), width=3)), 0.6, blur=1)   # nightlight rim on her hair + blanket
     img[my0:my1, mx0:mx1] = tmp[my0:my1, mx0:mx1]
     shapes(img, lambda d: (d.rectangle((dx0 - 22, dy0 - 26, dx0, dy1), fill=(20, 20, 26, 255)), d.rectangle((dx1, dy0 - 26, dx1 + 22, dy1), fill=(20, 20, 26, 255)),
                            d.rectangle((dx0 - 22, dy0 - 26, dx1 + 22, dy0), fill=(20, 20, 26, 255))))
     return img, n.astype(np.float32)
+
+FW_MOM = (120, 270, 640, 1120)
+
+def _fw_mom(img, P, t):
+    """Mom asleep in her doorway, drawn live so she reads at phone size: dark hair fanned on the pillow, her face in profile lit warm
+    by the nightlight, a closed-eye line, a shoulder under the blanket that rises and falls slowly (about 12 breaths a minute)."""
+    a = P.get("mom", 1.0)
+    if a <= 0.01: return
+    mx0, mx1, my0, my1 = FW_MOM
+    b = 3.5 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 5.0))                         # slow sleeping breath
+    tmp = img.copy()
+    def her(d):
+        d.ellipse((124, 876, 214, 954), fill=(34, 22, 18, 255))                       # hair spread on the pillow
+        d.ellipse((160, 894, 212, 948), fill=(214, 158, 120, 255))                    # face in profile, nightlit
+        d.ellipse((204, 914, 220, 930), fill=(214, 158, 120, 255))                    # nose tip
+        d.rounded_rectangle((200, 932 - b, mx1 + 40, 990), 26, fill=(104, 66, 74, 255))   # blanket over her, lying along the bed
+        d.ellipse((198, 912 - b, 256, 968 - b), fill=(110, 70, 78, 255))             # shoulder hump (breathes)
+    shapes(tmp, her, alpha=a, blur=0.8)
+    add_layer(tmp, lambda d: (d.arc((176, 906, 200, 920), 20, 160, fill=(40, 22, 18), width=4),       # closed eye
+                              d.arc((188, 930, 204, 938), 20, 160, fill=(120, 60, 50), width=3)), a, blur=0.6)   # mouth, relaxed
+    add_layer(tmp, lambda d: (d.arc((124, 876, 214, 954), 140, 260, fill=(255, 190, 120), width=4),
+                              d.arc((198, 912 - b, 256, 968 - b), 190, 300, fill=(255, 185, 115), width=4),
+                              d.line((236, 934 - b, mx1, 934 - b), fill=(255, 180, 110), width=3),
+                              d.line((216, 990, mx1, 990), fill=(70, 44, 50), width=3)), 0.65 * a, blur=1)   # nightlight rims
+    img[my0:my1, mx0:mx1] = tmp[my0:my1, mx0:mx1]
 
 def sc_fogwindow(P, t):
     """Your bedroom at 2 AM from bed: a fogged-up window (right) lit from two floors below by an orange streetlight, your doorway
@@ -3140,8 +3161,7 @@ def sc_fogwindow(P, t):
     the inside of the glass), drip 0..1, mom 0..1 (Mom visible asleep; 0 = empty bed), steam 0..1 (breath fog on the glass)."""
     st, fogn = _fw_static()
     img = st.copy(); x0, y0, x1, y1 = FW; h, w = y1 - y0, x1 - x0
-    if P.get("mom", 1.0) < 1:                                                         # empty bed: cover her with plain blanket
-        shapes(img, lambda d: d.rounded_rectangle((140, 950, 280, 1010), 30, fill=(20, 14, 12, 255)), alpha=1 - P.get("mom", 1.0))
+    _fw_mom(img, P, t)                                                                # Mom asleep (mom=0 -> empty, made bed)
     particles(img, t, "snow", 40, (x0, y0, x1, y1), seed=21, col=(255, 210, 170), s=0.45)   # snow outside catching the sodium light
     # --- condensation: the clear mask from every traced stroke, then fog drawn everywhere else
     clear = Image.new("L", (w, h), 0); dc = ImageDraw.Draw(clear)
