@@ -3064,11 +3064,153 @@ def sc_bedroomdoor(P, t):
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
+# ------------------------------------------------------------------ fogged bedroom window (Reel 37 Window Heart, 2026-12-16)
+FW = (380, 250, 860, 1110)                                                            # window glass box x0, y0, x1, y1
+
+def _heart_pts(cx, cy, s, n=120):
+    """Heart outline traced like a finger would: from the top dip down the left lobe to the point, then up the right lobe."""
+    pts = []
+    for i in range(n + 1):
+        a = math.pi * i / n                                                           # left half: 0 -> pi
+        x = -16 * math.sin(a) ** 3; y = -(13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))
+        pts.append((cx + x * s, cy + y * s))
+    for i in range(n + 1):
+        a = math.pi - math.pi * i / n                                                 # right half back up: pi -> 0
+        x = 16 * math.sin(a) ** 3; y = -(13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))
+        pts.append((cx + x * s, cy + y * s))
+    return pts
+
+def _heart_part(pts, p):
+    p = min(1.0, max(0.0, p)); k = max(1, int(round(p * (len(pts) - 1))))
+    return pts[:k + 1]
+
+@lru_cache(maxsize=1)
+def _fw_static():
+    """Static layers: the room wall, your doorway with Mom's lit doorway across the hall, the outside view, the fog texture."""
+    img = room((14, 16, 28), (6, 7, 12))
+    x0, y0, x1, y1 = FW
+    # outside: deep blue night, a neighbour's roofline, bare branches, the top of a streetlight two floors down (orange sodium)
+    sky = canvas((10, 16, 36), (26, 30, 52))[y0:y1, x0:x1]
+    img[y0:y1, x0:x1] = sky
+    win = img[y0:y1, x0:x1].copy(); tmp = img.copy()
+    glow(tmp, 520, 1160, 260, (255, 150, 60), 0.55)                                  # streetlight below the sill: the one source,
+    glow(tmp, 520, 1160, 90, (255, 190, 110), 0.5)                                   # seen only THROUGH the glass
+    img[y0:y1, x0:x1] = tmp[y0:y1, x0:x1]
+    def outside(d):
+        d.polygon([(x0, 900), (560, 820), (720, 880), (x1, 850), (x1, y1), (x0, y1)], fill=(8, 9, 16, 255))      # roofline across the street
+        d.rectangle((760, 760, 790, 860), fill=(8, 9, 16, 255))                                                    # chimney
+        rng = np.random.default_rng(11)
+        for k in range(7):                                                            # bare branches from the right edge
+            bx, by = x1 + 10, y0 + 80 + k * 70
+            for j in range(5):
+                nx, ny = bx - rng.uniform(40, 90), by + rng.uniform(-40, 30)
+                d.line((bx, by, nx, ny), fill=(5, 6, 12, 255), width=max(1, 7 - j - k // 3)); bx, by = nx, ny
+    shapes(img, outside, blur=1.0)
+    add_layer(img, lambda d: d.rectangle((600, 900, 640, 925), fill=(255, 190, 110)), 0.5, blur=2)               # a lit window across the street
+    # the fog texture on the glass (cached): soft blotches + fine bead noise
+    rng = np.random.default_rng(5); h, w = y1 - y0, x1 - x0
+    n = sum(cv2.resize(rng.random((max(2, h // s), max(2, w // s)), dtype=np.float32), (w, h), interpolation=cv2.INTER_CUBIC) / (i + 1)
+            for i, s in enumerate((180, 60, 14, 3)))
+    n = (n - n.min()) / (n.max() - n.min())
+    # your doorway (left) open onto the dark hall; across the hall Mom's door ajar, her nightlight warm, Mom asleep in bed
+    dx0, dx1, dy0, dy1 = 60, 320, 520, FLOORY
+    img[dy0:dy1, dx0:dx1] = canvas((5, 5, 8), (3, 3, 5))[dy0:dy1, dx0:dx1]
+    mx0, mx1, my0, my1 = 120, 270, 640, 1120                                          # Mom's doorway, farther away (smaller)
+    tmp = img.copy(); tmp[my0:my1, mx0:mx1] = canvas((96, 62, 40), (52, 34, 24))[my0:my1, mx0:mx1]
+    glow(tmp, 140, 1070, 90, (255, 170, 90), 0.7)                                     # her nightlight, kept inside her doorway
+    def mom(d):
+        d.rectangle((mx0, 990, mx1, my1), fill=(14, 10, 9, 255))                     # bed
+        d.ellipse((128, 945, 172, 985), fill=(230, 220, 215, 255))                    # pale pillow
+        d.ellipse((136, 940, 178, 978), fill=(16, 11, 10, 255))                       # her head on it
+        d.rounded_rectangle((160, 955, mx1 + 10, 1012), 26, fill=(70, 48, 52, 255))  # the blanket rising over her
+    shapes(tmp, mom)
+    add_layer(tmp, lambda d: (d.arc((136, 940, 178, 978), 150, 300, fill=(255, 190, 120), width=3),
+                              d.line((165, 956, mx1, 956), fill=(255, 180, 110), width=3)), 0.6, blur=1)   # nightlight rim on her hair + blanket
+    img[my0:my1, mx0:mx1] = tmp[my0:my1, mx0:mx1]
+    shapes(img, lambda d: (d.rectangle((dx0 - 22, dy0 - 26, dx0, dy1), fill=(20, 20, 26, 255)), d.rectangle((dx1, dy0 - 26, dx1 + 22, dy1), fill=(20, 20, 26, 255)),
+                           d.rectangle((dx0 - 22, dy0 - 26, dx1 + 22, dy0), fill=(20, 20, 26, 255))))
+    return img, n.astype(np.float32)
+
+def sc_fogwindow(P, t):
+    """Your bedroom at 2 AM from bed: a fogged-up window (right) lit from two floors below by an orange streetlight, your doorway
+    (left) open across the hall to Mom's room where she sleeps by her nightlight. Hearts traced in the condensation clear the fog.
+    Params: heart 0..1 (Mom's heart, traced from OUTSIDE: the cleared stroke shows the night, a pale blurred fingertip behind the glass
+    leads it), finger 0..1, tap 0..1 (fingertip pressed flat on the glass), mine 0..1 (a small heart you drew from inside, warm),
+    heart2 0..1 (the second heart, traced on the INSIDE next to your pillow: crisp, wet, dripping), hand2 0..1 (long pale fingers on
+    the inside of the glass), drip 0..1, mom 0..1 (Mom visible asleep; 0 = empty bed), steam 0..1 (breath fog on the glass)."""
+    st, fogn = _fw_static()
+    img = st.copy(); x0, y0, x1, y1 = FW; h, w = y1 - y0, x1 - x0
+    if P.get("mom", 1.0) < 1:                                                         # empty bed: cover her with plain blanket
+        shapes(img, lambda d: d.rounded_rectangle((140, 950, 280, 1010), 30, fill=(20, 14, 12, 255)), alpha=1 - P.get("mom", 1.0))
+    particles(img, t, "snow", 40, (x0, y0, x1, y1), seed=21, col=(255, 210, 170), s=0.45)   # snow outside catching the sodium light
+    # --- condensation: the clear mask from every traced stroke, then fog drawn everywhere else
+    clear = Image.new("L", (w, h), 0); dc = ImageDraw.Draw(clear)
+    H1 = _heart_pts(600 - x0, 560 - y0, 8.2); H2 = _heart_pts(690 - x0, 975 - y0, 4.2); HM = _heart_pts(470 - x0, 900 - y0, 3.2)
+    hp = P.get("heart", 0.0); p2 = P.get("heart2", 0.0); pm = P.get("mine", 0.0)
+    for pts, p, wd in ((H1, hp, 24), (H2, p2, 15), (HM, pm, 12)):
+        if p > 0.01: dc.line(_heart_part(pts, p), fill=255, width=wd, joint="curve")
+    dr = P.get("drip", 0.0)
+    if dr > 0:                                                                        # water running down from the wet strokes
+        for (px, py), ln in ((H1[118], 120), (H1[40], 70), (H1[200], 90), (H2[118], 110), (H2[70], 60), (H2[170], 80)):
+            dc.line((px, py, px + 2, py + ln * dr), fill=230, width=5)
+    cl = cv2.GaussianBlur(np.asarray(clear, np.float32) / 255, (0, 0), 2.2)
+    sl = np.exp(-(((np.mgrid[0:h, 0:w][1] - (520 - x0)) / 260.0) ** 2 + ((np.mgrid[0:h, 0:w][0] - (1180 - y0)) / 520.0) ** 2))   # streetlight on the fog
+    fa = (0.55 + 0.35 * fogn) * (1 - 0.94 * cl) * (1 + 0.25 * P.get("steam", 0.0))
+    fcol = np.array((0.30, 0.33, 0.42), np.float32) + sl[..., None] * np.array((0.40, 0.22, 0.08), np.float32)
+    reg = img[y0:y1, x0:x1]
+    img[y0:y1, x0:x1] = reg * (1 - fa[..., None] * 0.85) + fcol * fa[..., None] * 0.85
+    edge = np.clip(cv2.GaussianBlur(cl, (0, 0), 3.5) - cl, 0, 1)                       # a bright wet rim around each stroke
+    img[y0:y1, x0:x1] += edge[..., None] * np.array((1.4, 1.05, 0.8), np.float32) * (0.6 + sl[..., None])
+    # --- Mom's finger: OUTSIDE the glass, soft (seen through the cleared stroke), leading the stroke head
+    fg = P.get("finger", 0.0)
+    if fg > 0 and hp > 0.01:
+        hx, hy = _heart_part(H1, hp)[-1]; hx += x0; hy += y0
+        tp = P.get("tap", 0.0)
+        shapes(img, lambda d: (d.ellipse((hx - 16 - 6 * tp, hy - 20 - 4 * tp, hx + 16 + 6 * tp, hy + 18 + 4 * tp), fill=(150, 140, 150, 255)),
+                               d.polygon([(hx - 15, hy + 5), (hx + 15, hy + 5), (hx + 34, hy + 190), (hx - 2, hy + 200)], fill=(110, 100, 112, 255))),
+               alpha=0.65 * fg, blur=5)
+    # --- frame, mullion, sill; your pillow + blanket in the foreground (depth), lit warm from below by the street
+    shapes(img, lambda d: (d.rectangle((x0 - 20, y0 - 20, x1 + 20, y1 + 20), outline=(12, 11, 14, 255), width=26),
+                           d.rectangle((x0, (y0 + y1) / 2 + 160 - 7, x1, (y0 + y1) / 2 + 160 + 7), fill=(12, 11, 14, 255)),
+                           d.rectangle((x0 - 40, y1 + 10, x1 + 40, y1 + 46), fill=(16, 15, 18, 255))))
+    add_layer(img, lambda d: d.line((x0 - 40, y1 + 12, x1 + 40, y1 + 12), fill=(255, 160, 80), width=4), 0.35, blur=2)
+    # --- the second hand: INSIDE the room, pressed flat on the glass beside the second heart: long spread fingers, fog wiped
+    #     away around them (a hand print), the hand itself a dark grey silhouette rim-lit orange from the street
+    h2 = P.get("hand2", 0.0)
+    if h2 > 0:
+        hx, hy = 815, 1010 + (1 - eio_(h2)) * 140                                   # palm centre (slides up into place)
+        F = [(-66, -185, 0.80), (-26, -250, 1.0), (16, -244, 0.97), (56, -195, 0.82), (-84, -46, 0.55)]   # 4 fingers + thumb
+        def hand(d, col, wd=20):
+            d.ellipse((hx - 62, hy - 55, hx + 58, hy + 70), fill=col)
+            for ox, oy, _ in F:
+                d.line((hx + ox * 0.45, hy - 20, hx + ox, hy + oy), fill=col, width=wd, joint="curve")
+                d.ellipse((hx + ox - wd / 2, hy + oy - wd / 2, hx + ox + wd / 2, hy + oy + wd / 2), fill=col)
+            d.polygon([(hx - 40, hy + 40), (hx + 50, hy + 40), (hx + 80, CH), (hx - 30, CH)], fill=col)      # wrist down past the sill
+        mk = Image.new("L", (w, h), 0); dm = ImageDraw.Draw(mk)
+        def hand_l(d):
+            d.ellipse((hx - x0 - 72, hy - y0 - 65, hx - x0 + 68, hy - y0 + 80), fill=255)
+            for ox, oy, _ in F: d.line((hx - x0 + ox * 0.45, hy - y0 - 20, hx - x0 + ox, hy - y0 + oy), fill=255, width=40)
+        hand_l(dm)
+        hm = cv2.GaussianBlur(np.asarray(mk, np.float32) / 255, (0, 0), 4) * h2
+        bg = st[y0:y1, x0:x1]
+        img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - hm[..., None]) + bg * hm[..., None]      # print: clear glass round the hand
+        shapes(img, lambda d: hand(d, (58, 58, 68, 255)), alpha=h2, blur=1.0)
+        add_layer(img, lambda d: hand(d, (255, 140, 70), 26), 0.05 * h2, blur=6)    # warm street spill on the hand
+        add_layer(img, lambda d: [d.line((hx + ox * 0.45 - 9, hy - 20, hx + ox - 9, hy + oy), fill=(255, 170, 100), width=2) for ox, oy, _ in F], 0.3 * h2, blur=1.5)
+    br = math.sin(t * 1.3) * 4
+    shapes(img, lambda d: (d.ellipse((520, 1150 + br, 900, 1330 + br), fill=(14, 14, 20, 255)),
+                           d.polygon([(0, 1380 + br), (300, 1330 + br), (620, 1350 + br), (CW, 1300 + br), (CW, CH), (0, CH)], fill=(11, 11, 17, 255))), blur=5)
+    add_layer(img, lambda d: d.arc((520, 1150 + br, 900, 1330 + br), 190, 340, fill=(255, 150, 80), width=6), 0.28, blur=4)
+    shaft(img, x0, x1, y1, 20, 420, col=(255, 150, 80), s=0.05)
+    particles(img, t, "dust", 25, (380, 300, CW, 1300), seed=37, col=(255, 200, 160), s=0.25)
+    fog(img, t, 0.025)
+    return img
+
 
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

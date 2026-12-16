@@ -370,3 +370,14 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
 ## Opening beats as real cuts + clearer monster voice (2026-12-16 06:30-07:20 UTC, Pickle P3 PACE fix)
 - film2 AUTO-CUT: inside the first 15 s the odd beats punch tighter (x1.42 instead of x1.32) and slide further (±0.08 instead of ±0.05 of the width), and every beat cut gets a short dip (0.06 s to 35% brightness), like a real shot change. Before, the eyes/check_animation detectors (and viewers) didn't see beat cuts as cuts, so long opening shots still read as one 4 s shot (PACE WARN). Pickle P3: 17 shots / avg 2.65 s -> 19-20 shots / avg 2.37 s.
 - voice.py monster: echo tails 0.25|0.12 -> 0.14|0.06, tremolo depth 0.15 -> 0.10, +4 dB presence EQ at 2.6 kHz. Whisper missed "Warmer, kiddo" (monster line right after a sting) on a re-render with identical audio: the line was at the edge of intelligible. Keep monster lines short AND clear; an eyes WORDS FAIL on a monster line = clarity problem, not luck.
+
+## Fogged window scene + glass foley (Reel 37 Window Heart, 2026-12-16)
+- New noir scene `fogwindow`: your bedroom from bed at 2 AM. Right: a fogged window lit ONLY from two floors below by an orange
+  sodium streetlight (glow confined to the glass), roofline/branches/lit neighbour window outside, snow in the sodium light.
+  Left: your doorway open across the hall to Mom asleep by her nightlight (pale pillow, head, blanket rim). Static layers + the
+  condensation texture are cached (`_fw_static`). Params: heart 0..1 (traced from OUTSIDE along a real finger path, with a soft
+  fingertip behind the glass: finger, tap), mine 0..1 (your small heart), heart2 0..1 (traced on the INSIDE, crisp), hand2 0..1
+  (a long grey hand pressed flat on the inside of the glass, drawn in front of the frame so it reads as IN the room, fog wiped round
+  it as a print), drip 0..1, mom 0..1, steam. `_heart_pts()` / `_heart_part()` trace any heart progressively (reusable).
+- New sfx `squeak` (stick-slip fingertip on wet glass: 3-6 buzzy gliding squeaks, band-passed 900-4500 Hz so phones play it) and
+  `tap_glass` (two fingertip taps with a glassy ring). Reusable for any window/mirror/frost story.

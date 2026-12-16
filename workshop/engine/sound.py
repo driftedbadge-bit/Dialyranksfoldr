@@ -444,6 +444,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(whir * np.minimum(1, tt / 0.1) * np.minimum(1, (0.9 - tt) / 0.2), at + 0.08, 0.06)
             tt = np.arange(int(0.45 * SR)) / SR
             add(np.sin(2 * np.pi * 1000 * tt) * np.minimum(1, tt / 0.005) * np.minimum(1, (0.45 - tt) / 0.01), at + 1.05, 0.12)
+        elif name == "squeak":  # 2026-12-16 Reel 37: a fingertip dragged through wet condensation on a window (stick-slip): 3-5 short
+            # squeaks, each a buzzy pulse train whose pitch glides (450 -> 1100 Hz) with jitter, band-passed 900-4500 Hz (phone-audible)
+            off = 0.0; k = 0
+            while off < max(dur, 0.8) and k < 6:
+                ln = rng.uniform(0.14, 0.32); tt = np.arange(int(ln * SR)) / SR
+                f = rng.uniform(450, 650) + rng.uniform(250, 550) * (tt / ln) ** 1.4 + 25 * rng.standard_normal(len(tt)).cumsum() / np.sqrt(len(tt))
+                ph = 2 * np.pi * np.cumsum(f) / SR
+                sig = np.sign(np.sin(ph)) * 0.6 + np.sin(2 * ph) * 0.4                 # rough, rubbery harmonics
+                sig = _bq(sig, "bandpass", [900, 4500]) * np.minimum(1, tt / 0.012) * np.minimum(1, (ln - tt) / 0.04)
+                sig *= 0.7 + 0.3 * np.sin(2 * np.pi * rng.uniform(18, 30) * tt)        # stick-slip flutter
+                add(sig, at + off, 0.16); off += ln + rng.uniform(0.04, 0.12); k += 1
+        elif name == "tap_glass":   # two fingertip taps on a window pane: short bright knocks with a glassy ring
+            for j in range(2):
+                tt, e = env(0.18, 0.0005, 45)
+                ring_ = sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * d_) for f, d_ in ((1850, 30), (2930, 40), (4100, 55)))
+                add((_bq(rng.standard_normal(len(tt)), "bandpass", [700, 3000]) * np.exp(-tt * 160) + 0.35 * ring_) * e, at + j * 0.32, 0.30)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":

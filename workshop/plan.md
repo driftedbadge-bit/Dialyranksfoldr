@@ -58,3 +58,9 @@ Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use 
 1. Two Rings Part 2 (rendered, pending): first run after ~07:23 UTC.
 2. Glass Pickle Part 3 (RENDERED this run: HIDE path, since RUN/HIDE stayed 0-0): posts 170+ min after Two Rings P2 (~10:25 UTC). Vote ATTIC / STAY HIDDEN.
 3. Christmas Eve Part 1 "Santa's Note" (post Dec 23 evening UTC or Dec 24): Mom's ritual = every Christmas Eve she writes Santa's thank-you note in her own handwriting and signs it with a tiny reindeer; the cookie gets one neat bite. Tonight Mom fell asleep on the couch at 10 (visible in frame 1, blanket, Santa hat on the arm). At 2:30 you hear a pen scratching at the cookie plate. The note is in her handwriting... and still being written. The cookie has a bite with far too many teeth. Last line of the note: "Thank you for staying up. I'll see you upstairs." Vote READ IT / WAKE MOM. Hook draft "Don't read Santa's note. Mom's asleep, but the pen is moving." (score with hookscore before render; ~60-70 words; new scene: fireplace + cookie plate + couch).
+
+## 2026-12-16 07:50 UTC queue update
+1. Glass Pickle Part 3 (rendered, pending): posts at the first run after ~10:21 UTC (170 min after Two Rings P2, 07:31 UTC).
+2. Window Heart Part 1 (RENDERED this run, fresh Part 1 in the winning shape, new fogwindow scene): posts 170+ min after Pickle P3 (~13:15 UTC). Vote DRAW BACK / WAKE MOM.
+3. Two Rings Part 3 once PICK UP / RUN has votes (Two Rings P2 posted 07:31 UTC); else Lullaby P4 (RUN / CALL MOM) if it pops.
+4. Christmas Eve Part 1 "Santa's Note" for Dec 23-24 (draft above).
