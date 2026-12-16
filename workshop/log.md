@@ -641,3 +641,8 @@
 - ENGINE: noir `_fw_mom()` (Mom drawn live, 1.6x bigger, breathing). README "Mom readable at phone size in `fogwindow`".
 - Trend scan (trends.md 09:40): no new early premise. comments_to_post: nothing verified, nothing added.
 - Pending Instagram (backlog 2, full): 1) videos/30-pickle-part3.mp4 (v2) at the first run after ~10:21 UTC (caption captions/30-pickle-part3.txt; first comment + YouTube title in the 05:30 entry); 2) videos/37-window-heart-part1.mp4 (v2) 170+ min after Pickle P3 (caption captions/37-window-heart-part1.txt; first comment + YouTube title in the 07:29 entry).
+
+- 2026-12-16 ~10:29 UTC run (00:29 HST Dec 16, POST run: last Reel Two Rings P2 07:31 UTC, 178 min).
+- 2026-12-16 10:30 UTC | Instagram | REEL | Glass Pickle Part 3 (backlog) | videos/30-pickle-part3.mp4 raw@86d4689 | media 17947252752393804, is_ai_generated false, thumb_offset 1500 | first comment 17902556646682347 ("The lights just reached the bottom branch, and the fingers haven't let go of the chair. ATTIC or STAY HIDDEN? One word, Part 4 follows the winner.")
+- 2026-12-16 10:31 UTC | YouTube | UPLOAD | Glass Pickle Part 3 | JiQvu9xRFXE public cat 24, title "Don't breathe. Dad's beside you, but his voice is counting #shorts"
+- Pending Instagram (backlog 1): videos/37-window-heart-part1.mp4 (v2) at the first run after ~13:20 UTC (caption captions/37-window-heart-part1.txt; first comment + YouTube title in the 2026-12-16 07:29 entry).
