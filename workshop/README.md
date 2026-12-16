@@ -412,3 +412,11 @@ fire-crackle bed when the story is rendered).
   grey fingers hooked over your top step), peek 0..1 (its head + eyes rising over your step), door 0..1 (your door edge, blurred, warm).
 - Lesson from the stills: an upright `person()` on stairs seen from above reads as floating; a top-down crawler reads instantly.
   Keep the sleeping parent clear of the monster's silhouette in the hook frame (moved the couch so Dad's head sits right of the crawler).
+
+## Hands that read as hands (`stairwell` fingers, 2026-12-16 12:40 UTC)
+- Before: five smooth pale bars rising from the frame bottom = "pipes / flutes", not fingers.
+- Now: TWO hands gripping the nose of your top step. Backs of the hands taper to thin wrists into the dark (only the knuckle end
+  catches light), 4 fingers each hook over the edge TOWARD the camera (down on screen), 3 tapered phalanges with knuckle bulges,
+  crease arcs, yellowed nails at the tips, dark contact outline, TV rim light along the fingers. The head peeks up between the hands.
+- Rule: a grabbing hand must show direction (fingers pointing over the edge toward us), joints and nails; a straight even-width
+  stroke reads as an object. Same fix applies to any older "fingers" drawn as plain lines.

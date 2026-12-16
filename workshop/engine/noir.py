@@ -3514,12 +3514,52 @@ def sc_stairwell(P, t):
             shapes(img, lambda d: d.ellipse((470 - 150, hy0 - 120, 470 + 150, hy0 + 160), fill=(4, 4, 7, 255)), blur=1.5)
             add_layer(img, lambda d: d.arc((470 - 152, hy0 - 122, 470 + 152, hy0 + 162), 200, 340, fill=(120, 160, 255), width=5), 0.4 * pk * tv, blur=2)
             eyes(img, 470, hy0 + 10, 150, pk)
-        def fingers(d, col, wd):
-            for k, x in enumerate((270, 375, 470, 565, 670)):
-                L = (230 + 60 * (k in (1, 2, 3)) - 40 * (k == 0)) * fi
-                d.line((x + (x - 470) * 0.15, y0 + 160, x, y0 - L * 0.30, x + (x - 470) * 0.10, y0 - L * 0.48, x + (x - 470) * 0.12, y0 - L * 0.40 + 34), fill=col, width=wd, joint="curve")
-        shapes(img, lambda d: fingers(d, (66, 68, 80, 255), 40), alpha=min(1, fi * 1.5), blur=1.0)
-        add_layer(img, lambda d: fingers(d, (120, 160, 255), 6), 0.45 * fi * tv, blur=2)
+        # two hands gripping the nose of your top step: backs of the hands rise into the dark behind the edge, knuckles along the
+        # edge, fingers hook over it TOWARD the camera (down on screen), 3 tapered phalanges, knuckle creases, yellowed nails at the tips
+        ye = y0 + 14
+        HANDS = [(250, -1), (690, 1)]
+        def fjoints(hx, side, j):
+            off = (-78, -26, 26, 78)[j]; Lr = (0.78, 1.0, 0.96, 0.80)[j if side > 0 else 3 - j]
+            L = 140 * Lr * fi; x = hx + off; spread = off * 0.12
+            return [(x - spread * 0.5, ye - 95), (x, ye), (x + spread, ye + L * 0.45), (x + spread * 1.5, ye + L * 0.80), (x + spread * 1.6, ye + L)]
+        def hands(d, col, wd, knuck):
+            for hx, side in HANDS:
+                for j in range(4):
+                    J = fjoints(hx, side, j)
+                    for a2 in range(4):
+                        ww = int(wd * (1.15, 1.0, 0.86, 0.72)[a2])
+                        d.line((J[a2], J[a2 + 1]), fill=col, width=ww)
+                        if knuck and a2 in (1, 2):
+                            r = ww * 0.60; jx, jy = J[a2 + (a2 == 2)]
+                            d.ellipse((jx - r, jy - r * 0.8, jx + r, jy + r * 0.8), fill=col)
+                    r = wd * 0.36; tx, ty = J[4]
+                    d.ellipse((tx - r, ty - r, tx + r, ty + r * 1.1), fill=col)
+        def creases(d, col):
+            for hx, side in HANDS:
+                for j in range(4):
+                    J = fjoints(hx, side, j)
+                    for q in (1, 2, 3):
+                        jx, jy = J[q]
+                        for o in (-5, 5):
+                            d.arc((jx - 13, jy + o - 4, jx + 13, jy + o + 4), 20, 160, fill=col, width=3)
+        def nails(d, col):
+            for hx, side in HANDS:
+                for j in range(4):
+                    J = fjoints(hx, side, j); tx, ty = J[4]; px, py = J[3]
+                    mx, my = tx * 0.55 + px * 0.45, ty * 0.55 + py * 0.45
+                    d.ellipse((mx - 10, my - 12, mx + 10, my + 14), fill=col)
+        al = min(1, fi * 1.5)
+        def backs(d, col, h, w0, w1):   # back of each hand: tapers from the knuckle row to a thin wrist reaching up into the dark
+            for hx, side in HANDS:
+                d.polygon([(hx - w0, ye + 6), (hx + w0, ye + 6), (hx + w1 + 30 * side, ye - h), (hx - w1 + 30 * side, ye - h)], fill=col)
+        shapes(img, lambda d: backs(d, (10, 10, 14, 255), 200, 112, 48), alpha=al, blur=3.0)
+        shapes(img, lambda d: backs(d, (30, 31, 38, 255), 110, 104, 70), alpha=al, blur=6.0)   # only the knuckle end catches light
+        shapes(img, lambda d: hands(d, (6, 6, 9, 255), 50, True), alpha=al, blur=2.5)        # dark outline / contact shadow
+        shapes(img, lambda d: hands(d, (54, 55, 64, 255), 38, True), alpha=al, blur=1.2)     # grey skin
+        shapes(img, lambda d: creases(d, (20, 20, 27, 255)), alpha=al, blur=0.8)
+        shapes(img, lambda d: nails(d, (128, 122, 108, 255)), alpha=al, blur=0.8)
+        add_layer(img, lambda d: [d.line((J[1], J[2], J[3], J[4]), fill=(120, 160, 255), width=4) for hx, side in HANDS
+                                  for J in [fjoints(hx, side, j) for j in range(4)]], 0.40 * fi * tv, blur=2)   # TV rim along the fingers
     # your door edge in the left foreground (you are peeking through the crack): out-of-focus, warm nightlight from your room
     do = P.get("door", 0.0)
     if do > 0.01:
