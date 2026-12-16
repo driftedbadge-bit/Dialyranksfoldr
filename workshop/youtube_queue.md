@@ -44,3 +44,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 36 | Two Rings Part 2 (horror, Instagram 2026-12-16 07:31 UTC, media 18000966690118215) | videos/31-two-rings-part2.mp4 | uploaded: qSrFvhvKYEg (2026-12-16 ~07:32 UTC, public, cat 24) |
 | 37 | Glass Pickle Part 3 (horror, Instagram 2026-12-16 10:30 UTC, media 17947252752393804) | videos/30-pickle-part3.mp4 | uploaded: JiQvu9xRFXE (2026-12-16 ~10:31 UTC, public, cat 24) |
 | 38 | Window Heart Part 1 (horror, Instagram 2026-12-16 13:31 UTC, media 17940831306421535) | videos/37-window-heart-part1.mp4 | uploaded: 7qdK2tksZdg (2026-12-16 ~13:32 UTC, public, cat 24) |
+| 39 | Stair Count Part 1 (horror, Instagram 2026-12-16 16:30 UTC, media 18152119039606568) | videos/39-stair-count-part1.mp4 | uploaded: LgYP8MwG-eM (2026-12-16 ~16:31 UTC, public, cat 24) |
