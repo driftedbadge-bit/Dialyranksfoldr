@@ -31,6 +31,9 @@ VOICES = {
     # slowed in the model (natural slow speech), then pitched down with formants moved too (inhuman throat)
     "monster": ("am_fenrir", 0.8, "highpass=f=60,rubberband=pitch=0.8,equalizer=f=100:t=q:w=1:g=4,"
                                   "acompressor=threshold=-18dB:ratio=3:makeup=2,aecho=0.8:0.5:90|200:0.25|0.12,tremolo=f=5:d=0.15"),
+    # a real family member speaking (2026-12-16, Two Rings P2: Mom's warning must NOT sound like the monster). Natural female voice,
+    # slightly slower and soft (a scared whisper-ish delivery via gentle high-shelf cut + light room), no pitch shifting.
+    "mom": ("af_sarah", 0.88, "highpass=f=90,treble=g=-3:f=6000,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.3:25:0.12"),
     # quiet breathy double just under the monster voice
     "whisper": ("af_nicole", 0.8, "rubberband=pitch=0.9,highpass=f=1400,aecho=0.6:0.5:60:0.3,volume=0.3"),
 }
@@ -322,7 +325,7 @@ def speak(text, kind="narrator", speed=None):
     text = clean(text)
     key = (text, kind, speed)
     if key not in _cache:
-        a = _render(text, "monster" if kind == "monster" else "narrator", speed if kind != "monster" else None)
+        a = _render(text, kind if kind in ("monster", "mom") else "narrator", speed if kind not in ("monster", "mom") else None)
         if kind == "monster":
             b = _render(text, "whisper")
             m = np.zeros(max(len(a), len(b))); m[:len(a)] += a; m[:len(b)] += b; a = m

@@ -948,4 +948,30 @@ ODK3 = dict(
              p=dict(pk=0, star=1, starflip=[0, 1], tall=1, tall_eyes=1, reach=0), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3]
+# Two Rings Part 2 (2026-12-16; Two Rings = 834 IG views, 5x the median of the last 10, no Part 2 yet; WAKE MOM won 1-0 on YouTube).
+# You shake Mom awake; she whispers it has been calling HER in YOUR voice all week; your phone is gone from your pocket; the pantry
+# thing is holding YOUR phone now, and the caller ID on the wall phone says YOUR CELL. Loops back to the caller-ID close-up.
+RINGS2 = dict(
+    slug="31-two-rings", part=2, style="noir", title="Two Rings", series="TWO RINGS, PART 2", amb="house", amb_map=True, end=3.0,
+    choice=(("PICK UP", "phone"), ("RUN", "run")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment one word. pick up, or run. Follow so Part 3 lands in your feed.",
+    shots=[
+        dict(scene="landline", hook="Don't pick up. Your own phone is calling the house.", card="YOUR PHONE. CALLING HOME.",
+             cam=[1.3, 1.36, 0.5, 0.36], fx=["shake"], sfx=["ring"], p=dict(view="id", ring=1, who="YOUR CELL", when="11:52 PM", calls="RING 5")),
+        dict(scene="landline", text="You voted *wake Mom.* So you ran to the couch.", cam=[1.0, 1.12, 0.55, 0.5], sfx=["steps_slow"], p=dict(momphone=0, calls="RING 3")),
+        dict(scene="landline", text="You shook her. She didn't move.", cam=[1.6, 1.8, 0.66, 0.56], sfx=["cloth"], p=dict(momphone=0, calls="RING 3", lcd=0.4)),
+        dict(scene="landline", text="The phone rang a *fourth* time.", cam=[1.25, 1.4, 0.45, 0.42], sfx=["ring"], p=dict(ring=1, momphone=0, calls="RING 4")),
+        dict(scene="landline", text="Then her eyes snapped open...", cam=[1.8, 2.0, 0.66, 0.56], p=dict(momphone=0, momeyes=[0, 1], calls="RING 4")),
+        dict(scene="landline", say="Don't answer.", voice="mom", cam=[1.9, 2.1, 0.66, 0.56], fx=["red"], p=dict(momphone=0, momeyes=1, calls="RING 4")),
+        dict(scene="landline", say="All week, it's been calling me... in your voice.", voice="mom", cam=[1.35, 1.5, 0.55, 0.5], fx=["red"], sfx=["ring"],
+             p=dict(ring=1, momphone=0, momeyes=1, calls="RING 4")),
+        dict(scene="landline", text="You reach for your pocket. Your phone is *gone.*", cam=[1.15, 1.3, 0.5, 0.5], sfx=["cloth"], p=dict(momphone=0, momeyes=1, calls="RING 4")),
+        dict(scene="landline", text="The pantry door creaks... It's holding *your* phone now.", cam=[1.2, 1.4, 0.5, 0.45], flash=True, fx=["shake"], sfx=["creak", "sting"],
+             p=dict(view="pantry", open=[0, 1], figure=1, feyes=[0, 1], tphone=1)),
+        dict(scene="landline", text="The screen says... *your* cell.", cam=[1.1, 1.18, 0.5, 0.4], fx=["red"], sfx=["ring"],
+             p=dict(view="id", ring=1, who="YOUR CELL", when="11:52 PM", calls="RING 5")),
+        dict(scene="landline", text="Pick up... or run?", cam=[1.2, 1.26, 0.5, 0.36], fx=["red"],
+             p=dict(view="id", ring=1, who="YOUR CELL", when="11:52 PM", calls="RING 5"), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2]

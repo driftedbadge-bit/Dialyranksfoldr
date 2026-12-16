@@ -356,3 +356,8 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
 
 ## video-by-reference skill (installed 2026-12-12, user approved)
 - workshop/.claude/skills/video-by-reference (MIT, ishuagrawal/skills). Read its DAILY-RANKS.md first: use it to measure reference Reels the user sends (style bible in research/refs/), copy the formula only, render with our engine.
+
+## Mom's voice + caller-ID fit (2026-12-16 04:50 UTC, Reel Two Rings Part 2)
+- `say` lines were ALWAYS the monster voice (am_fenrir pitched down + whisper double). A real family member's line now takes `voice="mom"` in the shot dict (voice.py kind "mom": af_sarah 0.88, soft high-shelf cut, light room, no pitch shift). Whisper hears it word for word. Use it whenever the REAL parent speaks; leave the copy on the monster voice so the two are never confused.
+- `draw_say` strips `*` emphasis marks (they were printed literally on screen in say lines).
+- `_ll_lcd` shrinks a line to fit 88% of the LCD width (YOUR CELL touched the edge); keep id-view cams at zoom <= ~1.36 because film2's auto punch-in adds more.

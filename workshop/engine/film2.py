@@ -63,7 +63,7 @@ def plan(story):
             a = voice.speak(sh["hook"], "narrator", voice.HOOK_SPEED); d = 0.1 + len(a) / voice.SR + 0.25
             clips.append((t + 0.1, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0), sh=sh, words=[], kind="hook")); t += d + sh.get("hold", 0); continue
         if "say" in sh:
-            a = voice.speak(sh["say"], "monster")
+            a = voice.speak(sh["say"], sh.get("voice", "monster"))   # voice="mom" for a real person's line (not the copy)
             if sh.get("radio"): a = voice.radio(a)     # line heard through a walkie-talkie / phone speaker
             d = 0.2 + len(a) / voice.SR + 0.35
             clips.append((t + 0.2, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0.2), sh=sh, words=[], kind="say")); t += d + sh.get("hold", 0.2); continue
@@ -139,6 +139,7 @@ def draw_hook(d, card, tl):
 
 def draw_say(d, txt, tl, t):
     a = int(255 * eio(tl / 0.25))
+    txt = txt.replace("*", "")    # emphasis marks are for the voice only; they were showing as literal *asterisks* on screen
     f = font(SERIF_I, 100); words = txt.split(); lines = []; cur = ""
     for w in words:
         if f.getlength((cur + " " + w).strip()) > SAFE_W: lines.append(cur); cur = w

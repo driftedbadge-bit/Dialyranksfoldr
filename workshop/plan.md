@@ -48,3 +48,8 @@ Winning shape: Mom's private ritual (she draws a heart on your fogged window fro
 Hook (hookscore 84.4 STRONG; alternates 47.0 / 34.3): "Don't trace it back. Mom's asleep, but the heart is still drawing." Card: MOM'S ASLEEP. IT'S DRAWING.
 Draft narration (~68 words = ~37 s by the length budget): Every night Mom gets home from her shift and draws a heart on your foggy window. You draw one back from inside. Tonight she's home sick, asleep across the hall. At 2:10, a heart squeaks onto the glass. Your room is on the second floor... Then it draws a second heart. On the inside. Right next to your pillow. Trace it back... or wake Mom?
 Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use only if no Part 2 is due (Pickle / Two Rings votes) when the backlog drops below 2.
+
+## 2026-12-16 04:50 UTC queue (stories only)
+1. Two Rings Part 2 (rendered, pending): posts at the first run after ~07:23 UTC.
+2. Glass Pickle Part 3 (Pickle P2 = 439 views, 2.5x median): RUN / HIDE vote 0-0 so far; if still tied at render time, follow HIDE (hide-and-seek payoff with the thing in the tree, Dad's "warmer, kiddo" game turned around). Render in an in-between run once Two Rings P2 is out (backlog max 2).
+3. Christmas Eve Part 1 for Dec 23-24: new family ritual + parent asleep in frame + one object (fresh, not a remake).

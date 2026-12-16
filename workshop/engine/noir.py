@@ -2857,6 +2857,9 @@ def _ll_lcd(img, x0, y0, x1, y1, lines, k=1.0, sizes=None):
         y = y0 + (y1 - y0) * 0.08
         for ln, sz in zip(lines, sizes):
             f = ImageFont.truetype(_MONO, sz); w = f.getlength(ln)
+            room_w = (x1 - x0) * 0.88                      # shrink-to-fit: keep 6% margin each side (YOUR CELL touched the edge)
+            if w > room_w:
+                sz = max(10, int(sz * room_w / w)); f = ImageFont.truetype(_MONO, sz); w = f.getlength(ln)
             d.text(((x0 + x1) / 2 - w / 2, y), ln, font=f, fill=(14, 30, 12, 255)); y += sz * 1.15
     shapes(img, txt, alpha=min(1.0, 0.4 + 0.6 * k))
 
