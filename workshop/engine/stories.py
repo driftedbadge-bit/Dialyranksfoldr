@@ -1089,4 +1089,32 @@ ADVENT = dict(
              p=dict(opened=16, d17=1, bite=1, peer=1, upto=23, d24=1, eye=1, fingers=1, mom=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT]
+# Night Drive Part 1 (2026-12-16 15:50 UTC; fresh Part 1 in the winning shape: Mom's private ritual + Mom ASLEEP in frame 1 + one
+# household thing as the hero, here the rear-view mirror). New noir scene `backseat` (POV from the back seat on a snowy highway at night,
+# dashboard glow the one warm key, wipers + lane dashes + snow rushing at us, Mom asleep against the passenger window, the driver from
+# behind). Ritual: driving home from Grandma's, Mom finds you in the mirror and blinks twice = almost home; you blink back. Tonight you
+# wake up on the highway, Mom asleep in the passenger seat... and the car is still moving. Two eyes in the mirror blink twice. Vote
+# BLINK BACK / GRAB THE WHEEL. Loops to the hook framing. Car ambience bed (engine harmonics, tyres on snow, wipers synced to picture).
+DRIVE = dict(
+    slug="41-night-drive", part=1, style="noir", title="Night Drive", series="NIGHT DRIVE, PART 1", amb="car", amb_map=True, end=3.0,
+    choice=(("BLINK BACK", "eye"), ("GRAB THE WHEEL", "hand")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. blink, or wheel. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="backseat", hook="Don't look in the mirror. Mom's asleep, but someone's driving.", card="MOM'S ASLEEP. WHO'S DRIVING?",
+             cam=[1.3, 1.38, 0.47, 0.28], fx=["shake"], sfx=["cloth"], p=dict(it=1, tall=1, mom=1, meyes=1)),
+        dict(scene="backseat", text="Driving home from Grandma's, Mom finds you in the mirror.", cam=[1.7, 1.85, 0.5, 0.27], p=dict(it=0, tall=0, mom=0, meyes=1)),
+        dict(scene="backseat", text="Two blinks means almost home. You blink back.", cam=[2.0, 2.15, 0.5, 0.26], p=dict(it=0, tall=0, mom=0, meyes=1, blinks=[0, 1])),
+        dict(scene="backseat", text="Tonight you wake up on the highway.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"], p=dict(it=1, tall=1, mom=1, meyes=0)),
+        dict(scene="backseat", text="Mom's asleep against her window.", cam=[2.0, 2.2, 0.76, 0.39], p=dict(it=1, tall=1, mom=1, meyes=0)),
+        dict(scene="backseat", text="The car is still *moving.*", cam=[1.5, 1.7, 0.33, 0.42], p=dict(it=1, tall=1, mom=1, meyes=0, speed=1.3)),
+        dict(scene="backseat", text="In the mirror... two eyes find yours.", cam=[1.8, 2.0, 0.5, 0.27], p=dict(it=1, tall=1, mom=1, meyes=[0, 1])),
+        dict(scene="backseat", text="They blink. *Twice.*", cam=[2.1, 2.3, 0.5, 0.26], flash=True, fx=["shake"], sfx=["sting"], p=dict(it=1, tall=1, mom=1, meyes=1, blinks=[0, 1])),
+        dict(scene="backseat", say="Almost home, sweetie.", voice="mom", cam=[1.9, 2.15, 0.5, 0.5], fx=["red"], p=dict(it=1, tall=1, mom=1, meyes=1, hand=1)),
+        dict(scene="backseat", text="Then Mom's eyes snap open.", cam=[2.0, 2.2, 0.76, 0.39], sfx=["cloth"], p=dict(it=1, tall=1, mom=1, meyes=1, momeyes=[0, 1])),
+        dict(scene="backseat", say="Who's driving?", voice="mom", cam=[1.25, 1.4, 0.5, 0.37], fx=["red", "shake"],
+             p=dict(it=1, tall=1, mom=1, meyes=1, momeyes=1, look=1, turn=[0, 1])),
+        dict(scene="backseat", text="Blink back... or grab the wheel?", cam=[1.3, 1.36, 0.47, 0.28], fx=["red"],
+             p=dict(it=1, tall=1, mom=1, meyes=1, momeyes=1, look=1, turn=[1, 0]), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE]

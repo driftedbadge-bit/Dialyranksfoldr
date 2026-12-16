@@ -438,3 +438,19 @@ fire-crackle bed when the story is rendered).
   many static props whose state changes only a few times per shot.
 - eyescheck.py: numbers 0-99 and "a.m."/"p.m." are normalised before comparing (whisper writes "17" and "3 a.m."; the script says
   "seventeen", "three AM"), so digits no longer show as FAIL WORDS. Door Seventeen: 81% -> 99% heard as written (the 1% = "AM" split).
+## Back-seat car scene `backseat` + real car bed (Reel 41 Night Drive, 2026-12-16 15:50 UTC)
+- POV from the back seat on a snowy highway at night. Static layers cached (`_bs_static`: road, snowbanks, pines, windshield mask,
+  cabin), live: lane dashes rushing at us, snow streaking out of the vanishing point (`speed`), wipers on `WIPER_T` = 3.4 s of the
+  GLOBAL clock, dashboard glow (amber cluster + teal screen) = the one warm key, rear-view mirror with the driver's eyes.
+- Params: it 0..1 (0 = Mom driving: hair, warm skin in the mirror, warm hand; 1 = the thing: head too high, long neck, grey skin in
+  the mirror, long grey jointed fingers on the wheel), tall, turn (its head turns back: eyes + grin), hand, meyes, blink, blinks 0..1
+  (TWO quick blinks over the shot = Mom's sign), mom (asleep against the passenger window, breathing), momeyes, look, dash, sign.
+- Camera note: at zoom 1.3 the hook cam cy clamps at ~0.385, so the mirror (y 395) always sits under the hook card in frame 1. Frame 1
+  sells the card instead (driver + sleeping Mom below it); the mirror lands one cut later. Keep the impossible thing below y ~520 in
+  any scene whose hook needs it visible under the card.
+- Hand lesson (again): a hand seen from behind reads as a stool when the palm is a round blob with straight parallel "legs". Fix =
+  back of the hand along the rim, wrist leading back to its owner, 4 fingers 25 px apart that FAN and CURL the same way in 3 tapering
+  segments, nails at the tips, a soft amber rim around the whole silhouette instead of stripes.
+- sound.py bed `car` rebuilt (was one loud low-passed noise): engine hum 64-256 Hz harmonics (phones can play it), tyre roar on packed
+  snow (< 1 kHz), slow sway, wiper rubber squeak + rest thunk on the same 3.4 s clock as the picture; ROOMS["car"] = tiny dry cabin.
+  film2 SCENE_AMB backseat -> car.

@@ -16,7 +16,8 @@ def env(d, a=0.005, r=8):
 ROOMS = {"bedroom": dict(rt=0.45, wet=0.20, damp=4500, pre=0.008), "room": dict(rt=0.5, wet=0.18, damp=5000, pre=0.010),
          "wind": dict(rt=1.6, wet=0.12, damp=3000, pre=0.030), "night": dict(rt=1.4, wet=0.14, damp=3500, pre=0.025),
          "forest": dict(rt=1.2, wet=0.12, damp=3000, pre=0.020), "street": dict(rt=0.9, wet=0.14, damp=4000, pre=0.015),
-         "storm": dict(rt=0.7, wet=0.20, damp=4000, pre=0.012), "ice": dict(rt=2.2, wet=0.18, damp=2800, pre=0.045)}
+         "storm": dict(rt=0.7, wet=0.20, damp=4000, pre=0.012), "ice": dict(rt=2.2, wet=0.18, damp=2800, pre=0.045),
+         "car": dict(rt=0.18, wet=0.22, damp=3500, pre=0.003)}
 
 def ice_chirp(dur, f_hi, f_lo, rng, k=9.0):
     """The 'pew' a frozen lake makes: a flexural wave in the ice is dispersive (high frequencies travel faster), so a crack or a
@@ -124,8 +125,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 addo(np.sin(2 * np.pi * 4200 * tt) * (np.sin(2 * np.pi * 40 * tt) > 0) * e, at, 0.02)
         elif kind == "street":
             o += lp(noise, 120) * 0.25 * 0.3
-        elif kind == "car":
-            o += lp(noise, 200) * 0.6 * 0.5
+        elif kind == "car":    # (2026-12-16 15:50) inside a car on a snowy highway at night: engine hum at ~1,900 rpm WITH harmonics
+            # (phones can't play the 32 Hz fundamental, they play 96-260 Hz), muffled tyre roar on packed snow (nothing above ~1 kHz),
+            # a slow road sway, and the wiper: rubber squeak up + soft thunk at rest, on noir.WIPER_T (3.4 s, global clock) like the picture
+            sway = 0.8 + 0.2 * np.sin(2 * np.pi * 0.09 * t)
+            eng = sum(np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.7 * t)) * g for f, g in ((64, 0.5), (96, 0.45), (128, 0.35), (192, 0.2), (256, 0.12)))
+            tyre = _bq(rng.standard_normal(n), "lowpass", 420) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [450, 1000]) * 0.12
+            o += (eng * 0.030 + tyre * 0.10) * sway
+            for k in range(int(total / 3.4) + 1):
+                at = k * 3.4
+                tt, e = env(0.35, 0.05, 6); sq = np.sin(2 * np.pi * (900 + 500 * tt / 0.35) * tt) * (np.sin(2 * np.pi * 55 * tt) > 0.3)
+                addo(_bq(sq * e, "bandpass", [700, 2200]), at + 0.05, 0.010)
+                tt, e = env(0.12, 0.002, 40); addo(_bq(rng.standard_normal(len(tt)), "lowpass", 500) * e, at + 1.09, 0.08)
         elif kind == "fire":
             o += lp(noise, 40) * 0.12
             for i in range(int(total * 14)):

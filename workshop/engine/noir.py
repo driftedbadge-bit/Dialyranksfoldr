@@ -3745,10 +3745,205 @@ def _ad_doors(opened, d17, bite, peer, upto, d24, eye, fi):
     return img
 
 
+# ------------------------------------------------------------------ backseat (night drive home, POV from the back seat)
+WIPER_T = 3.4          # wiper period in GLOBAL seconds (sound.py's "car" bed thunks on the same clock)
+BS_VP = (450, 520)     # vanishing point of the road through the windshield
+BS_WS = [(120, 330), (780, 330), (850, 770), (50, 770)]   # windshield quad
+
+@lru_cache(maxsize=1)
+def _bs_static():
+    """Static layers: the night road through the windshield (snowbanks, pines, sky), its mask, and the dark cabin around it."""
+    out = canvas((10, 14, 30), (22, 28, 46))
+    vx, vy = BS_VP
+    def land(d):
+        d.polygon([(0, vy), (CW, vy), (CW, CH), (0, CH)], fill=(30, 34, 46, 255))                       # snowfield
+        d.polygon([(vx - 6, vy), (vx + 6, vy), (CW * 0.86, 790), (CW * 0.14, 790)], fill=(48, 50, 62, 255))   # road (packed snow)
+        rng = np.random.default_rng(11)
+        for side in (-1, 1):                                                                       # pines shrinking to the VP
+            for i in range(16):
+                f = (i / 15) ** 1.6; x = vx + side * (40 + f * 520) + rng.uniform(-10, 10); h = 30 + f * 330; by = vy + 6 + f * 150
+                d.polygon([(x, by - h), (x - h * 0.28, by), (x + h * 0.28, by)], fill=(6, 9, 16, 255))
+    shapes(out, land, blur=0.8)
+    glow(out, vx, 770, 330, (200, 215, 255), 0.30, sy=0.55)                                         # headlight pool on the snow
+    glow(out, vx, 640, 150, (200, 215, 255), 0.25, sy=0.6)
+    add_layer(out, lambda d: [d.line((vx + s * 8, vy + 2, vx + s * 330, 790), fill=(170, 180, 210), width=5) for s in (-1, 1)], 0.35, blur=2)  # snowbank edges
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(BS_WS, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 1.5)[..., None]
+    cab = canvas((7, 8, 13), (3, 3, 6))
+    def cabin(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 300), (0, 300)], fill=(10, 10, 15, 255))                    # headliner
+        d.polygon([(0, 300), (120, 330), (50, 770), (0, 780)], fill=(12, 12, 17, 255))                 # left A-pillar
+        d.polygon([(CW, 300), (780, 330), (850, 770), (CW, 780)], fill=(12, 12, 17, 255))              # right A-pillar
+        d.rectangle((0, 760, CW, 900), fill=(9, 9, 13, 255))                                          # dashboard
+        d.polygon([(0, 790), (CW, 790), (CW, 830), (0, 830)], fill=(14, 13, 17, 255))
+    shapes(cab, cabin)
+    return out, mask, cab
+
+def _bs_road(img, t, speed=1.0):
+    """Moving parts outside: lane dashes rushing toward us, snow streaking out of the dark from the vanishing point."""
+    vx, vy = BS_VP
+    def dashes(d):
+        for i in range(7):
+            p = ((t * 0.55 * speed + i / 7) % 1.0) ** 2.2; y = vy + 6 + p * 280; w = 2 + p * 16; l = 6 + p * 70
+            d.polygon([(vx - w / 2, y), (vx + w / 2, y), (vx + w * 0.7, y + l), (vx - w * 0.7, y + l)], fill=(210, 190, 120))
+    add_layer(img, dashes, 0.7, blur=0.8)
+    rng = np.random.default_rng(5)
+    ang = rng.uniform(0, 2 * math.pi, 90); off = rng.uniform(0, 1, 90); sp = rng.uniform(0.6, 1.3, 90)
+    def flakes(d):
+        for a, o, s in zip(ang, off, sp):
+            p = (t * 0.7 * s * speed + o) % 1.0; r0 = 20 + p ** 3 * 640; r1 = r0 * (1 + 0.10 + p * 0.25)
+            x0, y0 = vx + math.cos(a) * r0, vy + math.sin(a) * r0 * 0.75; x1, y1 = vx + math.cos(a) * r1, vy + math.sin(a) * r1 * 0.75
+            d.line((x0, y0, x1, y1), fill=(235, 240, 255), width=max(1, int(1 + p * 4)))
+    add_layer(img, flakes, 0.75, blur=0.7)
+
+def _bs_wipers(img, t):
+    w = (t % WIPER_T) / WIPER_T
+    a = math.sin(min(1.0, w / 0.32) * math.pi) if w < 0.32 else 0.0                      # one up-and-back sweep per period
+    def wip(d):
+        for px, L in ((250, 300), (560, 300)):
+            th = math.radians(178 - a * 95)
+            d.line((px, 772, px + math.cos(th) * L, 772 - math.sin(th) * L), fill=(5, 5, 8, 255), width=9)
+    shapes(img, wip, blur=0.6)
+
+def _bs_driver(img, P, t, dash):
+    """The driver from behind: it = 0 -> Mom (hair, normal height, warm hand); it = 1 -> the thing (head too high against the roof,
+    long neck, long grey fingers draped over the wheel). turn 0..1: its head turns back to you (eyes + grin on the silhouette)."""
+    it = P.get("it", 1.0); tall = P.get("tall", it); turn = P.get("turn", 0.0)
+    hx, hy = 245, 640 - 95 * tall; hr = 72
+    def body(d, col):
+        d.polygon([(hx - 24 + 6 * tall, hy + 40), (hx + 24 - 6 * tall, hy + 40), (hx + 34, 760), (hx - 34, 760)], fill=col)    # neck
+        d.ellipse((hx - hr * (1 - 0.15 * tall), hy - hr * (1.12 + 0.2 * tall), hx + hr * (1 - 0.15 * tall), hy + hr), fill=col)   # head
+        if it < 0.5:                                                                     # Mom's hair: shoulder-length, a clip
+            d.polygon([(hx - hr * 1.05, hy - 10), (hx + hr * 1.05, hy - 10), (hx + hr * 1.2, hy + 120), (hx - hr * 1.2, hy + 120)], fill=col)
+    shapes(img, lambda d: body(d, (5, 5, 8, 255)), blur=1.0)
+    add_layer(img, lambda d: d.arc((hx - hr, hy - hr * 1.2, hx + hr, hy + hr), 200, 340, fill=(190, 200, 235), width=4), 0.45, blur=2)   # snow-light rim
+    if turn > 0.01:
+        eyes(img, hx, hy + 6, hr, turn, col=(235, 240, 225), grin=turn * it)
+    # steering wheel (its right side shows past the headrest) + the hand gripping it at two o'clock, rim-lit amber from the cluster
+    WB = (170, 752, 480, 930)
+    shapes(img, lambda d: d.arc(WB, 185, 355, fill=(10, 10, 13, 255), width=18))
+    add_layer(img, lambda d: d.arc(WB, 290, 352, fill=(255, 160, 80), width=4), 0.6 * dash, blur=1.2)
+    gx, gy = 452, 784                                                                      # where the hand grips the rim
+    if it < 0.5:
+        shapes(img, lambda d: d.ellipse((gx - 22, gy - 16, gx + 22, gy + 18), fill=(150, 104, 80, 255)), blur=0.8)
+    else:
+        hd = P.get("hand", 1.0)
+        # back of the hand lies along the rim; four long fingers fan over the front of the rim and hang down, each 3 jointed
+        # tapering segments curling in at the tip; the thumb hooks round on our side. Nails pale yellow.
+        F = []
+        for k in range(4):                                                                 # parallel, slightly fanned, all curling the same way
+            L = 30 + 6 * (1.5 - abs(k - 1.5)); a = math.radians(90 + (k - 1.5) * 12); x, y = gx - 36 + k * 25, gy + 4; pts = [(x, y)]
+            for seg, bend in ((1.0, 0), (0.85, 14), (0.7, 26)):
+                a += math.radians(bend); x += math.cos(a) * L * seg; y += math.sin(a) * L * seg; pts.append((x, y))
+            F.append(pts)
+        def hand(d, col, w0):
+            d.polygon([(gx - 44, gy - 30), (gx + 40, gy - 36), (gx + 48, gy + 6), (gx - 40, gy + 12)], fill=col)          # back of the hand
+            d.polygon([(gx - 44, gy - 30), (gx - 30, gy - 2), (gx - 120, gy - 30), (gx - 130, gy - 58)], fill=col)      # wrist back toward the driver
+            for pts in F:
+                for j_ in range(3):
+                    w = max(3, int(w0 * (1 - 0.22 * j_))); d.line((pts[j_], pts[j_ + 1]), fill=col, width=w)
+                    x_, y_ = pts[j_ + 1]; d.ellipse((x_ - w * 0.6, y_ - w * 0.6, x_ + w * 0.6, y_ + w * 0.6), fill=col)      # knuckle
+            d.line(((gx + 40, gy - 6), (gx + 58, gy + 18), (gx + 50, gy + 40)), fill=col, width=int(w0 * 0.9))               # thumb
+        add_layer(img, lambda d: hand(d, (255, 160, 80), 17), 0.18 * dash * hd, blur=3)              # amber rim around the silhouette
+        shapes(img, lambda d: hand(d, (70, 70, 80, 255), 10), alpha=hd, blur=0.6)
+        add_layer(img, lambda d: [d.ellipse((p_[-1][0] - 4, p_[-1][1] - 4, p_[-1][0] + 4, p_[-1][1] + 5), fill=(190, 175, 110)) for p_ in F], 0.6 * hd, blur=0.5)
+
+def _bs_mirror(img, P, t, dash):
+    """Rear-view mirror: the driver's eyes find yours. it 0 = Mom's warm eyes; 1 = grey skin, the same eyes too pale.
+    blink 0..1 closes the lids (2 quick blinks = Mom's sign), eyes 0..1 how lit the reflection is."""
+    x0, y0, x1, y1 = 270, 345, 630, 445; it = P.get("it", 1.0); e = P.get("meyes", 1.0); bl = P.get("blink", 0.0)
+    if "blinks" in P:                                                                      # Mom's sign: two quick blinks over the shot
+        q = P["blinks"]; bl = max(bl, math.exp(-((q - 0.35) / 0.07) ** 2), math.exp(-((q - 0.62) / 0.07) ** 2))
+    shapes(img, lambda d: (d.rectangle((440, 300, 460, 350), fill=(14, 14, 18, 255)), d.rounded_rectangle((x0 - 10, y0 - 10, x1 + 10, y1 + 10), 26, fill=(16, 16, 20, 255))))
+    sk = np.array((150, 108, 84), np.float32) * (1 - it) + np.array((96, 100, 108), np.float32) * it
+    mi = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(mi)
+    d.rounded_rectangle((x0, y0, x1, y1), 20, fill=(12, 12, 18, 255))
+    if e > 0:
+        d.rectangle((x0 + 8, y0 + 18, x1 - 8, y1 - 8), fill=tuple(int(c * (0.35 + 0.65 * e)) for c in sk) + (255,))      # band of face
+        d.rectangle((x0 + 8, y0, x1 - 8, y0 + 26), fill=(30, 22, 20, 255) if it < 0.5 else (40, 42, 48, 255))           # hairline / brow
+        for s in (-1, 1):
+            ex, ey = (x0 + x1) / 2 + s * 78, y0 + 58
+            d.ellipse((ex - 38, ey - 20 * (1 - bl) - 2, ex + 38, ey + 20 * (1 - bl) + 2), fill=(232, 226, 214, 255))     # whites
+            if bl < 0.8:
+                ir = (12, 10, 10) if it > 0.5 else (70, 46, 30)
+                d.ellipse((ex - 14, ey - 14 * (1 - bl), ex + 14, ey + 14 * (1 - bl)), fill=ir + (255,))
+            d.line((ex - 44, ey - 22 * (1 - bl) - 6, ex + 44, ey - 22 * (1 - bl) - 6), fill=(20, 16, 16, 255), width=8)  # lid / brow line
+    a = np.asarray(mi, np.float32) / 255; m = a[..., 3:4]; img[:] = img * (1 - m) + a[..., :3] * m
+    glow(img, 520, 360, 60, (200, 210, 255), 0.10)                                       # glass sheen
+    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 20, outline=(120, 130, 170), width=3), 0.5, blur=1)
+    if e > 0 and it > 0.5:                                                                  # its eyes catch the dash light: a cold pinprick
+        for s in (-1, 1): glow(img, (x0 + x1) / 2 + s * 78 + 5, y0 + 52, 4, (255, 255, 255), 1.2 * e * (1 - bl))
+
+def _bs_mom(img, P, t, dash):
+    """Mom asleep in the passenger seat, head against her window, face turned toward the middle (lit amber from the dash).
+    mom 0..1 visible, momeyes 0..1 eyes open, look 0..1 her eyes slide to the driver."""
+    a = P.get("mom", 1.0)
+    if a <= 0.01: return
+    b = 2.5 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.6)); ey = P.get("momeyes", 0.0); lk = P.get("look", 0.0)
+    hx, hy = 700, 640
+    def her(d):
+        d.ellipse((hx - 30, hy - 100, hx + 110, hy + 70), fill=(36, 22, 18, 255))           # hair against the window
+        d.ellipse((hx - 66, hy - 70, hx + 34, hy + 50), fill=(196, 140, 106, 255))          # face (3/4, turned to the middle)
+        d.ellipse((hx - 60, hy + 20, hx - 10, hy + 62), fill=(196, 140, 106, 255))          # chin
+        d.polygon([(hx - 62, hy - 8), (hx - 80, hy + 18), (hx - 58, hy + 22)], fill=(196, 140, 106, 255))   # nose
+        d.polygon([(hx - 10, hy + 40), (hx + 70, hy + 30), (hx + 110, 830), (hx - 60, 830)], fill=(70, 80, 110, 255))   # coat collar
+        d.polygon([(hx + 30, hy - 60), (hx + 110, hy - 90), (hx + 120, hy + 80), (hx + 50, hy + 40)], fill=(30, 18, 15, 255))  # hair fall
+        d.chord((hx - 72, hy - 92, hx + 44, hy + 10), 180, 360, fill=(40, 25, 20, 255))                 # hair over the top of her head
+        d.polygon([(hx - 70, hy - 40), (hx - 40, hy - 52), (hx - 58, hy - 6)], fill=(40, 25, 20, 255))          # loose strand at the temple
+    shapes(img, her, alpha=a, blur=0.8)
+    if ey < 0.5:
+        add_layer(img, lambda d: (d.arc((hx - 48, hy - 22, hx - 14, hy - 6), 20, 160, fill=(50, 26, 20), width=5),
+                                  d.arc((hx - 52, hy + 26, hx - 28, hy + 36), 20, 160, fill=(110, 60, 50), width=3)), a, blur=0.6)
+    else:
+        k = (ey - 0.5) * 2 * a
+        shapes(img, lambda d: d.ellipse((hx - 50, hy - 28, hx - 12, hy - 6), fill=(236, 230, 220, 255)), alpha=k)
+        shapes(img, lambda d: d.ellipse((hx - 44 - 6 * lk, hy - 24, hx - 30 - 6 * lk, hy - 10), fill=(40, 26, 18, 255)), alpha=k)
+    add_layer(img, lambda d: d.arc((hx - 66, hy - 70, hx + 34, hy + 50), 100, 220, fill=(255, 170, 90), width=5), 0.6 * a * dash, blur=1.5)
+    add_layer(img, lambda d: d.line((hx + 30, 800 - b, hx + 100, 790 - b), fill=(160, 180, 230), width=3), 0.2 * a, blur=1)   # breathing collar edge
+
+def sc_backseat(P, t):
+    """Night drive home, POV from the back seat behind the driver: windshield on the snowy highway (headlight pool, lane dashes and
+    snow rushing at us, wipers on WIPER_T), the dashboard glow the one warm key, the rear-view mirror at the top with the driver's eyes,
+    Mom asleep against the passenger window, the driver seen from behind (it 0 = Mom, 1 = the thing), your seatbelt + knees in front.
+    Params: it, tall, turn, hand, meyes, blink, mom, momeyes, look, dash (dashboard glow), speed, sign 0..1 (a green exit sign passing)."""
+    out, mask, cab = _bs_static()
+    o = out.copy(); _bs_road(o, t, P.get("speed", 1.0))
+    sg = P.get("sign", 0.0)
+    if sg > 0:                                                                            # a green road sign sliding past on the right
+        sx = 560 + sg * 260; sy = 470 - sg * 60; s = 0.5 + sg * 0.9
+        shapes(o, lambda d: (d.rectangle((sx, sy, sx + 120 * s, sy + 54 * s), fill=(20, 90, 50, 255)),
+                             d.rectangle((sx + 50 * s, sy + 54 * s, sx + 56 * s, sy + 140 * s), fill=(20, 22, 26, 255))), blur=0.6)
+        add_layer(o, lambda d: d.rectangle((sx + 4, sy + 4, sx + 120 * s - 4, sy + 54 * s - 4), outline=(220, 240, 220), width=2), 0.6, blur=0.5)
+    img = cab * (1 - mask) + o * mask
+    dash = P.get("dash", 1.0) * (0.92 + 0.08 * math.sin(t * 1.7))
+    _bs_wipers(img, t)
+    glow(img, 250, 815, 70, (255, 150, 60), 0.75 * dash, sy=0.45)                           # instrument cluster
+    glow(img, 470, 830, 40, (90, 200, 190), 0.45 * dash, sy=0.6)                            # centre screen
+    glow(img, 450, 820, 380, (255, 140, 70), 0.08 * dash, sy=0.6)
+    _bs_mirror(img, P, t, dash)
+    _bs_driver(img, P, t, dash)
+    # front seat backs (both), headrests; Mom leans against the window above the right seat
+    def seats(d):
+        d.rounded_rectangle((70, 860, 400, 1420), 50, fill=(13, 13, 18, 255)); d.rounded_rectangle((160, 700, 330, 830), 34, fill=(15, 15, 20, 255))
+        d.rounded_rectangle((510, 860, 840, 1420), 50, fill=(13, 13, 18, 255))
+        d.rectangle((215, 828, 230, 870), fill=(20, 20, 24, 255)); d.rectangle((262, 828, 277, 870), fill=(20, 20, 24, 255))
+    _bs_mom(img, P, t, dash)
+    shapes(img, seats, blur=0.8)
+    add_layer(img, lambda d: (d.arc((70, 860, 400, 1100), 200, 340, fill=(255, 150, 70), width=4), d.arc((510, 860, 840, 1100), 200, 340, fill=(255, 150, 70), width=4)), 0.25 * dash, blur=2)
+    # you: seatbelt across, knees under a blanket at the bottom (depth), the side-window snow light on the left
+    br = math.sin(t * 1.4) * 3
+    shapes(img, lambda d: (d.polygon([(600, 1180), (650, 1180), (260, CH), (200, CH)], fill=(22, 22, 28, 255)),
+                           d.ellipse((60, 1420 + br, 460, 1700 + br), fill=(26, 22, 30, 255)), d.ellipse((440, 1430 + br, 860, 1720 + br), fill=(24, 20, 28, 255))), blur=3)
+    add_layer(img, lambda d: d.arc((60, 1420 + br, 460, 1700 + br), 200, 330, fill=(170, 180, 230), width=5), 0.25, blur=3)
+    glow(img, 0, 900, 160, (150, 170, 230), 0.12, sy=2.0)
+    fog(img, t, 0.02)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
