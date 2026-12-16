@@ -488,3 +488,6 @@ Runs overlap. Right before every Instagram Reel post run `python3 engine/prepost
   `musicbox` (an ORIGINAL 8-note phrase on comb-tine tones: sine + inharmonic 2.76x partial + fast tick) and `musicbox_wrong` (the same
   phrase, then 4 more notes that sag flat and slow down like an over-wound spring). Reuse for any toy/heirloom story.
 - New voice kind `grandma` (af_nicole at 0.84, soft family chain, no pitch shift) so Grandma never sounds like the narrator or Mom.
+
+## Hook-formula variety check (2026-12-16 21:30 UTC)
+`python3 engine/hookvariety.py ["candidate hook"]` lists the last 10 story hooks with their formula and the Part 1 streak; with a candidate it says OK or REPEAT (exit 2 when it would make 3+ same-formula Part 1s in a row). Why: five Part 1s in a row opened "Don't X. <Parent>'s asleep, but Y." and two of them (Window Heart, Door Seventeen) had our slowest IG starts, while the top 3 all use different formulas. Rotate between: "Only <parent> <does ritual>. <Contradiction>." (Secret Knock), "Don't X. <Parent>'s asleep, but Y." (Pickle), a caller-ID / object contradiction (Two Rings), a timestamp opener. Run it next to hookscore for every new hook.

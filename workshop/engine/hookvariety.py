@@ -1,0 +1,71 @@
+"""Hook-formula variety check (2026-12-16 21:30 UTC run).
+
+Why: the last six Part 1s all opened "Don't X. <Parent>'s asleep, but Y." Two of the last three (Window Heart, Door
+Seventeen) started far below our usual first hours on Instagram. One formula repeated back to back is also the kind of
+"template-made" sameness YouTube and Instagram demote. This tool shows the formula streak across STORIES (in post order)
+and scores a candidate hook against it.
+
+Usage:
+  python3 engine/hookvariety.py                       # streak report for the last 10 stories
+  python3 engine/hookvariety.py "Only Dad sets the sunrise timer. It's ringing at four."
+Exit code 2 when the candidate would make a run of 3+ Part 1s with the same formula.
+"""
+import re
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+FORMULAS = [
+    ("dont-asleep-but", re.compile(r"^don'?t .+?\. .+?(?:'s| is) asleep, but ", re.I)),
+    ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:at work|away|outside|upstairs|not back|on a plane)", re.I)),
+    ("dont-other", re.compile(r"^don'?t ", re.I)),
+    ("only-knows", re.compile(r"^only (?:your )?\w+ (?:knows|puts|does|sets|rings|winds|turns|says|reads|hums|sings)", re.I)),
+    ("you-voted", re.compile(r"^you (?:voted|ran|hid)", re.I)),
+    ("timestamp", re.compile(r"^\d{1,2}(?::\d\d)? ?(?:am|pm)", re.I)),
+    ("is-but-away", re.compile(r"\.\.\. but (?:she|he)'s|but (?:she|he)'s on a", re.I)),
+]
+
+
+def formula(hook):
+    h = (hook or "").strip()
+    for name, rx in FORMULAS:
+        if rx.search(h):
+            return name
+    return "other"
+
+
+def hook_of(st):
+    for sh in st.get("shots", []):
+        if sh.get("hook"):
+            return sh["hook"]
+    return ""
+
+
+def main(argv):
+    import stories
+    rows = [(st.get("slug", "?"), st.get("part", 1), hook_of(st)) for st in stories.STORIES if st.get("style") != "facts"]
+    rows = [r for r in rows if r[2]]
+    last = rows[-10:]
+    print("last 10 stories (post order):")
+    for slug, part, hook in last:
+        print(f"  {formula(hook):16s} P{part}  {slug:28s} {hook}")
+    p1 = [formula(h) for _, part, h in rows if part == 1]
+    streak_f, streak = (p1[-1], 0) if p1 else ("", 0)
+    for f in reversed(p1):
+        if f != streak_f:
+            break
+        streak += 1
+    print(f"\nPart 1 streak: {streak} in a row with '{streak_f}'")
+    if len(argv) > 1:
+        cand = argv[1]
+        f = formula(cand)
+        run = streak + 1 if f == streak_f else 1
+        verdict = "REPEAT (pick another formula)" if run >= 3 else "OK"
+        print(f"candidate: {f} -> run of {run}: {verdict}")
+        return 2 if run >= 3 else 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

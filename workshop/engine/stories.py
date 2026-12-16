@@ -1128,7 +1128,7 @@ MUSICBOX = dict(
     choice=(("CLOSE THE LID", "hand"), ("WAKE GRANDMA", "eye")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment one word. close, or wake. Follow so Part 2 lands in your feed.",
     shots=[
-        dict(scene="musicbox", hook="Don't close the music box. Grandma's asleep, but the key is turning.", card="SOMETHING'S TURNING THE KEY.",
+        dict(scene="musicbox", hook="Only your grandma turns this key. She's asleep, and it's turning.", card="SOMETHING'S TURNING THE KEY.",
              cam=[1.3, 1.4, 0.6, 0.58], fx=["shake"], sfx=["ratchet"], p=dict(play=0.4, turn=[3.0, 3.6], hand=1, gma=1)),
         dict(scene="musicbox", text="Every night, Grandma gives it three turns.", cam=[1.6, 1.75, 0.72, 0.57], sfx=["ratchet3"],
              p=dict(play=0, turn=[0, 3], gma=0)),
