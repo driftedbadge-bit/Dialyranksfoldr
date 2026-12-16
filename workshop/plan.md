@@ -69,4 +69,4 @@ Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use 
 1. Window Heart Part 1 (rendered, pending): first run after ~13:20 UTC.
 2. Stair Count Part 1 (RENDERING this run: fresh Part 1 in the top-3 shape, new `stairwell` scene): posts 170+ min after Window Heart. Vote SHUT / YELL.
 3. Two Rings P3 / Pickle P4 / Lullaby P4 if their votes come in; else the next fresh Part 1.
-4. Winter solstice Part 1 for Dec 20-21 ("longest night" family ritual; trends.md 11:55), then Christmas Eve "Santa's Note" Dec 23-24.
+4. Door Seventeen Part 1 RENDERED 2026-12-16 15:20 UTC (pending, posts after Stair Count). Then winter solstice Part 1 for Dec 20-21 ("longest night" family ritual; trends.md 11:55), then Christmas Eve "Santa's Note" Dec 23-24.

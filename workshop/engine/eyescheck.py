@@ -19,10 +19,24 @@ NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "fiv
        "9": "nine", "10": "ten", "11": "eleven", "12": "twelve"}
 
 
+_TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+def _spell(n):
+    """0..99 as words (whisper writes '17', the script says 'seventeen'); bigger numbers stay digits."""
+    if n < 10: return NUM[str(n)]
+    if n < 20: return _TEENS[n - 10]
+    return _TENS[n // 10] + ("" if n % 10 == 0 else " " + NUM[str(n % 10)])
+
 def norm(text):
-    text = text.lower().replace("…", " ").replace("’", "'")
+    text = text.lower().replace("…", " ").replace("’", "'").replace("-", " ")
+    text = re.sub(r"\ba\.\s?m\.?", "am", text); text = re.sub(r"\bp\.\s?m\.?", "pm", text)   # '3 a.m.' -> '3 am'
     toks = re.findall(r"[a-z0-9']+", text)
-    return [NUM.get(t, t).strip("'") for t in toks if t.strip("'")]
+    out = []
+    for t in toks:
+        t = t.strip("'")
+        if not t: continue
+        out.extend(_spell(int(t)).split() if t.isdigit() and int(t) < 100 else [t])
+    return out
 
 
 def main():

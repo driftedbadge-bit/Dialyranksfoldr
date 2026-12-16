@@ -3571,10 +3571,184 @@ def sc_stairwell(P, t):
     return img
 
 
+# ------------------------------------------------------------------ advent calendar (Reel 40 Door Seventeen, 2026-12-16)
+AD_X0, AD_X1, AD_Y0, AD_Y1 = 170, 730, 440, 1120          # cardboard house body on your wall
+AD_GABLE = 190                                            # roof peak y
+AD_COLS, AD_ROWS = 4, 6
+AD_D24 = (385, 262, 515, 425)                             # the big arched door 24 in the gable
+AD_NL = (650, 1300)                                       # plug-in nightlight under the calendar: the one warm source
+
+def _ad_cell(n):
+    """Door n (1..23) rect in canvas coords; slot 24 of the grid is a painted wreath."""
+    i = n - 1; c, r = i % AD_COLS, i // AD_COLS
+    cw = (AD_X1 - AD_X0 - 40) / AD_COLS; rh = (AD_Y1 - AD_Y0 - 40) / AD_ROWS
+    x0 = AD_X0 + 20 + c * cw + 12; y0 = AD_Y0 + 20 + r * rh + 12
+    return x0, y0, x0 + cw - 24, y0 + rh - 24
+
+def _ad_font(sz):
+    try: return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", sz)
+    except Exception: return ImageFont.load_default()
+
+@lru_cache(maxsize=1)
+def _ad_static():
+    img = canvas((14, 16, 30), (6, 6, 12))
+    # wallpaper: faint vertical stripes
+    add_layer(img, lambda d: [d.line((x, 0, x, CH), fill=(30, 30, 52), width=10) for x in range(20, CW, 64)], 0.25, blur=3)
+    # nightlight glow washing UP the wall (warm, falls off with height)
+    glow(img, AD_NL[0], AD_NL[1], 520, (255, 150, 70), 0.30, sy=1.3)
+    glow(img, AD_NL[0], AD_NL[1], 160, (255, 170, 90), 0.55)
+    # calendar shadow on the wall (offset up-left, away from the light below-right)
+    shapes(img, lambda d: d.polygon([(AD_X0 - 26, AD_Y0 - 20), (AD_X1 - 26, AD_Y0 - 20), (AD_X1 - 26, AD_Y1 - 30), (AD_X0 - 26, AD_Y1 - 30)], fill=(0, 0, 0, 255)), 0.55, blur=18)
+    shapes(img, lambda d: d.polygon([(AD_X0 - 40, AD_Y0 - 20), (AD_X1 - 10, AD_Y0 - 20), ((AD_X0 + AD_X1) / 2 - 26, AD_GABLE - 30)], fill=(0, 0, 0, 255)), 0.5, blur=18)
+    # the cardboard house: deep red body, green gable, snow on the eaves
+    def house(d):
+        d.rectangle((AD_X0, AD_Y0, AD_X1, AD_Y1), fill=(120, 26, 30, 255))
+        d.polygon([(AD_X0 - 22, AD_Y0 + 6), (AD_X1 + 22, AD_Y0 + 6), ((AD_X0 + AD_X1) / 2, AD_GABLE)], fill=(26, 70, 46, 255))
+        d.polygon([(AD_X0 - 26, AD_Y0 + 8), (AD_X1 + 26, AD_Y0 + 8), (AD_X1 + 14, AD_Y0 - 10), (AD_X0 - 14, AD_Y0 - 10)], fill=(220, 222, 230, 255))
+    shapes(img, house, blur=0.8)
+    # light gradient on the card: brighter toward the nightlight (bottom right)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    lit = np.clip(1.25 - np.hypot(xx - AD_NL[0], yy - AD_NL[1]) / 1100, 0.25, 1.0)
+    m = np.zeros((CH, CW), np.float32); m[AD_GABLE:AD_Y1, AD_X0 - 30:AD_X1 + 30] = 1
+    img *= (1 - m[..., None]) + (m * lit)[..., None]
+    # gold stars printed on the card
+    rng = np.random.default_rng(40)
+    for _ in range(26):
+        x = rng.uniform(AD_X0 + 10, AD_X1 - 10); y = rng.uniform(AD_GABLE + 120, AD_Y1 - 10)
+        glow(img, x, y, 2.5, (255, 210, 120), 0.7)
+    # painted wreath in slot 24
+    x0, y0, x1, y1 = _ad_cell(24); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    shapes(img, lambda d: (d.ellipse((cx - 34, cy - 34, cx + 34, cy + 34), outline=(40, 110, 60, 255), width=14),
+                           d.ellipse((cx - 8, cy + 22, cx + 8, cy + 38), fill=(200, 40, 40, 255))), blur=0.8)
+    # nightlight itself (a little moon plug) + outlet
+    shapes(img, lambda d: (d.rounded_rectangle((AD_NL[0] - 34, AD_NL[1] - 50, AD_NL[0] + 34, AD_NL[1] + 50), 10, fill=(40, 36, 34, 255)),
+                           d.ellipse((AD_NL[0] - 26, AD_NL[1] - 30, AD_NL[0] + 26, AD_NL[1] + 22), fill=(255, 214, 150, 255))), blur=1)
+    # floor line + skirting
+    shapes(img, lambda d: d.rectangle((0, 1420, CW, CH), fill=(10, 8, 9, 255)), blur=2)
+    add_layer(img, lambda d: d.line((0, 1420, CW, 1420), fill=(255, 160, 90), width=4), 0.18, blur=3)
+    return img
+
+def _ad_door(img, n, op, t, bite=0.0, eye=0.0, wide=False):
+    """One little door. op 0 = shut (number showing), 1 = swung open on its left hinge (dark compartment showing)."""
+    x0, y0, x1, y1 = AD_D24 if wide else _ad_cell(n)
+    w, h = x1 - x0, y1 - y0
+    fnt = _ad_font(int(h * (0.42 if wide else 0.55)))
+    arch = (lambda d, box, col: (d.rectangle((box[0], box[1] + (box[2] - box[0]) / 2, box[2], box[3]), fill=col),
+                                 d.ellipse((box[0], box[1], box[2], box[1] + (box[2] - box[0])), fill=col))) if wide else \
+           (lambda d, box, col: d.rectangle(box, fill=col))
+    if op > 0.02:
+        # compartment: dark recess, a little cardboard tray
+        shapes(img, lambda d: arch(d, (x0, y0, x1, y1), (14, 6, 8, 255)), blur=0.6)
+        add_layer(img, lambda d: d.rectangle((x0 + 4, y1 - 10, x1 - 4, y1 - 4), fill=(120, 70, 40)), 0.5, blur=1)
+        if bite > 0.01:   # tooth-bitten hole through the BACK of the compartment, ragged edge, crumbs
+            cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2 + 4, min(w, h) * 0.42 * bite
+            pts = [(cx + math.cos(a) * r * (0.82 + 0.18 * ((k % 2) * 1.0)), cy + math.sin(a) * r * (0.82 + 0.18 * ((k % 2) * 1.0)))
+                   for k, a in enumerate(np.linspace(0, 2 * math.pi, 22, endpoint=False))]
+            shapes(img, lambda d: d.polygon(pts, fill=(0, 0, 0, 255)), blur=0.5)
+            add_layer(img, lambda d: d.line(pts + [pts[0]], fill=(200, 150, 100), width=3), 0.7 * bite, blur=0.6)
+            for k in range(7):
+                glow(img, x0 + 10 + k * w / 8, y1 - 12, 2.2, (190, 130, 80), 0.8 * bite)
+            if eye > 0.01:   # two small eyes peering out of the bitten hole (something is in the wall behind the calendar)
+                for sx in (-1, 1):
+                    glow(img, cx + sx * r * 0.32, cy - r * 0.05, r * 0.09, (255, 245, 220), 2.6 * eye)
+                    glow(img, cx + sx * r * 0.32, cy - r * 0.05, r * 0.35, (255, 220, 170), 0.25 * eye)
+        if eye > 0.01 and wide:    # an eye filling the big compartment, looking down-left (at the chair)
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + 18
+            shapes(img, lambda d: d.ellipse((cx - 50, cy - 30, cx + 50, cy + 30), fill=(215, 205, 180, 255)), alpha=eye, blur=1.2)
+            shapes(img, lambda d: d.ellipse((cx - 36, cy - 16, cx - 4, cy + 18), fill=(20, 14, 10, 255)), alpha=eye, blur=0.8)
+            glow(img, cx - 26, cy - 6, 3, (255, 255, 240), 1.2 * eye)
+            add_layer(img, lambda d: d.arc((cx - 54, cy - 40, cx + 54, cy + 32), 200, 340, fill=(90, 40, 40), width=5), 0.7 * eye, blur=1)
+        # the door flap, swung toward us on its left hinge (foreshortened, lit side catching the nightlight)
+        fw = w * math.cos(op * math.pi * 0.47); sk = h * 0.10 * op
+        poly = [(x0, y0), (x0 - fw * 0.0 - (w - fw) * 0.35, y0 - sk), (x0 - (w - fw) * 0.35 - 0 + 0, y1 + sk), (x0, y1)]
+        flap_x = x0 - (w * 0.38) * math.sin(op * math.pi * 0.5)
+        poly = [(x0, y0), (flap_x, y0 - sk), (flap_x, y1 + sk), (x0, y1)]
+        shapes(img, lambda d: d.polygon(poly, fill=(150, 36, 38, 255)), blur=0.6)
+        add_layer(img, lambda d: d.line((flap_x, y0 - sk, flap_x, y1 + sk), fill=(255, 170, 110), width=3), 0.5, blur=1)
+    if op < 0.98:
+        a = 1 - op
+        def face(d):
+            arch(d, (x0, y0, x1, y1), (176, 44, 44, 255))
+        shapes(img, face, alpha=a, blur=0.6)
+        add_layer(img, lambda d: (d.rectangle((x0, y0, x1, y1), outline=(255, 210, 140), width=3) if not wide else
+                                  d.ellipse((x0, y0, x1, y0 + w), outline=(255, 210, 140), width=3)), 0.35 * a, blur=0.8)
+        def num(d):
+            s = str(n); tw = d.textlength(s, font=fnt)
+            d.text(((x0 + x1) / 2 - tw / 2, (y0 + y1) / 2 - fnt.size * 0.62 + (18 if wide else 0)), s, font=fnt, fill=(255, 236, 200, 255))
+        shapes(img, num, alpha=a, blur=0.4)
+
+def _ad_mom(img, P, t):
+    """Mom asleep in the armchair beside your bed (lower-left foreground): head tipped onto her shoulder, open book on her lap,
+    face in profile lit warm by the nightlight, breathing."""
+    a = P.get("mom", 1.0)
+    if a <= 0.01: return
+    b = 4 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 5.0))
+    def chair(d):
+        d.rounded_rectangle((-60, 1180, 330, 1700), 60, fill=(36, 22, 24, 255))             # chair back
+        d.rounded_rectangle((250, 1360, 380, 1700), 40, fill=(30, 18, 20, 255))             # arm
+    shapes(img, chair, alpha=a, blur=2)
+    def her(d):
+        d.rounded_rectangle((40, 1330 - b, 300, 1700), 70, fill=(70, 56, 92, 255))          # cardigan, shoulders (breathe)
+        d.ellipse((150, 1205, 262, 1325), fill=(44, 28, 22, 255))                          # hair
+        d.ellipse((188, 1232, 268, 1322), fill=(222, 166, 126, 255))                       # face, tipped toward the light
+        d.ellipse((258, 1268, 276, 1286), fill=(222, 166, 126, 255))                       # nose
+        d.polygon([(250, 1500), (390, 1470), (400, 1520), (262, 1550)], fill=(170, 160, 140, 255))   # open book on her lap
+    shapes(img, her, alpha=a, blur=1.0)
+    add_layer(img, lambda d: (d.arc((212, 1262, 240, 1278), 20, 160, fill=(50, 26, 20), width=4),        # closed eye
+                              d.line((230, 1304, 246, 1302), fill=(130, 60, 50), width=3)), a, blur=0.6)
+    add_layer(img, lambda d: (d.arc((188, 1232, 268, 1322), 280, 60, fill=(255, 190, 120), width=4),
+                              d.arc((40, 1330 - b, 300, 1500), 280, 350, fill=(255, 180, 110), width=4)), 0.6 * a, blur=1.2)
+
+def sc_advent(P, t):
+    """Your bedroom wall at 3 AM: a cardboard advent calendar (a red house, 23 numbered doors + the big arched 24 in the gable) lit
+    from below by your moon nightlight, Mom asleep in the armchair by your bed (lower-left).
+    Params: opened 0..23 (doors 1..N already open; 16 = mornings so far), d17 0..1 (door 17 swinging open by itself), bite 0..1 (the
+    hole bitten through door 17's compartment from inside), upto 17..23 (doors 18..upto clicking open, fractional = mid-swing),
+    d24 0..1 (the big door), eye 0..1 (an eye in door 24), fingers 0..1 (long grey fingers curling out over door 24's sill),
+    mom 0..1, shake (calendar trembles)."""
+    q = lambda v: round(float(v) * 25) / 25                                            # 0.04 steps: swings stay smooth at 30 fps
+    img = _ad_doors(int(P.get("opened", 16)), q(P.get("d17", 0.0)), q(P.get("bite", 0.0)), q(P.get("peer", 0.0)), q(P.get("upto", 17.0)),
+                    q(P.get("d24", 0.0)), q(P.get("eye", 0.0)), q(P.get("fingers", 0.0))).copy()
+    _ad_mom(img, P, t)
+    particles(img, t, "dust", 40, (100, 200, 800, 1400), seed=40, col=(255, 200, 150), s=0.35)
+    fog(img, t, 0.035, (120, 90, 80))
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
+@lru_cache(maxsize=64)
+def _ad_doors(opened, d17, bite, peer, upto, d24, eye, fi):
+    """The calendar with every door in a given state, cached (23 doors x 4 full-canvas layers per frame made the first render ~45 min)."""
+    P = dict(d17=d17, bite=bite, peer=peer, d24=d24, eye=eye, fingers=fi); t = 0.0
+    img = _ad_static().copy()
+    for n in range(1, 24):
+        if n <= opened: op = 1.0
+        elif n == 17: op = P.get("d17", 0.0)
+        elif n <= int(upto): op = 1.0
+        elif n == int(upto) + 1: op = upto - int(upto)
+        else: op = 0.0
+        _ad_door(img, n, op, t, bite=P.get("bite", 0.0) if n == 17 else 0.0, eye=P.get("peer", 0.0) if n == 17 else 0.0)
+    _ad_door(img, 24, P.get("d24", 0.0), t, eye=P.get("eye", 0.0), wide=True)
+    fi = P.get("fingers", 0.0)
+    if fi > 0.01:   # four long grey fingers hooking over the sill of door 24, pointing down toward the chair
+        x0, y0, x1, y1 = AD_D24
+        def fingers(d, col, wd):
+            for k in range(4):
+                bx = x0 + 22 + k * 28; L = (70, 92, 88, 64)[k] * fi
+                d.line(((bx, y1 - 18), (bx - 6, y1 + 6), (bx - 14 - k * 4, y1 + L * 0.6), (bx - 22 - k * 5, y1 + L)), fill=col, width=wd, joint="curve")
+        shapes(img, lambda d: fingers(d, (8, 8, 10, 255), 22), alpha=min(1, fi * 1.5), blur=2)
+        shapes(img, lambda d: fingers(d, (78, 78, 86, 255), 14), alpha=min(1, fi * 1.5), blur=1)
+        for k in range(4):
+            bx = x0 + 22 + k * 28; L = (70, 92, 88, 64)[k] * fi
+            glow(img, bx - 22 - k * 5, y1 + L, 4, (170, 160, 140), 0.8 * fi)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

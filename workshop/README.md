@@ -425,3 +425,16 @@ fire-crackle bed when the story is rendered).
 - "Wind the music box." at the start of a sentence was read as the weather (wˈɪnd); now verb (wˈInd) when it opens a sentence before a determiner/pronoun, or follows a subject.
 - "Take a bow." / "a deep bow" / "bow to" were read as the ribbon (bˈO); now bˈW. "a bow in her hair" stays bˈO.
 - voice_test.py 16/16 (two new cases). Still ambiguous, reword if it comes up: "a minute crack" (tiny) reads as the time unit.
+
+## Advent calendar scene `advent` + cached door states (Reel 40 Door Seventeen, 2026-12-16 15:20 UTC)
+- noir.py `sc_advent`: your bedroom wall at 3 AM, a red cardboard advent-calendar house (doors 1-23 in a 4x6 grid, painted wreath in
+  slot 24, the big arched door 24 in the green gable) lit from below by a plug-in moon nightlight (the one warm key; the card is graded
+  brighter toward it and casts a shadow up-left), striped wallpaper, Mom asleep in the armchair lower-left (face in profile, open book,
+  breathing). Params: opened (doors 1..N open), d17 (door 17 swinging on its left hinge), bite (hole bitten through 17's compartment from
+  the wall side), peer (two small eyes in that hole), upto 17..23 (doors clicking open in a run, fractional = mid-swing), d24, eye (an eye
+  filling door 24), fingers (grey fingers hooking over 24's sill toward the chair), mom, shake.
+- SPEED: the first render took ~43 min because every frame redrew 24 doors x 4 full-canvas PIL layers (~1.4 s/frame). `_ad_doors()` now
+  caches the whole calendar per quantized state (0.04 steps, lru 64): 0.13 s/frame after the first. Same trick applies to any scene with
+  many static props whose state changes only a few times per shot.
+- eyescheck.py: numbers 0-99 and "a.m."/"p.m." are normalised before comparing (whisper writes "17" and "3 a.m."; the script says
+  "seventeen", "three AM"), so digits no longer show as FAIL WORDS. Door Seventeen: 81% -> 99% heard as written (the 1% = "AM" split).

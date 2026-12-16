@@ -1059,4 +1059,34 @@ STAIRS = dict(
              p=dict(dad=1, fig=1, climb=0.56, eyes=0.8, door=0.5), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS]
+# Door Seventeen Part 1 (2026-12-16 14:50 UTC; fresh Part 1 in the top-3 shape: Mom's private morning ritual + Mom ASLEEP in frame 1 +
+# one household object as the hero). New noir scene `advent` (your bedroom wall at 3 AM: a cardboard advent calendar lit from below by
+# your moon nightlight, Mom asleep in the armchair by your bed). Ritual: every morning Mom lets you open one little door. Sixteen so far.
+# Tonight the doors start clicking open on their own; door 17's chocolate is gone and the cardboard is bitten through FROM INSIDE;
+# doors race to 23, silence, the big door 24 opens: an eye, and grey fingers pointing at Mom. Vote TAPE IT / WAKE MOM. Loops to the hook.
+ADVENT = dict(
+    slug="40-door-seventeen", part=1, style="noir", title="Door Seventeen", series="DOOR 17, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("TAPE IT SHUT", "hand"), ("WAKE MOM", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. tape, or wake. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="advent", hook="Don't open door 17. Mom's asleep, but the calendar is opening itself.", card="DOOR 17 OPENED ITSELF.",
+             cam=[1.3, 1.4, 0.36, 0.64], fx=["shake"], sfx=["latch"], p=dict(opened=16, d17=1, bite=1, peer=1, mom=1)),
+        dict(scene="advent", text="Every morning, Mom lets you open one door. Sixteen so far.", cam=[1.0, 1.1, 0.5, 0.45], sfx=["cloth"], p=dict(opened=16, d17=0, mom=1)),
+        dict(scene="advent", text="Tonight she fell asleep in your chair.", cam=[1.8, 2.0, 0.3, 0.8], sfx=["snore"], p=dict(opened=16, d17=0, mom=1)),
+        dict(scene="advent", text="At three AM... click.", cam=[1.4, 1.55, 0.35, 0.6], sfx=["latch"], p=dict(opened=16, d17=[0, 1], mom=1)),
+        dict(scene="advent", text="Door seventeen swings open. By itself.", cam=[1.9, 2.1, 0.28, 0.59], p=dict(opened=16, d17=1, mom=1)),
+        dict(scene="advent", text="The chocolate's gone. Bitten through... from the *inside.*", cam=[2.3, 2.6, 0.28, 0.59], fx=["red"], sfx=["cloth"],
+             p=dict(opened=16, d17=1, bite=[0.3, 1], peer=[0, 1], mom=1)),
+        dict(scene="advent", text="Click. Eighteen. Click. Nineteen.", cam=[1.5, 1.6, 0.5, 0.62], sfx=["latch", "latch"], p=dict(opened=16, d17=1, bite=1, upto=[17, 19], mom=1)),
+        dict(scene="advent", text="Twenty, twenty-one, twenty-two, twenty-three.", cam=[1.3, 1.45, 0.5, 0.6], fx=["shake"], sfx=["latch", "latch", "latch"],
+             p=dict(opened=16, d17=1, bite=1, upto=[19, 23], mom=1, shake=0.6)),
+        dict(scene="advent", text="Then... silence.", cam=[1.0, 1.05, 0.5, 0.5], p=dict(opened=16, d17=1, bite=1, upto=23, mom=1), hold=0.3),
+        dict(scene="advent", text="The big door... twenty-four.", cam=[1.5, 1.7, 0.5, 0.25], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(opened=16, d17=1, bite=1, upto=23, d24=[0, 1], eye=[0, 1], mom=1)),
+        dict(scene="advent", text="Just an eye... looking at *Mom.*", cam=[1.7, 1.9, 0.48, 0.24], fx=["red"], sfx=["cloth"],
+             p=dict(opened=16, d17=1, bite=1, upto=23, d24=1, eye=1, fingers=[0, 1], mom=1)),
+        dict(scene="advent", text="Tape it shut... or wake Mom?", cam=[1.3, 1.36, 0.36, 0.64], fx=["red"],
+             p=dict(opened=16, d17=1, bite=1, peer=1, upto=23, d24=1, eye=1, fingers=1, mom=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT]
