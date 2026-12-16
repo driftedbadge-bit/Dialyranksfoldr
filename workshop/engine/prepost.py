@@ -2,6 +2,7 @@
 
     python3 engine/prepost.py videos/NN-name-partK.mp4          # check only
     python3 engine/prepost.py videos/NN-name-partK.mp4 --fix    # re-encode in place to the safe spec, then check
+    python3 engine/prepost.py videos/NN-name-partK.mp4 --post   # + caption rules and "already posted?" guard (log.md)
 
 Safe spec (Meta's Reels recommendations): H.264 High <= level 4.0, yuv420p, 30 fps, closed 2 s GOP, ~4.5 Mbps,
 AAC 48 kHz stereo, moov atom first (faststart), 3-90 s, under 50 MB.
@@ -48,7 +49,34 @@ def fix(p):
                     "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, p)
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+WS = os.path.dirname(HERE)
+
+def check_post(p):
+    """Caption + already-posted guard (added 2026-12-16): overlapping runs must never double-post a Reel."""
+    import re
+    stem = os.path.splitext(os.path.basename(p))[0]; rel = "videos/" + os.path.basename(p)
+    cap = os.path.join(WS, "captions", stem + ".txt"); rules = []
+    if os.path.exists(cap):
+        c = open(cap).read().strip(); first = c.splitlines()[0]
+        tags = re.findall(r"#\w+", c)
+        rules += [("caption exists", True), ("caption <= 2200 chars", len(c) <= 2200), ("<= 4 hashtags", len(tags) <= 4),
+                  ("line 1 is the comment ask", "comment" in first.lower()),
+                  ("search phrase in body", "scary story" in c.lower() or "horror story" in c.lower())]
+    else:
+        rules.append(("caption exists", False))
+    log = open(os.path.join(WS, "log.md")).read()
+    reel_lines = [l for l in log.splitlines() if "| REEL |" in l and rel in l and "Instagram" in l]
+    rules.append(("not yet posted as an IG Reel (log.md)", not reel_lines))
+    shelved = "23-most-searched-games" in p or "19-hottest-ever" in p or "21-meteor-showers" in p or "17-coldest-ever" in p
+    rules.append(("not SHELVED/HELD fact video", not shelved))
+    for name, ok in rules: print(("PASS " if ok else "FAIL ") + name)
+    for l in reel_lines: print("   already:", l[:140])
+    return all(ok for _, ok in rules)
+
 if __name__ == "__main__":
     p = sys.argv[1]
     if "--fix" in sys.argv: fix(p)
-    sys.exit(0 if check(p) else 1)
+    ok = check(p)
+    if "--post" in sys.argv: ok = check_post(p) and ok
+    sys.exit(0 if ok else 1)

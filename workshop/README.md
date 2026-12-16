@@ -472,3 +472,6 @@ impossible thing in a 1-second glance at 300 px wide?"; if not, light it (value 
 - voice.py EXTRA only fills words the lexicon lacks, so it can't fix a word the lexicon has but says wrong. New `FORCE` dict is checked right after a story's pron= and beats the lexicon. First entry: "solstice" (lexicon said sˈOlstəs, British "sole"; now US sˈɑlstɪs) for the planned Dec 20-21 longest-night Part 1.
 - Heteronym "row": "had a row about/with", "a blazing row" = the argument (rhymes with cow, ɹˈW); seats, rows of trees stay "roe".
 - voice_test 18/18.
+
+## Pre-post guard against double posts (2026-12-16)
+Runs overlap. Right before every Instagram Reel post run `python3 engine/prepost.py ../videos/NN-name-partK.mp4 --post` (after `git pull`). On top of the encoding checks it fails when the caption is missing/too long/has >4 hashtags/doesn't open with the comment ask, when log.md already has an Instagram REEL line for that video path, or when the file is a SHELVED/HELD fact video. Any FAIL = don't post.
