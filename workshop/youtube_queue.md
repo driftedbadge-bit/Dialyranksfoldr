@@ -46,3 +46,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 38 | Window Heart Part 1 (horror, Instagram 2026-12-16 13:31 UTC, media 17940831306421535) | videos/37-window-heart-part1.mp4 | uploaded: 7qdK2tksZdg (2026-12-16 ~13:32 UTC, public, cat 24) |
 | 39 | Stair Count Part 1 (horror, Instagram 2026-12-16 16:30 UTC, media 18152119039606568) | videos/39-stair-count-part1.mp4 | uploaded: LgYP8MwG-eM (2026-12-16 ~16:31 UTC, public, cat 24) |
 | 40 | Door Seventeen Part 1 (horror, Instagram 2026-12-16 19:33 UTC, media 18099717956161811) | videos/40-door-seventeen-part1.mp4 | uploaded: FnfnPn3T3QU (2026-12-16 ~19:34 UTC, public, cat 24) |
+| 41 | Night Drive Part 1 (horror, Instagram 2026-12-16 22:31 UTC, media 18103790180420812) | videos/41-night-drive-part1.mp4 | uploaded: 5tJ-w8Z2Ylc (2026-12-16 ~22:32 UTC, public, cat 24) |
