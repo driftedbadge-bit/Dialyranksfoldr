@@ -396,6 +396,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, f in enumerate(notes):
                 tt, e = env(1.2, 0.002, 3.2)
                 add((np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 6)) * e, at + j * 0.36, 0.10)
+        elif name in ("ratchet", "ratchet3"):   # 2026-12-16 Reel 42: a music-box key being turned: a spring ratchet = a train of dry pawl
+            # clicks (band-passed 1.8-7 kHz so phones play them) with a tiny metal ring, one group per turn; ratchet3 = three turns
+            for g_ in range(3 if name == "ratchet3" else 1):
+                for j in range(7):
+                    tt, e = env(0.035, 0.0003, 140)
+                    c = _bq(rng.standard_normal(len(tt)), "bandpass", [1800, 7000]) + 0.4 * np.sin(2 * np.pi * rng.uniform(3100, 3500) * tt)
+                    add(c * e, at + g_ * 0.62 + j * 0.055 * (1 + 0.15 * rng.random()), 0.20)
+        elif name in ("musicbox", "musicbox_wrong"):   # Grandma's music box: an original 8-note phrase (code-made), comb tines = sines with
+            # an inharmonic 2.76x partial and a fast-decaying tick; musicbox_wrong plays it to the end and keeps going: 4 more notes that
+            # sag flat and slow down like a spring wound too far
+            notes = [(784.0, 0.34), (987.8, 0.34), (1174.7, 0.34), (987.8, 0.34), (880.0, 0.34), (784.0, 0.34), (659.3, 0.34), (784.0, 0.7)]
+            if name == "musicbox_wrong": notes += [(739.99, 0.45), (698.5, 0.55), (622.3, 0.7), (554.4, 0.9)]
+            k = 0.0
+            for f, d_ in notes:
+                tt, e = env(1.4, 0.001, 2.8)
+                tine = np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * 2.76 * f * tt) * np.exp(-tt * 9) + 0.3 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 5)
+                add(tine * e, at + k, 0.11); k += d_
         elif name == "hangup":  # video call dropping: two short descending tones (phone-speaker band), then a dead click
             for j, f in enumerate((988.0, 740.0)):
                 tt, e = env(0.16, 0.004, 22)

@@ -1117,4 +1117,33 @@ DRIVE = dict(
              p=dict(it=1, tall=1, mom=1, meyes=1, momeyes=1, look=1, turn=[1, 0]), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE]
+# Music Box Part 1 (2026-12-16 21:00 UTC; fresh Part 1 in the top-3 shape: Grandma's private bedtime ritual + Grandma ASLEEP in frame 1 +
+# one household object as the hero). New noir scene `musicbox` (your bedroom at 2:20 AM: Grandma asleep in her rocking chair under the
+# moon window, the dresser across the room with her walnut music box open, lid mirror, little dancer, brass key). Ritual: every night she
+# gives the key three turns, the song plays once and stops on the last note. Tonight she fell asleep first. At 2:20 the key turns by
+# itself... four turns. A long grey hand from behind the dresser; the song plays past the end; the dancer turns to Grandma; Grandma,
+# eyes still shut: "That's not my song." Vote CLOSE THE LID / WAKE GRANDMA. Loops to the hook framing.
+MUSICBOX = dict(
+    slug="42-music-box", part=1, style="noir", title="Music Box", series="MUSIC BOX, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("CLOSE THE LID", "hand"), ("WAKE GRANDMA", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. close, or wake. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="musicbox", hook="Don't close the music box. Grandma's asleep, but the key is turning.", card="SOMETHING'S TURNING THE KEY.",
+             cam=[1.3, 1.4, 0.6, 0.58], fx=["shake"], sfx=["ratchet"], p=dict(play=0.4, turn=[3.0, 3.6], hand=1, gma=1)),
+        dict(scene="musicbox", text="Every night, Grandma gives it three turns.", cam=[1.6, 1.75, 0.72, 0.57], sfx=["ratchet3"],
+             p=dict(play=0, turn=[0, 3], gma=0)),
+        dict(scene="musicbox", text="The song plays once, then stops.", cam=[2.0, 2.2, 0.74, 0.52], sfx=["musicbox"], p=dict(play=1, turn=3, gma=0)),
+        dict(scene="musicbox", text="Tonight she fell asleep first.", cam=[1.8, 2.0, 0.24, 0.62], sfx=["creak"], p=dict(play=0, turn=0, gma=1, rock=0.6)),
+        dict(scene="musicbox", text="At two twenty... it turns by itself.", cam=[1.5, 1.65, 0.66, 0.56], sfx=["ratchet"], p=dict(play=0, turn=[0, 1], gma=1)),
+        dict(scene="musicbox", text="One. Two. Three.", cam=[2.2, 2.4, 0.84, 0.57], sfx=["ratchet3"], p=dict(play=0, turn=[1, 3], gma=1)),
+        dict(scene="musicbox", text="Then... *four.*", cam=[1.9, 2.1, 0.84, 0.56], flash=True, fx=["shake"], sfx=["sting"], p=dict(play=0, turn=[3, 4], hand=[0.3, 1], gma=1)),
+        dict(scene="musicbox", text="A long grey hand, from behind the dresser.", cam=[1.7, 1.9, 0.86, 0.5], fx=["red"], sfx=["cloth"], p=dict(play=0.3, turn=4, hand=1, gma=1, peek=[0, 1])),
+        dict(scene="musicbox", text="The song plays past the end.", cam=[1.4, 1.55, 0.6, 0.55], sfx=["musicbox_wrong"], p=dict(play=1, turn=4, hand=1, gma=1)),
+        dict(scene="musicbox", text="The dancer turns... to face Grandma.", cam=[2.3, 2.5, 0.74, 0.5], fx=["red"], p=dict(play=0.6, face=[0, 1], turn=4, hand=1, gma=1, mirror=[0, 1])),
+        dict(scene="musicbox", text="Grandma's eyes stay shut. Her lips move.", cam=[2.1, 2.3, 0.24, 0.56], p=dict(play=0, face=1, turn=4, hand=1, gma=1, lips=0.4)),
+        dict(scene="musicbox", say="That's not my song.", voice="grandma", cam=[1.9, 2.1, 0.25, 0.56], fx=["red", "shake"], p=dict(play=0, face=1, turn=4, hand=1, gma=1, lips=1)),
+        dict(scene="musicbox", text="Close the lid... or wake Grandma?", cam=[1.3, 1.36, 0.6, 0.58], fx=["red"],
+             p=dict(play=0.4, face=1, turn=[4, 4.6], hand=1, gma=1, mirror=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX]

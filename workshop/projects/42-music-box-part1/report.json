@@ -1,0 +1,202 @@
+{
+ "file": "42-music-box-part1.mp4",
+ "info": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 42.933333,
+  "channels": 2,
+  "sample_rate": 48000,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "frames": 1288,
+  "codec": "h264"
+ },
+ "blank_frames": [],
+ "flashes": [],
+ "frozen": [],
+ "low_motion": [],
+ "cuts": [
+  71,
+  141,
+  236,
+  316,
+  385,
+  442,
+  499,
+  554,
+  629,
+  679,
+  730,
+  802,
+  859,
+  917,
+  1015,
+  1088,
+  1144,
+  1199
+ ],
+ "shots": [
+  [
+   0,
+   70
+  ],
+  [
+   71,
+   140
+  ],
+  [
+   141,
+   235
+  ],
+  [
+   236,
+   315
+  ],
+  [
+   316,
+   384
+  ],
+  [
+   385,
+   441
+  ],
+  [
+   442,
+   498
+  ],
+  [
+   499,
+   553
+  ],
+  [
+   554,
+   628
+  ],
+  [
+   629,
+   678
+  ],
+  [
+   679,
+   729
+  ],
+  [
+   730,
+   801
+  ],
+  [
+   802,
+   858
+  ],
+  [
+   859,
+   916
+  ],
+  [
+   917,
+   1014
+  ],
+  [
+   1015,
+   1087
+  ],
+  [
+   1088,
+   1143
+  ],
+  [
+   1144,
+   1198
+  ],
+  [
+   1199,
+   1287
+  ]
+ ],
+ "look_hints": [
+  {
+   "frame": 0,
+   "tonal_range": 239.7,
+   "flat_fill": 0.0,
+   "saturation": 0.435
+  },
+  {
+   "frame": 117,
+   "tonal_range": 247.9,
+   "flat_fill": 0.002,
+   "saturation": 0.373
+  },
+  {
+   "frame": 234,
+   "tonal_range": 121.3,
+   "flat_fill": 0.0,
+   "saturation": 0.387
+  },
+  {
+   "frame": 351,
+   "tonal_range": 177.2,
+   "flat_fill": 0.0,
+   "saturation": 0.542
+  },
+  {
+   "frame": 468,
+   "tonal_range": 152.7,
+   "flat_fill": 0.001,
+   "saturation": 0.372
+  },
+  {
+   "frame": 585,
+   "tonal_range": 163.7,
+   "flat_fill": 0.001,
+   "saturation": 0.361
+  },
+  {
+   "frame": 702,
+   "tonal_range": 165.7,
+   "flat_fill": 0.001,
+   "saturation": 0.646
+  },
+  {
+   "frame": 819,
+   "tonal_range": 144.5,
+   "flat_fill": 0.0,
+   "saturation": 0.64
+  },
+  {
+   "frame": 936,
+   "tonal_range": 196.5,
+   "flat_fill": 0.0,
+   "saturation": 0.548
+  },
+  {
+   "frame": 1053,
+   "tonal_range": 162.3,
+   "flat_fill": 0.0,
+   "saturation": 0.548
+  },
+  {
+   "frame": 1170,
+   "tonal_range": 134.5,
+   "flat_fill": 0.0,
+   "saturation": 0.648
+  },
+  {
+   "frame": 1287,
+   "tonal_range": 252.1,
+   "flat_fill": 0.044,
+   "saturation": 0.473
+  }
+ ],
+ "sound": {
+  "present": true,
+  "peak_db": -0.6,
+  "loudness_lufs": -14.9,
+  "silent_start_s": 0.0,
+  "silent_end_s": 0.0,
+  "silent_stretches": [],
+  "clipped_samples": 0
+ },
+ "problems": [],
+ "failed": []
+}

@@ -475,3 +475,16 @@ impossible thing in a 1-second glance at 300 px wide?"; if not, light it (value 
 
 ## Pre-post guard against double posts (2026-12-16)
 Runs overlap. Right before every Instagram Reel post run `python3 engine/prepost.py ../videos/NN-name-partK.mp4 --post` (after `git pull`). On top of the encoding checks it fails when the caption is missing/too long/has >4 hashtags/doesn't open with the comment ask, when log.md already has an Instagram REEL line for that video path, or when the file is a SHELVED/HELD fact video. Any FAIL = don't post.
+
+## Music-box scene `musicbox` + key ratchet + original music-box phrase + Grandma's voice (2026-12-16 20:30 run, Reel 42)
+- New noir scene `musicbox`: your bedroom at 2:20 AM from your bed. Grandma asleep in a rocking chair under the moon window (lower left,
+  rocking on a 3.1 s clock, breathing, knitting in her lap), the dresser across the room with her walnut music box open on top (oval lid
+  mirror, little dancer on a spindle, brass butterfly key on its right side), a warm plug-in nightlight low by the dresser, your blanket in
+  the foreground. Static layers cached in `_mb_static()` (~0.4 s/frame). Params: play 0..1 (dancer spin speed), face 0..1 (dancer stops
+  turned toward the chair), turn (key turns made, float: wings rotate), hand 0..1 (a long grey arm out of the gap behind the dresser,
+  jointed fingers on the key, cold bone highlight + warm nightlight rim), peek 0..1 (two eyes in that gap), mirror 0..1 (a long grey face
+  in the lid mirror, behind the dancer), gma, gmaeyes, lips (her lips moving), rock, shake. SCENE_AMB musicbox = bedroom.
+- New sfx: `ratchet` (one key turn = 7 dry pawl clicks band-passed 1.8-7 kHz + a faint metal ring) and `ratchet3` (three turns);
+  `musicbox` (an ORIGINAL 8-note phrase on comb-tine tones: sine + inharmonic 2.76x partial + fast tick) and `musicbox_wrong` (the same
+  phrase, then 4 more notes that sag flat and slow down like an over-wound spring). Reuse for any toy/heirloom story.
+- New voice kind `grandma` (af_nicole at 0.84, soft family chain, no pitch shift) so Grandma never sounds like the narrator or Mom.

@@ -3948,10 +3948,199 @@ def sc_backseat(P, t):
     return img
 
 
+
+# ------------------------------------------------------------------ musicbox (Grandma's music box on your dresser, 2:20 AM)
+MB_BOX = (560, 880, 760, 962)     # front face of the music box (x0, y0, x1, y1)
+MB_KEY = (782, 918)               # the brass key on its right side
+MB_NL = (848, 1150)               # warm plug-in nightlight low on the wall by the dresser
+MB_GMA = (200, 1240)              # rocking-chair runner contact point (Grandma, lower left)
+
+@lru_cache(maxsize=1)
+def _mb_static():
+    """Bedroom wall, moonlit window (upper left) with its cold shaft falling across to the dresser, the dresser with drawers, the
+    music box body, the nightlight, the floor. Cached: only Grandma, the dancer, the key, the lid mirror and the hand move."""
+    img = room((16, 20, 36), (7, 8, 15), (11, 10, 13))
+    add_layer(img, lambda d: [d.line((x, 0, x, FLOORY), fill=(32, 34, 58), width=8) for x in range(24, CW, 58)], 0.18, blur=3)   # wallpaper
+    window(img, 70, 250, 330, 640, 0.0, moon=1.0, snow=False)
+    shaft(img, 70, 330, 640, 480, 900, col=(120, 150, 230), s=0.10)
+    glow(img, MB_NL[0], MB_NL[1], 420, (255, 150, 70), 0.24, sy=1.2)                       # nightlight wash up the wall
+    # dresser: top slab, body, three drawers with brass knobs, legs; shadow on the wall behind it (offset away from the moon)
+    shapes(img, lambda d: d.polygon([(470, 940), (900, 940), (900, 1250), (470, 1250)], fill=(0, 0, 0, 255)), 0.45, blur=20)
+    def dresser(d):
+        d.rectangle((430, 990, 870, 1262), fill=(30, 20, 16, 255))
+        d.polygon([(410, 962), (890, 962), (880, 992), (420, 992)], fill=(46, 31, 24, 255))         # top slab front edge
+        d.polygon([(420, 952), (880, 952), (890, 962), (410, 962)], fill=(60, 42, 32, 255))         # top surface sliver
+        for k in range(3):
+            y0 = 1006 + k * 82; d.rectangle((448, y0, 852, y0 + 70), fill=(36, 24, 19, 255), outline=(22, 15, 12, 255), width=4)
+        d.rectangle((440, 1262, 462, 1290), fill=(20, 14, 12, 255)); d.rectangle((838, 1262, 860, 1290), fill=(20, 14, 12, 255))
+    shapes(img, dresser, blur=0.8)
+    for k in range(3):
+        for x in (560, 740): glow(img, x, 1041 + k * 82, 5, (255, 200, 120), 0.9)
+    add_layer(img, lambda d: d.line((410, 962, 890, 962), fill=(200, 210, 250), width=3), 0.35, blur=1.5)   # moon on the slab edge
+    # the box body: walnut with a brass keyhole plate and inlaid border
+    x0, y0, x1, y1 = MB_BOX
+    def box(d):
+        d.polygon([(x0 + 18, y0 - 22), (x1 + 18, y0 - 22), (x1, y0), (x0, y0)], fill=(70, 40, 26, 255))      # top rim (inside dark below)
+        d.polygon([(x0 + 30, y0 - 16), (x1 + 8, y0 - 16), (x1 - 6, y0 - 3), (x0 + 12, y0 - 3)], fill=(20, 12, 12, 255))  # open well
+        d.rectangle((x0, y0, x1, y1), fill=(84, 46, 28, 255))
+        d.polygon([(x1, y0), (x1 + 18, y0 - 22), (x1 + 18, y1 - 20), (x1, y1)], fill=(54, 30, 20, 255))       # right side
+        d.rectangle((x0 + 10, y0 + 10, x1 - 10, y1 - 10), outline=(150, 110, 60, 255), width=3)
+        d.ellipse(((x0 + x1) / 2 - 10, y0 + 30, (x0 + x1) / 2 + 10, y0 + 52), fill=(170, 130, 70, 255))
+    shapes(img, box, blur=0.7)
+    glow(img, (x0 + x1) / 2, y1 + 6, 140, (0, 0, 0), 0.0)
+    # nightlight plug
+    shapes(img, lambda d: (d.rounded_rectangle((MB_NL[0] - 24, MB_NL[1] - 36, MB_NL[0] + 24, MB_NL[1] + 36), 8, fill=(44, 38, 34, 255)),
+                           d.ellipse((MB_NL[0] - 17, MB_NL[1] - 22, MB_NL[0] + 17, MB_NL[1] + 14), fill=(255, 210, 140, 255))), blur=1)
+    glow(img, MB_NL[0], MB_NL[1] - 4, 60, (255, 170, 90), 0.5)
+    return img
+
+def _mb_lid(img, P, t):
+    """Open lid standing up behind the box, a little oval mirror inside it. mirror 0..1: two pale eyes in the glass, behind the dancer."""
+    x0, y0, x1, y1 = MB_BOX; mi = P.get("mirror", 0.0)
+    lx0, lx1, ly0, ly1 = x0 + 22, x1 + 16, y0 - 160, y0 - 22
+    shapes(img, lambda d: d.polygon([(lx0, ly1), (lx1, ly1), (lx1 - 6, ly0), (lx0 + 6, ly0)], fill=(76, 42, 26, 255)), blur=0.7)
+    cx, cy, rx, ry = (lx0 + lx1) / 2, (ly0 + ly1) / 2 - 4, 66, 50
+    shapes(img, lambda d: d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(40, 46, 66, 255)), blur=0.6)
+    glow(img, cx + 24, cy - 18, 26, (210, 220, 255), 0.35)                                  # the moon caught in the glass
+    add_layer(img, lambda d: d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), outline=(190, 150, 80), width=4), 0.7, blur=0.8)
+    if mi > 0.01:   # in the mirror: a long grey face right behind where the dancer stands (nothing is there in the room)
+        shapes(img, lambda d: d.ellipse((cx - 34, cy - 46, cx + 30, cy + 54), fill=(92, 96, 106, 255)), alpha=0.85 * mi, blur=2)
+        for s in (-1, 1):
+            glow(img, cx - 2 + s * 13, cy - 8, 3.2, (255, 255, 245), 2.0 * mi); glow(img, cx - 2 + s * 13, cy - 8, 12, (230, 235, 255), 0.25 * mi)
+
+def _mb_dancer(img, P, t):
+    """The little ballerina on her spindle in the box. ang = rotation (radians); face 0..1 turns her to face the chair (left)."""
+    x0, y0, x1, y1 = MB_BOX; cx, fy = (x0 + x1) / 2 + 8, y0 - 12; h = 86
+    ang = P.get("_ang", 0.0); c = math.cos(ang); s_ = math.sin(ang)
+    w = 0.35 + 0.65 * abs(c)                                                                   # foreshortening as she turns
+    def her(d, col):
+        d.line((cx, fy, cx, fy - h * 0.42), fill=col, width=4)                                  # leg + spindle
+        d.ellipse((cx - 30 * w, fy - h * 0.52, cx + 30 * w, fy - h * 0.36), fill=col)          # tutu
+        d.polygon([(cx - 6 * w, fy - h * 0.46), (cx + 6 * w, fy - h * 0.46), (cx + 5 * w, fy - h * 0.78), (cx - 5 * w, fy - h * 0.78)], fill=col)
+        d.line((cx - 4 * w, fy - h * 0.76, cx - 20 * w, fy - h * 1.0, cx - 4 * w, fy - h * 1.06), fill=col, width=3)   # arms in a ring
+        d.line((cx + 4 * w, fy - h * 0.76, cx + 20 * w, fy - h * 1.0, cx + 4 * w, fy - h * 1.06), fill=col, width=3)
+        d.ellipse((cx - 8, fy - h * 0.94, cx + 8, fy - h * 0.78), fill=col)                    # head
+    shapes(img, lambda d: her(d, (226, 200, 196, 255)), blur=0.6)
+    add_layer(img, lambda d: d.ellipse((cx - 30 * w, fy - h * 0.52, cx + 30 * w, fy - h * 0.36), outline=(255, 255, 255), width=2), 0.25, blur=0.8)
+    # face direction: a dark dot for her painted eyes slides with sin(ang); visible only when facing us-ish
+    if c > -0.2:
+        ex = cx + s_ * 5
+        add_layer(img, lambda d: d.ellipse((ex - 2, fy - h * 0.88, ex + 2, fy - h * 0.85), fill=(60, 20, 30)), -0.6)
+    glow(img, cx, fy - h * 0.5, 40, (200, 210, 255), 0.10)
+
+def _mb_key(img, P, t):
+    """Brass butterfly key on the box's right side; turn = how many turns it has made (fractional = mid-turn)."""
+    kx, ky = MB_KEY; a = P.get("turn", 0.0) * 2 * math.pi
+    sx = math.cos(a)                                                                         # the wings rotate in the side plane
+    def key(d, col):
+        d.rectangle((kx - 10, ky - 4, kx + 8, ky + 4), fill=col)                               # stem out of the box side
+        for s in (-1, 1):
+            wy = ky + s * 22 * sx; d.ellipse((kx + 2, min(ky, wy) - 9, kx + 26, max(ky, wy) + 9), fill=col)
+    shapes(img, lambda d: key(d, (176, 132, 62, 255)), blur=0.6)
+    glow(img, kx + 14, ky - 10 * sx, 8, (255, 220, 150), 0.6)
+
+def _mb_hand(img, P, t):
+    """A long grey arm out of the dark gap between the dresser and the wall (right edge, above the slab): a thin forearm bending at
+    the elbow, a big bony hand whose long jointed fingers pinch the key. hand 0..1 reach, peek 0..1 two eyes in the gap."""
+    hd = P.get("hand", 0.0); pk = P.get("peek", 0.0)
+    if pk > 0.01:
+        for s in (-1, 1): glow(img, 876 + s * 11, 560, 3.0, (255, 252, 235), 1.6 * pk); glow(img, 876 + s * 11, 560, 12, (230, 235, 255), 0.2 * pk)
+    if hd <= 0.01: return
+    kx, ky = MB_KEY; a = P.get("turn", 0.0) * 2 * math.pi; wob = math.sin(a) * 7
+    gx, gy = kx + 46 + (1 - hd) * 120, ky - 34 + wob                                       # wrist / back of the hand
+    F = []
+    for k in range(4):                                                                       # four long fingers fanning down-left onto the key
+        L = (30, 36, 34, 26)[k]; an = math.radians(118 + k * 14); x, y = gx - 20 + k * 4, gy - 10 + k * 8; pts = [(x, y)]
+        for seg, bend in ((1.0, 0), (0.9, 24), (0.75, 30)):
+            an += math.radians(bend); x += math.cos(an) * L * seg; y += math.sin(an) * L * seg; pts.append((x, y))
+        F.append(pts)
+    def arm(d, col, w0):
+        d.line(((CW + 40, 640), (874, 700), (858, 790), (gx + 18, gy - 4)), fill=col, width=w0, joint="curve")     # upper arm, elbow, forearm
+        d.polygon([(gx + 22, gy - 20), (gx - 24, gy - 16), (gx - 22, gy + 30), (gx + 16, gy + 16)], fill=col)          # back of the hand
+        for pts in F:
+            for j_ in range(3):
+                w = max(3, int(w0 * (0.85 - 0.15 * j_))); d.line((pts[j_], pts[j_ + 1]), fill=col, width=w)
+                x_, y_ = pts[j_ + 1]; d.ellipse((x_ - w * 0.6, y_ - w * 0.6, x_ + w * 0.6, y_ + w * 0.6), fill=col)   # knuckles
+        d.line(((gx - 10, gy + 24), (gx - 30, gy + 46), (gx - 48, gy + 50)), fill=col, width=int(w0 * 0.55))     # thumb under the key
+    glow(img, gx - 20, gy + 20, 90, (170, 185, 230), 0.10 * hd)                            # it sits in the moon shaft
+    add_layer(img, lambda d: arm(d, (255, 160, 80), 22), 0.14 * hd, blur=3)                # warm rim from the nightlight below
+    shapes(img, lambda d: arm(d, (8, 8, 11, 255), 20), alpha=min(1, hd * 1.4), blur=2)
+    shapes(img, lambda d: arm(d, (128, 132, 146, 255), 13), alpha=min(1, hd * 1.4), blur=0.7)
+    add_layer(img, lambda d: arm(d, (210, 220, 250), 3), 0.20 * hd, blur=1.0)              # cold highlight down the bones
+    add_layer(img, lambda d: [d.ellipse((p_[-1][0] - 4, p_[-1][1] - 4, p_[-1][0] + 4, p_[-1][1] + 4), fill=(190, 175, 110)) for p_ in F], 0.55 * hd, blur=0.5)
+
+def _mb_gma(img, P, t):
+    """Grandma asleep in her rocking chair by your bed (lower left), shawl and grey bun, knitting in her lap, rim-lit by the window.
+    rock 0..1 sway amount, gmaeyes 0..1 (lids), lips 0..1 (lips moving: she's whispering), gma 0..1 visible."""
+    a = P.get("gma", 1.0)
+    if a <= 0.01: return
+    rk = P.get("rock", 0.25) * math.sin(t * 2 * math.pi / 3.1); ang = rk * 0.06
+    px, py = MB_GMA; ca, sa = math.cos(ang), math.sin(ang)
+    R = lambda x, y: (px + (x - px) * ca - (y - py) * sa, py + (x - px) * sa + (y - py) * ca)
+    def chair(d, col):
+        d.arc((40, 1170, 380, 1290), 10, 170, fill=col, width=12)                              # runner (stays on the floor)
+        for p in ([(90, 1250), (104, 1250), (124, 900), (108, 900)], [(300, 1250), (314, 1250), (300, 1110), (286, 1110)],
+                  [(86, 1100), (330, 1100), (330, 1124), (86, 1124)], [(100, 880), (150, 860), (156, 1100), (110, 1100)]):
+            d.polygon([R(*q) for q in p], fill=col)
+    def her(d, col, skin, hair):
+        b = 2.0 * math.sin(t * 2 * math.pi / 4.4)
+        d.polygon([R(*q) for q in [(150, 935 - b), (180, 925 - b), (250, 940 - b), (282, 1000), (300, 1100), (330, 1180), (180, 1190), (124, 1100), (126, 990)]], fill=col)   # shawl/body, slumped
+        d.line([R(250, 980), R(276, 1060), R(300, 1100)], fill=(54, 44, 64, 255), width=26, joint='curve')   # arm resting toward the lap
+        d.polygon([R(*q) for q in [(170, 940 - b), (250, 945 - b), (230, 990), (186, 990)]], fill=(70, 50, 62, 255))   # shawl fold under the chin
+        d.polygon([R(*q) for q in [(240, 1090), (360, 1100), (370, 1150), (250, 1160)]], fill=(60, 50, 70, 255))                     # lap blanket
+        hx, hy = R(205, 890 - b)
+        d.ellipse((hx - 40, hy - 46, hx + 40, hy + 44), fill=skin)                                # face, tipped forward asleep
+        d.ellipse((hx - 46, hy - 62, hx + 30, hy - 8), fill=hair)                                 # grey hair
+        d.ellipse((hx - 54, hy - 76, hx - 16, hy - 40), fill=hair)                                # bun
+        d.polygon([(hx + 30, hy - 6), (hx + 48, hy + 10), (hx + 30, hy + 14)], fill=skin)         # nose (3/4 toward the box)
+    shapes(img, lambda d: chair(d, (12, 9, 9, 255)), alpha=a, blur=0.8)
+    shapes(img, lambda d: her(d, (44, 36, 54, 255), (128, 98, 88, 255), (150, 150, 162, 255)), alpha=a, blur=0.8)
+    glow(img, R(205, 890)[0] + 30, R(205, 890)[1] + 10, 60, (255, 150, 80), 0.05 * a)                     # faint warm on her cheek
+    hx, hy = R(205, 890)
+    # knitting needles + yarn in the lap, catching the moon
+    add_layer(img, lambda d: (d.line(R(250, 1110) + R(330, 1060), fill=(210, 215, 235), width=3), d.line(R(262, 1118) + R(338, 1080), fill=(210, 215, 235), width=3)), 0.5 * a, blur=0.8)
+    add_layer(img, lambda d: d.line((hx - 4, hy - 4, hx + 30, hy - 6), fill=(230, 235, 255), width=2), 0.25 * a, blur=0.6)   # glasses glint
+    ey = P.get("gmaeyes", 0.0); lp_ = P.get("lips", 0.0)
+    if ey < 0.5:
+        add_layer(img, lambda d: d.arc((hx - 2, hy - 8, hx + 22, hy + 6), 20, 160, fill=(60, 30, 26), width=4), a, blur=0.6)
+    else:
+        shapes(img, lambda d: d.ellipse((hx + 2, hy - 10, hx + 22, hy + 4), fill=(232, 226, 214, 255)), alpha=a)
+        shapes(img, lambda d: d.ellipse((hx + 12, hy - 7, hx + 20, hy + 1), fill=(30, 20, 16, 255)), alpha=a)
+    mo = 2 + 7 * lp_ * (0.5 + 0.5 * math.sin(t * 17))
+    shapes(img, lambda d: d.ellipse((hx + 6, hy + 20, hx + 24, hy + 20 + mo), fill=(70, 30, 30, 255)), alpha=a, blur=0.5)
+    add_layer(img, lambda d: d.arc((hx - 46, hy - 62, hx + 40, hy + 44), 190, 300, fill=(200, 215, 255), width=5), 0.55 * a, blur=1.5)   # moon rim
+    add_layer(img, lambda d: d.line(R(130, 960) + R(120, 1100), fill=(200, 215, 255), width=4), 0.35 * a, blur=2)
+
+def sc_musicbox(P, t):
+    """Your bedroom at 2:20 AM, POV from your bed: Grandma asleep in the rocking chair (lower left, rim-lit by the moon window above
+    her), the dresser across the room with Grandma's walnut music box open on top (lid mirror, little ballerina, brass key on its right
+    side), a warm plug-in nightlight low by the dresser, your blanket edge in the foreground.
+    Params: play 0..1 (the dancer spins: speed), face 0..1 (she stops turned toward the chair), turn (key turns made, float),
+    hand 0..1 (a long grey arm out of the gap behind the dresser, on the key), mirror 0..1 (a face in the lid mirror), gma, gmaeyes,
+    lips, rock, shake."""
+    img = _mb_static().copy()
+    _mb_lid(img, P, t)
+    pl = P.get("play", 0.0); fc = P.get("face", 0.0)
+    spin = (t * 2.6 * pl) % (2 * math.pi)
+    P = dict(P); P["_ang"] = spin * (1 - fc) + (-math.pi / 2 + 0.25) * fc
+    _mb_dancer(img, P, t)
+    _mb_key(img, P, t)
+    _mb_hand(img, P, t)
+    _mb_gma(img, P, t)
+    particles(img, t, "dust", 45, (120, 600, 760, 1150), seed=81, col=(200, 215, 255), s=0.35)      # dust in the moon shaft
+    br = math.sin(t * 1.3) * 3                                                                     # your blanket, breathing (fg depth)
+    shapes(img, lambda d: (d.ellipse((-120, 1440 + br, 520, 1820 + br), fill=(30, 26, 40, 255)), d.ellipse((380, 1470 + br, 1040, 1840 + br), fill=(26, 22, 36, 255))), blur=4)
+    add_layer(img, lambda d: d.arc((-120, 1440 + br, 520, 1820 + br), 200, 320, fill=(170, 185, 240), width=5), 0.22, blur=3)
+    fog(img, t, 0.03)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

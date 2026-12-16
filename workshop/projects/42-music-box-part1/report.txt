@@ -1,0 +1,13 @@
+FILE       42-music-box-part1.mp4: 1080x1920, 30 fps, 1288 frames, 42.93 s
+BLANK      none
+FLASHES    none
+FROZEN     none
+LOW MOTION none
+CUTS       18 cuts, 19 shots, average shot 2.26 s (shortest 1.67, longest 3.27)
+           cut frames: f71, f141, f236, f316, f385, f442, f499, f554, f629, f679, f730, f802, f859, f917, f1015, f1088, f1144, f1199
+MOTION     average change per frame 2.52 (0 = still, above 3 = busy), busiest f554
+LOOK HINTS tonal range 165 of 255 (under about 110 on most frames often means flat light); 0% of the frame is perfectly flat fill (over about 35% often means no texture)
+           these are hints. Look at the sheet before deciding.
+SOUND      present, loudness -14.9 LUFS (about -14 is the usual target), peak -0.6 dB
+
+RESULT     nothing broken was found. Now look at the sheet and the frames around each action.

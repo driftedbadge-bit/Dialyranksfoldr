@@ -78,3 +78,9 @@ Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use 
 2b. Night Drive Part 1 (#41, rendered by the overlapping 15:29 run, new `backseat` car scene): posts 170+ min after Door Seventeen (~22:20 UTC). Vote BLINK BACK / GRAB THE WHEEL. Backlog is 3: no new renders until it's under 2.
 3. Two Rings P3 / Pickle P4 / Window Heart P2 if votes come in; else the next fresh Part 1 (new location).
 4. Winter solstice Part 1 for Dec 20-21, then Christmas Eve "Santa's Note" Dec 23-24.
+
+## 2026-12-16 21:00 UTC queue update
+1. Night Drive Part 1 (rendered, pending): first run after ~22:23 UTC.
+2. Music Box Part 1 (#42, RENDERED this run, new `musicbox` scene, Grandma's three-turn ritual): posts 170+ min after Night Drive (~01:15 UTC Dec 17). Vote CLOSE THE LID / WAKE GRANDMA.
+3. Part 2 of anything whose vote comes in (Door 17 TAPE/WAKE, Stair Count SHUT/YELL, Night Drive, Music Box); else winter solstice 'longest night' Part 1 for Dec 20-21, then Christmas Eve "Santa's Note" Dec 23-24.
+4. Hook-formula variety: the last 5 Part 1s all used "Don't X. <Parent>'s asleep, but Y." Try a different formula (e.g. the Secret Knock "Only <parent> knows X. <Parent> is <away>." shape) on the solstice Reel to test if the repeat is wearing out (Window Heart flopped on IG).

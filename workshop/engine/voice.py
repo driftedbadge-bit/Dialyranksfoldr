@@ -39,6 +39,9 @@ VOICES = {
     # a real DAD speaking (2026-12-16, Glass Pickle P3): the narrator is am_michael (male), so Dad's own whispered line needs a different,
     # older/deeper male voice or viewers can't tell narrator from Dad. am_onyx, a touch slower, soft high-shelf cut + small room, no pitch shift.
     "dad": ("am_onyx", 0.88, "highpass=f=80,treble=g=-4:f=5500,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.3:22:0.12"),
+    # GRANDMA speaking (2026-12-16, Music Box P1): an older, softer female voice that is clearly not the narrator or Mom; af_nicole
+    # (breathy) at a slow pace + the same soft family-member chain, no pitch shifting.
+    "grandma": ("af_nicole", 0.84, "highpass=f=90,treble=g=-2:f=6000,acompressor=threshold=-20dB:ratio=2.5:makeup=3,aecho=0.8:0.3:25:0.12"),
     # quiet breathy double just under the monster voice
     "whisper": ("af_nicole", 0.8, "rubberband=pitch=0.9,highpass=f=1400,aecho=0.6:0.5:60:0.3,volume=0.3"),
 }
@@ -341,7 +344,7 @@ def speak(text, kind="narrator", speed=None):
     text = clean(text)
     key = (text, kind, speed)
     if key not in _cache:
-        own = ("monster", "mom", "dad")   # kinds with their own voice + pace
+        own = ("monster", "mom", "dad", "grandma")   # kinds with their own voice + pace
         a = _render(text, kind if kind in own else "narrator", speed if kind not in own else None)
         if kind == "monster":
             b = _render(text, "whisper")
