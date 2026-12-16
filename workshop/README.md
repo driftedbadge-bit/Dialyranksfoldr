@@ -393,3 +393,13 @@ RULE from this: fresh Part 1s aim at ~32-38 s total (narration ~80-95 words), no
 - Now `_fw_mom()` draws her live, ~1.6x bigger: hair fanned on a big pale pillow, nightlit face in profile with a closed-eye line
   and relaxed mouth, a blanket lying along the bed, a shoulder hump that rises and falls (~12 breaths/min), nightlight rim lines.
   mom=0 leaves the made bed + pillow (no blanket blob). Rule: a parent who is "asleep in frame" must read as a person at phone size.
+
+## Christmas Eve living-room scene `hearth` (2026-12-16 10:40 UTC, for Santa's Note Part 1, Dec 23-24)
+noir.py `sc_hearth`: one warm key (a dying, unevenly flickering fire under a mantel of three stockings), a cold counter-tone window
+with snow, Mom asleep on the couch under a red plaid blanket (face lit by the fire, breathing shoulder, Santa hat on the couch back),
+and a foreground coffee table: cookie plate, milk, Santa's note with a pen. Params: embers, mom, momeyes, note (handwriting revealed
+letter by letter), lines [...], sign (Mom's tiny reindeer doodle), pen (writing by itself, wiggles while `writing`), hand (long grey
+fingers on the pen), bite (a bite with too many small teeth marks), figure + feyes (a thin thing folded inside the firebox),
+stockings (sway), snow. view="note" = close-up of the card (dimmed paper so bloom doesn't blow it out) + the bitten cookie at the
+bottom edge. Test sheet: projects/38-santas-note-part1/hearth-scene-test.jpg. Not yet in SCENE_AMB (add "hearth": "house" or a
+fire-crackle bed when the story is rendered).

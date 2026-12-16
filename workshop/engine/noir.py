@@ -3227,10 +3227,174 @@ def sc_fogwindow(P, t):
     return img
 
 
+# ------------------------------------------------------------------ hearth (Christmas Eve living room, Santa's note)
+@lru_cache(maxsize=1)
+def _hh_static():
+    """Static layers: warm-dark living-room wall, brick fireplace + mantel, the couch (Mom drawn live), a frosted window top right."""
+    img = room((26, 18, 18), (9, 7, 9), (12, 9, 9))
+    # frosted window, top right: cold blue night + falling snow is drawn live (a cool counter-tone, not a second key)
+    window(img, 640, 250, 840, 560, 0.0, moon=0.35, snow=False)
+    def hearth(d):
+        d.rectangle((70, 690, 500, 735), fill=(40, 26, 20, 255))                    # mantel shelf
+        d.rectangle((105, 735, 465, FLOORY), fill=(46, 22, 18, 255))                 # brick surround
+        d.rectangle((170, 880, 400, FLOORY), fill=(6, 4, 4, 255))                    # firebox mouth
+        d.rectangle((60, FLOORY - 10, 510, FLOORY + 20), fill=(30, 22, 20, 255))     # hearthstone
+    shapes(img, hearth, blur=0.8)
+    def bricks(d):                                                                     # mortar lines, faint
+        for r, y in enumerate(range(745, FLOORY, 34)):
+            d.line((105, y, 170, y), fill=(70, 40, 32), width=2); d.line((400, y, 465, y), fill=(70, 40, 32), width=2)
+            if y < 880: d.line((170, y, 400, y), fill=(70, 40, 32), width=2)
+    add_layer(img, bricks, 0.25, blur=0.8)
+    # mantel things: a clock + a small framed photo (silhouettes)
+    shapes(img, lambda d: (d.rounded_rectangle((300, 620, 360, 690), 10, fill=(20, 14, 12, 255)), d.rectangle((120, 630, 180, 690), fill=(18, 13, 12, 255))))
+    # couch, right side: back, seat, left armrest (Mom's head rests on it)
+    def couch(d):
+        d.rounded_rectangle((540, 930, CW + 40, 1090), 40, fill=(34, 26, 34, 255))   # back cushions
+        d.rounded_rectangle((520, 1060, CW + 40, 1250), 26, fill=(28, 21, 28, 255))  # seat + front
+        d.rounded_rectangle((500, 990, 590, 1250), 34, fill=(36, 27, 36, 255))       # left arm
+    shapes(img, couch, blur=1.0)
+    return img
+
+def _hh_fire(P, t):
+    """Ember brightness with a slow uneven flicker (the room's only warm key)."""
+    e = P.get("embers", 1.0)
+    return e * (0.82 + 0.10 * math.sin(t * 7.1) + 0.06 * math.sin(t * 13.7 + 1) + 0.04 * math.sin(t * 23.3 + 2))
+
+def _hh_mom(img, P, t, fk):
+    a = P.get("mom", 1.0)
+    if a <= 0.01: return
+    b = 3.0 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 5.0)); ey = P.get("momeyes", 0.0)
+    def her(d):
+        d.ellipse((500, 930, 612, 1012), fill=(36, 22, 18, 255))                       # hair spilling over the armrest
+        d.ellipse((548, 944, 628, 1024), fill=(206, 150, 114, 255))                   # face, turned to the fire
+        d.ellipse((524, 1000, 560, 1024), fill=(206, 150, 114, 255))                  # chin
+        d.rounded_rectangle((600, 990 - b, CW + 30, 1100), 34, fill=(120, 40, 44, 255))    # red plaid blanket over her
+        d.ellipse((600, 970 - b, 700, 1050 - b), fill=(126, 44, 48, 255))             # shoulder (breathes)
+        d.ellipse((610, 1040, 670, 1080), fill=(206, 150, 114, 255))                  # her hand on the blanket edge
+        d.polygon([(790, 935), (842, 850), (868, 938)], fill=(170, 24, 30, 255))       # Santa hat on the couch back
+        d.ellipse((830, 836, 858, 864), fill=(230, 226, 220, 255)); d.rectangle((784, 926, 872, 942), fill=(230, 226, 220, 255))
+    shapes(img, her, alpha=a, blur=0.8)
+    add_layer(img, lambda d: [d.line((xx, 1000 - b, xx - 10, 1096), fill=(255, 150, 120), width=3) for xx in range(650, CW, 46)], 0.12 * a, blur=0.8)
+    if ey < 0.5:
+        add_layer(img, lambda d: (d.arc((560, 966, 588, 980), 20, 160, fill=(50, 26, 20), width=5),
+                                  d.arc((548, 996, 568, 1006), 20, 160, fill=(120, 60, 50), width=3)), a, blur=0.6)   # closed eye + mouth
+    else:
+        eyes(img, 586, 974, 46, (ey - 0.5) * 2 * a, col=(255, 240, 220))
+    add_layer(img, lambda d: (d.arc((548, 944, 628, 1024), 120, 250, fill=(255, 170, 100), width=5),
+                              d.arc((600, 970 - b, 700, 1050 - b), 150, 260, fill=(255, 160, 90), width=4)), 0.7 * a * fk, blur=1.2)
+
+def _hh_note(img, P, t, x0, y0, x1, y1, fs, paper=(214, 196, 160)):
+    """The note card: cream paper, handwriting revealed letter by letter (note 0..1), a tiny reindeer doodle signature (sign 0..1).
+    Returns the (x, y) of the writing head so the pen can follow it."""
+    lines = P.get("lines", ["Dear Santa,", "Thank you for", "staying up."])
+    shapes(img, lambda d: d.polygon([(x0, y0 + 8), (x1, y0), (x1 + 6, y1), (x0 + 4, y1 + 8)], fill=paper + (255,)), blur=0.8)
+    try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", fs)
+    except Exception: f = ImageFont.load_default()
+    total = sum(len(l) for l in lines); k = int(round(P.get("note", 1.0) * total)); head = (x0 + 20, y0 + 20)
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); used = 0
+    for i, l in enumerate(lines):
+        if used >= k: break
+        part = l[:max(0, k - used)]; used += len(l)
+        tx, ty = x0 + (x1 - x0) * 0.08, y0 + (y1 - y0) * 0.10 + i * fs * 1.35
+        d.text((tx, ty), part, font=f, fill=(40, 30, 60, 255)); head = (tx + f.getlength(part), ty + fs * 0.8)
+    a = np.asarray(lay, np.float32) / 255; m = a[..., 3:4]
+    img[:] = img * (1 - m) + a[..., :3] * m
+    sg = P.get("sign", 0.0)
+    if sg > 0:                                                                        # Mom's tiny reindeer: head, antlers, nose
+        rx, ry = x1 - (x1 - x0) * 0.22, y1 - (y1 - y0) * 0.2; r = fs * 0.45
+        shapes(img, lambda d: (d.ellipse((rx - r, ry - r * 0.8, rx + r, ry + r), outline=(40, 30, 60, 255), width=max(2, fs // 14)),
+                               d.line((rx - r * 0.5, ry - r * 0.7, rx - r * 1.1, ry - r * 1.8), fill=(40, 30, 60, 255), width=max(2, fs // 14)),
+                               d.line((rx + r * 0.5, ry - r * 0.7, rx + r * 1.1, ry - r * 1.8), fill=(40, 30, 60, 255), width=max(2, fs // 14)),
+                               d.ellipse((rx - r * 0.25, ry + r * 0.35, rx + r * 0.25, ry + r * 0.85), fill=(190, 30, 30, 255))), alpha=sg)
+    return head
+
+def _hh_pen(img, P, t, hx, hy, sc):
+    """The pen writing on its own (pen 0..1), or held by long grey fingers (hand 0..1). Wiggles while it writes."""
+    pn = P.get("pen", 0.0); hd = P.get("hand", 0.0)
+    if pn <= 0.01 and hd <= 0.01: return
+    w = P.get("writing", 1.0); jx = math.sin(t * 31) * 4 * sc * w; jy = math.sin(t * 23 + 1) * 3 * sc * w
+    px, py = hx + jx, hy + jy
+    shapes(img, lambda d: (d.line((px, py, px + 70 * sc, py - 150 * sc), fill=(18, 18, 22, 255), width=int(10 * sc)),
+                           d.polygon([(px - 3 * sc, py + 2 * sc), (px + 6 * sc, py - 14 * sc), (px - 6 * sc, py - 12 * sc)], fill=(200, 190, 150, 255))),
+           alpha=max(pn, hd), blur=0.6)
+    if hd > 0.01:                                                                     # long pale-grey fingers wrapped round it
+        def fingers(d, col, wd):
+            for k, (ox, oy, ln) in enumerate(((20, -60, 170), (34, -78, 210), (48, -94, 230), (60, -108, 200))):
+                d.line((px + ox * sc, py + oy * sc, px + (ox + ln * 0.75) * sc, py + (oy - ln * 0.9) * sc), fill=col, width=int(wd * sc), joint="curve")
+            d.line((px + 10 * sc, py - 40 * sc, px + 120 * sc, py + 10 * sc), fill=col, width=int(wd * sc))   # thumb
+        shapes(img, lambda d: fingers(d, (70, 70, 80, 255), 24), alpha=hd, blur=1.0)
+        add_layer(img, lambda d: fingers(d, (255, 150, 80), 4), 0.25 * hd, blur=2)
+
+def sc_hearth(P, t):
+    """Christmas Eve living room at 2-3 AM. view="room": the dying fire (the one warm source) under a mantel of stockings, Mom asleep on
+    the couch under a plaid blanket (Santa hat on the arm), and in the foreground the coffee table: cookie plate, milk, Santa's note
+    with a pen. view="note": close-up of the note card being written + the bitten cookie at the bottom edge.
+    Params: embers 0..1, mom 0..1, momeyes 0..1, note 0..1 (handwriting revealed), lines [..], sign 0..1, pen 0..1, hand 0..1,
+    writing 0..1 (pen wiggle), bite 0..1 (a bite with too many small teeth marks), figure 0..1 + feyes 0..1 (a tall thin thing
+    folded up inside the firebox), stockings 0..1 (sway), snow 0..1."""
+    view = P.get("view", "room"); fk = _hh_fire(P, t)
+    if view == "note":
+        img = canvas((30, 20, 16), (12, 8, 8))
+        shapes(img, lambda d: d.rectangle((0, 980, CW, CH), fill=(40, 26, 18, 255)))                       # table top
+        glow(img, 120, 1500, 700, (255, 140, 60), 0.35 * fk)                                               # fire spill from the left
+        hx, hy = _hh_note(img, P, t, 110, 560, 800, 1060, 66, paper=(132, 116, 92))
+        glow(img, 120, 900, 500, (255, 140, 60), 0.12 * fk)
+        bt = P.get("bite", 0.0)                                                                            # plate + cookie, bottom edge
+        shapes(img, lambda d: (d.ellipse((160, 1240, 760, 1560), fill=(118, 116, 120, 255)), d.ellipse((260, 1290, 660, 1500), fill=(120, 78, 42, 255))), blur=1)
+        if bt > 0.01:
+            cx, cy, R = 600, 1330, 110 * bt
+            shapes(img, lambda d: d.ellipse((cx - R, cy - R * 0.8, cx + R, cy + R * 0.8), fill=(118, 116, 120, 255)), blur=0.6)
+            for i in range(14):                                                                            # too many tiny teeth marks
+                a = math.pi * (0.55 + i / 13 * 0.95)
+                shapes(img, lambda d, a=a: d.polygon([(cx + math.cos(a) * R, cy + math.sin(a) * R * 0.8),
+                                                      (cx + math.cos(a + 0.06) * R * 1.12, cy + math.sin(a + 0.06) * R * 0.9),
+                                                      (cx + math.cos(a + 0.12) * R, cy + math.sin(a + 0.12) * R * 0.8)], fill=(118, 116, 120, 255)), alpha=bt)
+        _hh_pen(img, P, t, hx, hy, 1.6)
+        particles(img, t, "dust", 20, (0, 0, CW, CH), seed=61, col=(255, 190, 140), s=0.25)
+        fog(img, t, 0.02)
+        return img
+    img = _hh_static().copy()
+    glow(img, 285, 1180, 120, (255, 120, 40), 0.9 * fk); glow(img, 285, 1100, 420, (255, 120, 50), 0.38 * fk, sy=0.8)   # the fire
+    add_layer(img, lambda d: [d.ellipse((190 + i * 24, 1196 + (i % 3) * 6, 214 + i * 24, 1226 + (i % 3) * 6), fill=(255, 90 + (i * 37) % 80, 20)) for i in range(9)], 0.9 * fk, blur=3)
+    if P.get("snow", 1.0) > 0: particles(img, t, "snow", 22, (640, 250, 840, 560), seed=71, col=(220, 230, 255), s=0.5)
+    # stockings on the mantel, lit from below by the embers, swaying a hair
+    sw = P.get("stockings", 0.2)
+    for i, (sx, col) in enumerate(((150, (150, 28, 32)), (270, (30, 90, 50)), (390, (150, 28, 32)))):
+        o = math.sin(t * 1.1 + i) * 6 * sw
+        shapes(img, lambda d, sx=sx, col=col, o=o: (d.rectangle((sx - 30 + o, 735, sx + 30 + o, 860), fill=col + (255,)),
+                                                    d.ellipse((sx - 40 + o, 830, sx + 52 + o, 900), fill=col + (255,)),
+                                                    d.rectangle((sx - 34 + o, 730, sx + 34 + o, 760), fill=(220, 214, 205, 255))), blur=1.0)
+        add_layer(img, lambda d, sx=sx, o=o: d.arc((sx - 40 + o, 830, sx + 52 + o, 900), 20, 160, fill=(255, 150, 70), width=5), 0.5 * fk, blur=2)
+    # the thing folded inside the firebox
+    fg = P.get("figure", 0.0)
+    if fg > 0.01:
+        shapes(img, lambda d: (d.ellipse((215, 905, 355, 1010), fill=(8, 6, 6, 255)),
+                               d.polygon([(205, 980), (365, 980), (380, 1200), (190, 1200)], fill=(8, 6, 6, 255)),
+                               d.line((200, 1010, 150, 1235), fill=(8, 6, 6, 255), width=16), d.line((370, 1010, 430, 1235), fill=(8, 6, 6, 255), width=16)),
+               alpha=fg, blur=1.5)
+        add_layer(img, lambda d: d.arc((215, 905, 355, 1010), 200, 340, fill=(255, 120, 50), width=4), 0.5 * fg * fk, blur=2)
+        eyes(img, 285, 965, 70, P.get("feyes", 0.0) * fg)
+    _hh_mom(img, P, t, fk)
+    glow(img, 600, 1040, 220, (255, 130, 60), 0.10 * fk)                                     # fire spill on the couch
+    # foreground coffee table (closest layer, big, warm-lit rim)
+    shapes(img, lambda d: (d.ellipse((40, 1330, 860, 1470), fill=(30, 20, 16, 255)), d.rectangle((90, 1400, 810, CH), fill=(18, 12, 10, 255))), blur=1.2)
+    add_layer(img, lambda d: d.arc((40, 1330, 860, 1470), 180, 300, fill=(255, 140, 60), width=6), 0.45 * fk, blur=3)
+    shapes(img, lambda d: (d.ellipse((110, 1340, 360, 1400), fill=(196, 196, 202, 255)), d.ellipse((150, 1348, 320, 1390), fill=(150, 104, 60, 255))), blur=0.8)
+    bt = P.get("bite", 0.0)
+    if bt > 0.01: shapes(img, lambda d: d.ellipse((270 - 40 * bt, 1340, 330 + 30 * bt, 1376), fill=(196, 196, 202, 255)), blur=0.8)
+    shapes(img, lambda d: (d.rounded_rectangle((390, 1250, 450, 1385), 8, fill=(226, 226, 230, 255)),), blur=0.8)          # milk
+    glow(img, 420, 1300, 40, (255, 220, 190), 0.2 * fk)
+    hx, hy = _hh_note(img, P, t, 500, 1320, 720, 1400, 17)
+    _hh_pen(img, P, t, hx, hy, 0.45)
+    particles(img, t, "dust", 18, (60, 700, 520, 1240), seed=59, col=(255, 160, 80), s=0.35)   # sparks drifting up the chimney mouth
+    fog(img, t, 0.02, col=(140, 110, 100))
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
