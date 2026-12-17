@@ -856,3 +856,7 @@
 - ENGINE: hookvariety holds() now ranks hook formulas by average watch as % of the Reel's real length (ffprobe), not raw seconds; holds.csv updated + ODK3 row. Result: other 56.7 %, only-knows 37.6 %, dont-asleep-but 36.3 %, dont-other 30.3 %, timestamp 27.8 %. README "hookvariety: watch % of Reel length". directed: n/a (no render).
 - Trend scan (trends.md 09:40): no new early premise. comments_to_post: nothing verified, nothing added.
 - Pending Instagram (backlog 2, full): 1) videos/44-top-bunk-part1.mp4 at the first run after ~10:12 UTC (caption captions/44-top-bunk-part1.txt; first comment + YouTube title in the 02:29 entry); 2) videos/45-door-gap-part1.mp4 170+ min after Top Bunk (caption + first comment + YouTube title in the 05:29 entry). Longest Night #46 prepped (render after Top Bunk posts, hold for Dec 20-21); Santa's Note Dec 23-24.
+
+- 2026-12-17 ~10:29 UTC run (00:29 HST Dec 17, POST run: last Reel ODK3 07:23 UTC, 186 min at start).
+- 2026-12-17 10:30 UTC | Instagram | REEL | Top Bunk Part 1 (backlog) | videos/44-top-bunk-part1.mp4 raw@4eba29a | media 18156752509545121, is_ai_generated false, thumb_offset 1500 | first comment 18506772988105060 ("Her arm's still swinging an inch from your face, and the slats just creaked like it rolled over. KNOCK or RUN? One word, Part 2 follows the winner.")
+- 2026-12-17 10:31 UTC | YouTube | UPLOAD | Top Bunk Part 1 | 1hLii1uMIho public cat 24, title "You knock back twice. But your sister moved out in August #shorts"
