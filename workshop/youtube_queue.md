@@ -58,4 +58,5 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 50 | Door Gap Part 1 (horror, Instagram 2026-12-17 13:33 UTC, media 18114603611192031) | videos/45-door-gap-part1.mp4 | uploaded: HP9uu3c7pfs (2026-12-17 ~13:34 UTC, public, cat 24) |
 | 51 | Three Pats Part 1 (horror, Instagram 2026-12-17 16:31 UTC, media 18262386226308001) | videos/47-three-pats-part1.mp4 | uploaded: yr9VWiDiobk (2026-12-17 ~16:32 UTC, public, cat 24) |
 | 52 | Flag's Up Part 1 (horror, Instagram 2026-12-17 19:31 UTC, media 18121986734088603) | videos/49-flags-up-part1.mp4 | uploaded: xDf5gryXQQY (2026-12-17 ~19:32 UTC, public, cat 24) |
+| 53 | Locked Up Tight Part 1 (horror, Instagram 2026-12-17 22:31 UTC, media 18032389556872792) | videos/50-locked-up-tight-part1.mp4 | uploaded: i3dhwWKg4GY (2026-12-17 ~22:32 UTC, public, cat 24) |
 | - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |
