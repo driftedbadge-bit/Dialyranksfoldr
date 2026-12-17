@@ -20,7 +20,9 @@ FORMULAS = [
     ("dont-asleep-but", re.compile(r"^don'?t .+?\. .+?(?:'s| is) asleep, but ", re.I)),
     ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:at work|away|outside|upstairs|not back|on a plane)", re.I)),
     ("dont-other", re.compile(r"^don'?t ", re.I)),
-    ("only-knows", re.compile(r"^only (?:your )?\w+ (?:knows|puts|does|sets|rings|winds|turns|says|reads|hums|sings)", re.I)),
+    # 2026-12-17 08:30: was a fixed verb list, so "Only Dad hangs..." / "Only you and Mom keep..." fell through to
+    # "other" and the streak check undercounted only-knows. Any "Only <who> <verb>" opener counts now.
+    ("only-knows", re.compile(r"^only (?:your |you and )?(?:\w+ )?(?:mom|dad|grandma|grandpa|sister|brother|\w+) \w+s?\b", re.I)),
     ("you-voted", re.compile(r"^you (?:voted|ran|hid)", re.I)),
     ("timestamp", re.compile(r"^\d{1,2}(?::\d\d)? ?(?:am|pm)", re.I)),
     ("is-but-away", re.compile(r"\.\.\. but (?:she|he)'s|but (?:she|he)'s on a", re.I)),
@@ -56,6 +58,27 @@ def hook_of(st):
     return ""
 
 
+def holds(path=os.path.join(os.path.dirname(__file__), "..", "holds.csv")):
+    """2026-12-17: mean Instagram average watch (s) per hook formula, from holds.csv (update it with each stats pull).
+    Steers the next hook toward the formula that HOLDS, not just away from repeats."""
+    import csv
+    import stories
+    if not os.path.exists(path):
+        return {}
+    hooks = {(st.get("slug"), int(st.get("part", 1))): hook_of(st) for st in stories.STORIES}
+    agg = {}
+    for r in csv.DictReader(open(path)):
+        h = hooks.get((r["slug"], int(r["part"])))
+        if not h:
+            continue
+        agg.setdefault(formula(h), []).append(float(r["ig_avg_watch_s"]))
+    if agg:
+        print("\nIG average watch by formula (holds.csv):")
+        for f, v in sorted(agg.items(), key=lambda kv: -sum(kv[1]) / len(kv[1])):
+            print(f"  {f:16s} {sum(v)/len(v):5.1f} s  (n={len(v)})")
+    return agg
+
+
 def main(argv):
     import stories
     full = [(st.get("slug", "?"), st.get("part", 1), hook_of(st), scene_of(st), who_of(hook_of(st) + " " + " ".join(sh.get("say", "") for sh in st.get("shots", [])[:2])))
@@ -76,6 +99,7 @@ def main(argv):
             break
         streak += 1
     print(f"\nPart 1 streak: {streak} in a row with '{streak_f}'")
+    holds()
     if len(argv) > 1:
         cand = argv[1]
         f = formula(cand)

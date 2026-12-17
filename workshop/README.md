@@ -568,3 +568,8 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 
 ## queuesync: Reels posted outside the pipeline (2026-12-17 07:29 run)
 `python3 engine/queuesync.py [--yt-ids id1,id2]` cross-checks videos/*.mp4 against youtube_queue.md and log.md: MISSING = posted on Instagram but no queue row (catches user-approved posts from other chats, like the Only Dad Knows series), UNTRACK = a file nothing logged, ok = pending backlog. Exit 1 when something needs a row. First run found 6 gaps (ODK #1 P1-P3, #2, #3, the private compilation); rows added. Run it every run before the YouTube upload step.
+
+## hookvariety: only-knows fix + watch-by-formula (2026-12-17 08:30)
+- The only-knows regex used a fixed verb list, so "Only Dad hangs the stockings" and "Only you and Mom keep this candle lit" counted as "other" and the streak check missed them. Any "Only <who> <verb>" opener now counts.
+- New workshop/holds.csv (slug, part, IG views, IG average watch s). hookvariety prints mean IG average watch per hook formula from it. Update the rows with each stats pull. As of 17 Dec: other (Secret Knock) 19.5 s, only-knows 16.2, dont-asleep-but 15.1, dont-other 13.8, timestamp 11.2 (weakest: avoid timestamp openers).
+- Current Part 1 streak = 2x only-knows (Longest Night, ODK3 stocking): the next fresh Part 1 must use a different formula.
