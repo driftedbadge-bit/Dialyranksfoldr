@@ -632,3 +632,9 @@ alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/cre
 - eyescheck.norm: possessive "'s" now compares equal to plural "s" ("flag's" vs whisper's "flags" was a false FAIL).
 - Real catch from eyescheck: "or wake Grandpa?" was heard as "wait Grandpa" (k swallowed by the following g). Vote words must not sit
   in a k+g / t+d style cluster: "wake up Grandpa" fixes it. Check vote lines first when eyescheck flags a word.
+
+## Keep box (2026-12-17 18:29 UTC)
+- film2 shot key `keep=(x0, y0, x1, y1)` in scene pixels (noir CW 900 x CH 1600): the camera slides just enough that this box stays fully
+  in frame through every auto-cut detail beat (x1.42 zoom + 8% side shift in the first 15 s), punch-in and shake. Ignored if wider than the view.
+- Why: eyescheck CLIP on Longest Night: the stove clock's "AM" was cut off on the hook + loop detail beats (in-world proof text cropped
+  = looks sloppy). Use `keep` on any shot whose proof is readable in-world text (clocks, caller ID, tags, notes) near a frame edge.

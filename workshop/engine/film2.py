@@ -352,6 +352,13 @@ def frame_at(story, P, total, t, fi):
         a = 26 * math.exp(-tl * 3) + 3; cx += math.sin(t * 57) * a; cy += math.cos(t * 43) * a
     ww, hh = noir.CW / z, noir.CH / z
     x0 = min(max(cx - ww / 2, 0), noir.CW - ww); y0 = min(max(cy - hh / 2, 0), noir.CH - hh)
+    # KEEP BOX (2026-12-17 18:29): shot key keep=(x0, y0, x1, y1) in scene pixels = something that must stay fully in frame through
+    # every auto-cut beat / punch / shake (eyescheck CLIP: Longest Night's stove clock lost its "AM" on the detail beats). The
+    # framing slides just enough to contain it; if the box is wider than the view it is ignored.
+    kb = sh.get("keep")
+    if kb:
+        if kb[2] - kb[0] <= ww: x0 = min(max(min(x0, kb[0]), kb[2] - ww), noir.CW - ww); x0 = max(x0, 0)
+        if kb[3] - kb[1] <= hh: y0 = min(max(min(y0, kb[1]), kb[3] - hh), noir.CH - hh); y0 = max(y0, 0)
     M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
     fr = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     fr = boil(fr, fi)

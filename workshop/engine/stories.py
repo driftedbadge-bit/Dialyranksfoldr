@@ -1251,11 +1251,11 @@ SOLSTICE = dict(
     outro="Comment one word. lit, or wake. Follow so Part 2 lands in your feed.",
     shots=[
         dict(scene="solstice", hook="Only you and Mom keep this candle lit. It's 9:40 AM, still dark.", card="9:40 AM. STILL NO SUN.",
-             cam=[1.3, 1.4, 0.62, 0.62], fx=["shake"], sfx=["candle_gutter"], p=dict(clock="9:40", eyes=0.6)),
+             cam=[1.3, 1.4, 0.62, 0.62], keep=(612, 922, 884, 1018), fx=["shake"], sfx=["candle_gutter"], p=dict(clock="9:40", eyes=0.6)),
         dict(scene="solstice", text="It keeps the long night outside, Mom says.", cam=[1.5, 1.65, 0.4, 0.82], p=dict(clock="11:58", ampm="PM")),
         dict(scene="solstice", text="At seven twenty-one, sun's up. You blow it out.", cam=[1.6, 1.8, 0.72, 0.6], p=dict(clock="7:21", dawn=1)),
         dict(scene="solstice", text="Tonight she fell asleep at four.", cam=[1.9, 2.05, 0.3, 0.85], sfx=["cloth"], p=dict(clock="4:02")),
-        dict(scene="solstice", text="It's nine forty... and the yard's still black.", cam=[1.5, 1.7, 0.45, 0.45], sfx=["tick"], p=dict(clock="9:40", eyes=[0, 0.8])),
+        dict(scene="solstice", text="It's nine forty... and the yard's still black.", cam=[1.5, 1.7, 0.45, 0.45], keep=(612, 922, 884, 1018), sfx=["tick"], p=dict(clock="9:40", eyes=[0, 0.8])),
         dict(scene="solstice", text="Then, from the window... Mom's voice.", cam=[1.7, 1.9, 0.48, 0.5], fx=["red"], p=dict(clock="9:40", eyes=1)),
         dict(scene="solstice", say="Blow it out, baby. It's morning.", voice="mom", cam=[1.9, 2.1, 0.48, 0.55], fx=["red"], p=dict(clock="9:40", eyes=1)),
         dict(scene="solstice", text="But Mom's right here. *Asleep.*", cam=[2.0, 2.2, 0.3, 0.86], p=dict(clock="9:40", eyes=1)),
@@ -1264,7 +1264,7 @@ SOLSTICE = dict(
              p=dict(clock="9:40", near=[0.2, 1], candle=0.8)),
         dict(scene="solstice", text="A grey hand presses flat. Frost spreads.", cam=[1.8, 2.0, 0.36, 0.5], fx=["red"], sfx=["frost_spread"],
              p=dict(clock="9:40", near=1, hand=[0, 1], candle=0.8)),
-        dict(scene="solstice", text="Keep it lit... or wake Mom?", cam=[1.3, 1.36, 0.62, 0.62], fx=["red"],
+        dict(scene="solstice", text="Keep it lit... or wake Mom?", cam=[1.3, 1.36, 0.62, 0.62], keep=(612, 922, 884, 1018), fx=["red"],
              p=dict(clock="9:40", near=[1, 0], hand=[1, 0], eyes=0.6, candle=0.9), hold=0.4),
     ])
 
