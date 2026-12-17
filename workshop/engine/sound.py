@@ -551,6 +551,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     burst[i_:i_ + cl] += rng.standard_normal(cl) * np.exp(-np.arange(cl) / rng.uniform(12, 40)) * rng.uniform(0.3, 1.0)
                 burst = _bq(burst, "bandpass", [1200, 5500]) + 0.5 * _bq(rng.standard_normal(m), "bandpass", [400, 1200]) * np.hanning(m)
                 add(burst, at + off, 0.20 * rng.uniform(0.6, 1.0)); off += ln + rng.uniform(0.03, 0.16); k += 1
+        elif name == "pen_scratch":   # 2026-12-17 Reel 48 Santa's Note: a ballpoint writing on a card on a wooden table. Handwriting =
+            # strokes of 60-220 ms (a word) with tiny gaps; each stroke is a fine friction noise band-passed 1.5-4.5 kHz whose level
+            # wobbles at the letter rate (7-11 Hz, loops and downstrokes) + a faint 180-500 Hz table thump on each stroke start, so
+            # it reads as writing, not hiss. Stays under 5 kHz for phones. Length = dur (min 1.2 s).
+            off = 0.0
+            while off < max(dur, 1.2):
+                ln = rng.uniform(0.06, 0.22); m = int(ln * SR); tt = np.arange(m) / SR
+                wob = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * rng.uniform(7, 11) * tt + rng.uniform(0, 3)))
+                st = _bq(_bq(rng.standard_normal(m), "bandpass", [1500, 4500]), "lowpass", 4500, order=6) * wob * np.hanning(m) ** 0.5
+                add(st, at + off, 0.11 * rng.uniform(0.7, 1.0))
+                tt2, e2 = env(0.03, 0.0005, 120); add(_bq(rng.standard_normal(len(tt2)), "bandpass", [180, 500]) * e2, at + off, 0.05)
+                off += ln + (rng.uniform(0.18, 0.35) if rng.random() < 0.25 else rng.uniform(0.02, 0.07))
         elif name == "cup_tip":   # a small plastic cup knocked over on a wooden nightstand: hollow knock, a short roll, a tiny tooth rattle
             tt, e = env(0.25, 0.0005, 30)
             knock = (np.sin(2 * np.pi * 820 * tt) * 0.6 + np.sin(2 * np.pi * 1340 * tt) * 0.4) * np.exp(-tt * 38) + _bq(rng.standard_normal(len(tt)), "bandpass", [500, 2500]) * np.exp(-tt * 120)

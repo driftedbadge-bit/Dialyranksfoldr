@@ -1315,4 +1315,41 @@ PLOW = dict(
              p=dict(hand=1, grey=1, pat=3, tight=0.6, beacon=1, clock=1, near=[1, 0]), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW]
+# 48 Santa's Note, Part 1 (prepped 2026-12-17 15:30 UTC; post Dec 23 evening UTC or Dec 24). Mom's Christmas Eve ritual: she
+# writes Santa's thank-you note herself in loopy handwriting and signs it with a tiny reindeer. Tonight she fell asleep on the couch;
+# at 2:30 a pen scratches at the coffee table, in her handwriting, while she snores; the cookie bite has too many teeth; the last
+# line: "See you upstairs." FLASH: something folded up inside the fireplace (new _hh_thing silhouette) leans out. Hook formula
+# dont-asleep-but (hookscore 92.6). Vote WAKE MOM / RUN UPSTAIRS. Loops to the hook framing.
+SANTA_LINES = ["Thank you for", "the cookies!", "Love, Santa"]
+SANTA_LAST = ["Thank you for", "staying up.", "See you upstairs."]
+SANTA = dict(
+    slug="48-santas-note", part=1, style="noir", title="Santa's Note", series="SANTA'S NOTE, PART 1", amb="fire", amb_map=True, end=3.0,
+    pron={"santa's": "sˈæntəz"},
+    choice=(("WAKE MOM", "wake"), ("RUN UPSTAIRS", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. wake, or run. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="hearth", hook="Don't read Santa's note. Mom's asleep, but the pen is moving.", card="MOM'S ASLEEP. THE PEN ISN'T.",
+             cam=[1.6, 1.7, 0.56, 0.8], fx=["shake"], sfx=["pen_scratch"], p=dict(mom=1, pen=1, writing=1, note=0.6, lines=SANTA_LAST, embers=0.8)),
+        dict(scene="hearth", text="Every Christmas Eve, Mom writes Santa's note herself.", cam=[1.0, 1.1, 0.5, 0.5],
+             p=dict(view="note", note=[0, 1], lines=SANTA_LINES)),
+        dict(scene="hearth", text="Loopy handwriting... and a tiny reindeer.", cam=[1.2, 1.35, 0.6, 0.55], sfx=["pen_scratch"],
+             p=dict(view="note", note=1, sign=[0, 1], lines=SANTA_LINES)),
+        dict(scene="hearth", text="Tonight she fell asleep at ten.", cam=[1.5, 1.65, 0.68, 0.62], sfx=["snore"], p=dict(mom=1, embers=0.9, note=0, lines=SANTA_LAST)),
+        dict(scene="hearth", text="At two thirty, a pen starts scratching.", cam=[1.0, 1.15, 0.5, 0.6], sfx=["pen_scratch"],
+             p=dict(mom=1, pen=1, writing=1, note=0.2, lines=SANTA_LAST, embers=0.6)),
+        dict(scene="hearth", text="It's her handwriting.", cam=[1.25, 1.4, 0.5, 0.5], sfx=["pen_scratch"],
+             p=dict(view="note", pen=1, writing=1, note=[0.1, 0.45], lines=SANTA_LAST)),
+        dict(scene="hearth", text="But Mom is still snoring.", cam=[1.6, 1.75, 0.68, 0.62], sfx=["snore"], p=dict(mom=1, embers=0.6, note=0.45, lines=SANTA_LAST)),
+        dict(scene="hearth", text="The cookie bite has way too many teeth.", cam=[1.3, 1.45, 0.5, 0.82], sfx=["cloth"],
+             p=dict(view="note", bite=1, note=0.5, lines=SANTA_LAST)),
+        dict(scene="hearth", text="Then the last line...", cam=[1.4, 1.55, 0.5, 0.48], sfx=["pen_scratch"],
+             p=dict(view="note", pen=1, writing=1, note=[0.5, 0.75], lines=SANTA_LAST, bite=1)),
+        dict(scene="hearth", text="See you *upstairs.*", cam=[1.3, 1.5, 0.35, 0.68], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(mom=1, figure=1, feyes=[0, 1], unfold=[0, 0.4], embers=0.6, note=1, lines=SANTA_LAST, sign=1)),
+        dict(scene="hearth", text="Something in the fireplace... is reaching for you.", cam=[1.4, 1.6, 0.4, 0.74], fx=["red"], sfx=["cloth"],
+             p=dict(mom=1, figure=1, feyes=1, unfold=[0.4, 1], embers=0.6, note=1, lines=SANTA_LAST, sign=1)),
+        dict(scene="hearth", text="Wake Mom... or run upstairs?", cam=[1.6, 1.66, 0.56, 0.8], fx=["red"],
+             p=dict(mom=1, pen=1, writing=1, note=0.6, lines=SANTA_LAST, embers=0.8, figure=1, feyes=1, unfold=[1, 0]), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA]

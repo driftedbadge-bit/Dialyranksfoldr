@@ -108,3 +108,9 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 3. Three Pats Part 1 (#47) PREPPED (score, stills, voice, caption): Dad's snowplow tuck-in ritual, hook formula "other", new `plowtuck`
    scene. Render when Door Gap posts (backlog under 2), post 170+ min after Door Gap. Vote KICK IT OFF / STAY TUCKED.
 4. Santa's Note Dec 23-24; any Part 2 whose vote moves first.
+
+## 2026-12-17 15:30 UTC queue update
+1. Three Pats Part 1 (rendered, pending): first run after ~16:23 UTC. 2. Longest Night Part 1 (rendered, HELD for Dec 20-21).
+3. Next render (16:29 or 17:29 run, for the ~19:20 UTC slot): fresh Part 1, Dad/Grandpa ritual, location not used since Dec 14.
+4. Santa's Note Part 1 (#48) PREPPED (score, stills pass 1, voice 74 words, caption, first comment, YouTube title in log 15:29):
+   render Dec 22-23, post Dec 23 evening UTC or Dec 24. Vote WAKE MOM / RUN UPSTAIRS. Next pass: thicker free pen + tip glint.

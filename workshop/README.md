@@ -602,3 +602,13 @@ alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/cre
 
 ### plowtuck Dad (2026-12-17 14:29)
 `_pt_dad` no longer calls person(): Dad is one continuous silhouette of swept discs (`_pt_tube`) with a padded jacket, beanie, collar, gloves, boots, one hand on the door frame and slow breathing, drawn over a warm amber halo (alpha 0.42, grow 4, blur 3) so the hall light rims him. Same technique as the plowtuck creature. person() is still the old stick-polygon figure everywhere else: next step is a shared tube-based person helper.
+
+## Hearth thing `_hh_thing` + `pen_scratch` foley (2026-12-17 15:30 UTC, Santa's Note #48)
+- noir `sc_hearth` firebox figure rebuilt: the old ellipse + trapezoid + two stick legs is now `_hh_thing`, one continuous silhouette
+  from `_pt_tube` swept discs (knees jammed up above its shoulders, head peering between them, arms round the shins, long fingers
+  hooked over the brick edge), lit only by the embers at its feet (orange halo drawn first and shifted down = uplight rim). New param
+  unfold 0..1 (smoothstep): the head drops forward out of the firebox and the right arm reaches across the hearthstone toward the
+  coffee table. figure / feyes unchanged.
+- sound.py sfx `pen_scratch` (dur = length, min 1.2 s): ballpoint strokes of 60-220 ms, friction noise band-passed 1.5-4.5 kHz with a
+  6th-order low-pass at 4.5 kHz, level wobbling at the letter rate (7-11 Hz), a soft 180-500 Hz table thump per stroke, word gaps.
+  Spectrogram = separate streaks under ~6 kHz, no hiss block; report -12.7 dB peak / -24.2 dB RMS = ok. Reusable for any writing beat.

@@ -3412,6 +3412,36 @@ def _hh_pen(img, P, t, hx, hy, sc):
         shapes(img, lambda d: fingers(d, (70, 70, 80, 255), 24), alpha=hd, blur=1.0)
         add_layer(img, lambda d: fingers(d, (255, 150, 80), 4), 0.25 * hd, blur=2)
 
+def _hh_thing(img, P, t, fk, fg):
+    """A tall thin thing folded up inside the firebox mouth (x 170-400, y 880-1240): knees jammed up past its shoulders, head bent
+    sideways under the lintel, long arms wrapped round its shins with the fingers hooked over the brick edges. unfold 0..1 = it
+    leans out: the head drops forward out of the mouth and one arm reaches across the hearthstone toward the coffee table.
+    Built from _pt_tube swept discs (one continuous outline); lit only by the embers at its feet = an orange rim on the LOWER edges
+    (halo drawn first, dark body over it, shifted down so the rim reads as uplight). Breathes slowly; fingers flex."""
+    u = P.get("unfold", 0.0); e = u * u * (3 - 2 * u); br = 3 * math.sin(t * 1.2); fl = 4 * math.sin(t * 2.3)
+    hip = (285, 1170)
+    sh = (285 + 10 * e, 960 + 40 * e + br)                                                  # shoulders
+    hx, hy = 285 + 95 * e, 935 + 200 * e + br * 1.5; hr = 34 + 10 * e                      # head: peering between its knees -> out
+    torso = _pt_tube([(hip, (300, 1100), (305, 1010), sh, 40, 30)], 40)
+    neck = _pt_tube([(sh, (sh[0] + 10, sh[1] - 20), (hx + 10, hy + 20), (hx, hy), 18, 12)], 24)
+    legs = _pt_tube([((250, 1180), (215, 1080), (200, 980), (215, 905), 22, 16), ((215, 905), (205, 1000), (195, 1120), (190, 1228), 16, 13),
+                     ((320, 1180), (355, 1080), (370, 980), (355, 905), 22, 16), ((355, 905), (375, 1000), (385, 1120), (388, 1228), 16, 13)], 30)
+    reach = (300 + 270 * e, 1110 + 160 * e + fl)                                           # right hand: brick edge -> across the hearth
+    arms = _pt_tube([((sh[0] - 30, sh[1] + 10), (210, 1010), (190, 1060), (176, 1095 + fl), 14, 9),
+                     ((sh[0] + 30, sh[1] + 10), (380 + 60 * e, 1010 + 60 * e), (395 + 120 * e, 1060 + 150 * e), reach, 14, 9)], 40)
+    fingers = []
+    for k in range(4):                                                                       # long hooked fingers, both hands
+        a0 = 3.5 + 0.18 * k; fingers += _pt_tube([((176, 1095 + fl), (176 - 30 * math.cos(a0), 1095 + fl + 26 * k - 30), (166, 1100 + 14 * k), (170 - 8, 1112 + 16 * k), 5, 3)], 12)
+        rx, ry = reach; fingers += _pt_tube([((rx, ry), (rx + 30 + 10 * k, ry - 6 + 8 * k), (rx + 48 + 12 * k, ry + 4 + 10 * k), (rx + 54 + 12 * k, ry + 20 + 9 * k), 5, 3)], 12)
+    discs = torso + neck + legs + arms + fingers
+    def sil(d, c, g, dy=0):
+        for x, y, r in discs:
+            r = r + g; d.ellipse((x - r, y - r + dy, x + r, y + r + dy), fill=c)
+        d.ellipse((hx - hr - g, hy - hr * 1.25 - g + dy, hx + hr + g, hy + hr * 1.1 + g + dy), fill=c)   # long head
+    add_layer(img, lambda d: sil(d, (255, 120, 45), 4, 5), 0.55 * fg * fk, blur=3)        # ember rim, biased downward
+    shapes(img, lambda d: sil(d, (7, 5, 5, 255), 0), alpha=fg, blur=1.2)
+    eyes(img, hx, hy + 6, hr, P.get("feyes", 0.0) * fg)
+
 def sc_hearth(P, t):
     """Christmas Eve living room at 2-3 AM. view="room": the dying fire (the one warm source) under a mantel of stockings, Mom asleep on
     the couch under a plaid blanket (Santa hat on the arm), and in the foreground the coffee table: cookie plate, milk, Santa's note
@@ -3452,15 +3482,9 @@ def sc_hearth(P, t):
                                                     d.ellipse((sx - 40 + o, 830, sx + 52 + o, 900), fill=col + (255,)),
                                                     d.rectangle((sx - 34 + o, 730, sx + 34 + o, 760), fill=(220, 214, 205, 255))), blur=1.0)
         add_layer(img, lambda d, sx=sx, o=o: d.arc((sx - 40 + o, 830, sx + 52 + o, 900), 20, 160, fill=(255, 150, 70), width=5), 0.5 * fk, blur=2)
-    # the thing folded inside the firebox
+    # the thing folded inside the firebox (2026-12-17: one continuous ember-rimmed silhouette, replaces the block + stick legs)
     fg = P.get("figure", 0.0)
-    if fg > 0.01:
-        shapes(img, lambda d: (d.ellipse((215, 905, 355, 1010), fill=(8, 6, 6, 255)),
-                               d.polygon([(205, 980), (365, 980), (380, 1200), (190, 1200)], fill=(8, 6, 6, 255)),
-                               d.line((200, 1010, 150, 1235), fill=(8, 6, 6, 255), width=16), d.line((370, 1010, 430, 1235), fill=(8, 6, 6, 255), width=16)),
-               alpha=fg, blur=1.5)
-        add_layer(img, lambda d: d.arc((215, 905, 355, 1010), 200, 340, fill=(255, 120, 50), width=4), 0.5 * fg * fk, blur=2)
-        eyes(img, 285, 965, 70, P.get("feyes", 0.0) * fg)
+    if fg > 0.01: _hh_thing(img, P, t, fk, fg)
     _hh_mom(img, P, t, fk)
     glow(img, 600, 1040, 220, (255, 130, 60), 0.10 * fk)                                     # fire spill on the couch
     # foreground coffee table (closest layer, big, warm-lit rim)
