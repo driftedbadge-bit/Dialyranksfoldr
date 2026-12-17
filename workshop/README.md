@@ -510,3 +510,15 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
   folds stay intact), shake. Reuse for any bed / pillow / under-the-bed story.
 - New sfx: `paper` (6-9 crinkle bursts = dense micro-click clusters band-passed 1.2-5.5 kHz over a soft 400-1200 Hz rustle, nothing
   above 6 kHz) and `cup_tip` (plastic cup knocked over on wood: hollow 820/1340 Hz knock + short roll + three tiny tooth ticks).
+
+## Kitchen "longest night" scene `solstice` (2026-12-17 00:30 UTC, for the solstice Part 1, Dec 20-21)
+- New noir scene `solstice`: kitchen at the end of the longest night, from your chair at the table. Big window over the sink onto a
+  black snowy yard (bare trees, fence rail, falling snow, NO moon, NO dawn), counter + sink, the stove on the right whose clock shows
+  big green digits (`clock="9:40"`, `ampm="AM"`, colon blinks) = the impossibility readable at phone size in frame 1 (9:40 AM, still
+  pitch black). Mom asleep on her folded arms with her red mug (breathes; `head` lifts, `momeyes` opens small human eyes, not glowing
+  ones), the one candle on the table (`candle` 0..1 lit, `blown`) = the only warm light, it warms the table + Mom's rim.
+  Outside params: `dawn` (a thin grey horizon line that should be there), `eyes` (two pale eyes low in the yard), `near` 0..1 (a tall
+  hunched shape crosses to the glass, eyes high, faint cold rim), `hand` 0..1 (a long four-finger grey hand pressed flat on the pane,
+  frost blooming round it, clipped to the glass), `shake`. Static layers cached (~0.2-0.8 s/frame). Test sheet:
+  projects/_scenes/solstice-test.jpg. Story idea (plan.md): the family keeps one candle lit at the kitchen table until the sun comes
+  back on the longest night; the stove clock passes sunrise and it stays dark.

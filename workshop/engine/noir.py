@@ -4297,10 +4297,157 @@ def sc_toothpillow(P, t):
         dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
     return img
 
+# ---- 2026-12-17 00:30 UTC run: `solstice` scene (for the longest-night Part 1, Dec 20-21)
+SL_WIN = (210, 250, 690, 800)      # the big kitchen window over the sink (yard, snow, no dawn)
+SL_CLOCK = (628, 930, 872, 1010)   # stove clock panel (big green digits, phone-readable)
+
+_SL_CACHE = {}
+def _sl_static():
+    """Kitchen at the end of the longest night, from your chair at the table: big window over the sink (black yard, snow, bare
+    trees, no moon), counter + sink, the stove on the right with its clock panel, the table edge in the foreground."""
+    if "s" in _SL_CACHE: return _SL_CACHE["s"]
+    img = room((18, 20, 32), (7, 8, 14), (10, 9, 12))
+    x0, y0, x1, y1 = SL_WIN
+    img[y0:y1, x0:x1] = canvas((4, 6, 14), (12, 16, 30))[y0:y1, x0:x1]
+    def yard(d):
+        rng = np.random.default_rng(21)
+        d.polygon([(x0, y1 - 150), (x0 + 200, y1 - 170), (x1, y1 - 140), (x1, y1), (x0, y1)], fill=(26, 30, 46, 255))   # snow field (dim: no moon, no dawn)
+        for i in range(7):                                                                    # bare trees on the far fence line
+            tx = x0 + 30 + i * 70 + rng.uniform(-20, 20); ty = y1 - 160; h = rng.uniform(170, 300)
+            d.line((tx, ty, tx + rng.uniform(-8, 8), ty - h), fill=(6, 8, 14, 255), width=7)
+            for k in range(5):
+                by = ty - h * (0.35 + 0.12 * k); s_ = 1 if k % 2 else -1
+                d.line((tx, by, tx + s_ * rng.uniform(30, 60), by - rng.uniform(30, 60)), fill=(6, 8, 14, 255), width=3)
+        d.rectangle((x0, y1 - 172, x1, y1 - 166), fill=(14, 16, 24, 255))                     # fence rail
+    shapes(img, yard, blur=0.8)
+    add_layer(img, lambda d: d.line((x0, y1 - 150, x0 + 200, y1 - 170, x1, y1 - 140), fill=(120, 135, 180), width=3), 0.25, blur=2)
+    def frame(d):
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        d.rectangle((x0 - 16, y0 - 16, x1 + 16, y1 + 16), outline=(12, 11, 14, 255), width=24)
+        d.rectangle((mx - 7, y0, mx + 7, y1), fill=(12, 11, 14, 255)); d.rectangle((x0, my - 7, x1, my + 7), fill=(12, 11, 14, 255))
+    shapes(img, frame)
+    # frost creeping in from the pane corners
+    add_layer(img, lambda d: [d.ellipse((cx - 90, cy - 90, cx + 90, cy + 90), fill=(150, 170, 220)) for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))], 0.10, blur=30)
+    # counter + sink under the window, the stove on the right
+    shapes(img, lambda d: (d.rectangle((0, 840, 610, FLOORY), fill=(22, 20, 22, 255)), d.rectangle((-10, 824, 620, 848), fill=(44, 42, 46, 255)),
+                           d.rectangle((300, 828, 600, 842), fill=(18, 18, 22, 255)),
+                           d.line((450, 828, 450, 760, 500, 742), fill=(70, 72, 80, 255), width=9, joint="curve")), blur=0.8)
+    for k in range(4): shapes(img, lambda d, k=k: d.rectangle((14 + k * 150, 880, 144 + k * 150, 1200), outline=(12, 11, 13, 255), width=4), blur=0.6)
+    shapes(img, lambda d: (d.rectangle((620, 880, 890, FLOORY), fill=(30, 30, 34, 255)), d.rectangle((612, 862, 898, 884), fill=(52, 52, 58, 255)),
+                           d.rectangle(SL_CLOCK, fill=(6, 8, 8, 255)), d.rectangle((650, 1050, 860, 1210), outline=(14, 14, 16, 255), width=6)), blur=0.8)
+    for k in range(4): glow(img, 650 + k * 70, 1030, 6, (120, 125, 140), 0.5)                 # stove knobs
+    # the table edge in the foreground (wood, warm side lit later by the candle)
+    shapes(img, lambda d: d.polygon([(0, 1250), (CW, 1230), (CW, CH), (0, CH)], fill=(40, 26, 18, 255)), blur=1.0)
+    add_layer(img, lambda d: [d.line((0, 1290 + k * 70, CW, 1270 + k * 72), fill=(70, 46, 30), width=3) for k in range(5)], 0.25, blur=2)
+    _SL_CACHE["s"] = img
+    return img
+
+def _sl_clock(img, P, t):
+    """Green stove-clock digits. clock = text (e.g. '9:40'), ampm shown small; blink 0..1 makes the colon blink."""
+    txt = str(P.get("clock", "9:40")); x0, y0, x1, y1 = SL_CLOCK
+    colon = (math.sin(t * math.pi) > 0) or P.get("blink", 0.0) < 0.5
+    shown = txt if colon else txt.replace(":", " ")
+    def digits(d, col):
+        f = _ad_font(64); w = d.textlength(shown, font=f)
+        d.text(((x0 + x1) / 2 - w / 2 - 14, y0 + 6), shown, font=f, fill=col)
+        d.text((x1 - 46, y0 + 40), P.get("ampm", "AM"), font=_ad_font(22), fill=col)
+    add_layer(img, lambda d: digits(d, (70, 255, 140)), 0.9, blur=0)
+    add_layer(img, lambda d: digits(d, (70, 255, 140)), 0.6, blur=6)
+    glow(img, (x0 + x1) / 2, (y0 + y1) / 2, 120, (60, 255, 130), 0.06)
+
+def _sl_outside(img, P, t):
+    """dawn 0..1 = a thin grey line of morning on the horizon (that should be there and isn't), eyes 0..1 = two pale eyes low in the
+    yard, near 0..1 = the thing has crossed the yard and stands right at the glass (tall dark shape, eyes high), hand 0..1 = a long
+    grey hand pressed flat on the lower-left pane, frost blooming around it."""
+    x0, y0, x1, y1 = SL_WIN
+    keep = img.copy()
+    dw = P.get("dawn", 0.0)
+    if dw > 0.01: add_layer(img, lambda d: d.rectangle((x0, y1 - 200, x1, y1 - 165), fill=(120, 110, 120)), 0.35 * dw, blur=18)
+    ey = P.get("eyes", 0.0); nr = P.get("near", 0.0)
+    if nr > 0.01:
+        e = 1 - (1 - min(1, nr)) ** 3; cx = 450; top = y1 - 170 - 420 * e
+        hw = 58 + 36 * e; sw = 150 + 130 * e; sy = top + 150 + 70 * e
+        def body(d):
+            d.ellipse((cx - hw, top, cx + hw, top + 2.5 * hw), fill=(2, 2, 6, 255))                   # long head
+            d.chord((cx - sw, sy - 40, cx + sw, sy + 1.6 * sw), 180, 360, fill=(2, 2, 6, 255))    # hunched shoulders
+            d.rectangle((cx - sw, sy + 0.8 * sw - 40, cx + sw, y1 + 10), fill=(2, 2, 6, 255))
+            d.polygon([(cx - hw * 0.6, top + 2.2 * hw), (cx + hw * 0.6, top + 2.2 * hw), (cx + hw, sy + 10), (cx - hw, sy + 10)], fill=(2, 2, 6, 255))
+        shapes(img, body, alpha=min(1, nr * 1.4), blur=1.5)
+        add_layer(img, lambda d: (d.arc((cx - hw, top, cx + hw, top + 2.5 * hw), 200, 340, fill=(90, 100, 140), width=3),
+                                  d.arc((cx - sw, sy - 40, cx + sw, sy + 1.6 * sw), 190, 350, fill=(90, 100, 140), width=3)), 0.25 * nr, blur=2)
+        eyes(img, cx, top + 0.9 * hw, 1.5 * hw, min(1, nr * 1.3))
+    elif ey > 0.01:
+        eyes(img, 470, y1 - 175, 34, ey)
+        glow(img, 470, y1 - 150, 30, (140, 150, 190), 0.08 * ey, sy=0.3)                          # faint shine on the snow under them
+    particles(img, t, "snow", 40, (x0, y0, x1, y1), seed=61, col=(200, 210, 240), s=0.45)
+    outside = np.ones((CH, CW, 1), np.float32); outside[y0:y1, x0:x1] = 0
+    img[:] = img * (1 - outside) + keep * outside
+    hd = P.get("hand", 0.0)
+    if hd > 0.01:
+        hx, hy = 330, 660; keep2 = img.copy()
+        def hand(d, col):
+            d.rounded_rectangle((hx - 52, hy - 40, hx + 52, hy + 60), 30, fill=col)                 # palm
+            d.polygon([(hx - 40, hy + 50), (hx + 40, hy + 50), (hx + 30, hy + 130), (hx - 30, hy + 130)], fill=col)   # wrist
+            for k, (L, a) in enumerate(((128, -104), (160, -94), (150, -84), (124, -74))):        # four long fingers, two knuckles each
+                r = math.radians(a); bx = hx - 39 + k * 26; by = hy - 34; px, py = bx, by
+                for j, (seg, bend, w) in enumerate(((0.42, 0, 21), (0.33, 4, 18), (0.25, 6, 15))):
+                    r += math.radians(bend * (1 if k > 1 else -1)); nx, ny = px + math.cos(r) * L * seg, py + math.sin(r) * L * seg
+                    d.line((px, py, nx, ny), fill=col, width=w); d.ellipse((nx - w / 2, ny - w / 2, nx + w / 2, ny + w / 2), fill=col); px, py = nx, ny
+            d.line((hx - 48, hy + 10, hx - 92, hy - 30, hx - 108, hy - 70), fill=col, width=20, joint="curve")   # thumb
+            d.ellipse((hx - 118, hy - 80, hx - 98, hy - 60), fill=col)
+        add_layer(img, lambda d: hand(d, (170, 185, 225)), 0.22 * hd, blur=26)                   # frost blooming round it
+        shapes(img, lambda d: hand(d, (150, 154, 168, 255)), alpha=min(1, hd * 1.4), blur=1.2)   # pale, pressed flat = lit
+        add_layer(img, lambda d: hand(d, (220, 230, 255)), 0.12 * hd, blur=3)
+        img[:] = img * (1 - outside) + keep2 * outside                                         # it's on the glass: clip to the panes
+
+def _sl_mom(img, P, t, fk):
+    """Mom asleep at the table, head on her folded arms by her mug. head 0..1 lifts her head; momeyes 0..1 opens her eyes."""
+    a = P.get("mom", 1.0)
+    if a <= 0.01: return
+    b = 3.0 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 5.0)); hu = 60 * P.get("head", 0.0)
+    def her(d):
+        d.ellipse((-60, 1150 - b, 300, 1330), fill=(70, 60, 90, 255))                          # shoulders in a lilac sweater
+        d.rounded_rectangle((0, 1236, 330, 1300), 30, fill=(78, 68, 100, 255))                  # folded arms on the table
+        d.ellipse((176, 1190 - hu - b, 256, 1264 - hu - b), fill=(196, 142, 108, 255))         # cheek turned toward us
+        d.ellipse((80, 1128 - hu - b, 232, 1250 - hu - b), fill=(40, 26, 20, 255))             # hair over most of her head
+        d.polygon([(150, 1150 - hu - b), (232, 1170 - hu - b), (214, 1214 - hu - b)], fill=(40, 26, 20, 255))   # fringe over her brow
+        d.rounded_rectangle((330, 1200, 392, 1270), 10, fill=(150, 40, 40, 255))               # her red mug
+        d.arc((380, 1214, 412, 1250), 270, 90, fill=(150, 40, 40, 255), width=8)
+    shapes(img, her, alpha=a, blur=0.8)
+    ey = P.get("momeyes", 0.0)
+    if ey < 0.5:
+        shapes(img, lambda d: d.arc((214, 1218 - hu - b, 240, 1230 - hu - b), 20, 160, fill=(70, 36, 28, 255), width=4), alpha=a, blur=0.6)
+    else:   # her eyes open: small dark pupils with a warm catchlight (a person, not a monster)
+        k_ = (ey - 0.5) * 2 * a
+        shapes(img, lambda d: (d.ellipse((216, 1214 - hu - b, 230, 1228 - hu - b), fill=(240, 236, 228, 255)), d.ellipse((220, 1217 - hu - b, 228, 1225 - hu - b), fill=(20, 12, 10, 255))), alpha=k_, blur=0.4)
+        glow(img, 226, 1218 - hu - b, 1.6, (255, 230, 200), 1.2 * k_)
+    add_layer(img, lambda d: (d.arc((176, 1190 - hu - b, 256, 1264 - hu - b), 330, 50, fill=(255, 170, 100), width=4),
+                              d.line((392, 1204, 392, 1266), fill=(255, 180, 110), width=3)), 0.8 * a * fk, blur=1.2)
+
+def sc_solstice(P, t):
+    """Kitchen at the end of the longest night (Dec 21), from your chair: big window over the sink onto a black snowy yard, the stove
+    clock in big green digits (clock='9:40', ampm), Mom asleep on her arms at the table with her mug, the one candle you keep lit until
+    the sun comes back (the only warm light). Params: clock, ampm, blink, candle 0..1 (lit), blown 0..1, dawn, eyes, near, hand,
+    mom, head, momeyes, shake."""
+    img = _sl_static().copy()
+    _sl_clock(img, P, t)
+    _sl_outside(img, P, t)
+    ck = P.get("candle", 1.0)
+    fk = ck * (0.85 + 0.15 * math.sin(t * 17))
+    if ck > 0.01: add_layer(img, lambda d: d.polygon([(0, 1250), (CW, 1230), (CW, CH), (0, CH)], fill=(255, 150, 70)), 0.07 * fk, blur=40)
+    _sl_mom(img, P, t, fk)
+    candle_flame(img, 520, 1300, 1.5, t, k=ck, blown=P.get("blown", 0.0))
+    particles(img, t, "dust", 30, (200, 820, 900, 1240), seed=51, col=(255, 200, 150), s=0.25 * max(ck, 0.2))
+    fog(img, t, 0.025)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
