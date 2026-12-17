@@ -517,6 +517,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 sig = _bq(sig, "bandpass", [900, 4500]) * np.minimum(1, tt / 0.012) * np.minimum(1, (ln - tt) / 0.04)
                 sig *= 0.7 + 0.3 * np.sin(2 * np.pi * rng.uniform(18, 30) * tt)        # stick-slip flutter
                 add(sig, at + off, 0.16); off += ln + rng.uniform(0.04, 0.12); k += 1
+        elif name == "frost_spread":   # 2026-12-17 06:30 (solstice Reel): a palm pressed flat on a freezing pane, frost racing out from
+            # it: a soft low "press" thump on the glass (180-600 Hz, no boom), then ~1.4 s of tiny crystal crackles that thin out as they
+            # spread (dense -> sparse), each a 25-90-sample click band-passed 1.8-5.2 kHz (phone-audible, nothing above 6 kHz = no hiss
+            # block), over a faint glassy 2.9 kHz ring that decays. Quiet on purpose: it sits under the narration.
+            tt, e = env(0.22, 0.002, 22)
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [180, 600]) * e + 0.25 * np.sin(2 * np.pi * 2900 * tt) * np.exp(-tt * 9), at, 0.22)
+            ln = max(1.4, min(dur, 2.2)); m = int(ln * SR); cr = np.zeros(m)
+            for _ in range(140):
+                u = rng.random() ** 1.8                                    # crackles bunch up at the start, then thin out
+                i_ = int(u * (m - 200)); cl = int(rng.integers(25, 90))
+                cr[i_:i_ + cl] += rng.standard_normal(cl) * np.exp(-np.arange(cl) / rng.uniform(6, 22)) * rng.uniform(0.25, 1.0) * (1 - 0.6 * u)
+            add(_bq(_bq(cr, "bandpass", [1800, 5200]), "lowpass", 5000) * np.minimum(1, np.arange(m) / (0.02 * SR)), at + 0.08, 0.16)
+        elif name == "candle_gutter":   # 2026-12-17 06:30: a candle flame guttering in a draught: three soft breathy "fff" puffs (band
+            # 300-1800 Hz, slow attack, never bright) with a tiny wax spit tick on the last one. Used for the near-silence before a reveal.
+            for j in range(3):
+                ln = rng.uniform(0.22, 0.34); tt = np.arange(int(ln * SR)) / SR
+                puff = _bq(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1800]), "lowpass", 2200) * np.sin(np.pi * tt / ln) ** 2
+                add(puff, at + j * rng.uniform(0.32, 0.45), 0.10 * (1 - 0.2 * j))
+            tt, e = env(0.04, 0.0003, 180); add(np.sin(2 * np.pi * 3300 * tt) * e, at + 1.05, 0.06)
         elif name == "tap_glass":   # two fingertip taps on a window pane: short bright knocks with a glassy ring
             for j in range(2):
                 tt, e = env(0.18, 0.0005, 45)

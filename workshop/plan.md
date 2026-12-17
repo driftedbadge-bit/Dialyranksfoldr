@@ -98,3 +98,7 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 2. Door Gap Part 1 (RENDERED this run: brother's flashlight signal, new `doorgap` scene): posts 170+ min after Top Bunk (~10:20 UTC). Vote FLASH BACK / STAY DARK.
 3. Next fresh Part 1 once the backlog drops: Dad or Grandpa ritual, hook formula other than dont-other; any Part 2 whose vote moves first.
 4. Solstice longest night Dec 20-21, Santa's Note Dec 23-24.
+
+## 2026-12-17 06:30 UTC queue update
+1. Top Bunk Part 1 (rendered, pending): first run after ~07:21 UTC. 2. Door Gap Part 1 (rendered, pending): 170+ min after Top Bunk.
+3. Longest Night Part 1 (#46) PREPPED (score, stills, voice, caption, first comment, YouTube title in log 06:29): render when the backlog is under 2 (after Top Bunk posts), then hold it for Dec 20-21; if another render is needed before then, use a fresh Dad/Grandpa Part 1. Santa's Note Dec 23-24.

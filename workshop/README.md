@@ -556,3 +556,12 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
   drag swelling over ~1 s).
 - voice.py: kind `brother` = af_sky at 0.95, thin close chain, no pitch shift (Kokoro has no boy voice).
 - check_animation counts each flashlight burst as a "cut" (37 cuts / avg 1.14 s): expected for this scene, not a pace problem.
+
+## sfx `frost_spread` + `candle_gutter`; Longest Night prepped (2026-12-17 06:29 UTC)
+- `frost_spread`: palm pressed on a freezing pane (soft 180-600 Hz press + faint 2.9 kHz glass ring) then ~1.4-2.2 s of crystal
+  crackles that bunch up at the start and thin out, band-passed 1.8-5.2 kHz AND low-passed 5 kHz (the order-2 bandpass alone leaked
+  faint energy to 12 kHz on the spectrogram). `candle_gutter`: three soft breathy flame puffs (300-1800 Hz, low-passed 2.2 kHz) + a tiny
+  wax spit tick ~1.05 s in; quiet, for the near-silence before a reveal. Both measured with sound.report: ok, no QUIET.
+- Story `SOLSTICE` (slug 46-longest-night) is in STORIES with score, stills and voice check done (projects/46-longest-night-part1/),
+  caption captions/46-longest-night-part1.txt (detect 83.3 PASS, caption READY). Render it with ONLY=46-longest-night when the
+  backlog drops below 2; post Dec 20-21. Hook cam cx is 0.62 so the stove clock's "AM" stays in frame at zoom 1.3.
