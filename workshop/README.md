@@ -522,3 +522,15 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
   frost blooming round it, clipped to the glass), `shake`. Static layers cached (~0.2-0.8 s/frame). Test sheet:
   projects/_scenes/solstice-test.jpg. Story idea (plan.md): the family keeps one candle lit at the kitchen table until the sun comes
   back on the longest night; the stove clock passes sunrise and it stays dark.
+
+## Bunk-bed scene `bunkbed` + slat knocks + sister's voice (2026-12-17 02:30 UTC, Reel 44 Top Bunk)
+- noir scene `bunkbed`: POV from the bottom bunk looking up at your sister's slats (mattress ticking, pine slats with moonlit edges, her
+  glow-in-the-dark star stickers pulsing), her front rail with a GO OWLS felt pennant, posts + ladder right, the room beyond (moon window,
+  her empty desk, door ajar on the hall light), your quilt in the foreground. Params: knock (N hits, slats jolt on the exact frames of
+  the slat3/slat2 sfx via the shot-local clock `_tl`), sag 0..1 (slats bow in a long body shape, ticking bulges dark, it breathes),
+  hand 0..1 (long grey arm over the rail, swaying), sis 0..1 (her warm arm with a friendship bracelet, memory), peek 0..1 (upside-down
+  head), warm 0..1 (her reading lamp spilling over the rail). Test sheet projects/_scenes/bunkbed-test.jpg.
+- SPEED: draw all repeated elements of one pass in ONE shapes()/add_layer() call (each call = a full-canvas PIL layer + float convert +
+  blur). bunkbed went 1.1-1.9 s/frame -> 0.4-0.8 s/frame (2.5x) with an identical picture. Apply this to any new scene.
+- sfx `slat3` / `slat2` (recorded CC0 Kenney plank knocks, lowpassed through the mattress, +0.15 s then every 0.33 s) and `bunk_sag`
+  (creak pitched -7 + soft mattress thump + two spring ticks). Voice kind `sister` (af_bella 0.9, family chain, no pitch shift).

@@ -87,3 +87,8 @@ Vote: TRACE IT / WAKE MOM. Loop: last shot = the window framing of frame 1. Use 
 
 ## Solstice Part 1 draft (2026-12-17 00:30 UTC, scene `solstice` built; render when the backlog drops below 2, post Dec 20-21)
 Ritual: on the longest night, you and Mom keep one candle lit at the kitchen table until the sun comes back; she says "when the stove says 7:21, look at the window". Tonight she fell asleep at 4. Stove clock: 9:40 AM. Still pitch black. Two pale eyes in the yard... a hand on the glass; the candle is the only thing it won't come past. Vote: KEEP IT LIT / WAKE MOM. Hook candidates (not "Don't X, <parent>'s asleep, but" - check hookvariety.py): "It's 9:40 AM. The sun never came up." / "Only Mom knows when the sun comes back. It's 9:40, still dark." Never reuse the Candle Reel's moving-candle beat.
+
+## 2026-12-17 03:00 UTC queue update
+1. Paper Star Part 1 (rendered, pending): first run after ~04:21 UTC. Vote CHECK / CALL MOM.
+2. Top Bunk Part 1 (#44, RENDERED this run, new `bunkbed` scene, sister's knock ritual, hook formula "other"): posts 170+ min after Paper Star (~07:25 UTC). Vote KNOCK / RUN.
+3. Part 2 of anything whose vote comes in; else render the solstice Part 1 so it posts Dec 20-21 (timed), then Santa's Note Dec 23-24.

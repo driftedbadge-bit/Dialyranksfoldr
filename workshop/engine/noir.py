@@ -4444,10 +4444,173 @@ def sc_solstice(P, t):
         dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
     return img
 
+# ---- 2026-12-17 02:30 UTC run: `bunkbed` scene (Reel 44 Top Bunk)
+BK_RAIL = 520                      # top of the top bunk's front rail (the underside of her bunk fills everything above)
+BK_SLATS = [36, 92, 158, 236, 326, 428]   # slat centre lines (closer together toward the top: we look up at an angle)
+
+_BK_CACHE = {}
+def _bk_static():
+    """Bottom bunk, POV lying on your back with your head propped: the underside of your sister's top bunk fills the top third
+    (mattress ticking between pine slats, her glow-in-the-dark star stickers), the thick front rail, the bed posts and ladder on the
+    right, and beyond the rail the bedroom: moon window left (the only real light), the door ajar on the hall nightlight, your
+    blanket and knees in the foreground."""
+    if "s" in _BK_CACHE: return _BK_CACHE["s"]
+    img = room((16, 19, 34), (7, 8, 15), (10, 9, 12))
+    window(img, 110, 650, 360, 1010, 0.0, moon=1.0, snow=False)
+    shaft(img, 110, 360, 1010, 240, 720, col=(120, 150, 230), s=0.10)
+    door(img, 470, 640, 650, 1240, open_=0.18, light=(255, 180, 105), leak=0.7)
+    # her empty desk under the window side (chair pushed in, a lamp, nothing on it)
+    shapes(img, lambda d: (d.rectangle((60, 1060, 400, 1084), fill=(40, 30, 24, 255)), d.rectangle((76, 1084, 96, FLOORY), fill=(26, 20, 16, 255)),
+                           d.rectangle((364, 1084, 384, FLOORY), fill=(26, 20, 16, 255)),
+                           d.rounded_rectangle((180, 1010, 290, 1180), 12, fill=(18, 16, 18, 255)),
+                           d.line((330, 1060, 330, 990, 300, 975), fill=(30, 30, 34, 255), width=6),
+                           d.polygon([(278, 960), (322, 960), (310, 990), (290, 990)], fill=(40, 40, 46, 255))), blur=0.8)
+    add_layer(img, lambda d: d.line((60, 1060, 400, 1060), fill=(170, 190, 245), width=3), 0.30, blur=1.5)
+    # underside of the top bunk: dark mattress ticking (faint stripes) over the whole top band
+    img[:BK_RAIL] = canvas((22, 24, 34), (30, 32, 44))[:BK_RAIL]
+    add_layer(img, lambda d: [d.line((x, 0, x + 40, BK_RAIL), fill=(60, 66, 90), width=4) for x in range(-40, CW, 34)], 0.10, blur=1.5)
+    # bed posts + ladder (right), thick pine, moonlit on the left faces
+    shapes(img, lambda d: (d.rectangle((0, 0, 46, CH), fill=(40, 28, 20, 255)), d.rectangle((852, 0, 900, CH), fill=(40, 28, 20, 255)),
+                           d.rectangle((760, BK_RAIL, 782, CH), fill=(44, 31, 22, 255)),
+                           [d.rectangle((782, y, 852, y + 18), fill=(44, 31, 22, 255)) for y in (700, 880, 1060, 1240)]), blur=0.8)
+    add_layer(img, lambda d: (d.line((47, 0, 47, CH), fill=(170, 190, 245), width=3), d.line((761, BK_RAIL, 761, CH), fill=(170, 190, 245), width=2)), 0.22, blur=1.5)
+    # your blanket in the foreground: quilt hump over your knees, folds catching the moon
+    shapes(img, lambda d: (d.polygon([(0, 1330), (260, 1300), (520, 1210), (700, 1250), (900, 1300), (900, CH), (0, CH)], fill=(48, 40, 66, 255))), blur=2)
+    for k in range(5):
+        add_layer(img, lambda d, k=k: d.arc((120 + k * 70, 1230 + k * 40, 900 - k * 30, 1500 + k * 50), 200, 320, fill=(160, 170, 230), width=4), 0.10, blur=4)
+    add_layer(img, lambda d: d.line((260, 1300, 520, 1210, 700, 1250), fill=(170, 185, 240), width=4), 0.28, blur=3)
+    for k in range(3):
+        shapes(img, lambda d, k=k: d.rectangle((0, 1380 + k * 70, CW, 1386 + k * 70), fill=(30, 24, 44, 255)), alpha=0.5, blur=3)   # quilt seams
+    _BK_CACHE["s"] = img
+    return img
+
+def _bk_jolt(P):
+    """Knock jolt 0..1 at the slat3/slat2 sfx hit times (shot start + 0.17 s, every 0.33 s)."""
+    n = int(round(P.get("knock", 0))); tl = P.get("_tl", 0.0); j = 0.0
+    for i in range(n):
+        dt = tl - (0.17 + 0.33 * i)
+        if dt >= 0: j = max(j, math.exp(-dt * 14))
+    return j
+
+def _bk_slats(img, P, t):
+    """Pine slats under her mattress (drawn live so they can bow). sag 0..1 = something heavy lying up there: the slats bow down in a
+    long body shape and the ticking bulges dark between them. knock = jolt on the slat over your face, dust drifting down."""
+    sg = P.get("sag", 0.0); jt = _bk_jolt(P); br = 1.5 * math.sin(t * 2 * math.pi / 4.5) * sg   # it breathes
+    def dy(x, k):
+        w = 0.6 + 0.4 * k / 5
+        return (34 * sg + br) * w * math.exp(-((x - 450) / 260) ** 2) + 9 * jt * math.exp(-((x - 430) / 180) ** 2) * (1 if k >= 3 else 0.4)
+    if sg > 0.01:   # the bulge: darker ticking pressed down in a long shape between the slats
+        def bulge(d):
+            for k in range(len(BK_SLATS) - 1):
+                ya, yb = BK_SLATS[k], BK_SLATS[k + 1]
+                d.polygon([(x, ya + dy(x, k) + 10) for x in range(120, 800, 20)] + [(x, yb + dy(x, k + 1) - 10) for x in range(780, 100, -20)], fill=(8, 8, 12, 255))
+        shapes(img, bulge, alpha=0.55 * sg, blur=10)
+    # 2026-12-17 speed pass: all slats in ONE layer per pass (was 3 full-canvas PIL layers per slat + 2 per star = ~36 per frame)
+    S = []
+    for k, yc in enumerate(BK_SLATS):
+        h = 14 + 4 * k
+        S.append(([(x, yc - h / 2 + dy(x, k)) for x in range(0, CW + 30, 30)], [(x, yc + h / 2 + dy(x, k)) for x in range(CW, -30, -30)]))
+    shapes(img, lambda d: [d.line([(x, y + 6) for x, y in b[::-1]], fill=(0, 0, 0, 255), width=6) for a_, b in S], alpha=0.4, blur=4)
+    shapes(img, lambda d: [d.polygon(a_ + b, fill=(62, 44, 30, 255)) for a_, b in S], blur=0.8)
+    add_layer(img, lambda d: [d.line(b[::-1], fill=(150, 170, 230), width=2) for a_, b in S], 0.18, blur=1)   # moonlit lower edges
+    # her glow-in-the-dark stars stuck to the ticking: slow phosphor pulse (one layer, per-star brightness baked into the colour)
+    rng = np.random.default_rng(44); ST = []
+    for i in range(9):
+        k = int(rng.integers(0, len(BK_SLATS) - 1)); x = rng.uniform(90, 820); y = (BK_SLATS[k] + BK_SLATS[k + 1]) / 2 + dy(x, k)
+        r = 7 + 3 * rng.random(); a = 0.6 + 0.25 * math.sin(t * 0.9 + i * 1.7)
+        ST.append(([(x + r * (1 if q % 2 == 0 else 0.45) * math.cos(-math.pi / 2 + q * math.pi / 5), y + r * (1 if q % 2 == 0 else 0.45) * math.sin(-math.pi / 2 + q * math.pi / 5)) for q in range(10)], a))
+        glow(img, x, y, 12, (90, 255, 140), 0.10 * a)
+    add_layer(img, lambda d: [d.polygon(p, fill=(int(120 * a), int(255 * a), int(150 * a))) for p, a in ST], 0.35, blur=0.6)
+    if jt > 0.05 or sg > 0.3:
+        particles(img, t, "dust", 40, (200, 380, 700, 1200), seed=int(t * 3) % 7 + 10, col=(200, 205, 230), s=0.45 * max(jt, 0.4 * sg))
+
+def _bk_rail(img, P, t):
+    """The thick front rail of her bunk + her felt pennant taped to it (GO OWLS, maroon)."""
+    jt = _bk_jolt(P); o = 3 * jt
+    shapes(img, lambda d: (d.rectangle((0, BK_RAIL + o, CW, BK_RAIL + 62 + o), fill=(58, 40, 28, 255)),
+                           d.rectangle((0, BK_RAIL + 62 + o, CW, BK_RAIL + 70 + o), fill=(20, 14, 10, 255))), blur=0.8)
+    add_layer(img, lambda d: d.line((0, BK_RAIL + 60 + o, CW, BK_RAIL + 60 + o), fill=(170, 190, 245), width=3), 0.3, blur=1.5)
+    add_layer(img, lambda d: [d.line((x, BK_RAIL + 10 + o, x + 120, BK_RAIL + 14 + o), fill=(90, 66, 44), width=2) for x in range(30, CW, 170)], 0.25, blur=1)
+    sw = 4 * math.sin(t * 1.1)
+    pen = [(520, BK_RAIL + 6 + o), (520, BK_RAIL + 96 + o), (760, BK_RAIL + 58 + o + sw)]
+    shapes(img, lambda d: d.polygon([(x + 6, y + 10) for x, y in pen], fill=(0, 0, 0, 255)), alpha=0.5, blur=6)
+    shapes(img, lambda d: d.polygon(pen, fill=(120, 30, 40, 255)), blur=0.6)
+    shapes(img, lambda d: d.text((538, BK_RAIL + 36 + o), "GO OWLS", font=_ad_font(26), fill=(230, 220, 200, 255)), blur=0.3)
+    shapes(img, lambda d: [d.rectangle((x, BK_RAIL + 2 + o, x + 22, BK_RAIL + 16 + o), fill=(180, 176, 160, 255)) for x in (512, 700)], alpha=0.8, blur=0.4)   # tape
+
+def _bk_arm(img, P, t, which):
+    """An arm hanging down over the front rail. which='sis': her warm arm with a friendship bracelet (the memory);
+    which='it': long, grey, too many joints, swaying. Amount 0..1 = how far it hangs down."""
+    a = P.get("sis" if which == "sis" else "hand", 0.0)
+    if a <= 0.01: return
+    e = 1 - (1 - min(1, a)) ** 3; o = 3 * _bk_jolt(P)
+    if which == "sis":
+        x0, L, col, w0 = 610 if P.get("hand", 0) > 0.01 else 330, 250, (190, 136, 104, 255), 30
+    else:
+        x0, L, col, w0 = 330, 470, (128, 132, 146, 255), 24
+    sway = math.radians(5 * math.sin(t * 1.3) if which == "it" else 2 * math.sin(t * 0.8))
+    y0 = BK_RAIL + 30 + o
+    segs = (0.45, 0.35, 0.2) if which == "it" else (0.55, 0.45)
+    pts = [(x0, y0)]; ang = math.pi / 2 + sway; x, y = x0, y0
+    for i, sgm in enumerate(segs):
+        ang += math.radians((8, -12, 10)[i] if which == "it" else (4, -6)[i]); x += math.cos(ang) * L * e * sgm; y += math.sin(ang) * L * e * sgm; pts.append((x, y))
+    def draw(d, c, w):
+        d.line(pts, fill=c, width=w, joint="curve")
+        for (px, py) in pts[1:-1]: d.ellipse((px - w * 0.62, py - w * 0.62, px + w * 0.62, py + w * 0.62), fill=c)   # knuckly joints
+        hx, hy = pts[-1]
+        d.ellipse((hx - w * 0.9, hy - w * 0.5, hx + w * 0.9, hy + w * 1.1), fill=c)
+        n = 4; fl = (w * 3.2) if which == "it" else (w * 1.6)
+        for f in range(n):
+            fx = hx - w * 0.75 + f * w * 0.5
+            d.line((fx, hy + w * 0.6, fx + (f - 1.5) * 3, hy + w * 0.6 + fl * 0.55, fx + (f - 1.5) * 6 + 4, hy + w * 0.6 + fl), fill=c, width=max(4, int(w * 0.36)), joint="curve")
+        d.line((hx + w * 0.8, hy, hx + w * 1.3, hy + w * 1.0), fill=c, width=max(4, int(w * 0.4)))
+    shapes(img, lambda d: draw(d, (0, 0, 0, 255), w0 + 10), alpha=0.35 * e, blur=12)
+    shapes(img, lambda d: draw(d, col, w0), alpha=min(1, a * 1.5), blur=0.8)
+    add_layer(img, lambda d: d.line(pts, fill=(200, 215, 255), width=3), 0.22 * e, blur=1.5)   # moon on the near edge
+    if which == "sis":   # friendship bracelet at the wrist: little coloured beads
+        bx, by = pts[-2][0] * 0.25 + pts[-1][0] * 0.75, pts[-2][1] * 0.25 + pts[-1][1] * 0.75 - 6
+        for q, c in enumerate(((220, 80, 90), (240, 200, 80), (90, 170, 230), (150, 220, 120))):
+            shapes(img, lambda d, q=q, c=c: d.ellipse((bx - 18 + q * 10, by - 5, bx - 10 + q * 10, by + 3), fill=c + (255,)), alpha=min(1, a * 1.5), blur=0.3)
+
+def _bk_peek(img, P, t):
+    """peek 0..1: a long grey head hangs upside down over the rail (chin up), two pale eyes, hair falling down."""
+    pk = P.get("peek", 0.0)
+    if pk <= 0.01: return
+    e = 1 - (1 - min(1, pk)) ** 3; hx = 450; top = BK_RAIL + 40; bot = top + 240 * e
+    def head(d, c):
+        d.ellipse((hx - 82, top - 60, hx + 82, bot), fill=c)
+        for k in range(9):   # hair hanging straight down
+            x = hx - 76 + k * 19; d.line((x, bot - 30, x + math.sin(t * 1.2 + k) * 4, bot + 70 * e + (k % 3) * 18), fill=(6, 6, 8, 255), width=9)
+    shapes(img, lambda d: head(d, (92, 96, 108, 255)), alpha=min(1, pk * 1.4), blur=1.2)
+    add_layer(img, lambda d: d.arc((hx - 82, top - 60, hx + 82, bot), 120, 240, fill=(200, 215, 255), width=4), 0.35 * pk, blur=1.5)
+    if bot - top > 120:
+        eyes(img, hx, top + (bot - top) * 0.62, 120, min(1, pk * 1.2))   # upside down: eyes sit low
+
+def sc_bunkbed(P, t):
+    """Bottom bunk at 1:40 AM, looking up at your sister's empty top bunk. Params: knock (N hits synced to slat3/slat2), sag 0..1,
+    hand 0..1 (grey arm hanging over the rail), sis 0..1 (her warm arm, the memory), peek 0..1, warm 0..1 (her reading lamp on up
+    there: warm memory light spilling over the rail), shake."""
+    img = _bk_static().copy()
+    wm = P.get("warm", 0.0)
+    if wm > 0.01:
+        glow(img, 450, BK_RAIL - 10, 420, (255, 170, 90), 0.22 * wm, sy=0.5)
+        add_layer(img, lambda d: d.rectangle((0, BK_RAIL + 70, CW, BK_RAIL + 200), fill=(255, 150, 70)), 0.05 * wm, blur=40)
+    _bk_slats(img, P, t)
+    _bk_arm(img, P, t, "it")
+    _bk_peek(img, P, t)
+    _bk_rail(img, P, t)
+    _bk_arm(img, P, t, "sis")
+    fog(img, t, 0.03)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

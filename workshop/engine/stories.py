@@ -1177,4 +1177,34 @@ TOOTH = dict(
              p=dict(tooth=0, tip=1, star=1, open=1, peek=1, fingers=[0.55, 0.8], lift=0.3), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH]
+# Top Bunk Part 1 (2026-12-17 02:30 UTC run; fresh Part 1 in the top-3 shape: a sibling's private goodnight ritual + the sibling AWAY
+# (moved out to college; her GO OWLS pennant still taped to her rail in frame 1) + one household object (the bunk bed). Hook formula
+# "other" (breaks timestamp / only-knows / dont-asleep-but). New noir scene `bunkbed` (bottom bunk looking up at her slats).
+# Ritual: every night she knocks three times on her slats, you knock back twice. She left in August. At 1:40 three knocks; you knock
+# back out of habit; the slats bow down in a long body shape; a grey arm hangs over the rail; an upside-down head: "Night, bug."
+# Vote KNOCK / RUN. Loops to the hook framing.
+BUNK = dict(
+    slug="44-top-bunk", part=1, style="noir", title="Top Bunk", series="TOP BUNK, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("KNOCK", "hand"), ("RUN", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. knock, or run. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="bunkbed", hook="You knock back twice. But your sister moved out in August.", card="SHE MOVED OUT. IT KNOCKED.",
+             cam=[1.3, 1.4, 0.45, 0.36], fx=["shake"], sfx=["slat3"], p=dict(knock=3, sag=0.7, hand=[0.75, 0.9])),
+        dict(scene="bunkbed", text="Every night, your big sister knocks three times on her slats.", cam=[1.5, 1.65, 0.48, 0.2], sfx=["slat3"],
+             p=dict(knock=3, warm=1, sis=1)),
+        dict(scene="bunkbed", text="You knock back twice. Goodnight.", cam=[1.8, 1.95, 0.4, 0.4], sfx=["slat2"], p=dict(knock=2, warm=1, sis=[1, 0.6])),
+        dict(scene="bunkbed", text="In August, she left for college.", cam=[2.1, 2.3, 0.7, 0.36], sfx=["cloth"], p=dict()),
+        dict(scene="bunkbed", text="Her bunk's been empty ever since.", cam=[1.15, 1.25, 0.5, 0.3], p=dict()),
+        dict(scene="bunkbed", text="At one forty... three knocks.", cam=[1.6, 1.75, 0.48, 0.22], sfx=["slat3"], p=dict(knock=3)),
+        dict(scene="bunkbed", text="You knock back. Out of habit.", cam=[1.9, 2.05, 0.42, 0.42], sfx=["slat2"], p=dict(knock=2)),
+        dict(scene="bunkbed", text="Then the slats bend... *down.*", cam=[1.5, 1.7, 0.5, 0.2], flash=True, fx=["shake"], sfx=["sting", "bunk_sag"],
+             p=dict(sag=[0, 1])),
+        dict(scene="bunkbed", text="Something long is lying up there.", cam=[1.25, 1.4, 0.5, 0.24], fx=["red"], sfx=["creak"], p=dict(sag=1)),
+        dict(scene="bunkbed", text="A grey arm slides over the rail.", cam=[1.6, 1.8, 0.38, 0.45], sfx=["cloth"], p=dict(sag=1, hand=[0, 1])),
+        dict(scene="bunkbed", text="Then her face... upside down.", cam=[1.7, 1.9, 0.5, 0.42], fx=["red"], p=dict(sag=1, hand=1, peek=[0, 1])),
+        dict(scene="bunkbed", say="Night, bug.", voice="sister", cam=[2.0, 2.2, 0.5, 0.45], fx=["red", "shake"], p=dict(sag=1, hand=1, peek=1)),
+        dict(scene="bunkbed", text="Knock again... or run for the door?", cam=[1.3, 1.36, 0.45, 0.36], fx=["red"],
+             p=dict(sag=1, hand=[0.9, 0.75], peek=[1, 0], knock=3), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK]

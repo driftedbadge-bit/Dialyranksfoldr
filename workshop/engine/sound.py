@@ -540,6 +540,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1400]) * (1 - tt / rl) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt)), at + 0.06, 0.07)
             for j in range(3):
                 tt, e = env(0.05, 0.0003, 160); add(np.sin(2 * np.pi * rng.uniform(2600, 3400) * tt) * e, at + 0.12 + j * rng.uniform(0.06, 0.11), 0.10 / (j + 1))
+        elif name in ("slat3", "slat2"):   # 2026-12-17 Reel 44: knuckles on the pine slats of a bunk bed, heard from right under them:
+            # recorded CC0 plank/wood knocks (Kenney), muffled a little through the mattress, hits at +0.15 s then every 0.33 s (the
+            # bunkbed scene jolts the slats on the same frames: _bk_jolt).
+            for j in range(3 if name == "slat3" else 2):
+                kn = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                if kn is None: break
+                k2 = _bq(_pitch(kn, -2 + rng.uniform(-0.5, 0.5)), "lowpass", 3200)
+                add(k2 + 0.5 * _bq(k2, "highpass", 1200), at + 0.15 + 0.33 * j, 0.55)
+        elif name == "bunk_sag":   # weight settling onto bunk slats: a long low wood groan (recorded creak pitched way down) + a soft
+            # mattress thump + two small spring ticks
+            a = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+            if a is not None: add(_bq(_pitch(a, -7), "lowpass", 2500), at + 0.05, 0.5)
+            th = _cc0("kenney_impactsounds/impactSoft_heavy_*.ogg", rng)
+            if th is not None: add(_pitch(th, -3), at + 0.1, 0.45)
+            for k in range(2):
+                tt, e = env(0.08, 0.001, 60); add(np.sin(2 * np.pi * (1900 + 300 * k) * tt) * e, at + 0.5 + 0.35 * k, 0.06)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":
