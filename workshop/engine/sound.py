@@ -628,6 +628,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 click = _bq(np.diff(rng.standard_normal(len(tt)), prepend=0) * np.exp(-tt * 500), "lowpass", 7000)
                 add(sig * np.minimum(1, tt / 0.001) + click * 0.6, at2, 0.10 * (1 - 0.07 * j) * (0.8 + 0.4 * rng.random()))
                 at2 += rng.uniform(0.06, 0.12)
+        elif name in ("knock_wall", "knock_under"):   # 2026-12-17 Reel 51: ONE knock back at noir.GR_KNOCK (+0.30 s).
+            # knock_wall: a knuckle on the plaster wall from the next room = recorded CC0 Kenney plank knock, low-passed at 900 Hz
+            # (a wall eats the highs) with a soft 110 Hz body thump. knock_under: the same knock from the floor right under your bed:
+            # pitched down 3 semitones, closer and drier (low-pass 1.6 kHz), plus a short wooden floor resonance at 180 Hz.
+            kn = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+            tt, e = env(0.16, 0.001, 28)
+            if name == "knock_wall":
+                if kn is not None: add(_bq(kn, "lowpass", 900), at + 0.30, 0.55)
+                add(np.sin(2 * np.pi * 110 * tt) * e, at + 0.30, 0.30)
+            else:
+                if kn is not None: add(_bq(_pitch(kn, -3), "lowpass", 1600), at + 0.30, 0.75)
+                add(np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 18) * e, at + 0.30, 0.25)
+        elif name == "aid_take":   # 2026-12-17 Reel 51: a hearing aid lifted out of a drinking glass: a tiny plastic tick on the glass
+            # wall (CC0 Kenney light glass hit, pitched up, high-passed) then a faint rim ring at 2.9 kHz decaying, at +0.35 s
+            gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+            if gl is not None: add(_bq(_pitch(gl, 4), "highpass", 1200), at + 0.35, 0.22)
+            tt, e = env(0.5, 0.0005, 6); add(np.sin(2 * np.pi * 2900 * tt) * np.exp(-tt * 9) * e, at + 0.37, 0.025)
         elif name == "knob_rattle2":   # 2026-12-17 Reel 50 Locked Up Tight: a front-door knob tried twice at noir.LU_RATTLE (0.30 / 0.62 s):
             # each try = 4 fast recorded CC0 metal clicks (latch bolt knocking in the strike plate, pitched down = heavier brass knob)
             # over a short low door-in-frame thunk; second try a touch harder. Falls back to band-passed ticks if the pack is missing.

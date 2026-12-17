@@ -651,3 +651,13 @@ noir.LU_RATTLE (0.30 / 0.62 s on the shot clock), 4 recorded CC0 metal clicks ea
 film2 auto-cut: shots that start in the first 15 s split into 1.5 s beats (from 1.9 s long); later shots keep 2.2 s beats (from 2.6 s).
 Why: eyescheck PACE on Locked Up Tight measured 24 cuts/min in the first 15 s vs 32/min after - the opposite of what retention
 needs (our average watch is 10-15 s, so the first 15 s IS the video for most viewers). Check: eyescheck PACE line must be gone.
+
+## Guest room scene + single-knock foley (Reel 51 Hearing Aids, 2026-12-17 21:45 UTC)
+- noir `guestroom`: Grandma's guest room from the pillow. One warm key (mushroom night-light on the nightstand), moon through lace
+  = cool fill on the window/radiator only. Cuckoo clock with hands at 3:12 (GR_CLOCK, pendulum on a 1.6 s sine), framed photo on the
+  shared wall that jolts once at GR_KNOCK (exp settle + dust), glass with two beige hearing aids (GR_CUP; `take` lifts one out with
+  the fingertip), dark slot between bed and nightstand (GR_SLOT) where pale `eyes` sit and the grey `reach` arm comes up
+  (_pt_tube, warm rim on the lit side, shaded far side, knuckles). `under` jolts the floor in the slot.
+- sound: `knock_wall` (CC0 Kenney plank knock low-passed at 900 Hz = through plaster, + 110 Hz body) and `knock_under` (same knock
+  -3 semitones, low-pass 1.6 kHz, 180 Hz floor resonance), both ONE knock at +0.30 s to match GR_KNOCK; `aid_take` (CC0 light glass
+  hit +4 st, high-passed, + faint 2.9 kHz rim ring) at +0.35 s. The old `knock` sfx is the 5-hit secret knock: don't use it for a single knock.

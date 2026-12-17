@@ -5522,10 +5522,197 @@ def sc_lockup(P, t):
     return img
 
 
+# ------------------------------------------------------------------ 51 Hearing Aids (2026-12-17 21:40 UTC): sleepover at Grandma's
+# Grandma's guest room at 3:12 AM seen from the pillow: flowered wallpaper, a cuckoo clock (the 3:12 proof), lace-curtained window
+# with the moon (cool rim) over an old radiator, a little framed photo on the shared wall (it jolts when Grandma knocks back), and
+# the nightstand right next to your face: a mushroom night-light (the warm key) and a glass with Grandma's two beige hearing aids.
+# Between the bed edge and the nightstand there's a dark slot down to the floor: that's where the hand comes up.
+GR_CUP = (614, 862, 744, 1012)  # glass on the nightstand (x0, y0, x1, y1)
+GR_LIGHT = (812, 960)           # night-light bulb
+GR_CLOCK = (300, 400)           # cuckoo clock face centre (r 74), hands at 3:12
+GR_SLOT = (528, 600)            # dark gap between bed edge and nightstand (x range)
+GR_KNOCK = 0.30                 # shot-clock time of the single knock (sfx knock_wall / knock_under)
+_GR_CACHE = {}
+
+def _gr_static():
+    if "s" in _GR_CACHE: return _GR_CACHE["s"]
+    img = canvas((26, 20, 24), (14, 11, 13))
+    # wallpaper: faded rose stripes + small flower sprigs in a half-drop repeat
+    shapes(img, lambda d: [d.rectangle((x, 0, x + 18, 1060), fill=(34, 26, 30, 255)) for x in range(0, CW, 72)], alpha=0.55, blur=2)
+    def sprigs(d):
+        for row, y in enumerate(range(40, 1060, 96)):
+            for x in range(36 + (36 if row % 2 else 0), CW, 72):
+                d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=(58, 36, 44, 255))
+                for a in (0, 2.1, 4.2):
+                    d.ellipse((x + 11 * math.cos(a) - 3, y + 11 * math.sin(a) - 3, x + 11 * math.cos(a) + 3, y + 11 * math.sin(a) + 3), fill=(40, 46, 34, 255))
+    shapes(img, sprigs, alpha=0.6, blur=1.2)
+    # window with lace curtains (moon drawn live), radiator under it
+    shapes(img, lambda d: d.rectangle((40, 640, 250, 980), fill=(30, 40, 66, 255)), blur=0.8)
+    shapes(img, lambda d: (d.rectangle((40, 640, 250, 980), outline=(18, 14, 14, 255), width=12), d.line((145, 640, 145, 980), fill=(18, 14, 14, 255), width=6),
+                           d.line((40, 810, 250, 810), fill=(18, 14, 14, 255), width=6)), blur=0.8)
+    def lace(d):
+        for k in range(14):
+            x = 30 + k * 6; d.line((x, 620, x + 10 * math.sin(k), 1000), fill=(150, 156, 176, 255), width=2)
+            x = 260 - k * 6; d.line((x, 620, x - 10 * math.sin(k), 1000), fill=(150, 156, 176, 255), width=2)
+        for y in range(650, 1000, 26):
+            d.arc((24, y, 110, y + 22), 0, 180, fill=(150, 156, 176, 255), width=1); d.arc((180, y, 266, y + 22), 0, 180, fill=(150, 156, 176, 255), width=1)
+    shapes(img, lace, alpha=0.22, blur=1.0)
+    shapes(img, lambda d: [d.rounded_rectangle((44 + k * 24, 1010, 62 + k * 24, 1150), 8, fill=(30, 28, 30, 255)) for k in range(9)], blur=1.0)   # radiator fins
+    add_layer(img, lambda d: [d.line((50 + k * 24, 1016, 50 + k * 24, 1144), fill=(70, 90, 140), width=2) for k in range(9)], 0.25, blur=1.5)   # moon on fin edges
+    # cuckoo clock: carved house body + roof + pendulum chains (face and hands drawn live)
+    cx, cy = GR_CLOCK
+    shapes(img, lambda d: (d.polygon([(cx - 120, cy - 70), (cx, cy - 190), (cx + 120, cy - 70)], fill=(30, 20, 16, 255)),
+                           d.rectangle((cx - 100, cy - 80, cx + 100, cy + 110), fill=(42, 28, 20, 255)),
+                           d.rectangle((cx - 22, cy - 150, cx + 22, cy - 104), fill=(16, 10, 8, 255)),                       # the little cuckoo door
+                           d.line((cx - 40, cy + 110, cx - 40, cy + 300), fill=(60, 50, 30, 255), width=3),
+                           d.line((cx + 40, cy + 110, cx + 40, cy + 260), fill=(60, 50, 30, 255), width=3)), blur=1.0)
+    shapes(img, lambda d: (d.polygon([(cx - 52, cy + 300), (cx - 28, cy + 300), (cx - 30, cy + 360), (cx - 50, cy + 360)], fill=(70, 54, 30, 255)),
+                           d.polygon([(cx + 28, cy + 260), (cx + 52, cy + 260), (cx + 50, cy + 320), (cx + 30, cy + 320)], fill=(70, 54, 30, 255))), blur=1.0)   # pine-cone weights
+    # nightstand (top edge + front + drawer knob), the slot between it and the bed
+    shapes(img, lambda d: (d.rectangle((596, 1012, CW + 20, 1040), fill=(48, 32, 24, 255)), d.rectangle((604, 1040, CW + 20, 1600), fill=(30, 20, 15, 255)),
+                           d.rectangle((630, 1090, CW + 20, 1250), outline=(20, 13, 10, 255), width=6), d.ellipse((754, 1158, 778, 1182), fill=(80, 60, 34, 255))), blur=1.0)
+    img[1012:, GR_SLOT[0]:GR_SLOT[1] + 6] *= 0.25                                                                    # dark slot down to the floor
+    # the bed: pillow edge + quilt across the bottom-left, its edge running down beside the slot
+    shapes(img, lambda d: (d.rounded_rectangle((-60, 1180, 560, 1700), 40, fill=(36, 28, 34, 255)),
+                           d.rounded_rectangle((-60, 1080, 380, 1240), 60, fill=(34, 30, 38, 255))), blur=2)              # quilt, pillow
+    def patches(d):
+        for i, y in enumerate(range(1220, 1640, 70)):
+            for j, x in enumerate(range(-40, 560, 70)):
+                c = ((64, 36, 42, 255), (40, 46, 60, 255), (60, 52, 34, 255))[(i + j) % 3]
+                d.rectangle((x + 4, y + 4, x + 66, y + 66), fill=c)
+    shapes(img, patches, alpha=0.32, blur=2.5)
+    add_layer(img, lambda d: d.arc((-60, 1080, 380, 1240), 290, 360, fill=(255, 170, 100), width=3), 0.3, blur=2)   # night-light on the pillow edge
+    shapes(img, lambda d: [d.line((x, 1200, x, 1600), fill=(20, 16, 18, 255), width=3) for x in range(-40, 560, 70)], alpha=0.4, blur=1.5)   # quilt seams
+    _GR_CACHE["s"] = img
+    return img
+
+def _gr_jolt(P, key, amp):
+    """One short jolt at GR_KNOCK on the shot clock while P[key] is set (frame on the shared wall / floor under the bed)."""
+    if P.get(key, 0.0) <= 0.01: return 0.0, 0.0
+    dt = P.get("_tl", 0.0) - GR_KNOCK
+    if 0 <= dt < 0.35:
+        j = math.exp(-dt * 14) * (1 if dt > 0.01 else dt / 0.01)
+        return math.sin(dt * 70) * amp * j * P.get(key), j
+    return 0.0, 0.0
+
+def _gr_live(img, P, t):
+    lv = P.get("lamp", 1.0) * (0.97 + 0.03 * math.sin(t * 5.3))
+    # moon through the lace (cool rim) and the night-light pool (warm key on the cup, the nightstand top, the slot edge, the quilt)
+    glow(img, 196, 700, 26, (220, 230, 255), 0.9); glow(img, 150, 800, 160, (90, 110, 170), 0.20, sy=1.4)
+    lx, ly = GR_LIGHT
+    glow(img, lx, ly, 260, (255, 170, 90), 0.22 * lv, sy=0.9); glow(img, lx - 260, ly + 260, 300, (255, 150, 80), 0.08 * lv, sy=0.6)
+    shapes(img, lambda d: (d.chord((lx - 44, ly - 40, lx + 44, ly + 30), 180, 360, fill=(200, 120, 70, 255)), d.rectangle((lx - 12, ly - 6, lx + 12, ly + 52), fill=(60, 44, 34, 255))), blur=1.0)
+    glow(img, lx, ly - 14, 22, (255, 214, 150), 1.1 * lv); glow(img, lx, ly - 10, 60, (255, 170, 100), 0.4 * lv)
+    # cuckoo clock face + hands at 3:12 + swinging pendulum (eased: sine)
+    cx, cy = GR_CLOCK
+    shapes(img, lambda d: d.ellipse((cx - 74, cy - 74, cx + 74, cy + 74), fill=(150, 136, 110, 255)), blur=0.8)
+    glow(img, cx - 20, cy - 24, 60, (120, 130, 170), 0.10)
+    def ticks(d):
+        for k in range(12):
+            a = math.radians(k * 30); r0 = 60 if k % 3 else 50
+            d.line((cx + r0 * math.sin(a), cy - r0 * math.cos(a), cx + 68 * math.sin(a), cy - 68 * math.cos(a)), fill=(30, 22, 18, 255), width=4 if k % 3 == 0 else 2)
+    shapes(img, ticks, blur=0.5)
+    ha = math.radians((3 + 12 / 60) * 30); ma = math.radians(12 * 6)
+    shapes(img, lambda d: (d.line((cx, cy, cx + 38 * math.sin(ha), cy - 38 * math.cos(ha)), fill=(16, 10, 8, 255), width=8),
+                           d.line((cx, cy, cx + 60 * math.sin(ma), cy - 60 * math.cos(ma)), fill=(16, 10, 8, 255), width=5),
+                           d.ellipse((cx - 7, cy - 7, cx + 7, cy + 7), fill=(16, 10, 8, 255))), blur=0.6)
+    sw = math.sin(t * 2 * math.pi / 1.6) * 0.22
+    px, py = cx + math.sin(sw) * 190, cy + 110 + math.cos(sw) * 190
+    shapes(img, lambda d: (d.line((cx, cy + 110, px, py), fill=(60, 48, 28, 255), width=4), d.ellipse((px - 22, py - 22, px + 22, py + 22), fill=(86, 66, 34, 255))), blur=0.8)
+    glow(img, px - 6, py - 8, 6, (180, 190, 230), 0.4)
+    # the framed photo on the shared wall: jolts when Grandma knocks back
+    jx, jk = _gr_jolt(P, "knock", 5)
+    fx0, fy0 = 470 + jx, 700
+    shapes(img, lambda d: (d.rectangle((fx0, fy0, fx0 + 96, fy0 + 120), fill=(48, 36, 24, 255)), d.rectangle((fx0 + 12, fy0 + 12, fx0 + 84, fy0 + 108), fill=(70, 66, 70, 255)),
+                           d.ellipse((fx0 + 34, fy0 + 30, fx0 + 62, fy0 + 60), fill=(46, 42, 46, 255)), d.chord((fx0 + 24, fy0 + 58, fx0 + 72, fy0 + 120), 180, 360, fill=(46, 42, 46, 255))), blur=0.8)
+    if jk > 0.01: particles(img, t, "dust", 10, (fx0 - 10, fy0 + 110, fx0 + 110, fy0 + 180), seed=61, col=(255, 210, 160), s=0.6 * jk)
+
+def _gr_cup(img, P, t, lift=(0, 0)):
+    """The glass + Grandma's two beige hearing aids. aids 0..1 visible in the glass; take 0..1 = the one the hand holds rises out."""
+    x0, y0, x1, y1 = GR_CUP; tk = P.get("take", 0.0)
+    shapes(img, lambda d: d.polygon([(x0, y0), (x1, y0), (x1 - 8, y1), (x0 + 8, y1)], fill=(60, 64, 70, 255)), alpha=0.35, blur=1.0)
+    def aid(d, x, y, rot, c):
+        pts = [(x + 34 * math.cos(rot + a) * (1 if k % 2 else 0.6), y + 22 * math.sin(rot + a)) for k, a in enumerate([i * math.pi / 6 for i in range(12)])]
+        d.ellipse((x - 38, y - 24, x + 38, y + 24), fill=c)                        # the shell (behind the ear)
+        d.ellipse((x - 30, y - 20, x + 6, y - 4), fill=tuple(min(255, v + 30) for v in c[:3]) + (255,))   # lit top of the shell
+        d.line((x + 26, y - 16, x + 44, y - 56, x + 18, y - 78), fill=(210, 218, 228, 255), width=6)   # clear tube hook
+        d.ellipse((x + 12, y - 86, x + 28, y - 70), fill=(90, 70, 60, 255))           # ear dome
+    a = P.get("aids", 1.0)
+    if a > 0.01:
+        shapes(img, lambda d: aid(d, x0 + 46, y1 - 34, 0.2, (190, 150, 120, 255)), alpha=a * (1 - tk), blur=0.8)
+        shapes(img, lambda d: aid(d, x0 + 84, y1 - 58, -0.5, (176, 138, 110, 255)), alpha=a, blur=0.8)
+        if tk > 0.01:
+            hx, hy = lift
+            shapes(img, lambda d: aid(d, hx, hy + 30, 0.6, (190, 150, 120, 255)), alpha=a * tk, blur=0.8)
+    # glass walls in front (rim highlight from the night-light, a fake refraction band)
+    add_layer(img, lambda d: (d.line((x1 - 6, y0 + 4, x1 - 12, y1 - 4), fill=(255, 210, 150), width=4), d.line((x0, y0, x1, y0), fill=(255, 220, 170), width=2),
+                              d.line((x0 + 14, y0 + 10, x0 + 18, y1 - 10), fill=(180, 190, 210), width=2)), 0.45, blur=1.2)
+    glow(img, x1 - 10, y0 + 20, 8, (255, 225, 180), 0.8)
+
+def _gr_hand(img, P, t):
+    """reach 0..1: a long grey arm comes up out of the dark slot along the nightstand edge; the fingertips stop at the glass rim.
+    take 0..1: the fingers dip in and lift one hearing aid up and back toward the slot. eyes 0..1: two pale eyes low in the slot.
+    under 0..1: the floor under the slot jolts at GR_KNOCK (the knock came from down there)."""
+    ey = P.get("eyes", 0.0)
+    if ey > 0.01:
+        for ox in (-12, 14):
+            glow(img, 574 + ox, 1505, 7, (230, 236, 220), 2.6 * ey)
+        glow(img, 576, 1505, 50, (170, 190, 180), 0.08 * ey)
+    ux, uj = _gr_jolt(P, "under", 4)
+    if uj > 0.01:
+        particles(img, t, "dust", 12, (GR_SLOT[0] - 20, 1500, GR_SLOT[1] + 30, 1600), seed=62, col=(255, 200, 150), s=0.5 * uj)
+        img[1480:, GR_SLOT[0] - 10:GR_SLOT[1] + 40] += 0.03 * uj
+    r = P.get("reach", 0.0); tk = P.get("take", 0.0)
+    if r <= 0.01: return (0, 0)
+    e = 1 - (1 - min(1, r)) ** 3; br = 3 * math.sin(t * 1.4)
+    x0, y0, x1, y1 = GR_CUP
+    tipx, tipy = x0 + 30 + 10 * tk, y0 - 40 + (1 - e) * 600 - 70 * tk + br                       # wrist position
+    wx, wy = tipx - 40, tipy + 30
+    arm = _pt_tube([((566, 1620), (560, 1400), (552, max(wy + 160, 1150)), (wx, wy), 30, 17)], 50)
+    fing = []
+    for i in range(4):
+        aa = math.radians(-20 + i * 16 + 30 * tk); L = 104 + 20 * (1.5 - abs(i - 1.5))
+        p0 = (wx + 14, wy - 4 - i * 5); p1 = (p0[0] + math.cos(aa) * L * 0.5, p0[1] + math.sin(aa) * L * 0.5 - 10)
+        p2 = (p1[0] + math.cos(aa + 0.9 + 0.5 * tk) * L * 0.5, p1[1] + math.sin(aa + 0.9 + 0.5 * tk) * L * 0.5)
+        fing.append([p0, p1, p2])
+    def draw(d, c, g):
+        for x, y, rr in arm:
+            rr = rr + g; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+        d.ellipse((wx - 16 - g, wy - 28 - g, wx + 44 + g, wy + 26 + g), fill=c)
+        for pts in fing:
+            d.line(pts, fill=c, width=12 + g, joint="curve")
+            x_, y_ = pts[-1]; d.ellipse((x_ - 5, y_ - 5, x_ + 5, y_ + 5), fill=c)
+    add_layer(img, lambda d: draw(d, (255, 176, 104), 3), 0.32 * e, blur=3)                    # night-light rim on the right side
+    shapes(img, lambda d: draw(d, (84, 88, 98, 255), 0), alpha=e, blur=0.8)
+    def shade(d):                                                                              # far side (away from the light) darker
+        for x, y, rr in arm[::2]:
+            q = rr * 0.55; d.ellipse((x - rr * 0.35 - q, y - q, x - rr * 0.35 + q, y + q), fill=(36, 38, 46, 255))
+    shapes(img, shade, alpha=0.5 * e, blur=5)
+    shapes(img, lambda d: [d.ellipse((p[1][0] - 5, p[1][1] - 4, p[1][0] + 5, p[1][1] + 4), fill=(150, 156, 168, 255)) for p in fing], alpha=0.5 * e, blur=1.0)   # knuckles
+    for pts in fing:
+        x_, y_ = pts[-1]; glow(img, x_, y_, 4, (240, 220, 200), 0.35 * e)
+    return fing[1][-1]
+
+def sc_guestroom(P, t):
+    """Grandma's guest room at 3:12 AM from the pillow. Params: aids 0..1 (hearing aids in the glass, default 1), knock 0..1 (the photo on
+    the shared wall jolts at GR_KNOCK = sfx knock_wall), under 0..1 (the floor in the slot jolts = sfx knock_under), reach 0..1 (grey arm
+    up out of the slot to the glass), take 0..1 (lifts one hearing aid out), eyes 0..1 (pale eyes low in the slot), lamp 0..1."""
+    img = _gr_static().copy()
+    _gr_live(img, P, t)
+    shapes(img, lambda d: d.rectangle((596, 1012, CW + 20, 1022), fill=(90, 62, 40, 255)), alpha=0.6, blur=2)   # lit front lip of the nightstand top
+    tipc = _gr_hand(img, P, t) if P.get("take", 0.0) <= 0.01 else None
+    if tipc is None and P.get("take", 0.0) > 0.01:
+        tipc = _gr_hand(img, P, t)
+    _gr_cup(img, P, t, lift=tipc or (0, 0))
+    particles(img, t, "dust", 24, (560, 700, CW, 1100), seed=60, col=(255, 200, 150), s=0.3)
+    fog(img, t, 0.02, col=(120, 120, 160), speed=4)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

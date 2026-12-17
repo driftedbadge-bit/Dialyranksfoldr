@@ -1412,4 +1412,31 @@ LOCKUP = dict(
              p=dict(mom=1, figure=1, look=1, eyes=0.7, bolt=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP]
+# 51 Hearing Aids, Part 1 (2026-12-17 21:45 UTC; new location: Grandma's guest room seen from the pillow, new noir scene `guestroom`).
+# Ritual: at Grandma's, when you can't sleep you whisper through the wall and she knocks back once, "I'm here, sweetheart."
+# Tonight she left her hearing aids in a glass by YOUR bed (she can't hear a thing without them). 3:12, you whisper anyway: one
+# knock... "I'm here, sweetheart." Not from the wall: from under your bed. FLASH: a long grey hand comes up and takes her hearing
+# aids. Hook formula timestamp (hookscore 93.8; rotates off only-knows). Vote SCREAM FOR HER / STAY QUIET. Loops to the glass.
+AIDS = dict(
+    slug="51-hearing-aids", part=1, style="noir", title="Hearing Aids", series="HEARING AIDS, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("SCREAM", "mouth"), ("STAY QUIET", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. scream, or quiet. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="guestroom", hook="3:12 AM. Grandma can't hear without these. Something just answered you.", card="GRANDMA CAN'T HEAR. WHO ANSWERED?",
+             cam=[1.35, 1.42, 0.66, 0.6], fx=["shake"], sfx=["knock_under"], keep=(560, 740, 760, 1020), p=dict(reach=[0.25, 0.4], under=1)),
+        dict(scene="guestroom", text="At Grandma's, when you can't sleep,", cam=[1.1, 1.25, 0.5, 0.45], p=dict()),
+        dict(scene="guestroom", text="you whisper through the wall... and she knocks back once.", cam=[1.8, 2.0, 0.56, 0.48], sfx=["knock_wall"], p=dict(knock=1)),
+        dict(scene="guestroom", say="I'm here, sweetheart.", voice="grandma", cam=[1.6, 1.75, 0.52, 0.46], p=dict()),
+        dict(scene="guestroom", text="Tonight her hearing aids sit by your bed.", cam=[2.0, 2.25, 0.75, 0.58], sfx=["cloth"], p=dict()),
+        dict(scene="guestroom", text="Three twelve. You whisper anyway.", cam=[1.8, 2.0, 0.33, 0.27], sfx=["tick"], keep=(220, 320, 380, 480), p=dict()),
+        dict(scene="guestroom", text="One knock.", cam=[1.6, 1.8, 0.62, 0.86], fx=["shake"], sfx=["knock_under"], p=dict(under=1)),
+        dict(scene="guestroom", say="I'm here, sweetheart.", voice="grandma", cam=[1.8, 2.0, 0.63, 0.88], p=dict(eyes=[0, 0.5])),
+        dict(scene="guestroom", text="Not from the wall... from under your bed.", cam=[1.5, 1.65, 0.62, 0.8], p=dict(eyes=[0.5, 1])),
+        dict(scene="guestroom", text="It reaches up... and takes them.", cam=[1.3, 1.5, 0.66, 0.6], flash=True, fx=["shake"], sfx=["sting", "aid_take"],
+             p=dict(reach=[0.3, 1], take=[0, 1])),
+        dict(scene="guestroom", text="Now she can't hear you *scream.*", cam=[1.6, 1.8, 0.66, 0.6], fx=["red"], sfx=["creak"], p=dict(reach=1, take=1)),
+        dict(scene="guestroom", text="Scream for Grandma... or stay quiet?", cam=[1.35, 1.38, 0.66, 0.6], fx=["red"],
+             p=dict(reach=[0.4, 0.3], under=0), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS]
