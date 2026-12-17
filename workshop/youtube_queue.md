@@ -49,3 +49,9 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 41 | Night Drive Part 1 (horror, Instagram 2026-12-16 22:31 UTC, media 18103790180420812) | videos/41-night-drive-part1.mp4 | uploaded: 5tJ-w8Z2Ylc (2026-12-16 ~22:32 UTC, public, cat 24) |
 | 42 | Music Box Part 1 (horror, Instagram 2026-12-17 01:31 UTC, media 18050580068832676) | videos/42-music-box-part1.mp4 | uploaded: PEY6hI2FVnI (2026-12-17 ~01:32 UTC, public, cat 24) |
 | 43 | Paper Star Part 1 (horror, Instagram 2026-12-17 04:31 UTC, media 18502846231106161) | videos/43-paper-star-part1.mp4 | uploaded: O_tIj35JJpE (2026-12-17 ~04:32 UTC, public, cat 24) |
+| 44 | Only Dad Knows #1 (series, user-approved post from the ODK thread, Instagram 2026-12-12 ~21:52 UTC, media 17917140630578963) | videos/34-only-dad-knows-knock-part1.mp4 | uploaded: o_qWUaxcq-4 (row added 2026-12-17 by queuesync) |
+| 45 | Only Dad Knows #1 Part 2 (Instagram 2026-12-13 ~07:10 UTC, media 17868542376692377) | videos/34-only-dad-knows-knock-part2.mp4 | uploaded: bZGJTMzjhtI (row added 2026-12-17) |
+| 46 | Only Dad Knows #1 Part 3 (Instagram 2026-12-14 ~18:37 UTC, media 17997637614117194) | videos/34-only-dad-knows-knock-part3.mp4 | uploaded: -pxTIKcMQeU (row added 2026-12-17) |
+| 47 | Only Dad Knows #2 star (Instagram 2026-12-14 ~21:58 UTC, media 18023636492956689) | videos/36-only-dad-knows-star-part1.mp4 | uploaded: 8D3hBtTF614 (row added 2026-12-17) |
+| 48 | Only Dad Knows #3 stocking (user go-ahead, Instagram 2026-12-17 07:23 UTC, media 18193365748364614) | videos/37-only-dad-knows-stocking-part1.mp4 | uploaded: _BsRRKmyl1o (2026-12-17 ~07:23 UTC, public, cat 24) |
+| - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |

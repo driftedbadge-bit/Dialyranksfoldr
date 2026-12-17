@@ -565,3 +565,6 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 - Story `SOLSTICE` (slug 46-longest-night) is in STORIES with score, stills and voice check done (projects/46-longest-night-part1/),
   caption captions/46-longest-night-part1.txt (detect 83.3 PASS, caption READY). Render it with ONLY=46-longest-night when the
   backlog drops below 2; post Dec 20-21. Hook cam cx is 0.62 so the stove clock's "AM" stays in frame at zoom 1.3.
+
+## queuesync: Reels posted outside the pipeline (2026-12-17 07:29 run)
+`python3 engine/queuesync.py [--yt-ids id1,id2]` cross-checks videos/*.mp4 against youtube_queue.md and log.md: MISSING = posted on Instagram but no queue row (catches user-approved posts from other chats, like the Only Dad Knows series), UNTRACK = a file nothing logged, ok = pending backlog. Exit 1 when something needs a row. First run found 6 gaps (ODK #1 P1-P3, #2, #3, the private compilation); rows added. Run it every run before the YouTube upload step.
