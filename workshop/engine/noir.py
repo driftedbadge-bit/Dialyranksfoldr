@@ -4993,9 +4993,30 @@ def _pt_dad(img, P, t):
     if w <= 0.01: return
     add_layer(img, lambda d: d.polygon([(130, 440), (300, 430), (300, 1000), (130, 1000)], fill=(255, 175, 100)), 0.35 * w, blur=14)
     if P.get("dad", 0.0) > 0.01:
-        a = P["dad"]
-        shapes(img, lambda d: person(d, 215, 1000, 520, kind="adult", fill=(6, 6, 8, 255)), alpha=a, blur=1.0)
-        add_layer(img, lambda d: (d.line((160, 700, 270, 700), fill=(255, 210, 120), width=8), d.line((165, 760, 265, 760), fill=(255, 210, 120), width=8)), 0.6 * a, blur=1.2)
+        a = P["dad"]; br = 3 * math.sin(t * 1.3)                                    # slow breathing in the shoulders
+        # One continuous silhouette (swept discs, like _pt_thing) instead of person()'s stick polygons: padded plow
+        # jacket wider than the hips, beanie, collar bunched at the neck, gloved left hand hanging, right hand resting
+        # on the door frame, heavy boots. Warm hall light behind him = a thin amber rim on the whole outline.
+        body = _pt_tube([((215, 590 + br), (212, 650), (214, 720), (215, 800), 52, 64)], 40)                         # padded torso
+        sh = _pt_tube([((150, 618 + br), (190, 600 + br), (240, 600 + br), (280, 618 + br), 30, 30)], 30)           # shoulders
+        arms = _pt_tube([((152, 625 + br), (140, 690), (138, 750), (146, 808), 22, 17),                            # left arm down
+                         ((278, 625 + br), (306, 610), (304, 570), (296, 540), 21, 16)], 40)                       # right arm up to the frame
+        legs = _pt_tube([((196, 790), (192, 860), (190, 930), (191, 985), 24, 18),
+                         ((236, 790), (240, 860), (242, 930), (241, 985), 24, 18)], 30)
+        def sil(d, c, g):
+            for x, y, r in body + sh + arms + legs:
+                r = r + g; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+            d.ellipse((180 - g, 552 + br - g, 250 + g, 600 + br + g), fill=c)                                       # collar / bunched hood
+            d.ellipse((182 - g, 500 + br - g, 248 + g, 572 + br + g), fill=c)                                       # head
+            d.chord((178 - g, 490 + br - g, 252 + g, 548 + br + g), 180, 360, fill=c)                               # beanie dome
+            d.ellipse((134 - g, 796 - g, 160 + g, 830 + g), fill=c)                                                 # glove
+            d.ellipse((284 - g, 524 - g, 312 + g, 552 + g), fill=c)                                                 # glove on the frame
+            for fx in (191, 241): d.rounded_rectangle((fx - 26 - g, 972 - g, fx + 30 + g, 1002 + g), 10, fill=c)   # boots
+        add_layer(img, lambda d: sil(d, (255, 185, 110), 4), 0.42 * a, blur=3)
+        shapes(img, lambda d: sil(d, (6, 6, 8, 255), 0), alpha=a, blur=1.0)
+        stripes = lambda d: [d.line((163 + 4 * k, y, 267 - 4 * k, y + 2), fill=(255, 210, 120), width=7) for k, y in ((0, 700), (1, 758))]
+        add_layer(img, stripes, 0.6 * a, blur=1.2)
+        add_layer(img, lambda d: [d.line((x0, 700, x0 + 6, 760), fill=(255, 210, 120), width=6) for x0 in (138, 290)], 0.35 * a, blur=1.5)  # sleeve stripes
 
 def _pt_tube(pts_w, n=60):
     """Sample a chain of cubic beziers [(p0, p1, p2, p3, w0, w1), ...] into (x, y, r) discs: a continuous tapering limb/body."""

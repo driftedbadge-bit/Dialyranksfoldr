@@ -204,3 +204,4 @@
 - 2026-12-17 12:40 UTC scan: roundups unchanged (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror board, hooked.so, startups.co.uk December list, kineclip = evergreen). No new early premise; parked: solstice Longest Night Dec 20-21, Santa's Note Dec 23-24.
 
 - 2026-12-17 13:40 UTC scan: roundups (bloody-disgusting viral horror shorts, morbidlybeautiful holiday shorts, virlo horror storytelling) show no new 24-72 h premise; holiday horror remains broad. Plan unchanged: Three Pats (storm/snowplow) now, Longest Night Dec 20-21, Santa's Note Dec 23-24.
+- 2026-12-17 14:40 UTC scan: roundups unchanged (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror board, hooked.so, startups.co.uk December list, fluxnote = evergreen). No new early premise; parked: solstice Longest Night Dec 20-21, Santa's Note Dec 23-24.

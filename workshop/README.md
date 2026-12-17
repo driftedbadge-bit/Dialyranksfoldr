@@ -599,3 +599,6 @@ to the quilt. It is backlit by the window: the same silhouette is drawn 6 px big
 over it, so a rim runs round the whole outline and reads at phone size even over the dark wall. Halo alpha is tied to the body
 alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/creature in other scenes. Known weak spot left:
 `_pt_hand` palm is a rounded rectangle (reads blocky in close-ups) -> next.
+
+### plowtuck Dad (2026-12-17 14:29)
+`_pt_dad` no longer calls person(): Dad is one continuous silhouette of swept discs (`_pt_tube`) with a padded jacket, beanie, collar, gloves, boots, one hand on the door frame and slow breathing, drawn over a warm amber halo (alpha 0.42, grow 4, blur 3) so the hall light rims him. Same technique as the plowtuck creature. person() is still the old stick-polygon figure everywhere else: next step is a shared tube-based person helper.
