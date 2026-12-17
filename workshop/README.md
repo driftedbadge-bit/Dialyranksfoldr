@@ -576,3 +576,6 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 
 ## hookvariety: watch % of Reel length (2026-12-17 09:30)
 - holds() now divides each IG average watch by the Reel's real length (ffprobe of videos/<slug>-part<N>.mp4) and ranks formulas by watch %, since seconds alone reward longer Reels. 17 Dec: other (Secret Knock) 56.7 %, only-knows 37.6 %, dont-asleep-but 36.3 %, dont-other 30.3 %, timestamp 27.8 %. ODK3 (33 s) got 182 views in its first 2 h, the best early start of the 16-17 Dec posts: keep new Reels near 33-40 s.
+
+### queuesync --due (2026-12-17)
+`python3 engine/queuesync.py --due` also prints the newest Instagram REEL line in log.md (pipeline posts and user-approved posts), minutes since it, and DUE / "not due (next at HH:MM UTC)" for the 170-minute cadence. Run it right before any post so overlapping runs agree.

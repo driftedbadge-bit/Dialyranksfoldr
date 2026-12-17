@@ -4457,7 +4457,8 @@ def _sl_outside(img, P, t):
         def body(d):
             d.ellipse((cx - hw, top, cx + hw, top + 2.5 * hw), fill=(2, 2, 6, 255))                   # long head
             d.chord((cx - sw, sy - 40, cx + sw, sy + 1.6 * sw), 180, 360, fill=(2, 2, 6, 255))    # hunched shoulders
-            d.rectangle((cx - sw, sy + 0.8 * sw - 40, cx + sw, y1 + 10), fill=(2, 2, 6, 255))
+            rt = sy + 0.8 * sw - 40                                                               # torso; early in the approach it is still below the sill
+            if rt < y1 + 10: d.rectangle((cx - sw, rt, cx + sw, y1 + 10), fill=(2, 2, 6, 255))
             d.polygon([(cx - hw * 0.6, top + 2.2 * hw), (cx + hw * 0.6, top + 2.2 * hw), (cx + hw, sy + 10), (cx - hw, sy + 10)], fill=(2, 2, 6, 255))
         shapes(img, body, alpha=min(1, nr * 1.4), blur=1.5)
         add_layer(img, lambda d: (d.arc((cx - hw, top, cx + hw, top + 2.5 * hw), 200, 340, fill=(90, 100, 140), width=3),
