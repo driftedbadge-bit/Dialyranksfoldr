@@ -1154,7 +1154,7 @@ MUSICBOX = dict(
 # Vote CHECK UNDER THE BED / CALL MOM. Loops to the hook framing.
 TOOTH = dict(
     slug="43-paper-star", part=1, style="noir", title="Paper Star", series="PAPER STAR, PART 1", amb="bedroom", amb_map=True, end=3.0,
-    choice=(("CHECK UNDER THE BED", "eye"), ("CALL MOM", "phone")), ask_foot="THE WINNER DECIDES PART 2",
+    choice=(("CHECK", "eye"), ("CALL MOM", "phone")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment one word. check, or call. Follow so Part 2 lands in your feed.",
     shots=[
         dict(scene="toothpillow", hook="3:10 AM. Mom's at work, but something took your tooth.", card="MOM'S AT WORK. WHO TOOK IT?",
