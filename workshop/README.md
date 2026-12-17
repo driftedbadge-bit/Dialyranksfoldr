@@ -590,3 +590,12 @@ spray crossing the window, clipped to the glass; use [0.1, 0.75] so it stays in 
 the camera), clock + time. sfx `pat3` = CC0 Kenney impactSoft pitched down, muffled, capped at 3.2 kHz (first spectrogram hit 9 kHz);
 `plow_pass` = diesel harmonics of ~34 Hz (phone-audible 100-600 Hz) + blade grit, swell/fade, low-passed through glass. Both measured
 with sound.report: ok, no QUIET / PHONE-INAUDIBLE.
+
+## plowtuck creature = one continuous rim-lit silhouette (2026-12-17 12:30 UTC, Reel 47 Three Pats)
+The tall thing in `_pt_thing` was built from separate parts (ellipse shoulders, polygon torso, a PIL line neck, a head ellipse) and
+read in the stills as a dark capsule with a small head floating on a stick. New `_pt_tube()` sweeps tapering discs along bezier
+spines, so hips -> long curved back -> high hump -> thin neck curving down -> head is ONE shape, plus bony shoulders and a long arm
+to the quilt. It is backlit by the window: the same silhouette is drawn 6 px bigger as an additive cool halo first, the dark body
+over it, so a rim runs round the whole outline and reads at phone size even over the dark wall. Halo alpha is tied to the body
+alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/creature in other scenes. Known weak spot left:
+`_pt_hand` palm is a rounded rectangle (reads blocky in close-ups) -> next.

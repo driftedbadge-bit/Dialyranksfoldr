@@ -4985,25 +4985,41 @@ def _pt_dad(img, P, t):
         shapes(img, lambda d: person(d, 215, 1000, 520, kind="adult", fill=(6, 6, 8, 255)), alpha=a, blur=1.0)
         add_layer(img, lambda d: (d.line((160, 700, 270, 700), fill=(255, 210, 120), width=8), d.line((165, 760, 265, 760), fill=(255, 210, 120), width=8)), 0.6 * a, blur=1.2)
 
+def _pt_tube(pts_w, n=60):
+    """Sample a chain of cubic beziers [(p0, p1, p2, p3, w0, w1), ...] into (x, y, r) discs: a continuous tapering limb/body."""
+    out = []
+    for p0, p1, p2, p3, w0, w1 in pts_w:
+        for i in range(n):
+            u = i / (n - 1); v = 1 - u
+            x = v ** 3 * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u ** 3 * p3[0]
+            y = v ** 3 * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u ** 3 * p3[1]
+            out.append((x, y, w0 + (w1 - w0) * (0.5 - 0.5 * math.cos(math.pi * u))))
+    return out
+
 def _pt_thing(img, P, t):
-    """near 0..1: something very tall rises behind the footboard in front of the street window (so its outline reads against the glass)
-    and bends forward over the bed: narrow hunched back, a long neck curving down, the head hanging low over your feet with two pale
-    eyes, one long arm running down to the hand on the quilt."""
+    """near 0..1: something very tall rises behind the footboard in front of the street window and bends forward over the bed.
+    One continuous silhouette (swept discs along bezier spines, no separate stick parts): hips behind the footboard, a long
+    curved back up to a high hump against the glass, a thin neck curving forward and down, the long head hanging over your feet
+    with two pale eyes, and one long arm running down to the hand on the quilt. Backlit by the window: a cool rim on the whole
+    outline (halo drawn first, dark body over it), so it reads at phone size even where it overlaps the dark wall."""
     nr = P.get("near", 0.0)
     if nr <= 0.01: return
     e = 1 - (1 - min(1, nr)) ** 3; sway = 6 * math.sin(t * 0.9); br = 4 * math.sin(t * 1.1)
     rise = (1 - e) * 650
     bx = 690 + sway; by = 300 + rise + br                                               # top of its hunched back
     hx = 520 + sway * 1.6; hy = 660 + rise * 0.9 + br * 1.5; hr = 58
-    def body(d, c):
-        d.ellipse((bx - 120, by - 40, bx + 110, by + 170), fill=c)                       # hunched shoulders
-        d.polygon([(bx - 110, by + 80), (bx + 105, by + 60), (bx + 70, PT_FB + 20), (bx - 60, PT_FB + 20)], fill=c)       # narrow torso
-        d.line([(bx - 60, by + 20), (bx - 130, by + 60), (hx + 30, hy - 60), (hx + 5, hy - 20)], fill=c, width=58, joint="curve")   # neck
-        d.ellipse((hx - hr, hy - hr * 1.3, hx + hr, hy + hr * 1.15), fill=c)            # long head
-        d.line([(bx - 100, by + 90), (bx - 170, by + 330), (500, PT_FB - 60), (470, PT_FB - 30)], fill=c, width=34, joint="curve")   # arm
-    shapes(img, lambda d: body(d, (3, 3, 6, 255)), alpha=min(1, nr * 1.4), blur=1.6)
-    add_layer(img, lambda d: (d.arc((bx - 120, by - 40, bx + 110, by + 170), 200, 330, fill=(210, 205, 235), width=4),
-                              d.arc((hx - hr, hy - hr * 1.3, hx + hr, hy + hr * 1.15), 190, 300, fill=(210, 205, 235), width=3)), 0.40 * e, blur=1.6)   # window rim light
+    hump = (bx - 10, by + 20)
+    back = _pt_tube([((bx + 20, PT_FB + 40), (bx + 50, by + 420), (bx + 55, by + 90), hump, 52, 74),                    # hips -> hump
+                     (hump, (bx - 80, by + 0), (hx + 70, hy - 130), (hx + 18, hy - 45), 70, 20)])                     # hump -> neck, curving down
+    arm = _pt_tube([((bx - 70, by + 110), (bx - 150, by + 330), (560, PT_FB - 200), (470, PT_FB - 20), 26, 15)], 50)  # shoulder -> wrist
+    def silhouette(d, c, grow):
+        for x, y, r in back + arm:
+            r = r + grow; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        d.ellipse((bx - 115 - grow, by + 40 - grow, bx + 75 + grow, by + 150 + grow), fill=c)                         # bony shoulders
+        d.ellipse((hx - hr - grow, hy - hr * 1.3 - grow, hx + hr + grow, hy + hr * 1.15 + grow), fill=c)            # long head
+    ba = min(1, nr * 1.4)                                                               # halo never outshines the body (no ghost outline)
+    add_layer(img, lambda d: silhouette(d, (190, 200, 240), 6), 0.45 * e * ba, blur=4)  # window backlight halo = rim
+    shapes(img, lambda d: silhouette(d, (3, 3, 6, 255), 0), alpha=ba, blur=1.4)
     eyes(img, hx, hy + 10, hr, e * 0.95)
 
 def _pt_clock(img, P):
