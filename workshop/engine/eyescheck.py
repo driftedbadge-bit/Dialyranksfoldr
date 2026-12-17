@@ -27,15 +27,24 @@ def _spell(n):
     if n < 20: return _TEENS[n - 10]
     return _TENS[n // 10] + ("" if n % 10 == 0 else " " + NUM[str(n % 10)])
 
+# Spellings whisper writes differently for the SAME spoken word (US vs UK, contractions it splits): mapped to one form on
+# both sides so they never count as a wrong word (Music Box: "grey" heard as "gray" was a false FAIL).
+SAME = {"grey": "gray", "greys": "grays", "okay": "ok", "colour": "color", "favourite": "favorite", "theatre": "theater",
+        "pyjamas": "pajamas", "towards": "toward", "mum": "mom", "mama": "mom", "alright": "all right", "whisky": "whiskey",
+        "goodnight": "good night", "goodbye": "good bye", "everyday": "every day"}
+
 def norm(text):
     text = text.lower().replace("…", " ").replace("’", "'").replace("-", " ")
-    text = re.sub(r"\ba\.\s?m\.?", "am", text); text = re.sub(r"\bp\.\s?m\.?", "pm", text)   # '3 a.m.' -> '3 am'
+    text = re.sub(r"\ba\.?\s?m\b\.?", "am", text); text = re.sub(r"\bp\.\s?m\.?", "pm", text)   # '3 a.m.' -> '3 am'
     toks = re.findall(r"[a-z0-9']+", text)
     out = []
     for t in toks:
         t = t.strip("'")
         if not t: continue
-        out.extend(_spell(int(t)).split() if t.isdigit() and int(t) < 100 else [t])
+        if t.isdigit() and int(t) < 100: out.extend(_spell(int(t)).split())
+        elif t.isdigit() and len(t) in (3, 4) and 10 <= int(t[-2:]) < 60 and 1 <= int(t[:-2]) <= 12:
+            out.extend(_spell(int(t[:-2])).split() + _spell(int(t[-2:])).split())   # whisper's '140' for a spoken 1:40
+        else: out.extend(SAME.get(t, t).split())
     return out
 
 
@@ -47,6 +56,10 @@ def main():
     lines = [sh[k] for sh in S["shots"] for k in ("hook", "text", "say") if sh.get(k)]
     script = norm(" ".join(voice.clean(l) for l in lines))
 
+    import shutil
+    if not (shutil.which("eyes") and shutil.which("whisper-cli")):      # fresh container: set up once (~3-4 min)
+        print("eyes / whisper-cli missing -> running engine/eyes_setup.sh")
+        subprocess.run(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "eyes_setup.sh")], check=False)
     out = subprocess.run(["eyes", "index", mp4, "--json"], capture_output=True, text=True)
     title = os.path.splitext(os.path.basename(mp4))[0]
     cands = sorted(glob.glob(os.path.expanduser("~/.cache/eyes/%s-*/" % title)), key=os.path.getmtime)

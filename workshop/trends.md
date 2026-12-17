@@ -191,3 +191,4 @@
 
 ## 2026-12-17 02:40 UTC scan
 - Searched horror-story Shorts trend roundups (bloody-disgusting viral horror shorts, virlo horror storytelling, hooked.so horror). No new early premise or format rising in the last 24-72 h that fits a story; nothing logged as early is spreading. Kept the plan: fresh Part 1s in the top-3 shape, solstice Dec 20-21, Santa's Note Dec 23-24.
+- 2026-12-17 03:40 UTC scan: roundups unchanged (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, hooked.so horror boards, startups.co.uk December list, kineclip/miraflow/fluxnote guides = evergreen). No new early premise; parked: Pick-a-Door Part 2 structure, solstice longest night Dec 20-21, Santa's Note Dec 23-24.

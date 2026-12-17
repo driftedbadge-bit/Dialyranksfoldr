@@ -534,3 +534,8 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
   blur). bunkbed went 1.1-1.9 s/frame -> 0.4-0.8 s/frame (2.5x) with an identical picture. Apply this to any new scene.
 - sfx `slat3` / `slat2` (recorded CC0 Kenney plank knocks, lowpassed through the mattress, +0.15 s then every 0.33 s) and `bunk_sag`
   (creak pitched -7 + soft mattress thump + two spring ticks). Voice kind `sister` (af_bella 0.9, family chain, no pitch shift).
+
+## eyescheck: same-word spellings + clock digits + auto-setup (2026-12-17 03:29 run)
+- `SAME` map in engine/eyescheck.py folds spellings whisper writes differently for the same spoken word (grey/gray, okay/ok, goodnight/good night, mum/mom...) on both sides; "A M" / "a.m." / "am" all fold to `am`; a 3-4 digit token whose last two digits are 10-59 and first part 1-12 (whisper's "140" for a spoken "1:40") reads as "one forty". These were false FAILs (Music Box "grey", Paper Star "A M", Top Bunk "140").
+- If `eyes` or `whisper-cli` is missing (every fresh container), eyescheck now runs engine/eyes_setup.sh itself (~3-4 min) instead of being skipped.
+- Re-check of the backlog with it: Paper Star P1 100% / Top Bunk P1 100% heard as written. CLIP warns on Top Bunk = the GO OWLS pennant prop cut by the camera push (background prop, not text the viewer must read): OK.
