@@ -1439,4 +1439,29 @@ AIDS = dict(
              p=dict(reach=[0.4, 0.3], under=0), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS]
+# 52 Only Dad Knows #3, Part 2 (2026-12-17 22:45 UTC run). ODK3 stocking reached 357 IG views = 2.3x the median of the last 10
+# (152) -> due Part 2. Vote: HIDE IT 1 (OPEN IT 0; write-ins BURN IT 1, IRISH JIG 1). You shove the fifth stocking in the hall
+# closet and lean on the door; the light under it breathes; a gift tag slides out in Dad's handwriting: HIDE BETTER. Back in the
+# living room, five stockings again, the new one bulging and twitching; Dad snoring upstairs, but eyes in the dark hall, and Dad's
+# voice: "Hide it again, kiddo." Vote HIDE AGAIN / WAKE DAD. Reuses mantel + giftcloset (Part 2 = same house). Loops to the mantel.
+ODK4P2 = dict(
+    slug="37-only-dad-knows-stocking", part=2, style="noir", title="Only Dad Knows #3, Part 2", series="ONLY DAD KNOWS #3, PART 2", amb="house", end=3.0,
+    choice=(("HIDE AGAIN", "hide"), ("WAKE DAD", "eye")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment one word. hide, or wake. Follow so Part 3 lands in your feed.",
+    shots=[
+        dict(scene="mantel", hook="Don't hide it again. Dad's asleep, but the stocking came back.", card="YOU HID IT. IT CAME BACK.",
+             cam=[1.3, 1.45, 0.66, 0.48], fx=["shake"], sfx=["sting"], p=dict(s5=1, wig=0.7, tag=1, hall_eyes=0.6)),
+        dict(scene="giftcloset", text="You voted hide it. So you shoved it in the hall closet,", cam=[1.05, 1.18, 0.5, 0.62], sfx=["door_close"], p=dict(open=[0.4, 0], tree=0.6)),
+        dict(scene="giftcloset", text="and leaned on the door... *hard.*", cam=[1.15, 1.28, 0.5, 0.66], sfx=["creak"], p=dict(tree=0.6)),
+        dict(scene="giftcloset", text="Then the light under it started to *breathe.*", cam=[1.3, 1.45, 0.5, 0.74], p=dict(hum=1, tree=0.6)),
+        dict(scene="giftcloset", text="A tag slid out. Dad's handwriting.", cam=[1.7, 1.9, 0.5, 0.86], sfx=["paper"], p=dict(hum=0.6, tag=[0, 1], tag_text="hide better", tree=0.6)),
+        dict(scene="giftcloset", text="Hide better.", cam=[2.1, 2.3, 0.5, 0.88], fx=["red"], p=dict(hum=0.6, tag=1, tag_text="hide better", tree=0.6)),
+        dict(scene="mantel", text="You ran back to the fireplace. One, two, three, four...", cam=[1.05, 1.15, 0.47, 0.5], sfx=["steps"], p=dict(count=[0, 4.2])),
+        dict(scene="mantel", say="Five.", cam=[1.4, 1.6, 0.72, 0.48], flash=True, fx=["shake"], sfx=["sting"], p=dict(count=5, s5=1, tag=1, wig=[0, 1])),
+        dict(scene="mantel", text="It's full now. Something's curled up *inside.*", cam=[1.7, 1.9, 0.72, 0.5], sfx=["cloth"], p=dict(count=5, s5=1, tag=1, wig=1)),
+        dict(scene="mantel", text="Dad's still snoring upstairs... so who's in the *hall?*", cam=[1.4, 1.6, 0.15, 0.36], fx=["red"], sfx=["snore"], p=dict(s5=1, tag=1, wig=0.6, hall_eyes=[0, 1])),
+        dict(scene="mantel", say="Hide it again, kiddo.", voice="dad", cam=[1.6, 1.8, 0.12, 0.38], fx=["red", "shake"], p=dict(s5=1, tag=1, wig=0.6, hall_eyes=1)),
+        dict(scene="mantel", text="Hide it again... or wake Dad?", cam=[1.3, 1.36, 0.66, 0.48], fx=["red"], p=dict(s5=1, wig=0.7, tag=1, hall_eyes=[1, 0.6]), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2]

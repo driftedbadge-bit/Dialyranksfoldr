@@ -65,7 +65,10 @@ def check_post(p):
         tags = re.findall(r"#\w+", c)
         rules += [("caption exists", True), ("caption <= 2200 chars", len(c) <= 2200), ("<= 4 hashtags", len(tags) <= 4),
                   ("line 1 is the comment ask", "comment" in first.lower()),
-                  ("search phrase in body", "scary story" in c.lower() or "horror story" in c.lower())]
+                  ("search phrase in body", "scary story" in c.lower() or "horror story" in c.lower()),
+                  # 2026-12-17: "Only Dad Knows #3" in a caption becomes a junk hashtag (#3) on Instagram, eats one of the
+                  # 4 tag slots and sits in the visible feed window (ig-caption TAG PLACEMENT warn). Write "episode 3" instead.
+                  ("no '#<number>' series tags", not re.search(r"#\d", c))]
     else:
         rules.append(("caption exists", False))
     log = open(os.path.join(WS, "log.md")).read()
