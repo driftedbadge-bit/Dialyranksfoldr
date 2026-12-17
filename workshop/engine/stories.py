@@ -1378,7 +1378,7 @@ FLAG = dict(
              p=dict(gpa=1, tight=1, rise=[0, 1], eyes=[0, 1])),
         dict(scene="shanty", text="It taps the floor by your boot.", cam=[1.6, 1.8, 0.5, 0.86], fx=["red"], sfx=["tap_ice"],
              p=dict(gpa=1, tight=1, rise=1, tap=2, eyes=1)),
-        dict(scene="shanty", text="Reel it in... or wake Grandpa?", cam=[1.3, 1.36, 0.5, 0.72], fx=["red"],
+        dict(scene="shanty", text="Reel it in... or wake up Grandpa?", cam=[1.3, 1.36, 0.5, 0.72], fx=["red"],
              p=dict(gpa=1, bell=1, rise=1, eyes=0.6), hold=0.4),
     ])
 

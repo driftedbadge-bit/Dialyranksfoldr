@@ -41,6 +41,8 @@ def norm(text):
     for t in toks:
         t = t.strip("'")
         if not t: continue
+        if t.endswith("'s"): t = t[:-2] + "s"   # 2026-12-17: possessive 's sounds like plural s ("flag's" == "flags"); was a false FAIL
+        if t.endswith("s'"): t = t[:-1]
         if t.isdigit() and int(t) < 100: out.extend(_spell(int(t)).split())
         elif t.isdigit() and len(t) in (3, 4) and 10 <= int(t[-2:]) < 60 and 1 <= int(t[:-2]) <= 12:
             out.extend(_spell(int(t[:-2])).split() + _spell(int(t[-2:])).split())   # whisper's '140' for a spoken 1:40

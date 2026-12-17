@@ -5278,6 +5278,24 @@ def _sh_hand(img, P, t):
     shapes(img, lambda d: draw(d, (0, 0, 0, 255), 6), alpha=0.4 * e, blur=10)               # contact shadow
     add_layer(img, lambda d: draw(d, (255, 190, 120), 3), 0.30 * e * _sh_flicker(t), blur=3)   # lantern rim
     shapes(img, lambda d: draw(d, (82, 88, 98, 255), 0), alpha=min(1.0, r * 3), blur=0.9)
+    # 2026-12-17 17:29: form shading so the arm stops reading as one flat grey cut-out. Lantern is above -> lit top, dark
+    # underside (offset discs stay inside the silhouette: shift + radius < r), bony knuckles and a lit elbow point.
+    def under(d):
+        for x, y, rr in arm[::2]:
+            q = rr * 0.6; d.ellipse((x - q, y + rr * 0.3 - q, x + q, y + rr * 0.3 + q), fill=(38, 40, 48, 255))
+        d.ellipse((px - 34, py - 4, px + 34, py + 22), fill=(38, 40, 48, 255))
+    shapes(img, under, alpha=0.55 * e, blur=4)
+    def top(d):
+        for x, y, rr in arm[::2]:
+            q = rr * 0.42; d.ellipse((x - q, y - rr * 0.38 - q, x + q, y - rr * 0.38 + q), fill=(138, 144, 156, 255))
+        d.ellipse((px - 30, py - 30, px + 22, py - 12), fill=(138, 144, 156, 255))
+    shapes(img, top, alpha=0.32 * e, blur=4)
+    def knuckles(d):
+        for pts in fingers[:4]:
+            for j in (1, 2):
+                x_, y_ = pts[j]; rr = max(4, 11 - 3 * j); d.ellipse((x_ - rr, y_ - rr * 0.8, x_ + rr, y_ + rr * 0.8), fill=(150, 156, 168, 255))
+        d.ellipse((kx - 12, ky - 16, kx + 8, ky - 2), fill=(170, 176, 186, 255))                 # elbow point catches the lantern
+    shapes(img, knuckles, alpha=0.45 * e, blur=1.5)
     add_layer(img, lambda d: [d.line(p, fill=(220, 225, 240), width=2) for p in fingers], 0.18 * e, blur=1.0)
     for pts in fingers:
         x_, y_ = pts[-1]; glow(img, x_, y_ + 2, 5, (225, 220, 205), 0.4 * e, sy=0.7)

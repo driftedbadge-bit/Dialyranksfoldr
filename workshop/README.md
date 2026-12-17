@@ -623,3 +623,12 @@ alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/cre
   SH_TAP 0.30/0.75 s = sfx tap_ice), lamp, ripple. film2 SCENE_AMB shanty = `ice`.
 - New sfx: `tipbell` (small rod bell, modal 3.1 kHz, 6-9 jingles), `tap_ice` (CC0 Kenney impactPlank pitched up +5 st + wet tick, at the
   SH_TAP hits), `line_pull` (reel drag ratchet speeding up 9 -> 30 clicks/s, 2-4.2 kHz ticks + faint spool hum).
+
+## Shanty arm shading + eyescheck possessives (2026-12-17 17:29 UTC)
+- noir `_sh_hand` (shanty scene, Flag's Up): the grey arm was one flat grey fill. It now gets form shading from the lantern above: a darker
+  underside band (discs offset down, shift + radius < r so they stay inside the silhouette), a lit top band, lighter knuckle bumps on
+  each finger joint and a lit elbow point. Reads as a rounded bony limb at phone size instead of a cut-out. Same trick works for any
+  `_pt_tube` limb: under = discs (x, y + 0.3r, 0.6r) dark; top = discs (x, y - 0.38r, 0.42r) light, both blurred ~4 px.
+- eyescheck.norm: possessive "'s" now compares equal to plural "s" ("flag's" vs whisper's "flags" was a false FAIL).
+- Real catch from eyescheck: "or wake Grandpa?" was heard as "wait Grandpa" (k swallowed by the following g). Vote words must not sit
+  in a k+g / t+d style cluster: "wake up Grandpa" fixes it. Check vote lines first when eyescheck flags a word.
