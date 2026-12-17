@@ -556,6 +556,27 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             if th is not None: add(_pitch(th, -3), at + 0.1, 0.45)
             for k in range(2):
                 tt, e = env(0.08, 0.001, 60); add(np.sin(2 * np.pi * (1900 + 300 * k) * tt) * e, at + 0.5 + 0.35 * k, 0.06)
+        elif name in ("flick2", "flick4", "myflick2"):   # 2026-12-17 Reel 45: a kid's clicky flashlight switch, on + off for each flash,
+            # at the doorgap scene's DG_ON times (0.15/0.6/1.05/1.5 s): a hard plastic click (2-5 kHz transient + 900 Hz body), the "off"
+            # click softer. "flick*" = out in the hall through the door (muffled), "myflick2" = your own torch, right by your ear (dry, louder).
+            near = name == "myflick2"
+            for j, t0 in enumerate((0.15, 0.6, 1.05, 1.5)[:4 if name == "flick4" else 2]):
+                for off, g in ((0.0, 1.0), (0.21, 0.55)):
+                    tt, e = env(0.03, 0.0002, 220)
+                    c = _bq(rng.standard_normal(len(tt)), "bandpass", [2000, 5200]) * e * 1.6 + np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 300) * 0.6
+                    if not near: c = _bq(c, "lowpass", 2600) * 1.4
+                    add(c, at + t0 + off, g * (0.42 if near else 0.30))
+        elif name == "floor_tap4":   # 2026-12-17 Reel 45: long fingernails tapping floorboards, two... and two (doorgap DG_TAP times):
+            # recorded CC0 plank knock pitched up + high-passed (small, hard, close) + a dry nail tick at 3.2 kHz on the hit
+            for t0 in (0.2, 0.5, 1.3, 1.6):
+                kn = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                if kn is not None: add(_bq(_pitch(kn, 5 + rng.uniform(-0.5, 0.5)), "highpass", 700), at + t0, 0.32)
+                tt, e = env(0.02, 0.0002, 300); add(np.sin(2 * np.pi * 3200 * tt) * e, at + t0, 0.10)
+        elif name == "nail_scrape":   # nails dragged across wooden boards toward you: gritty 800-3500 Hz scrape, swelling over ~1 s
+            ln = max(0.9, min(dur, 1.6)); m = int(ln * SR); tt = np.arange(m) / SR
+            grit = rng.standard_normal(m) * (0.5 + 0.5 * (rng.random(m) > 0.93))
+            sc = _bq(grit, "bandpass", [800, 3500]) * (tt / ln) ** 0.6 * np.hanning(m) ** 0.3 * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * tt))
+            add(sc, at + 0.05, 0.12)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":

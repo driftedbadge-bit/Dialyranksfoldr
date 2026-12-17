@@ -1207,4 +1207,36 @@ BUNK = dict(
              p=dict(sag=1, hand=[0.9, 0.75], peek=[1, 0], knock=3), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK]
+# Door Gap Part 1 (2026-12-17 05:30 UTC run; fresh Part 1 in the top-3 shape: a little BROTHER's private goodnight signal + the brother
+# AWAY (sleeping over at Grandma's; his sticky note "AT GRANDMA'S - MAX" on your door in frame 1) + one household object (his
+# flashlight). Family member other than Mom (hookvariety: Mom 3 of the last 5). Hook formula dont-other ("Don't flash back ... but").
+# New noir scene `doorgap` (your closed door from your pillow; hall nightlight line under it; flashlight flashes, feet shadows, long
+# fingers sliding across the boards, eyes in the gap) + sfx flick2/flick4/myflick2/floor_tap4/nail_scrape + voice kind `brother`.
+# Ritual: every night he flashes his flashlight under your door twice (you awake?), you flash back twice. Tonight he's at Grandma's.
+# At 1:50 two flashes; you don't answer; two more; then long fingers slide under the door and tap: two... and two. His voice from the
+# gap: "You awake?" Vote FLASH BACK / STAY DARK. Loops to the hook framing.
+DOORGAP = dict(
+    slug="45-door-gap", part=1, style="noir", title="Door Gap", series="DOOR GAP, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("FLASH BACK", "bulb"), ("STAY DARK", "sleep")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. flash, or dark. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="doorgap", hook="Don't flash back. Your brother's at Grandma's, but it's flashing.", card="HE'S AWAY. IT'S FLASHING.",
+             cam=[1.3, 1.4, 0.5, 0.5], fx=["shake"], sfx=["flick2"], p=dict(blink=2, torch=0.8, feet=1, clock=1)),
+        dict(scene="doorgap", text="Every night, your little brother flashes a light under your door.", cam=[1.5, 1.65, 0.5, 0.7], sfx=["flick2"],
+             p=dict(blink=2, feet=1)),
+        dict(scene="doorgap", text="Two flashes means... you awake?", cam=[1.9, 2.1, 0.5, 0.74], sfx=["flick2"], p=dict(blink=2, feet=1)),
+        dict(scene="doorgap", text="You flash back twice. Goodnight.", cam=[1.4, 1.55, 0.62, 0.8], sfx=["myflick2"], p=dict(beam=2, hold=1)),
+        dict(scene="doorgap", text="Tonight he's at Grandma's.", cam=[2.2, 2.4, 0.5, 0.57], sfx=["paper"], p=dict()),
+        dict(scene="doorgap", text="At one fifty... two flashes.", cam=[1.6, 1.75, 0.5, 0.72], sfx=["flick2"], p=dict(blink=2, clock=1)),
+        dict(scene="doorgap", text="You don't move.", cam=[1.8, 1.95, 0.82, 0.92], p=dict(hold=1, clock=1)),
+        dict(scene="doorgap", text="Two more. *Faster.*", cam=[1.7, 1.85, 0.5, 0.73], sfx=["flick4"], p=dict(blink=4, feet=1, clock=1)),
+        dict(scene="doorgap", text="Then... fingers slide under the door. *Long ones.*", cam=[1.5, 1.7, 0.5, 0.78], flash=True, fx=["shake"], sfx=["sting", "nail_scrape"],
+             p=dict(dark=1, fingers=[0, 1], clock=1)),
+        dict(scene="doorgap", text="They tap the floor. Two... and two.", cam=[1.9, 2.1, 0.5, 0.8], fx=["red"], sfx=["floor_tap4"], p=dict(dark=1, fingers=1, tap=4)),
+        dict(scene="doorgap", text="From the gap... his voice.", cam=[2.1, 2.3, 0.5, 0.74], p=dict(dark=1, fingers=1, peek=[0, 1])),
+        dict(scene="doorgap", say="You awake?", voice="brother", cam=[2.4, 2.6, 0.5, 0.74], fx=["red", "shake"], p=dict(dark=1, fingers=1, peek=1)),
+        dict(scene="doorgap", text="Flash back... or stay dark?", cam=[1.3, 1.36, 0.5, 0.5], fx=["red"],
+             p=dict(blink=2, torch=0.8, feet=1, clock=1, fingers=[1, 0], peek=[1, 0]), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP]

@@ -4607,10 +4607,168 @@ def sc_bunkbed(P, t):
     return img
 
 
+# ------------------------------------------------------------------ door gap at 1:50 AM (Reel 45 Door Gap, 2026-12-17 05:30 UTC)
+DG = (250, 250, 650, 1180)                                                           # your closed bedroom door x0, y0, x1, y1 (bottom = floor line)
+DG_ON = (0.15, 0.6, 1.05, 1.5)                                                       # flashlight "on" times (shot clock), each lit 0.2 s; = sfx flick2/flick4
+DG_TAP = (0.2, 0.5, 1.3, 1.6)                                                        # fingertip taps (shot clock) = sfx floor_tap4
+
+def _dg_lit(P, key):
+    """0..1 brightness of a flashlight signal: N flashes at DG_ON, fast eased on/off, each ~0.2 s."""
+    n = int(round(P.get(key, 0))); tl = P.get("_tl", 0.0); v = 0.0
+    for t0 in DG_ON[:n]:
+        dt = tl - t0
+        if -0.02 <= dt <= 0.26: v = max(v, min(1.0, (dt + 0.02) / 0.04) * min(1.0, (0.26 - dt) / 0.06))
+    return v
+
+_DG_CACHE = {}
+def _dg_static():
+    """POV lying in bed, chin on the pillow, looking down the dark bedroom at your own closed door: moonlight from a window off to
+    the left lays a slanted pale shaft across the wall and the left half of the door; the hall nightlight is a thin warm line under
+    the door; floorboards run toward you; your brother's yellow sticky note at his height on the door ("AT GRANDMA'S - MAX")."""
+    if "s" in _DG_CACHE: return _DG_CACHE["s"]
+    x0, y0, x1, y1 = DG
+    img = canvas((14, 17, 30), (8, 9, 16))
+    img[y1:] = canvas((12, 11, 14), (4, 4, 6))[y1:]
+    # floorboards converging to a vanishing point above the door (depth), moon catching the board seams
+    vx, vy = 450, 640
+    def boards(d):
+        for k in range(-9, 10):
+            xb = 450 + k * 150
+            d.line((vx + (xb - vx) * 0.0 + k * 0, y1, xb * 1.0 + k * 40, CH), fill=(22, 20, 24), width=3)
+    add_layer(img, lambda d: [d.line((450 + k * 44, y1, 450 + k * 190, CH), fill=(40, 44, 64), width=3) for k in range(-8, 9)], 0.35, blur=1.2)
+    add_layer(img, lambda d: [d.line((0, y, CW, y), fill=(30, 32, 46), width=2) for y in (1215, 1270, 1350, 1460)], 0.25, blur=1.5)
+    add_layer(img, lambda d: d.rectangle((0, y1 - 3, CW, y1 + 1), fill=(50, 56, 84)), 0.4)                 # baseboard edge
+    shapes(img, lambda d: (d.rectangle((0, y1 - 40, x0 - 24, y1), fill=(20, 20, 28, 255)), d.rectangle((x1 + 24, y1 - 40, CW, y1), fill=(20, 20, 28, 255))), blur=0.8)
+    # the door: painted panels, frame, brass knob
+    w = x1 - x0
+    shapes(img, lambda d: (d.rectangle((x0 - 28, y0 - 30, x1 + 28, y1), fill=(10, 10, 14, 255)),
+                           d.rectangle((x0, y0, x1, y1 - 10), fill=(30, 30, 40, 255)),
+                           d.rectangle((x0 + 40, y0 + 50, x1 - 40, y0 + 400), outline=(42, 42, 56, 255), width=7),
+                           d.rectangle((x0 + 40, y0 + 460, x1 - 40, y1 - 70), outline=(42, 42, 56, 255), width=7)), blur=0.8)
+    add_layer(img, lambda d: (d.line((x0 - 2, y0, x0 - 2, y1), fill=(130, 150, 210), width=3), d.line((x0 - 28, y0 - 30, x1 + 28, y0 - 30), fill=(130, 150, 210), width=2)), 0.25, blur=1.5)
+    shapes(img, lambda d: d.ellipse((x1 - 70, 700, x1 - 40, 730), fill=(70, 58, 36, 255)), blur=0.6)
+    glow(img, x1 - 58, 708, 6, (255, 225, 170), 0.8)
+    # slanted moon shaft from the left window (the one motivated cool source), across the wall + the left of the door + the floor
+    add_layer(img, lambda d: d.polygon([(0, 180), (330, 300), (420, 1180), (0, 1100)], fill=(110, 135, 210)), 0.11, blur=30)
+    add_layer(img, lambda d: d.polygon([(0, 1180), (420, 1180), (300, CH), (0, CH)], fill=(110, 135, 210)), 0.07, blur=30)
+    # window mullion shadow inside the shaft
+    shapes(img, lambda d: (d.line((40, 520, 380, 600), fill=(0, 0, 0, 255), width=10), d.line((200, 240, 230, 1150), fill=(0, 0, 0, 255), width=10)), alpha=0.25, blur=8)
+    # your brother's sticky note, at his height, a little crooked, his marker heart
+    note = Image.new("RGBA", (300, 190), (0, 0, 0, 0)); nd = ImageDraw.Draw(note)
+    nd.rectangle((0, 0, 299, 189), fill=(214, 196, 92, 255)); nd.rectangle((0, 0, 299, 22), fill=(196, 178, 80, 255))
+    try:
+        f1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 31); f2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 40)
+    except Exception:
+        f1 = f2 = ImageFont.load_default()
+    nd.text((14, 44), "AT GRANDMA'S", font=f1, fill=(30, 26, 40, 255))
+    nd.text((60, 104), "- MAX", font=f2, fill=(30, 26, 40, 255))
+    nd.polygon([(240, 120), (252, 108), (264, 120), (252, 140)], fill=(180, 40, 50, 255)); nd.ellipse((238, 106, 254, 122), fill=(180, 40, 50, 255)); nd.ellipse((250, 106, 266, 122), fill=(180, 40, 50, 255))
+    note = note.rotate(-4, expand=True, resample=Image.BICUBIC)
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); lay.alpha_composite(note, (300, 805))
+    a = np.asarray(lay, np.float32) / 255; m = a[..., 3:4]
+    img[:] = img * (1 - m) + a[..., :3] * m * 0.55                                     # dim: it's night, lit only by the moon
+    add_layer(img, lambda d: d.rectangle((300, 1020, 606, 1030), fill=(0, 0, 0)), 0.0)
+    _DG_CACHE["s"] = img
+    return img
+
+def _dg_fingers(img, P, t):
+    """fingers 0..1: five long grey fingers slide under the door and across the boards toward you, three knuckles each, pale nails;
+    taps (N, at DG_TAP) lift and drop the fingertips."""
+    a = P.get("fingers", 0.0)
+    if a <= 0.01: return
+    e = 1 - (1 - min(1, a)) ** 3; tl = P.get("_tl", 0.0); n = int(round(P.get("tap", 0)))
+    lift = 0.0
+    for t0 in DG_TAP[:n]:
+        dt = tl - t0
+        if -0.12 <= dt < 0: lift = max(lift, 1 - (-dt / 0.12))                          # anticipation: rise
+        elif 0 <= dt < 0.05: lift = max(lift, 1 - dt / 0.05)                           # snap down on the hit
+    y1 = DG[3]
+    fx = [360, 408, 456, 504, 550]; L = [300, 400, 440, 390, 280]
+    fl = []
+    for i, (x, l) in enumerate(zip(fx, L)):
+        spread = (i - 2) * 0.16; ln = l * e * (1 + 0.05 * math.sin(t * 1.1 + i))
+        pts = [(x, y1 - 2)]
+        for s_, bend in ((0.4, 0.0), (0.33, 0.06), (0.27, -0.05)):
+            px, py = pts[-1]; ang = math.pi / 2 - spread * 1.4 + bend + 0.03 * math.sin(t * 1.6 + i * 2)      # splay outward toward you
+            pts.append((px + math.cos(ang) * ln * s_, py + math.sin(ang) * ln * s_))
+        if lift > 0:
+            px, py = pts[-1]; pts[-1] = (px, py - 26 * lift); px, py = pts[-2]; pts[-2] = (px, py - 10 * lift)
+        fl.append(pts)
+    def draw(d, c, k):
+        for pts in fl:
+            for j in range(3):
+                w = int((19 + 8 * j) * k); d.line((pts[j], pts[j + 1]), fill=c, width=w)
+                px, py = pts[j + 1]; r = w * 0.62; d.ellipse((px - r, py - r, px + r, py + r), fill=c)
+    shapes(img, lambda d: draw(d, (0, 0, 0, 255), 1.9), alpha=0.45 * e, blur=10)          # contact shadow on the boards
+    shapes(img, lambda d: draw(d, (104, 108, 122, 255), 1.0), alpha=min(1, a * 1.6), blur=0.8)
+    add_layer(img, lambda d: [d.line(p, fill=(190, 205, 250), width=2) for p in fl], 0.25 * e, blur=1.2)   # moon on the top edges
+    for pts in fl:                                                                      # pale nails
+        px, py = pts[-1]; glow(img, px, py + 4, 6, (220, 215, 200), 0.35 * e, sy=0.7)
+
+def sc_doorgap(P, t):
+    """Your closed bedroom door at 1:50 AM, seen from your pillow. Params: blink N (flashlight flashes under the door, at DG_ON =
+    sfx flick2/flick4), feet 0..1 (two shadows breaking the light), beam N (YOUR flashlight flashing back from the bed, same times),
+    hold 0..1 (your hand + flashlight in the foreground), dark 0..1 (hall nightlight blocked), fingers 0..1, tap N, peek 0..1 (two
+    eyes at floor level in the gap), shake."""
+    img = _dg_static().copy(); x0, y0, x1, y1 = DG
+    dk = P.get("dark", 0.0); nl = 0.32 * (1 - dk)
+    lit = max(_dg_lit(P, "blink"), P.get("torch", 0.0) * (0.85 + 0.15 * math.sin(t * 9.0) * math.sin(t * 3.7))); ft = P.get("feet", 0.0); pk = P.get("peek", 0.0)
+    # the gap under the door: warm nightlight line, white-blue when the flashlight hits it, light fanning across the boards
+    add_layer(img, lambda d: d.rectangle((x0 + 6, y1 - 11, x1 - 6, y1), fill=(255, 180, 100)), nl)
+    add_layer(img, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 + 170, y1 + 200), (x0 - 170, y1 + 200)], fill=(255, 170, 95)), 0.10 * nl / 0.32 * (1 - dk), blur=18)
+    if lit > 0.01:
+        add_layer(img, lambda d: d.rectangle((x0 + 4, y1 - 12, x1 - 4, y1), fill=(235, 245, 255)), 1.6 * lit)
+        add_layer(img, lambda d: d.polygon([(x0 + 20, y1), (x1 - 20, y1), (x1 + 330, CH), (x0 - 330, CH)], fill=(200, 215, 255)), 0.30 * lit, blur=24)
+        glow(img, (x0 + x1) / 2, y1, 220, (210, 225, 255), 0.55 * lit, sy=0.18)
+        particles(img, t, "dust", 30, (x0 - 100, y1 - 40, x1 + 100, y1 + 300), seed=45, col=(230, 235, 255), s=0.55 * lit)
+    if ft > 0.01 and (lit > 0.01 or nl > 0.05):                                         # two feet standing right outside
+        for cx in ((x0 + x1) / 2 - 80, (x0 + x1) / 2 + 70):
+            shapes(img, lambda d, cx=cx: d.rectangle((cx - 40, y1 - 13, cx + 40, y1 + 1), fill=(0, 0, 0, 255)), alpha=ft)
+            shapes(img, lambda d, cx=cx: d.polygon([(cx - 40, y1), (cx + 40, y1), (cx + 120 * (1 if cx > 450 else -0.4) + 60, CH), (cx - 120 + 60 * (1 if cx > 450 else -1), CH)], fill=(0, 0, 0, 255)),
+                   alpha=0.55 * ft * max(lit, 0.4), blur=14)
+    if pk > 0.01:                                                                       # two eyes pressed to the gap, lying on the hall floor
+        shapes(img, lambda d: d.rectangle((400, y1 - 12, 560, y1), fill=(0, 0, 0, 255)), alpha=min(1, pk * 1.5))
+        for ex in (448, 512):
+            glow(img, ex, y1 - 6, 5, (255, 250, 235), 2.2 * pk, sy=0.6); glow(img, ex, y1 - 6, 22, (255, 250, 235), 0.22 * pk, sy=0.5)
+    _dg_fingers(img, P, t)
+    # YOUR flashlight: hand + torch in the bottom-right foreground, beam to the door when it flashes back
+    hd = P.get("hold", 0.0); bl = _dg_lit(P, "beam")
+    if bl > 0.01:
+        add_layer(img, lambda d: d.polygon([(720, 1500), (790, 1530), (560, 1000), (330, 1020)], fill=(255, 235, 190)), 0.30 * bl, blur=26)
+        glow(img, 450, 1010, 170, (255, 235, 190), 0.65 * bl, sy=0.7)                   # the spot on the door
+        glow(img, 755, 1515, 40, (255, 245, 220), 1.4 * bl)
+    if hd > 0.01 or bl > 0.01:
+        k = max(hd, 1.0 if bl > 0.01 else 0.0)
+        def hand(d):
+            d.polygon([(700, 1470), (780, 1440), (900, 1560), (900, CH), (780, CH)], fill=(28, 30, 44, 255))      # sleeve
+            d.polygon([(706, 1500), (744, 1474), (800, 1540), (760, 1570)], fill=(60, 62, 70, 255))              # torch body
+            d.ellipse((700, 1488, 734, 1512), fill=(80, 84, 96, 255))
+            d.ellipse((740, 1500, 860, 1600), fill=(150, 118, 100, 255))                                          # your fist
+            d.line((748, 1530, 830, 1508), fill=(120, 92, 78, 255), width=6)
+        shapes(img, hand, alpha=k, blur=1.0)
+        add_layer(img, lambda d: d.arc((740, 1500, 860, 1600), 200, 300, fill=(150, 170, 230), width=3), 0.25 * k, blur=1.5)
+    # foreground left: your nightstand + alarm clock, out of focus (depth), red digits = the time
+    ck = P.get("clock", 0.0)
+    if ck > 0.01:
+        shapes(img, lambda d: (d.rectangle((60, 1350, 360, CH), fill=(16, 14, 18, 255)), d.rounded_rectangle((140, 1250, 350, 1350), 18, fill=(12, 12, 16, 255))), blur=7)
+        try: cf = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 64)
+        except Exception: cf = ImageFont.load_default()
+        add_layer(img, lambda d: d.text((162, 1262), "1:50", font=cf, fill=(255, 50, 40)), 0.9 * ck, blur=1.6)
+        glow(img, 245, 1300, 90, (255, 40, 30), 0.12 * ck, sy=0.6)
+    br = math.sin(t * 1.3) * 4
+    shapes(img, lambda d: d.polygon([(0, 1500 + br), (300, 1470 + br), (620, 1520 + br), (620, CH), (0, CH)], fill=(30, 30, 46, 255)), blur=12)
+    add_layer(img, lambda d: d.line([(0, 1500 + br), (300, 1470 + br), (620, 1520 + br)], fill=(130, 150, 210), width=6), 0.22, blur=8)
+    fog(img, t, 0.03)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

@@ -92,3 +92,9 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 1. Paper Star Part 1 (rendered, pending): first run after ~04:21 UTC. Vote CHECK / CALL MOM.
 2. Top Bunk Part 1 (#44, RENDERED this run, new `bunkbed` scene, sister's knock ritual, hook formula "other"): posts 170+ min after Paper Star (~07:25 UTC). Vote KNOCK / RUN.
 3. Part 2 of anything whose vote comes in; else render the solstice Part 1 so it posts Dec 20-21 (timed), then Santa's Note Dec 23-24.
+
+## 2026-12-17 05:30 UTC queue update
+1. Top Bunk Part 1 (rendered, pending): first run after ~07:21 UTC.
+2. Door Gap Part 1 (RENDERED this run: brother's flashlight signal, new `doorgap` scene): posts 170+ min after Top Bunk (~10:20 UTC). Vote FLASH BACK / STAY DARK.
+3. Next fresh Part 1 once the backlog drops: Dad or Grandpa ritual, hook formula other than dont-other; any Part 2 whose vote moves first.
+4. Solstice longest night Dec 20-21, Santa's Note Dec 23-24.

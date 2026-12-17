@@ -542,3 +542,17 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 
 ## hookvariety: scene + family-member columns (2026-12-17 04:29 UTC)
 `engine/hookvariety.py` now prints each story's main scene and the trusted family member (first match of mom/dad/grandma/grandpa/sister/brother in the hook + first two lines), and warns when the last 3 Part 1s centre on the same person. The top 3 rotate person AND place (Dad/tree, Dad/door, Mom/kitchen phone); keep doing that. Run it with every new hook.
+
+## Door-gap scene `doorgap` + flashlight/tap foley + brother's voice (2026-12-17 05:30 UTC, Reel 45 Door Gap)
+- `sc_doorgap`: your closed bedroom door from your pillow. Moon shaft from an off-screen left window (one cool source), the hall
+  nightlight as a warm line under the door, floorboards running toward you, the brother's yellow sticky note "AT GRANDMA'S - MAX"
+  (readable at phone size; sits at y 805-1015 so the hook card never covers it at the 1.3 hook zoom). Params: `blink` N flashes /
+  `beam` N (your torch flashing back) on DG_ON = 0.15/0.6/1.05/1.5 s of the shot clock (same times as sfx `flick2`/`flick4`/
+  `myflick2`), `torch` steady glow (hook + vote so frame 1 shows the light), `feet`, `dark`, `fingers` (five long grey fingers with
+  knuckles + contact shadow), `tap` N (anticipation lift, snap down on DG_TAP = sfx `floor_tap4`), `peek` (eyes at floor level in the
+  gap), `hold` (your hand + torch), `clock` (blurred red 1:50 alarm clock, foreground depth). Static layer cached.
+- sound.py: `flick2`/`flick4` (clicky plastic switch on+off per flash, muffled through the door), `myflick2` (your own torch, dry and
+  close), `floor_tap4` (CC0 Kenney plank knocks pitched +5 st and high-passed + a 3.2 kHz nail tick), `nail_scrape` (gritty 0.8-3.5 kHz
+  drag swelling over ~1 s).
+- voice.py: kind `brother` = af_sky at 0.95, thin close chain, no pitch shift (Kokoro has no boy voice).
+- check_animation counts each flashlight burst as a "cut" (37 cuts / avg 1.14 s): expected for this scene, not a pace problem.
