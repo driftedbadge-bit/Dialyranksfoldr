@@ -102,3 +102,9 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 ## 2026-12-17 06:30 UTC queue update
 1. Top Bunk Part 1 (rendered, pending): first run after ~07:21 UTC. 2. Door Gap Part 1 (rendered, pending): 170+ min after Top Bunk.
 3. Longest Night Part 1 (#46) PREPPED (score, stills, voice, caption, first comment, YouTube title in log 06:29): render when the backlog is under 2 (after Top Bunk posts), then hold it for Dec 20-21; if another render is needed before then, use a fresh Dad/Grandpa Part 1. Santa's Note Dec 23-24.
+
+## 2026-12-17 11:30 UTC queue update
+1. Door Gap Part 1 (rendered, pending): first run after ~13:20 UTC. 2. Longest Night Part 1 (rendered, HELD for Dec 20-21).
+3. Three Pats Part 1 (#47) PREPPED (score, stills, voice, caption): Dad's snowplow tuck-in ritual, hook formula "other", new `plowtuck`
+   scene. Render when Door Gap posts (backlog under 2), post 170+ min after Door Gap. Vote KICK IT OFF / STAY TUCKED.
+4. Santa's Note Dec 23-24; any Part 2 whose vote moves first.

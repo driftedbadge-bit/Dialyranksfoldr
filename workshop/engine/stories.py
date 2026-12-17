@@ -1285,4 +1285,34 @@ ODK4 = dict(
         dict(scene="mantel", text="Open it... or *hide it?*", cam=[1.25, 1.45, 0.44, 0.48], fx=["red"], p=dict(s5=1, wig=0.6, tag=1, hall_eyes=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4]
+# Three Pats Part 1 (2026-12-17 11:30 UTC run: PREPPED (score, stills, voice check); render when the backlog drops below 2). Top-3
+# shape with a family member other than Mom: DAD's private ritual + Dad AWAY (he drives the town snowplow on storm nights; his orange
+# beacon sweeping the room + his plow passing the window = the away-proof, visible in frame 1). Hook formula "other" (best IG hold,
+# 56.7 %; breaks the only-knows streak). New noir scene `plowtuck` (down the bed at your feet, footboard, street window, hall door) +
+# sfx pat3 / plow_pass. Ritual: before every storm shift Dad tucks you in tight and pats your foot three times: back soon. At 2:30
+# the quilt pulls tight, three pats; then his plow drives past outside; FLASH: something tall bent over the bed; grey fingers slide up
+# the quilt; in Dad's voice: "Back soon, buddy." Vote KICK IT OFF / STAY TUCKED. Loops to the hook framing.
+PLOW = dict(
+    slug="47-three-pats", part=1, style="noir", title="Three Pats", series="THREE PATS, PART 1", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("KICK IT OFF", "run"), ("STAY TUCKED", "sleep")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. kick, or stay. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="plowtuck", hook="You got Dad's three pats. But he's out plowing the roads.", card="HE'S OUT PLOWING. IT PATTED.",
+             cam=[1.3, 1.4, 0.5, 0.6], fx=["shake"], sfx=["pat3"], p=dict(hand=1, grey=1, pat=3, tight=0.6, beacon=1, clock=1)),
+        dict(scene="plowtuck", text="On storm nights, Dad drives the snowplow till sunrise.", cam=[1.5, 1.65, 0.26, 0.46], sfx=["zip"],
+             p=dict(warm=1, dad=1)),
+        dict(scene="plowtuck", text="Before he goes, he tucks you in tight.", cam=[1.6, 1.8, 0.5, 0.64], sfx=["cloth"], p=dict(warm=1, hand=1, grey=0, tight=[0, 0.5])),
+        dict(scene="plowtuck", text="Three pats on your foot... means back soon.", cam=[1.9, 2.05, 0.5, 0.64], sfx=["pat3"], p=dict(warm=1, hand=1, grey=0, pat=3, tight=0.5)),
+        dict(scene="plowtuck", text="Tonight he left at ten.", cam=[1.7, 1.85, 0.75, 0.4], sfx=["plow_pass"], p=dict(plow=[0.1, 0.75], beacon=1)),
+        dict(scene="plowtuck", text="At two thirty... the quilt pulls tight.", cam=[1.5, 1.7, 0.42, 0.66], sfx=["cloth"], p=dict(clock=1, tight=[0, 1])),
+        dict(scene="plowtuck", text="Pat. Pat. *Pat.*", cam=[2.0, 2.2, 0.5, 0.64], sfx=["pat3"], p=dict(hand=[0, 1], grey=1, pat=3, tight=1)),
+        dict(scene="plowtuck", text="Then Dad's plow drives past... outside.", cam=[1.4, 1.55, 0.62, 0.5], sfx=["plow_pass"], p=dict(plow=[0.1, 0.75], beacon=1, hand=1, grey=1, tight=1)),
+        dict(scene="plowtuck", text="So who... is bent over your bed?", cam=[1.3, 1.5, 0.56, 0.42], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(near=[0, 1], hand=1, grey=1, tight=1)),
+        dict(scene="plowtuck", text="Grey fingers slide up the quilt.", cam=[1.5, 1.7, 0.5, 0.75], fx=["red"], sfx=["cloth"], p=dict(near=1, hand=1, grey=1, tight=1, creep=[0, 1])),
+        dict(scene="plowtuck", say="Back soon, buddy.", voice="dad", cam=[1.8, 2.0, 0.5, 0.74], fx=["red", "shake"], p=dict(near=1, hand=1, grey=1, tight=1, creep=1)),
+        dict(scene="plowtuck", text="Kick it off... or stay tucked?", cam=[1.3, 1.36, 0.5, 0.6], fx=["red"],
+             p=dict(hand=1, grey=1, pat=3, tight=0.6, beacon=1, clock=1, near=[1, 0]), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW]

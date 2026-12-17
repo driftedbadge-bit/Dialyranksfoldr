@@ -579,3 +579,14 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 
 ### queuesync --due (2026-12-17)
 `python3 engine/queuesync.py --due` also prints the newest Instagram REEL line in log.md (pipeline posts and user-approved posts), minutes since it, and DUE / "not due (next at HH:MM UTC)" for the 170-minute cadence. Run it right before any post so overlapping runs agree.
+
+## Snowplow bedroom scene `plowtuck` + sfx `pat3` / `plow_pass` (2026-12-17 11:30 UTC, for Reel 47 Three Pats)
+POV down the bed at your feet: quilt (tight 0..1 draws the edges in + tension folds), footboard, dresser, door ajar on the warm hall
+(warm/dad = Dad in the doorway with reflective jacket stripes), snowy street window with a street lamp (the one cool source).
+Params: beacon (orange plow light band sweeping the room ~1.3 Hz), plow 0..1 (truck with cab light, headlights, beacon and blade
+spray crossing the window, clipped to the glass; use [0.1, 0.75] so it stays in frame), hand + grey (0 = Dad's glove with orange cuff,
+1 = long grey 4-knuckle fingers), pat N (lift with eased anticipation, snaps down on PT_PAT = pat3 hits 0.25/0.65/1.05 s), near
+(tall thing rises behind the footboard, hunched over the bed, outline against the window, rim light, eyes), creep (hand slides toward
+the camera), clock + time. sfx `pat3` = CC0 Kenney impactSoft pitched down, muffled, capped at 3.2 kHz (first spectrogram hit 9 kHz);
+`plow_pass` = diesel harmonics of ~34 Hz (phone-audible 100-600 Hz) + blade grit, swell/fade, low-passed through glass. Both measured
+with sound.report: ok, no QUIET / PHONE-INAUDIBLE.

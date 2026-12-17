@@ -596,6 +596,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             grit = rng.standard_normal(m) * (0.5 + 0.5 * (rng.random(m) > 0.93))
             sc = _bq(grit, "bandpass", [800, 3500]) * (tt / ln) ** 0.6 * np.hanning(m) ** 0.3 * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * tt))
             add(sc, at + 0.05, 0.12)
+        elif name == "pat3":   # 2026-12-17 Reel 47 Three Pats: a palm patting your foot through a thick quilt, three times at the
+            # plowtuck scene's PT_PAT hits (0.25/0.65/1.05 s): recorded CC0 soft impact pitched down + low-passed (muffled by the quilt),
+            # a high-passed copy so phone speakers keep the "pat", and a tiny cloth brush after each one.
+            for t0 in (0.25, 0.65, 1.05):
+                th = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if th is None: break
+                th = _pitch(th, -3 + rng.uniform(-0.4, 0.4)); m = _bq(th, "lowpass", 1600)
+                add(_bq(m + 0.6 * _bq(m, "highpass", 500), "lowpass", 3200), at + t0, 0.6)   # 1st spectrogram: hits reached 9 kHz -> capped
+                tt, e = env(0.12, 0.01, 25); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2600]) * e, at + t0 + 0.04, 0.03)
+        elif name == "plow_pass":   # a snowplow going by outside, heard through a closed window: diesel rumble built from harmonics
+            # of a ~34 Hz firing rate (so phones hear 100-400 Hz, not sub), the steel blade scraping the road (grit band 500-2.5 kHz), and a
+            # slow swell/fade over ~4 s like it passes the house. Everything low-passed at 1.8 kHz = through the glass.
+            ln = max(3.0, min(dur + 1.0, 4.5)); m = int(ln * SR); tt = np.arange(m) / SR
+            f0 = 34 * (1 + 0.04 * np.sin(2 * np.pi * 0.3 * tt)); ph = 2 * np.pi * np.cumsum(f0) / SR
+            rum = sum(np.sin(k * ph) / k ** 0.7 for k in range(2, 12)) * (0.75 + 0.25 * np.sin(2 * np.pi * 4.3 * tt))
+            rum = np.tanh(_bq(rum, "bandpass", [80, 600]) * 1.5)
+            grit = _bq(rng.standard_normal(m) * (0.6 + 0.4 * (rng.random(m) > 0.9)), "bandpass", [500, 2500])
+            sw = np.sin(np.pi * tt / ln) ** 2
+            add(_bq(rum * 0.8 + grit * 0.35, "lowpass", 1800) * sw, at, 0.30)
         elif name == "hush":    # handled after the mix (gain dip on room + effects), nothing to add here
             pass
         elif name == "riser":

@@ -4853,10 +4853,197 @@ def sc_doorgap(P, t):
     return img
 
 
+
+# ------------------------------------------------------------------ `plowtuck` (Reel 47 Three Pats, 2026-12-17 11:30 UTC run)
+# POV lying on your back in bed, looking down the length of your blanket at your feet and the footboard; beyond it the dark bedroom:
+# snowy street window on the right (street lamp = the one motivated cool source), the door ajar on the left onto the warm hall.
+# Dad drives a snowplow on storm nights; before he leaves he tucks you in and pats your foot three times. Story light = his plow:
+# an orange beacon that sweeps across the ceiling and walls whenever it passes, and two headlights + a blade spray crossing the window.
+PT_WIN = (560, 360, 800, 800)                                                        # street window x0, y0, x1, y1
+PT_FB = 980                                                                          # top edge of the footboard
+PT_PAT = (0.25, 0.65, 1.05)                                                          # pat hit times (shot clock) = sfx pat3
+_PT_CACHE = {}
+
+def _pt_static():
+    if "s" in _PT_CACHE: return _PT_CACHE["s"]
+    x0, y0, x1, y1 = PT_WIN
+    img = room((15, 18, 32), (7, 8, 14), (9, 9, 12))
+    window(img, x0, y0, x1, y1, 0.0, moon=0.0, snow=True)
+    glow(img, x0 + 60, y0 + 120, 26, (255, 210, 150), 1.1)                            # the street lamp across the road
+    glow(img, x0 + 60, y0 + 120, 120, (200, 170, 140), 0.22)
+    shaft(img, x0, x1, y1, 240, 760, col=(140, 160, 220), s=0.09)                      # its cold spill down onto the bed
+    door(img, 90, 430, 300, 1000, open_=0.22, light=(255, 180, 105), leak=0.5)
+    # dresser against the back wall between door and window, a photo frame on it
+    shapes(img, lambda d: (d.rectangle((330, 760, 530, 1000), fill=(22, 18, 18, 255)), d.rectangle((345, 700, 420, 760), fill=(30, 28, 30, 255)),
+                           [d.line((340, y, 520, y), fill=(12, 10, 10, 255), width=4) for y in (830, 910)]), blur=0.8)
+    add_layer(img, lambda d: d.line((330, 760, 530, 760), fill=(180, 190, 235), width=2), 0.25, blur=1.2)
+    # footboard: thick dark wood bar + two posts with round finials, street-lamp light on the top edge
+    shapes(img, lambda d: (d.rectangle((70, PT_FB, 830, PT_FB + 70), fill=(36, 24, 18, 255)),
+                           d.rectangle((60, PT_FB - 70, 120, PT_FB + 120), fill=(32, 22, 16, 255)), d.rectangle((780, PT_FB - 70, 840, PT_FB + 120), fill=(32, 22, 16, 255)),
+                           d.ellipse((58, PT_FB - 112, 122, PT_FB - 56), fill=(32, 22, 16, 255)), d.ellipse((778, PT_FB - 112, 842, PT_FB - 56), fill=(32, 22, 16, 255))), blur=0.8)
+    add_layer(img, lambda d: (d.line((70, PT_FB, 830, PT_FB), fill=(190, 185, 215), width=3), d.arc((778, PT_FB - 112, 842, PT_FB - 56), 200, 330, fill=(200, 190, 215), width=3)), 0.35, blur=1.2)
+    _PT_CACHE["s"] = img
+    return img
+
+def _pt_blanket(img, P, t):
+    """Your quilt running from the camera to your feet at the footboard. tight 0..1 = something pulls it taut: the edges draw in
+    and long tension folds converge on the hand at your feet."""
+    tg = P.get("tight", 0.0); br = 5 * math.sin(t * 1.25)                               # you breathing
+    sq = 70 * tg
+    body = [(0, CH), (0, 1330 + br), (150 + sq, 1150), (270 + sq, 1060), (360, 1035), (400, 1010), (450, 1000), (500, 1010), (540, 1035),
+            (630 - sq, 1060), (750 - sq, 1150), (CW, 1330 + br), (CW, CH)]
+    shapes(img, lambda d: d.polygon(body, fill=(52, 44, 72, 255)), blur=2)
+    # your two feet under the quilt right before the footboard
+    shapes(img, lambda d: (d.ellipse((350, 1000, 445, 1070), fill=(60, 52, 84, 255)), d.ellipse((455, 1000, 550, 1070), fill=(60, 52, 84, 255))), blur=3)
+    add_layer(img, lambda d: (d.arc((350, 1000, 445, 1070), 190, 330, fill=(180, 185, 235), width=3), d.arc((455, 1000, 550, 1070), 190, 330, fill=(180, 185, 235), width=3)), 0.35, blur=2)
+    for k in range(4):                                                                  # quilt seams catching the lamp
+        y = 1130 + k * 120 + br * (k / 3)
+        add_layer(img, lambda d, y=y, k=k: d.line((120 - k * 40 + sq * 0.5, y, 780 + k * 40 - sq * 0.5, y), fill=(160, 170, 225), width=3), 0.10, blur=3)
+    add_layer(img, lambda d: d.line([(150 + sq, 1150), (270 + sq, 1060), (360, 1035)], fill=(180, 190, 240), width=4), 0.22, blur=3)
+    if tg > 0.01:                                                                       # tension folds from the sides to the feet
+        add_layer(img, lambda d: [d.line(((-40 + k * 190), CH, 430 + k * 12, 1050), fill=(170, 180, 235), width=3) for k in range(6)], 0.16 * tg, blur=3)
+        shapes(img, lambda d: [d.line(((-40 + k * 190) + 10, CH, 436 + k * 12, 1052), fill=(10, 8, 18, 255), width=10) for k in range(6)], alpha=0.35 * tg, blur=6)
+
+def _pt_pat(P):
+    """0..1 lift of the patting hand: anticipation rise 0.14 s before each hit, snap down on the hit (= sfx pat3)."""
+    n = int(round(P.get("pat", 0))); tl = P.get("_tl", 0.0); lift = 0.0
+    for t0 in PT_PAT[:n]:
+        dt = tl - t0
+        if -0.16 <= dt < 0: lift = max(lift, math.sin(0.5 * math.pi * (dt + 0.16) / 0.16))   # rise, then snap down ON the hit
+    return lift
+
+def _pt_hand(img, P, t, x, y, sc, grey, a, flat=False):
+    """A hand flat on the quilt at (x, y) (palm centre), fingers pointing toward you (down the frame), the forearm reaching back over
+    the footboard. grey 0 = Dad's work glove (dark, orange reflective cuff), 1 = long grey fingers with an extra knuckle."""
+    if a <= 0.01: return
+    col = tuple(int(c0 + (c1 - c0) * grey) for c0, c1 in zip((30, 27, 28), (118, 120, 134)))
+    L = (1.0 + 0.7 * grey) * sc; spread = 13 if flat else 9
+    fin = []
+    for i in range(4):
+        ang = math.radians(90 - (i - 1.5) * spread); ln = (95 + 22 * (1.5 - abs(i - 1.5))) * L
+        pts = [(x + (i - 1.5) * 26 * sc, y + 34 * sc)]
+        segs = (0.36, 0.3, 0.2, 0.14) if grey > 0.5 else (0.45, 0.33, 0.22)
+        for k, s_ in enumerate(segs):
+            px, py = pts[-1]; aa = ang + (0.10 if k % 2 else -0.06) * grey + 0.04 * math.sin(t * 1.4 + i)
+            pts.append((px + math.cos(aa) * ln * s_, py + math.sin(aa) * ln * s_))
+        fin.append(pts)
+    th = [(x - 52 * sc, y + 4 * sc)]                                                    # thumb, out to the left
+    for s_, aa in ((0.5, 2.3), (0.5, 2.0)):
+        px, py = th[-1]; th.append((px + math.cos(aa) * 70 * L * s_, py + math.sin(aa) * 70 * L * s_))
+    ax, ay = x + 30 * sc, PT_FB - 40                                                    # the forearm goes back over the footboard
+    def draw(d, c, k):
+        d.polygon([(x - 34 * sc * k, y - 20 * sc), (x + 40 * sc * k, y - 20 * sc), (ax + 22 * sc, ay), (ax - 22 * sc, ay)], fill=c)
+        d.rounded_rectangle((x - 56 * sc * k, y - 38 * sc, x + 56 * sc * k, y + 44 * sc), int(26 * sc), fill=c)
+        for pts in fin + [th]:
+            n = len(pts) - 1
+            for j in range(n):
+                w = int((24 - 4 * j) * sc * (1 - 0.2 * grey) * k); d.line((pts[j], pts[j + 1]), fill=c, width=max(3, w))
+                px, py = pts[j + 1]; r = max(1.5, w * 0.55); d.ellipse((px - r, py - r, px + r, py + r), fill=c)
+    shapes(img, lambda d: draw(d, (0, 0, 0, 255), 1.35), alpha=0.45 * a, blur=10 * sc)                  # contact shadow on the quilt
+    shapes(img, lambda d: draw(d, col + (255,), 1.0), alpha=a, blur=0.9)
+    add_layer(img, lambda d: [d.line(p, fill=(200, 210, 250), width=max(2, int(3 * sc))) for p in fin + [th]], 0.20 * a, blur=1.2)   # lamp on the top edges
+    if grey < 0.5:                                                                      # the orange reflective stripe on Dad's cuff
+        add_layer(img, lambda d: d.line((x - 30 * sc + (ax - x) * 0.4, y - 20 * sc + (ay - y) * 0.4, x + 36 * sc + (ax - x) * 0.4, y - 20 * sc + (ay - y) * 0.4), fill=(255, 150, 40), width=max(4, int(12 * sc))), 0.6 * a * (1 - grey), blur=1.5)
+    else:
+        for pts in fin:                                                                 # pale nails
+            px, py = pts[-1]; glow(img, px, py + 3, 6 * sc, (225, 220, 205), 0.35 * a * grey, sy=0.7)
+
+def _pt_beacon(img, P, t):
+    """Orange rotating beacon light sweeping the room (plow passing): a soft band crossing the ceiling + walls ~1.3 Hz."""
+    b = P.get("beacon", 0.0)
+    if b <= 0.01: return
+    ph = (t * 1.3) % 1.0; x = -300 + ph * 1500
+    add_layer(img, lambda d: d.polygon([(x - 120, 0), (x + 120, 0), (x + 40, 1000), (x - 200, 1000)], fill=(255, 140, 40)), 0.16 * b, blur=40)
+    glow(img, PT_WIN[0] + 120, PT_WIN[1] + 330, 140, (255, 140, 40), 0.25 * b * (0.5 + 0.5 * math.sin(ph * 2 * math.pi)))
+
+def _pt_plow(img, P, t):
+    """plow 0..1 = the truck crossing the window left -> right: cab + big angled blade, two headlights, the orange beacon on the cab
+    roof, snow spraying off the blade. Clipped to the window glass."""
+    p = P.get("plow", -1.0)
+    if p < 0: return
+    x0, y0, x1, y1 = PT_WIN; X = x0 - 160 + p * (x1 - x0 + 320); Y = y1 - 60
+    keep = img.copy()
+    shapes(img, lambda d: (d.rectangle((X - 230, Y - 70, X - 40, Y + 10), fill=(12, 12, 16, 255)),            # box/body
+                           d.rectangle((X - 40, Y - 130, X + 50, Y + 10), fill=(16, 16, 20, 255)),            # cab
+                           d.rectangle((X - 20, Y - 115, X + 40, Y - 70), fill=(60, 50, 40, 255)),            # lit cab window
+                           d.polygon([(X + 60, Y - 40), (X + 140, Y + 5), (X + 140, Y + 30), (X + 55, Y + 12)], fill=(40, 40, 46, 255)),   # blade
+                           d.ellipse((X - 200, Y - 5, X - 140, Y + 40), fill=(6, 6, 8, 255)), d.ellipse((X - 20, Y - 5, X + 40, Y + 40), fill=(6, 6, 8, 255))), blur=1.0)
+    glow(img, X + 50, Y - 20, 16, (255, 250, 230), 2.0); glow(img, X + 50, Y - 20, 110, (255, 240, 210), 0.40, sy=0.45)
+    on = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 1.3)
+    glow(img, X + 5, Y - 145, 14, (255, 160, 50), 2.6 * on + 0.4); glow(img, X + 5, Y - 145, 90, (255, 140, 40), 0.55 * on + 0.1)
+    particles(img, t, "dust", 40, (X + 110, Y - 70, X + 260, Y + 30), seed=9, col=(235, 240, 255), s=0.9)
+    inside = np.zeros((CH, CW, 1), np.float32); inside[y0:y1, x0:x1] = 1
+    img[:] = img * inside + keep * (1 - inside)
+
+def _pt_dad(img, P, t):
+    """warm 0..1: the hall light up and Dad in the doorway in his plow jacket (two reflective stripes catching the light)."""
+    w = P.get("warm", 0.0)
+    if w <= 0.01: return
+    add_layer(img, lambda d: d.polygon([(130, 440), (300, 430), (300, 1000), (130, 1000)], fill=(255, 175, 100)), 0.35 * w, blur=14)
+    if P.get("dad", 0.0) > 0.01:
+        a = P["dad"]
+        shapes(img, lambda d: person(d, 215, 1000, 520, kind="adult", fill=(6, 6, 8, 255)), alpha=a, blur=1.0)
+        add_layer(img, lambda d: (d.line((160, 700, 270, 700), fill=(255, 210, 120), width=8), d.line((165, 760, 265, 760), fill=(255, 210, 120), width=8)), 0.6 * a, blur=1.2)
+
+def _pt_thing(img, P, t):
+    """near 0..1: something very tall rises behind the footboard in front of the street window (so its outline reads against the glass)
+    and bends forward over the bed: narrow hunched back, a long neck curving down, the head hanging low over your feet with two pale
+    eyes, one long arm running down to the hand on the quilt."""
+    nr = P.get("near", 0.0)
+    if nr <= 0.01: return
+    e = 1 - (1 - min(1, nr)) ** 3; sway = 6 * math.sin(t * 0.9); br = 4 * math.sin(t * 1.1)
+    rise = (1 - e) * 650
+    bx = 690 + sway; by = 300 + rise + br                                               # top of its hunched back
+    hx = 520 + sway * 1.6; hy = 660 + rise * 0.9 + br * 1.5; hr = 58
+    def body(d, c):
+        d.ellipse((bx - 120, by - 40, bx + 110, by + 170), fill=c)                       # hunched shoulders
+        d.polygon([(bx - 110, by + 80), (bx + 105, by + 60), (bx + 70, PT_FB + 20), (bx - 60, PT_FB + 20)], fill=c)       # narrow torso
+        d.line([(bx - 60, by + 20), (bx - 130, by + 60), (hx + 30, hy - 60), (hx + 5, hy - 20)], fill=c, width=58, joint="curve")   # neck
+        d.ellipse((hx - hr, hy - hr * 1.3, hx + hr, hy + hr * 1.15), fill=c)            # long head
+        d.line([(bx - 100, by + 90), (bx - 170, by + 330), (500, PT_FB - 60), (470, PT_FB - 30)], fill=c, width=34, joint="curve")   # arm
+    shapes(img, lambda d: body(d, (3, 3, 6, 255)), alpha=min(1, nr * 1.4), blur=1.6)
+    add_layer(img, lambda d: (d.arc((bx - 120, by - 40, bx + 110, by + 170), 200, 330, fill=(210, 205, 235), width=4),
+                              d.arc((hx - hr, hy - hr * 1.3, hx + hr, hy + hr * 1.15), 190, 300, fill=(210, 205, 235), width=3)), 0.40 * e, blur=1.6)   # window rim light
+    eyes(img, hx, hy + 10, hr, e * 0.95)
+
+def _pt_clock(img, P):
+    ck = P.get("clock", 0.0)
+    if ck <= 0.01: return
+    shapes(img, lambda d: (d.rectangle((90, 1330, 360, CH), fill=(16, 14, 18, 255)), d.rounded_rectangle((130, 1240, 330, 1330), 18, fill=(12, 12, 16, 255))), blur=7)   # inside the hook crop
+    try: cf = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 62)
+    except Exception: cf = ImageFont.load_default()
+    add_layer(img, lambda d: d.text((146, 1250), P.get("time", "2:30"), font=cf, fill=(255, 50, 40)), 0.9 * ck, blur=1.6)
+    glow(img, 230, 1285, 90, (255, 40, 30), 0.12 * ck, sy=0.6)
+
+def sc_plowtuck(P, t):
+    """Params: warm/dad (hall light + Dad in the doorway), beacon 0..1 (orange plow light sweeping the room), plow 0..1 (truck crossing
+    the window, -1 = none), hand 0..1 + grey 0..1 (hand on the quilt at your feet), pat N (pats at PT_PAT = sfx pat3), tight 0..1,
+    near 0..1 (the tall thing behind the footboard), creep 0..1 (the grey hand slides up the quilt toward you), clock 0..1 + time."""
+    img = _pt_static().copy()
+    _pt_plow(img, P, t)
+    x0, y0, x1, y1 = PT_WIN
+    particles(img, t, "snow", 40, (x0, y0, x1, y1), col=(230, 235, 255), s=0.6)
+    _pt_dad(img, P, t)
+    _pt_thing(img, P, t)
+    _pt_blanket(img, P, t)
+    a = P.get("hand", 0.0); cr = P.get("creep", 0.0); g = P.get("grey", 1.0)
+    if a > 0.01:
+        ec = 1 - (1 - min(1, cr)) ** 3
+        hx = 450 - 20 * ec; hy = 985 + 330 * ec - 30 * _pt_pat(P); sc = 1.25 + 0.8 * ec
+        _pt_hand(img, P, t, hx, hy, sc, g, a, flat=P.get("tight", 0) > 0.5)
+    _pt_beacon(img, P, t)
+    _pt_clock(img, P)
+    fog(img, t, 0.03)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
