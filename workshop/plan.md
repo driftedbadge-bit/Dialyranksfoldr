@@ -114,3 +114,8 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 3. Next render (16:29 or 17:29 run, for the ~19:20 UTC slot): fresh Part 1, Dad/Grandpa ritual, location not used since Dec 14.
 4. Santa's Note Part 1 (#48) PREPPED (score, stills pass 1, voice 74 words, caption, first comment, YouTube title in log 15:29):
    render Dec 22-23, post Dec 23 evening UTC or Dec 24. Vote WAKE MOM / RUN UPSTAIRS. Next pass: thicker free pen + tip glint.
+
+## 2026-12-17 16:30 UTC queue update
+1. Flag's Up Part 1 (#49, RENDERED: Grandpa's ice-fishing ritual, new `shanty` scene, hook formula only-knows): first run after ~19:21 UTC. Vote REEL IT IN / WAKE GRANDPA.
+2. Longest Night Part 1 (rendered, HELD for Dec 20-21). 3. Santa's Note #48 prepped (render Dec 22-23, post Dec 23-24).
+4. Next fresh Part 1 for the ~22:20 UTC slot: sibling or Mom ritual, a location not used since Dec 14 (gamer / walkie-free / roof), formula timestamp or other; any Part 2 whose vote moves first (Three Pats, Door Gap, Top Bunk).
