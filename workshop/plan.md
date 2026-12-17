@@ -124,3 +124,14 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 1. Locked Up Tight Part 1 (#50, rendering this run: Mom's lock-check ritual, new `lockup` scene, hook only-knows 83.0): first run after ~22:21 UTC. Vote SHAKE MOM / STAY STILL.
 2. Longest Night Part 1 (rendered, HELD for Dec 20-21). 3. Santa's Note #48 prepped (render Dec 22-23, post Dec 23-24).
 4. Next fresh Part 1 for the ~01:20 UTC slot: sibling ritual or Grandma, a location other than living room/shanty, hook formula timestamp or dont-other (two only-knows in a row now); any Part 2 whose vote moves first.
+
+## Next fresh Part 1 draft (2026-12-17 20:20 UTC): "Hearing Aids" (#51, for the ~01:20 UTC slot; build a new scene `guestroom`)
+Ritual: sleeping over at Grandma's, when you can't sleep you whisper "Grandma?" through the wall and she knocks back once, "I'm
+here, sweetheart." Tonight she tucked you in and left her hearing aids in the little cup on YOUR nightstand (she can't hear a
+thing without them). 3:12 AM, you whisper anyway... one knock... "I'm here, sweetheart." Not from the wall: from under your bed.
+FLASH: a long grey hand reaches up and takes the hearing aids out of the cup. Vote SCREAM FOR HER / STAY QUIET. Loop to the cup.
+Location new: Grandma's guest room (flowered wallpaper, radiator, old quilt, cuckoo clock = the 3:12 proof, the cup with two
+beige hearing aids big in frame 1 next to the bed edge). Hooks: timestamp "3:12 AM. Grandma can't hear without these. Something
+just answered you." 93.8 STRONG (use; formula timestamp, rotates off only-knows) / dont-other "Don't whisper for Grandma. Her
+hearing aids are on your nightstand." 83.0 / other 64.8. Card: GRANDMA CAN'T HEAR. WHO ANSWERED?
+Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand comes from) must both hold at hook zoom 1.3 under the card.

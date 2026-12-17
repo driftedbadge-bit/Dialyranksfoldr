@@ -646,3 +646,8 @@ thing at hook zoom 1.3 - with Mom's head at the left end of the couch and the kn
 the hand ended up under the card. Put the parent's face directly under the impossible thing (here: head at the right end, under
 the front door; knob lowered to y 900) and check with hookframe before writing anything else. sfx `knob_rattle2` = two tries at
 noir.LU_RATTLE (0.30 / 0.62 s on the shot clock), 4 recorded CC0 metal clicks each + a low door-in-frame thunk.
+
+## Faster opening (2026-12-17 20:20 UTC)
+film2 auto-cut: shots that start in the first 15 s split into 1.5 s beats (from 1.9 s long); later shots keep 2.2 s beats (from 2.6 s).
+Why: eyescheck PACE on Locked Up Tight measured 24 cuts/min in the first 15 s vs 32/min after - the opposite of what retention
+needs (our average watch is 10-15 s, so the first 15 s IS the video for most viewers). Check: eyescheck PACE line must be gone.

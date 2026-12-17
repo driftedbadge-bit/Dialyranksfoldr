@@ -337,7 +337,12 @@ def frame_at(story, P, total, t, fi):
     # AUTO-CUT (2026-12-11 research: Shorts hold best with a visual change every 1.5-2.5 s; our shots averaged 4+ s). A long shot
     # is split into ~2.2 s beats; odd beats cut to a tighter detail framing on the same subject (scene action stays continuous).
     beatdip = None
-    nb = max(1, int(seg["dur"] / 2.2 + 0.5)) if (t < total and seg["dur"] > 2.6 and sh["scene"] != "black" and not sh.get("nocut")) else 1
+    # 2026-12-17 20:20: shots that START in the first 15 s (the drop-off zone) use 1.5 s beats and split from 1.9 s, later shots keep
+    # 2.2 s / 2.6 s. Before, the opening cut ~24/min vs ~32/min after (eyescheck PACE warn on Locked Up Tight); viewers leave in
+    # the first seconds, so the opening must be the FASTEST part. Decided per shot (seg start) so a shot's beats stay even.
+    op = seg["st"] < 15
+    bl0, split0 = (1.5, 1.9) if op else (2.2, 2.6)
+    nb = max(1, int(seg["dur"] / bl0 + 0.5)) if (t < total and seg["dur"] > split0 and sh["scene"] != "black" and not sh.get("nocut")) else 1
     if nb > 1:
         bl = seg["dur"] / nb; j = min(nb - 1, int(tl / bl)); bt = tl - j * bl
         early = t < 15                                                  # 2026-12-16: opening beats read as REAL cuts (eyes PACE)
