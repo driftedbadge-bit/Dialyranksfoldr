@@ -573,3 +573,6 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 - The only-knows regex used a fixed verb list, so "Only Dad hangs the stockings" and "Only you and Mom keep this candle lit" counted as "other" and the streak check missed them. Any "Only <who> <verb>" opener now counts.
 - New workshop/holds.csv (slug, part, IG views, IG average watch s). hookvariety prints mean IG average watch per hook formula from it. Update the rows with each stats pull. As of 17 Dec: other (Secret Knock) 19.5 s, only-knows 16.2, dont-asleep-but 15.1, dont-other 13.8, timestamp 11.2 (weakest: avoid timestamp openers).
 - Current Part 1 streak = 2x only-knows (Longest Night, ODK3 stocking): the next fresh Part 1 must use a different formula.
+
+## hookvariety: watch % of Reel length (2026-12-17 09:30)
+- holds() now divides each IG average watch by the Reel's real length (ffprobe of videos/<slug>-part<N>.mp4) and ranks formulas by watch %, since seconds alone reward longer Reels. 17 Dec: other (Secret Knock) 56.7 %, only-knows 37.6 %, dont-asleep-but 36.3 %, dont-other 30.3 %, timestamp 27.8 %. ODK3 (33 s) got 182 views in its first 2 h, the best early start of the 16-17 Dec posts: keep new Reels near 33-40 s.

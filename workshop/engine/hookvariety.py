@@ -71,12 +71,32 @@ def holds(path=os.path.join(os.path.dirname(__file__), "..", "holds.csv")):
         h = hooks.get((r["slug"], int(r["part"])))
         if not h:
             continue
-        agg.setdefault(formula(h), []).append(float(r["ig_avg_watch_s"]))
+        w = float(r["ig_avg_watch_s"])
+        d = reel_len(r["slug"], int(r["part"]))
+        agg.setdefault(formula(h), []).append((w, 100.0 * w / d if d else None))
     if agg:
-        print("\nIG average watch by formula (holds.csv):")
-        for f, v in sorted(agg.items(), key=lambda kv: -sum(kv[1]) / len(kv[1])):
-            print(f"  {f:16s} {sum(v)/len(v):5.1f} s  (n={len(v)})")
+        # 2026-12-17 09:30: rank by average watch as % of Reel length (seconds alone favour longer Reels)
+        print("\nIG average watch by formula (holds.csv; % = avg watch / Reel length):")
+        def pct(v):
+            ps = [p for _, p in v if p]
+            return sum(ps) / len(ps) if ps else 0.0
+        for f, v in sorted(agg.items(), key=lambda kv: -pct(kv[1])):
+            print(f"  {f:16s} {sum(w for w, _ in v)/len(v):5.1f} s  {pct(v):5.1f} %  (n={len(v)})")
     return agg
+
+
+def reel_len(slug, part):
+    """Duration (s) of videos/<slug>-part<N>.mp4 via ffprobe, or None."""
+    import subprocess
+    f = os.path.join(os.path.dirname(__file__), "..", "..", "videos", f"{slug}-part{part}.mp4")
+    if not os.path.exists(f):
+        return None
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
+                             capture_output=True, text=True, timeout=20).stdout.strip()
+        return float(out) if out else None
+    except Exception:
+        return None
 
 
 def main(argv):
