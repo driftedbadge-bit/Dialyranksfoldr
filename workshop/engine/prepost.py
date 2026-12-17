@@ -9,7 +9,9 @@ AAC 48 kHz stereo, moov atom first (faststart), 3-90 s, under 50 MB.
 After pushing, post with the commit-SHA raw URL (https://raw.githubusercontent.com/dailyranks/Ranksfolder/<sha>/<path>):
 it is a brand-new URL, so no CDN-cached error response can be served to Instagram's fetcher.
 """
+import os as _os
 import json, os, struct, subprocess, sys
+_KB = int(__import__("os").environ.get("PREPOST_KBPS", "3000"))   # 3000k keeps ~40 s dark Reels under 20 MB (jsDelivr limit); was 4500k
 
 def probe(p):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", p], capture_output=True, text=True)
@@ -46,7 +48,7 @@ def check(p):
 def fix(p):
     tmp = p + ".safe.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", p, "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-pix_fmt", "yuv420p",
-                    "-r", "30", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0", "-b:v", "4500k", "-maxrate", "5000k", "-bufsize", "10000k",
+                    "-r", "30", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0", "-b:v", f"{_KB}k", "-maxrate", f"{int(_KB*1.1)}k", "-bufsize", f"{_KB*2}k",
                     "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, p)
 

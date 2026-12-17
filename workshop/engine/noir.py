@@ -4932,8 +4932,18 @@ def _pt_hand(img, P, t, x, y, sc, grey, a, flat=False):
         px, py = th[-1]; th.append((px + math.cos(aa) * 70 * L * s_, py + math.sin(aa) * 70 * L * s_))
     ax, ay = x + 30 * sc, PT_FB - 40                                                    # the forearm goes back over the footboard
     def draw(d, c, k):
-        d.polygon([(x - 34 * sc * k, y - 20 * sc), (x + 40 * sc * k, y - 20 * sc), (ax + 22 * sc, ay), (ax - 22 * sc, ay)], fill=c)
-        d.rounded_rectangle((x - 56 * sc * k, y - 38 * sc, x + 56 * sc * k, y + 44 * sc), int(26 * sc), fill=c)
+        # forearm: tapers from the elbow (over the footboard) to a narrow wrist, then the palm flares out to the knuckle row
+        wx, wy = x + 4 * sc, y - 34 * sc                                                # wrist centre
+        d.polygon([(wx - 24 * sc * k, wy), (wx + 26 * sc * k, wy), (ax + 30 * sc, ay), (ax - 30 * sc, ay)], fill=c)
+        bones = (0.55 * grey) * sc                                                      # grey: a bonier, narrower palm with a pinched waist
+        d.polygon([(wx - 26 * sc * k, wy), (wx + 28 * sc * k, wy),                       # wrist
+                   (x + (50 - 6 * grey) * sc * k, y - 8 * sc), (x + 54 * sc * k, y + 30 * sc),   # outer edge, little-finger side
+                   (x + 20 * sc * k, y + 40 * sc), (x - 20 * sc * k, y + 40 * sc),      # knuckle line (gently curved)
+                   (x - 54 * sc * k, y + 30 * sc), (x - (48 - 8 * grey) * sc * k, y - 6 * sc)], fill=c)   # thumb side
+        for i in range(4):                                                              # knuckle bumps where each finger starts
+            kx, ky = x + (i - 1.5) * 26 * sc, y + 34 * sc; r = (15 - 3 * grey) * sc * k
+            d.ellipse((kx - r, ky - r * 0.85, kx + r, ky + r * 0.85), fill=c)
+        d.ellipse((x - 58 * sc * k, y - 18 * sc, x - 22 * sc * k, y + 22 * sc), fill=c)   # thenar pad under the thumb
         for pts in fin + [th]:
             n = len(pts) - 1
             for j in range(n):
@@ -4942,6 +4952,8 @@ def _pt_hand(img, P, t, x, y, sc, grey, a, flat=False):
     shapes(img, lambda d: draw(d, (0, 0, 0, 255), 1.35), alpha=0.45 * a, blur=10 * sc)                  # contact shadow on the quilt
     shapes(img, lambda d: draw(d, col + (255,), 1.0), alpha=a, blur=0.9)
     add_layer(img, lambda d: [d.line(p, fill=(200, 210, 250), width=max(2, int(3 * sc))) for p in fin + [th]], 0.20 * a, blur=1.2)   # lamp on the top edges
+    if grey > 0.3:                                                                      # tendons on the back of the grey hand, wrist -> knuckles
+        add_layer(img, lambda d: [d.line(((x + 4 * sc, y - 30 * sc), (x + (i - 1.5) * 24 * sc, y + 30 * sc)), fill=(215, 222, 240), width=max(2, int(3 * sc))) for i in range(4)], 0.16 * a * grey, blur=2.0)
     if grey < 0.5:                                                                      # the orange reflective stripe on Dad's cuff
         add_layer(img, lambda d: d.line((x - 30 * sc + (ax - x) * 0.4, y - 20 * sc + (ay - y) * 0.4, x + 36 * sc + (ax - x) * 0.4, y - 20 * sc + (ay - y) * 0.4), fill=(255, 150, 40), width=max(4, int(12 * sc))), 0.6 * a * (1 - grey), blur=1.5)
     else:
