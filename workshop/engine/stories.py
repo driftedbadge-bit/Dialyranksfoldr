@@ -948,6 +948,7 @@ ODK3 = dict(
              p=dict(pk=0, star=1, starflip=[0, 1], tall=1, tall_eyes=1, reach=0), hold=0.4),
     ])
 
+<<<<<<< Updated upstream
 # Two Rings Part 2 (2026-12-16; Two Rings = 834 IG views, 5x the median of the last 10, no Part 2 yet; WAKE MOM won 1-0 on YouTube).
 # You shake Mom awake; she whispers it has been calling HER in YOUR voice all week; your phone is gone from your pocket; the pantry
 # thing is holding YOUR phone now, and the caller ID on the wall phone says YOUR CELL. Loops back to the caller-ID close-up.
@@ -1269,3 +1270,23 @@ SOLSTICE = dict(
     ])
 
 STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE]
+=======
+ODK4 = dict(
+    slug="37-only-dad-knows-stocking", style="noir", title="Only Dad Knows #3", series="ONLY DAD KNOWS #3", amb="house", end=3.0,
+    choice=(("OPEN IT", "gift"), ("HIDE IT", "hide")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. open it, or hide it. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="mantel", hook="Only Dad hangs the stockings. Tonight there's one too many.", card="FOUR OF US. FIVE STOCKINGS.",
+             cam=[1.25, 1.45, 0.44, 0.48], fx=["shake"], sfx=["sting"], p=dict(s5=1, wig=0.6, tag=1, hall_eyes=1)),
+        dict(scene="mantel", text="Four, one for each of you. He counts them out loud every *night.*", cam=[1.0, 1.1, 0.47, 0.5], p=dict(count=[0, 4.2])),
+        dict(scene="mantel", text="Tonight you hear it from the hall. One, two, three, four...", cam=[1.1, 1.25, 0.3, 0.42], sfx=["creak"], p=dict(count=[0, 4.2])),
+        dict(scene="mantel", say="Five.", cam=[1.35, 1.6, 0.6, 0.48], flash=True, fx=["shake"], sfx=["sting"], p=dict(count=5, s5=[0, 1])),
+        dict(scene="mantel", text="A fifth stocking. Your name, stitched in Dad's *handwriting.*", cam=[1.5, 1.7, 0.7, 0.46], p=dict(s5=1, tag=[0, 1])),
+        dict(scene="mantel", text="But your stocking is already *there.*", cam=[1.5, 1.7, 0.36, 0.46], p=dict(s5=1, tag=1)),
+        dict(scene="mantel", text="Then the new one... *moves.*", cam=[1.6, 1.85, 0.72, 0.5], fx=["shake"], sfx=["sting"], p=dict(s5=1, tag=1, wig=[0, 1])),
+        dict(scene="mantel", text="Dad's been asleep upstairs since *ten.*", cam=[1.35, 1.55, 0.15, 0.31], fx=["red"], sfx=["snore"], p=dict(s5=1, tag=1, wig=0.6, hall_eyes=[0, 1])),
+        dict(scene="mantel", text="Open it... or *hide it?*", cam=[1.25, 1.45, 0.44, 0.48], fx=["red"], p=dict(s5=1, wig=0.6, tag=1, hall_eyes=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, ODK4]
+>>>>>>> Stashed changes

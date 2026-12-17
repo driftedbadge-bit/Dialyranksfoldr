@@ -3061,6 +3061,93 @@ def sc_bedroomdoor(P, t):
         img = cv2.blur(img, (k, 1))
     return img
 
+def sc_mantel(P, t):
+    """Only Dad Knows #3 (2026-12-15): the fireplace at night, Dad's stockings on the mantel, embers low.
+    s5 0..1 = a fifth stocking on the far right; wig 0..1 = something inside the fifth stocking pushes and twitches;
+    count 0..5 = stockings light up one by one as they are counted; emb 0..1 embers; tag 0..1 = gold stitched names on the
+    cuffs of your stocking (2nd) and the fifth one glow; hall 0..1 = dark hallway doorway at the left with a tall shape; hall_eyes."""
+    img = room((22, 14, 14), (7, 5, 6), (10, 8, 8))
+    emb = P.get("emb", 1.0)
+    flick = 0.82 + 0.18 * math.sin(t * 11) * math.sin(t * 4.3 + 1)
+    # hallway doorway at the left
+    hk = P.get("hall", 1.0)
+    shapes(img, lambda d: d.rectangle((20, 300, 150, FLOORY), fill=(3, 3, 5, 255)), alpha=hk)
+    if P.get("hall_eyes", 0) > 0:   # something standing in the dark hallway, eyes far too high
+        eyes(img, 85, 470, 34, P["hall_eyes"] * hk)
+    # brick chimney breast and fireplace
+    def chimney(d):
+        d.rectangle((190, 0, 710, FLOORY), fill=(40, 20, 18, 255))
+        for row, yy in enumerate(range(0, FLOORY, 46)):
+            off = 0 if row % 2 else 46
+            d.line((190, yy, 710, yy), fill=(22, 11, 10, 255), width=4)
+            for xx in range(190 + off, 710, 92):
+                d.line((xx, yy, xx, yy + 46), fill=(22, 11, 10, 255), width=4)
+        d.rectangle((150, 610, 750, 662), fill=(34, 22, 16, 255))          # mantel shelf
+        d.rectangle((150, 655, 750, 668), fill=(18, 11, 8, 255))
+        d.rectangle((260, 820, 640, FLOORY), fill=(14, 9, 8, 255))          # firebox surround
+        d.rounded_rectangle((290, 860, 610, FLOORY), 30, fill=(4, 3, 3, 255))   # opening
+        d.rectangle((230, FLOORY - 10, 670, FLOORY + 30), fill=(30, 22, 18, 255))  # hearth stone
+    shapes(img, chimney, blur=0.8)
+    # embers and their light
+    def embers(d):
+        for i in range(9):
+            x = 330 + i * 30 + 6 * math.sin(i * 2.1); y = FLOORY - 40 - 10 * math.sin(i * 1.3)
+            d.ellipse((x - 26, y - 12, x + 26, y + 12), fill=(255, 90 + 10 * (i % 3), 30))
+    add_layer(img, embers, 0.9 * emb * flick, blur=6)
+    glow(img, 450, FLOORY - 60, 120, (255, 110, 40), 0.9 * emb * flick)
+    glow(img, 450, FLOORY - 200, 380, (255, 120, 60), 0.35 * emb * flick)
+    # garland lights along the shelf
+    cols = [(255, 70, 50), (255, 200, 80), (80, 190, 255), (120, 255, 130)]
+    for i in range(14):
+        x = 170 + i * 43; y = 600 + 10 * math.sin(i * 0.9)
+        k = 0.6 + 0.4 * math.sin(t * 2.1 + i * 1.7)
+        glow(img, x, y, 5, cols[i % 4], 1.4 * k); glow(img, x, y, 28, cols[i % 4], 0.12 * k)
+    # stockings
+    xs = [205, 315, 425, 535, 650]
+    reds = [(120, 18, 22), (20, 70, 36), (120, 18, 22), (20, 70, 36), (70, 8, 12)]
+    s5 = P.get("s5", 0.0); wig = P.get("wig", 0.0); cnt = P.get("count", 0.0); tag = P.get("tag", 0.0)
+    def stocking(d, x, col, sway=0.0, bulge=0.0):
+        y = 672
+        fx = 14 * sway
+        d.line((x, 662, x, 676), fill=(150, 130, 90, 255), width=4)
+        leg = [(x - 34, y), (x + 34, y), (x + 34 + fx * 0.4, y + 165), (x + 86 + fx, y + 186), (x + 90 + fx, y + 222), (x + 44 + fx, y + 246),
+               (x - 18 + fx * 0.6, y + 240), (x - 34 + fx * 0.3, y + 205)]
+        d.polygon(leg, fill=col + (255,))
+        if bulge > 0:
+            bx = x + 10 + fx * 0.7 + 10 * math.sin(t * 7); by = y + 130 + 30 * math.sin(t * 3.1)
+            d.ellipse((bx - 30 * bulge, by - 40 * bulge, bx + 30 * bulge, by + 40 * bulge), fill=tuple(min(255, c + 30) for c in col) + (255,))
+        d.rounded_rectangle((x - 40, y - 8, x + 40, y + 48), 10, fill=(215, 205, 190, 255))     # cuff
+        d.polygon([(x + 34 + fx * 0.4, y + 190), (x + 86 + fx, y + 186), (x + 90 + fx, y + 222), (x + 62 + fx, y + 234)], fill=(215, 205, 190, 255))  # toe
+    def stockings(d):
+        for i in range(4):
+            stocking(d, xs[i], reds[i])
+    shapes(img, stockings, blur=0.8)
+    if s5 > 0:
+        sw = wig * math.sin(t * 9.0) * (0.6 + 0.4 * math.sin(t * 2.3))
+        shapes(img, lambda d: stocking(d, xs[4], reds[4], sway=sw, bulge=wig), alpha=s5, blur=0.8)
+    # fire rim light on the stockings
+    for i in range(5):
+        a = 1.0 if i < 4 else s5
+        if a <= 0: continue
+        glow(img, xs[i] + 10, 860, 60, (255, 130, 60), 0.10 * emb * a)
+    # counted: each stocking lights in turn
+    for i in range(5):
+        k = min(1.0, max(0.0, cnt - i))
+        if i == 4: k *= s5
+        if k > 0:
+            glow(img, xs[i] + 10, 800, 70, (255, 230, 180), 0.45 * k)
+    # stitched names on your cuff (2nd) and the fifth cuff
+    if tag > 0:
+        for i, a in ((1, 1.0), (4, s5)):
+            if a <= 0: continue
+            x = xs[i]
+            shapes(img, lambda d, x=x: d.line([(x - 28, 694), (x - 18, 680), (x - 10, 698), (x - 2, 682), (x + 6, 700), (x + 14, 684), (x + 22, 698), (x + 30, 688)],
+                                             fill=(150, 20, 24, 255), width=5), alpha=tag * a, blur=0.6)
+            glow(img, x, 690, 46, (255, 190, 110), 0.18 * tag * a)
+    particles(img, t, "dust", n=40, box=(150, 300, 750, FLOORY), seed=3, col=(255, 170, 110), s=0.35)
+    return img
+
+
 def eio_(x):
     x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
@@ -4768,7 +4855,11 @@ def sc_doorgap(P, t):
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
+<<<<<<< Updated upstream
           "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap}
+=======
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "mantel": sc_mantel}
+>>>>>>> Stashed changes
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
