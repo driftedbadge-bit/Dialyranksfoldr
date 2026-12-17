@@ -35,6 +35,20 @@ def formula(hook):
     return "other"
 
 
+WHO = re.compile(r"\b(mom|dad|grandma|grandpa|sister|brother|jay|max)\b", re.I)
+
+
+def who_of(text):
+    m = WHO.search(text or "")
+    return m.group(1).lower() if m else "-"
+
+
+def scene_of(st):
+    from collections import Counter
+    c = Counter(sh.get("scene") for sh in st.get("shots", []) if sh.get("scene"))
+    return c.most_common(1)[0][0] if c else "-"
+
+
 def hook_of(st):
     for sh in st.get("shots", []):
         if sh.get("hook"):
@@ -44,12 +58,17 @@ def hook_of(st):
 
 def main(argv):
     import stories
-    rows = [(st.get("slug", "?"), st.get("part", 1), hook_of(st)) for st in stories.STORIES if st.get("style") != "facts"]
-    rows = [r for r in rows if r[2]]
-    last = rows[-10:]
+    full = [(st.get("slug", "?"), st.get("part", 1), hook_of(st), scene_of(st), who_of(hook_of(st) + " " + " ".join(sh.get("say", "") for sh in st.get("shots", [])[:2])))
+            for st in stories.STORIES if st.get("style") != "facts"]
+    full = [r for r in full if r[2]]
+    rows = [r[:3] for r in full]
     print("last 10 stories (post order):")
-    for slug, part, hook in last:
-        print(f"  {formula(hook):16s} P{part}  {slug:28s} {hook}")
+    for slug, part, hook, scene, who in full[-10:]:
+        print(f"  {formula(hook):16s} P{part}  {slug:28s} {scene:12s} {who:8s} {hook}")
+    # 2026-12-17: the trusted person + location should rotate too (top 3 = Dad, Dad, Mom at tree / door / kitchen phone)
+    p1w = [w for _, part, _, _, w in full if part == 1]
+    if len(p1w) >= 3 and len(set(p1w[-3:])) == 1:
+        print(f"WARNING: last 3 Part 1s all centre on '{p1w[-1]}' - pick another family member next")
     p1 = [formula(h) for _, part, h in rows if part == 1]
     streak_f, streak = (p1[-1], 0) if p1 else ("", 0)
     for f in reversed(p1):

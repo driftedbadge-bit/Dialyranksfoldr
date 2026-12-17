@@ -539,3 +539,6 @@ room) and film2 SCENE_AMB "hearth": "fire" wired, so the `hearth` scene gets the
 - `SAME` map in engine/eyescheck.py folds spellings whisper writes differently for the same spoken word (grey/gray, okay/ok, goodnight/good night, mum/mom...) on both sides; "A M" / "a.m." / "am" all fold to `am`; a 3-4 digit token whose last two digits are 10-59 and first part 1-12 (whisper's "140" for a spoken "1:40") reads as "one forty". These were false FAILs (Music Box "grey", Paper Star "A M", Top Bunk "140").
 - If `eyes` or `whisper-cli` is missing (every fresh container), eyescheck now runs engine/eyes_setup.sh itself (~3-4 min) instead of being skipped.
 - Re-check of the backlog with it: Paper Star P1 100% / Top Bunk P1 100% heard as written. CLIP warns on Top Bunk = the GO OWLS pennant prop cut by the camera push (background prop, not text the viewer must read): OK.
+
+## hookvariety: scene + family-member columns (2026-12-17 04:29 UTC)
+`engine/hookvariety.py` now prints each story's main scene and the trusted family member (first match of mom/dad/grandma/grandpa/sister/brother in the hook + first two lines), and warns when the last 3 Part 1s centre on the same person. The top 3 rotate person AND place (Dad/tree, Dad/door, Mom/kitchen phone); keep doing that. Run it with every new hook.
