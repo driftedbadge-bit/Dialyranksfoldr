@@ -13,6 +13,7 @@ import json, os, struct, subprocess, sys
 
 def probe(p):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", p], capture_output=True, text=True)
+    if r.returncode or not r.stdout.strip(): sys.exit(f"FAIL ffprobe could not read {p}: {r.stderr.strip()[:200]}")
     return json.loads(r.stdout)
 
 def atoms(p):
@@ -75,7 +76,11 @@ def check_post(p):
     return all(ok for _, ok in rules)
 
 if __name__ == "__main__":
-    p = sys.argv[1]
+    # flags may come before or after the path (2026-12-17: `--post videos/..` crashed with a JSON error)
+    paths = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(paths) != 1: sys.exit("usage: prepost.py videos/NN-name-partK.mp4 [--fix] [--post]")
+    p = paths[0]
+    if not os.path.isfile(p): sys.exit(f"FAIL file not found: {p}")
     if "--fix" in sys.argv: fix(p)
     ok = check(p)
     if "--post" in sys.argv: ok = check_post(p) and ok
