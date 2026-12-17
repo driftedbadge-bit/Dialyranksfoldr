@@ -612,3 +612,14 @@ alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/cre
 - sound.py sfx `pen_scratch` (dur = length, min 1.2 s): ballpoint strokes of 60-220 ms, friction noise band-passed 1.5-4.5 kHz with a
   6th-order low-pass at 4.5 kHz, level wobbling at the letter rate (7-11 Hz), a soft 180-500 Hz table thump per stroke, word gaps.
   Spectrogram = separate streaks under ~6 kHz, no hiss block; report -12.7 dB peak / -24.2 dB RMS = ok. Reusable for any writing beat.
+
+## Ice-fishing shanty scene `shanty` (Reel 49 Flag's Up, 2026-12-17)
+- New noir scene `shanty`: Grandpa's ice-fishing shack at night. One warm motivated source (propane lantern on the roof beam, flicker
+  `_sh_flicker`), cold frosted window, plywood planks, cot with Grandpa asleep (earflap cap, lantern-lit face + white beard, plaid
+  blanket, snore breathing), cold stove ember, the ice hole (slush ring, rim, black water with the lantern reflection + ripple rings),
+  a jig rod with a brass bell on the tip, foreground tackle box + stool edge. Static layers CACHED (`_sh_static`).
+  Params: gpa, bell (tip shake + glint), tight (line taut, tip bends to the water), eyes (pale eyes under the water), rise (a long grey
+  arm comes up out of the hole like a spider's leg, elbow out left, hand gripping the near rim with fanned fingers), tap N (finger taps at
+  SH_TAP 0.30/0.75 s = sfx tap_ice), lamp, ripple. film2 SCENE_AMB shanty = `ice`.
+- New sfx: `tipbell` (small rod bell, modal 3.1 kHz, 6-9 jingles), `tap_ice` (CC0 Kenney impactPlank pitched up +5 st + wet tick, at the
+  SH_TAP hits), `line_pull` (reel drag ratchet speeding up 9 -> 30 clicks/s, 2-4.2 kHz ticks + faint spool hum).

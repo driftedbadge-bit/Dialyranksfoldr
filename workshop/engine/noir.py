@@ -5113,10 +5113,214 @@ def sc_plowtuck(P, t):
     return img
 
 
+# ------------------------------------------------------------------ shanty (2026-12-17, Reel 49 Flag's Up)
+# Grandpa's ice-fishing shanty at night. One motivated warm source: the propane lantern hanging from the roof beam (flickers,
+# throws a pool on the plywood and a wobbling reflection in the black water of the hole). Cold second source: the little frosted
+# window (snow outside). Depth: tackle box + stool edge in the foreground, the hole + rod mid, Grandpa asleep on the cot behind.
+SH_HOLE = (520, 1300, 190, 92)                                                         # ice hole centre x, y, rx, ry
+SH_WIN = (600, 360, 790, 560)
+SH_LANT = (300, 250)
+SH_TAP = (0.30, 0.75)                                                                  # finger taps on the ice (shot clock) = sfx tap_ice
+_SH_CACHE = {}
+
+def _sh_flicker(t):
+    return 0.88 + 0.06 * math.sin(t * 11.3) + 0.04 * math.sin(t * 23.7 + 1.3) + 0.02 * math.sin(t * 5.1)
+
+def _sh_static():
+    if "s" in _SH_CACHE: return _SH_CACHE["s"]
+    img = canvas((26, 19, 15), (12, 9, 8))
+    rng = np.random.default_rng(49)
+    # plywood planks: vertical seams + faint grain, warmer near the lantern
+    def planks(d):
+        for x in range(0, CW + 1, 112):
+            d.line((x, 120, x, 1080), fill=(9, 7, 6, 255), width=5)
+        for i in range(70):
+            x = rng.uniform(0, CW); y = rng.uniform(140, 1060); L = rng.uniform(60, 220)
+            d.line((x, y, x + rng.uniform(-6, 6), y + L), fill=(34, 25, 19, 255), width=2)
+    shapes(img, planks, alpha=0.8, blur=0.8)
+    # roof: sloped ceiling boards + one beam the lantern hangs from
+    shapes(img, lambda d: (d.polygon([(0, 0), (CW, 0), (CW, 90), (0, 150)], fill=(10, 8, 7, 255)),
+                           d.rectangle((0, 150, CW, 186), fill=(20, 14, 11, 255))), blur=1.0)
+    # window: night sky, frost in the corners, cross mullion
+    x0, y0, x1, y1 = SH_WIN
+    img[y0:y1, x0:x1] = canvas((16, 24, 52), (36, 50, 86))[y0:y1, x0:x1]
+    glow(img, x1 - 48, y0 + 50, 14, (230, 235, 255), 1.2); glow(img, x1 - 48, y0 + 50, 70, (120, 150, 230), 0.25)
+    shapes(img, lambda d: (d.polygon([(x0, y1), (x0 + 900 * 0, y1 - 0), (x1, y1), (x1, y1 - 40), (x0 + 60, y1 - 30), (x0, y1 - 70)], fill=(58, 72, 108, 255)),), blur=4)   # snow bank outside
+    shapes(img, lambda d: (d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), outline=(14, 10, 8, 255), width=16),
+                           d.rectangle(((x0 + x1) // 2 - 6, y0, (x0 + x1) // 2 + 6, y1), fill=(14, 10, 8, 255)),
+                           d.rectangle((x0, (y0 + y1) // 2 - 6, x1, (y0 + y1) // 2 + 6), fill=(14, 10, 8, 255))), blur=0.8)
+    fr = np.zeros((CH, CW), np.float32)
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    dist = np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy))
+    nz = cv2.resize(rng.random((20, 20)).astype(np.float32), (x1 - x0, y1 - y0))
+    fr[y0:y1, x0:x1] = np.clip(1 - dist / (26 + 30 * nz), 0, 1) ** 1.5
+    img += fr[..., None] * np.array((150, 170, 210), np.float32) / 255 * 0.45
+    # floor: plywood boards with a cut ice hole
+    img[1060:] = canvas((24, 18, 14), (10, 8, 7))[1060:]
+    shapes(img, lambda d: [d.line((0, y, CW, y), fill=(8, 6, 5, 255), width=4) for y in (1120, 1210, 1330, 1480)], alpha=0.8, blur=1.0)
+    add_layer(img, lambda d: d.line((0, 1060, CW, 1060), fill=(90, 70, 50), width=3), 0.35, blur=1.5)
+    # the cot along the left wall: canvas sling + crossed legs
+    shapes(img, lambda d: (d.line((40, 1070, 120, 1000), fill=(14, 11, 9, 255), width=10), d.line((120, 1070, 40, 1000), fill=(14, 11, 9, 255), width=10),
+                           d.line((360, 1070, 440, 1000), fill=(14, 11, 9, 255), width=10), d.line((440, 1070, 360, 1000), fill=(14, 11, 9, 255), width=10),
+                           d.rounded_rectangle((20, 975, 470, 1010), 10, fill=(40, 46, 34, 255))), blur=1.0)
+    # little stove in the back right corner (cold, one ember eye)
+    shapes(img, lambda d: (d.rectangle((640, 880, 800, 1060), fill=(14, 13, 13, 255)), d.rectangle((700, 600, 724, 880), fill=(16, 15, 15, 255))), blur=1.0)
+    glow(img, 720, 1000, 10, (255, 90, 30), 0.9); glow(img, 720, 1000, 50, (255, 80, 30), 0.15)
+    # ice hole: thick pale rim, black water
+    hx, hy, rx, ry = SH_HOLE
+    shapes(img, lambda d: d.ellipse((hx - rx - 46, hy - ry - 30, hx + rx + 46, hy + ry + 34), fill=(70, 84, 104, 255)), blur=6)    # slush ring
+    shapes(img, lambda d: d.ellipse((hx - rx - 22, hy - ry - 14, hx + rx + 22, hy + ry + 16), fill=(104, 116, 134, 255)), blur=3)  # ice rim
+    shapes(img, lambda d: d.ellipse((hx - rx, hy - ry, hx + rx, hy + ry), fill=(4, 6, 9, 255)), blur=1.5)                          # water
+    add_layer(img, lambda d: d.arc((hx - rx - 22, hy - ry - 14, hx + rx + 22, hy + ry + 16), 180, 360, fill=(255, 220, 170), width=4), 0.35, blur=2)
+    _SH_CACHE["s"] = img
+    return img
+
+def _sh_gpa(img, P, t):
+    """gpa 0..1: Grandpa asleep on his back on the cot, earflap cap, plaid blanket to his chin; snore = slow chest rise."""
+    a = P.get("gpa", 0.0)
+    if a <= 0.01: return
+    br = 7 * (0.5 + 0.5 * math.sin(t * 1.4))
+    body = _pt_tube([((150, 955), (230, 930 - br), (330, 935 - br * 0.6), (440, 960), 40, 30)], 40)
+    def sil(d, c, g):
+        for x, y, r in body:
+            r = r + g; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        d.ellipse((60 - g, 915 - g, 136 + g, 985 + g), fill=c)                                     # head on the pillow
+        d.chord((54 - g, 900 - g, 140 + g, 965 + g), 160, 380, fill=c)                             # cap
+        d.polygon([(58, 945), (48, 985), (70, 990), (76, 950)], fill=c)                            # earflap
+        d.ellipse((430 - g, 930 - g, 480 + g, 975 + g), fill=c)                                    # boots at the end
+    lf = _sh_flicker(t)
+    add_layer(img, lambda d: sil(d, (255, 170, 95), 4), 0.32 * a * lf, blur=3)
+    shapes(img, lambda d: sil(d, (14, 10, 9, 255), 0), alpha=a, blur=1.0)
+    shapes(img, lambda d: [d.line((150 + k * 46, 920 - br * 0.5, 160 + k * 46, 990), fill=(70, 26, 22, 255), width=12) for k in range(6)], alpha=0.55 * a, blur=2)   # plaid stripes
+    shapes(img, lambda d: d.line((140, 950 - br * 0.6, 440, 958), fill=(70, 26, 22, 255), width=10), alpha=0.45 * a, blur=2)
+    add_layer(img, lambda d: d.arc((60, 915, 136, 985), 200, 330, fill=(255, 200, 140), width=3), 0.3 * a * lf, blur=1.5)
+    shapes(img, lambda d: (d.ellipse((92, 930, 140, 975), fill=(120, 84, 64, 255)), d.polygon([(132, 944), (150, 952), (134, 960)], fill=(130, 90, 70, 255)),
+                           d.ellipse((96, 958, 150, 994), fill=(170, 164, 156, 255))), alpha=a, blur=1.2)                 # face, nose, white beard
+    shapes(img, lambda d: d.line((110, 946, 126, 948), fill=(40, 26, 20, 255), width=3), alpha=a, blur=0.6)                # closed eye
+    add_layer(img, lambda d: d.arc((92, 930, 140, 975), 250, 360, fill=(255, 200, 140), width=3), 0.35 * a * lf, blur=1.5)
+
+def _sh_rod(img, P, t):
+    """The little jig rod in its holder on the right edge of the hole, the bell on the tip. bell 0..1 = tip shaking + bell glint,
+    tight 0..1 = the line goes taut and the tip bends down toward the water."""
+    hx, hy, rx, ry = SH_HOLE
+    b = P.get("bell", 0.0); tg = P.get("tight", 0.0)
+    shk = b * (10 * math.sin(t * 38) + 5 * math.sin(t * 61))
+    bx, by = hx + rx + 40, hy - 10                                                        # holder base on the ice
+    tx, ty = hx + 60 - 40 * tg + shk, hy - 270 + 180 * tg + shk * 0.3                      # tip
+    mx, my = (bx + tx) / 2 + 10, (by + ty) / 2 - 30 * (1 - tg)
+    shapes(img, lambda d: (d.rectangle((bx - 14, by - 30, bx + 14, by + 20), fill=(30, 24, 20, 255)),
+                           d.line([(bx, by - 20), (mx, my), (tx, ty)], fill=(20, 16, 14, 255), width=7, joint="curve")), blur=0.8)
+    add_layer(img, lambda d: d.line([(bx, by - 20), (mx, my), (tx, ty)], fill=(255, 210, 150), width=2), 0.35, blur=1.0)
+    wx = hx + 30 - 40 * tg; wy = hy - 8
+    add_layer(img, lambda d: d.line((tx, ty, wx, wy), fill=(230, 230, 220), width=2), 0.35 + 0.35 * tg, blur=0.6)    # line into the water
+    shapes(img, lambda d: d.ellipse((tx - 17, ty - 2, tx + 17, ty + 30), fill=(130, 104, 44, 255)), blur=0.6)          # bell
+    glow(img, tx - 5, ty + 9, 9, (255, 230, 160), 0.5 + 1.6 * b * (0.5 + 0.5 * math.sin(t * 40)))
+    if tg > 0.05:                                                                         # the line cuts a V in the water
+        add_layer(img, lambda d: d.line((wx - 30, wy - 6, wx, wy, wx + 30, wy - 6), fill=(255, 220, 170), width=2), 0.3 * tg, blur=1.5)
+
+def _sh_water(img, P, t):
+    """Lantern reflection wobbling on the black water + slow ripple rings; eyes 0..1 = two pale eyes under the surface."""
+    hx, hy, rx, ry = SH_HOLE
+    lf = _sh_flicker(t); rp = P.get("ripple", 0.3) + 0.6 * P.get("bell", 0.0) + 0.6 * P.get("rise", 0.0)
+    wob = 6 * math.sin(t * 2.1) * rp
+    glow(img, hx - 60 + wob, hy - 30, 22, (255, 190, 110), 0.55 * lf, sy=0.4)
+    for k in range(3):
+        ph = ((t * 0.5 + k / 3) % 1.0)
+        r = 30 + ph * (rx - 30)
+        add_layer(img, lambda d, r=r: d.ellipse((hx - r, hy - r * ry / rx, hx + r, hy + r * ry / rx), outline=(255, 210, 160)), 0.10 * rp * (1 - ph), blur=1.5)
+    ey = P.get("eyes", 0.0)
+    if ey > 0.01:
+        glow(img, hx - 34, hy + 18, 7, (200, 225, 235), 1.6 * ey); glow(img, hx + 30, hy + 18, 7, (200, 225, 235), 1.6 * ey)
+        glow(img, hx, hy + 18, 70, (90, 130, 150), 0.18 * ey, sy=0.4)
+
+def _sh_hand(img, P, t):
+    """rise 0..1: a long grey arm comes up out of the water, bends over the ice rim and lays its long fingers flat on the floorboards
+    toward you; taps at SH_TAP (tap N) = a small lift before each hit."""
+    r = P.get("rise", 0.0)
+    if r <= 0.01: return
+    e = 1 - (1 - min(1, r)) ** 3
+    hx, hy, rx, ry = SH_HOLE
+    tl = P.get("_tl", 0.0); lift = 0.0
+    for t0 in SH_TAP[:int(round(P.get("tap", 0)))]:
+        dt = tl - t0
+        if -0.18 <= dt < 0: lift = max(lift, math.sin(0.5 * math.pi * (dt + 0.18) / 0.18))
+    sway = 4 * math.sin(t * 1.3)
+    # it comes up out of the water and reaches TOWARD you over the near rim: a low arch (elbow barely lifted), the big hand laid
+    # flat on the floorboards in front of the hole with long fingers fanned toward the camera
+    # it comes up out of the water like a spider's leg: upper arm rises to a bony elbow out to the LEFT above the rim, the forearm
+    # comes back down and the hand grips the near rim, long fingers fanned over the edge toward you
+    ex, ey = hx - 30, hy + 4                                                               # where it leaves the water
+    kx, ky = hx - 150 - 30 * e, hy - 40 - 150 * e + 10 * math.sin(t * 0.9)                  # elbow
+    px, py = hx - 70 + sway, hy + ry + 6 - 26 * lift - (1 - e) * 140                       # palm on the near rim
+    arm = _pt_tube([((ex, ey), (ex - 30, ey - 80 * e), (kx + 40, ky), (kx, ky), 26, 18),
+                    ((kx, ky), (kx + 10, ky + 40), (px - 30, py - 90), (px, py - 22), 18, 20)], 40)
+    fingers = []
+    for i in range(4):
+        ang = math.radians(132 - i * 26); L = (118 + 22 * (1.5 - abs(i - 1.5))) * (0.45 + 0.55 * e)
+        pts = [(px + math.cos(ang) * 34, py + math.sin(ang) * 22)]
+        for k, s_ in enumerate((0.34, 0.30, 0.22, 0.14)):
+            x_, y_ = pts[-1]; aa = ang + 0.09 * k * (1 if i < 2 else -1) + 0.04 * math.sin(t * 1.6 + i)   # long fingers curl inward
+            pts.append((x_ + math.cos(aa) * L * s_, y_ + math.sin(aa) * L * s_))
+        fingers.append(pts)
+    th = [(px + 40, py - 10)]
+    for s_, aa in ((0.5, 0.2), (0.5, 0.7)):
+        x_, y_ = th[-1]; th.append((x_ + math.cos(aa) * 100 * s_, y_ + math.sin(aa) * 100 * s_))
+    fingers.append(th)
+    def draw(d, c, g):
+        for x, y, rr in arm:
+            rr = rr + g; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+        d.ellipse((px - 44 - g, py - 34 - g, px + 44 + g, py + 28 + g), fill=c)                  # palm
+        d.ellipse((kx - 22 - g, ky - 20 - g, kx + 22 + g, ky + 20 + g), fill=c)                  # bony elbow
+        for pts in fingers:
+            for j in range(len(pts) - 1):
+                w = max(4, int(22 - 4 * j) + g); d.line((pts[j], pts[j + 1]), fill=c, width=w)
+                x_, y_ = pts[j + 1]; rr = w * 0.55; d.ellipse((x_ - rr, y_ - rr, x_ + rr, y_ + rr), fill=c)
+    shapes(img, lambda d: draw(d, (0, 0, 0, 255), 6), alpha=0.4 * e, blur=10)               # contact shadow
+    add_layer(img, lambda d: draw(d, (255, 190, 120), 3), 0.30 * e * _sh_flicker(t), blur=3)   # lantern rim
+    shapes(img, lambda d: draw(d, (82, 88, 98, 255), 0), alpha=min(1.0, r * 3), blur=0.9)
+    add_layer(img, lambda d: [d.line(p, fill=(220, 225, 240), width=2) for p in fingers], 0.18 * e, blur=1.0)
+    for pts in fingers:
+        x_, y_ = pts[-1]; glow(img, x_, y_ + 2, 5, (225, 220, 205), 0.4 * e, sy=0.7)
+    particles(img, t, "dust", 14, (kx - 50, ky, kx + 50, ky + 120), seed=4, col=(200, 220, 235), s=0.5 * e)   # drips off the elbow
+
+def _sh_fore(img, P, t):
+    """Foreground depth: a tackle box bottom-left and the edge of your stool bottom-right, nearly black, a warm top edge."""
+    shapes(img, lambda d: (d.rounded_rectangle((-20, 1440, 230, CH + 20), 14, fill=(8, 7, 6, 255)), d.rectangle((40, 1415, 170, 1440), fill=(8, 7, 6, 255)),
+                           d.rounded_rectangle((730, 1480, CW + 40, CH + 20), 20, fill=(7, 6, 5, 255))), blur=4)
+    add_layer(img, lambda d: (d.line((-20, 1440, 230, 1440), fill=(255, 190, 120), width=3), d.line((730, 1480, CW, 1480), fill=(255, 190, 120), width=3)), 0.25, blur=3)
+
+def sc_shanty(P, t):
+    """Grandpa's ice-fishing shanty. Params: gpa 0..1 (Grandpa asleep on the cot), bell 0..1 (bell on the rod tip jingling),
+    tight 0..1 (line taut, tip bent to the water), eyes 0..1 (pale eyes under the water), rise 0..1 (grey arm out of the hole, hand
+    flat on the floor), tap N (finger taps at SH_TAP = sfx tap_ice), lamp 0..1 (lantern brightness, default 1), ripple."""
+    img = _sh_static().copy()
+    lf = _sh_flicker(t) * P.get("lamp", 1.0)
+    lx, ly = SH_LANT
+    glow(img, lx, ly + 300, 420, (255, 160, 80), 0.20 * lf, sy=1.3)                          # warm pool on walls/floor
+    glow(img, lx + 80, 1180, 360, (255, 150, 70), 0.12 * lf, sy=0.5)
+    x0, y0, x1, y1 = SH_WIN
+    particles(img, t, "snow", 30, (x0, y0, x1, y1), col=(230, 235, 255), s=0.6)
+    _sh_gpa(img, P, t)
+    _sh_water(img, P, t)
+    _sh_rod(img, P, t)
+    _sh_hand(img, P, t)
+    # the lantern itself: wire, cap, glowing mantle, glass
+    shapes(img, lambda d: (d.line((lx, 186, lx, ly - 40), fill=(20, 16, 14, 255), width=3), d.chord((lx - 34, ly - 52, lx + 34, ly - 10), 180, 360, fill=(26, 22, 18, 255)),
+                           d.rectangle((lx - 22, ly + 40, lx + 22, ly + 62), fill=(26, 22, 18, 255))), blur=0.8)
+    glow(img, lx, ly + 10, 16, (255, 230, 170), 2.2 * lf); glow(img, lx, ly + 10, 70, (255, 180, 100), 0.6 * lf)
+    particles(img, t, "dust", 30, (lx - 220, ly + 40, lx + 260, ly + 600), seed=12, col=(255, 210, 160), s=0.35 * lf)
+    _sh_fore(img, P, t)
+    fog(img, t, 0.025, col=(150, 130, 120), speed=5)
+    sh = P.get("shake", 0.0)
+    if sh > 0.01:
+        dx = int(math.sin(t * 61) * 4 * sh); img[:] = np.roll(img, dx, axis=1)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

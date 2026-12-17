@@ -617,6 +617,33 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 th = _pitch(th, -3 + rng.uniform(-0.4, 0.4)); m = _bq(th, "lowpass", 1600)
                 add(_bq(m + 0.6 * _bq(m, "highpass", 500), "lowpass", 3200), at + t0, 0.6)   # 1st spectrogram: hits reached 9 kHz -> capped
                 tt, e = env(0.12, 0.01, 25); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2600]) * e, at + t0 + 0.04, 0.03)
+        elif name == "tipbell":   # 2026-12-17 Reel 49 Flag's Up: the tiny brass bell clipped to an ice-fishing rod tip when a fish
+            # (or something) tugs the line: 6-9 fast jingles in ~0.8 s, each a pellet click + a few inharmonic modes of a SMALL bell
+            # (f0 ~3.1 kHz, thinner and quicker than the sleigh `bell`), getting weaker as the tip settles. Modes capped < 9 kHz.
+            nj = 6 + int(rng.random() * 4); at2 = at
+            for j in range(nj):
+                tt = np.arange(int(0.5 * SR)) / SR; f0 = 3100 * (1 + rng.uniform(-0.025, 0.025))
+                sig = sum(a_ * np.sin(2 * np.pi * f0 * r_ * tt + rng.uniform(0, 6.3)) * np.exp(-tt * d_)
+                          for r_, a_, d_ in ((1.0, 1.0, 14), (1.47, 0.5, 18), (2.31, 0.3, 26), (0.71, 0.35, 10)))
+                click = _bq(np.diff(rng.standard_normal(len(tt)), prepend=0) * np.exp(-tt * 500), "lowpass", 7000)
+                add(sig * np.minimum(1, tt / 0.001) + click * 0.6, at2, 0.10 * (1 - 0.07 * j) * (0.8 + 0.4 * rng.random()))
+                at2 += rng.uniform(0.06, 0.12)
+        elif name == "tap_ice":   # two long fingertips tapping the shanty floor at SH_TAP (0.30 / 0.75 s): recorded CC0 plank impact,
+            # pitched UP (small, hard fingertip, not a fist), plus a wet tick (it just came out of the water)
+            for t0 in (0.30, 0.75):
+                th = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                if th is None: break
+                th = _pitch(th, 5 + rng.uniform(-0.5, 0.5)); add(_bq(th, "bandpass", [300, 5000]), at + t0, 0.45)
+                tt, e = env(0.05, 0.001, 70); add(_bq(rng.standard_normal(len(tt)), "bandpass", [1500, 4000]) * e, at + t0 + 0.012, 0.05)
+        elif name == "line_pull":   # the reel's drag giving line: ratchet clicks that speed up from ~9/s to ~30/s over ~1.6 s and
+            # then stop dead; each click = a 2-4 kHz band-limited tick (phones play it), a faint low spool hum underneath
+            ln = 1.6; tc = 0.0; k = 0
+            while tc < ln:
+                rate = 9 + 21 * (tc / ln) ** 1.5
+                tt, e = env(0.012, 0.0005, 350); add(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 4200]) * e, at + tc, 0.12)
+                tc += 1.0 / rate; k += 1
+            tt = np.arange(int(ln * SR)) / SR
+            add(np.sin(2 * np.pi * (120 + 120 * tt / ln) * tt) * np.sin(np.pi * tt / ln) ** 2, at, 0.03)
         elif name == "plow_pass":   # a snowplow going by outside, heard through a closed window: diesel rumble built from harmonics
             # of a ~34 Hz firing rate (so phones hear 100-400 Hz, not sub), the steel blade scraping the road (grit band 500-2.5 kHz), and a
             # slow swell/fade over ~4 s like it passes the house. Everything low-passed at 1.8 kHz = through the glass.

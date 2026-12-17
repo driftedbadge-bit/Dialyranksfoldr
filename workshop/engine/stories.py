@@ -1352,4 +1352,34 @@ SANTA = dict(
              p=dict(mom=1, pen=1, writing=1, note=0.6, lines=SANTA_LAST, embers=0.8, figure=1, feyes=1, unfold=[1, 0]), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA]
+# 49 Flag's Up, Part 1 (2026-12-17 16:30 UTC; new location: Grandpa's ice-fishing shanty, new noir scene `shanty`). Grandpa's ritual:
+# overnight ice fishing every winter; when the little bell on the rod jingles he whispers "flag's up, kiddo" and lets you reel it in.
+# Tonight he's snoring on the cot; at 1:15 the bell jingles and HIS line comes from the hole. FLASH: a long grey arm comes up out of the
+# water and lays its hand on the floor by your boot, taps twice. Hook formula only-knows (hookscore 80.0). Vote REEL IT IN / WAKE GRANDPA.
+FLAG = dict(
+    slug="49-flags-up", part=1, style="noir", title="Flag's Up", series="FLAG'S UP, PART 1", amb="ice", amb_map=True, end=3.0,
+    choice=(("REEL IT IN", "hand"), ("WAKE GRANDPA", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. reel, or wake. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="shanty", hook="Only your grandpa says flag's up. You just heard it. He's snoring.", card="HE'S SNORING. WHO SAID IT?",
+             cam=[1.3, 1.4, 0.5, 0.72], fx=["shake"], sfx=["tipbell"], p=dict(gpa=1, bell=1, rise=1, eyes=0.6)),
+        dict(scene="shanty", text="Every winter, Grandpa takes you ice fishing overnight.", cam=[1.45, 1.6, 0.52, 0.24],
+             p=dict(gpa=1)),
+        dict(scene="shanty", text="When the rod bell jingles, he whispers... flag's up, kiddo.", cam=[1.8, 2.0, 0.62, 0.68], sfx=["tipbell"],
+             p=dict(gpa=1, bell=[1, 0.2])),
+        dict(scene="shanty", text="Then you reel it in.", cam=[1.5, 1.62, 0.6, 0.8], sfx=["line_pull"], p=dict(gpa=1, tight=[0, 0.6], ripple=0.6)),
+        dict(scene="shanty", text="Tonight he fell asleep at nine.", cam=[1.7, 1.85, 0.3, 0.6], sfx=["snore"], p=dict(gpa=1)),
+        dict(scene="shanty", text="At one fifteen... the bell jingles.", cam=[1.8, 2.0, 0.64, 0.66], sfx=["tipbell"], p=dict(gpa=1, bell=1)),
+        dict(scene="shanty", say="Flag's up, kiddo.", voice="dad", cam=[1.6, 1.75, 0.58, 0.8], p=dict(gpa=1, bell=0.3, eyes=[0, 0.5])),
+        dict(scene="shanty", text="Grandpa is still snoring.", cam=[1.7, 1.85, 0.3, 0.6], sfx=["snore"], p=dict(gpa=1, eyes=0.3)),
+        dict(scene="shanty", text="The line goes tight.", cam=[1.5, 1.7, 0.62, 0.72], sfx=["line_pull"],
+             p=dict(gpa=1, tight=[0, 1], bell=0.5)),
+        dict(scene="shanty", text="Then a grey hand... comes out of the *hole.*", cam=[1.3, 1.5, 0.55, 0.8], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(gpa=1, tight=1, rise=[0, 1], eyes=[0, 1])),
+        dict(scene="shanty", text="It taps the floor by your boot.", cam=[1.6, 1.8, 0.5, 0.86], fx=["red"], sfx=["tap_ice"],
+             p=dict(gpa=1, tight=1, rise=1, tap=2, eyes=1)),
+        dict(scene="shanty", text="Reel it in... or wake Grandpa?", cam=[1.3, 1.36, 0.5, 0.72], fx=["red"],
+             p=dict(gpa=1, bell=1, rise=1, eyes=0.6), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG]
