@@ -5335,10 +5335,197 @@ def sc_shanty(P, t):
     return img
 
 
+# ------------------------------------------------------------------ 50 Locked Up Tight (2026-12-17 19:30 UTC): Mom's lock-check ritual
+# Living room at 1:40 AM seen from the far end of the couch: Mom asleep on the couch in the foreground (blanket, head on the
+# armrest), one small table lamp on low (the key), the hall running back to the back door (moonlit window = cool rim), and the
+# front door on the right wall with a brass knob + deadbolt. Something tall is checking her locks.
+LU_FRONT = (742, 900)          # front-door knob (deadbolt thumb-turn sits 70 px above it)
+LU_BACK = (488, 772)           # back-door knob at the end of the hall
+LU_BWIN = (430, 628, 492, 712) # back-door window
+LU_LAMP = (128, 820)
+LU_RATTLE = (0.30, 0.62)       # the two rattles (shot clock) = sfx knob_rattle2
+_LU_CACHE = {}
+
+def _lu_static():
+    if "s" in _LU_CACHE: return _LU_CACHE["s"]
+    img = canvas((20, 20, 28), (10, 10, 14))
+    # hall opening between two wall sections, floor + walls converging on the back door
+    shapes(img, lambda d: (d.polygon([(300, 420), (620, 420), (520, 600), (410, 600)], fill=(12, 12, 17, 255)),                  # hall ceiling
+                           d.polygon([(300, 420), (410, 600), (410, 920), (300, 1120)], fill=(17, 17, 23, 255)),                  # hall left wall
+                           d.polygon([(620, 420), (520, 600), (520, 920), (620, 1120)], fill=(15, 15, 21, 255)),                  # hall right wall
+                           d.polygon([(300, 1120), (410, 920), (520, 920), (620, 1120)], fill=(22, 19, 18, 255))), blur=1.0)      # hall floor
+    shapes(img, lambda d: [d.line((300 + (410 - 300) * k / 6, 1120 - 200 * k / 6, 620 - 100 * k / 6, 1120 - 200 * k / 6), fill=(12, 10, 10, 255), width=2) for k in range(1, 6)], alpha=0.6, blur=0.8)
+    # back door + its little window (moon outside)
+    shapes(img, lambda d: (d.rectangle((418, 610, 512, 918), fill=(26, 25, 30, 255)), d.rectangle((418, 610, 512, 918), outline=(9, 9, 12, 255), width=5)), blur=0.8)
+    x0, y0, x1, y1 = LU_BWIN
+    img[y0:y1, x0:x1] = canvas((40, 58, 100), (70, 88, 130))[y0:y1, x0:x1]
+    glow(img, x1 - 16, y0 + 18, 6, (230, 238, 255), 1.0)
+    shapes(img, lambda d: (d.line(((x0 + x1) // 2, y0, (x0 + x1) // 2, y1), fill=(10, 10, 14, 255), width=4), d.line((x0, (y0 + y1) // 2, x1, (y0 + y1) // 2), fill=(10, 10, 14, 255), width=4)))
+    add_layer(img, lambda d: d.polygon([(x0, y1 + 200), (x1, y1 + 200), (x1 + 40, 1060), (x0 - 50, 1080)], fill=(70, 90, 140)), 0.10, blur=18)   # moon spill on the hall floor
+    # front door on the right wall, in perspective: three raised panels, a frame, brass hardware drawn live
+    shapes(img, lambda d: (d.polygon([(660, 360), (880, 270), (880, 1260), (660, 1150)], fill=(30, 26, 26, 255)),
+                           d.line([(660, 360), (880, 270), (880, 1260), (660, 1150), (660, 360)], fill=(9, 8, 9, 255), width=10)), blur=0.8)
+    for (a, b) in ((400, 600), (640, 760), (880, 1100)):
+        shapes(img, lambda d, a=a, b=b: d.polygon([(690, a + 10), (850, a - 50), (850, b - 50 + 40), (690, b + 30)], outline=(16, 14, 15, 255), width=5), alpha=0.8, blur=1.0)
+    # left: side table + lamp base and shade (light drawn live), a picture frame on the wall
+    shapes(img, lambda d: (d.rectangle((40, 900, 230, 930), fill=(16, 13, 12, 255)), d.rectangle((60, 930, 80, 1160), fill=(14, 11, 10, 255)),
+                           d.rectangle((190, 930, 210, 1160), fill=(14, 11, 10, 255)), d.rectangle((118, 840, 138, 900), fill=(20, 17, 15, 255)),
+                           d.rectangle((70, 540, 230, 700), outline=(12, 11, 12, 255), width=10)), blur=1.0)
+    # floor + rug, then the couch across the foreground (dark back cushion, the armrest bottom-left)
+    img[1160:] = canvas((22, 18, 17), (9, 8, 8))[1160:]
+    shapes(img, lambda d: d.ellipse((120, 1180, 840, 1320), fill=(30, 20, 20, 255)), alpha=0.35, blur=6)
+    shapes(img, lambda d: d.rounded_rectangle((-30, 1196, CW + 30, 1300), 34, fill=(22, 24, 34, 255)), blur=2)                      # couch back cushion
+    shapes(img, lambda d: (d.rounded_rectangle((-40, 1300, CW + 40, CH + 40), 40, fill=(16, 18, 26, 255)),
+                           d.rounded_rectangle((-40, 1250, 150, CH + 40), 50, fill=(19, 21, 30, 255))), blur=2)
+    _LU_CACHE["s"] = img
+    return img
+
+def _lu_jit(P, key):
+    """Knob rattle offset for this frame: two quick shakes at LU_RATTLE on the shot clock while P[key] is set."""
+    if P.get(key, 0.0) <= 0.01: return 0.0, 0.0
+    tl = P.get("_tl", 0.0); j = 0.0
+    for t0 in LU_RATTLE:
+        dt = tl - t0
+        if 0 <= dt < 0.22: j = max(j, math.sin(math.pi * dt / 0.22))
+    return j * math.sin(tl * 95) * 7 * P.get(key), j
+
+def _lu_lamp(img, P, t):
+    lx, ly = LU_LAMP; s = P.get("lamp", 1.0) * (0.96 + 0.04 * math.sin(t * 7.1))
+    glow(img, lx, ly + 120, 330, (255, 170, 95), 0.16 * s, sy=1.4)                     # warm pool on wall/floor/couch
+    glow(img, lx + 200, 1360, 380, (255, 150, 80), 0.10 * s, sy=0.5)
+    shapes(img, lambda d: d.polygon([(lx - 60, ly + 20), (lx + 60, ly + 20), (lx + 40, ly - 50), (lx - 40, ly - 50)], fill=(120, 80, 50, 255)), blur=1.0)
+    glow(img, lx, ly + 24, 40, (255, 200, 130), 0.9 * s, sy=0.35)                       # light spilling under the shade
+    glow(img, lx, ly - 16, 50, (255, 170, 100), 0.35 * s)
+
+def _lu_hardware(img, P, t):
+    """Front-door knob + deadbolt (bolt 0..1 = thumb-turn rotates to locked) and the back-door knob, both rattle."""
+    fx, fy = LU_FRONT; dx, j = _lu_jit(P, "rattle")
+    bolt = P.get("bolt", 0.0); ang = math.radians(90 * (1 - 1 / (1 + math.exp(-10 * (bolt - 0.5)))))
+    shapes(img, lambda d: (d.ellipse((fx - 30, fy - 104, fx + 30, fy - 44), fill=(60, 46, 26, 255)),
+                           d.ellipse((fx - 26 + dx, fy - 24, fx + 26 + dx, fy + 24), fill=(96, 74, 38, 255))), blur=0.8)
+    cx, cy = fx, fy - 74; L = 22
+    shapes(img, lambda d: d.line((cx - L * math.sin(ang), cy - L * math.cos(ang), cx + L * math.sin(ang), cy + L * math.cos(ang)), fill=(140, 110, 60, 255), width=9), blur=0.6)
+    glow(img, fx - 10 + dx, fy - 10, 8, (255, 210, 140), 0.5 + 1.2 * j)                 # lamp glint on the knob
+    glow(img, cx - 8, cy - 10, 6, (255, 210, 140), 0.4)
+    bx, by = LU_BACK; bdx, bj = _lu_jit(P, "rattle_back")
+    shapes(img, lambda d: d.ellipse((bx - 9 + bdx, by - 9, bx + 9 + bdx, by + 9), fill=(70, 62, 50, 255)), blur=0.5)
+    glow(img, bx + bdx, by - 2, 4, (190, 205, 255), 0.4 + 1.0 * bj)
+
+def _lu_mom(img, P, t):
+    """mom 0..1: Mom asleep on the couch, head on the armrest pillow at the RIGHT end (right under the front door, so frame 1 can
+    hold her face and the hand on the deadbolt together), blanket to her shoulder, slow breathing."""
+    a = P.get("mom", 0.0)
+    if a <= 0.01: return
+    br = 6 * (0.5 + 0.5 * math.sin(t * 1.3))
+    X = lambda x: CW - x
+    body = _pt_tube([((X(230), 1320), (X(380), 1290 - br), (X(600), 1300 - br * 0.5), (X(840), 1340), 58, 40)], 40)
+    def sil(d, c, g):
+        for x, y, r in body:
+            r = r + g; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        d.ellipse((X(216) - g, 1226 - g, X(96) + g, 1344 + g), fill=c)               # head
+        d.ellipse((X(160) - g, 1210 - g, X(50) + g, 1360 + g), fill=c)               # hair spread on the pillow
+    add_layer(img, lambda d: sil(d, (255, 170, 100), 4), 0.28 * a, blur=4)           # lamp rim
+    shapes(img, lambda d: sil(d, (24, 18, 20, 255), 0), alpha=a, blur=1.0)
+    shapes(img, lambda d: [d.line((X(300 + k * 90), 1268 - br * 0.6, X(330 + k * 90), 1360), fill=(64, 40, 52, 255), width=14) for k in range(6)], alpha=0.5 * a, blur=3)   # knit blanket ribs
+    shapes(img, lambda d: (d.ellipse((X(214), 1240, X(126), 1334), fill=(150, 108, 88, 255)), d.ellipse((X(142), 1214, X(50), 1356), fill=(40, 26, 22, 255)),
+                           d.chord((X(214), 1224, X(112), 1300), 180, 360, fill=(40, 26, 22, 255))), alpha=a, blur=1.2)   # face, hair, fringe
+    shapes(img, lambda d: (d.arc((X(186), 1276, X(158), 1290), 0, 180, fill=(50, 30, 26, 255), width=3), d.line((X(186), 1311, X(166), 1312), fill=(90, 50, 44, 255), width=3),
+                           d.polygon([(X(206), 1288), (X(220), 1298), (X(206), 1302)], fill=(140, 98, 80, 255))), alpha=a, blur=0.6)   # closed eye, closed mouth, nose
+    add_layer(img, lambda d: d.arc((X(214), 1240, X(126), 1334), 200, 320, fill=(255, 200, 140), width=3), 0.35 * a, blur=1.5)
+    shapes(img, lambda d: d.ellipse((X(250), 1240, X(190), 1290), fill=(150, 108, 88, 255)), alpha=0.9 * a, blur=1.2)  # her hand by her face
+
+def _lu_hallfig(img, P, t):
+    """hallfig 0..1: a tall thin shape standing at the back door, blocking the moonlit window (only its outline reads)."""
+    a = P.get("hallfig", 0.0)
+    if a <= 0.01: return
+    sw = 3 * math.sin(t * 0.8)
+    def sil(d, c):
+        d.polygon([(446 + sw, 900), (452 + sw, 700), (440 + sw, 640), (462 + sw, 600), (486 + sw, 640), (474 + sw, 700), (480 + sw, 900)], fill=c)
+        d.ellipse((448 + sw, 572, 478 + sw, 612), fill=c)
+        d.line((474 + sw, 660, 492, 720, 488, 770), fill=c, width=6)
+    add_layer(img, lambda d: sil(d, (120, 140, 200)), 0.25 * a, blur=4)
+    shapes(img, lambda d: sil(d, (5, 5, 8, 255)), alpha=a, blur=1.0)
+
+def _lu_thing(img, P, t):
+    """hand 0..1: long grey fingers come out of the dark at the right edge and hold the deadbolt (no body yet).
+    figure 0..1: the whole thing at the front door, hunched under the ceiling, long arm down to the bolt;
+    look 0..1: its head turns from the door to the couch; eyes 0..1."""
+    h = P.get("hand", 0.0); f = P.get("figure", 0.0)
+    if h <= 0.01 and f <= 0.01: return
+    fx, fy = LU_FRONT; cx, cy = fx, fy - 74
+    look = P.get("look", 0.0); br = 4 * math.sin(t * 1.1)
+    hx, hy = cx + 10, cy + 6                                                           # palm on the thumb-turn
+    if f > 0.01:
+        e = 1 - (1 - min(1, f)) ** 3
+        body = _pt_tube([((792, 1250), (796, 1120), (800, 1060), (808, 990), 14, 20),                 # near leg
+                         ((852, 1250), (848, 1120), (840, 1060), (826, 990), 14, 20),                 # far leg
+                         ((816, 990), (814, 840), (810, 640), (806 - 8 * look, 480 + br), 24, 46),     # torso, chest wider than hips
+                         ((850, 486 + br), (890, 560), (888, 650), (hx + 40, hy - 16), 15, 11),        # far arm bent back down to the bolt
+                         ((760, 488 + br), (748, 640), (744, 820), (736, 960), 15, 10)], 40)           # near arm hanging past its knee
+        hdx, hdy = 790 - 110 * look, 330 + br + 34 * look
+        def sil(d, c, g):
+            for x, y, r in body:
+                r = r + g; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+            d.line((756, 482 + br, 852, 482 + br), fill=c, width=44 + 2 * g)                  # bony shoulders under the ceiling
+            d.line((800, 470 + br, hdx, hdy + 34), fill=c, width=26 + 2 * g)                   # long neck bent forward
+            d.ellipse((hdx - 38 - g, hdy - 50 - g, hdx + 38 + g, hdy + 50 + g), fill=c)
+            for k in range(3):                                                                 # long fingers on the hanging hand
+                d.line((736, 960, 722 + 12 * k, 1040 + 6 * k), fill=c, width=6 + g)
+        add_layer(img, lambda d: sil(d, (255, 170, 100), 4), 0.22 * e, blur=4)          # lamp rim (warm, from the left)
+        shapes(img, lambda d: sil(d, (60, 64, 74, 255), 0), alpha=e, blur=1.0)
+        def shade(d):                                                                    # shadow side away from the lamp (inside the silhouette)
+            for x, y, r in body[::2]:
+                q = r * 0.55; d.ellipse((x + r * 0.3 - q, y - q, x + r * 0.3 + q, y + q), fill=(34, 36, 44, 255))
+            d.ellipse((hdx - 6, hdy - 40, hdx + 30, hdy + 42), fill=(34, 36, 44, 255))
+        shapes(img, shade, alpha=0.5 * e, blur=9)
+        shapes(img, lambda d: (d.ellipse((hdx - 30, hdy - 44, hdx + 4, hdy - 10), fill=(140, 146, 156, 255)), d.ellipse((770, 468, 800, 492), fill=(140, 146, 156, 255))), alpha=0.35 * e, blur=5)   # lit brow + shoulder point
+        ey = P.get("eyes", 0.0)
+        if ey > 0.01:
+            for ox in (-16, 14):
+                glow(img, hdx + ox - 10 * look, hdy - 6, 6, (235, 240, 225), 1.8 * ey)
+            glow(img, hdx - 4, hdy, 60, (180, 200, 190), 0.10 * ey)
+    a = max(h, f)
+    if a > 0.01:                                                                         # the hand itself (both cases)
+        e = 1 - (1 - min(1, a)) ** 3
+        arm = _pt_tube([((900, hy - 60 - 30 * (1 - e)), (860, hy - 40), (hx + 70, hy - 18), (hx + 26, hy), 16, 13)], 30) if f <= 0.01 else []
+        fing = []
+        for i in range(4):
+            aa = math.radians(150 + i * 18); L = 70 + 14 * (1.5 - abs(i - 1.5))
+            p0 = (hx + 6, hy - 4 + i * 6); p1 = (p0[0] + math.cos(aa) * L * 0.55, p0[1] + math.sin(aa) * L * 0.55)
+            p2 = (p1[0] + math.cos(aa + 0.5) * L * 0.45, p1[1] + math.sin(aa + 0.5) * L * 0.45)
+            fing.append([p0, p1, p2])
+        def draw(d, c, g):
+            for x, y, r in arm:
+                r = r + g; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+            d.ellipse((hx - 6 - g, hy - 24 - g, hx + 40 + g, hy + 24 + g), fill=c)
+            for pts in fing:
+                d.line(pts, fill=c, width=9 + g, joint="curve")
+                x_, y_ = pts[-1]; d.ellipse((x_ - 5, y_ - 5, x_ + 5, y_ + 5), fill=c)
+        add_layer(img, lambda d: draw(d, (255, 180, 110), 3), 0.30 * e, blur=3)
+        shapes(img, lambda d: draw(d, (84, 88, 98, 255), 0), alpha=e, blur=0.8)
+        shapes(img, lambda d: [d.ellipse((p[1][0] - 5, p[1][1] - 4, p[1][0] + 5, p[1][1] + 4), fill=(150, 156, 168, 255)) for p in fing], alpha=0.5 * e, blur=1.0)   # knuckles
+
+def sc_lockup(P, t):
+    """Mom's lock-check ritual. Params: mom 0..1 (asleep on the couch), rattle 0..1 (front knob shakes twice at LU_RATTLE =
+    sfx knob_rattle2), rattle_back 0..1 (back-door knob), bolt 0..1 (deadbolt turns to locked = sfx lock), hallfig 0..1 (a shape
+    against the back-door window), hand 0..1 (grey fingers on the deadbolt from the dark), figure 0..1 (the whole thing at the
+    front door), look 0..1 (its head turns to the couch), eyes 0..1, lamp 0..1."""
+    img = _lu_static().copy()
+    _lu_lamp(img, P, t)
+    add_layer(img, lambda d: d.arc((-30, 1196, 700, 1260), 190, 300, fill=(255, 180, 110), width=3), 0.25, blur=2)       # lamp on the couch-back edge
+    _lu_hallfig(img, P, t)
+    _lu_hardware(img, P, t)
+    _lu_thing(img, P, t)
+    _lu_mom(img, P, t)
+    particles(img, t, "dust", 26, (40, 700, 520, 1200), seed=50, col=(255, 200, 150), s=0.3)
+    fog(img, t, 0.02, col=(120, 130, 170), speed=4)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

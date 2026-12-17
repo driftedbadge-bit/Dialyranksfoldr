@@ -628,6 +628,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 click = _bq(np.diff(rng.standard_normal(len(tt)), prepend=0) * np.exp(-tt * 500), "lowpass", 7000)
                 add(sig * np.minimum(1, tt / 0.001) + click * 0.6, at2, 0.10 * (1 - 0.07 * j) * (0.8 + 0.4 * rng.random()))
                 at2 += rng.uniform(0.06, 0.12)
+        elif name == "knob_rattle2":   # 2026-12-17 Reel 50 Locked Up Tight: a front-door knob tried twice at noir.LU_RATTLE (0.30 / 0.62 s):
+            # each try = 4 fast recorded CC0 metal clicks (latch bolt knocking in the strike plate, pitched down = heavier brass knob)
+            # over a short low door-in-frame thunk; second try a touch harder. Falls back to band-passed ticks if the pack is missing.
+            for j, t0 in enumerate((0.30, 0.62)):
+                for k in range(4):
+                    mc = _cc0("kenney_rpgaudio/metal*.ogg", rng)
+                    at_k = at + t0 + k * 0.045 + rng.uniform(-0.008, 0.008)
+                    if mc is not None:
+                        add(_bq(_pitch(mc[:int(0.12 * SR)], -3 + rng.uniform(-1, 1)), "bandpass", [400, 6000]), at_k, 0.30 + 0.08 * j)
+                    else:
+                        tt, e = env(0.04, 0.0005, 90); add(_bq(rng.standard_normal(len(tt)), "bandpass", [1500, 5000]) * e, at_k, 0.2)
+                tt, e = env(0.14, 0.002, 30); add(_bq(rng.standard_normal(len(tt)), "lowpass", 260) * e, at + t0 + 0.03, 0.35 + 0.1 * j)
         elif name == "tap_ice":   # two long fingertips tapping the shanty floor at SH_TAP (0.30 / 0.75 s): recorded CC0 plank impact,
             # pitched UP (small, hard fingertip, not a fist), plus a wet tick (it just came out of the water)
             for t0 in (0.30, 0.75):

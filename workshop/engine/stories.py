@@ -1382,4 +1382,34 @@ FLAG = dict(
              p=dict(gpa=1, bell=1, rise=1, eyes=0.6), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG]
+# 50 Locked Up Tight, Part 1 (2026-12-17 19:30 UTC; new location: the living room at night seen from the couch, new noir scene `lockup`).
+# Mom's ritual: every night she checks our locks, rattles each door twice and whispers "locked up tight". Tonight she fell asleep on
+# the couch next to you; at 1:40 the back door rattles twice, her voice says it... her lips never move. Then the front door, then
+# the deadbolt turns. FLASH: a tall grey thing at the front door - it isn't keeping anything out, it's locking you IN; it turns to
+# check on you. Hook formula only-knows (hookscore 83.0). Vote SHAKE MOM / STAY STILL. Mom asleep IN frame 1 (top-3 shape).
+LOCKUP = dict(
+    slug="50-locked-up-tight", part=1, style="noir", title="Locked Up Tight", series="LOCKED UP TIGHT, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("SHAKE MOM", "hand"), ("STAY STILL", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. shake, or still. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="lockup", hook="Only Mom checks our locks. She's asleep beside you. They're rattling.", card="MOM'S ASLEEP. WHO'S LOCKING UP?",
+             cam=[1.3, 1.33, 0.64, 0.58], fx=["shake"], sfx=["knob_rattle2"], p=dict(mom=1, hand=1, rattle=1)),
+        dict(scene="lockup", text="Every night before bed,", cam=[1.15, 1.3, 0.5, 0.5], p=dict(mom=0)),
+        dict(scene="lockup", text="she rattles each door twice... and whispers, locked up tight.", cam=[1.8, 2.0, 0.8, 0.53], sfx=["knob_rattle2"],
+             p=dict(rattle=1)),
+        dict(scene="lockup", text="Tonight she's asleep beside you.", cam=[1.7, 1.85, 0.74, 0.69], sfx=["cloth"], p=dict(mom=1)),
+        dict(scene="lockup", text="At one forty, the back door rattles. Twice.", cam=[1.9, 2.1, 0.52, 0.45], sfx=["knob_rattle2"],
+             p=dict(mom=1, rattle_back=1)),
+        dict(scene="lockup", say="Locked up tight.", voice="mom", cam=[2.0, 2.2, 0.52, 0.43], p=dict(mom=1, hallfig=[0, 0.8])),
+        dict(scene="lockup", text="Mom's lips didn't move.", cam=[2.2, 2.4, 0.8, 0.71], p=dict(mom=1)),
+        dict(scene="lockup", text="Then the front door. Twice.", cam=[1.7, 1.85, 0.8, 0.54], sfx=["knob_rattle2"], p=dict(mom=1, rattle=1, hand=1)),
+        dict(scene="lockup", text="The deadbolt turns...", cam=[2.0, 2.2, 0.82, 0.51], sfx=["lock"], p=dict(mom=1, hand=1, bolt=[0, 1])),
+        dict(scene="lockup", text="It isn't keeping something out. It's locking you *in.*", cam=[1.3, 1.5, 0.62, 0.45], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(mom=1, figure=1, eyes=[0, 1], bolt=1)),
+        dict(scene="lockup", text="Now it's checking on *you.*", cam=[1.5, 1.7, 0.62, 0.42], fx=["red"], sfx=["creak"],
+             p=dict(mom=1, figure=1, look=[0, 1], eyes=1, bolt=1)),
+        dict(scene="lockup", text="Shake Mom awake... or stay still?", cam=[1.3, 1.33, 0.64, 0.58], fx=["red"],
+             p=dict(mom=1, figure=1, look=1, eyes=0.7, bolt=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP]

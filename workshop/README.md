@@ -638,3 +638,11 @@ alpha (no ghost outline while it fades). `_pt_tube` is reusable for any limb/cre
   in frame through every auto-cut detail beat (x1.42 zoom + 8% side shift in the first 15 s), punch-in and shake. Ignored if wider than the view.
 - Why: eyescheck CLIP on Longest Night: the stove clock's "AM" was cut off on the hook + loop detail beats (in-world proof text cropped
   = looks sloppy). Use `keep` on any shot whose proof is readable in-world text (clocks, caller ID, tags, notes) near a frame edge.
+
+## Living-room lock-check scene `lockup` + knob_rattle2 (2026-12-17 19:40 UTC, Reel 50)
+Scene `lockup`: the living room at night from the far end of the couch. Params mom, rattle, rattle_back, bolt, hallfig, hand,
+figure, look, eyes, lamp (docstring in noir.sc_lockup). Staging lesson: frame 1 must hold the sleeping parent AND the impossible
+thing at hook zoom 1.3 - with Mom's head at the left end of the couch and the knob at the right, no 1.3 framing held both and
+the hand ended up under the card. Put the parent's face directly under the impossible thing (here: head at the right end, under
+the front door; knob lowered to y 900) and check with hookframe before writing anything else. sfx `knob_rattle2` = two tries at
+noir.LU_RATTLE (0.30 / 0.62 s on the shot clock), 4 recorded CC0 metal clicks each + a low door-in-frame thunk.

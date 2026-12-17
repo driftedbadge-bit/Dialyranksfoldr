@@ -119,3 +119,8 @@ Ritual: on the longest night, you and Mom keep one candle lit at the kitchen tab
 1. Flag's Up Part 1 (#49, RENDERED: Grandpa's ice-fishing ritual, new `shanty` scene, hook formula only-knows): first run after ~19:21 UTC. Vote REEL IT IN / WAKE GRANDPA.
 2. Longest Night Part 1 (rendered, HELD for Dec 20-21). 3. Santa's Note #48 prepped (render Dec 22-23, post Dec 23-24).
 4. Next fresh Part 1 for the ~22:20 UTC slot: sibling or Mom ritual, a location not used since Dec 14 (gamer / walkie-free / roof), formula timestamp or other; any Part 2 whose vote moves first (Three Pats, Door Gap, Top Bunk).
+
+## 2026-12-17 19:40 UTC queue update
+1. Locked Up Tight Part 1 (#50, rendering this run: Mom's lock-check ritual, new `lockup` scene, hook only-knows 83.0): first run after ~22:21 UTC. Vote SHAKE MOM / STAY STILL.
+2. Longest Night Part 1 (rendered, HELD for Dec 20-21). 3. Santa's Note #48 prepped (render Dec 22-23, post Dec 23-24).
+4. Next fresh Part 1 for the ~01:20 UTC slot: sibling ritual or Grandma, a location other than living room/shanty, hook formula timestamp or dont-other (two only-knows in a row now); any Part 2 whose vote moves first.
