@@ -138,7 +138,9 @@ def clean(text):
     return re.sub(r"\s+", " ", t).strip()
 
 # names and words the dictionaries miss
-EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks"}
+EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks",
+         # 2026-12-18 09:40 UTC seasonal pass: these were spelled out letter by letter (S-A-N-T-A) - Santa's Note #48 / New Year's Eve
+         "santa": "sˈæntə", "santas": "sˈæntəz", "lang": "lˈæŋ"}
 # FORCE beats the lexicon (EXTRA only fills gaps). 2026-12-16 18:45 UTC: solstice was sˈOlstəs (British "sole"), US says "sol".
 FORCE = {"solstice": "sˈɑlstɪs", "solstices": "sˈɑlstɪsᵻz"}
 
@@ -159,6 +161,9 @@ LIVE_ADJ_NEXT = {"camera", "cameras", "feed", "stream", "streams", "wire", "wire
 LIVES_NOUN_PREV = {"their", "our", "your", "my", "his", "her", "its", "whose", "nine", "two", "three", "many", "saved", "save", "saves",
                    "risk", "risked", "own", "the", "ruined", "changed", "real", "past", "other", "both", "all", "whole", "entire", "of"}
 PAST = {"had", "has", "have", "i've", "you've", "we've", "they've", "was", "were", "been", "already", "is", "are"}
+
+VERB_S_NEXT = {"up", "open", "off", "down", "apart", "it", "itself", "the", "his", "her", "its", "my", "your", "through", "around", "back", "a"}
+NOUN_S_PREV = {"the", "a", "her", "his", "my", "your", "cold", "strong", "high", "icy", "north", "winter", "these", "those", "in", "of", "with", "no", "happy", "real"}
 
 def _hetero(lw, prev, nxt):
     if lw == "read":
@@ -248,6 +253,9 @@ def _word(w, prev="", nxt=""):
     lw = w.lower()
     if lw in PRON: return PRON[lw]
     if lw in FORCE: return FORCE[lw]
+    if lw in ("tears", "winds"):  # 2026-12-18 09:40 UTC: 3rd-person verbs read as the nouns ("she tears the paper" = teers)
+        if prev in SUBJ or prev in AUX or (nxt in VERB_S_NEXT and prev not in NOUN_S_PREV):
+            return "tˈɛɹz" if lw == "tears" else "wˈIndz"
     h = _hetero(lw, prev, nxt)
     if h == ["ARG"]: return "ɹˈW"  # row = argument
     p = _lookup(w, h)

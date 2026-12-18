@@ -713,3 +713,8 @@ film2 `keep=(x0,y0,x1,y1)` now pads the box by 4% of the view (OCR'd text no lon
 slides the view so the box ends above the caption band (CAP_Y - 110 output px), so captions never sit on a clock/sign the viewer must
 read. Put `keep=` on EVERY shot whose readable prop (clock, sign, phone screen) must stay whole, not just the hook. Longest Night:
 eyescheck CLIP warnings 4 -> 0.
+
+## Seasonal voice pass + 3rd-person heteronyms (2026-12-18 09:40 UTC)
+- Swept ~70 Christmas / New Year's Eve words through voice.transcript: "Santa", "Santas" and "Lang" (Auld Lang Syne) were spelled out letter by letter (S-A-N-T-A). Added to EXTRA globally (Santa's Note had a per-story pron for "santa's" only; any other Santa line would have tripped run.py's spell-out stop).
+- "tears" / "winds" as 3rd-person verbs ("she tears the paper", "Dad winds the clock") were read as the nouns (teers / wind). voice._word now picks the verb reading after a subject/aux or before an object word (VERB_S_NEXT), unless a determiner/adjective precedes (NOUN_S_PREV). voice_test.py 20/20 (2 new cases).
+- Santa's Note #48 trimmed 74 -> 62 words (dropped "Loopy handwriting..." and "Tonight she fell asleep at ten." - the hook already says Mom's asleep; the cookie-bite beat moved after the flash as the aftershock). DRY lint clean: no late-peak warning (was 78%).
