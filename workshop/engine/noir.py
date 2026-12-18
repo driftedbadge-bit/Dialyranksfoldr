@@ -6650,10 +6650,167 @@ def sc_fort(P, t):
     return img
 
 
+
+# 57 Night Train (2026-12-18 22:50 UTC): a sleeper compartment on an overnight Christmas train, seen from the top bunk. The ONE
+# motivated key = the warm corridor lamp behind the frosted glass of the compartment door (centre); everything in the room is lit
+# by what comes through that glass. Cool spill from the black window on the right wall (snow streaking past). Dad asleep on the
+# bottom bunk lower left (his shoes on the floor), your top-bunk rail soft across the bottom-right foreground. The whole room rocks
+# on the rails (eased sway + a small bump at every rail joint, same 1.1 s clock as the `train` ambience clack).
+TR_DOOR = (350, 300, 730, 1250)       # door leaf
+TR_GLASS = (410, 380, 670, 880)       # frosted glass panel in the door
+TR_HANDLE = (690, 930)                # lever handle pivot
+TR_DAD = (250, 1235)                  # Dad's head on the bottom-bunk pillow
+TR_JOINT = 1.1                        # seconds between rail joints (shared with sound.py `train`)
+_TR_CACHE = {}
+
+def _tr_static():
+    if "s" in _TR_CACHE: return _TR_CACHE["s"]
+    img = canvas((30, 20, 14), (16, 11, 8))
+    rng = np.random.default_rng(57)
+    # wood-veneer wall panels: vertical grain stripes, panel seams
+    def veneer(d):
+        for x in range(0, CW, 3):
+            c = 46 + int(10 * math.sin(x * 0.05) + rng.integers(-5, 5)); d.line((x, 0, x, FLOORY), fill=(c, int(c * 0.68), int(c * 0.45), 255), width=3)
+    shapes(img, veneer, alpha=0.9, blur=1.5)
+    shapes(img, lambda d: [d.line((x, 0, x, FLOORY), fill=(18, 12, 8, 255), width=4) for x in (120, 300, 780)], alpha=0.8, blur=1)
+    # right wall in perspective (the window wall) = darker trapezoid
+    shapes(img, lambda d: d.polygon([(780, 0), (CW, 0), (CW, CH), (780, FLOORY + 40)], fill=(28, 19, 13, 255)), blur=1.5)
+    # window: black night, frame, little ledge
+    shapes(img, lambda d: d.polygon([(800, 360), (CW, 300), (CW, 960), (800, 900)], fill=(8, 10, 22, 255)), blur=1)
+    shapes(img, lambda d: d.polygon([(788, 350), (CW, 288), (CW, 300), (800, 360)], fill=(60, 50, 44, 255)), blur=1)
+    shapes(img, lambda d: d.polygon([(788, 900), (CW, 960), (CW, 990), (788, 920)], fill=(60, 50, 44, 255)), blur=1)
+    # floor: dark carpet, floor line
+    shapes(img, lambda d: d.rectangle((0, FLOORY, CW, CH), fill=(20, 14, 16, 255)), blur=1)
+    shapes(img, lambda d: [d.line((450 + (x - 450) * 0.4, FLOORY, x, CH), fill=(12, 8, 10, 255), width=2) for x in range(-500, 1500, 110)], alpha=0.5, blur=2)
+    # door leaf + frame (the glass is drawn per frame)
+    x0, y0, x1, y1 = TR_DOOR
+    shapes(img, lambda d: (d.rectangle((x0 - 22, y0 - 22, x1 + 22, y1), fill=(22, 15, 10, 255)), d.rectangle(TR_DOOR, fill=(54, 36, 24, 255))), blur=1)
+    shapes(img, lambda d: d.rectangle((x0 + 40, 950, x1 - 40, y1 - 50), outline=(34, 22, 14, 255), width=6), blur=1.2)   # lower panel
+    shapes(img, lambda d: d.rectangle((TR_GLASS[0] - 10, TR_GLASS[1] - 10, TR_GLASS[2] + 10, TR_GLASS[3] + 10), fill=(70, 60, 50, 255)), blur=0.8)   # brass frame
+    # the bottom bunk (lower left): frame, mattress, Dad's grey blanket; his shoes on the floor by the door
+    shapes(img, lambda d: (d.rectangle((-20, 1180, 330, 1420), fill=(30, 22, 18, 255)), d.rectangle((-20, 1150, 330, 1200), fill=(52, 50, 58, 255))), blur=1.5)
+    shapes(img, lambda d: (d.rounded_rectangle((400, 1300, 470, 1340), 14, fill=(12, 10, 10, 255)), d.rounded_rectangle((480, 1314, 550, 1354), 14, fill=(14, 11, 10, 255))), blur=1)
+    _TR_CACHE["s"] = img
+    return img
+
+def _tr_glass(img, P, t, lv):
+    """Frosted glass: the corridor lamp glows through it (warm, blurred noise = frost), with the shadow pressed on it."""
+    gx0, gy0, gx1, gy1 = TR_GLASS
+    if "frost" not in _TR_CACHE:
+        rng = np.random.default_rng(571)
+        n = cv2.GaussianBlur(rng.random((gy1 - gy0, gx1 - gx0)).astype(np.float32), (0, 0), 1.6)
+        n = (n - n.min()) / (n.max() - n.min())
+        yy, xx = np.mgrid[0:gy1 - gy0, 0:gx1 - gx0].astype(np.float32)
+        lamp = np.exp(-(((xx - (gx1 - gx0) * 0.5) / 260) ** 2 + ((yy - 60) / 420) ** 2))   # the lamp hangs high in the corridor
+        _TR_CACHE["frost"] = (0.55 + 0.45 * lamp) * (0.86 + 0.14 * n)
+    base = _TR_CACHE["frost"][..., None] * np.array((1.0, 0.70, 0.40), np.float32) * 0.78 * lv
+    # the shadow on the glass: blurred silhouette mask. shadow 0.3 = a normal person; 1 = fills the glass, head cut off above it
+    sv = P.get("shadow", 0.0)
+    if sv > 0.01:
+        e = min(1, sv); g = max(0.0, (e - 0.3) / 0.7); g = g * g * (3 - 2 * g)
+        lay = Image.new("L", (gx1 - gx0, gy1 - gy0), 0); d = ImageDraw.Draw(lay)
+        w = gx1 - gx0; cx = w * 0.5 + 8 * math.sin(t * 0.6) * g
+        # it gets TALLER, not wider: the head rises out of the top of the glass on a long neck, the shoulders stay narrower than
+        # the glass so lit frost stays visible on both sides (the shape reads at phone size instead of turning the glass black)
+        hr = 44 + 4 * g; hy = 170 - 270 * g
+        neck = 30 + 70 * g; shy = hy + hr + neck; sw = 108 - 18 * g
+        d.ellipse((cx - hr * 0.82, hy - hr, cx + hr * 0.82, hy + hr), fill=255)
+        d.rectangle((cx - 15 - 3 * (1 - g), hy + hr * 0.6, cx + 15 + 3 * (1 - g), shy + 10), fill=255)          # neck (long when tall)
+        d.polygon([(cx - 22, shy - 4), (cx + 22, shy - 4), (cx + sw - 30, shy + 14), (cx + sw, shy + 60), (cx + sw - 10, 520), (cx - sw + 10, 520),
+                   (cx - sw, shy + 60), (cx - sw + 30, shy + 14)], fill=255)
+        d.ellipse((cx - sw - 4, shy + 4, cx - sw + 56, shy + 100), fill=255); d.ellipse((cx + sw - 56, shy + 4, cx + sw + 4, shy + 100), fill=255)   # round shoulders
+        if g > 0.05:   # one long arm hangs far too low past the panel
+            d.line((cx - sw + 8, shy + 50, cx - sw - 4, 520), fill=255, width=int(18 + 6 * g))
+        # the knuckle: a fist raised beside the head (in the lit frost) that taps the ritual rhythm tap tap... tap (2 s cycle)
+        kn = P.get("knuckle", 0.0)
+        if kn > 0.01:
+            ph = t % 2.0; tap = 0.0
+            for at in (0.10, 0.38, 1.05):
+                u = (ph - at) / 0.22
+                if 0 <= u <= 1: tap = max(tap, math.sin(math.pi * u) ** 2)
+            fx = cx + sw - 6 - 4 * tap; fy = max(70, shy - 60)
+            fr = 30 * (1 + 0.22 * tap)
+            d.line((cx + sw - 20, shy + 60, fx, fy + 10), fill=int(255 * kn), width=24)
+            d.ellipse((fx - fr, fy - fr * 0.85, fx + fr, fy + fr * 0.85), fill=int(255 * kn))
+        m = np.asarray(lay, np.float32) / 255
+        m = cv2.GaussianBlur(m, (0, 0), 9 - 4 * g)[..., None]             # sharper as it presses against the glass
+        base *= 1 - (0.62 + 0.30 * g) * m * min(1, e * 2.5)
+    img[gy0:gy1, gx0:gx1] = base
+    # light through the glass lands in the room: a warm trapezoid on the floor + a soft spill on the bunk and the shoes
+    dark = 1 - 0.5 * max(0.0, (sv - 0.3) / 0.7)
+    add_layer(img, lambda d: d.polygon([(gx0, FLOORY + 10), (gx1, FLOORY + 10), (gx1 + 120, CH), (gx0 - 160, CH)], fill=(255, 160, 80)), 0.10 * lv * dark, blur=30)
+    glow(img, (gx0 + gx1) / 2, (gy0 + gy1) / 2, 300, (255, 150, 70), 0.10 * lv * dark)
+    add_layer(img, lambda d: d.rectangle((gx0 - 10, gy0 - 10, gx1 + 10, gy1 + 10), outline=(255, 200, 130), width=3), 0.35 * lv * dark, blur=2)   # brass catches it
+
+def _tr_handle(img, P, t):
+    """Lever handle: rest horizontal; handle 0..1 turns it down with a hesitation (stops at 40% for a beat, then goes)."""
+    h = P.get("handle", 0.0)
+    u = h / 0.4 if h < 0.4 else (1.0 if h < 0.6 else 1 + (h - 0.6) / 0.4)   # 0..1 first stage, hold, then 1..2
+    a = math.radians(-38 * min(u, 1) - 30 * max(0.0, u - 1))   # negative = the lever end dips down
+    x, y = TR_HANDLE; L = 90
+    ex, ey = x - L * math.cos(a), y - L * math.sin(a)
+    shapes(img, lambda d: (d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=(90, 78, 60, 255)), d.line((x, y, ex, ey), fill=(150, 130, 96, 255), width=14)), blur=0.8)
+    add_layer(img, lambda d: d.line((x, y - 6, ex, ey - 6), fill=(255, 210, 140), width=3), 0.45, blur=1.5)
+
+def _tr_window(img, t):
+    """Snow streaks racing past the black window (left to right = train moving), a far lamp passing now and then."""
+    rng = np.random.default_rng(572)
+    for i in range(26):
+        sp = rng.uniform(500, 900); y = rng.uniform(320, 940); x = 800 + ((rng.uniform(0, 300) + t * sp) % 300) - 50
+        L = sp * 0.05
+        add_layer(img, lambda d, x=x, y=y, L=L: d.line((x - L, y, x, y + 2), fill=(180, 195, 240), width=2), 0.35, blur=0.8)
+    ph = (t % 7.0) / 7.0
+    if ph < 0.25: glow(img, 800 + ph * 4 * 140, 600, 40, (255, 200, 140), 0.5 * math.sin(math.pi * ph * 4))   # a crossing lamp flicks by
+    glow(img, 860, 620, 260, (90, 120, 200), 0.10)                         # cool spill from the snow light
+
+def _tr_dad(img, P, t):
+    """Dad asleep on the bottom bunk: head on the pillow turned up, eyes shut, slow snore breathing under a grey blanket.
+    dad=0 -> the bunk is empty (blanket folded back)."""
+    dv = P.get("dad", 1.0); x, y = TR_DAD
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.6)
+    shapes(img, lambda d: d.ellipse((x - 110, y - 70, x + 90, y + 20), fill=(150, 146, 150, 255)), blur=2)   # pillow
+    if dv < 0.5:
+        shapes(img, lambda d: d.polygon([(-20, 1260), (330, 1250), (330, 1420), (-20, 1420)], fill=(70, 72, 82, 255)), blur=2)
+        return
+    shapes(img, lambda d: d.chord((-80, 1210 - 18 * br, 360, 1560), 180, 360, fill=(70, 72, 82, 255)), blur=2)   # blanket rises
+    shapes(img, lambda d: d.rectangle((-80, 1380, 360, 1450), fill=(70, 72, 82, 255)), blur=2)
+    shapes(img, lambda d: [d.arc((-80 + k * 40, 1220 - 18 * br + k * 10, 360 - k * 40, 1560), 200, 330, fill=(54, 56, 64, 255), width=3) for k in range(1, 4)], alpha=0.6, blur=2)
+    shapes(img, lambda d: (d.ellipse((x - 62, y - 70, x + 62, y + 50), fill=(158, 116, 92, 255)),
+                           d.chord((x - 66, y - 82, x + 66, y + 10), 180, 360, fill=(52, 38, 30, 255)),                # hair
+                           d.chord((x - 50, y + 4, x + 50, y + 64), 0, 180, fill=(80, 56, 42, 255))), blur=1.2)        # stubble/beard
+    shapes(img, lambda d: [d.arc((x + ox - 15, y - 22, x + ox + 15, y - 4), 20, 160, fill=(50, 30, 24, 255), width=4) for ox in (-24, 24)], blur=0.8)   # shut eyes
+    shapes(img, lambda d: d.ellipse((x - 10, y + 18, x + 10, y + 22 + 7 * br), fill=(40, 22, 18, 255)), blur=1)        # snoring mouth
+    add_layer(img, lambda d: d.arc((x - 62, y - 70, x + 62, y + 50), 280, 40, fill=(255, 170, 100), width=4), 0.30, blur=3)   # door-light rim
+
+def sc_train(P, t):
+    """Sleeper compartment on a night train, from the top bunk. Params: shadow (0.3 normal .. 1 too tall), knuckle (taps),
+    dad (1 asleep below / 0 empty bunk), handle (0..1 turns with a hesitation), lamp."""
+    img = _tr_static().copy()
+    lv = P.get("lamp", 1.0) * (0.97 + 0.03 * math.sin(t * 5.3) * math.sin(t * 1.7))
+    _tr_window(img, t)
+    _tr_glass(img, P, t, lv)
+    _tr_handle(img, P, t)
+    _tr_dad(img, P, t)
+    particles(img, t, "dust", 26, (TR_GLASS[0] - 60, TR_GLASS[1], TR_GLASS[2] + 60, FLOORY), seed=573, col=(255, 200, 150), s=0.22)
+    # your top-bunk rail + blanket, soft in the foreground (bottom right)
+    shapes(img, lambda d: (d.polygon([(560, CH), (CW + 40, 1440), (CW + 40, CH)], fill=(44, 34, 60, 255)), d.line((520, CH - 30, CW + 40, 1400), fill=(26, 22, 20, 255), width=26)), blur=5)
+    fog(img, t, 0.012, col=(140, 110, 90), speed=3)
+    if "v" not in _TR_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _TR_CACHE["v"] = np.clip(1 - (((xx - 520) / 760) ** 2 + ((yy - 760) / 1050) ** 2), 0.32, 1)[..., None]
+    img *= _TR_CACHE["v"]
+    # the rails: eased sway + a small bump at each joint (anticipation-free, settles with a damped wobble)
+    ph = (t % TR_JOINT) / TR_JOINT
+    bump = 5 * math.exp(-ph * 9) * math.cos(ph * 30)
+    dx = 6 * math.sin(t * 2 * math.pi * 0.23); dy = bump
+    M = np.float32([[1, 0, dx], [0, 1, dy]])
+    img = cv2.warpAffine(img, M, (CW, CH), borderMode=cv2.BORDER_REFLECT)
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

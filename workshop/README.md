@@ -799,3 +799,7 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
 
 ## Names lint: unknown scenes / sfx (2026-12-18 21:40 UTC)
 run.py now checks every noir story's scene names against noir.SCENES and every sfx name against the names sound.py's effects bus dispatches on (`name == "x"` / `name in (...)`). DRY prints a LINT (once per missing scene); a full render STOPs on a missing scene before spending ~10 min. Why: a typo'd sfx used to play nothing silently, and a not-yet-built scene only crashed mid-render. Prepped #57 Night Train uses `train` (to build) and shows the lint.
+
+### Train scene + train ambience (2026-12-18 22:50 UTC)
+- noir `train` (sc_train): params shadow (0.3 normal person .. 1 too tall), knuckle (taps tap tap... tap on a 2 s cycle), dad (1 asleep / 0 empty bunk), handle (0..1 with a hold at 40-60%), lamp. Lesson: a silhouette that grows WIDER just turns a lit panel black and stops reading; grow it TALLER (head out of frame on a long neck) and keep lit frost on both sides.
+- sound.py `train` bed; the rail-joint clack runs on 1.1 s = noir.TR_JOINT, the same clock as the picture's bump, so the sound lands on the jolt.

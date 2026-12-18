@@ -228,6 +228,20 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for i in range(int(total / 5)):
                 tt, e = env(0.4, 0.08, 7)
                 addo(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 3000]) * e, rng.uniform(1, total - 1), 0.035)
+        elif kind == "train":  # (2026-12-18 22:55) inside a sleeper compartment on a moving night train (scene `train`): a low
+            # rail rumble WITH harmonics phones can play (the 40-70 Hz body is felt, the 110-330 Hz band is heard), a soft carriage
+            # rattle band, and the clack-clack of the wheels over each rail joint on noir.TR_JOINT (1.1 s, the same clock as the
+            # picture's bump): two low knocks 0.12 s apart, front bogie then rear. Nothing above ~3 kHz: no hiss block.
+            sway = 0.8 + 0.2 * np.sin(2 * np.pi * 0.23 * t)
+            body = _bq(rng.standard_normal(n), "lowpass", 160) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [110, 330]) * 0.35
+            rattle = _bq(rng.standard_normal(n), "bandpass", [700, 1800]) * 0.05 * (0.6 + 0.4 * np.sin(2 * np.pi * 1.7 * t) ** 2)
+            o += (body * 0.12 + rattle) * sway
+            for k in range(int(total / 1.1) + 1):
+                at = k * 1.1
+                for dd, g in ((0.0, 0.10), (0.12, 0.08)):
+                    tt, e = env(0.09, 0.001, 45)
+                    clk = _bq(rng.standard_normal(len(tt)), "bandpass", [180, 900]) * e + np.sin(2 * np.pi * 95 * tt) * e * 0.5
+                    addo(clk, at + dd, g)
         return o
     # PER-SHOT AMBIENCE (2026-12-11 13:40 UTC): kind may be a list of (start_s, kind) segments -> each bed is built once and the
     # beds crossfade over 0.35 s at the cuts, so the roof sounds like wind and the kitchen hums instead of one bedroom tone throughout
