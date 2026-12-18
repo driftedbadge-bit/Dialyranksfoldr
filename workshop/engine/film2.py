@@ -386,8 +386,16 @@ def frame_at(story, P, total, t, fi):
     # framing slides just enough to contain it; if the box is wider than the view it is ignored.
     kb = sh.get("keep")
     if kb:
-        if kb[2] - kb[0] <= ww: x0 = min(max(min(x0, kb[0]), kb[2] - ww), noir.CW - ww); x0 = max(x0, 0)
-        if kb[3] - kb[1] <= hh: y0 = min(max(min(y0, kb[1]), kb[3] - hh), noir.CH - hh); y0 = max(y0, 0)
+        # KEEP MARGIN + CAPTION-SAFE (2026-12-18 08:29): pad the box by 4% of the view so OCR'd text never sits on the edge (eyescheck
+        # CLIP: Longest Night's "AM" at 0.99 of the width), and on narrated shots slide the view so the box ends above the caption band
+        # (the "THEN YOU BLOW" caption sat on the 7:21 clock). Each part is skipped when it cannot fit.
+        mx, my = 0.04 * ww, 0.04 * hh
+        if kb[2] - kb[0] + 2 * mx <= ww: x0 = min(max(min(x0, kb[0] - mx), kb[2] + mx - ww), noir.CW - ww); x0 = max(x0, 0)
+        elif kb[2] - kb[0] <= ww: x0 = min(max(min(x0, kb[0]), kb[2] - ww), noir.CW - ww); x0 = max(x0, 0)
+        if kb[3] - kb[1] <= hh: y0 = min(max(min(y0, kb[1] - my), kb[3] + my - hh), noir.CH - hh); y0 = max(y0, 0)
+        if seg["kind"] in ("text", "say") and t < total:
+            lim = (CAP_Y - 110) * hh / H                                  # scene px from the view top where the caption band starts
+            if kb[3] - y0 > lim and kb[1] - (kb[3] - lim) >= 0: y0 = min(max(y0, kb[3] - lim), noir.CH - hh, kb[1])
     M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
     fr = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     fr = boil(fr, fi)

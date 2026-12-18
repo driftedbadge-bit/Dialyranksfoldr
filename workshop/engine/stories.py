@@ -1254,7 +1254,7 @@ SOLSTICE = dict(
     shots=[
         dict(scene="solstice", hook="Only you and Mom keep this candle lit. It's 9:40 AM, still dark.", card="9:40 AM. STILL NO SUN.",
              cam=[1.3, 1.4, 0.62, 0.62], keep=(612, 922, 884, 1018), fx=["shake"], sfx=["candle_gutter"], p=dict(clock="9:40", eyes=0.6)),
-        dict(scene="solstice", text="At seven twenty-one, sunrise. Then you blow it out.", cam=[1.6, 1.8, 0.72, 0.6], p=dict(clock="7:21", dawn=1)),
+        dict(scene="solstice", text="At seven twenty-one, sunrise. Then you blow it out.", cam=[1.6, 1.8, 0.7, 0.68], keep=(612, 922, 884, 1018), p=dict(clock="7:21", dawn=1)),
         dict(scene="solstice", text="Tonight Mom fell asleep at four.", cam=[1.9, 2.05, 0.3, 0.85], sfx=["cloth"], p=dict(clock="4:02")),
         dict(scene="solstice", text="At nine forty, from the window... Mom's voice.", cam=[1.7, 1.9, 0.48, 0.5], fx=["red"], p=dict(clock="9:40", eyes=1)),
         dict(scene="solstice", say="Blow it out, baby. It's morning.", voice="mom", cam=[1.9, 2.1, 0.48, 0.55], fx=["red"], p=dict(clock="9:40", eyes=1)),

@@ -707,3 +707,9 @@ sinks into the slot via a horizontal darkness ramp with a soft lip, so it never 
 
 ### ONLY slug guard (2026-12-18 06:40 UTC)
 `ONLY=<slug>` must be the story's exact slug (e.g. `52-snow-angels`, not `snow-angels-part1`). Before, a wrong slug matched nothing and run.py exited 0 with no output, which looks like a clean DRY voice check. Now run.py stops with exit 3 and prints the nearest slugs.
+
+## Keep margin + caption-safe keep box (2026-12-18 08:29 UTC)
+film2 `keep=(x0,y0,x1,y1)` now pads the box by 4% of the view (OCR'd text no longer lands on the frame edge) and, on narrated shots,
+slides the view so the box ends above the caption band (CAP_Y - 110 output px), so captions never sit on a clock/sign the viewer must
+read. Put `keep=` on EVERY shot whose readable prop (clock, sign, phone screen) must stay whole, not just the hook. Longest Night:
+eyescheck CLIP warnings 4 -> 0.
