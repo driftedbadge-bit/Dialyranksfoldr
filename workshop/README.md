@@ -667,3 +667,6 @@ film2.keep_warn() runs inside plan() (so stills.py, DRY run.py and real renders 
 or taller than its tightest base framing (max of cam zoom, before auto-cut detail beats) prints `KEEP WARN shot i ... max zoom`.
 Before, such a box was silently ignored: ODK3 Part 2 said "Five." over a frame showing four stockings. Count/proof beats (the
 number the narrator says must be visible) should carry a keep box and a cam zoom at or under the printed max.
+
+## Hook sentence count (2026-12-18 00:40 UTC)
+`engine/hookvariety.py "<hook>"` now also counts spoken sentences (each `.` `?` `!` = a full stop the narrator pauses on; `...` doesn't count) and exits 2 on 3+. The holds table now ranks by sentence count too. Why: our two 3-sentence Part 1 hooks (Flag's Up 10.3 s, Locked Up Tight 6.1 s avg watch, our worst) held far below the 2-sentence ones (mean 14.4 s, n=16). Each full stop is a pause inside the first 2 s, where viewers swipe. Merge a timestamp into the sentence ("At 3:12, Grandma can't hear without these. So who answered you?" instead of "3:12 AM. Grandma ... . Something ...").

@@ -58,6 +58,15 @@ def hook_of(st):
     return ""
 
 
+def sentences(hook):
+    """2026-12-18 00:40: number of spoken sentences (each '.', '?' or '!' = a full stop the narrator pauses on).
+    Why: 3-sentence hooks (Paper Star 10.6 s, Flag's Up 10.3 s, Locked Up Tight 6.1 s avg watch) held worse than the
+    2-sentence ones (Window Heart 16.8, Top Bunk 16.0, Music Box 15.7; 2-sentence mean ~13.7 s, n=9). Every full stop
+    is a pause inside the first 2 s, the exact window where viewers swipe. '3:12 AM.' counts as a sentence."""
+    h = re.sub(r"\.\.\.", ",", (hook or "").strip())
+    return max(1, len([x for x in re.split(r"[.?!]+", h) if x.strip()]))
+
+
 def holds(path=os.path.join(os.path.dirname(__file__), "..", "holds.csv")):
     """2026-12-17: mean Instagram average watch (s) per hook formula, from holds.csv (update it with each stats pull).
     Steers the next hook toward the formula that HOLDS, not just away from repeats."""
@@ -74,9 +83,10 @@ def holds(path=os.path.join(os.path.dirname(__file__), "..", "holds.csv")):
         w = float(r["ig_avg_watch_s"])
         d = reel_len(r["slug"], int(r["part"]))
         agg.setdefault(formula(h), []).append((w, 100.0 * w / d if d else None))
+        agg.setdefault(f"{sentences(h)}-sentence", []).append((w, 100.0 * w / d if d else None))
     if agg:
         # 2026-12-17 09:30: rank by average watch as % of Reel length (seconds alone favour longer Reels)
-        print("\nIG average watch by formula (holds.csv; % = avg watch / Reel length):")
+        print("\nIG average watch by formula / hook sentence count (holds.csv; % = avg watch / Reel length):")
         def pct(v):
             ps = [p for _, p in v if p]
             return sum(ps) / len(ps) if ps else 0.0
@@ -126,7 +136,10 @@ def main(argv):
         run = streak + 1 if f == streak_f else 1
         verdict = "REPEAT (pick another formula)" if run >= 3 else "OK"
         print(f"candidate: {f} -> run of {run}: {verdict}")
-        return 2 if run >= 3 else 0
+        n = sentences(cand)
+        if n >= 3:
+            print(f"SENTENCES: {n} full stops in the hook - merge to 2 (e.g. 'At 3:12, ...' instead of '3:12 AM. ...')")
+        return 2 if run >= 3 or n >= 3 else 0
     return 0
 
 

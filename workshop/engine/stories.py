@@ -1422,7 +1422,7 @@ AIDS = dict(
     choice=(("SCREAM", "mouth"), ("STAY QUIET", "eye")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment one word. scream, or quiet. Follow so Part 2 lands in your feed.",
     shots=[
-        dict(scene="guestroom", hook="3:12 AM. Grandma can't hear without these. Something just answered you.", card="GRANDMA CAN'T HEAR. WHO ANSWERED?",
+        dict(scene="guestroom", hook="At 3:12, Grandma can't hear without these. So who answered you?", card="GRANDMA CAN'T HEAR. WHO ANSWERED?",
              cam=[1.35, 1.42, 0.66, 0.6], fx=["shake"], sfx=["knock_under"], keep=(560, 740, 760, 1020), p=dict(reach=[0.25, 0.4], under=1)),
         dict(scene="guestroom", text="At Grandma's, when you can't sleep,", cam=[1.1, 1.25, 0.5, 0.45], p=dict()),
         dict(scene="guestroom", text="you whisper through the wall... and she knocks back once.", cam=[1.8, 2.0, 0.56, 0.48], sfx=["knock_wall"], p=dict(knock=1)),
