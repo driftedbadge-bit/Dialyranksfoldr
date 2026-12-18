@@ -56,6 +56,19 @@ for S in STORIES:
         if a.get("scene") == b.get("scene") and ca and cb and len(ca) >= 4 and len(cb) >= 4 and not b.get("flash"):
             if abs(ca[1] - cb[0]) < 0.12 and abs(ca[2] - cb[2]) < 0.05 and abs(ca[3] - cb[3]) < 0.05:
                 lint.append("shots %d->%d: same scene, camera carries on (zoom %.2f->%.2f): no new picture on the new line - reframe unless the push is the point" % (i - 1, i, ca[1], cb[0]))
+    # 2026-12-18 21:40 UTC: names lint. A typo'd or not-yet-built scene / sfx name used to pass DRY silently and only fail ~10 min
+    # into a render (or, for sfx, play nothing at all). Scenes = noir.SCENES keys; sfx = every name the effects bus dispatches on.
+    if S.get("style") == "noir":
+        import re as _re, noir as _noir
+        _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sound.py")).read()
+        _sfx = set(_re.findall(r'name == "([a-z0-9_]+)"', _src))
+        for _tup in _re.findall(r'name in \(([^)]*)\)', _src): _sfx |= set(_re.findall(r'"([a-z0-9_]+)"', _tup))
+        _seen = set()
+        for i, sh in enumerate(sh_):
+            if sh.get("scene") not in _noir.SCENES and sh.get("scene") not in _seen:
+                _seen.add(sh.get("scene")); (lint if os.environ.get("DRY") else stop).append("shot %d: scene %r is not in noir.SCENES (build it first)" % (i, sh.get("scene")))
+            for n in sh.get("sfx", []) or []:
+                if _sfx and n not in _sfx: lint.append("shot %d: sfx %r is not a sound.py effect (it would play nothing)" % (i, n))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

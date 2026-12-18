@@ -796,3 +796,6 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
 
 ### Tent Part 2 params (2026-12-18 20:40 UTC)
 `tent` gains `bag` (Dad's sleeping-bag seam unzips from the inside, right->left, black gap + glinting pull, smoothstep), `bagfingers` (four long grey fingers ease out of the seam and curl down over the bag, lantern rim + knuckles, smooth underside shade - the dotted tb[::3] shade read as tentacle spots), `dadeyes` (shut-eye arcs crossfade to pale almond eyes with pinprick pupils + cold glint) and `still` (snoring stops: mouth closes, no breath vapour). Framing: Dad's face + seam hold at cam (0.36, 0.72) zoom 1.3 under the hook card.
+
+## Names lint: unknown scenes / sfx (2026-12-18 21:40 UTC)
+run.py now checks every noir story's scene names against noir.SCENES and every sfx name against the names sound.py's effects bus dispatches on (`name == "x"` / `name in (...)`). DRY prints a LINT (once per missing scene); a full render STOPs on a missing scene before spending ~10 min. Why: a typo'd sfx used to play nothing silently, and a not-yet-built scene only crashed mid-render. Prepped #57 Night Train uses `train` (to build) and shows the lint.

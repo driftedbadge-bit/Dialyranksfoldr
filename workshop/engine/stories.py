@@ -1656,4 +1656,34 @@ ZIPS2 = dict(
              p=dict(still=1, bag=1, bagfingers=1, dadeyes=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2]
+# 57 Night Train, Part 1 (2026-12-18 21:40 UTC, PREPPED = the Three Zips spin-off due Dec 19: Dad ritual + Dad provably asleep in
+# frame 1 + a sound ritual through a thin barrier, new location). Overnight Christmas train to Grandma's, from the top bunk of a
+# sleeper compartment (NEW noir scene `train` still TO BUILD: frosted-glass compartment door with a corridor lamp behind it = the key
+# light, Dad asleep on the bottom bunk under the window, snow streaking past the black window, sway). Ritual: coming back from the
+# snack car Dad knocks tap tap... tap and says "Tickets, please." Tonight he's asleep below you; 2:10 the knock comes anyway, then
+# "Tickets, please." in his voice; FLASH ~55%: a shadow fills the frosted glass, too tall for the corridor; Dad still snoring; the
+# handle starts to turn. Hook dont-asleep-but 85.6 STRONG (alternate dont-asleep-but 85.6 "Don't answer the knock...", timestamp 62.6,
+# only-knows 49.4; hookvariety run of 1 OK). Vote ANSWER / STAY QUIET. Loops to the door glass + Dad's bunk.
+TR_KEEP = (230, 560, 850, 1280)   # the frosted door with the silhouette + Dad asleep on the bottom bunk
+TRAIN = dict(
+    slug="57-night-train", part=1, style="noir", title="Night Train", series="NIGHT TRAIN, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("ANSWER", "hand"), ("STAY QUIET", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment answer, or quiet. Follow for Part 2.",
+    shots=[
+        dict(scene="train", hook="Don't open your door. Dad's asleep below you, but he's knocking.", card="DAD'S ASLEEP. WHO'S KNOCKING?",
+             cam=[1.3, 1.38, 0.45, 0.55], keep=TR_KEEP, sfx=["heart"], p=dict(shadow=0.7, knuckle=1, dad=1)),
+        dict(scene="train", text="Every Christmas, Dad and I ride the night train.", cam=[1.02, 1.12, 0.5, 0.5], p=dict(dad=0)),
+        dict(scene="train", text="Back from the snack car, he knocks. Tap tap... tap. Tickets, please.", cam=[1.8, 2.0, 0.42, 0.45], sfx=["knock"], p=dict(knuckle=1, shadow=0.3)),
+        dict(scene="train", text="Tonight he's on the bottom bunk. Snoring.", cam=[1.8, 2.0, 0.6, 0.8], sfx=["snore"], p=dict(dad=1)),
+        dict(scene="train", text="Two ten. Tap tap... tap.", cam=[2.2, 2.4, 0.42, 0.45], sfx=["knock"], p=dict(dad=1, knuckle=1, shadow=0.3)),
+        dict(scene="train", say="Tickets, please.", voice="dad", cam=[1.5, 1.6, 0.42, 0.45], p=dict(dad=1, shadow=[0.3, 0.5])),
+        dict(scene="train", text="A shadow fills the frosted glass...", cam=[1.15, 1.3, 0.45, 0.45], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(dad=1, shadow=[0.5, 1])),
+        dict(scene="train", text="way too tall for the hallway.", cam=[1.6, 1.75, 0.45, 0.3], fx=["red"], sfx=["creak"], p=dict(dad=1, shadow=1)),
+        dict(scene="train", text="And Dad's still snoring below me.", cam=[1.9, 2.1, 0.6, 0.8], fx=["red"], sfx=["snore"], p=dict(dad=1, shadow=1)),
+        dict(scene="train", text="Then the handle turns...", cam=[2.0, 2.2, 0.62, 0.5], fx=["red"], p=dict(dad=1, shadow=1, handle=[0, 1])),
+        dict(scene="train", text="Answer it... or stay quiet?", cam=[1.3, 1.34, 0.45, 0.55], keep=TR_KEEP, fx=["red"],
+             p=dict(dad=1, shadow=0.8, handle=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN]
