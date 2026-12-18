@@ -701,3 +701,6 @@ pillow; your flannel-sleeved arm hangs into the gap. Params: reach (grey arm sli
 drawn opaque early and grows, not fades), grip (fingers wrap yours), sq (three sin^3 squeeze pulses then a hold, your fingertips blanch),
 eyes (pale eyes in the slot), lump (her flat quilt takes a slow breath), pull (your hand tugged toward her bed), lamp. The arm root
 sinks into the slot via a horizontal darkness ramp with a soft lip, so it never shows an end cap. SCENE_AMB twinbeds = bedroom.
+
+## holdsync: holds.csv from the stats pull (2026-12-18 05:40 UTC)
+- `python3 engine/holdsync.py <saved windsor instagram json> [--min-age-h 12] [--write]` matches each post's caption line 1 to captions/<slug>-partK.txt line 1 and updates/adds holds.csv rows (views, avg watch s, as_of). Skips posts younger than 12 h (not settled) and REJECTS a watch time longer than the Reel (Windsor cache glitch: ODK3 P2 showed 279,784 ms on a 41 s Reel). Prints % of Reel length. Replaces the hand-edited holds.csv refresh; run it with every stats pull, then hookvariety reads the fresh means. First run added 6 Part 2 rows (Two Honks P2 5.2 s = 16%, worst; Sleepover P2 39%, Top Bunk 38%, best).
