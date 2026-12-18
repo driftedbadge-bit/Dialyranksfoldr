@@ -2,6 +2,10 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stories import STORIES
 out = sys.argv[1] if len(sys.argv) > 1 else "out"; os.makedirs(out, exist_ok=True)
 only = os.environ.get("ONLY"); part = os.environ.get("PART")
+# 2026-12-18 06:40: an ONLY slug with no match used to exit 0 silently (looked like a clean DRY); fail loudly instead
+if only and not any(S["slug"] == only and (not part or str(S.get("part", 1)) == part) for S in STORIES):
+    near = [S["slug"] for S in STORIES if only.split("-part")[0].lstrip("0123456789-") in S["slug"]]
+    print("STOP: no story matches ONLY=%s%s. Did you mean: %s" % (only, " PART=" + part if part else "", ", ".join(near) or "(none)")); sys.exit(3)
 for S in STORIES:
     if only and S["slug"] != only: continue
     if part and str(S.get("part", 1)) != part: continue

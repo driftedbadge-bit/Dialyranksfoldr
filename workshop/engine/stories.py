@@ -1482,8 +1482,7 @@ ANGELS = dict(
         dict(scene="angelyard", hook="Don't look at the yard. Dad's asleep, but there's a third snow angel.", card="TWO SNOW ANGELS. NOW THREE.",
              cam=[1.3, 1.38, 0.4, 0.66], keep=AY_KEEP, sfx=["snore"], p=dict(third=1)),
         dict(scene="angelyard", text="Every first snow, Dad and I make two snow angels.", cam=[1.1, 1.22, 0.46, 0.6], sfx=["steps_snow"], p=dict()),
-        dict(scene="angelyard", text="His big one... my little one.", cam=[1.6, 1.8, 0.47, 0.61], p=dict()),
-        dict(scene="angelyard", text="Then he falls asleep by the door.", cam=[1.7, 1.9, 0.3, 0.8], sfx=["snore"], p=dict()),
+        # 2026-12-18 06:45: cut "His big one... my little one." + "Then he falls asleep by the door." (Dad asleep is already in the hook) -> peak 75% -> earlier
         dict(scene="angelyard", text="Tonight there's a third, by the fence.", cam=[1.6, 1.8, 0.68, 0.5], sfx=["tick"], p=dict(third=1)),
         dict(scene="angelyard", text="Taller than Dad's. No footprints to it.", cam=[1.25, 1.4, 0.55, 0.6], p=dict(third=1)),
         dict(scene="angelyard", text="Then the snow by the glass... moves.", cam=[1.5, 1.65, 0.49, 0.71], sfx=["snow_swish"],
