@@ -29,3 +29,7 @@ Checks so far: DRY SHOW_VOICE 11 lines / 72 words / ~38.0 s, lint clean (shot 7 
 hookframe card 0.23 / below 0.40 / loop 0.070 OK. Caption captions/56-password-part1.txt: detect.py 83.7 PASS, caption.py READY.
 First comment (draft): "The last bulb by the door just went out, and the monitor stopped coughing. LET HER IN or STAY QUIET? One word, Part 2 follows the winner."
 YouTube title (draft): "Don't say the password. Your sister's upstairs, but it knows it #shorts" (69 chars).
+
+Render 2026-12-18 19:45 UTC: check_animation clean (21 shots avg 1.81 s, no blank/flash/frozen, tonal 108 = dark noir, sheet read OK),
+sound.report clean. eyescheck: "cocoa" heard "coco" (homophone, now auto-passed); "A face" heard "Her face" -> reworded to
+"Then a face pushes into the blanket..." (73 words) and re-rendered with the new `fort` ambience bed.

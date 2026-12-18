@@ -79,6 +79,13 @@ def main():
     for op, a0, a1, b0, b1 in sm.get_opcodes():
         if op == "equal": continue
         if op == "insert" and a0 == len(script): continue          # end-card speech after the story
+        # 2026-12-18 19:55: same SOUND, other spelling (whisper wrote "coco" for the narrator's "cocoa", both kˈOkˌO) -> not a
+        # wrong word. Compared through voice.phonemize, so any homophone (cocoa/coco, knight/night) passes without a SAME entry.
+        if op == "replace":
+            try:
+                ph = lambda ws: re.sub(r"[ˈˌ\s.,?!]", "", voice.phonemize(" ".join(ws)))
+                if ph(script[a0:a1]) == ph(heard[b0:b1]): continue
+            except Exception: pass
         msg = "said %r, script %r (near script word %d)" % (" ".join(heard[b0:b1]), " ".join(script[a0:a1]), a0)
         (fails if op in ("replace", "delete") else warns).append("WORDS " + msg)
     match = sum(b.size for b in sm.get_matching_blocks()) / max(1, len(script))

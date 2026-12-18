@@ -240,3 +240,6 @@
 
 ## 2026-12-18 18:40 UTC
 - Scan (virlo horror board, bloody-disgusting viral horror shorts, shortoftheweek horror auteur, startups.co.uk December list, flowshorts/miraflow AI horror guides): evergreen/holiday only, no new early premise. Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23.
+
+## 2026-12-18 19:40 UTC
+- Scan (WebSearch: viral scary-story TikTok Dec 2026 = dailydot night-shift hotel "rules" + mirror stories, TIME/AOL scary-TikTok evergreen; r/nosleep snowed-in/winter-break = Reedsy/substack prose only): no new early premise. Hotel-rules format = rules-carousel shape (paused). Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23. Sources: https://dailydot.com/dont-walk-past-the-mirror-tiktoker-shares-creepy-hotel-story-about-a-night-shift-employee-and-the-strange-rules-he-was-given https://colindevonshire.substack.com/p/snowed-in-6d2

@@ -1620,7 +1620,7 @@ FORT = dict(
         dict(scene="fort", text="Tonight she's upstairs, sick. I hear her on the monitor.", cam=[2.0, 2.2, 0.58, 0.74], sfx=["monitor_cough"], p=dict(mon=1)),
         dict(scene="fort", text="One twenty. Tap... tap.", cam=[2.2, 2.4, 0.62, 0.6], sfx=["fort_tap"], p=dict(tap=1, mon=0.3, lights=0.95)),
         dict(scene="fort", say="Cocoa.", voice="sister", cam=[1.5, 1.6, 0.54, 0.5], p=dict(press=[0, 0.25], mon=0.3)),
-        dict(scene="fort", text="A face pushes into the blanket...", cam=[1.15, 1.3, 0.52, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+        dict(scene="fort", text="Then a face pushes into the blanket...", cam=[1.15, 1.3, 0.52, 0.5], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(press=[0.25, 1], mon=0.3)),
         dict(scene="fort", text="way too long to be hers.", cam=[1.6, 1.75, 0.5, 0.52], fx=["red"], sfx=["creak"], p=dict(press=1, mouth=[0, 0.6], fingers=[0, 1])),
         dict(scene="fort", text="And she's still coughing upstairs.", cam=[1.9, 2.1, 0.66, 0.74], fx=["red"], sfx=["monitor_cough"], p=dict(press=1, mouth=0.6, fingers=1, mon=1)),

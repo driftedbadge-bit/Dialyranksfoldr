@@ -783,3 +783,13 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
   amplitude 0.30 with a knuckle bump at 45%, tip eased down so it melts into the cloth), palm merged the same way. Reads as a hand
   pressing through the wool from outside, like the face. Same params; stills hookframe unchanged (card 0.23 / below 0.40 / loop 0.069).
   Lesson for any relief/height-field scene: combine overlapping shapes with max, not sum.
+
+## Fort ambience bed + eyescheck homophones (2026-12-18 19:50 UTC, Reel 56 Password)
+- sound.py bed `fort` (SCENE_AMB "fort" -> "fort", was "house"): inside a blanket fort the house is muffled, so the fridge hum is
+  quieter and low-passed, the wall-clock tick is gone, and what's close is the fairy-light plug buzz (240/360/480 Hz, slowly beating,
+  phone-audible), the air in the fort (200-700 Hz breath swelling every ~4.1 s) and the odd cloth shift (0.4 s, 900-3,000 Hz).
+  Nothing above ~3.5 kHz. Password sound.report: clipping 0, hush -28.8 dB before the sting, no QUIET/PHONE-INAUDIBLE.
+- eyescheck.py WORDS: a replaced word whose phonemes (voice.phonemize, stress marks stripped) match the script is skipped. Whisper
+  spelled the narrator's "cocoa" as "coco" (both kˈOkˌO) = a false FAIL; any homophone now passes without a SAME entry.
+- Lesson: a sentence-initial "A" (ɐ) on a flash shot is masked by the sting; whisper heard "Her face" (wrong meaning). Start the
+  flash line with a stressed word ("Then a face ...", "Something ...") so the article sits mid-sentence.

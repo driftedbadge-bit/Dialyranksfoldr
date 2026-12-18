@@ -213,6 +213,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2500, 5000]) * e, k + 0.37, 0.05 if k % 2 else 0.035)
             for i in range(int(total / 8)):
                 tt, e = env(0.08, 0.001, 60); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [600, 2400]) * e, rng.uniform(1, total - 1), 0.06)
+        elif kind == "fort":   # (2026-12-18 19:50) INSIDE a blanket fort in the living room (scene `fort`). Was the plain "house" bed,
+            # which put the wall-clock tick and fridge hum right in your ear. Under a blanket the room is muffled: the house hum is
+            # low-passed hard (only its 120/240 Hz harmonics survive, quieter), the clock tick is gone, and what's CLOSE is: the
+            # fairy-light plug transformer (a thin 240/360/480 Hz buzz that slowly beats, phone-audible), the air inside the fort
+            # (a soft 200-700 Hz breath that swells every ~4 s, like your own breathing against the cloth) and the odd cloth shift
+            # (a 0.4 s band-limited 900-3,000 Hz rustle). Nothing above ~3.5 kHz: no hiss block.
+            hum = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((120, 0.5), (240, 0.3)))
+            o += hum * 0.018 + _bq(rng.standard_normal(n), "lowpass", 180) * 0.035
+            buzz = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((240, 0.5), (360, 0.3), (480, 0.18)))
+            o += buzz * (0.75 + 0.25 * np.sin(2 * np.pi * 0.37 * t)) * 0.010
+            breath = np.clip(np.sin(2 * np.pi * t / 4.1), 0, 1) ** 2
+            o += _bq(rng.standard_normal(n), "bandpass", [200, 700]) * breath * 0.035
+            for i in range(int(total / 5)):
+                tt, e = env(0.4, 0.08, 7)
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 3000]) * e, rng.uniform(1, total - 1), 0.035)
         return o
     # PER-SHOT AMBIENCE (2026-12-11 13:40 UTC): kind may be a list of (start_s, kind) segments -> each bed is built once and the
     # beds crossfade over 0.35 s at the cuts, so the roof sounds like wind and the kitchen hums instead of one bedroom tone throughout
