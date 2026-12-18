@@ -53,7 +53,23 @@ def words_of(text):
         for w in part.strip("*").split(): out.append((w, hl))
     return out
 
+def keep_warn(story):
+    """2026-12-17 23:40: a keep box wider/taller than the shot's tightest base framing (cam zoom max, before auto-cut detail beats)
+    used to be ignored SILENTLY - Only Dad Knows #3 P2 said "Five." over a frame that showed four stockings. Now every such shot is
+    printed (stills.py and run.py both call plan()), so the framing gets fixed before a 15-minute render."""
+    bad = []
+    for i, sh in enumerate(story["shots"]):
+        kb = sh.get("keep")
+        if not kb: continue
+        z = max(sh.get("cam", [1.0, 1.08])[:2])
+        if kb[2] - kb[0] > noir.CW / z or kb[3] - kb[1] > noir.CH / z:
+            bad.append(i)
+            print(f"KEEP WARN shot {i}: keep box {kb} does not fit the base framing at zoom {z:.2f} "
+                  f"(max zoom for it {min(noir.CW / (kb[2] - kb[0]), noir.CH / (kb[3] - kb[1])):.2f}) - widen the cam", flush=True)
+    return bad
+
 def plan(story):
+    keep_warn(story)
     t = 0.0; P = []; clips = []; stage = None; stage_t = 0.0
     for sh in story["shots"]:
         if "stage" in sh:
@@ -346,7 +362,10 @@ def frame_at(story, P, total, t, fi):
     if nb > 1:
         bl = seg["dur"] / nb; j = min(nb - 1, int(tl / bl)); bt = tl - j * bl
         early = t < 15                                                  # 2026-12-16: opening beats read as REAL cuts (eyes PACE)
-        if j % 2 == 1:
+        # LOOP-SAFE (2026-12-17 23:50): in the LAST shot the final beat is always the wide one, so the frame under the vote card
+        # matches the hook framing (the loop) without nocut freezing the shot (ODK3 P2: nocut gave a 3.4 s static end shot).
+        det = (j % 2 == 1) if not (seg is P[-1] and nb % 2 == 0) else (j % 2 == 0)
+        if det:
             z *= (1.42 if early else 1.32) + 0.04 * eio(bt / bl)
             cx += ((0.08 if early else 0.05) if (j // 2) % 2 == 0 else -(0.08 if early else 0.05)) * noir.CW; cy -= 0.02 * noir.CH
         if j > 0 and bt < 0.15: z *= 1 + 0.04 * (1 - bt / 0.15)          # small punch on each beat cut

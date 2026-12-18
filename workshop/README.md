@@ -661,3 +661,9 @@ needs (our average watch is 10-15 s, so the first 15 s IS the video for most vie
 - sound: `knock_wall` (CC0 Kenney plank knock low-passed at 900 Hz = through plaster, + 110 Hz body) and `knock_under` (same knock
   -3 semitones, low-pass 1.6 kHz, 180 Hz floor resonance), both ONE knock at +0.30 s to match GR_KNOCK; `aid_take` (CC0 light glass
   hit +4 st, high-passed, + faint 2.9 kHz rim ring) at +0.35 s. The old `knock` sfx is the 5-hit secret knock: don't use it for a single knock.
+
+### Keep warn (2026-12-17 23:40)
+film2.keep_warn() runs inside plan() (so stills.py, DRY run.py and real renders all print it): any shot whose `keep` box is wider
+or taller than its tightest base framing (max of cam zoom, before auto-cut detail beats) prints `KEEP WARN shot i ... max zoom`.
+Before, such a box was silently ignored: ODK3 Part 2 said "Five." over a frame showing four stockings. Count/proof beats (the
+number the narrator says must be visible) should carry a keep box and a cam zoom at or under the printed max.
