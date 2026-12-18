@@ -63,4 +63,5 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 55 | Hearing Aids Part 1 (horror, Instagram 2026-12-18 04:33 UTC, media 18027360545955861) | videos/51-hearing-aids-part1.mp4 | uploaded: SsLOA0fWpF4 (2026-12-18 ~04:35 UTC, public, cat 24) |
 | 56 | Snow Angels Part 1 (horror, Instagram 2026-12-18 07:31 UTC, media 18107569829037184) | videos/52-snow-angels-part1.mp4 | uploaded: e5UuNd9R3W0 (2026-12-18 ~07:32 UTC, public, cat 24) |
 | 57 | Three Squeezes Part 1 (horror, Instagram 2026-12-18 10:33 UTC, media 17932975404434391) | videos/53-three-squeezes-part1.mp4 | uploaded: rqc-o0wCsuU (2026-12-18 ~10:34 UTC, public, cat 24) |
+| 58 | Three Squeezes Part 2 (horror, Instagram 2026-12-18 13:24 UTC, media 18110192321637884) | videos/53-three-squeezes-part2.mp4 | uploaded: s3wguGm0qNA (2026-12-18 ~13:25 UTC, public, cat 24) |
 | - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |
