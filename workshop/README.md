@@ -686,3 +686,10 @@ number the narrator says must be visible) should carry a keep box and a cam zoom
 `DRY=1 ONLY=<slug> python3 engine/run.py out` now calls film2.keep_warn() for noir stories. Before, DRY exited before plan(), so a keep box
 that couldn't fit only showed up 15 minutes into a real render (stills.py doesn't call plan() either). Checked: Hearing Aids, Longest
 Night and Snow Angels print no KEEP WARN.
+
+## Peak-position + camera-carry lint (2026-12-18 03:40 UTC)
+run.py (also DRY) now warns: (a) `peak (flash shot N) lands at X% of the narration` when more than ~68% of the narrated words come
+before the first flash shot (research rule: peak by ~60%; Hearing Aids 76%, Longest Night 78%, Snow Angels 75%, Locked Up Tight 73%) -
+cut setup lines or move the flash earlier on NEW stories; (b) `shots i->j: camera carries on` when two back-to-back shots in the same
+scene start where the last one ended (same zoom +/-0.12, same centre +/-0.05), i.e. no new picture arrives with the new line. Both are
+warnings, not stops: a continuous push can be the point.

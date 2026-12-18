@@ -38,6 +38,20 @@ for S in STORIES:
     fl = [i for i, sh in enumerate(sh_) if sh.get("flash")]
     if fl and not any("..." in (sh_[j].get("text", "") or "") or "…" in (sh_[j].get("text", "") or "") for j in range(max(0, fl[0] - 1), fl[0] + 1)):
         lint.append("no '...' pause in or right before the reveal shot %d" % fl[0])
+    # 2026-12-18 03:40 UTC: peak position + jump-cut lint.
+    # (a) research rule "peak beat by the 60% mark": share of narrated words spoken before the first flash shot starts.
+    if fl:
+        def _nw(sh): return sum(len(voice.clean(sh.get(k) or "").split()) for k in ("hook", "text", "say"))
+        before = sum(_nw(sh) for sh in sh_[:fl[0]])
+        if words and before / words > 0.68:
+            lint.append("peak (flash shot %d) lands at %.0f%% of the narration (rule: by ~60%%; cut setup lines)" % (fl[0], 100.0 * before / words))
+    # (b) back-to-back shots in the same scene with near-identical framing read as a jump cut / frozen picture.
+    for i in range(1, len(sh_)):
+        a, b = sh_[i - 1], sh_[i]
+        ca, cb = a.get("cam"), b.get("cam")
+        if a.get("scene") == b.get("scene") and ca and cb and len(ca) >= 4 and len(cb) >= 4 and not b.get("flash"):
+            if abs(ca[1] - cb[0]) < 0.12 and abs(ca[2] - cb[2]) < 0.05 and abs(ca[3] - cb[3]) < 0.05:
+                lint.append("shots %d->%d: same scene, camera carries on (zoom %.2f->%.2f): no new picture on the new line - reframe unless the push is the point" % (i - 1, i, ca[1], cb[0]))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
