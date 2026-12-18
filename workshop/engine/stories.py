@@ -1519,6 +1519,32 @@ SQUEEZE = dict(
              p=dict(reach=1, grip=1, eyes=1, lump=0.6, pull=[0, 0.3]), hold=0.4),
     ])
 
+# 53 Three Squeezes, Part 2 (2026-12-18 12:40 UTC). Part 1 hit 362 IG views / 14.2 s avg in 2 h = 2.4x the median of the last 10
+# (151) -> due Part 2 as the next Reel. Vote: SQUEEZE BACK 2, PULL AWAY 0. You squeezed back three times; it went still, then
+# squeezed back FOUR (the twins never do four); FLASH: her flat quilt sits up, draped, taller than Dad, leaning toward you (new
+# twinbeds param `sit`); in your twin's voice: "Your turn. Come under."; then it pulls. Hook formula dont-away (hookscore 87.0
+# STRONG; alternates 84.4 only-knows / 63.8 / 62.2 you-voted). Vote PULL FREE / SCREAM FOR MOM. Loops to the grip + eyes.
+SQUEEZE2 = dict(
+    slug="53-three-squeezes", part=2, style="noir", title="Three Squeezes, Part 2", series="THREE SQUEEZES, PART 2", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("PULL FREE", "run"), ("SCREAM", "eye")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment pull, or scream. Follow for Part 3.",
+    shots=[
+        dict(scene="twinbeds", hook="Don't pull. Your twin's away, but it won't let go of you.", card="SHE'S AWAY. IT WON'T LET GO.",
+             cam=[1.3, 1.4, 0.46, 0.72], keep=TB_KEEP, sfx=["heart"], p=dict(reach=1, grip=1, sq=0.6, eyes=0.8, pull=0.25)),
+        dict(scene="twinbeds", text="You voted squeeze back. So I did. One... two... three.", cam=[2.3, 2.5, 0.42, 0.77], sfx=["heart"], p=dict(reach=1, grip=1, sq=1)),
+        dict(scene="twinbeds", text="It went still. Like it was listening.", cam=[1.5, 1.65, 0.62, 0.74], p=dict(reach=1, grip=1, eyes=[0.3, 1])),
+        dict(scene="twinbeds", text="Then it squeezed back... four times.", cam=[2.85, 2.6, 0.43, 0.785], sfx=["heart"], p=dict(reach=1, grip=1, sq=1, eyes=1)),
+        dict(scene="twinbeds", text="We never do four.", cam=[2.9, 3.1, 0.405, 0.44], sfx=["tick"], p=dict(reach=1, grip=1, eyes=1)),
+        dict(scene="twinbeds", text="Her quilt sat up...", cam=[1.15, 1.3, 0.66, 0.52], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(reach=1, grip=1, eyes=1, sit=[0, 1])),
+        dict(scene="twinbeds", text="taller than Dad.", cam=[1.6, 1.8, 0.72, 0.42], fx=["red"], sfx=["creak"], p=dict(reach=1, grip=1, eyes=1, sit=1)),
+        dict(scene="twinbeds", text="Then, in her voice...", cam=[1.05, 1.12, 0.52, 0.58], fx=["red"], p=dict(reach=1, grip=1, eyes=1, sit=1)),
+        dict(scene="twinbeds", say="Your turn. Come under.", voice="sister", cam=[2.2, 2.4, 0.74, 0.4], fx=["red", "shake"], p=dict(reach=1, grip=1, eyes=1, sit=1)),
+        dict(scene="twinbeds", text="And it *pulled.*", cam=[1.6, 1.8, 0.5, 0.74], fx=["red"], sfx=["cloth"], p=dict(reach=1, grip=1, eyes=1, sit=1, pull=[0, 1])),
+        dict(scene="twinbeds", text="Pull free... or scream?", cam=[1.3, 1.34, 0.46, 0.72], keep=TB_KEEP, fx=["red"],
+             p=dict(reach=1, grip=1, eyes=1, sit=1, pull=0.5), hold=0.4),
+    ])
+
 # 54 Three Zips, Part 1 (2026-12-18 10:40 UTC; fresh Part 1 in the top-3 shape: Dad's private ritual + Dad visibly asleep in frame 1).
 # New location: inside a dome tent in the snowy back yard, from your sleeping bag (new noir scene `tent`, lantern key).
 # Ritual: winter backyard camp-out; coming back in, Dad always tugs the zipper three times first (zip, zip, zip = it's me).
@@ -1573,4 +1599,4 @@ LOG = dict(
              p=dict(door=1, thing=1, arm=1, turn=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG]
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2]

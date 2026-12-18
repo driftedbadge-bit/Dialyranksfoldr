@@ -5968,7 +5968,48 @@ def _tb_light(img, P, t):
     add_layer(img, lambda d: d.line((250, 1060, 300, 1600), fill=(255, 160, 90), width=6), 0.22 * lv, blur=4)    # rim on your quilt edge
     glow(img, 690, 420, 150, (140, 160, 220), 0.12)                                                # window glow
 
+def _tb_sit(img, P, t):
+    """Part 2 (2026-12-18 12:40 UTC): something sits up under her quilt. sit 0..1 = eased rise from the flat bed to a draped
+    figure far taller than a kid (its covered head clears the headboard and cuts into the window light), leaning toward you.
+    Quilt colour + stitching folds, cold window rim on the head/shoulder, warm night-light rim on the near edge."""
+    s = P.get("sit", 0.0)
+    if s <= 0.01: return
+    e = 1 - (1 - min(1.0, s)) ** 3                                       # ease-out rise with a tiny settle
+    e += 0.03 * math.sin(min(1.0, s) * math.pi) * (1 - min(1.0, s))
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.2)
+    lean = -46 * e - 6 * math.sin(t * 0.6)                               # toward your bed (left)
+    top = 1000 - 470 * e - 6 * br                                       # covered head top (y)
+    hx = 700 + lean                                                     # head centre x
+    def outline(d, c, gg=0):
+        # smooth bell: covered head -> sloped shoulders -> quilt pooling on the bed (sampled curve, no straight cut-out edges)
+        pts = []
+        for i in range(25):
+            u = i / 24; y = top + 150 + (1040 - top - 150) * u
+            w = 52 + 110 * math.sin(min(1, u * 1.6) * math.pi / 2) ** 1.4 + 60 * u ** 2
+            pts.append((hx - w * 1.05 - gg + (lean * 0.6) * (1 - u), y))
+        pts += [(2 * hx - x + 2 * (lean * 0.6) * (1 - y_ / 1040), y_) for x, y_ in reversed(pts)]
+        d.polygon(pts, fill=c)
+        d.ellipse((hx - 74 - gg, top - gg, hx + 74 + gg, top + 172 + gg), fill=c)
+    lay = Image.new("L", (CW, CH), 0); outline(ImageDraw.Draw(lay), 255)
+    m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 2.5)[..., None] * min(1.0, 2.5 * s)
+    # shading: quilt colour lit from the window above-right, falling into shadow toward the bed and the near (left) side
+    if "g" not in _TB_CACHE: _TB_CACHE["g"] = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    yy, xx = _TB_CACHE["g"]
+    shade = np.clip(1.05 - (yy - top) / 900.0 - np.clip(hx - xx, 0, None) / 420.0, 0.35, 1.0)[..., None]
+    col = np.array([58, 62, 90], np.float32) / 255.0 * shade
+    img[:] = img * (1 - m) + col * m
+    # hanging folds (quilt stitching lines falling from the head), darker in the creases
+    shapes(img, lambda d: [d.line((hx - 40 + k * 20, top + 150, hx - 150 + k * 75, 1036), fill=(30, 32, 50, 255), width=6) for k in range(5)], alpha=0.55 * e, blur=4)
+    # rims: cold window light along the head/right shoulder, warm night-light along the near (left) edge
+    add_layer(img, lambda d: d.arc((hx - 74, top, hx + 74, top + 172), 210, 340, fill=(160, 176, 230), width=5), 0.5 * e, blur=3)
+    add_layer(img, lambda d: d.arc((hx - 74, top, hx + 74, top + 172), 150, 200, fill=(255, 170, 100), width=4), 0.3 * e, blur=3)
+    # contact shadow where it meets the bed
+    shapes(img, lambda d: d.ellipse((hx - 230, 1020, hx + 250, 1060), fill=(10, 10, 18, 255)), alpha=0.35 * e, blur=10)
+    # a slow breath lifts the shoulders
+    glow(img, hx, top + 90, 60, (120, 130, 180), 0.05 * e * br)
+
 def _tb_lump(img, P, t):
+    _tb_sit(img, P, t)
     lp = P.get("lump", 0.0)
     if lp <= 0.01: return
     b = lp * (0.6 + 0.4 * math.sin(t * 2 * math.pi / 3.0))
