@@ -260,6 +260,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 st_ = _pitch(a, -5 if slow else rng.uniform(-1.5, 1.0))
                 st_ = st_ + (1.6 * _bq(st_, "highpass", 900) if surf in ("wood", "carpet") else 0)   # heel/board click a phone can play
                 add(st_, at + k, g * (0.85 + 0.3 * rng.random())); k += gap * (0.92 + 0.16 * rng.random())
+        elif name == "stove_log" and _cc0("kenney_rpgaudio/metalLatch.ogg", rng) is not None:
+            # 2026-12-18 Reel 55 (One More Log): the woodstove ritual = iron latch clack, short hinge creak, then a log dropped
+            # onto the grate (heavy wood impact, pitched down) and a breath of flame (a 300-900 Hz whoosh, phone-audible).
+            add(_pitch(_cc0("kenney_rpgaudio/metalLatch.ogg", rng), -3), at, 0.45)
+            a = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+            if a is not None: add(_pitch(a, 3)[: int(0.5 * SR)], at + 0.12, 0.30)          # small iron hinge: higher + cut short
+            b = _cc0("kenney_impactsounds/impactWood_heavy_*.ogg", rng)
+            if b is not None: add(_pitch(b, -4), at + 0.85, 0.55)
+            tt, e = env(0.9, 0.08, 4)
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 900]) * e, at + 0.95, 0.18)
         elif name in ("door_open", "door_close", "cloth", "latch", "glass", "thud_wood"):
             pat = {"door_open": "kenney_rpgaudio/doorOpen_*.ogg", "door_close": "kenney_rpgaudio/doorClose_*.ogg", "cloth": "kenney_rpgaudio/cloth*.ogg",
                    "latch": "kenney_rpgaudio/metalLatch.ogg", "glass": "kenney_impactsounds/impactGlass_light_*.ogg",

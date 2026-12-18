@@ -6219,10 +6219,154 @@ def sc_tent(P, t):
     return img
 
 
+# 55 One More Log (2026-12-18 11:40 UTC): Grandpa's log cabin at night, from the couch you sleep on by the woodstove. The one
+# motivated source is the fire behind the stove's door (warm, flickering on an irregular clock); the only cool light is the
+# snowy window up right. Grandpa's rocking chair sits empty on the left with his red cap on it (he's in Florida). The thing kneels
+# on the right of the stove: even kneeling its head is level with the stovepipe collar; one long grey arm holds a log IN the flames.
+WS_STOVE = (300, 820, 600, 1190)     # stove body box
+WS_DOOR = (338, 900, 562, 1100)      # firebox door (hinged on the left edge)
+WS_FIRE = (450, 1010)                # fire centre inside the box
+_WS_CACHE = {}
+
+def _ws_flick(t):
+    """Irregular fire clock (three incommensurate sines) in ~0.75..1.15."""
+    return 0.95 + 0.08 * math.sin(t * 7.3) + 0.06 * math.sin(t * 13.1 + 1.7) + 0.05 * math.sin(t * 2.9 + 0.4)
+
+def _ws_static():
+    if "s" in _WS_CACHE: return _WS_CACHE["s"]
+    img = canvas((26, 16, 10), (16, 10, 8))
+    rng = np.random.default_rng(55)
+    # log wall: stacked round logs with dark chinking between them (texture + horizontal lines that read as a cabin)
+    def logs(d):
+        for i, y in enumerate(range(0, 1180, 74)):
+            c = 58 + int(rng.integers(-8, 8)); d.rounded_rectangle((-40, y + 6, CW + 40, y + 70), 30, fill=(c, int(c * 0.66), int(c * 0.42), 255))
+            for k in range(3):   # knots
+                kx = rng.uniform(0, CW); d.ellipse((kx - 10, y + 30, kx + 10, y + 44), fill=(c - 18, int((c - 18) * 0.66), int((c - 18) * 0.42), 255))
+    shapes(img, logs, blur=2)
+    shapes(img, lambda d: [d.line((-40, y + 38, CW + 40, y + 38), fill=(80, 54, 34, 255), width=3) for y in range(0, 1180, 74)], alpha=0.35, blur=3)   # log highlights
+    # window up right: snow + moon blue, cross frame
+    win = (640, 250, 850, 520)
+    shapes(img, lambda d: d.rectangle(win, fill=(26, 36, 62, 255)), blur=1)
+    glow(img, 760, 330, 90, (110, 140, 210), 0.30)
+    shapes(img, lambda d: d.polygon([(640, 470), (700, 440), (780, 455), (850, 430), (850, 520), (640, 520)], fill=(150, 165, 200, 255)), alpha=0.7, blur=2)   # drift on the sill outside
+    shapes(img, lambda d: (d.rectangle((win[0] - 14, win[1] - 14, win[2] + 14, win[3] + 14), outline=(40, 26, 16, 255), width=16),
+                           d.line((745, 250, 745, 520), fill=(40, 26, 16, 255), width=10), d.line((640, 385, 850, 385), fill=(40, 26, 16, 255), width=10)), blur=1)
+    # floor: wide planks receding
+    shapes(img, lambda d: d.rectangle((0, 1180, CW, CH), fill=(44, 28, 18, 255)), blur=1)
+    shapes(img, lambda d: [d.line((450 + (x - 450) * 0.35, 1180, x, CH), fill=(26, 16, 10, 255), width=3) for x in range(-600, 1600, 150)], alpha=0.7, blur=1.5)
+    # hearth pad (stone) under the stove
+    shapes(img, lambda d: d.polygon([(230, 1170), (670, 1170), (720, 1260), (180, 1260)], fill=(56, 52, 50, 255)), blur=1.5)
+    # stovepipe up to the ceiling, collar ring
+    shapes(img, lambda d: (d.rectangle((420, 0, 480, 830), fill=(20, 18, 18, 255)), d.rectangle((410, 700, 490, 724), fill=(30, 28, 28, 255))), blur=1)
+    # stove body: cast iron box, top plate, legs
+    x0, y0, x1, y1 = WS_STOVE
+    shapes(img, lambda d: (d.rounded_rectangle((x0, y0, x1, y1), 14, fill=(22, 20, 20, 255)), d.rectangle((x0 - 18, y0 - 22, x1 + 18, y0 + 6), fill=(28, 26, 26, 255)),
+                           d.rectangle((x0 + 14, y1 - 4, x0 + 44, y1 + 50), fill=(18, 16, 16, 255)), d.rectangle((x1 - 44, y1 - 4, x1 - 14, y1 + 50), fill=(18, 16, 16, 255))), blur=1)
+    # wood box with split logs, right of the hearth
+    shapes(img, lambda d: d.rectangle((640, 1090, 800, 1230), fill=(48, 30, 18, 255)), blur=1.2)
+    shapes(img, lambda d: [d.ellipse((650 + i * 36, 1060 + (i % 2) * 14, 700 + i * 36, 1110 + (i % 2) * 14), fill=(110, 80, 50, 255)) for i in range(4)], blur=1.2)
+    shapes(img, lambda d: [d.ellipse((664 + i * 36, 1074 + (i % 2) * 14, 686 + i * 36, 1096 + (i % 2) * 14), outline=(80, 56, 34, 255), width=3) for i in range(4)], blur=0.8)   # rings
+    # Grandpa's empty rocking chair (left) with his red cap on the seat
+    def chair(d):
+        c = (34, 22, 14, 255)
+        d.line((60, 760, 90, 1120), fill=c, width=14); d.line((200, 760, 210, 1120), fill=c, width=14)       # back posts
+        for y in range(800, 980, 45): d.line((70, y, 205, y), fill=c, width=8)                               # slats
+        d.rectangle((60, 1000, 250, 1030), fill=c)                                                           # seat
+        d.line((240, 1030, 240, 1150), fill=c, width=12); d.line((80, 1030, 90, 1150), fill=c, width=12)     # legs
+        d.arc((10, 1060, 300, 1200), 20, 160, fill=c, width=12)                                              # rocker
+    shapes(img, chair, blur=1.2)
+    shapes(img, lambda d: (d.chord((120, 960, 200, 1020), 180, 360, fill=(150, 34, 30, 255)), d.rectangle((110, 1000, 230, 1010), fill=(130, 30, 26, 255))), blur=1)   # red cap
+    _WS_CACHE["s"] = img
+    return img
+
+def _ws_door_fire(img, P, t):
+    """Firebox: flames + embers behind the door; the door swings open on its left hinge (door 0..1)."""
+    dv = P.get("door", 0.0); fv = P.get("fire", 1.0) * _ws_flick(t)
+    x0, y0, x1, y1 = WS_DOOR
+    # firebox interior
+    shapes(img, lambda d: d.rectangle(WS_DOOR, fill=(36, 12, 6, 255)), blur=1)
+    fx, fy = WS_FIRE
+    glow(img, fx, fy + 40, 90, (255, 120, 40), 0.9 * fv, sy=0.6)
+    for i in range(6):   # tongues of flame: each its own phase, rising and thinning
+        ph = (t * (1.1 + 0.17 * i) + i * 0.37) % 1
+        cx = x0 + 34 + i * 32 + 8 * math.sin(t * 3 + i); h = (60 + 30 * math.sin(t * 2.3 + i * 1.3)) * fv
+        glow(img, cx, fy + 50 - h * (0.4 + 0.6 * ph), 16 * (1 - 0.5 * ph), (255, 170, 70), 1.2 * (1 - ph) * fv, sy=1.8)
+    glow(img, fx, fy + 70, 60, (255, 210, 120), 0.6 * fv, sy=0.4)          # white-hot ember bed
+    # the door: open = the leaf narrows toward the hinge (perspective swing) and darkens; closed = glass window with fire behind
+    e = dv * dv * (3 - 2 * dv)
+    w = (x1 - x0) * (1 - 0.86 * e)
+    def leaf(d):
+        d.polygon([(x0, y0), (x0 + w, y0 - 26 * e), (x0 + w, y1 + 26 * e), (x0, y1)], fill=(24, 22, 22, 255))
+    shapes(img, leaf, blur=0.8)
+    if e < 0.95:   # glass in the leaf shows the fire dimly
+        gx0, gx1 = x0 + w * 0.15, x0 + w * 0.85
+        shapes(img, lambda d: d.polygon([(gx0, y0 + 30), (gx1, y0 + 30 - 20 * e), (gx1, y1 - 30 + 20 * e), (gx0, y1 - 30)], fill=(150, 60, 20, 255)), alpha=0.45 * (1 - e) * min(1, fv), blur=3)
+    shapes(img, lambda d: d.ellipse((x0 + w - 22, (y0 + y1) / 2 - 8, x0 + w - 6, (y0 + y1) / 2 + 8), fill=(120, 110, 100, 255)), blur=0.6)   # handle
+    # firelight on the room (the key): warm pool on the floor + hearth, spill on the wall; bigger when the door is open
+    k = (0.55 + 0.6 * e) * fv
+    glow(img, fx, 1230, 360, (255, 120, 50), 0.30 * k, sy=0.35)
+    glow(img, fx, 980, 420, (255, 110, 40), 0.12 * k)
+    add_layer(img, lambda d: (d.line((WS_STOVE[0] - 18, WS_STOVE[1] - 20, WS_STOVE[2] + 18, WS_STOVE[1] - 20), fill=(255, 140, 60), width=3),
+                              d.line((WS_STOVE[2], WS_STOVE[1], WS_STOVE[2], WS_STOVE[3]), fill=(255, 120, 50), width=3)), 0.25 * k, blur=2)   # rim on the iron
+    return k
+
+def _ws_thing(img, P, t, k):
+    """It kneels right of the stove, back half to us: one continuous silhouette (bezier discs), fire rim on its edge, a long arm
+    bent into the firebox holding a log in the flames (arm 0..1), head turning toward the couch (turn 0..1 -> eyes)."""
+    th = P.get("thing", 0.0)
+    if th <= 0.01: return
+    e = 1 - (1 - min(1, th)) ** 3; br = 5 * math.sin(t * 1.3); arm = P.get("arm", 0.0); turn = P.get("turn", 0.0)
+    ea = arm * arm * (3 - 2 * arm)
+    hip = (735, 1130); sh = (705 + br * 0.3, 640 + br); head = (650 - 40 * turn, 520 + br)
+    # long curved back with a hump at the shoulder blades (taller than the stovepipe collar even kneeling)
+    body = _pt_tube([(hip, (800, 960), (790, 720), sh, 50, 40), (sh, (690, 600), (670, 560), head, 34, 28)], 40)
+    # arm: shoulder -> elbow (out right, then folds) -> hand inside the firebox
+    hand = (520 + 60 * (1 - ea), 990 + 30 * (1 - ea))
+    elbow = (640, 860)
+    armt = _pt_tube([(sh, (640, 700), (650, 800), elbow, 22, 18), (elbow, (610, 930), (580, 990), hand, 18, 14)], 40)
+    # kneeling: thigh forward-down to the knee on the hearth, shin folded back under to the heel (bony, too long)
+    knee = _pt_tube([(hip, (700, 1170), (660, 1200), (630, 1212), 44, 24), ((630, 1212), (680, 1236), (760, 1232), (830, 1220), 22, 14)], 24)
+    def fig(d, c, g):
+        for tb in (body, armt, knee):
+            for x, y, r in tb: d.ellipse((x - r - g, y - r - g, x + r + g, y + r + g), fill=c)
+        d.ellipse((head[0] - 44 - g, head[1] - 62 - g, head[0] + 44 + g, head[1] + 62 + g), fill=c)   # long head
+        for i in range(4):   # long fingers wrapped round the log
+            fx0, fy0 = hand; d.line((fx0, fy0, fx0 - 40 - 6 * i, fy0 + 10 + 12 * i), fill=c, width=8 + 2 * g)
+    add_layer(img, lambda d: fig(d, (255, 140, 60), 4), 0.45 * e * min(1.2, k), blur=4)                     # fire rim (halo first)
+    shapes(img, lambda d: fig(d, (14, 12, 14, 255), 0), alpha=min(1, 2.5 * e), blur=1)                      # dark body
+    shapes(img, lambda d: [d.ellipse((x - r * 0.45, y - r * 0.45 - 4, x + r * 0.45, y + r * 0.45 - 4), fill=(74, 76, 86, 255)) for x, y, r in armt[40:80]], alpha=0.6 * e, blur=3)   # grey forearm lit by the fire (continuous)
+    # the log in its hand, sitting IN the flames (not burning the hand = the impossible thing), flames licking up round it
+    if P.get("log", 1.0) > 0.5:
+        lx, ly = hand[0] - 40, hand[1] + 20
+        shapes(img, lambda d: (d.rounded_rectangle((lx - 70, ly - 18, lx + 40, ly + 18), 16, fill=(70, 46, 28, 255)), d.ellipse((lx + 24, ly - 18, lx + 56, ly + 18), fill=(130, 96, 60, 255))), alpha=e, blur=1)
+        for i in range(3):
+            glow(img, lx - 40 + i * 30, ly - 30 - 14 * math.sin(t * 5 + i), 12, (255, 180, 80), 0.9 * e * _ws_flick(t + i), sy=1.8)
+    if turn > 0.05:   # eyes: pale, on the near side of the long head, open as it turns
+        for ox in (-16, 14):
+            glow(img, head[0] + ox - 20 * turn, head[1] - 10, 6, (240, 236, 210), 2.6 * turn * e)
+
+def sc_woodstove(P, t):
+    """Grandpa's cabin at night, from the couch by the woodstove. Params: door, fire, thing, arm, log, turn, cap."""
+    img = _ws_static().copy()
+    k = _ws_door_fire(img, P, t)
+    _ws_thing(img, P, t, k)
+    particles(img, t, "dust", 40, (250, 600, 750, 1150), seed=57, col=(255, 170, 90), s=0.35)    # sparks/embers in the warm air
+    particles(img, t, "snow", 24, (640, 250, 850, 520), seed=58, col=(210, 220, 255), s=0.5)
+    fog(img, t, 0.02, col=(150, 100, 70), speed=4)                                               # wood smoke haze
+    # foreground: couch arm + your quilt edge bottom left (depth layer, firelight rim)
+    shapes(img, lambda d: (d.rounded_rectangle((-80, 1330, 330, CH + 60), 60, fill=(40, 26, 30, 255)), d.polygon([(-20, 1420), (520, 1500), (560, CH), (-20, CH)], fill=(60, 34, 30, 255))), blur=3)
+    add_layer(img, lambda d: d.arc((-80, 1330, 330, 1700), 200, 320, fill=(255, 140, 60), width=5), 0.3 * k, blur=3)
+    if "v" not in _WS_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _WS_CACHE["v"] = np.clip(1 - (((xx - 470) / 760) ** 2 + ((yy - 980) / 1050) ** 2), 0.3, 1)[..., None]
+    img *= _WS_CACHE["v"]
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

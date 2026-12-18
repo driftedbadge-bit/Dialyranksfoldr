@@ -731,3 +731,6 @@ eyescheck CLIP warnings 4 -> 0.
 - hookframe.py BUG FIXED: it built a one-segment list, so the hook was also P[-1] and film2's LOOP-SAFE rule (last shot: first
   beat = detail) made it measure the 1.42x detail beat, not the real wide frame 1. Since 2026-12-17 23:50 every hookframe number
   (card/below) was measured on the wrong framing. Now a trailing segment is appended for the hook and clean frames.
+
+### Woodstove scene (2026-12-18, Reel 55)
+`woodstove` = Grandpa's log cabin from the couch. Params: door (0..1 swing on the left hinge), fire (flame intensity, x irregular flicker), thing (kneeling figure 0..1), arm (reach into the firebox), log (1 = holding a log), turn (head turn -> eyes). The firelight pool grows with the door; Grandpa's empty rocking chair + red cap sit left (good "he's away" proof framing at cam x ~0.17). Sound `stove_log` = CC0 latch + hinge + wood thump + flame breath; SCENE_AMB woodstove = fire. Hook lesson: hookscore ADDRESS drops to 35 without "you/your" (62.6 -> 84.4 just by "Only YOUR grandpa").

@@ -1547,4 +1547,30 @@ ZIPS = dict(
              p=dict(open=0.5, fingers=1, eyes=1, shadow=0.6), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS]
+# 55 One More Log, Part 1 (2026-12-18 11:40 UTC, PREPPED for the ~16:20 UTC slot; render after Three Zips posts so the backlog
+# stays at 2). Grandpa's ritual (he feeds the woodstove at 3 AM: latch, log, "One more log, buddy.") + his empty rocking chair
+# with his red cap in frame (he's in Florida). New location: Grandpa's log cabin, from the couch by the stove (new noir scene
+# `woodstove`, firelight key; sound `stove_log` = CC0 latch + hinge + wood impact + flame breath; amb fire). FLASH ~60%: something
+# kneels at the stove, holding the log IN the flames; then Grandpa's line comes from IT; its head turns toward you. Hook formula only-knows (hookscore 84.4 STRONG;
+# alternates 84.4 dont-other / 83.0 timestamp; hookvariety run of 1 OK). Vote STAY STILL / RUN UPSTAIRS. Loops to the stove.
+WS_KEEP = (290, 480, 840, 1240)   # the stove door + the hand + log in the flames + the kneeling figure's head
+LOG = dict(
+    slug="55-one-more-log", part=1, style="noir", title="One More Log", series="ONE MORE LOG, PART 1", amb="fire", amb_map=True, end=3.0,
+    choice=(("STAY STILL", "eye"), ("RUN UPSTAIRS", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment still, or run. Follow for Part 2.",
+    shots=[
+        dict(scene="woodstove", hook="Only your grandpa feeds the stove at 3 AM. He's in Florida.", card="GRANDPA'S AWAY. WHO'S THIS?",
+             cam=[1.3, 1.38, 0.5, 0.55], keep=WS_KEEP, sfx=["heart"], p=dict(door=1, thing=1, arm=1, turn=0.15)),
+        dict(scene="woodstove", text="I sleep by Grandpa's stove all winter.", cam=[1.05, 1.15, 0.5, 0.6], p=dict(door=0)),
+        dict(scene="woodstove", text="At three, he drops one log in. One more log, buddy.", cam=[1.7, 1.9, 0.5, 0.64], sfx=["stove_log"], p=dict(door=[0, 1], fire=[0.8, 1.2])),
+        dict(scene="woodstove", text="He's in Florida. But at 3 AM... clack. Thunk.", cam=[1.9, 2.1, 0.17, 0.64], sfx=["stove_log"], p=dict(door=[0, 1], fire=[0.8, 1.2])),
+        dict(scene="woodstove", text="Something's kneeling at the stove...", cam=[1.15, 1.3, 0.58, 0.52], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(door=1, thing=[0.3, 1], arm=[0.4, 1])),
+        dict(scene="woodstove", text="holding the log right in the flames.", cam=[2.2, 2.4, 0.5, 0.63], fx=["red"], sfx=["fireburst"], p=dict(door=1, thing=1, arm=1, fire=1.3)),
+        dict(scene="woodstove", text="Then, in Grandpa's voice... One more log, buddy.", cam=[1.5, 1.65, 0.66, 0.42], fx=["red"], sfx=["creak"], p=dict(door=1, thing=1, arm=1, turn=0.1)),
+        dict(scene="woodstove", text="Its head turns... toward me.", cam=[1.9, 2.1, 0.7, 0.34], fx=["red"], p=dict(door=1, thing=1, arm=1, turn=[0, 1])),
+        dict(scene="woodstove", text="Stay still... or run upstairs?", cam=[1.3, 1.34, 0.5, 0.55], keep=WS_KEEP, fx=["red"],
+             p=dict(door=1, thing=1, arm=1, turn=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG]

@@ -147,3 +147,7 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 ## 2026-12-18 10:55 UTC queue update
 1. Three Zips P1 (#54, RENDERED: Dad's zipper-tug ritual, new `tent` scene, hook dont-asleep-but 92.6, flash 58%): first run after ~13:23 UTC. Vote WAKE DAD / HOLD IT SHUT.
 2. Longest Night P1 (rendered, HELD for Dec 20-21). 3. Santa's Note #48 prepped (render Dec 22-23). 4. Next fresh Part 1 for ~16:20 UTC: Mom or Grandpa ritual, hook formula only-knows or timestamp (two dont-* in a row now), a location not used this week; any Part 2 whose vote moves first.
+
+## 2026-12-18 11:45 UTC queue update
+1. Three Zips P1 (#54, rendered): first run after ~13:23 UTC. 2. One More Log P1 (#55, PREPPED: Grandpa's woodstove ritual, new `woodstove` scene, hook only-knows 84.4, flash ~55% of words): render at the 13:29 run once Three Zips is out, post ~16:20 UTC. Vote STAY STILL / RUN UPSTAIRS.
+3. Longest Night P1 (rendered, HELD for Dec 20-21). 4. Santa's Note #48 prepped (render Dec 22-23). 5. Any Part 2 whose vote moves first (Snow Angels BLINDS 1 so far).
