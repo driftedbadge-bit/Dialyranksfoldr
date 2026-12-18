@@ -5894,10 +5894,175 @@ def sc_angelyard(P, t):
     return img
 
 
+
+# ------------------------------------------------------------------ 53 Three Squeezes (2026-12-18 04:50 UTC): twin-sister hand ritual
+# Your room from your pillow, lying on your side, looking across the arm's-length gap to your twin's bed. One motivated key: a
+# crescent-moon night-light on the nightstand between the beds (warm amber), cool snow-light from the window over her headboard.
+# Her bed is made flat and empty (she's at Grandma's), plush rabbit on her pillow. Your own arm hangs off your bed into the gap.
+# Params: reach 0..1 (a long grey arm slides out from under HER bed across the rug to your hand), grip 0..1 (its fingers close over
+# yours), sq 0..1 (squeeze pulses: three, then holding), eyes 0..1 (pale eyes in the dark under her bed), lump 0..1 (her flat quilt
+# rises in a slow breath), lamp 0..1 (night-light level), pull 0..1 (your hand is tugged toward her bed).
+TB_LIGHT = (418, 716)        # night-light (crescent moon) centre
+TB_HAND = (372, 1236)        # your hand (knuckles) hanging into the gap
+TB_UNDER = (520, 1150, CW, 1238)   # the dark slot under her bed
+_TB_CACHE = {}
+
+def _tb_static():
+    if "s" in _TB_CACHE: return _TB_CACHE["s"]
+    img = canvas((10, 12, 24), (16, 12, 14))
+    def room(d):
+        for x in range(0, CW, 46): d.rectangle((x, 0, x + 22, 1000), fill=(16, 18, 30, 255))     # wallpaper stripes
+        d.rectangle((0, 1000, CW, CH), fill=(18, 14, 16, 255))                                    # floor
+    shapes(img, room, alpha=0.6, blur=1.5)
+    # window over her headboard: snowy night, cold moonlight, curtains
+    wx0, wy0, wx1, wy1 = 560, 250, 820, 600
+    img[wy0:wy1, wx0:wx1] = canvas((12, 20, 44), (60, 70, 100))[wy0:wy1, wx0:wx1]
+    shapes(img, lambda d: [d.polygon([(x, 600), (x - 30, 520 + (x % 50)), (x + 34, 600)], fill=(6, 10, 20, 255)) for x in range(560, 840, 40)], blur=1.2)   # roofline/pines
+    shapes(img, lambda d: (d.rectangle((wx0 - 14, wy0 - 14, wx1 + 14, wy0), fill=(24, 22, 26, 255)), d.rectangle((wx0 - 14, wy1, wx1 + 14, wy1 + 18), fill=(24, 22, 26, 255)),
+                           d.rectangle((688, wy0, 694, wy1), fill=(24, 22, 26, 255)), d.rectangle((wx0, 420, wx1, 426), fill=(24, 22, 26, 255))), blur=1.0)
+    shapes(img, lambda d: (d.polygon([(500, 220), (590, 220), (570, 660), (490, 680)], fill=(40, 26, 40, 255)), d.polygon([(790, 220), (900, 220), (900, 680), (810, 660)], fill=(40, 26, 40, 255))), blur=2)
+    shapes(img, lambda d: [d.line((520 + k * 16, 230, 510 + k * 14, 670), fill=(30, 18, 30, 255), width=3) for k in range(4)], alpha=0.6, blur=2)
+    # her headboard + mattress (right), made flat
+    def bed(d):
+        d.rounded_rectangle((500, 640, CW + 40, 930), 40, fill=(34, 24, 22, 255))                 # headboard
+        d.polygon([(470, 930), (CW + 40, 900), (CW + 40, 1030), (470, 1020)], fill=(66, 70, 96, 255))   # quilt top (perspective)
+        d.polygon([(470, 1020), (CW + 40, 1030), (CW + 40, 1146), (474, 1130)], fill=(44, 46, 66, 255))  # quilt side drop
+        d.polygon([(474, 1130), (CW + 40, 1146), (CW + 40, 1160), (476, 1148)], fill=(30, 30, 44, 255))  # skirt hem
+    shapes(img, bed, blur=1.2)
+    shapes(img, lambda d: [d.line((470 + k * 70, 930 - k * 4, 470 + k * 70, 1130 + k * 2), fill=(52, 56, 80, 255), width=4) for k in range(7)], alpha=0.5, blur=2)   # quilt stitching
+    shapes(img, lambda d: (d.rounded_rectangle((600, 860, 860, 950), 40, fill=(120, 120, 140, 255))), blur=2)   # her pillow
+    def rabbit(d):
+        d.ellipse((690, 820, 760, 900), fill=(150, 132, 140, 255)); d.ellipse((700, 760, 722, 836), fill=(150, 132, 140, 255)); d.ellipse((730, 762, 752, 838), fill=(150, 132, 140, 255))
+        d.ellipse((700, 880, 770, 950), fill=(140, 122, 130, 255))
+    shapes(img, rabbit, blur=1.2)
+    shapes(img, lambda d: (d.ellipse((710, 852, 718, 860), fill=(20, 16, 20, 255)), d.ellipse((734, 852, 742, 860), fill=(20, 16, 20, 255))), blur=0.6)
+    # dark slot under her bed
+    ux0, uy0, ux1, uy1 = TB_UNDER
+    shapes(img, lambda d: d.polygon([(476, 1148), (CW + 40, 1160), (CW + 40, uy1 + 6), (470, uy1)], fill=(3, 3, 6, 255)), blur=2)
+    shapes(img, lambda d: [d.rectangle((x, 1150, x + 14, 1250), fill=(26, 20, 18, 255)) for x in (486, 880)], blur=1.0)   # bed legs
+    # nightstand between the beds
+    def stand(d):
+        d.rectangle((330, 760, 506, 1010), fill=(40, 28, 22, 255)); d.rectangle((320, 748, 516, 766), fill=(56, 40, 30, 255))
+        d.rectangle((346, 800, 490, 880), outline=(28, 20, 16, 255), width=4); d.ellipse((410, 834, 426, 850), fill=(120, 90, 50, 255))
+        d.rectangle((358, 678, 396, 748), fill=(30, 24, 22, 255)); d.rectangle((362, 684, 392, 726), fill=(70, 60, 70, 255))  # little photo frame
+    shapes(img, stand, blur=1.0)
+    shapes(img, lambda d: (d.ellipse((364, 694, 374, 704), fill=(140, 120, 120, 255)), d.ellipse((380, 694, 390, 704), fill=(140, 120, 120, 255))), alpha=0.7, blur=0.8)  # two same faces
+    # rug in the gap (perspective oval) with a fringe
+    shapes(img, lambda d: d.ellipse((120, 1150, 640, 1420), fill=(60, 30, 34, 255)), alpha=0.8, blur=2)
+    shapes(img, lambda d: [d.ellipse((140 + k * 22, 1170 + k * 11, 620 - k * 22, 1400 - k * 11), outline=(80, 44, 46, 255), width=3) for k in range(0, 8, 2)], alpha=0.5, blur=1.5)
+    # YOUR bed, foreground left: the quilt edge you're lying on
+    def mine(d):
+        d.polygon([(-40, 1000), (250, 1060), (300, 1600), (-40, 1600)], fill=(30, 22, 30, 255))
+        d.polygon([(-40, 1000), (250, 1060), (262, 1120), (-40, 1070)], fill=(46, 34, 44, 255))   # top of your quilt
+    shapes(img, mine, blur=2.5)
+    _TB_CACHE["s"] = img
+    return img
+
+def _tb_light(img, P, t):
+    lv = P.get("lamp", 1.0) * (0.97 + 0.03 * math.sin(t * 5.3) * math.sin(t * 1.7))
+    x, y = TB_LIGHT
+    shapes(img, lambda d: (d.ellipse((x - 30, y - 30, x + 30, y + 30), fill=(255, 196, 110, 255)), d.ellipse((x - 16, y - 40, x + 40, y + 22), fill=(40, 28, 22, 255))), alpha=lv, blur=1.2)   # crescent
+    glow(img, x - 8, y, 18, (255, 200, 120), 1.2 * lv); glow(img, x, y + 60, 160, (255, 150, 70), 0.30 * lv)
+    glow(img, 380, 1250, 260, (255, 140, 70), 0.10 * lv, sy=0.5)                                   # pool on the rug
+    add_layer(img, lambda d: d.line((474, 1022, 470, 1132), fill=(255, 170, 100), width=5), 0.25 * lv, blur=3)   # rim on her quilt corner
+    add_layer(img, lambda d: d.line((250, 1060, 300, 1600), fill=(255, 160, 90), width=6), 0.22 * lv, blur=4)    # rim on your quilt edge
+    glow(img, 690, 420, 150, (140, 160, 220), 0.12)                                                # window glow
+
+def _tb_lump(img, P, t):
+    lp = P.get("lump", 0.0)
+    if lp <= 0.01: return
+    b = lp * (0.6 + 0.4 * math.sin(t * 2 * math.pi / 3.0))
+    top = 990 - 70 * b
+    shapes(img, lambda d: d.chord((540, top, 880, 2 * 1010 - top), 180, 360, fill=(70, 74, 100, 255)), alpha=min(1, lp), blur=10)   # a long shape under her flat quilt
+    add_layer(img, lambda d: d.arc((540, top, 880, 2 * 1010 - top), 200, 320, fill=(150, 160, 210), width=4), 0.30 * lp, blur=4)   # window light on the ridge
+
+def _tb_arms(img, P, t):
+    """Your arm (always) + the grey arm from under her bed (reach/grip/sq/pull)."""
+    r = P.get("reach", 0.0); g = P.get("grip", 0.0); sqp = P.get("sq", 0.0); pl = P.get("pull", 0.0)
+    pl = pl * pl * (3 - 2 * pl)
+    # squeeze pulse: three quick squeezes over the first ~1.6 s of a shot, then a steady hold
+    pulse = 0.0
+    if sqp > 0.01:
+        ph = (t * 1.9) % 1.0
+        pulse = sqp * max(0.0, math.sin(ph * math.pi)) ** 3
+    hx, hy = TB_HAND[0] + 70 * pl + 2 * math.sin(t * 0.8), TB_HAND[1] + 6 * pl
+    # your arm: from your quilt edge down into the gap (warm skin, lit by the night-light)
+    mine = _pt_tube([((150, 1090), (220, 1110), (300, 1160), (hx - 20, hy - 30), 30, 22)], 40)
+    def my(d, c, gg):
+        for x, y, rr in mine:
+            rr += gg; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+        d.rounded_rectangle((hx - 34 - gg, hy - 34 - gg, hx + 22 + gg, hy + 16 + gg), 16, fill=c)   # palm
+        for i in range(4):
+            x0 = hx - 30 + i * 13; d.rounded_rectangle((x0 - gg, hy + 6 - gg, x0 + 11 + gg, hy + 46 + 4 * (i % 3) + gg), 5, fill=c)   # fingers hang down
+    add_layer(img, lambda d: my(d, (255, 170, 100), 3), 0.30, blur=3)
+    shapes(img, lambda d: my(d, (150, 104, 84, 255), 0), blur=1.0)
+    sleeve = mine[:22]                                                                             # flannel pajama sleeve over the upper arm
+    shapes(img, lambda d: [d.ellipse((x - rr - 6, y - rr - 6, x + rr + 6, y + rr + 6), fill=(46, 58, 96, 255)) for x, y, rr in sleeve], blur=1.2)
+    shapes(img, lambda d: [d.line((x - rr, y - rr - 4, x + rr, y + rr + 4), fill=(28, 34, 60, 255), width=4) for x, y, rr in sleeve[::4]], alpha=0.7, blur=1.2)   # plaid
+    sx_, sy_, sr_ = sleeve[-1]
+    shapes(img, lambda d: d.ellipse((sx_ - sr_ - 6, sy_ - sr_ - 8, sx_ + sr_ + 8, sy_ + sr_ + 8), fill=(58, 72, 116, 255)), blur=1.5)   # cuff
+    add_layer(img, lambda d: d.arc((sx_ - sr_ - 6, sy_ - sr_ - 8, sx_ + sr_ + 8, sy_ + sr_ + 8), 270, 30, fill=(255, 170, 100), width=3), 0.3, blur=2)
+    shapes(img, lambda d: [d.ellipse((x - rr * 0.6, y, x + rr * 0.6, y + rr), fill=(90, 60, 52, 255)) for x, y, rr in mine[::3]], alpha=0.5, blur=4)   # underside shade
+    ey = P.get("eyes", 0.0)
+    def eyes_():
+        if ey > 0.01:
+            for ox in (-13, 13): glow(img, 722 + ox, 1176, 6, (230, 236, 220), 2.8 * ey)
+            glow(img, 722, 1176, 46, (170, 190, 180), 0.07 * ey)
+    if r <= 0.01:
+        eyes_(); return
+    e = 1 - (1 - min(1, r)) ** 3
+    # wrist travels from under the bed to your hand
+    sx, sy = 560, 1212
+    wx = sx + (hx + 30 - sx) * e; wy = sy + (hy + 30 - sy) * e + 8 * math.sin(e * math.pi)
+    arm = _pt_tube([((800, 1206), (680, 1208), (580, 1236), (wx + 40, wy + 4), 28, 15)], 60)   # out of the dark, from under the eyes
+    # only the part of the arm that is out from under the bed shows over the slot edge (it emerges from the dark)
+    cl = 1 - pulse * 0.25
+    fing = []
+    for i in range(4):
+        base = (wx - 6, wy - 10 + i * 9)
+        L = 92 + 14 * (1.5 - abs(i - 1.5))
+        wrap = g * (0.9 + 0.35 * pulse)
+        a0 = math.radians(195 - 8 * i)
+        p1 = (base[0] + math.cos(a0) * L * 0.55, base[1] + math.sin(a0) * L * 0.55 - 6)
+        a1 = a0 + wrap * 1.5
+        p2 = (p1[0] + math.cos(a1) * L * 0.5 * cl, p1[1] + math.sin(a1) * L * 0.5 * cl)
+        fing.append([base, p1, p2])
+    def draw(d, c, gg):
+        for x, y, rr in arm:
+            if x < 470 or y > 1170:
+                rr += gg; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+        d.ellipse((wx - 30 - gg, wy - 26 - gg, wx + 24 + gg, wy + 24 + gg), fill=c)
+        for pts in fing:
+            d.line(pts, fill=c, width=11 + gg, joint="curve")
+            x_, y_ = pts[-1]; d.ellipse((x_ - 6, y_ - 6, x_ + 6, y_ + 6), fill=c)
+    add_layer(img, lambda d: draw(d, (255, 176, 104), 3), 0.34 * e, blur=3)                         # night-light rim
+    shapes(img, lambda d: draw(d, (86, 90, 100, 255), 0), alpha=min(1.0, 3 * e), blur=0.8)
+    shapes(img, lambda d: [d.ellipse((x - rr * 0.6, y, x + rr * 0.6, y + rr * 0.9), fill=(34, 36, 44, 255)) for x, y, rr in arm[::2] if y > 1170], alpha=0.5 * e, blur=4)
+    shapes(img, lambda d: [d.ellipse((p[1][0] - 5, p[1][1] - 4, p[1][0] + 5, p[1][1] + 4), fill=(150, 156, 168, 255)) for p in fing], alpha=0.5 * e, blur=1.0)   # knuckles
+    # the arm's root sinks back into the dark under her bed (no visible end): darken it toward the far wall of the slot
+    x0_ = 590; ramp = np.clip((np.arange(x0_, CW, dtype=np.float32) - x0_) / 170.0, 0, 1) ** 1.5
+    yy = np.arange(1150, 1240, dtype=np.float32); vy = np.clip((1238 - yy) / 14.0, 0, 1)            # soft bottom edge at the slot lip
+    img[1150:1240, x0_:] *= (1 - 0.96 * vy[:, None, None] * ramp[None, :, None])
+    eyes_()
+    if pulse > 0.05:                                                                               # your fingers press white under the grip
+        glow(img, hx - 8, hy + 20, 26, (255, 220, 200), 0.18 * pulse)
+
+def sc_twinbeds(P, t):
+    """Your room from your pillow, across the gap to your twin's empty bed. Params: reach, grip, sq, pull, eyes, lump, lamp."""
+    img = _tb_static().copy()
+    particles(img, t, "snow", 40, (560, 250, 820, 600), seed=70, col=(220, 228, 255), s=0.5)
+    img[:250] = _tb_static()[:250]
+    _tb_light(img, P, t)
+    _tb_lump(img, P, t)
+    _tb_arms(img, P, t)
+    particles(img, t, "dust", 26, (200, 650, 700, 1300), seed=71, col=(255, 200, 150), s=0.28)
+    fog(img, t, 0.02, col=(110, 120, 160), speed=4)
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

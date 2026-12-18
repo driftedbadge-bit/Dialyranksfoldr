@@ -1496,4 +1496,31 @@ ANGELS = dict(
              p=dict(third=1, fourth=1, lying=1, eyes=1, sweep=0.4, sit=0.4), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS]
+# 53 Three Squeezes, Part 1 (2026-12-18 04:50 UTC; fresh Part 1, sibling ritual = our best recent shape (Top Bunk 238 / 16 s).
+# New location: your bedroom from your pillow across the arm's-length gap to your twin's bed (new noir scene `twinbeds`).
+# Ritual: when one twin has a bad dream she reaches across the gap and squeezes three times = "I'm here". Tonight your twin is at
+# Grandma's, her bed made flat. 2:10 a hand finds yours, three squeezes. FLASH (by ~64%): the long grey arm comes from UNDER her
+# bed, eyes in the dark; then her flat quilt takes a breath. Hook formula dont-away (hookscore 85.6; alternates only-knows 83.0 /
+# 79.4; hookvariety run of 1 OK). Vote PULL AWAY / SQUEEZE BACK. Loops to the hand + eyes.
+TB_KEEP = (300, 1100, 780, 1290)   # your hand + the grip + the eyes under her bed
+SQUEEZE = dict(
+    slug="53-three-squeezes", part=1, style="noir", title="Three Squeezes", series="THREE SQUEEZES, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("PULL AWAY", "run"), ("SQUEEZE BACK", "hand")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment pull, or squeeze. Follow for Part 2.",
+    shots=[
+        dict(scene="twinbeds", hook="Don't squeeze back. Your twin's away, but her hand found yours.", card="SHE'S AWAY. IT SQUEEZED.",
+             cam=[1.3, 1.4, 0.46, 0.72], keep=TB_KEEP, sfx=["heart"], p=dict(reach=1, grip=1, sq=1, eyes=0.8)),
+        dict(scene="twinbeds", text="My twin's bed is an arm from mine.", cam=[1.05, 1.15, 0.52, 0.56], p=dict()),
+        dict(scene="twinbeds", text="Bad dream? Reach across. Three squeezes... I'm here.", cam=[1.6, 1.8, 0.4, 0.73], sfx=["cloth"], p=dict()),
+        dict(scene="twinbeds", text="Tonight her bed's empty. She's at Grandma's.", cam=[1.7, 1.9, 0.78, 0.58], sfx=["tick"], p=dict()),
+        dict(scene="twinbeds", text="Two ten. A hand finds mine.", cam=[2.1, 2.3, 0.42, 0.77], sfx=["cloth"], p=dict(reach=[0.55, 1], grip=[0, 1])),
+        dict(scene="twinbeds", text="One... two... three.", cam=[2.85, 2.6, 0.43, 0.785], sfx=["heart"], p=dict(reach=1, grip=1, sq=1)),
+        dict(scene="twinbeds", text="It's coming from under her bed...", cam=[1.2, 1.35, 0.6, 0.73], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(reach=1, grip=1, eyes=[0, 1])),
+        dict(scene="twinbeds", text="and it's way too long to be hers.", cam=[1.5, 1.7, 0.62, 0.76], fx=["red"], sfx=["creak"], p=dict(reach=1, grip=1, eyes=1, sq=0.4)),
+        dict(scene="twinbeds", text="Then her flat quilt takes a *breath.*", cam=[1.5, 1.7, 0.78, 0.6], fx=["red"], p=dict(reach=1, grip=1, eyes=1, lump=[0, 1])),
+        dict(scene="twinbeds", text="Pull away... or squeeze back?", cam=[1.3, 1.34, 0.46, 0.72], keep=TB_KEEP, fx=["red"],
+             p=dict(reach=1, grip=1, eyes=1, lump=0.6, pull=[0, 0.3]), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE]

@@ -693,3 +693,11 @@ before the first flash shot (research rule: peak by ~60%; Hearing Aids 76%, Long
 cut setup lines or move the flash earlier on NEW stories; (b) `shots i->j: camera carries on` when two back-to-back shots in the same
 scene start where the last one ended (same zoom +/-0.12, same centre +/-0.05), i.e. no new picture arrives with the new line. Both are
 warnings, not stops: a continuous push can be the point.
+
+## Twin-beds scene (2026-12-18 04:50 UTC, Reel 53 Three Squeezes)
+`noir.sc_twinbeds`: your room from your pillow across the arm's-length gap to your twin's empty bed. Key = crescent-moon night-light on
+the nightstand (amber pool on the rug, rims on both arms and quilt edges); snowy window over her headboard as fill; plush rabbit on her
+pillow; your flannel-sleeved arm hangs into the gap. Params: reach (grey arm slides out of the dark slot under HER bed, eased; it is
+drawn opaque early and grows, not fades), grip (fingers wrap yours), sq (three sin^3 squeeze pulses then a hold, your fingertips blanch),
+eyes (pale eyes in the slot), lump (her flat quilt takes a slow breath), pull (your hand tugged toward her bed), lamp. The arm root
+sinks into the slot via a horizontal darkness ramp with a soft lip, so it never shows an end cap. SCENE_AMB twinbeds = bedroom.
