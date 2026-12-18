@@ -1176,3 +1176,7 @@
 - ENGINE: run.py names lint (unknown scene -> LINT in DRY / STOP before a render; unknown sfx -> LINT). README "Names lint".
 - Trend scan (trends.md 21:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/54-three-zips-part2.mp4 at the first run after ~22:21 UTC; 2) videos/56-password-part1.mp4 next (~01:20 UTC slot); 3) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. #57 Night Train PREPPED (scene to build). Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 04:00 UTC (6 PM HST).
+
+- 2026-12-18 22:33 UTC | Instagram | REEL | Three Zips Part 2 | videos/54-three-zips-part2.mp4 raw@fee8f69 | media 17993818881094354, is_ai_generated false, thumb_offset 1500 | first comment 18143158132716990
+- 2026-12-18 22:34 UTC | YouTube | UPLOAD | Three Zips Part 2 | LQA6GVTJbpM public cat 24, title "Don't let go. Dad's asleep, but his sleeping bag is unzipping #shorts"
+- Next Reel: Password P1 (#56) at the first run after ~01:23 UTC (22:33 + 170 min).

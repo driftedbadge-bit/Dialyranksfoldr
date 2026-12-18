@@ -66,4 +66,5 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 58 | Three Squeezes Part 2 (horror, Instagram 2026-12-18 13:24 UTC, media 18110192321637884) | videos/53-three-squeezes-part2.mp4 | uploaded: s3wguGm0qNA (2026-12-18 ~13:25 UTC, public, cat 24) |
 | 59 | Three Zips Part 1 (horror, Instagram 2026-12-18 16:31 UTC, media 18057923045813286) | videos/54-three-zips-part1.mp4 | uploaded: 2MQs5Qf8Oow (2026-12-18 ~16:32 UTC, public, cat 24) |
 | 60 | One More Log Part 1 (horror, Instagram 2026-12-18 19:31 UTC, media 17955669174342654) | videos/55-one-more-log-part1.mp4 | uploaded: nGzaWqw5R6c (2026-12-18 ~19:32 UTC, public, cat 24) |
+| 61 | Three Zips Part 2 (horror, Instagram 2026-12-18 22:3x UTC, media 17993818881094354) | videos/54-three-zips-part2.mp4 | uploaded: LQA6GVTJbpM (2026-12-18 ~22:34 UTC, public, cat 24) |
 | - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |
