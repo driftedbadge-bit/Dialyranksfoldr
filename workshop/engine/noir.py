@@ -6373,6 +6373,21 @@ def _ws_thing(img, P, t, k):
         d.ellipse((head[0] - 44 - g, head[1] - 62 - g, head[0] + 44 + g, head[1] + 62 + g), fill=c)   # long head
         for i in range(4):   # long fingers wrapped round the log
             fx0, fy0 = hand; d.line((fx0, fy0, fx0 - 40 - 6 * i, fy0 + 10 + 12 * i), fill=c, width=8 + 2 * g)
+    # its firelight SHADOW on the log wall (2026-12-18 15:40 UTC): the fire is low and close, so the shadow towers up the wall
+    # behind it toward the ceiling, ~1.55x its size, its edge breathing with the flame clock (the classic "the shadow is bigger than the thing" beat).
+    ws = P.get("wshadow", 1.0) * e
+    if ws > 0.01:
+        lay = Image.new("L", (CW, CH), 0); fig(ImageDraw.Draw(lay), 255, 0)
+        fx, fy = 690, WS_FIRE[1] + 40                                              # projection centre: low, just left of its hip
+        s = 1.55 * (0.98 + 0.04 * (_ws_flick(t) - 0.95) / 0.1)                    # flicker -> the shadow swells and shrinks
+        M = np.float32([[s, 0, fx * (1 - s)], [0, s, fy * (1 - s)]])
+        m = cv2.warpAffine(np.asarray(lay, np.float32) / 255, M, (CW, CH))
+        m = cv2.GaussianBlur(m, (0, 0), 9)
+        wall = np.zeros((CH, CW), np.float32); wall[:1180] = 1
+        wall[:, :500] = 0.0                                                        # only on the wall right of the stovepipe
+        wall[236:534, 626:864] = 0.25                                              # the window glass mostly keeps its moonlight
+        wall = cv2.GaussianBlur(wall, (0, 0), 25)
+        img *= (1 - 0.72 * ws * min(1.0, k) * m * wall)[..., None]
     add_layer(img, lambda d: fig(d, (255, 140, 60), 4), 0.45 * e * min(1.2, k), blur=4)                     # fire rim (halo first)
     shapes(img, lambda d: fig(d, (14, 12, 14, 255), 0), alpha=min(1, 2.5 * e), blur=1)                      # dark body
     shapes(img, lambda d: [d.ellipse((x - r * 0.45, y - r * 0.45 - 4, x + r * 0.45, y + r * 0.45 - 4), fill=(74, 76, 86, 255)) for x, y, r in armt[40:80]], alpha=0.6 * e, blur=3)   # grey forearm lit by the fire (continuous)

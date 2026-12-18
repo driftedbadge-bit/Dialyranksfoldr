@@ -755,3 +755,10 @@ catch-all 'other' never counts as best). A gap of 5+ points of avg-watch % print
 formulas (n < 3) print "fine as a test". Run holdsync first so the means are fresh. First result: One More Log (#55, only-knows
 29.8 %) flagged vs dont-asleep-but 36.3 %. Kept for now: the honest dont-asleep-but version ("Grandpa's asleep") would contradict
 the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (93.8 hookscore) classify as dont-other (28.3 %, worse).
+
+## Woodstove wall shadow `wshadow` (2026-12-18 15:40 UTC, Reel 55 One More Log)
+- sc_woodstove now throws the thing's firelight SHADOW up the log wall behind it: its own silhouette mask scaled 1.55x about a
+  low point by its hip (the fire is low and close), breathing with the flame clock, blurred 9 px, limited to the wall right of
+  the stovepipe, mostly kept off the window glass. Param `wshadow` (default 1, scales with `thing`). DEPTH + LIGHT cue: the
+  shadow towers to the ceiling while the thing kneels. Reusable pattern for any low-light scene: draw the figure into an L mask,
+  warpAffine about the light's floor point, multiply the wall.
