@@ -1065,3 +1065,7 @@
 - Santa's Note #48 (render Dec 22-23) trimmed 74 -> 62 words, flash no longer late (lint clean, was 78%). Three Squeezes #53 DRY SHOW_VOICE re-read after the voice change: 10 lines, all words right.
 - Trend scan (trends.md 09:40): no new early premise. comments_to_post: nothing added.
 - Pending Instagram (backlog): 1) videos/53-three-squeezes-part1.mp4 at the first run after ~10:21 UTC (caption + first comment + title in the 04:29 entry); 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21 (ready). Next Story: first run after 18:00 UTC.
+
+- 2026-12-18 ~10:29 UTC run (00:29 HST, POSTING run: last Reel Snow Angels 07:31 UTC, 182 min at post).
+- 2026-12-18 10:33 UTC | Instagram | REEL | Three Squeezes Part 1 (backlog) | videos/53-three-squeezes-part1.mp4 raw@437dedb | media 17932975404434391, is_ai_generated false, thumb_offset 1500 | first comment 18099460388163924
+- 2026-12-18 10:34 UTC | YouTube | UPLOAD | Three Squeezes Part 1 | rqc-o0wCsuU public cat 24, title "Don't squeeze back. Your twin's away, but her hand found yours #shorts"
