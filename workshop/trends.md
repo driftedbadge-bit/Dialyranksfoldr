@@ -237,3 +237,6 @@
 
 ## 2026-12-18 17:40 UTC
 - Scan (startups.co.uk December list, bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror board, morbidlybeautiful holiday horror shorts): unchanged = evergreen/holiday. No new early premise. Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23.
+
+## 2026-12-18 18:40 UTC
+- Scan (virlo horror board, bloody-disgusting viral horror shorts, shortoftheweek horror auteur, startups.co.uk December list, flowshorts/miraflow AI horror guides): evergreen/holiday only, no new early premise. Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23.

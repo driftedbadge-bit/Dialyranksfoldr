@@ -776,3 +776,10 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
   an auxiliary or causative ("Will you read it?", "Did Mom read the note?", "Let her read it", "make you read") = present rˈid (was the
   past rˈɛd because the subject sat right before it). Plain past ("Mom read the note out loud") unchanged. 3 cases added to voice_test.py
   (23/23 pass); voice_audit clean. Santa's Note #48 DRY re-read: 10 lines / 62 words / ~34.6 s, all words right.
+
+## Fort fingers as cloth relief (2026-12-18 18:40 UTC, Reel 56 Password)
+- `_ft_height` fingers were 14 summed 16 px blobs per finger: overlaps stacked the height ~3x, the gradient clipped the shade to black and
+  the hand read as four black sticks drawn ON the blanket. Now each finger is one soft ridge (np.maximum of tapering 24->17 px blobs,
+  amplitude 0.30 with a knuckle bump at 45%, tip eased down so it melts into the cloth), palm merged the same way. Reads as a hand
+  pressing through the wool from outside, like the face. Same params; stills hookframe unchanged (card 0.23 / below 0.40 / loop 0.069).
+  Lesson for any relief/height-field scene: combine overlapping shapes with max, not sum.

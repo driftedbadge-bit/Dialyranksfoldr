@@ -6522,12 +6522,16 @@ def _ft_height(P, t):
                 H += blob(560, 960, 26, 22, 0.9 * a) + blob(596, 950, 22, 20, 0.6 * a)   # two knuckles
     if fing > 0.01:
         e = 1 - (1 - min(1, fing)) ** 3
+        F = np.zeros_like(H)   # fingers as ONE soft ridge each (max, not sum: summed blobs stacked into steep black strokes)
         for i in range(4):   # four long fingers spread flat on the blanket, left of the face
             ang = math.radians(-140 + i * 20); L = (230 + 40 * (1.5 - abs(i - 1.5))) * e
             px, py = 250, 1080
-            for k in range(14):
-                u = k / 13; H += blob(px + math.cos(ang) * L * u, py + math.sin(ang) * L * u, 16, 16, 0.45 * e)
-        H += blob(265, 1090, 55, 60, 0.5 * e)                             # palm (low left, fingers fan up-left: clear of the face)
+            for k in range(18):
+                u = k / 17; w = 24 - 7 * u                                   # tapering toward the tip
+                a = 0.30 * e * (1 + 0.25 * math.exp(-((u - 0.45) / 0.08) ** 2)) * (1 - 0.45 * u ** 3)   # knuckle bump; fingertip eases into the cloth (no dark tip blot)
+                F = np.maximum(F, blob(px + math.cos(ang) * L * u, py + math.sin(ang) * L * u, w, w, a))
+        F = np.maximum(F, blob(265, 1090, 60, 64, 0.42 * e))              # palm (low left, fingers fan up-left: clear of the face)
+        H += F
     H = cv2.GaussianBlur(H, (0, 0), 3)
     return cv2.resize(H, (CW, CH), interpolation=cv2.INTER_LINEAR)
 
