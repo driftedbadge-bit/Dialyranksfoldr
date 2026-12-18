@@ -762,3 +762,11 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
   the stovepipe, mostly kept off the window glass. Param `wshadow` (default 1, scales with `thing`). DEPTH + LIGHT cue: the
   shadow towers to the ceiling while the thing kneels. Reusable pattern for any low-light scene: draw the figure into an L mask,
   warpAffine about the light's floor point, multiply the wall.
+
+## Fireburst roar, bow/console heteronyms, eyescheck "3am" (2026-12-18 16:50 UTC)
+- sound.py `fireburst` was a 5-tap average of white noise: a 2.5 s bright hiss block up to 12 kHz on the One More Log spectrogram. Now a
+  band-limited roar (cascaded box filters, ~150-900 Hz body, eased attack) plus sparse short wood crackles. Same name, same call sites.
+  Watch for: a variable named `n` inside build() shadows the sample count used by add() (first try crashed on that).
+- voice.py: "bowed his head / it bowed low" = bˈWd (was bow-tie bˈOd); "console her / tried to console" = kənsˈOl (was the noun).
+  Nouns ("the console", "bowed legs", "the bows on the gifts") unchanged.
+- eyescheck.norm splits whisper's glued "3am"/"1:40am" into number + am (false FAIL on "three AM").

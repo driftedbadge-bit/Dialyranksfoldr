@@ -231,3 +231,6 @@
 
 ## 2026-12-18 15:40 UTC
 - Scan (Shorts/Reels horror roundups, holiday horror shorts): no new early premise. Winter/Christmas-night family-ritual stories still our lane; Longest Night (Dec 20-21) and Santa's Note (Dec 22-23) stay scheduled.
+
+## 2026-12-18 16:40 UTC
+- Scan (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror board, dreadcentral creepy Christmas shorts roundup): evergreen/holiday only, no new early premise. Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23. Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://dreadcentral.com/editorials/286096/glass-eye-pix-creepy-christmas-fest-roundup-shorts-1-6

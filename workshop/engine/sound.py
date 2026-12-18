@@ -321,8 +321,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             tt, e = env(2.0, 0.004, 1.8)
             add(sum(np.sin(2 * np.pi * f * tt) for f in (523.25, 659.25, 783.99, 1046.5)) / 4 * e, at, 0.55)
         elif name == "fireburst":
+            # 2026-12-18 16:50 UTC: was a 5-tap average of white noise = a 2.5 s bright hiss block up to 12 kHz on the
+            # spectrogram (One More Log). Now a low roar (two cascaded box filters, ~150-900 Hz body) + sparse wood crackles.
             tt, e = env(1.5, 0.05, 2.0)
-            add(lp(rng.standard_normal(len(tt)), 5) * e * 2.5, at, 0.6)
+            nz = rng.standard_normal(len(tt))
+            roar = lp(lp(nz, 24), 24) - lp(lp(nz, 160), 4)
+            roar = roar / (np.abs(roar).max() + 1e-9) * np.sin(np.pi * np.minimum(1, tt / 0.25) / 2)
+            add(roar * e * 1.6, at, 0.6)
+            for c in range(int(1.5 * 9)):
+                ct, ce = env(0.025, 0.0005, 160)
+                add(lp(rng.standard_normal(len(ct)), 3) * ce, at + rng.uniform(0.02, 1.3), rng.uniform(0.08, 0.2))
         elif name == "buzz":
             for k in range(3):
                 tt = np.arange(int(0.35 * SR)) / SR

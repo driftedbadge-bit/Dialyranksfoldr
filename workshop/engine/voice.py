@@ -256,6 +256,11 @@ def _word(w, prev="", nxt=""):
     if lw in ("tears", "winds"):  # 2026-12-18 09:40 UTC: 3rd-person verbs read as the nouns ("she tears the paper" = teers)
         if prev in SUBJ or prev in AUX or (nxt in VERB_S_NEXT and prev not in NOUN_S_PREV):
             return "tˈɛɹz" if lw == "tears" else "wˈIndz"
+    # 2026-12-18 16:45 UTC: "bowed his head" was read as bˈOd (bow-tie); "tried to console her" as the noun (KON-sole)
+    if lw in ("bowed", "bowing", "bows") and (nxt in {"his", "her", "their", "its", "my", "your", "our", "low", "down", "to", "deeply", "slightly", "politely"} or prev in SUBJ or prev in AUX):
+        return {"bowed": "bˈWd", "bowing": "bˈWɪŋ", "bows": "bˈWz"}[lw]
+    if lw in ("console", "consoled", "consoling") and (prev in AUX or prev in SUBJ or nxt in {"her", "him", "them", "me", "us", "you", "himself", "herself", "myself"}):
+        return {"console": "kənsˈOl", "consoled": "kənsˈOld", "consoling": "kənsˈOlɪŋ"}[lw]
     h = _hetero(lw, prev, nxt)
     if h == ["ARG"]: return "ɹˈW"  # row = argument
     p = _lookup(w, h)

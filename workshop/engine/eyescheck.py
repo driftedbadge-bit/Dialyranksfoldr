@@ -36,6 +36,7 @@ SAME = {"grey": "gray", "greys": "grays", "okay": "ok", "colour": "color", "favo
 def norm(text):
     text = text.lower().replace("…", " ").replace("’", "'").replace("-", " ")
     text = re.sub(r"\ba\.?\s?m\b\.?", "am", text); text = re.sub(r"\bp\.\s?m\.?", "pm", text)   # '3 a.m.' -> '3 am'
+    text = re.sub(r"\b(\d{1,4})(am|pm)\b", r"\1 \2", text)   # 2026-12-18: whisper writes '3am' glued; was a false FAIL on "three AM"
     toks = re.findall(r"[a-z0-9']+", text)
     out = []
     for t in toks:
