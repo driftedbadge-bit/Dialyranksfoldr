@@ -1120,3 +1120,7 @@
 - ENGINE: woodstove `wshadow` - the thing's firelight shadow now towers up the log wall behind it (silhouette mask scaled 1.55x about a low point, breathing with the flame clock, kept off the window). Stills re-checked, hookframe card 0.04 / below 0.73 / loop 0.069 OK. README "Woodstove wall shadow".
 - Trend scan (trends.md 15:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/54-three-zips-part1.mp4 at the first run after ~16:14 UTC (caption captions/54-three-zips-part1.txt; first comment + YouTube title in the 10:29 entry); 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. #55 One More Log PREPPED (render after Three Zips posts). #56 Password PREPPED (spin-off, Dec 19). Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 18:00 UTC.
+
+- 2026-12-18 16:31 UTC | Instagram | REEL | Three Zips Part 1 | videos/54-three-zips-part1.mp4 raw@176e7df | media 18057923045813286, is_ai_generated false, thumb_offset 1500 | first comment 17962154844282291
+- 2026-12-18 16:32 UTC | YouTube | UPLOAD | Three Zips Part 1 | 2MQs5Qf8Oow public cat 24, title "Don't unzip it. Dad's asleep, but his three zips are outside #shorts"
+- Next Reel: first run after ~19:21 UTC (16:31 + 170 min). Backlog now: Longest Night (HELD Dec 20-21) -> render #55 One More Log or #56 Password this run.
