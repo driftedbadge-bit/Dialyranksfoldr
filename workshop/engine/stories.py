@@ -1629,4 +1629,31 @@ FORT = dict(
              p=dict(press=1, mouth=0.4, fingers=1, mon=1, lights=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT]
+# 54 Three Zips, Part 2 (2026-12-18 20:50 UTC). Part 1 hit 351 IG views / 16.7 s avg in 4 h = 2.2x the median of the last 10
+# (157) -> due Part 2 as the next Reel (Password moves one slot). Vote: HOLD IT SHUT 1. You held the zipper; it tugged three
+# times and let go; Dad's snoring stopped; then zip, zip, zip RIGHT NEXT TO YOU: Dad's bag unzips from the inside; FLASH: long
+# grey fingers spread out of it; its head turns, Dad's eyes wide open and pale; then from OUTSIDE the tent, the real Dad: "Kiddo?
+# It's me. Let me in." New tent params bag / bagfingers / dadeyes / still. Vote OPEN IT / STAY STILL. Loops to Dad's bag + door.
+TZ2_KEEP = (40, 1150, 660, 1600)   # Dad's face + the unzipped bag with the fingers (big at phone size)
+ZIPS2 = dict(
+    slug="54-three-zips", part=2, style="noir", title="Three Zips, Part 2", series="THREE ZIPS, PART 2", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("OPEN IT", "hand"), ("STAY STILL", "eye")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment open, or still. Follow for Part 3.",
+    shots=[
+        dict(scene="tent", hook="Don't let go. Dad's asleep, but his sleeping bag is unzipping.", card="DAD'S ASLEEP. HIS BAG ISN'T.",
+             cam=[1.45, 1.52, 0.34, 0.8], keep=TZ2_KEEP, sfx=["zip"], p=dict(bag=0.7, bagfingers=0.8, still=1)),
+        dict(scene="tent", text="You voted hold it shut. So I grabbed the zipper with both hands.", cam=[1.9, 2.1, 0.5, 0.4], p=dict(tug=1)),
+        dict(scene="tent", text="It tugged three times... then let go.", cam=[2.2, 2.4, 0.5, 0.33], sfx=["zip3"], p=dict(tug=[1, 0])),
+        dict(scene="tent", text="Even Dad stopped snoring.", cam=[1.8, 2.0, 0.26, 0.82], p=dict(still=1)),
+        dict(scene="tent", text="Then, right next to me... zip... zip... zip.", cam=[1.5, 1.7, 0.36, 0.86], sfx=["zip3"], p=dict(still=1, bag=[0, 0.35])),
+        dict(scene="tent", text="Dad's bag was opening from the inside...", cam=[1.25, 1.4, 0.36, 0.84], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(still=1, bag=[0.35, 1], bagfingers=[0, 1])),
+        dict(scene="tent", text="and those weren't Dad's fingers.", cam=[2.0, 2.2, 0.38, 0.9], fx=["red"], sfx=["creak"], p=dict(still=1, bag=1, bagfingers=1)),
+        dict(scene="tent", text="His head turned... eyes wide open.", cam=[2.4, 2.6, 0.24, 0.81], fx=["red"], p=dict(still=1, bag=1, bagfingers=1, dadeyes=[0, 1])),
+        dict(scene="tent", text="Then, from outside the tent...", cam=[1.4, 1.55, 0.5, 0.45], fx=["red"], p=dict(still=1, bag=1, bagfingers=1, dadeyes=1, lamp=0.85)),
+        dict(scene="tent", say="Kiddo, it's me. Let me in.", voice="dad", cam=[1.9, 2.1, 0.5, 0.4], fx=["red"], sfx=["zip3"], p=dict(still=1, bag=1, bagfingers=1, dadeyes=1, tug=1, lamp=0.85)),
+        dict(scene="tent", text="Open it... or stay still?", cam=[1.45, 1.48, 0.34, 0.8], keep=TZ2_KEEP, fx=["red"],
+             p=dict(still=1, bag=1, bagfingers=1, dadeyes=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2]

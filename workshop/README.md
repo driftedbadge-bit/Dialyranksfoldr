@@ -793,3 +793,6 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
   spelled the narrator's "cocoa" as "coco" (both kˈOkˌO) = a false FAIL; any homophone now passes without a SAME entry.
 - Lesson: a sentence-initial "A" (ɐ) on a flash shot is masked by the sting; whisper heard "Her face" (wrong meaning). Start the
   flash line with a stressed word ("Then a face ...", "Something ...") so the article sits mid-sentence.
+
+### Tent Part 2 params (2026-12-18 20:40 UTC)
+`tent` gains `bag` (Dad's sleeping-bag seam unzips from the inside, right->left, black gap + glinting pull, smoothstep), `bagfingers` (four long grey fingers ease out of the seam and curl down over the bag, lantern rim + knuckles, smooth underside shade - the dotted tb[::3] shade read as tentacle spots), `dadeyes` (shut-eye arcs crossfade to pale almond eyes with pinprick pupils + cold glint) and `still` (snoring stops: mouth closes, no breath vapour). Framing: Dad's face + seam hold at cam (0.36, 0.72) zoom 1.3 under the hook card.

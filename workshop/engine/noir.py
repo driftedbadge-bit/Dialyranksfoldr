@@ -6226,12 +6226,64 @@ def _tz_dad(img, P, t):
                            d.chord((x - 88, y - 120, x + 88, y + 30), 180, 360, fill=(140, 30, 30, 255)),           # red beanie
                            d.rectangle((x - 90, y - 50, x + 90, y - 28), fill=(170, 40, 40, 255)),
                            d.chord((x - 70, y - 10, x + 70, y + 90), 0, 180, fill=(70, 46, 34, 255))), blur=1.2)    # beard
-    shapes(img, lambda d: [d.arc((x + ox - 18, y - 22, x + ox + 18, y - 2), 20, 160, fill=(50, 30, 24, 255), width=4) for ox in (-30, 30)], blur=0.8)   # shut eyes
-    shapes(img, lambda d: d.ellipse((x - 12, y + 26, x + 12, y + 30 + 8 * br), fill=(40, 22, 18, 255)), blur=1)   # open snoring mouth
-    if br > 0.7:   # breath vapour in the cold
+    de = P.get("dadeyes", 0.0); de = de * de * (3 - 2 * de)
+    if de < 0.99:
+        shapes(img, lambda d: [d.arc((x + ox - 18, y - 22, x + ox + 18, y - 2), 20, 160, fill=(50, 30, 24, 255), width=4) for ox in (-30, 30)], alpha=1 - de, blur=0.8)   # shut eyes
+    if de > 0.01:   # Part 2: the eyes open, wide and pale as the snow, pinprick pupils fixed on you (lower right)
+        shapes(img, lambda d: [d.ellipse((x + ox - 17, y - 28 + 6 * (1 - de), x + ox + 17, y - 28 + 6 * (1 - de) + 16 * de), fill=(226, 232, 236, 255)) for ox in (-30, 30)], alpha=de, blur=0.8)
+        shapes(img, lambda d: [d.ellipse((x + ox + 5, y - 22, x + ox + 9, y - 18), fill=(10, 8, 8, 255)) for ox in (-30, 30)], alpha=de, blur=0.5)
+        for ox in (-30, 30): glow(img, x + ox, y - 20, 14, (220, 235, 255), 0.9 * de)
+    snore = 1 - P.get("still", 0.0)   # still=1: the snoring has stopped (mouth shut, no breath)
+    shapes(img, lambda d: d.ellipse((x - 12, y + 26, x + 12, y + 30 + 8 * br * snore), fill=(40, 22, 18, 255)), blur=1)   # open snoring mouth
+    if br > 0.7 and snore > 0.5:   # breath vapour in the cold
         glow(img, x + 40, y - 10 - 40 * (br - 0.7) * 3, 26, (220, 220, 230), 0.10)
     add_layer(img, lambda d: d.arc((x - 80, y - 120, x + 80, y + 70), 300, 60, fill=(255, 180, 110), width=4), 0.35, blur=3)   # lantern rim
+    _tz_bagzip(img, P, t)
     shapes(img, lambda d: d.polygon([(620, CH), (CW + 20, 1380), (CW + 20, CH)], fill=(46, 40, 70, 255)), blur=3)   # your bag edge (foreground)
+
+TZ_SEAM = ((500, 1430), (70, 1500))   # Dad's bag zipper seam, from his shoulder (right) down toward his feet (left)
+
+def _tz_bagzip(img, P, t):
+    """Part 2: Dad's sleeping bag unzips FROM THE INSIDE (bag 0..1 = seam opens right->left, a black gap with a zipper pull that
+    glints) and long grey fingers push out of the gap and spread over the bag (bagfingers 0..1, ease-out)."""
+    b = P.get("bag", 0.0)
+    if b <= 0.01: return
+    e = b * b * (3 - 2 * b)
+    (x0, y0), (x1, y1) = TZ_SEAM
+    xe = x0 + (x1 - x0) * e; ye = y0 + (y1 - y0) * e
+    def gap(d):
+        up, lo = [], []
+        for i in range(17):
+            u = i / 16; px = x0 + (xe - x0) * u; py = y0 + (ye - y0) * u
+            w = (6 + 38 * math.sin(math.pi * u) ** 0.8 * (1 + 0.08 * math.sin(t * 1.4 + u * 6))) * min(1, e * 2.5)
+            up.append((px, py - w)); lo.append((px, py + w * 0.6))
+        d.polygon(up + lo[::-1], fill=(6, 4, 6, 255))
+    shapes(img, gap, blur=1.5)
+    add_layer(img, lambda d: d.line((x0, y0 - 6, xe, ye - 6), fill=(255, 176, 104), width=3), 0.35, blur=2)   # lantern catches the upper lip of the seam
+    shapes(img, lambda d: (d.rounded_rectangle((xe - 8, ye - 10, xe + 8, ye + 8), 4, fill=(150, 146, 140, 255)),
+                           d.rounded_rectangle((xe - 5, ye + 6, xe + 5, ye + 32), 4, fill=(120, 116, 112, 255))), blur=0.6)   # the pull
+    glow(img, xe - 2, ye - 2, 5, (255, 220, 170), 0.8 + 0.4 * math.sin(t * 7))
+    f = P.get("bagfingers", 0.0)
+    if f <= 0.01: return
+    fe = 1 - (1 - min(1, f)) ** 3
+    cx = x0 + (x1 - x0) * 0.32; cy = y0 + (y1 - y0) * 0.32           # the hand comes out a third of the way along the seam
+    tubes = []
+    for i in range(4):
+        ang = math.radians(-168 + i * 22) ; L = (250 + 70 * (1.5 - abs(i - 1.5))) * fe
+        wob = 3 * math.sin(t * 1.1 + i * 1.7)
+        p0 = (cx + (i - 1.5) * 16, cy)
+        p3 = (p0[0] + L * math.cos(ang) + wob, p0[1] + L * math.sin(ang) * 0.55 + 40 * fe)
+        p1 = (p0[0] + (p3[0] - p0[0]) * 0.3, p0[1] - 40 * fe); p2 = (p0[0] + (p3[0] - p0[0]) * 0.7, p3[1] - 30 * fe)
+        tip = (p3[0] - 10 * math.cos(ang), p3[1] + 16 * fe)            # tips curl down onto the bag
+        tubes.append(_pt_tube([(p0, p1, p2, p3, 14, 9), (p3, (p3[0], p3[1] + 6), (tip[0], tip[1] - 4), tip, 9, 5)], 22))
+    def fing(d, c, gg):
+        for tb in tubes:
+            for x, y, rr in tb:
+                rr += gg; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+    add_layer(img, lambda d: fing(d, (255, 176, 104), 3), 0.28 * fe, blur=3)                     # lantern rim on the fingers
+    shapes(img, lambda d: fing(d, (128, 132, 146, 255), 0), alpha=min(1, 3 * fe), blur=0.8)
+    shapes(img, lambda d: [d.ellipse((x - 4, y - 3, x + 4, y + 3), fill=(150, 156, 170, 255)) for tb in tubes for x, y, rr in (tb[11], tb[26])], alpha=0.55 * fe, blur=0.8)   # knuckles
+    shapes(img, lambda d: [d.ellipse((x - rr * 0.7, y, x + rr * 0.7, y + rr), fill=(40, 42, 50, 255)) for tb in tubes for x, y, rr in tb], alpha=0.22 * fe, blur=4)
 
 def sc_tent(P, t):
     """Inside a dome tent in the snowy back yard, from your sleeping bag. Params: open, tug, eyes, fingers, shadow, lamp, sway."""

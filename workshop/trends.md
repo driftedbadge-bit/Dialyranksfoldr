@@ -243,3 +243,6 @@
 
 ## 2026-12-18 19:40 UTC
 - Scan (WebSearch: viral scary-story TikTok Dec 2026 = dailydot night-shift hotel "rules" + mirror stories, TIME/AOL scary-TikTok evergreen; r/nosleep snowed-in/winter-break = Reedsy/substack prose only): no new early premise. Hotel-rules format = rules-carousel shape (paused). Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23. Sources: https://dailydot.com/dont-walk-past-the-mirror-tiktoker-shares-creepy-hotel-story-about-a-night-shift-employee-and-the-strange-rules-he-was-given https://colindevonshire.substack.com/p/snowed-in-6d2
+
+## 2026-12-18 20:40 UTC
+- Scan (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror board, dailydot cabin "figure in my room" + "secret of the mimic", newengen Christmas trends, startups.co.uk December list): evergreen/holiday, no new early premise. Mimic-voice (something copies a family member's voice) keeps showing up in viral horror = already our core twist. Our own outlier this run: Three Zips P1 351 IG views in 4 h = 2.2x median -> Part 2 now (Password slides one slot). Parked: Longest Night Dec 20-21, Santa's Note Dec 22-23. Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://dailydot.com/secret-of-the-mimic-tiktok
