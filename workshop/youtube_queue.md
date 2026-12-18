@@ -60,4 +60,5 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 52 | Flag's Up Part 1 (horror, Instagram 2026-12-17 19:31 UTC, media 18121986734088603) | videos/49-flags-up-part1.mp4 | uploaded: xDf5gryXQQY (2026-12-17 ~19:32 UTC, public, cat 24) |
 | 53 | Locked Up Tight Part 1 (horror, Instagram 2026-12-17 22:31 UTC, media 18032389556872792) | videos/50-locked-up-tight-part1.mp4 | uploaded: i3dhwWKg4GY (2026-12-17 ~22:32 UTC, public, cat 24) |
 | 54 | Only Dad Knows #3 Part 2 (horror, Instagram 2026-12-18 01:30 UTC, media 17877767154640087) | videos/37-only-dad-knows-stocking-part2.mp4 | uploaded: J6E76lA3HCI (2026-12-18 ~01:31 UTC, public, cat 24) |
+| 55 | Hearing Aids Part 1 (horror, Instagram 2026-12-18 04:33 UTC, media 18027360545955861) | videos/51-hearing-aids-part1.mp4 | uploaded: SsLOA0fWpF4 (2026-12-18 ~04:35 UTC, public, cat 24) |
 | - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |

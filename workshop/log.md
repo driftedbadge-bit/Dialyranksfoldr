@@ -1012,3 +1012,8 @@
 - ENGINE: run.py lint (DRY too) now warns (a) when the first flash lands after ~68% of the narration (rule: peak by ~60%; our recent Part 1s sit at 73-78%) and (b) when back-to-back same-scene shots carry the camera on with no new picture at the new line. README "Peak-position + camera-carry lint". Next fresh Part 1: write it with the flash by ~60%.
 - Trend scan (trends.md 03:40): no new early premise. comments_to_post: nothing added.
 - Pending Instagram (backlog): 1) videos/51-hearing-aids-part1.mp4 at the first run after ~04:21 UTC (caption + first comment in the 21:29 entry, YouTube title in the 00:29 entry); 2) videos/52-snow-angels-part1.mp4 at the first run after ~07:21 UTC (01:29 entry); 3) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Santa's Note #48 prepped (render Dec 22-23). Backlog full: next in-between runs improve, don't render new.
+
+- 2026-12-18 ~04:29 UTC run (18:29 HST Dec 17, POSTING run: last Reel ODK3 Part 2 01:30 UTC, ~180 min at start; evening Story slot).
+- 2026-12-18 04:33 UTC | Instagram | REEL | Hearing Aids Part 1 (backlog) | videos/51-hearing-aids-part1.mp4 raw@647e9c0 | media 18027360545955861, is_ai_generated false, thumb_offset 1500 | first comment 18001162095024703
+- 2026-12-18 04:34 UTC | Instagram | STORY (evening slot) | Hearing Aids Part 1 Reel (39.6 s, full Reel) | raw@647e9c0 | media 17994964575094867
+- 2026-12-18 04:35 UTC | YouTube | UPLOAD | Hearing Aids Part 1 | SsLOA0fWpF4 public cat 24, title "At 3:12, Grandma can't hear without these. So who answered? #shorts"
