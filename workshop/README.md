@@ -681,3 +681,8 @@ number the narrator says must be visible) should carry a keep box and a cam zoom
   thing must sit within ~600 px of each other: the third angel moved from x 655 to 610 to hold both (hookframe 3 passes).
 - sound `snow_swish`: arms sweeping a snow angel = band-passed brush swell (500-2500 Hz) + CC0 snow footstep pitched -4 st, every 0.7 s.
 - film2 vote icon `wake` (ring + 8 rays): "wake"/WAKE MOM choices used to fall through to the default triangle (Santa's Note too).
+
+## DRY runs print KEEP WARN (2026-12-18 02:40 UTC)
+`DRY=1 ONLY=<slug> python3 engine/run.py out` now calls film2.keep_warn() for noir stories. Before, DRY exited before plan(), so a keep box
+that couldn't fit only showed up 15 minutes into a real render (stills.py doesn't call plan() either). Checked: Hearing Aids, Longest
+Night and Snow Angels print no KEEP WARN.

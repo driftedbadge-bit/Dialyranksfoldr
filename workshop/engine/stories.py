@@ -1477,22 +1477,22 @@ AY_KEEP = (150, 670, 760, 1330)   # Dad's head + the third angel together
 ANGELS = dict(
     slug="52-snow-angels", part=1, style="noir", title="Snow Angels", series="SNOW ANGELS, PART 1", amb="winterwin", amb_map=True, end=3.0,
     choice=(("WAKE DAD", "wake"), ("SHUT THE BLINDS", "hide")), ask_foot="THE WINNER DECIDES PART 2",
-    outro="Comment one word. wake, or blinds. Follow so Part 2 lands in your feed.",
+    outro="Comment wake, or blinds. Follow for Part 2.",
     shots=[
         dict(scene="angelyard", hook="Don't look at the yard. Dad's asleep, but there's a third snow angel.", card="TWO SNOW ANGELS. NOW THREE.",
              cam=[1.3, 1.38, 0.4, 0.66], keep=AY_KEEP, sfx=["snore"], p=dict(third=1)),
         dict(scene="angelyard", text="Every first snow, Dad and I make two snow angels.", cam=[1.1, 1.22, 0.46, 0.6], sfx=["steps_snow"], p=dict()),
         dict(scene="angelyard", text="His big one... my little one.", cam=[1.6, 1.8, 0.47, 0.61], p=dict()),
-        dict(scene="angelyard", text="Then cocoa, and he falls asleep by the door.", cam=[1.7, 1.9, 0.3, 0.8], sfx=["snore"], p=dict()),
-        dict(scene="angelyard", text="Tonight there's a third angel by the fence.", cam=[1.6, 1.8, 0.68, 0.5], sfx=["tick"], p=dict(third=1)),
-        dict(scene="angelyard", text="Taller than Dad's. And no footprints going to it.", cam=[1.25, 1.4, 0.55, 0.6], p=dict(third=1)),
-        dict(scene="angelyard", text="Then the snow right outside the glass... starts to move.", cam=[1.5, 1.65, 0.49, 0.71], sfx=["snow_swish"],
+        dict(scene="angelyard", text="Then he falls asleep by the door.", cam=[1.7, 1.9, 0.3, 0.8], sfx=["snore"], p=dict()),
+        dict(scene="angelyard", text="Tonight there's a third, by the fence.", cam=[1.6, 1.8, 0.68, 0.5], sfx=["tick"], p=dict(third=1)),
+        dict(scene="angelyard", text="Taller than Dad's. No footprints to it.", cam=[1.25, 1.4, 0.55, 0.6], p=dict(third=1)),
+        dict(scene="angelyard", text="Then the snow by the glass... moves.", cam=[1.5, 1.65, 0.49, 0.71], sfx=["snow_swish"],
              p=dict(third=1, stir=[0, 1], fourth=[0, 0.35])),
         dict(scene="angelyard", text="A fourth angel... something's still lying in it.", cam=[1.3, 1.5, 0.49, 0.7], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(third=1, fourth=1, lying=[0.3, 1], eyes=1, sweep=0.6)),
         dict(scene="angelyard", text="Its arms are still *sweeping.*", cam=[1.7, 1.9, 0.49, 0.71], fx=["red"], sfx=["snow_swish"],
              p=dict(third=1, fourth=1, lying=1, eyes=1, sweep=1, sit=[0, 0.4])),
-        dict(scene="angelyard", text="Wake Dad up... or shut the blinds?", cam=[1.3, 1.34, 0.4, 0.66], keep=AY_KEEP, fx=["red"], sfx=["snore"],
+        dict(scene="angelyard", text="Wake Dad... or shut the blinds?", cam=[1.3, 1.34, 0.4, 0.66], keep=AY_KEEP, fx=["red"], sfx=["snore"],
              p=dict(third=1, fourth=1, lying=1, eyes=1, sweep=0.4, sit=0.4), hold=0.4),
     ])
 

@@ -41,6 +41,8 @@ for S in STORIES:
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
+    if os.environ.get("DRY") and S.get("style") == "noir":
+        import film2; film2.keep_warn(S)   # 2026-12-18 02:40: DRY never reached plan(), so KEEP WARN only showed in a full render
     if os.environ.get("DRY"): print("voice ok:", S["slug"], len(lines), "lines,", words, "words, est %.1f s total" % est); continue
     if S.get("style") == "noir":
         from film2 import render       # engine v2 (cinematic noir + word-by-word captions): use for every new Reel
