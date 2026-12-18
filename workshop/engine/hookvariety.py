@@ -109,6 +109,40 @@ def reel_len(slug, part):
         return None
 
 
+def _pct(v):
+    ps = [p for _, p in v if p]
+    return sum(ps) / len(ps) if ps else 0.0
+
+
+def hold_check(full, agg, min_n=3, gap=5.0):
+    """2026-12-18 14:40: flag PREPPED / not-yet-posted Reels whose hook formula holds clearly worse than the best
+    proven formula (n >= min_n; the catch-all 'other' is not a formula, so it is never 'best'). 'Not yet posted' = its videos/<slug>-partN.mp4 is not in youtube_queue.md.
+    Why: One More Log was prepped with 'only-knows' (29.8 % avg watch, n=4) while 'dont-asleep-but' holds 36.3 %
+    (n=5); the table was printed but nothing pointed at the upcoming Reel, so the weaker hook could ship unnoticed."""
+    q = os.path.join(os.path.dirname(__file__), "..", "youtube_queue.md")
+    posted = open(q).read() if os.path.exists(q) else ""
+    proven = {f: _pct(v) for f, v in (agg or {}).items() if len(v) >= min_n and not f.endswith("-sentence") and f != "other"}
+    if not proven:
+        return []
+    best_f = max(proven, key=proven.get)
+    flags = []
+    print(f"\nHOLD CHECK (upcoming Reels vs best proven formula '{best_f}' {proven[best_f]:.1f} %):")
+    for slug, part, hook, _, _ in full[-10:]:  # only the recent tail; old stories may sit under other file names
+        if f"videos/{slug}-part{part}.mp4" in posted:
+            continue
+        f = formula(hook)
+        mine = proven.get(f)
+        if mine is None:
+            verdict = "untested formula (n<%d) - fine as a test" % min_n
+        elif proven[best_f] - mine >= gap:
+            verdict = f"WEAK HOLD {mine:.1f} % (-{proven[best_f]-mine:.1f}) - try a '{best_f}' alternate if it scores 75+"
+            flags.append(slug)
+        else:
+            verdict = f"ok {mine:.1f} %"
+        print(f"  P{part} {slug:28s} {f:16s} {verdict}")
+    return flags
+
+
 def main(argv):
     import stories
     full = [(st.get("slug", "?"), st.get("part", 1), hook_of(st), scene_of(st), who_of(hook_of(st) + " " + " ".join(sh.get("say", "") for sh in st.get("shots", [])[:2])))
@@ -129,7 +163,8 @@ def main(argv):
             break
         streak += 1
     print(f"\nPart 1 streak: {streak} in a row with '{streak_f}'")
-    holds()
+    agg = holds()
+    hold_check(full, agg)
     if len(argv) > 1:
         cand = argv[1]
         f = formula(cand)

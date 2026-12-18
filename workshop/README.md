@@ -747,3 +747,11 @@ at half res) and shaded from the key light (`_ft_relief`: faces turned up get a 
 shadow, Laplacian darkening where the cloth stretches). First pass multiplied the red plaid and blew highlights orange -> now additive
 neutral highlights + multiplicative shadows only. Stills lesson: the hook card sits over the top third, so the face had to move down
 (FT_FACE y 660 -> 800) to keep the eyes readable in frame 1. Bulb bodies are drawn in one PIL layer (37 layers made a frame 1.1 s).
+
+## hookvariety HOLD CHECK (2026-12-18 14:40 UTC)
+`python3 engine/hookvariety.py` now ends with a HOLD CHECK: every recent story whose videos/<slug>-partN.mp4 is not yet in
+youtube_queue.md (= prepped/rendered, not posted) is compared with the best PROVEN hook formula (n >= 3 in holds.csv; the
+catch-all 'other' never counts as best). A gap of 5+ points of avg-watch % prints WEAK HOLD with the formula to try. Untested
+formulas (n < 3) print "fine as a test". Run holdsync first so the means are fresh. First result: One More Log (#55, only-knows
+29.8 %) flagged vs dont-asleep-but 36.3 %. Kept for now: the honest dont-asleep-but version ("Grandpa's asleep") would contradict
+the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (93.8 hookscore) classify as dont-other (28.3 %, worse).
