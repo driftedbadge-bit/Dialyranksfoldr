@@ -770,3 +770,9 @@ the empty-chair proof in frame 1, and the "Don't open the stove..." alternates (
 - voice.py: "bowed his head / it bowed low" = bˈWd (was bow-tie bˈOd); "console her / tried to console" = kənsˈOl (was the noun).
   Nouns ("the console", "bowed legs", "the bows on the gifts") unchanged.
 - eyescheck.norm splits whisper's glued "3am"/"1:40am" into number + am (false FAIL on "three AM").
+
+## "read" after aux + subject (2026-12-18 17:45 UTC)
+- voice.py now passes the word two back (`_PREV2`, set in phonemize) to heteronym rules. "read" right after a subject/object that follows
+  an auxiliary or causative ("Will you read it?", "Did Mom read the note?", "Let her read it", "make you read") = present rˈid (was the
+  past rˈɛd because the subject sat right before it). Plain past ("Mom read the note out loud") unchanged. 3 cases added to voice_test.py
+  (23/23 pass); voice_audit clean. Santa's Note #48 DRY re-read: 10 lines / 62 words / ~34.6 s, all words right.

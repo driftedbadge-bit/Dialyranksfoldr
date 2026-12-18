@@ -154,6 +154,9 @@ def _entry(e, pos=None):
 
 # heteronyms: pick the reading from the neighbouring words (no tagger available offline)
 SUBJ = {"i", "you", "we", "they", "he", "she", "it", "dad", "mom", "who", "grandma", "grandpa", "nobody", "someone", "something"}
+INV_AUX = {"do", "does", "did", "will", "would", "can", "could", "should", "shall", "may", "might", "let", "make", "makes", "made", "help", "watch", "won't", "don't", "didn't", "can't"}
+OBJ = {"me", "him", "her", "us", "them"}
+_PREV2 = [""]  # word two back, set by phonemize() for rules that need it
 AUX = {"to", "will", "would", "can", "could", "should", "must", "don't", "didn't", "won't", "can't", "please", "let", "never", "just", "slowly", "quickly"}
 DET = {"the", "a", "your", "his", "her", "my", "their", "its", "it", "them", "him", "me", "us", "that", "this", "every", "up", "in", "behind", "off"}
 LIVE_ADJ_NEXT = {"camera", "cameras", "feed", "stream", "streams", "wire", "wires", "broadcast", "footage", "bait", "audience", "music",
@@ -167,6 +170,9 @@ NOUN_S_PREV = {"the", "a", "her", "his", "my", "your", "cold", "strong", "high",
 
 def _hetero(lw, prev, nxt):
     if lw == "read":
+        # 2026-12-18 17:45 UTC: inverted questions / causatives ("Will you read it?", "Did Mom read the note?", "let her read it",
+        # "make you read") were read as the past (red) because the subject sits right before "read" -> present after aux + subject
+        if prev in SUBJ | OBJ and _PREV2[0] in AUX | INV_AUX: return None
         if prev in PAST or nxt in {"it", "that", "the", "page", "aloud", "out"} and prev in SUBJ: return ["VBD"]
         return None
     if lw == "close":
@@ -308,6 +314,7 @@ def phonemize(text):
             out.append(tok); continue
         prev = words[i - 1] if i and toks[i - 1][0].isalpha() else ""
         nxt = words[i + 1] if i + 1 < len(toks) and toks[i + 1][0].isalpha() else ""
+        _PREV2[0] = words[i - 2] if i > 1 and toks[i - 2][0].isalpha() and prev else ""
         p = None if tok.lower() in PRON else _function(tok, prev, nxt)
         if p is None: p = _word(tok, prev, nxt)
         if p is None:  # spell it out letter by letter as a last resort, and remember it so run.py can refuse to render
