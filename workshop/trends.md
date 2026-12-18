@@ -251,3 +251,5 @@
 - Scan (WebSearch viral horror shorts Dec 2026: TIME/avclub/buzzfeed evergreen, virlo horror board, hooked.so, dailydot hotel-rules, bloody-disgusting viral shorts; "true train horror stories" compilations = evergreen, no family-ritual angle): no new early premise. Holiday-travel overnight train + Dad's knock ritual = uncrowded -> #57 Night Train (Three Zips spin-off, Dec 19). Parked: Longest Night Dec 20-21, Santa's Note Dec 22-23. Sources: https://virlo.ai/agents/horror-storytelling-gn4j9q https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/
 
 - 2026-12-18 22:50 UTC scan: horror-short roundups + Christmas ghost-story podcasts only; no new rising premise. Seasonal: Christmas Eve story (Santa's Note #48) stays planned for Dec 22-23.
+
+- 2026-12-18 23:40 UTC scan: virlo horror board, bloody-disgusting viral horror shorts, startups.co.uk December list, kineclip/miraflow/flowshorts AI horror guides, whatsleepsbeneath = evergreen/holiday only. No new early premise. Lane unchanged: winter/Christmas family-ritual stories; Longest Night Dec 20-21, Santa's Note Dec 22-23.

@@ -6709,18 +6709,40 @@ def _tr_glass(img, P, t, lv):
     if sv > 0.01:
         e = min(1, sv); g = max(0.0, (e - 0.3) / 0.7); g = g * g * (3 - 2 * g)
         lay = Image.new("L", (gx1 - gx0, gy1 - gy0), 0); d = ImageDraw.Draw(lay)
-        w = gx1 - gx0; cx = w * 0.5 + 8 * math.sin(t * 0.6) * g
+        w = gx1 - gx0; cx = w * 0.5 + 8 * math.sin(t * 0.6) * g - 34 * P.get("fingers", 0.0)   # steps left so the pressed hand has lit frost
         # it gets TALLER, not wider: the head rises out of the top of the glass on a long neck, the shoulders stay narrower than
         # the glass so lit frost stays visible on both sides (the shape reads at phone size instead of turning the glass black)
         hr = 44 + 4 * g; hy = 170 - 270 * g
-        neck = 30 + 70 * g; shy = hy + hr + neck; sw = 108 - 18 * g
+        neck = 30 + 70 * g; shy = hy + hr + neck; sw = 108 - 30 * g
         d.ellipse((cx - hr * 0.82, hy - hr, cx + hr * 0.82, hy + hr), fill=255)
         d.rectangle((cx - 15 - 3 * (1 - g), hy + hr * 0.6, cx + 15 + 3 * (1 - g), shy + 10), fill=255)          # neck (long when tall)
-        d.polygon([(cx - 22, shy - 4), (cx + 22, shy - 4), (cx + sw - 30, shy + 14), (cx + sw, shy + 60), (cx + sw - 10, 520), (cx - sw + 10, 520),
-                   (cx - sw, shy + 60), (cx - sw + 30, shy + 14)], fill=255)
-        d.ellipse((cx - sw - 4, shy + 4, cx - sw + 56, shy + 100), fill=255); d.ellipse((cx + sw - 56, shy + 4, cx + sw + 4, shy + 100), fill=255)   # round shoulders
-        if g > 0.05:   # one long arm hangs far too low past the panel
-            d.line((cx - sw + 8, shy + 50, cx - sw - 4, 520), fill=255, width=int(18 + 6 * g))
+        # sloped shoulders (a long drop from the neck, not a box) and a torso that narrows to the waist; when tall the
+        # shoulders droop further so the figure reads thin and wrong instead of a block
+        sd = 34 + 40 * g; tw = sw - 26 - 18 * g
+        pts = [(cx - 18, shy - 6), (cx + 18, shy - 6)]
+        for k in range(1, 7):   # a smooth curve neck -> shoulder point (eased, so no corner)
+            u = k / 6; e2 = 1 - (1 - u) ** 2
+            pts.append((cx + 18 + (sw - 18) * u, shy - 6 + sd * e2))
+        pts += [(cx + sw - 4, shy + sd + 40), (cx + tw, shy + sd + 150), (cx + tw - 6, 520), (cx - tw + 6, 520), (cx - tw, shy + sd + 150), (cx - sw + 4, shy + sd + 40)]
+        for k in range(6, 0, -1):
+            u = k / 6; e2 = 1 - (1 - u) ** 2
+            pts.append((cx - 18 - (sw - 18) * u, shy - 6 + sd * e2))
+        d.polygon(pts, fill=255)
+        if g > 0.05:   # one long arm hangs far too low, apart from the body (a sliver of lit frost between them)
+            ax = cx - sw - 6; d.line((cx - sw + 6, shy + sd + 10, ax, 520), fill=255, width=int(16 + 4 * g))
+        # fingers: a long hand pressed FLAT on the glass, high on the right (sharp, it's touching the frost)
+        fg = P.get("fingers", 0.0)
+        if fg > 0.01:
+            hx, hy2 = cx + sw + 52, max(130, shy + 90); spread = (0.75 + 0.25 * fg)
+            d.line((cx + sw - 14, shy + sd + 40, hx, hy2 + 60), fill=int(255 * fg), width=18)           # forearm up to the palm
+            d.ellipse((hx - 26, hy2 + 14, hx + 26, hy2 + 70), fill=int(255 * fg))                         # palm
+            for k, ang in enumerate((-50, -22, 0, 22, 62)):
+                L = (118 if 0 < k < 4 else 74) * spread * (0.6 + 0.4 * fg)
+                a = math.radians(ang - 90)
+                bx, by = hx + 22 * math.cos(a), hy2 + 40 + 22 * math.sin(a)
+                ex, ey = bx + L * math.cos(a), by + L * math.sin(a)
+                d.line((bx, by, ex, ey), fill=int(255 * fg), width=11)
+                d.ellipse((ex - 6, ey - 6, ex + 6, ey + 6), fill=int(255 * fg))                            # pressed fingertip
         # the knuckle: a fist raised beside the head (in the lit frost) that taps the ritual rhythm tap tap... tap (2 s cycle)
         kn = P.get("knuckle", 0.0)
         if kn > 0.01:

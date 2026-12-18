@@ -1679,9 +1679,9 @@ TRAIN = dict(
         dict(scene="train", say="Tickets, please.", voice="dad", cam=[1.5, 1.6, 0.42, 0.45], p=dict(dad=1, shadow=[0.3, 0.5])),
         dict(scene="train", text="A shadow fills the frosted glass...", cam=[1.15, 1.3, 0.45, 0.45], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(dad=1, shadow=[0.5, 1])),
-        dict(scene="train", text="way too tall for the hallway.", cam=[1.6, 1.75, 0.45, 0.3], fx=["red"], sfx=["creak"], p=dict(dad=1, shadow=1)),
-        dict(scene="train", text="And Dad's still snoring below me.", cam=[1.9, 2.1, 0.6, 0.8], fx=["red"], sfx=["snore"], p=dict(dad=1, shadow=1)),
-        dict(scene="train", text="Then the handle turns...", cam=[2.0, 2.2, 0.62, 0.5], fx=["red"], p=dict(dad=1, shadow=1, handle=[0, 1])),
+        dict(scene="train", text="way too tall for the hallway.", cam=[1.6, 1.75, 0.45, 0.3], fx=["red"], sfx=["creak"], p=dict(dad=1, shadow=1, fingers=[0, 1])),
+        dict(scene="train", text="And Dad's still snoring below me.", cam=[1.9, 2.1, 0.6, 0.8], fx=["red"], sfx=["snore"], p=dict(dad=1, shadow=1, fingers=1)),
+        dict(scene="train", text="Then the handle turns...", cam=[2.0, 2.2, 0.62, 0.5], fx=["red"], p=dict(dad=1, shadow=1, fingers=1, handle=[0, 1])),
         dict(scene="train", text="Answer it... or stay quiet?", cam=[1.3, 1.34, 0.45, 0.55], keep=TR_KEEP, fx=["red"],
              p=dict(dad=1, shadow=0.8, handle=1), hold=0.4),
     ])
