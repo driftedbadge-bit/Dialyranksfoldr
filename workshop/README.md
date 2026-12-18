@@ -670,3 +670,14 @@ number the narrator says must be visible) should carry a keep box and a cam zoom
 
 ## Hook sentence count (2026-12-18 00:40 UTC)
 `engine/hookvariety.py "<hook>"` now also counts spoken sentences (each `.` `?` `!` = a full stop the narrator pauses on; `...` doesn't count) and exits 2 on 3+. The holds table now ranks by sentence count too. Why: our two 3-sentence Part 1 hooks (Flag's Up 10.3 s, Locked Up Tight 6.1 s avg watch, our worst) held far below the 2-sentence ones (mean 14.4 s, n=16). Each full stop is a pause inside the first 2 s, where viewers swipe. Merge a timestamp into the sentence ("At 3:12, Grandma can't hear without these. So who answered you?" instead of "3:12 AM. Grandma ... . Something ...").
+
+## Back-yard snow-angel scene `angelyard` + snow_swish + wake icon (Reel 52 Snow Angels, 2026-12-18 01:50 UTC)
+- noir `angelyard`: the back yard through a frosted sliding glass door from behind Dad's recliner. Eave floodlight = the yard key
+  (cool cone + pool), low warm table lamp = rim on the back of Dad's head (snore bob 3.2 s), cocoa mug with steam, blinds stack at
+  the left edge, frost noise cached from the glass corners, snow particles only inside the glass. Snow angels are perspective
+  imprints (`_ay_angel`: hollow in shadow + crisp inner edge + lit far wall); params third / fourth / stir / lying / sweep / sit / eyes.
+  Anything drawn in the yard is clipped at the door frame (rows below the glass restored from the cache), so nothing spills into the room.
+- Staging lesson (again): frame 1 is the BASE hook zoom; at cam 1.3 the view is ~690 px wide, so the parent (x 232) and the impossible
+  thing must sit within ~600 px of each other: the third angel moved from x 655 to 610 to hold both (hookframe 3 passes).
+- sound `snow_swish`: arms sweeping a snow angel = band-passed brush swell (500-2500 Hz) + CC0 snow footstep pitched -4 st, every 0.7 s.
+- film2 vote icon `wake` (ring + 8 rays): "wake"/WAKE MOM choices used to fall through to the default triangle (Santa's Note too).

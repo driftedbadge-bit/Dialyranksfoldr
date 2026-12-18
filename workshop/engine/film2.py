@@ -228,6 +228,11 @@ def icon(d, kind, cx, cy, s, col=WHITE):
         d.line((cx - 30 * s, cy, cx + 26 * s, cy), fill=col, width=int(8 * s)); d.polygon([(cx + 34 * s, cy), (cx + 10 * s, cy - 20 * s), (cx + 10 * s, cy + 20 * s)], fill=col)
     elif kind == "eye":
         d.ellipse((cx - 34 * s, cy - 18 * s, cx + 34 * s, cy + 18 * s), outline=col, width=int(6 * s)); d.ellipse((cx - 10 * s, cy - 10 * s, cx + 10 * s, cy + 10 * s), fill=col)
+    elif kind == "wake":   # 2026-12-18: a little rising sun (ring + 8 rays) = "wake him up" (was falling through to the triangle)
+        d.ellipse((cx - 16 * s, cy - 16 * s, cx + 16 * s, cy + 16 * s), outline=col, width=int(6 * s))
+        for k in range(8):
+            an = k * math.pi / 4
+            d.line((cx + math.cos(an) * 24 * s, cy + math.sin(an) * 24 * s, cx + math.cos(an) * 36 * s, cy + math.sin(an) * 36 * s), fill=col, width=int(6 * s))
     elif kind == "hand":
         d.rounded_rectangle((cx - 26 * s, cy - 6 * s, cx + 26 * s, cy + 34 * s), 10, fill=col)
         for i in range(4): d.rounded_rectangle((cx - 26 * s + i * 14 * s, cy - 34 * s, cx - 16 * s + i * 14 * s, cy), 5, fill=col)
@@ -418,7 +423,7 @@ def encoder(path):
 # and the story's amb is the fallback. Returns a plain kind string when nothing changes (old renders sound identical).
 SCENE_AMB = {"landline": "house", "kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
              "pond": "ice", "polar": "wind", "desert": "wind", "sky": "night", "snowyard": "wind", "driveway": "night", "porch": "night",
-             "gamer": "room", "candle": "storm", "tree": "house", "fogwindow": "winterwin", "stairwell": "house", "advent": "house", "backseat": "car", "musicbox": "bedroom", "hearth": "fire", "shanty": "ice", "lockup": "house", "guestroom": "house"}
+             "gamer": "room", "candle": "storm", "tree": "house", "fogwindow": "winterwin", "stairwell": "house", "advent": "house", "backseat": "car", "musicbox": "bedroom", "hearth": "fire", "shanty": "ice", "lockup": "house", "guestroom": "house", "angelyard": "winterwin"}
 KEEP_AMB = {"black", "face", "eye", "herohead", "phone", "photos", "videocall", "book"}
 def amb_segments(story, P):
     base = story.get("amb", "bedroom"); segs = []; cur = base

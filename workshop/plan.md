@@ -135,3 +135,7 @@ beige hearing aids big in frame 1 next to the bed edge). Hooks: timestamp "3:12 
 just answered you." 93.8 STRONG (use; formula timestamp, rotates off only-knows) / dont-other "Don't whisper for Grandma. Her
 hearing aids are on your nightstand." 83.0 / other 64.8. Card: GRANDMA CAN'T HEAR. WHO ANSWERED?
 Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand comes from) must both hold at hook zoom 1.3 under the card.
+
+## 2026-12-18 01:50 UTC queue update
+1. Hearing Aids P1 (#51, rendered): first run after ~04:21 UTC. 2. Snow Angels P1 (#52, PREPPED: ODK3-shape spin-off, new `angelyard` scene, hook dont-asleep-but 83.0): render at the 04:29 run, post ~07:21 UTC. Vote WAKE DAD / SHUT THE BLINDS.
+3. Longest Night P1 (rendered, HELD for Dec 20-21). 4. Santa's Note #48 prepped (render Dec 22-23). 5. Any Part 2 whose vote moves first (ODK3 P2 HIDE AGAIN / WAKE DAD now live).

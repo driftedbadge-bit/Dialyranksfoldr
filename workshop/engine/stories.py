@@ -1467,4 +1467,33 @@ ODK4P2 = dict(
         dict(scene="mantel", text="Hide it again... or wake Dad?", cam=[1.3, 1.36, 0.5, 0.48], keep=MANTEL5, fx=["red"], p=dict(s5=1, wig=0.7, tag=1, hall_eyes=[1, 0.6]), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2]
+# 52 Snow Angels, Part 1 (2026-12-18 01:50 UTC; spin-off in the ODK3 shape per the 2x rule: Dad's holiday ritual + one too many).
+# New location: the back yard through a frosted sliding glass door, behind Dad asleep in his recliner (new noir scene `angelyard`).
+# Ritual: every first snow, you and Dad make two snow angels (his big one, your little one), then cocoa, and he falls asleep in his
+# chair by the back door. Tonight there's a third angel by the fence: taller than Dad's, no footprints to it. Then the snow right
+# outside the glass moves... FLASH: a fourth angel, something grey still lying in it, arms still sweeping. Hook formula dont-asleep-but
+# (hookscore 83.0, 2 sentences; alternates only-knows 80.8 / 78.0). Vote WAKE DAD / SHUT THE BLINDS. Loops to the yard + Dad.
+AY_KEEP = (150, 670, 760, 1330)   # Dad's head + the third angel together
+ANGELS = dict(
+    slug="52-snow-angels", part=1, style="noir", title="Snow Angels", series="SNOW ANGELS, PART 1", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("WAKE DAD", "wake"), ("SHUT THE BLINDS", "hide")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment one word. wake, or blinds. Follow so Part 2 lands in your feed.",
+    shots=[
+        dict(scene="angelyard", hook="Don't look at the yard. Dad's asleep, but there's a third snow angel.", card="TWO SNOW ANGELS. NOW THREE.",
+             cam=[1.3, 1.38, 0.4, 0.66], keep=AY_KEEP, sfx=["snore"], p=dict(third=1)),
+        dict(scene="angelyard", text="Every first snow, Dad and I make two snow angels.", cam=[1.1, 1.22, 0.46, 0.6], sfx=["steps_snow"], p=dict()),
+        dict(scene="angelyard", text="His big one... my little one.", cam=[1.6, 1.8, 0.47, 0.61], p=dict()),
+        dict(scene="angelyard", text="Then cocoa, and he falls asleep by the door.", cam=[1.7, 1.9, 0.3, 0.8], sfx=["snore"], p=dict()),
+        dict(scene="angelyard", text="Tonight there's a third angel by the fence.", cam=[1.6, 1.8, 0.68, 0.5], sfx=["tick"], p=dict(third=1)),
+        dict(scene="angelyard", text="Taller than Dad's. And no footprints going to it.", cam=[1.25, 1.4, 0.55, 0.6], p=dict(third=1)),
+        dict(scene="angelyard", text="Then the snow right outside the glass... starts to move.", cam=[1.5, 1.65, 0.49, 0.71], sfx=["snow_swish"],
+             p=dict(third=1, stir=[0, 1], fourth=[0, 0.35])),
+        dict(scene="angelyard", text="A fourth angel... something's still lying in it.", cam=[1.3, 1.5, 0.49, 0.7], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(third=1, fourth=1, lying=[0.3, 1], eyes=1, sweep=0.6)),
+        dict(scene="angelyard", text="Its arms are still *sweeping.*", cam=[1.7, 1.9, 0.49, 0.71], fx=["red"], sfx=["snow_swish"],
+             p=dict(third=1, fourth=1, lying=1, eyes=1, sweep=1, sit=[0, 0.4])),
+        dict(scene="angelyard", text="Wake Dad up... or shut the blinds?", cam=[1.3, 1.34, 0.4, 0.66], keep=AY_KEEP, fx=["red"], sfx=["snore"],
+             p=dict(third=1, fourth=1, lying=1, eyes=1, sweep=0.4, sit=0.4), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS]

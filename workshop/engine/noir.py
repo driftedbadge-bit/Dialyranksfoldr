@@ -5709,10 +5709,195 @@ def sc_guestroom(P, t):
     return img
 
 
+
+# ------------------------------------------------------------------ 52 Snow Angels (2026-12-18 01:50 UTC): Dad's first-snow ritual
+# The back yard at night through a frosted sliding glass door, seen from behind Dad's recliner (he's asleep in it, cocoa on the
+# armrest). Outside: one floodlight on the eave (the key for the yard: cool-white cone on the snow), a picket fence, pines, falling
+# snow. Two snow angels (Dad's big one + your little one) with footprints from the door; a THIRD tall thin angel by the fence with
+# no footprints; later a FOURTH right outside the glass with something grey still lying in it, arms sweeping. Inside: a low warm
+# table lamp (rim on Dad's face), bunched vertical blinds at the left edge of the door (the vote: shut the blinds).
+AY_GLASS = (70, 180, 830, 1240)   # glass rect (x0, y0, x1, y1)
+AY_FLOOD = (782, 232)             # floodlight on the eave
+AY_A1 = (300, 960, 1.15)          # Dad's angel (cx, cy, scale)
+AY_A2 = (540, 995, 0.70)          # your angel
+AY_A3 = (610, 792, 0.95)          # the third (tall, by the fence)
+AY_A4 = (440, 1150, 1.65)         # the fourth (right outside the glass)
+AY_DAD = (232, 1262)              # Dad's head centre
+_AY_CACHE = {}
+
+def _ay_angel_polys(cx, cy, s, sx=1.0, sy=1.0, wing=0.0):
+    """Snow-angel imprint polygons in perspective (looking down ~35 deg). wing = extra sweep angle (radians) of the wing fans."""
+    P_ = lambda u, v: (cx + u * s * sx, cy + v * s * sy * 0.58)
+    out = []
+    for side in (-1, 1):
+        fan = [P_(side * 14, -58)]
+        for k in range(9):
+            a = math.radians(-80 + k * 14) - wing
+            fan.append(P_(side * (14 + 82 * math.cos(a)), -58 + 70 * math.sin(a)))
+        fan.append(P_(side * 18, -14))
+        out.append(fan)
+    out.append([P_(-20, -62), P_(20, -62), P_(26, -22), P_(64, 78), P_(30, 92), P_(-30, 92), P_(-64, 78), P_(-26, -22)])   # body + skirt
+    hx, hy = P_(0, -86); r = 20 * s * sx; ry = 20 * s * sy * 0.58
+    return out, (hx - r, hy - ry, hx + r, hy + ry)
+
+def _ay_angel(img, cx, cy, s, a, sx=1.0, sy=1.0, wing=0.0):
+    if a <= 0.01: return
+    polys, head = _ay_angel_polys(cx, cy, s, sx, sy, wing)
+    def draw(d, c, dx=0, dy=0):
+        for p in polys: d.polygon([(x + dx, y + dy) for x, y in p], fill=c)
+        d.ellipse((head[0] + dx, head[1] + dy, head[2] + dx, head[3] + dy), fill=c)
+    shapes(img, lambda d: draw(d, (34, 44, 76, 255)), alpha=0.75 * a, blur=4)                    # the hollow (in shadow)
+    add_layer(img, lambda d: draw(d, (90, 100, 130), 0, 5), 0.10 * a, blur=6)                    # lit far wall of the hollow
+    shapes(img, lambda d: draw(d, (40, 52, 86, 255), 0, -3), alpha=0.55 * a, blur=2.5)          # crisp inner edge
+
+def _ay_static():
+    if "s" in _AY_CACHE: return _AY_CACHE["s"]
+    img = canvas((8, 10, 20), (12, 10, 12))
+    gx0, gy0, gx1, gy1 = AY_GLASS
+    out = canvas((6, 10, 26), (64, 74, 104))[gy0:gy1, gx0:gx1]                                  # sky -> snow gradient
+    img[gy0:gy1, gx0:gx1] = out
+    def land(d):
+        rng = np.random.default_rng(52)
+        for i in range(16):                                                                     # pines behind the fence
+            x = rng.uniform(gx0 - 40, gx1 + 40); h = rng.uniform(220, 420)
+            d.polygon([(x, 660 - h), (x - h * 0.26, 680), (x + h * 0.26, 680)], fill=(5, 8, 16, 255))
+        d.rectangle((gx0, 680, gx1, gy1), fill=(70, 80, 110, 255))                              # snow
+    shapes(img, land, blur=1.2)
+    img[680:gy1, gx0:gx1] *= np.linspace(0.75, 1.1, gy1 - 680, dtype=np.float32)[:, None, None]
+    def fence(d):
+        d.rectangle((gx0, 698, gx1, 708), fill=(26, 26, 34, 255)); d.rectangle((gx0, 734, gx1, 742), fill=(26, 26, 34, 255))
+        for x in range(gx0 + 10, gx1, 34):
+            d.polygon([(x, 760), (x, 684), (x + 6, 674), (x + 12, 684), (x + 12, 760)], fill=(30, 30, 40, 255))
+    shapes(img, fence, blur=1.0)
+    shapes(img, lambda d: [d.rectangle((x, 674, x + 12, 680), fill=(200, 210, 235, 255)) for x in range(gx0 + 10, gx1, 34)], alpha=0.55, blur=1.2)   # snow caps on the pickets
+    shapes(img, lambda d: d.rectangle((gx0, 756, gx1, 772), fill=(80, 90, 120, 255)), alpha=0.8, blur=4)   # drift along the fence foot
+    # footprints from the door to Dad's angel and to yours (none to the third)
+    def prints(d, x0, y0, x1, y1, n):
+        for i in range(n):
+            u = (i + 0.5) / n; x = x0 + (x1 - x0) * u + (9 if i % 2 else -9); y = y0 + (y1 - y0) * u
+            w = 7 + 7 * u; h = 3 + 3 * u
+            d.ellipse((x - w, y - h, x + w, y + h), fill=(30, 38, 66, 255))
+    shapes(img, lambda d: (prints(d, 300, 1030, 420, 1236, 9), prints(d, 540, 1040, 470, 1236, 7)), alpha=0.7, blur=1.4)
+    # frost creeping in from the glass corners (fixed noise)
+    rng = np.random.default_rng(53)
+    fr = np.zeros((CH, CW), np.float32)
+    for (cx, cy) in ((gx0, gy0), (gx1, gy0), (gx0, gy1), (gx1, gy1), (450, gy1)):
+        for _ in range(140):
+            r = abs(rng.normal(0, 120)); a = rng.uniform(0, 2 * math.pi)
+            x = int(cx + math.cos(a) * r); y = int(cy + math.sin(a) * r * 0.8)
+            cv2.circle(fr, (x, y), int(rng.uniform(3, 14)), float(rng.uniform(0.3, 1.0)), -1)
+    fr = cv2.GaussianBlur(fr, (0, 0), 5); m = np.zeros_like(fr); m[gy0:gy1, gx0:gx1] = 1
+    img += (np.clip(fr, 0, 1) * m)[..., None] * np.array((0.20, 0.24, 0.30), np.float32)
+    # door frame + slider mullion + floor track, bunched blinds at the left edge
+    def frame(d):
+        d.rectangle((gx0 - 30, gy0 - 30, gx1 + 30, gy0), fill=(20, 16, 16, 255)); d.rectangle((gx0 - 30, gy1, gx1 + 30, gy1 + 26), fill=(20, 16, 16, 255))
+        d.rectangle((gx0 - 30, gy0 - 30, gx0, gy1 + 26), fill=(20, 16, 16, 255)); d.rectangle((gx1, gy0 - 30, gx1 + 30, gy1 + 26), fill=(20, 16, 16, 255))
+        d.rectangle((440, gy0, 462, gy1), fill=(24, 20, 20, 255)); d.rectangle((430, 660, 436, 760), fill=(60, 56, 50, 255))   # mullion + handle
+        d.rectangle((0, gy1 + 26, CW, CH), fill=(14, 11, 12, 255))
+    shapes(img, frame, blur=1.0)
+    shapes(img, lambda d: [d.rectangle((18 + k * 13, 140, 30 + k * 13, 1260), fill=(30 + 4 * (k % 2), 28, 30, 255)) for k in range(6)], blur=1.2)   # blinds stack
+    add_layer(img, lambda d: [d.line((30 + k * 13, 150, 30 + k * 13, 1250), fill=(255, 170, 110), width=1) for k in range(6)], 0.10, blur=1.0)
+    _AY_CACHE["s"] = img
+    return img
+
+def _ay_flood(img, P, t):
+    fx, fy = AY_FLOOD; lv = P.get("flood", 1.0) * (0.98 + 0.02 * math.sin(t * 7))
+    glow(img, fx, fy, 16, (240, 245, 255), 1.6 * lv); glow(img, fx, fy, 70, (170, 190, 240), 0.35 * lv)
+    glow(img, 520, 980, 330, (150, 170, 220), 0.20 * lv, sy=0.55)                               # the pool on the snow
+    add_layer(img, lambda d: d.polygon([(fx - 8, fy), (fx + 8, fy), (760, 1240), (200, 1240)], fill=(70, 80, 110)), 0.10 * lv, blur=40)   # cone through the falling snow
+
+def _ay_lying(img, P, t):
+    """lying 0..1: something grey lying on its back in the fourth angel, arms sweeping the wings (sweep 0..1), eyes 0..1, sit 0..1 (head
+    and shoulders lift toward the glass)."""
+    a = P.get("lying", 0.0)
+    if a <= 0.01: return
+    cx, cy, s = AY_A4; st = P.get("sit", 0.0); st = st * st * (3 - 2 * st)
+    hx, hy = cx, cy - 50 * s * 0.58 - 40 * st; hr = 22 + 10 * st
+    body = _pt_tube([((cx, hy + 18), (cx + 2, hy + 40), (cx - 2, cy + 10), (cx, cy + 62), 34 + 4 * st, 26)], 30)
+    sw = P.get("sweep", 0.0) * math.sin(t * 2 * math.pi / 1.4)
+    arms = []
+    for side in (-1, 1):
+        ang = math.radians(-35 + 30 * sw) if side > 0 else math.radians(-145 - 30 * sw)
+        sx_, sy_ = cx + side * 26, hy + 40
+        sx_, sy_ = cx + side * 30, hy + 30
+        ex, ey = sx_ + side * abs(math.cos(ang)) * 150, sy_ + math.sin(ang) * 60 + 30
+        arms.append(_pt_tube([((sx_, sy_), (sx_ + side * 50, sy_ + 4), (ex - side * 40, ey + 4), (ex, ey), 11, 6)], 24))
+    def sil(d, c, g):
+        for tube in [body] + arms:
+            for x, y, r in tube:
+                r = r + g; d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        d.ellipse((hx - hr - g, hy - hr * 1.2 - g, hx + hr + g, hy + hr * 1.1 + g), fill=c)
+        for tube in arms:
+            x_, y_, _r = tube[-1]; side = 1 if x_ > cx else -1
+            for f in range(4):
+                fa = math.radians(-40 + f * 22)
+                d.line((x_, y_, x_ + side * math.cos(fa) * 34, y_ + math.sin(fa) * 26), fill=c, width=5 + g)
+    add_layer(img, lambda d: sil(d, (170, 190, 240), 3), 0.30 * a, blur=3)                      # floodlight rim
+    shapes(img, lambda d: sil(d, (78, 84, 98, 255), 0), alpha=a, blur=1.0)
+    shapes(img, lambda d: [d.ellipse((x - r * 0.5 - 4, y - r * 0.5, x - 4 + r * 0.5, y + r * 0.5), fill=(40, 42, 52, 255)) for x, y, r in body[::3]], alpha=0.5 * a, blur=4)
+    ek = P.get("eyes", 0.0)
+    if ek > 0.01:
+        for ox in (-9, 9): glow(img, hx + ox, hy - 2, 4, (235, 240, 225), 2.6 * ek * a)
+
+def _ay_dad(img, P, t):
+    """Dad asleep in his recliner, bottom-left, head tipped on the chair wing, lamp rim on the right side of his face; slow snore."""
+    br = 3 * math.sin(t * 2 * math.pi / 3.2)
+    hx, hy = AY_DAD[0] - 18, AY_DAD[1] + br                                                     # tipped toward the chair wing
+    lv = P.get("lamp", 1.0)
+    glow(img, 820, 1420, 150, (255, 160, 80), 0.30 * lv); glow(img, 820, 1380, 26, (255, 210, 150), 0.9 * lv)
+    shapes(img, lambda d: (d.chord((770, 1330, 870, 1410), 180, 360, fill=(170, 110, 60, 255)), d.rectangle((812, 1400, 828, 1470), fill=(40, 30, 24, 255))), alpha=lv, blur=1.2)
+    def chair(d, c, g):
+        d.rounded_rectangle((-60 - g, 1150 - g, 380 + g, 1700), 90, fill=c)                       # chair back
+        d.rounded_rectangle((300 - g, 1380 - g, 470 + g, 1700), 40, fill=c)                       # armrest
+    add_layer(img, lambda d: chair(d, (255, 160, 90), 3), 0.18 * lv, blur=4)
+    shapes(img, lambda d: chair(d, (34, 24, 22, 255), 0), blur=1.2)
+    shapes(img, lambda d: [d.line((x, 1170, x - 10, 1600), fill=(24, 17, 16, 255), width=4) for x in range(-20, 380, 46)], alpha=0.5, blur=2)   # tufting
+    def dad(d, c, g):
+        d.ellipse((hx - 66 - g, hy - 70 - g, hx + 66 + g, hy + 74 + g), fill=c)                   # head
+        d.chord((hx - 150 - g, hy + 60 - g, hx + 170 + g, hy + 330 + g), 180, 360, fill=c)       # shoulders
+    add_layer(img, lambda d: dad(d, (255, 180, 110), 3), 0.40 * lv, blur=3)
+    shapes(img, lambda d: dad(d, (28, 22, 22, 255), 0), blur=1.0)
+    shapes(img, lambda d: [d.arc((hx - 60 + k * 4, hy - 66 + k * 6, hx + 60 - k * 4, hy + 60), 200, 340, fill=(44, 34, 30, 255), width=3) for k in range(6)], alpha=0.7, blur=1.5)   # hair texture
+    shapes(img, lambda d: d.ellipse((hx + 56, hy - 4, hx + 74, hy + 30), fill=(130, 90, 70, 255)), alpha=0.85, blur=1.5)   # ear, lamp side
+    add_layer(img, lambda d: d.arc((hx - 66, hy - 70, hx + 66, hy + 74), 300, 60, fill=(255, 190, 120), width=4), 0.45 * lv, blur=2)   # warm rim on the lamp side
+    shapes(img, lambda d: d.chord((hx - 150, hy + 150, hx + 170, hy + 400), 180, 360, fill=(70, 34, 34, 255)), alpha=0.6, blur=3)   # plaid blanket
+    shapes(img, lambda d: [d.line((hx - 140 + k * 40, hy + 170, hx - 140 + k * 40, hy + 300), fill=(40, 20, 22, 255), width=5) for k in range(8)], alpha=0.35, blur=2)
+    # the cocoa mug on the armrest with a thread of steam
+    shapes(img, lambda d: (d.rounded_rectangle((350, 1330, 410, 1392), 8, fill=(150, 40, 40, 255)), d.arc((398, 1342, 428, 1376), 270, 90, fill=(150, 40, 40, 255), width=6)), blur=1.0)
+    add_layer(img, lambda d: d.line((402, 1334, 408, 1350), fill=(255, 200, 150), width=3), 0.4 * lv, blur=1.5)
+    for k in range(5):
+        u = ((t * 0.35 + k / 5) % 1.0)
+        glow(img, 380 + 10 * math.sin(t * 1.3 + k * 2) * u, 1320 - u * 90, 6 + 6 * u, (190, 180, 170), 0.10 * (1 - u))
+
+def sc_angelyard(P, t):
+    """Back yard through the sliding glass door, behind Dad's recliner. Params: third 0..1 (tall angel by the fence, no prints),
+    fourth 0..1 (angel right outside the glass), lying 0..1 / sweep 0..1 / sit 0..1 / eyes 0..1 (the grey thing in it),
+    stir 0..1 (the snow by the glass trembles: fourth angel being made), flood 0..1, lamp 0..1."""
+    img = _ay_static().copy()
+    gx0, gy0, gx1, gy1 = AY_GLASS
+    _ay_flood(img, P, t)
+    _ay_angel(img, *AY_A1, 1.0)
+    _ay_angel(img, *AY_A2, 1.0)
+    _ay_angel(img, AY_A3[0], AY_A3[1], AY_A3[2], P.get("third", 0.0), sx=0.72, sy=1.55)
+    sw = P.get("sweep", 0.0) * math.sin(t * 2 * math.pi / 1.4) * 0.35
+    _ay_angel(img, *AY_A4, P.get("fourth", 0.0), wing=sw)
+    stv = P.get("stir", 0.0)
+    if stv > 0.01:
+        particles(img, t * 3, "dust", 30, (300, 1080, 600, 1236), seed=54, col=(220, 230, 255), s=0.7 * stv)
+    _ay_lying(img, P, t)
+    img[gy1:] = _ay_static()[gy1:]                                                              # nothing outside crosses the door frame
+    particles(img, t, "snow", 90, (gx0 + 10, gy0 + 10, gx1 - 10, gy1 - 10), seed=55, col=(230, 236, 255), s=0.55)
+    glow(img, 790, 1170, 40, (255, 170, 100), 0.10 * P.get("lamp", 1.0))                       # lamp reflection on the glass
+    _ay_dad(img, P, t)
+    particles(img, t, "dust", 18, (300, 1260, 880, 1560), seed=56, col=(255, 200, 150), s=0.25)
+    fog(img, t, 0.02, col=(110, 120, 160), speed=4)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

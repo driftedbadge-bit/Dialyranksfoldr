@@ -640,6 +640,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             else:
                 if kn is not None: add(_bq(_pitch(kn, -3), "lowpass", 1600), at + 0.30, 0.75)
                 add(np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 18) * e, at + 0.30, 0.25)
+        elif name == "snow_swish":   # 2026-12-18 Reel 52 Snow Angels: arms sweeping a snow angel (noir.sc_angelyard sweep, 1.4 s period =
+            # two strokes): each stroke = a soft band-passed noise swell (packed snow brushed, 500-2500 Hz) + one CC0 snow-footstep crunch
+            # pitched down under it, every 0.7 s across the shot, alternating slightly in level (left arm / right arm)
+            k = 0.0; j = 0
+            while k < max(dur, 1.4) - 0.3:
+                ts = np.arange(int(0.55 * SR)) / SR
+                sw = _bq(rng.standard_normal(len(ts)), "bandpass", [500, 2500]) * np.sin(np.pi * ts / ts[-1]) ** 2
+                add(sw, at + k, 0.10 if j % 2 else 0.085)
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: add(_pitch(cr, -4), at + k + 0.18, 0.16)
+                k += 0.7; j += 1
         elif name == "aid_take":   # 2026-12-17 Reel 51: a hearing aid lifted out of a drinking glass: a tiny plastic tick on the glass
             # wall (CC0 Kenney light glass hit, pitched up, high-passed) then a faint rim ring at 2.9 kHz decaying, at +0.35 s
             gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
