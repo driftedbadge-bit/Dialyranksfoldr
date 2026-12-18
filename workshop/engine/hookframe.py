@@ -20,9 +20,13 @@ def frames(story):
     shots = story["shots"]
     hook = next(s for s in shots if "hook" in s)
     for s in shots: s.setdefault("_stage", None)
-    P = [_seg(hook, "hook")]
+    # 2026-12-18 10:50: a trailing segment so the hook is NOT P[-1]. film2's LOOP-SAFE rule flips the beat order of the LAST shot,
+    # so a one-segment list measured the 1.42x detail beat instead of the real wide frame 1 (Three Zips: Dad cropped out of the
+    # check frame, card 0.48 WARN, while the real frame 1 showed him).
+    tail = lambda: dict(_seg(hook, "text"), st=2.4)
+    P = [_seg(hook, "hook"), tail()]
     with_card = np.asarray(film2.frame_at(story, P, 99.0, 0.5, 15)).astype(np.float32) / 255
-    clean_sh = dict(hook); P2 = [_seg(clean_sh, "text")]
+    clean_sh = dict(hook); P2 = [_seg(clean_sh, "text"), tail()]
     clean = np.asarray(film2.frame_at(dict(story, part=story.get("part", 1)), P2, 99.0, 0.5, 15)).astype(np.float32) / 255
     last = shots[-1]; d = 2.4
     P3 = [_seg(last, "text", d)]

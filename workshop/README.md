@@ -718,3 +718,16 @@ eyescheck CLIP warnings 4 -> 0.
 - Swept ~70 Christmas / New Year's Eve words through voice.transcript: "Santa", "Santas" and "Lang" (Auld Lang Syne) were spelled out letter by letter (S-A-N-T-A). Added to EXTRA globally (Santa's Note had a per-story pron for "santa's" only; any other Santa line would have tripped run.py's spell-out stop).
 - "tears" / "winds" as 3rd-person verbs ("she tears the paper", "Dad winds the clock") were read as the nouns (teers / wind). voice._word now picks the verb reading after a subject/aux or before an object word (VERB_S_NEXT), unless a determiner/adjective precedes (NOUN_S_PREV). voice_test.py 20/20 (2 new cases).
 - Santa's Note #48 trimmed 74 -> 62 words (dropped "Loopy handwriting..." and "Tonight she fell asleep at ten." - the hook already says Mom's asleep; the cookie-bite beat moved after the flash as the aftershock). DRY lint clean: no late-peak warning (was 78%).
+
+## Tent scene `tent` + `zip3` foley + hookframe frame-1 fix (2026-12-18 10:50 UTC, Reel 54 Three Zips)
+- `tent`: inside an orange dome tent in the snowy back yard, from your sleeping bag. One motivated key = a lantern hung from the apex
+  (sways, its warm pool moves on the fabric); moonlight exists only through the zipper slit and as a shadow on the right wall.
+  Params: open 0..1 (zipper slit opens from the top, flap edges rim-lit), tug (three short jerks of the pull tab per 1.6 s),
+  eyes, fingers (long grey tapered fingers come through the slit and hook round the flap, knuckles + underside shade), shadow
+  (a tall thin figure's shadow, head cut off by the apex = taller than the tent), lamp, sway. Dad asleep lower left (red beanie,
+  breathing bag, breath vapour). Ripstop grid + wrinkles = texture. SCENE_AMB tent = winterwin.
+- sound `zip3`: Dad's ritual, three SHORT zipper tugs (14 teeth clicks each, 0.42 s apart, band-limited for phones, tab tick at
+  the end of each); `zip` stays the long slow pull.
+- hookframe.py BUG FIXED: it built a one-segment list, so the hook was also P[-1] and film2's LOOP-SAFE rule (last shot: first
+  beat = detail) made it measure the 1.42x detail beat, not the real wide frame 1. Since 2026-12-17 23:50 every hookframe number
+  (card/below) was measured on the wrong framing. Now a trailing segment is appended for the hook and clean frames.

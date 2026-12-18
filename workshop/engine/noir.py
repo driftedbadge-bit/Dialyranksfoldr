@@ -6059,10 +6059,170 @@ def sc_twinbeds(P, t):
     fog(img, t, 0.02, col=(110, 120, 160), speed=4)
     return img
 
+# 54 Three Zips (2026-12-18 10:40 UTC): inside a dome tent in the snowy back yard, from your sleeping bag. Lantern hung from the
+# apex = the one motivated warm source; moonlight outside only shows through the zipper slit and as a shadow on the fabric.
+TZ_LANT = (450, 250)          # lantern centre (hangs from the apex loop)
+TZ_ZIP_X = 452                # the door zipper runs down the middle of the door panel
+TZ_ZIP_Y0, TZ_ZIP_Y1 = 470, 1210
+TZ_DAD = (215, 1318)          # Dad's beanie/head in his sleeping bag, lower left
+_TZ_CACHE = {}
+
+def _tz_static():
+    if "s" in _TZ_CACHE: return _TZ_CACHE["s"]
+    img = canvas((40, 24, 14), (22, 14, 10))
+    def walls(d):
+        d.polygon([(450, 40), (-200, 1330), (CW + 200, 1330)], fill=(92, 58, 30, 255))                 # door panel (orange nylon)
+        d.polygon([(450, 40), (-200, 1330), (-200, 0)], fill=(62, 40, 24, 255))                         # left wall, darker
+        d.polygon([(450, 40), (CW + 200, 1330), (CW + 200, 0)], fill=(70, 44, 26, 255))                 # right wall
+        d.rectangle((0, 1290, CW, CH), fill=(30, 26, 30, 255))                                          # groundsheet
+    shapes(img, walls, blur=2)
+    # pole sleeves + seams (they converge at the apex: depth)
+    shapes(img, lambda d: [d.line((450, 40, x, 1330), fill=(46, 30, 18, 255), width=w) for x, w in ((-200, 16), (CW + 200, 16), (60, 6), (840, 6))], alpha=0.8, blur=2)
+    # the door: a D-shaped panel with a darker zip track + the vertical zipper down the middle
+    shapes(img, lambda d: d.chord((180, 420, 724, 1980), 180, 360, outline=(54, 34, 20, 255), width=10), blur=1.5)
+    shapes(img, lambda d: d.line((TZ_ZIP_X, TZ_ZIP_Y0, TZ_ZIP_X, TZ_ZIP_Y1), fill=(30, 22, 18, 255), width=10), blur=0.8)
+    shapes(img, lambda d: [d.line((TZ_ZIP_X - 5, y, TZ_ZIP_X + 5, y), fill=(70, 62, 56, 255), width=2) for y in range(TZ_ZIP_Y0, TZ_ZIP_Y1, 9)], alpha=0.7, blur=0.5)   # teeth
+    # fabric wrinkles (ripstop texture)
+    rng = np.random.default_rng(54)
+    shapes(img, lambda d: [d.line((x, y, x + rng.uniform(-40, 40), y + rng.uniform(60, 140)), fill=(110, 72, 40, 255), width=3) for x, y in zip(rng.uniform(40, 860, 34), rng.uniform(300, 1200, 34))], alpha=0.35, blur=4)
+    shapes(img, lambda d: [d.line((0, y, CW, y), fill=(0, 0, 0, 255), width=1) for y in range(0, 1300, 6)], alpha=0.06)     # ripstop grid
+    shapes(img, lambda d: [d.line((x, 0, x, 1300), fill=(0, 0, 0, 255), width=1) for x in range(0, CW, 6)], alpha=0.06)
+    # gear on the groundsheet: boots, a thermos
+    shapes(img, lambda d: (d.rounded_rectangle((640, 1220, 720, 1300), 18, fill=(20, 16, 14, 255)), d.rounded_rectangle((720, 1232, 800, 1304), 18, fill=(22, 18, 16, 255)),
+                           d.rounded_rectangle((560, 1150, 600, 1290), 10, fill=(44, 70, 66, 255))), blur=1.2)
+    _TZ_CACHE["s"] = img
+    return img
+
+def _tz_slit(img, P, t):
+    """The zipper slit: open 0..1 runs from the top of the zip down. Night outside (snow, moon blue), eyes, fingers on the flap."""
+    op = P.get("open", 0.0); tug = P.get("tug", 0.0)
+    # three short tugs: the pull jerks down ~14 px three times per 1.5 s, then rests
+    jerk = 0.0
+    if tug > 0.01:
+        ph = (t % 1.6) / 1.6
+        k = int(ph * 3 / 0.75) if ph < 0.75 else -1
+        if k >= 0: jerk = tug * 14 * math.sin(((ph * 3 / 0.75) % 1) * math.pi) ** 2
+    e = op * op * (3 - 2 * op)
+    yb = TZ_ZIP_Y0 + (TZ_ZIP_Y1 - TZ_ZIP_Y0) * e
+    if e > 0.01:
+        h = yb - TZ_ZIP_Y0
+        def slit(d):
+            pts = []
+            for i in range(21):
+                u = i / 20; y = TZ_ZIP_Y0 + h * u
+                w = 70 * e * math.sin(math.pi * min(1, u * 1.1)) ** 0.7 * (1 + 0.06 * math.sin(t * 1.3 + u * 5))
+                pts.append((TZ_ZIP_X - w, y))
+            pts += [(2 * TZ_ZIP_X - x, y) for x, y in reversed(pts)]
+            d.polygon(pts, fill=255)
+        lay = Image.new("L", (CW, CH), 0); slit(ImageDraw.Draw(lay))
+        m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 2)[..., None]
+        night = canvas((8, 12, 28), (20, 26, 44))
+        particles(night, t, "snow", 50, (300, TZ_ZIP_Y0, 600, int(yb) + 10), seed=55, col=(210, 220, 255), s=0.6)
+        glow(night, TZ_ZIP_X + 30, TZ_ZIP_Y0 + 80, 120, (120, 150, 220), 0.25)
+        ey = P.get("eyes", 0.0)
+        if ey > 0.01:
+            for ox in (-14, 14): glow(night, TZ_ZIP_X + ox, 712, 6, (230, 238, 222), 3.0 * ey)
+        img[:] = img * (1 - m) + night * m
+        # flap edges catch the lantern (rim light) + curl
+        add_layer(img, lambda d: [d.line((TZ_ZIP_X - 70 * e * math.sin(math.pi * min(1, (i / 20) * 1.1)) ** 0.7 * s_, TZ_ZIP_Y0 + h * i / 20,
+                                          TZ_ZIP_X - 70 * e * math.sin(math.pi * min(1, ((i + 1) / 20) * 1.1)) ** 0.7 * s_, TZ_ZIP_Y0 + h * (i + 1) / 20), fill=(255, 170, 90), width=4)
+                                  for i in range(20) for s_ in (1, -1)], 0.35, blur=2)
+    # zipper pull: a little metal tab at the bottom of the open part (glints in the lantern)
+    py = yb + jerk
+    shapes(img, lambda d: (d.rounded_rectangle((TZ_ZIP_X - 9, py - 4, TZ_ZIP_X + 9, py + 16), 4, fill=(150, 146, 140, 255)),
+                           d.rounded_rectangle((TZ_ZIP_X - 6, py + 14, TZ_ZIP_X + 6, py + 44), 4, fill=(120, 116, 112, 255))), blur=0.6)
+    glow(img, TZ_ZIP_X - 3, py + 4, 5, (255, 220, 170), 0.9 + 0.4 * math.sin(t * 7))
+    # fingers: long grey fingers come through the slit and curl round the left flap
+    f = P.get("fingers", 0.0)
+    if f > 0.01 and e > 0.05:
+        fe = 1 - (1 - min(1, f)) ** 3
+        u_ = (780 - TZ_ZIP_Y0) / max(1, yb - TZ_ZIP_Y0)
+        wf = 70 * e * math.sin(math.pi * min(1, u_ * 1.1)) ** 0.7            # flap half-width where the hand comes through
+        edge = TZ_ZIP_X - wf
+        tubes = []
+        for i in range(4):
+            y0 = 742 + i * 30 + 4 * math.sin(t * 0.9 + i)
+            L = (230 + 50 * (1.5 - abs(i - 1.5))) * fe                         # middle fingers longest, all far too long
+            reach = edge - 18 - (L - 90) * 0.45
+            p0 = (TZ_ZIP_X + 22, y0 + 6); p1 = (TZ_ZIP_X - 10, y0 - 8); p2 = (reach + 20, y0 - 14 + i * 2)
+            p3 = (reach, y0 + 12)
+            curl = (reach + 10 + 14 * fe, y0 + 34 + 10 * fe)                    # tips hook back round the flap
+            tubes.append(_pt_tube([(p0, p1, p2, p3, 12, 9), (p3, (p3[0] - 8, p3[1] + 12), (curl[0] - 10, curl[1]), curl, 9, 5)], 24))
+        def fing(d, c, gg):
+            d.ellipse((TZ_ZIP_X - 6 - gg, 728 - gg, TZ_ZIP_X + 40 + gg, 870 + gg), fill=c)        # the back of the hand, in the slit
+            for tb in tubes:
+                for x, y, rr in tb:
+                    rr += gg; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+        add_layer(img, lambda d: fing(d, (255, 176, 104), 3), 0.30 * fe, blur=3)
+        shapes(img, lambda d: fing(d, (92, 96, 106, 255), 0), alpha=min(1, 3 * fe), blur=0.8)
+        shapes(img, lambda d: [d.ellipse((x - 4, y - 3, x + 4, y + 3), fill=(150, 156, 170, 255)) for tb in tubes for x, y, rr in (tb[14], tb[30])], alpha=0.55 * fe, blur=0.8)   # knuckles
+        shapes(img, lambda d: [d.ellipse((x - rr * 0.7, y, x + rr * 0.7, y + rr), fill=(40, 42, 50, 255)) for tb in tubes for x, y, rr in tb[::3]], alpha=0.45 * fe, blur=2.5)   # underside shade
+    return yb
+
+def _tz_shadow(img, P, t):
+    """Moonlight throws a tall thin figure's shadow onto the right wall from outside: taller than the tent."""
+    s = P.get("shadow", 0.0)
+    if s <= 0.01: return
+    e = s * s * (3 - 2 * s); sw = 6 * math.sin(t * 0.7)
+    def fig(d):
+        d.ellipse((640 + sw, 120, 720 + sw, 240), fill=255)                                # head (cut off by the apex = taller than the tent)
+        d.polygon([(660 + sw, 230), (700 + sw, 230), (730, 700), (760, 1300), (610, 1300), (640, 700)], fill=255)   # long body
+        d.line((650 + sw, 300, 560, 760, 540, 980), fill=255, width=22, joint="curve")    # long arm reaching toward the door
+    lay = Image.new("L", (CW, CH), 0); fig(ImageDraw.Draw(lay))
+    m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 9)[..., None]
+    img *= 1 - 0.62 * e * m
+
+def _tz_dad(img, P, t):
+    """Dad asleep in his sleeping bag (lower left): beanie, beard line, the bag rising with slow snores. Your bag edge lower right."""
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.4)
+    x, y = TZ_DAD
+    def bag(d):
+        d.chord((-160, y - 40 - 16 * br, 520, y + 420), 180, 360, fill=(36, 54, 40, 255))                 # bag (green), rises
+        d.rectangle((-160, y + 180, 520, CH), fill=(36, 54, 40, 255))
+    shapes(img, bag, blur=2)
+    shapes(img, lambda d: [d.arc((-160 + k * 30, y - 30 - 16 * br + k * 8, 520 - k * 30, y + 420), 200, 330, fill=(26, 40, 30, 255), width=4) for k in range(1, 6)], alpha=0.6, blur=2)   # quilting
+    shapes(img, lambda d: (d.ellipse((x - 80, y - 78, x + 80, y + 70), fill=(150, 108, 84, 255)),                  # face (turned up, eyes shut)
+                           d.chord((x - 88, y - 120, x + 88, y + 30), 180, 360, fill=(140, 30, 30, 255)),           # red beanie
+                           d.rectangle((x - 90, y - 50, x + 90, y - 28), fill=(170, 40, 40, 255)),
+                           d.chord((x - 70, y - 10, x + 70, y + 90), 0, 180, fill=(70, 46, 34, 255))), blur=1.2)    # beard
+    shapes(img, lambda d: [d.arc((x + ox - 18, y - 22, x + ox + 18, y - 2), 20, 160, fill=(50, 30, 24, 255), width=4) for ox in (-30, 30)], blur=0.8)   # shut eyes
+    shapes(img, lambda d: d.ellipse((x - 12, y + 26, x + 12, y + 30 + 8 * br), fill=(40, 22, 18, 255)), blur=1)   # open snoring mouth
+    if br > 0.7:   # breath vapour in the cold
+        glow(img, x + 40, y - 10 - 40 * (br - 0.7) * 3, 26, (220, 220, 230), 0.10)
+    add_layer(img, lambda d: d.arc((x - 80, y - 120, x + 80, y + 70), 300, 60, fill=(255, 180, 110), width=4), 0.35, blur=3)   # lantern rim
+    shapes(img, lambda d: d.polygon([(620, CH), (CW + 20, 1380), (CW + 20, CH)], fill=(46, 40, 70, 255)), blur=3)   # your bag edge (foreground)
+
+def sc_tent(P, t):
+    """Inside a dome tent in the snowy back yard, from your sleeping bag. Params: open, tug, eyes, fingers, shadow, lamp, sway."""
+    img = _tz_static().copy()
+    sway = P.get("sway", 1.0)
+    lx = TZ_LANT[0] + 10 * sway * math.sin(t * 1.2); ly = TZ_LANT[1]
+    lv = P.get("lamp", 1.0) * (0.96 + 0.04 * math.sin(t * 6.1) * math.sin(t * 2.3))
+    # lantern light: warm pool on the door panel that moves with the sway (light lands on the fabric, not the air)
+    glow(img, lx, ly + 260, 380, (255, 150, 70), 0.34 * lv)
+    glow(img, lx, ly + 700, 520, (255, 130, 60), 0.12 * lv, sy=0.7)
+    _tz_shadow(img, P, t)
+    _tz_slit(img, P, t)
+    # the lantern itself: loop, wire bail, glass globe, flame
+    shapes(img, lambda d: (d.line((450, 40, lx, ly - 60), fill=(30, 24, 20, 255), width=3), d.arc((lx - 30, ly - 80, lx + 30, ly - 20), 180, 360, fill=(40, 34, 30, 255), width=4),
+                           d.rectangle((lx - 32, ly - 48, lx + 32, ly - 36), fill=(46, 40, 34, 255)), d.rectangle((lx - 32, ly + 40, lx + 32, ly + 54), fill=(46, 40, 34, 255))), blur=0.8)
+    shapes(img, lambda d: d.ellipse((lx - 28, ly - 40, lx + 28, ly + 44), fill=(255, 200, 120, 255)), alpha=0.55 * lv, blur=2)
+    glow(img, lx, ly + 4, 12, (255, 236, 180), 1.6 * lv); glow(img, lx, ly, 60, (255, 170, 80), 0.5 * lv)
+    _tz_dad(img, P, t)
+    particles(img, t, "dust", 30, (100, 300, 800, 1200), seed=56, col=(255, 200, 150), s=0.25)   # dust/frost motes in the lamp
+    fog(img, t, 0.015, col=(120, 110, 140), speed=3)
+    # vignette into the tent corners
+    if "v" not in _TZ_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _TZ_CACHE["v"] = np.clip(1 - (((xx - 450) / 700) ** 2 + ((yy - 760) / 1000) ** 2), 0.35, 1)[..., None]
+    img *= _TZ_CACHE["v"]
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

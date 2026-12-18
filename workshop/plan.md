@@ -143,3 +143,7 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 ## 2026-12-18 05:00 UTC queue update
 1. Snow Angels P1 (#52, rendered): first run after ~07:21 UTC. 2. Three Squeezes P1 (#53, RENDERED this run: twin-sister hand-squeeze ritual, new `twinbeds` scene, hook dont-away 85.6, flash at ~61%): first run after ~10:21 UTC. Vote PULL AWAY / SQUEEZE BACK.
 3. Longest Night P1 (rendered, HELD for Dec 20-21). 4. Santa's Note #48 prepped (render Dec 22-23). 5. Any Part 2 whose vote moves first (Hearing Aids SCREAM / STAY QUIET now live). Backlog full: next in-between runs improve, don't render new.
+
+## 2026-12-18 10:55 UTC queue update
+1. Three Zips P1 (#54, RENDERED: Dad's zipper-tug ritual, new `tent` scene, hook dont-asleep-but 92.6, flash 58%): first run after ~13:23 UTC. Vote WAKE DAD / HOLD IT SHUT.
+2. Longest Night P1 (rendered, HELD for Dec 20-21). 3. Santa's Note #48 prepped (render Dec 22-23). 4. Next fresh Part 1 for ~16:20 UTC: Mom or Grandpa ritual, hook formula only-knows or timestamp (two dont-* in a row now), a location not used this week; any Part 2 whose vote moves first.

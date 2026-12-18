@@ -1519,4 +1519,32 @@ SQUEEZE = dict(
              p=dict(reach=1, grip=1, eyes=1, lump=0.6, pull=[0, 0.3]), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE]
+# 54 Three Zips, Part 1 (2026-12-18 10:40 UTC; fresh Part 1 in the top-3 shape: Dad's private ritual + Dad visibly asleep in frame 1).
+# New location: inside a dome tent in the snowy back yard, from your sleeping bag (new noir scene `tent`, lantern key).
+# Ritual: winter backyard camp-out; coming back in, Dad always tugs the zipper three times first (zip, zip, zip = it's me).
+# Tonight Dad is snoring beside you. 1:40, three zips from outside, then it keeps going all the way down. FLASH: long grey
+# fingers curl round the flap; its moonlight shadow on the wall is taller than the tent; Dad's voice: "It's just me, kiddo."
+# Hook formula dont-asleep-but (hookscore 92.6 STRONG; alternates 85.8 / 85.8 / 83.0 only-knows / 57.0 timestamp; hookvariety OK).
+# Vote WAKE DAD / HOLD IT SHUT. Loops to the slit + Dad asleep.
+TZ_KEEP = (150, 600, 600, 1380)   # the slit + fingers + eyes, and Dad's sleeping face
+ZIPS = dict(
+    slug="54-three-zips", part=1, style="noir", title="Three Zips", series="THREE ZIPS, PART 1", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("WAKE DAD", "wake"), ("HOLD IT SHUT", "hand")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment wake, or hold. Follow for Part 2.",
+    shots=[
+        dict(scene="tent", hook="Don't unzip it. Dad's asleep, but his three zips are outside.", card="DAD'S ASLEEP. IT'S ZIPPING.",
+             cam=[1.3, 1.38, 0.44, 0.5], keep=TZ_KEEP, sfx=["zip"], p=dict(open=0.5, fingers=0.9, eyes=0.8)),
+        dict(scene="tent", text="Every winter, Dad and I camp out back.", cam=[1.05, 1.15, 0.5, 0.5], p=dict()),
+        dict(scene="tent", text="Coming in, he always tugs it three times. Zip, zip, zip.", cam=[1.9, 2.2, 0.5, 0.36], sfx=["zip3"], p=dict(tug=1)),
+        dict(scene="tent", text="Tonight he's snoring beside me.", cam=[1.8, 2.0, 0.26, 0.82], sfx=["snore"], p=dict()),
+        dict(scene="tent", text="One forty. Zip... zip... zip.", cam=[2.2, 2.4, 0.5, 0.33], sfx=["zip3"], p=dict(tug=1, lamp=0.85)),
+        dict(scene="tent", text="It keeps going. All the way down.", cam=[1.4, 1.6, 0.5, 0.5], sfx=["zip"], p=dict(open=[0, 0.75], lamp=0.85)),
+        dict(scene="tent", text="Long grey fingers curl through...", cam=[1.3, 1.45, 0.47, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(open=0.8, fingers=[0, 1], eyes=[0, 1])),
+        dict(scene="tent", text="Its shadow's taller than the tent.", cam=[1.0, 1.1, 0.6, 0.45], fx=["red"], sfx=["creak"], p=dict(open=0.8, fingers=1, eyes=1, shadow=[0, 1])),
+        dict(scene="tent", text="Then, in Dad's voice... It's just me, kiddo.", cam=[1.9, 2.1, 0.48, 0.44], fx=["red"], p=dict(open=0.8, fingers=1, eyes=1, shadow=1, lamp=0.8)),
+        dict(scene="tent", text="Wake Dad... or hold it shut?", cam=[1.3, 1.34, 0.44, 0.5], keep=TZ_KEEP, fx=["red"],
+             p=dict(open=0.5, fingers=1, eyes=1, shadow=0.6), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS]
