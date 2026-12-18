@@ -1599,4 +1599,34 @@ LOG = dict(
              p=dict(door=1, thing=1, arm=1, turn=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2]
+# 56 Password, Part 1 (2026-12-18 13:40 UTC, PREPPED = the Three Squeezes spin-off due Dec 19: sibling ritual + the sibling provably
+# away in frame 1, new location). Christmas-break blanket fort in the living room, from your pillow (new noir scene `fort`: fairy-
+# light key, plaid blanket wall that things outside show through only as RELIEF; her empty sleeping bag + stuffed reindeer; the baby
+# monitor = proof she's upstairs with the flu). Ritual: to get in, she taps the blanket twice, you whisper "Password?", she says
+# "Cocoa." 1:20 tap, tap -> "Cocoa." before you even ask; FLASH ~58%: a face pushes into the blanket from outside, far too long to
+# be hers; she's still coughing on the monitor; the fairy lights die one by one around it. New sounds fort_tap + monitor_cough.
+# Hook formula dont-away (hookscore 85.6 STRONG; alternates 85.6 dont-away "Don't answer..." / 83.0 timestamp / 80.0 only-knows;
+# hookvariety run of 1 OK). Vote LET HER IN / STAY QUIET. Loops to the face in the blanket + the monitor.
+FT_KEEP = (300, 480, 780, 1260)   # the face in the blanket + the baby monitor (she's upstairs)
+FORT = dict(
+    slug="56-password", part=1, style="noir", title="Password", series="PASSWORD, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("LET HER IN", "hand"), ("STAY QUIET", "eye")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment in, or quiet. Follow for Part 2.",
+    shots=[
+        dict(scene="fort", hook="Don't say the password. Your sister's upstairs, but it knows it.", card="SHE'S UPSTAIRS. IT'S TAPPING.",
+             cam=[1.3, 1.38, 0.56, 0.5], keep=FT_KEEP, sfx=["heart"], p=dict(press=1, mouth=0.3, mon=1, lights=1)),
+        dict(scene="fort", text="Christmas break, my sister and I sleep in a blanket fort.", cam=[1.02, 1.12, 0.5, 0.52], p=dict(mon=0.3)),
+        dict(scene="fort", text="She taps twice. Password?... Cocoa.", cam=[1.9, 2.1, 0.62, 0.6], sfx=["fort_tap"], p=dict(tap=1, mon=0.3)),
+        dict(scene="fort", text="Tonight she's upstairs, sick. I hear her on the monitor.", cam=[2.0, 2.2, 0.58, 0.74], sfx=["monitor_cough"], p=dict(mon=1)),
+        dict(scene="fort", text="One twenty. Tap... tap.", cam=[2.2, 2.4, 0.62, 0.6], sfx=["fort_tap"], p=dict(tap=1, mon=0.3, lights=0.95)),
+        dict(scene="fort", say="Cocoa.", voice="sister", cam=[1.5, 1.6, 0.54, 0.5], p=dict(press=[0, 0.25], mon=0.3)),
+        dict(scene="fort", text="A face pushes into the blanket...", cam=[1.15, 1.3, 0.52, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(press=[0.25, 1], mon=0.3)),
+        dict(scene="fort", text="way too long to be hers.", cam=[1.6, 1.75, 0.5, 0.52], fx=["red"], sfx=["creak"], p=dict(press=1, mouth=[0, 0.6], fingers=[0, 1])),
+        dict(scene="fort", text="And she's still coughing upstairs.", cam=[1.9, 2.1, 0.66, 0.74], fx=["red"], sfx=["monitor_cough"], p=dict(press=1, mouth=0.6, fingers=1, mon=1)),
+        dict(scene="fort", text="The lights go out... one by one.", cam=[1.05, 1.15, 0.5, 0.5], fx=["red"], p=dict(press=1, mouth=0.6, fingers=1, lights=[1, 0.4], shadow=[0, 1])),
+        dict(scene="fort", text="Let her in... or stay quiet?", cam=[1.3, 1.34, 0.56, 0.5], keep=FT_KEEP, fx=["red"],
+             p=dict(press=1, mouth=0.4, fingers=1, mon=1, lights=0.9), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT]

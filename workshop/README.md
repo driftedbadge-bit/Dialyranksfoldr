@@ -737,3 +737,13 @@ eyescheck CLIP warnings 4 -> 0.
 
 ## Twinbeds sit-up `sit` (2026-12-18 12:40 UTC, Reel 53 Three Squeezes Part 2)
 `twinbeds` param `sit` 0..1: something sits up under the twin's flat quilt (cubic ease-out rise with a small settle, leans toward your bed, slow breath). Built as a mask from a sampled bell curve (head -> sloped shoulders -> quilt pooling on the bed), filled with the quilt colour shaded by a cached pixel grid (lit from the window above-right, falling into shadow toward the bed and your side), stitch folds, cold window rim + warm night-light rim, contact shadow. Lesson: noir canvases are 0..1 floats; a 0..255 colour blows the shape pure white (stills caught it). Lesson 2: end-card vote buttons shrink long labels to unreadable; keep each choice to ~1-2 short words (SCREAM, not SCREAM FOR MOM). Lesson 3: whisper hears "scream for" as "screamed" - end the line on the vote word.
+
+## Blanket-fort scene `fort` + cloth relief + fort_tap / monitor_cough (2026-12-18 13:40 UTC, Reel 56 Password)
+`fort` = inside a Christmas-break blanket fort from your pillow. Params: lights 1..0 (fairy bulbs die from the face outward; the whole
+frame dims with them), tap (two knuckle dents at noir.FT_TAP 0.30/0.62 s = sfx fort_tap), press 0..1 (a face pushing into the blanket
+from outside), mouth 0..1, fingers 0..1 (a long hand spread flat on the cloth, low left, clear of the face), mon 0..1 (monitor LEDs jump
+= sfx monitor_cough), shadow 0..1. NEW TECHNIQUE, reusable: things on the far side of cloth are drawn as a HEIGHT FIELD (gaussian blobs
+at half res) and shaded from the key light (`_ft_relief`: faces turned up get a neutral-warm lift, faces turned down/sockets sink into
+shadow, Laplacian darkening where the cloth stretches). First pass multiplied the red plaid and blew highlights orange -> now additive
+neutral highlights + multiplicative shadows only. Stills lesson: the hook card sits over the top third, so the face had to move down
+(FT_FACE y 660 -> 800) to keep the eyes readable in frame 1. Bulb bodies are drawn in one PIL layer (37 layers made a frame 1.1 s).

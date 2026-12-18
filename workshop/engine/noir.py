@@ -6404,10 +6404,185 @@ def sc_woodstove(P, t):
     return img
 
 
+# 56 Password (2026-12-18 13:40 UTC): inside the Christmas-break blanket fort in the living room, from your pillow. The one
+# motivated source is the string of warm fairy lights pinned along the top of the fort (they sag between the chair backs); the
+# only cool light is the baby monitor's green LEDs (your sister is upstairs with the flu). The far wall is a plaid blanket. Things
+# outside the fort show only as RELIEF in that blanket: two knuckle dents (tap) and a face pushing in from outside (press), far
+# too long to be hers, lit from above by the fairy lights so the fabric over the brow/nose/cheeks catches the light.
+FT_TAP = (0.30, 0.62)         # shot-clock tap times (= sfx fort_tap)
+FT_FACE = (470, 800)          # centre of the face pressing in (forehead ~540, chin ~1070: far too long; low enough to clear the hook card)
+FT_WALL = (60, 230, 840, 1240)  # far blanket wall box
+_FT_CACHE = {}
+
+def _ft_bulbs():
+    """Fairy-light bulb positions: a sagging catenary across the top edge + one down each side post."""
+    if "b" in _FT_CACHE: return _FT_CACHE["b"]
+    pts = []
+    for i in range(23):
+        u = i / 22; x = 40 + 820 * u; y = 210 + 70 * math.sin(math.pi * ((u * 2) % 1)) + 6 * math.sin(i * 1.7)   # two swags
+        pts.append((x, y))
+    for i in range(7):
+        pts.append((40 + 6 * math.sin(i), 260 + i * 140)); pts.append((860 - 6 * math.sin(i), 260 + i * 140))
+    cols = [(255, 190, 110), (255, 120, 90), (255, 210, 140), (140, 220, 150), (255, 170, 80)]
+    out = [(x, y, cols[i % len(cols)], math.hypot(x - FT_FACE[0], (y - 210) * 1.5)) for i, (x, y) in enumerate(pts)]
+    _FT_CACHE["b"] = out
+    return out
+
+def _ft_static():
+    if "s" in _FT_CACHE: return _FT_CACHE["s"]
+    img = canvas((20, 12, 12), (14, 9, 10))
+    x0, y0, x1, y1 = FT_WALL
+    # far wall: plaid blanket (red/green/cream) that sags between two chair backs; the pattern bends with the drape
+    lay = np.zeros((CH, CW, 3), np.float32)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    sag = 40 * np.sin(np.pi * np.clip((xx - x0) / (x1 - x0), 0, 1))
+    v = (yy - sag)
+    base = np.array([0.36, 0.10, 0.09], np.float32)
+    stripe_h = ((np.floor(v / 46) % 4) == 1)[..., None]; stripe_v = ((np.floor(xx / 52) % 4) == 2)[..., None]
+    thin_h = ((v % 92) < 5)[..., None]; thin_v = ((xx % 104) < 5)[..., None]
+    lay[:] = base
+    lay = np.where(stripe_h, lay * 0.55 + np.array([0.06, 0.16, 0.09], np.float32) * 0.45, lay)
+    lay = np.where(stripe_v, lay * 0.6 + np.array([0.06, 0.16, 0.09], np.float32) * 0.4, lay)
+    lay = np.where(thin_h | thin_v, lay * 0.6 + np.array([0.55, 0.48, 0.36], np.float32) * 0.4, lay)
+    # drape folds: soft vertical light/dark bands that converge toward the pin points at the top
+    folds = 0.82 + 0.18 * np.sin((xx - 450) / (90 + 0.05 * yy) * 3.1 + 0.6 * np.sin(yy / 300))
+    lay *= folds[..., None]
+    m = ((yy > y0 + sag * 0.0) & (yy < y1) & (xx > x0) & (xx < x1)).astype(np.float32)
+    m = cv2.GaussianBlur(m, (0, 0), 3)[..., None]
+    img[:] = img * (1 - m) + lay * m
+    # wool texture (fine noise)
+    rng = np.random.default_rng(56)
+    tex = cv2.GaussianBlur(rng.standard_normal((CH, CW)).astype(np.float32), (0, 0), 0.8)
+    img *= (1 + 0.06 * tex)[..., None]
+    # chair backs holding the blanket up (left/right top corners) + the side sheets
+    shapes(img, lambda d: (d.rectangle((0, 140, 70, 1250), fill=(30, 20, 16, 255)), d.rectangle((830, 140, CW, 1250), fill=(30, 20, 16, 255)),
+                           d.rounded_rectangle((20, 120, 110, 170), 12, fill=(44, 30, 22, 255)), d.rounded_rectangle((790, 120, 880, 170), 12, fill=(44, 30, 22, 255))), blur=1.5)
+    shapes(img, lambda d: (d.polygon([(0, 0), (60, 220), (60, 1250), (0, 1400)], fill=(70, 66, 86, 255)), d.polygon([(CW, 0), (840, 220), (840, 1250), (CW, 1400)], fill=(66, 70, 82, 255))), blur=2)   # side sheets
+    # clothespins on the top edge
+    shapes(img, lambda d: [d.rectangle((x - 6, 196, x + 6, 236), fill=(150, 120, 80, 255)) for x in (200, 450, 700)], blur=0.8)
+    # floor: couch cushions + your sister's EMPTY sleeping bag (left) with her stuffed reindeer on the pillow; baby monitor (right)
+    shapes(img, lambda d: d.rectangle((0, 1240, CW, CH), fill=(40, 30, 34, 255)), blur=1)
+    shapes(img, lambda d: (d.rounded_rectangle((30, 1210, 420, 1330), 40, fill=(96, 64, 120, 255)),                       # her sleeping bag (purple), flat
+                           d.rounded_rectangle((60, 1150, 260, 1230), 34, fill=(170, 160, 150, 255))), blur=1.5)        # her pillow
+    shapes(img, lambda d: [d.arc((40 + k * 40, 1222, 410 - k * 20, 1330), 190, 350, fill=(70, 46, 92, 255), width=3) for k in range(4)], alpha=0.6, blur=1.5)
+    def deer(d):   # stuffed reindeer sitting on her pillow: body, head, felt antlers, red nose
+        c = (120, 82, 52, 255)
+        d.ellipse((120, 1090, 210, 1180), fill=c); d.ellipse((140, 1040, 196, 1096), fill=c)
+        for sx in (-1, 1):
+            bx = 168 + sx * 14
+            d.line((bx, 1046, bx + sx * 18, 1010), fill=(90, 60, 40, 255), width=6); d.line((bx + sx * 10, 1026, bx + sx * 28, 1022), fill=(90, 60, 40, 255), width=5)
+        d.ellipse((160, 1074, 176, 1088), fill=(210, 40, 40, 255))
+    shapes(img, deer, blur=1)
+    shapes(img, lambda d: (d.rounded_rectangle((660, 1150, 760, 1250), 18, fill=(214, 210, 200, 255)), d.rectangle((676, 1168, 744, 1200), fill=(40, 46, 44, 255)),   # baby monitor
+                           d.line((742, 1150, 760, 1090), fill=(200, 196, 186, 255), width=6)), blur=1)
+    _FT_CACHE["s"] = img
+    return img
+
+def _ft_height(P, t):
+    """Height field of the blanket relief (0 = flat). Face pressing in + knuckle dents + long fingers spread on the fabric."""
+    pr = P.get("press", 0.0); tap = P.get("tap", 0.0); fing = P.get("fingers", 0.0)
+    if pr <= 0.01 and tap <= 0.01 and fing <= 0.01: return None
+    key = (round(pr, 2), round(fing, 2), round(P.get("mouth", 0.0), 2))
+    H = np.zeros((CH // 2, CW // 2), np.float32)
+    yy, xx = np.mgrid[0:CH // 2, 0:CW // 2].astype(np.float32) * 2
+    def blob(cx, cy, rx, ry, a): return a * np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2))
+    if pr > 0.01:
+        e = pr * pr * (3 - 2 * pr); br = 3 * math.sin(t * 1.1)
+        fx, fy = FT_FACE[0], FT_FACE[1] + br
+        H += blob(fx, fy - 40, 130, 290, 1.0 * e)                       # long skull (forehead to chin ~560 px)
+        H += blob(fx, fy - 150, 120, 40, 0.35 * e)                      # brow ridge
+        H -= blob(fx - 50, fy - 105, 30, 24, 0.9 * e) + blob(fx + 50, fy - 105, 30, 24, 0.9 * e)   # eye sockets
+        H += blob(fx, fy - 20, 22, 80, 0.55 * e)                        # long nose
+        H += blob(fx - 70, fy + 30, 40, 50, 0.25 * e) + blob(fx + 70, fy + 30, 40, 50, 0.25 * e)     # cheekbones
+        mo = P.get("mouth", 0.0)
+        H -= blob(fx, fy + 150, 46, 30 + 50 * mo, (0.6 + 0.6 * mo) * e)  # mouth (opens = deeper, taller)
+        H += blob(fx, fy + 250, 70, 40, 0.3 * e)                         # chin, way down
+        H += blob(fx, fy - 40, 300, 420, 0.25 * e)                       # the stretched cloth around the whole face
+    if tap > 0.01:
+        tl = P.get("_tl", 0.0)
+        for i, t0 in enumerate(FT_TAP):
+            dt = tl - t0
+            if -0.02 < dt < 0.35:
+                a = tap * (math.exp(-max(0, dt) * 14) if dt >= 0 else 0)
+                H += blob(560, 960, 26, 22, 0.9 * a) + blob(596, 950, 22, 20, 0.6 * a)   # two knuckles
+    if fing > 0.01:
+        e = 1 - (1 - min(1, fing)) ** 3
+        for i in range(4):   # four long fingers spread flat on the blanket, left of the face
+            ang = math.radians(-140 + i * 20); L = (230 + 40 * (1.5 - abs(i - 1.5))) * e
+            px, py = 250, 1080
+            for k in range(14):
+                u = k / 13; H += blob(px + math.cos(ang) * L * u, py + math.sin(ang) * L * u, 16, 16, 0.45 * e)
+        H += blob(265, 1090, 55, 60, 0.5 * e)                             # palm (low left, fingers fan up-left: clear of the face)
+    H = cv2.GaussianBlur(H, (0, 0), 3)
+    return cv2.resize(H, (CW, CH), interpolation=cv2.INTER_LINEAR)
+
+def _ft_relief(img, H, lit):
+    """Shade the blanket by the height field: light from the fairy lights above (surfaces facing up brighten), a soft
+    contact darkening where the cloth stretches, and a warm sheen on the crests."""
+    gy, gx = np.gradient(H)
+    shade = (-gy * 75 - gx * 14)
+    crest = np.clip(H - 0.3, 0, None)
+    lap = cv2.Laplacian(H, cv2.CV_32F, ksize=5)
+    x0, y0, x1, y1 = FT_WALL
+    m = np.zeros((CH, CW, 1), np.float32); m[y0:y1, x0:x1] = 1
+    k = 0.4 + 0.6 * lit
+    sh = np.clip(shade, -0.88, 2.0)[..., None] * k
+    img *= 1 + m * np.minimum(sh, 0)                                         # faces turned down: into shadow
+    img += m * np.maximum(sh, 0) * np.array([0.16, 0.12, 0.09], np.float32)    # faces turned up catch the bulbs (neutral-warm, no orange blow-out)
+    img += m * (crest[..., None] * np.array([0.10, 0.08, 0.07], np.float32) * k)
+    img *= 1 - m * (np.clip(-H, 0, None) * 0.9)[..., None]                 # sockets/mouth sink into shadow
+    img *= 1 - m * np.clip(lap * 1.5, 0, 0.35)[..., None]
+
+def sc_fort(P, t):
+    """Christmas-break blanket fort, from your pillow. Params: lights 1..0 (bulbs go dark from the face outward), tap (two knuckle
+    dents at FT_TAP = sfx fort_tap), press 0..1 (face pushing in from outside), mouth 0..1, fingers 0..1, mon 0..1 (monitor LEDs
+    pulse = your sister coughing upstairs), shadow 0..1 (its silhouette on the blanket from a light behind it)."""
+    img = _ft_static().copy()
+    bulbs = _ft_bulbs(); lv = P.get("lights", 1.0)
+    maxd = max(b[3] for b in bulbs)
+    on = [(x, y, c, (1.0 if d / maxd > (1 - lv) else 0.0) * (0.85 + 0.15 * math.sin(t * 2.3 + x))) for x, y, c, d in bulbs]
+    lit = sum(b[3] for b in on) / len(on)
+    # fairy-light key: warm pools on the blanket under each lit bulb (light lands on the fabric) + an overall warm wash
+    for x, y, c, a in on:
+        if a > 0: glow(img, x, y + 60, 90, c, 0.10 * a, sy=1.6)
+    glow(img, 450, 700, 520, (255, 160, 90), 0.10 * lit, sy=1.2)
+    sh = P.get("shadow", 0.0)
+    if sh > 0.01:   # its silhouette on the blanket: a TV/hall light behind it throws it onto the fabric (taller than the fort)
+        lay = Image.new("L", (CW, CH), 0); d = ImageDraw.Draw(lay)
+        d.ellipse((FT_FACE[0] - 110, FT_FACE[1] - 330, FT_FACE[0] + 110, FT_FACE[1] + 300), fill=255)
+        d.polygon([(FT_FACE[0] - 160, FT_FACE[1] + 260), (FT_FACE[0] + 160, FT_FACE[1] + 260), (FT_FACE[0] + 240, 1260), (FT_FACE[0] - 240, 1260)], fill=255)
+        mm = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 14)[..., None]
+        img *= 1 - 0.45 * sh * mm
+    H = _ft_height(P, t)
+    if H is not None: _ft_relief(img, H, lit)
+    # the string + bulbs themselves
+    shapes(img, lambda d: d.line([(x, y) for x, y, c, dd in bulbs[:23]], fill=(20, 26, 18, 255), width=3), blur=0.6)
+    shapes(img, lambda d: [d.ellipse((x - 5, y - 2, x + 5, y + 12), fill=(60, 50, 40, 255)) for x, y, c, a in on], blur=0.5)   # one layer (was 37)
+    for x, y, c, a in on:
+        if a > 0: glow(img, x, y + 5, 5, c, 1.6 * a); glow(img, x, y + 5, 18, c, 0.35 * a)
+    # baby monitor LEDs: a row of green sound lights that jump when your sister coughs upstairs
+    mon = P.get("mon", 0.3); tl = P.get("_tl", 0.0)
+    cough = max(0.0, math.sin(tl * 5.5)) ** 4 if mon > 0.5 else 0.15
+    for i in range(5):
+        a = 1.0 if (i + 0.5) / 5 < 0.25 + 0.75 * cough * mon else 0.15
+        glow(img, 684 + i * 13, 1215, 3, (90, 255, 120), 1.4 * a)
+    glow(img, 710, 1215, 60, (60, 200, 90), 0.08 * (0.4 + cough) * mon)
+    particles(img, t, "dust", 34, (100, 300, 800, 1150), seed=59, col=(255, 200, 150), s=0.22)   # lint motes in the bulb light
+    # foreground: your own sleeping bag + quilt edge (depth), warm rim from the bulbs
+    shapes(img, lambda d: (d.polygon([(-20, 1430), (380, 1390), (900, 1460), (920, CH), (-20, CH)], fill=(34, 52, 76, 255)),
+                           d.rounded_rectangle((560, 1380, 960, 1540), 60, fill=(92, 88, 86, 255))), blur=5)   # your bag + your pillow (dim, soft: foreground)
+    add_layer(img, lambda d: d.line([(-20, 1430), (380, 1390), (900, 1460)], fill=(255, 170, 100), width=5), 0.25 * lit, blur=3)
+    if "v" not in _FT_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _FT_CACHE["v"] = np.clip(1 - (((xx - 450) / 720) ** 2 + ((yy - 800) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _FT_CACHE["v"] * (0.55 + 0.45 * lit)
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

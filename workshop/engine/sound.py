@@ -659,6 +659,27 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             else:
                 if kn is not None: add(_bq(_pitch(kn, -3), "lowpass", 1600), at + 0.30, 0.75)
                 add(np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 18) * e, at + 0.30, 0.25)
+        elif name == "fort_tap":   # 2026-12-18 Reel 56 Password: two knuckle taps on the taut blanket wall of a fort at noir.FT_TAP
+            # (0.30 / 0.62 s): recorded CC0 soft impact pitched down + low-passed (wool swallows the click) + a 140 Hz cloth "thup",
+            # a high-passed copy at low level so phone speakers keep the tap, and a short wool brush after each one.
+            for t0 in (0.30, 0.62):
+                th = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if th is not None:
+                    m_ = _bq(_pitch(th, -2 + rng.uniform(-0.4, 0.4)), "lowpass", 1400)
+                    add(_bq(m_ + 0.5 * _bq(m_, "highpass", 450), "lowpass", 3000), at + t0, 0.55)
+                tt, e = env(0.12, 0.001, 30); add(np.sin(2 * np.pi * 140 * tt) * e, at + t0, 0.22)
+                tt, e = env(0.10, 0.01, 30); add(_bq(rng.standard_normal(len(tt)), "bandpass", [700, 2200]) * e, at + t0 + 0.03, 0.025)
+        elif name == "monitor_cough":   # your sister coughing upstairs, heard through the baby monitor's tiny speaker: the monitor's
+            # faint carrier hiss (band 400-3 kHz) under two dry coughs. Each cough = a glottal burst (noise through a 500-2500 Hz band
+            # with a fast attack and ~120 ms decay) + a short voiced tail at ~220 Hz, all squeezed through the speaker band.
+            ln = 1.4; m = int(ln * SR); tt = np.arange(m) / SR
+            hiss = _bq(rng.standard_normal(m), "bandpass", [400, 3000]) * np.minimum(1, tt / 0.05) * np.minimum(1, (ln - tt) / 0.1)
+            add(hiss, at + 0.1, 0.012)
+            for t0 in (0.25, 0.75):
+                tt, e = env(0.22, 0.004, 14)
+                burst = _bq(rng.standard_normal(len(tt)), "bandpass", [500, 2500]) * e
+                voiced = np.sign(np.sin(2 * np.pi * 220 * tt)) * np.exp(-tt * 20) * 0.25
+                add(_bq(burst + _bq(voiced, "bandpass", [300, 2500]), "bandpass", [350, 3200]), at + t0, 0.20)
         elif name == "snow_swish":   # 2026-12-18 Reel 52 Snow Angels: arms sweeping a snow angel (noir.sc_angelyard sweep, 1.4 s period =
             # two strokes): each stroke = a soft band-passed noise swell (packed snow brushed, 500-2500 Hz) + one CC0 snow-footstep crunch
             # pitched down under it, every 0.7 s across the shot, alternating slightly in level (left arm / right arm)
