@@ -1887,7 +1887,7 @@ PALM = dict(
              cam=[1.3, 1.38, 0.52, 0.68], keep=PS_KEEP, sfx=["trace"], p=dict(trace=1)),
         dict(scene="planeseat", text="Every flight, Mom draws three circles on my palm, then squeezes.", cam=[1.5, 1.65, 0.4, 0.55], p=dict()),
         dict(scene="planeseat", text="Tonight she fell asleep first.", cam=[1.05, 1.15, 0.45, 0.45], p=dict(lamp=0.9)),
-        dict(scene="planeseat", text="Two ten. Three circles... then a squeeze.", cam=[1.9, 2.1, 0.64, 0.78], sfx=["trace"], p=dict(trace=[0, 1])),
+        dict(scene="planeseat", text="Two ten. Three circles... then one squeeze.", cam=[1.9, 2.1, 0.64, 0.78], sfx=["trace"], p=dict(trace=[0, 1])),
         dict(scene="planeseat", text="Mom's hands are folded in her lap.", cam=[2.2, 2.4, 0.37, 0.68], p=dict(trace=1)),
         dict(scene="planeseat", text="A long grey arm... rising out of the dark.", cam=[1.25, 1.4, 0.55, 0.75], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(arm=[0.2, 1], grip=0.15, lamp=0.85)),
