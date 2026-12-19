@@ -1834,7 +1834,7 @@ POCKET = dict(
         dict(scene="pocketwatch", text="He fell asleep first. His watch stopped at ten past twelve.", cam=[2.3, 2.5, 0.56, 0.77], p=dict(swing=0.6)),
         dict(scene="pocketwatch", text="Two thirty. Tick... tock. Under my pillow.", cam=[1.5, 1.65, 0.32, 0.86], sfx=["watchtick_pillow"], p=dict(tick=1, lamp=0.92)),
         dict(scene="pocketwatch", text="I folded the corner back...", cam=[1.45, 1.6, 0.3, 0.86], sfx=["watchtick_pillow"], p=dict(tick=1, lift=[0, 0.45], lamp=0.9)),
-        dict(scene="pocketwatch", text="A grey fingernail... is tapping in time.", cam=[1.7, 1.85, 0.24, 0.9], flash=True, fx=["shake"], sfx=["sting", "nailtick"],
+        dict(scene="pocketwatch", text="A grey fingernail... is tapping in time.", cam=[2.35, 2.55, 0.27, 1.0], flash=True, fx=["shake"], sfx=["sting", "nailtick"],
              p=dict(tick=1, lift=[0.6, 1], lamp=0.88)),
         dict(scene="pocketwatch", text="The hand holding his watch... isn't Grandpa's.", cam=[1.6, 1.8, 0.62, 0.66], fx=["red"], sfx=["nailtick"], p=dict(tick=1, lift=1, swap=[0, 1], lamp=0.85)),
         dict(scene="pocketwatch", say="Keep listening, kiddo. You're almost asleep.", voice="grandpa", cam=[1.45, 1.6, 0.66, 0.5], fx=["red"], sfx=["nailtick"],

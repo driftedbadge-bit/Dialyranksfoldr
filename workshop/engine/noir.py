@@ -7365,6 +7365,23 @@ def _pw_static():
     _PW_CACHE["s"] = img
     return img
 
+def _pw_taper(d, pts, w0, w1, fill):
+    """A tapered limb: polyline pts drawn segment by segment from width w0 to w1 with round joints (bony fingers)."""
+    n = len(pts) - 1
+    for i in range(n):
+        w = w0 + (w1 - w0) * i / max(1, n - 1) if n > 1 else w0
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        d.line((x0, y0, x1, y1), fill=fill, width=max(2, int(w)))
+        r = w / 2; d.ellipse((x1 - r, y1 - r, x1 + r, y1 + r), fill=fill)
+    r = w0 / 2; d.ellipse((pts[0][0] - r, pts[0][1] - r, pts[0][0] + r, pts[0][1] + r), fill=fill)
+
+def _pw_finger(x0, y0, ang, ln, curl, k=6):
+    """Points of a finger from (x0,y0) heading ang (radians, 0 = down), length ln, curling by curl radians along its length."""
+    pts = [(x0, y0)]; a = ang; seg = ln / k
+    for i in range(k):
+        a += curl / k; x0 += seg * math.sin(a); y0 += seg * math.cos(a); pts.append((x0, y0))
+    return pts
+
 def _pw_grandpa(img, P, t):
     br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.6) * (1 - P.get("still", 0.0))
     sw = P.get("swap", 0.0); se = sw * sw * (3 - 2 * sw)
@@ -7391,16 +7408,30 @@ def _pw_grandpa(img, P, t):
     shapes(img, lambda d: d.line((640, 840, 560, 960, 515, 1040), fill=(100, 28, 26, 255), width=46, joint="curve"), blur=2)
     hx2, hy2 = PW_HAND
     skin = tuple(int(a + (b - a) * se) for a, b in zip((162, 120, 100), (116, 120, 130))) + (255,)
-    shapes(img, lambda d: d.ellipse((hx2 - 26, hy2 - 22, hx2 + 24, hy2 + 22), fill=skin), blur=1.5)
-    L = 30 + 46 * se    # fingers lengthen + knuckle when it is not his hand
+    shade = tuple(int(c * 0.78) for c in skin[:3]) + (255,)
+    nailc = tuple(int(a + (b - a) * se) for a, b in zip((196, 150, 130), (44, 42, 50))) + (255,)
+    # 2026-12-19 18:29: rebuilt as a real hand (stills showed a 'jellyfish' of 4 vertical strands): a palm that narrows to the
+    # wrist, tapered fingers that curl around the chain bow, a thumb pinching it; at the swap the palm thins, the fingers grow
+    # long and bony (two visible knuckle bends) and the nails go dark.
+    pw = 26 - 6 * se; ph = 24 + 14 * se
+    def palm(d):
+        d.polygon([(hx2 - pw, hy2 - 18), (hx2 + pw - 2, hy2 - 20), (hx2 + pw + 2, hy2 + ph), (hx2 - pw - 2, hy2 + ph + 4)], fill=skin)
+        d.ellipse((hx2 - pw - 4, hy2 - 30, hx2 + pw + 2, hy2 - 6), fill=skin)                # wrist into the cuff
+    shapes(img, palm, blur=1.2)
+    if se > 0.2:   # tendons on the back of the hand
+        shapes(img, lambda d: [d.line((hx2 - 14 + 9 * i, hy2 - 14, hx2 - 18 + 11 * i, hy2 + ph), fill=shade, width=3) for i in range(4)], alpha=se, blur=0.8)
+    L = 34 + 58 * se; tips = []
     def fings(d):
         for i in range(4):
-            x0 = hx2 - 18 + 11 * i; sp = (i - 1.5) * 7 * se; ln = L * (0.8 + 0.2 * (i % 2))
-            d.line((x0, hy2 + 10, x0 + sp, hy2 + 10 + 0.6 * ln, x0 + sp - 2 - 10 * se, hy2 + 10 + ln), fill=skin, width=int(11 - se), joint="curve")   # tips hook inward
-    shapes(img, fings, blur=1.2)
-    if se > 0.3:
-        shapes(img, lambda d: [d.ellipse((hx2 - 26 + 11 * i, hy2 + 8 + L * 0.5, hx2 - 14 + 11 * i, hy2 + 18 + L * 0.5), fill=skin) for i in range(4)], alpha=se, blur=1)   # knuckles
-        shapes(img, lambda d: [d.line((hx2 - 22 + 11 * i, hy2 + 10 + L * 0.9, hx2 - 22 + 11 * i, hy2 + 22 + L * 0.9), fill=(50, 50, 58, 255), width=5) for i in range(4)], alpha=se, blur=0.8)   # dark nails
+            x0 = hx2 - 19 + 12.5 * i; ln = L * (0.86, 1.0, 0.96, 0.78)[i]
+            pts = _pw_finger(x0, hy2 + ph - 2, -0.05 + 0.04 * (i - 1.5) * (1 + se), ln, 1.7 + 0.5 * se)   # curl under, toward the chain
+            _pw_taper(d, pts, 12 - 2 * se, 7 - 1.5 * se, skin); tips.append(pts[-1])
+        th = _pw_finger(hx2 + pw, hy2 + 4, 0.9, 30 + 22 * se, -1.6)                                      # thumb pinching the bow
+        _pw_taper(d, th, 12 - 2 * se, 8, skin); tips.append(th[-1])
+    shapes(img, fings, blur=1.0)
+    shapes(img, lambda d: [d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=nailc) for x, y in tips], alpha=0.4 + 0.6 * se, blur=0.6)   # nails
+    if se > 0.3:   # knuckle bumps catching the firelight
+        add_layer(img, lambda d: [d.ellipse((hx2 - 25 + 12.5 * i, hy2 + ph - 6, hx2 - 15 + 12.5 * i, hy2 + ph + 4), fill=(170, 176, 190)) for i in range(4)], 0.5 * se, blur=1.5)
 
 def _pw_watch(img, P, t):
     hx, hy = PW_HAND; run = P.get("run", 0.0)
@@ -7429,16 +7460,21 @@ def _pw_hand_under(img, P, t, hit):
     tx, ty = PW_TAP; up = 22 * (1 - hit); g = (116, 120, 130, 255); nail = (52, 50, 58, 255)
     shapes(img, lambda d: d.ellipse((tx - 260, ty + 60, tx + 120, ty + 170), fill=(0, 0, 0, 255)), alpha=0.5 * e, blur=16)   # its shadow
     def hand(d):
-        d.line((-60, ty + 150, tx - 100, ty + 80), fill=g, width=64)                                     # forearm from under the couch back
-        d.ellipse((tx - 160, ty + 10, tx + 10, ty + 140), fill=g)                                       # back of the hand
-        for k, ln in enumerate((150, 172, 150)):                                                         # three fingers lying flat, long
-            y0 = ty + 50 + k * 30
-            d.line((tx - 20, y0, tx - 20 + 0.6 * ln, y0 + 12, tx - 20 + ln, y0 + 34), fill=g, width=26, joint="curve")
-            d.ellipse((tx - 20 + ln - 14, y0 + 22, tx - 20 + ln + 14, y0 + 46), fill=nail)
-            d.ellipse((tx - 20 + 0.6 * ln - 15, y0 - 2, tx - 20 + 0.6 * ln + 15, y0 + 26), fill=(100, 104, 114, 255))   # middle knuckle
-        d.line((tx - 30, ty + 30, tx + 70, ty + 4 - up, tx + 170, ty + 16 - up), fill=g, width=26, joint="curve")   # index finger, lifting
-        d.ellipse((tx + 70 - 15, ty - 8 - up, tx + 70 + 15, ty + 18 - up), fill=(100, 104, 114, 255))
-        d.ellipse((tx + 154, ty + 2 - up, tx + 184, ty + 30 - up), fill=nail)
+        d.line((-60, ty + 160, tx - 130, ty + 96), fill=g, width=58)                                     # forearm from under the couch back
+        d.polygon([(tx - 150, ty + 60), (tx - 30, ty + 22), (tx + 4, ty + 128), (tx - 140, ty + 136)], fill=g)   # narrow, bony back of the hand
+        d.ellipse((tx - 172, ty + 56, tx - 110, ty + 140), fill=g)                                      # wrist
+        for k, (ln, cu) in enumerate(((176, -0.2), (196, -0.28), (166, -0.36))):                         # three long fingers, splayed flat
+            pts = _pw_finger(tx - 14, ty + 56 + k * 34, math.pi / 2 + 0.02 - 0.16 * k, ln, cu)
+            _pw_taper(d, pts, 30, 17, g)
+            mx, my = pts[3]; d.ellipse((mx - 13, my - 12, mx + 13, my + 12), fill=(100, 104, 114, 255))   # middle knuckle
+            ex, ey = pts[-1]; d.ellipse((ex - 6, ey - 11, ex + 16, ey + 11), fill=nail)                     # long dark nail
+        pts = _pw_finger(tx - 30, ty + 30, math.pi / 2 - 0.25 - 0.004 * up, 190, 0.35 + 0.012 * up)     # index finger lifting
+        pts = [(x, y - up * (i / 6) ** 1.2) for i, (x, y) in enumerate(pts)]
+        _pw_taper(d, pts, 30, 16, g)
+        mx, my = pts[3]; d.ellipse((mx - 13, my - 12, mx + 13, my + 12), fill=(100, 104, 114, 255))
+        ex, ey = pts[-1]; d.ellipse((ex - 6, ey - 11, ex + 16, ey + 11), fill=nail)
+        for k in range(3):                                                                                 # tendons
+            d.line((tx - 130, ty + 80 + 12 * k, tx - 20, ty + 50 + 28 * k), fill=(100, 104, 114, 255), width=4)
     shapes(img, hand, alpha=e, blur=1.2)
     add_layer(img, lambda d: d.ellipse((tx + 140, ty + 26, tx + 210, ty + 46), fill=(255, 160, 80)), 0.8 * hit * e, blur=5)   # the tap catches the firelight
 
@@ -7453,7 +7489,24 @@ def _pw_pillow(img, P, t, hit):
         shapes(img, lambda d: [d.line((x, 1360, x - 20, CH), fill=(24, 20, 30, 255), width=5) for x in range(0, int(xf), 40)], alpha=0.6, blur=3)
         _pw_hand_under(img, P, t, hit)
     body = [(xf, 1372 + off), (520, 1350 + off), (660, 1430 + off), (640, 1720), (xf, 1720)] if le > 0.01 else [(-40, 1380 + off), (520, 1350 + off), (660, 1430 + off), (640, 1720), (-40, 1720)]
-    shapes(img, lambda d: d.polygon(body, fill=(150, 140, 128, 255)), blur=10)
+    def _soft(poly, n=10):   # round the corners: chaikin smoothing so it reads as a soft pillow, not a box
+        for _ in range(3):
+            q = []
+            for i in range(len(poly)):
+                (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % len(poly)]
+                q += [(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1), (0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1)]
+            poly = q
+        return poly
+    sb = _soft(body)
+    shapes(img, lambda d: d.polygon(sb, fill=(150, 140, 128, 255)), blur=8)
+    # pillow 'ticking' fabric: faint blue-grey stripes running across it (masked to the pillow) + a piping seam on its top edge
+    stripe = canvas((0, 0, 0), (0, 0, 0)); shapes(stripe, lambda d: d.polygon(sb, fill=(255, 255, 255, 255)), blur=6)
+    m = stripe[..., :1] / max(1e-6, stripe.max())
+    lay = canvas((0, 0, 0), (0, 0, 0))
+    shapes(lay, lambda d: [d.line((x, 1300, x + 120, CH), fill=(255, 255, 255, 255), width=10) for x in range(-200, 720, 46)], blur=5)
+    img[:] = img * (1 - 0.16 * m * (lay[..., :1] / max(1e-6, lay.max())))
+    top = [p for p in sb if p[1] < 1450 and p[0] < 650]
+    if len(top) > 2: shapes(img, lambda d: d.line(sorted(top), fill=(176, 166, 152, 255), width=7, joint="curve"), alpha=0.8, blur=3)
     shapes(img, lambda d: d.ellipse((120 + xf, 1440 + off, 420 + xf * 0.4, 1560 + off), fill=(110, 100, 92, 255)), alpha=0.7 * (1 - le), blur=22)   # your head's dent
     add_layer(img, lambda d: d.polygon(body[:3], fill=(255, 140, 60)), 0.05, blur=30)
     if le > 0.01:   # the folded flap: underside of the pillow standing up at the fold, catching firelight on its edge
