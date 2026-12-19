@@ -1869,4 +1869,32 @@ POCKET = dict(
              p=dict(tick=1, swap=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2]
+# 62 Palm Circles (2026-12-19 21:50 UTC): Hairbrush spin-off (Hairbrush P1 = 3.4x median -> one spin-off in the same shape the day
+# after). Same shape = a Mom TOUCH ritual done ON you while she is visibly asleep in frame 1; new location (an overnight flight home
+# for Christmas, Dec 20 = peak holiday travel), new monster (a long grey arm from the gap between the seats), new twist (a DIRECT
+# reveal under the reading light, not a mirror), new look (cabin, wing strobe, flight-map screen). Mom draws three circles on your
+# palm, then one squeeze, every night flight; she fell asleep before takeoff; 2:10 the circles start; her hands are folded in her
+# lap; FLASH ~62%: the arm; its fingers close round yours; in Mom's voice: "Don't wake her, sweetie. You hold my hand now."
+# New scene `planeseat`, amb `plane`, sfx `trace`. Hook only-knows 88.0 STRONG (hookvariety OK: dont-asleep-but would be a 3rd in a
+# row); alts only-knows short 83.0 / timestamp 54.3 / question 37.8.
+PS_KEEP = (250, 1020, 760, 1390)   # Mom's folded hands + your palm with the grey fingertip
+PALM = dict(
+    slug="62-palm-circles", part=1, style="noir", title="Palm Circles", series="PALM CIRCLES, PART 1", amb="plane", amb_map=True, end=3.0,
+    choice=(("LET IT HOLD", "hold"), ("WAKE MOM", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let it hold, or wake Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="planeseat", hook="Only Mom draws circles on your palm. She's asleep, and it's still happening.", card="MOM'S ASLEEP. WHO'S TRACING?",
+             cam=[1.3, 1.38, 0.52, 0.68], keep=PS_KEEP, sfx=["trace"], p=dict(trace=1)),
+        dict(scene="planeseat", text="Every flight, Mom draws three circles on my palm, then squeezes.", cam=[1.5, 1.65, 0.4, 0.55], p=dict()),
+        dict(scene="planeseat", text="Tonight she fell asleep first.", cam=[1.05, 1.15, 0.45, 0.45], p=dict(lamp=0.9)),
+        dict(scene="planeseat", text="Two ten. Three circles... then a squeeze.", cam=[1.9, 2.1, 0.64, 0.78], sfx=["trace"], p=dict(trace=[0, 1])),
+        dict(scene="planeseat", text="Mom's hands are folded in her lap.", cam=[2.2, 2.4, 0.37, 0.68], p=dict(trace=1)),
+        dict(scene="planeseat", text="A long grey arm... rising out of the dark.", cam=[1.25, 1.4, 0.55, 0.75], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(arm=[0.2, 1], grip=0.15, lamp=0.85)),
+        dict(scene="planeseat", text="Its fingers close around mine.", cam=[1.8, 1.95, 0.6, 0.8], fx=["red"], sfx=["cloth"], p=dict(arm=1, grip=[0.15, 0.45], lamp=0.85)),
+        dict(scene="planeseat", say="Don't wake her. You hold my hand now.", voice="mom", cam=[1.4, 1.5, 0.42, 0.55], fx=["red"], p=dict(arm=1, grip=0.45, lamp=0.85)),
+        dict(scene="planeseat", text="Let it hold... or wake Mom?", cam=[1.3, 1.34, 0.52, 0.68], keep=PS_KEEP, fx=["red"],
+             p=dict(arm=1, grip=0.45), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM]

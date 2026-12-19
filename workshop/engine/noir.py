@@ -7570,11 +7570,201 @@ def sc_pocketwatch(P, t):
     img *= _PW_CACHE["v"]
     return img
 
+# 62 Palm Circles (2026-12-19 21:50 UTC, Hairbrush spin-off): an overnight flight home for Christmas, seen from YOUR seat. Mom is
+# asleep in the window seat, head against the wall, hands folded in her lap (visibly not touching you). One motivated source = her
+# reading light, left on (warm cone from the overhead panel onto her lap and your open hand). Your hand lies palm-up on the blanket
+# in the foreground (big, readable at phone size); a grey fingertip comes up out of the dark gap between the seats and draws Mom's
+# ritual on it: three circles, then a squeeze (PS_CYCLE 2.6 s, matching sfx `trace`). The reveal is DIRECT (not a mirror like
+# Hairbrush): the whole long grey arm rises out of the gap and its fingers close around yours. Life: wing strobe in the window,
+# a flight-map plane crawling on the seatback screen, dust in the cone, a slow turbulence sway with damped bumps.
+PS_PALM = (610, 1250)       # centre of your palm
+PS_GAP = (455, 1600)        # where the arm comes up out of the dark between the seats (bottom)
+PS_MOM = (300, 700)         # Mom's face
+PS_LAMP = (430, 150)        # reading light in the overhead panel
+PS_WIN = (70, 330, 250, 640)
+PS_CYCLE = 2.6
+_PS_CACHE = {}
+
+def _ps_rot(pts, cx, cy, a):
+    ca, sa = math.cos(a), math.sin(a)
+    return [(cx + (x - cx) * ca - (y - cy) * sa, cy + (x - cx) * sa + (y - cy) * ca) for x, y in pts]
+
+def _ps_static():
+    if "s" in _PS_CACHE: return _PS_CACHE["s"]
+    img = canvas((20, 22, 30), (12, 12, 16))
+    # cabin sidewall (left): curved plastic panels, lighter near the window, seams
+    shapes(img, lambda d: d.polygon([(-20, 120), (330, 170), (360, 1200), (-20, 1300)], fill=(58, 58, 64, 255)), blur=6)
+    shapes(img, lambda d: [d.line((x, 160 + x * 0.1, x + 20, 1240), fill=(44, 44, 50, 255), width=4) for x in (20, 300)], alpha=0.6, blur=3)
+    # oval window: night sky, a few stars, cloud tops far below lit by the moon
+    x0, y0, x1, y1 = PS_WIN
+    shapes(img, lambda d: d.rounded_rectangle((x0 - 26, y0 - 26, x1 + 26, y1 + 26), 100, fill=(76, 76, 82, 255)), blur=3)   # bezel
+    shapes(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 86, fill=(10, 14, 30, 255)), blur=1.5)
+    shapes(img, lambda d: d.polygon([(x0, y1 - 110), (x0 + 60, y1 - 130), (x0 + 130, y1 - 112), (x1, y1 - 138), (x1, y1), (x0, y1)], fill=(52, 60, 86, 255)), blur=6)   # cloud tops
+    rng = np.random.default_rng(62)
+    shapes(img, lambda d: [d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(200, 210, 240, 255)) for x, y in zip(rng.uniform(x0 + 30, x1 - 30, 9), rng.uniform(y0 + 40, y1 - 160, 9))], alpha=0.7, blur=0.6)
+    shapes(img, lambda d: d.rectangle((x0 + 4, y0 - 20, x1 - 4, y0 + 40), fill=(90, 90, 96, 255)), blur=2)   # window shade pulled a little down
+    # overhead bins + passenger service panel with the reading lights
+    shapes(img, lambda d: (d.polygon([(-20, -20), (CW + 20, -20), (CW + 20, 140), (-20, 210)], fill=(40, 40, 46, 255)),
+                           d.line((-20, 200, CW + 20, 132), fill=(70, 70, 76, 255), width=6)), blur=2)
+    shapes(img, lambda d: [d.ellipse((x - 18, 150 - x * 0.07 - 10, x + 18, 150 - x * 0.07 + 10), fill=(30, 30, 34, 255)) for x in (330, 520, 600)], blur=1)
+    # seat in front (upper right): seat back with the screen and a folded tray; your seat's headrest edge far right
+    shapes(img, lambda d: d.rounded_rectangle((500, 250, CW + 60, 980), 60, fill=(30, 36, 60, 255)), blur=2)
+    shapes(img, lambda d: [d.line((520, y, CW + 40, y - 6), fill=(24, 28, 48, 255), width=3) for y in range(300, 960, 26)], alpha=0.5, blur=1.5)   # fabric weave
+    shapes(img, lambda d: d.rounded_rectangle((580, 380, 830, 560), 12, fill=(8, 10, 14, 255)), blur=1)   # screen glass
+    shapes(img, lambda d: d.rounded_rectangle((570, 700, 850, 780), 10, fill=(48, 50, 58, 255)), blur=1.5)   # stowed tray
+    # Mom's seat (window seat): headrest + seat back behind her
+    shapes(img, lambda d: d.rounded_rectangle((140, 480, 470, 1260), 70, fill=(32, 38, 64, 255)), blur=3)
+    shapes(img, lambda d: d.rounded_rectangle((170, 470, 440, 590), 30, fill=(200, 200, 206, 255)), blur=2)   # white headrest cover
+    # the dark gap between the seats + the armrest (from the cone down to the floor)
+    shapes(img, lambda d: d.polygon([(420, 1100), (500, 1100), (520, CH + 20), (380, CH + 20)], fill=(4, 4, 6, 255)), blur=6)
+    shapes(img, lambda d: d.line((400, 1120, 560, 1110), fill=(60, 60, 66, 255), width=30), blur=2)   # armrest top
+    # your blanket (foreground, lower right): airline fleece with a stitched edge
+    shapes(img, lambda d: d.polygon([(470, 1150), (CW + 40, 1080), (CW + 40, CH), (500, CH)], fill=(62, 40, 46, 255)), blur=3)
+    shapes(img, lambda d: [d.arc((480 + k * 60, 1120 + k * 10, CW + 200, 1900), 180, 260, fill=(44, 28, 32, 255), width=4) for k in range(4)], alpha=0.5, blur=3)
+    img[1200:] *= np.linspace(1.0, 0.45, CH - 1200, dtype=np.float32)[:, None, None]
+    _PS_CACHE["s"] = img
+    return img
+
+def _ps_window(img, t):
+    """Wing strobe: two quick white blinks every 1.4 s + a steady red nav glow at the edge."""
+    x0, y0, x1, y1 = PS_WIN
+    ph = t % 1.4; b = math.exp(-((ph - 0.05) / 0.03) ** 2) + 0.7 * math.exp(-((ph - 0.22) / 0.03) ** 2)
+    glow(img, x1 - 40, y1 - 170, 26, (240, 246, 255), 1.6 * b)
+    glow(img, x1 - 40, y1 - 170, 120, (190, 205, 255), 0.18 * b)
+    glow(img, x0 + 34, y1 - 150, 10, (255, 60, 50), 0.6)
+
+def _ps_screen(img, t):
+    """Flight map on the seatback screen: a dashed route and a tiny plane crawling along it (blue-grey, dim)."""
+    sx0, sy0, sx1, sy1 = 590, 390, 820, 550
+    add_layer(img, lambda d: d.rectangle((sx0, sy0, sx1, sy1), fill=(30, 50, 80)), 0.35)
+    add_layer(img, lambda d: [d.line((sx0 + 20 + k * 18, 500 - k * 7, sx0 + 30 + k * 18, 500 - k * 7 - 4), fill=(120, 170, 220), width=3) for k in range(11)], 0.5, blur=0.6)
+    u = 0.35 + 0.05 * math.sin(t * 0.2)
+    px, py = sx0 + 20 + u * 198, 500 - u * 77
+    add_layer(img, lambda d: d.polygon([(px + 10, py - 4), (px - 8, py - 10), (px - 4, py), (px - 8, py + 8)], fill=(240, 240, 255)), 0.8, blur=0.6)
+    glow(img, (sx0 + sx1) / 2, (sy0 + sy1) / 2, 160, (70, 110, 170), 0.10)
+
+def _ps_mom(img, P, t):
+    """Mom asleep in the window seat: head tipped against the wall, mouth a little open, scarf, a blanket, hands folded in her lap."""
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.0) * (1 - P.get("still", 0.0))
+    x, y = PS_MOM
+    shapes(img, lambda d: d.polygon([(150, 1300), (170, 900), (230, 830 - 6 * br), (420, 840 - 6 * br), (470, 960), (470, 1300)], fill=(70, 54, 60, 255)), blur=2.5)   # sweater
+    shapes(img, lambda d: d.chord((150, 880 - 10 * br, 480, 1300), 180, 360, fill=(94, 96, 120, 255)), blur=3)        # her blanket rises
+    shapes(img, lambda d: d.polygon([(230, 800), (390, 800), (400, 880), (220, 880)], fill=(150, 60, 50, 255)), blur=2)   # scarf
+    shapes(img, lambda d: (d.ellipse((x - 112, y - 130, x + 96, y + 104), fill=(46, 30, 24, 255)),), blur=3)            # hair
+    face = _ps_rot([(x - 72 + 144 * (0.5 + 0.5 * math.cos(a)), y - 94 + 188 * (0.5 + 0.5 * math.sin(a))) for a in [k / 24 * 2 * math.pi for k in range(24)]], x, y, -0.32)
+    shapes(img, lambda d: d.polygon(face, fill=(168, 124, 102, 255)), blur=1.5)
+    shapes(img, lambda d: d.polygon(_ps_rot([(x - 80, y - 110), (x + 80, y - 110), (x + 78, y - 50), (x + 20, y - 70), (x - 60, y - 40), (x - 84, y - 40)], x, y, -0.32), fill=(46, 30, 24, 255)), blur=1.5)   # fringe
+    for ox in (-30, 30):
+        ex, ey = _ps_rot([(x + ox, y - 6)], x, y, -0.32)[0]
+        shapes(img, lambda d, ex=ex, ey=ey: d.arc((ex - 18, ey - 10, ex + 18, ey + 8), 20, 160, fill=(70, 40, 30, 255), width=4), blur=0.8)   # shut eyes
+    mx, my = _ps_rot([(x + 4, y + 54)], x, y, -0.32)[0]
+    shapes(img, lambda d: d.ellipse((mx - 10, my - 5, mx + 10, my + 6 + 4 * br), fill=(60, 26, 22, 255)), blur=1)        # mouth slightly open
+    add_layer(img, lambda d: d.arc((x - 72, y - 94, x + 72, y + 94), 300, 60, fill=(255, 190, 120), width=5), 0.45, blur=3)   # reading-light rim
+    # her hands folded on the blanket in her lap, lit by the cone: clearly NOT on you
+    hx, hy = 330, 1080
+    shapes(img, lambda d: (d.ellipse((hx - 80, hy - 34, hx + 30, hy + 34), fill=(172, 128, 104, 255)), d.ellipse((hx - 20, hy - 40, hx + 84, hy + 30), fill=(160, 118, 96, 255))), blur=1.4)
+    shapes(img, lambda d: [d.arc((hx - 10 + k * 18, hy - 30, hx + 14 + k * 18, hy + 2), 180, 360, fill=(120, 84, 66, 255), width=3) for k in range(4)], alpha=0.8, blur=0.8)   # interlaced fingers
+    shapes(img, lambda d: d.ellipse((hx + 30, hy - 30, hx + 46, hy - 18), fill=(230, 200, 120, 255)), blur=0.6)   # wedding ring catches the light
+
+def _ps_you(img, P, t):
+    """Your open hand on the blanket, palm up, fingers toward the upper left. Drawn big: it's the stage for the ritual."""
+    cx, cy = PS_PALM; a = -0.55
+    skin = (164, 120, 98, 255); crease = (112, 76, 60, 255)
+    tr = P.get("trace", 0.0); ph = P.get("_tl", t) % PS_CYCLE
+    sq = 0.0
+    if ph > 2.0: u = (ph - 2.0) / 0.5; sq = math.sin(math.pi * min(1, u)) ** 2
+    sq *= max(tr, P.get("grip", 0.0))
+    # sleeve + wrist from the lower right
+    shapes(img, lambda d: d.polygon([(cx + 120, cy + 70), (cx + 60, cy + 140), (CW + 40, CH - 60), (CW + 40, cy + 120)], fill=(80, 90, 110, 255)), blur=2.5)
+    palm = _ps_rot([(cx - 95, cy - 70), (cx + 80, cy - 80), (cx + 110, cy + 60), (cx + 40, cy + 110), (cx - 90, cy + 90), (cx - 120, cy + 10)], cx, cy, a)
+    shapes(img, lambda d: d.polygon(palm, fill=skin), blur=2)
+    fing = []
+    for i, (ln, off) in enumerate(((150, -78), (175, -26), (165, 26), (125, 72))):
+        base = (cx + off, cy - 70); bend = 0.10 + 0.35 * sq          # a squeeze curls your fingers a little
+        pts = _pw_finger(base[0], base[1], math.pi - 0.05 * (i - 1.5), ln, -bend * (1 if i < 2 else 0.8))
+        fing.append(_ps_rot(pts, cx, cy, a))
+    shapes(img, lambda d: [_pw_taper(d, f, 46, 36, skin) for f in fing], blur=1.6)
+    th = _ps_rot(_pw_finger(cx + 100, cy + 10, math.pi * 0.62, 120, 0.3), cx, cy, a)
+    shapes(img, lambda d: _pw_taper(d, th, 50, 38, skin), blur=1.6)
+    shapes(img, lambda d: [d.line(_ps_rot([(cx - 80, cy - 20 + k * 34), (cx - 10, cy - 30 + k * 30), (cx + 80, cy - 10 + k * 26)], cx, cy, a), fill=crease, width=3, joint="curve") for k in range(3)], alpha=0.7, blur=1)   # palm lines
+    add_layer(img, lambda d: d.polygon(palm, fill=(255, 200, 140)), 0.035, blur=20)   # the reading light pools on your palm
+
+def _ps_thing(img, P, t):
+    """trace 0..1: one long grey fingertip pokes up from the gap and draws three circles on your palm, then presses (squeeze).
+    arm 0..1: the whole arm rises out of the gap (eased, overshoot+settle); grip 0..1: its long fingers close over your hand."""
+    tr = P.get("trace", 0.0); ar = P.get("arm", 0.0); gp = P.get("grip", 0.0)
+    if max(tr, ar, gp) < 0.01: return
+    cx, cy = PS_PALM; ph = P.get("_tl", t) % PS_CYCLE
+    k = int(ph / 0.6) if ph < 1.8 else -1
+    if k >= 0:
+        u = (ph - 0.6 * k) / 0.6; ang = 2 * math.pi * (u * u * (3 - 2 * u)); rr = 34
+        tip = (cx - 10 + rr * math.cos(ang), cy + 6 + rr * math.sin(ang))
+    else:
+        u = min(1, (ph - 1.8) / 0.25); tip = (cx - 10 + 34 * (1 - u), cy + 6 + 8 * math.sin(math.pi * u))
+    ae = ar if ar < 1 else 1.0
+    ae = ae * ae * (3 - 2 * ae); ae += 0.06 * math.sin(math.pi * min(1, ar)) * (1 - ar)
+    grey = (118, 122, 138, 255); ol = (10, 10, 14, 255)
+    # the hidden part: a single long finger from the gap (only its last joints are lit)
+    gx, gy = PS_GAP
+    wx = gx + (cx - 135 - gx) * ae; wy = gy + (cy + 50 - gy) * ae      # wrist climbs out of the dark when the arm rises
+    if ar < 0.05:
+        pts = [(gx - 10, cy + 260), (gx + 20, cy + 120), (tip[0] - 120, tip[1] + 40), (tip[0] - 50, tip[1] + 10), tip]
+        shapes(img, lambda d: _pw_taper(d, pts, 40, 28, ol), alpha=0.9 * tr, blur=1.5)
+        shapes(img, lambda d: _pw_taper(d, pts, 30, 19, grey), alpha=tr, blur=1.0)
+        shapes(img, lambda d: [d.line((x - 12, y - 3, x + 12, y + 3), fill=(84, 86, 100, 255), width=4) for x, y in pts[1:4]], alpha=tr, blur=0.8)   # knuckle creases
+        shapes(img, lambda d: d.ellipse((tip[0] - 6, tip[1] - 5, tip[0] + 6, tip[1] + 5), fill=(50, 48, 58, 255)), alpha=tr, blur=0.6)   # dark nail
+        add_layer(img, lambda d: d.line([(tip[0] - 120, tip[1] + 40), (tip[0] - 50, tip[1] + 10), tip], fill=(255, 200, 140), width=3), 0.35 * tr, blur=1.5)
+        return
+    # the arm: far too long, bent at a wrong second elbow, coming straight up out of the gap
+    arm = [(gx + 10, CH + 40), (gx - 30 + 10 * math.sin(t * 0.7), gy - 260 * ae), (wx - 40, wy + 120), (wx, wy)]
+    shapes(img, lambda d: _pw_taper(d, arm, 70, 46, ol), alpha=0.9, blur=2)
+    shapes(img, lambda d: _pw_taper(d, arm, 58, 36, grey), blur=1.5)
+    shapes(img, lambda d: [d.line((x - 14, y, x + 14, y - 4), fill=(110, 112, 126, 255), width=4) for x, y in arm[1:3]], alpha=0.8, blur=1)   # knobby elbows
+    # its hand: long fingers drape over your palm and curl round the far edge (grip), tips dark
+    ge = gp * gp * (3 - 2 * gp)
+    tips = []
+    def hand(d, c, g=0, rec=False):
+        d.ellipse((wx - 40 - g, wy - 34 - g, wx + 50 + g, wy + 40 + g), fill=c)
+        for i in range(4):
+            x0 = wx + 30; y0 = wy - 30 + 20 * i
+            pts = _pw_finger(x0, y0, 2.45 - 0.16 * i, 190 + 40 * (1.5 - abs(i - 1.5)), -0.3 - 1.3 * ge, k=7)   # across your palm, curling round its far edge
+            _pw_taper(d, pts, 24 + g, 14 + g, c)
+            if rec: tips.append(pts[-1])
+    shapes(img, lambda d: hand(d, ol, 5), alpha=0.85, blur=1.5)
+    shapes(img, lambda d: hand(d, grey, 0, True), blur=1.0)
+    shapes(img, lambda d: [d.ellipse((x - 7, y - 6, x + 7, y + 6), fill=(40, 38, 46, 255)) for x, y in tips], blur=0.6)
+    add_layer(img, lambda d: [d.line((wx + 30, wy - 30 + 20 * i, x, y), fill=(255, 200, 140), width=3) for i, (x, y) in enumerate(tips)], 0.25, blur=2)
+
+def sc_planeseat(P, t):
+    """Overnight flight, from your seat. Params: trace (fingertip circles), arm, grip, still (Mom stops breathing), lamp."""
+    img = _ps_static().copy()
+    lv = P.get("lamp", 1.0) * (0.98 + 0.02 * math.sin(t * 3.1))
+    _ps_window(img, t)
+    _ps_screen(img, t)
+    # the reading-light cone: from the panel down over Mom's lap and your palm (the ONE source)
+    lx, ly = PS_LAMP
+    add_layer(img, lambda d: d.polygon([(lx - 20, ly), (lx + 20, ly), (PS_PALM[0] + 240, PS_PALM[1] + 140), (120, 1180)], fill=(255, 196, 130)), 0.10 * lv, blur=40)
+    glow(img, lx, ly, 26, (255, 230, 180), 1.4 * lv)
+    _ps_mom(img, P, t)
+    _ps_you(img, P, t)
+    _ps_thing(img, P, t)
+    glow(img, (PS_PALM[0] + 330) / 2, (PS_PALM[1] + 1080) / 2, 360, (255, 180, 110), 0.06 * lv)
+    particles(img, t, "dust", 30, (140, ly, 760, PS_PALM[1]), seed=621, col=(255, 210, 160), s=0.22)
+    fog(img, t, 0.010, col=(120, 110, 110), speed=3)
+    if "v" not in _PS_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _PS_CACHE["v"] = np.clip(1 - (((xx - 470) / 760) ** 2 + ((yy - 980) / 1100) ** 2), 0.30, 1)[..., None]
+    img *= _PS_CACHE["v"]
+    # turbulence: a slow sway + a damped bump every 5.3 s (settles, never constant speed)
+    ph = t % 5.3; bump = 7 * math.exp(-ph * 3) * math.sin(ph * 14)
+    M = np.float32([[1, 0, 3 * math.sin(t * 0.9)], [0, 1, bump]])
+    return cv2.warpAffine(img, M, (CW, CH), borderMode=cv2.BORDER_REFLECT)
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
 
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker, "pocketwatch": sc_pocketwatch}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker, "pocketwatch": sc_pocketwatch, "planeseat": sc_planeseat}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

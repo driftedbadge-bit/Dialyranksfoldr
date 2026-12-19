@@ -228,6 +228,13 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for i in range(int(total / 5)):
                 tt, e = env(0.4, 0.08, 7)
                 addo(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 3000]) * e, rng.uniform(1, total - 1), 0.035)
+        elif kind == "plane":  # (2026-12-19 21:50) inside an airliner cabin on an overnight flight (scene `planeseat`): the jet
+            # roar is a broadband LOW rumble (most energy 60-400 Hz, felt more than heard), a 120-450 Hz band phones can play, a soft
+            # air-vent breath 600-1500 Hz, and a slow swell of the engines (0.05 Hz). Low-passed at 2.5 kHz overall: no hiss block.
+            sw_ = 0.85 + 0.15 * np.sin(2 * np.pi * 0.05 * t)
+            roar = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [120, 450]) * 0.40
+            vent = _bq(rng.standard_normal(n), "bandpass", [600, 1500]) * 0.035
+            o += _bq((roar * 0.11 + vent) * sw_, "lowpass", 2500)
         elif kind == "train":  # (2026-12-18 22:55) inside a sleeper compartment on a moving night train (scene `train`): a low
             # rail rumble WITH harmonics phones can play (the 40-70 Hz body is felt, the 110-330 Hz band is heard), a soft carriage
             # rattle band, and the clack-clack of the wheels over each rail joint on noir.TR_JOINT (1.1 s, the same clock as the
@@ -456,6 +463,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     off = 0.18 * (j / 14) ** 1.3; tt, e = env(0.010, 0.0003, 300)
                     add((_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 4500) * 1.6 + 0.6 * np.sin(2 * np.pi * 2600 * tt)) * e, g0 + off, 0.20)
                 tt, e = env(0.05, 0.0005, 90); add(np.sin(2 * np.pi * 3400 * tt) * e, g0 + 0.2, 0.08)
+        elif name == "trace":   # 2026-12-19 Reel 62 (Palm Circles): Mom's ritual = three slow fingertip circles on your palm, then
+            # one squeeze. Each circle = a soft skin rub (noise band-passed 700-2600 Hz, 0.55 s, loudness swelling with the finger's
+            # speed around the circle) on noir.PS_CYCLE: circles at +0.0/+0.6/+1.2 s, squeeze at +2.0 s = CC0 cloth + a soft low
+            # press (120 Hz thump). Quiet and band-limited: phones hear it, no hiss above 3 kHz.
+            for g in range(3):
+                d_ = 0.55; tt = np.arange(int(d_ * SR)) / SR
+                sw = np.sin(np.pi * np.clip(tt / d_, 0, 1)) ** 2 * (0.7 + 0.3 * np.sin(2 * np.pi * tt / d_ * 2) ** 2)
+                rub = _bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 2400), "lowpass", 2400), "lowpass", 2400)   # 3 stages: one leaked hiss to 12 kHz in the test spectrogram
+                add(rub * sw, at + g * 0.6, 0.07)
+            a = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+            if a is not None: add(_bq(_bq(a[: int(0.4 * SR)], "lowpass", 3000), "lowpass", 3000), at + 2.0, 0.35)
+            tt, e = env(0.18, 0.02, 14); add(np.sin(2 * np.pi * 120 * tt) * e, at + 2.02, 0.18)
         elif name == "brush":   # 2026-12-19 Reel 58 (Hairbrush): Mom's ritual = three long slow hairbrush strokes through hair
             # (bristle noise band-passed 1.2-5.5 kHz with a swell-and-fade envelope ~0.55 s each, 0.75 s apart, a slight pitch-up
             # of the band as the stroke speeds up), then two light wooden taps of the brush on the headboard (CC0 impactWood_light,
