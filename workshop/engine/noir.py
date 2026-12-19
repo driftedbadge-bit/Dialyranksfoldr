@@ -7318,11 +7318,184 @@ def sc_rocker(P, t):
     img *= _RK_CACHE["v"]
     return img
 
+
+# ------------------------------------------------------------------ pocketwatch (2026-12-19, Reel 61 "Pocket Watch")
+# Grandpa's den at night, seen from the couch where you sleep over (your pillow soft and huge in the foreground). ONE motivated
+# source: the dying fire, low left: orange uplight that flickers, a warm rim on Grandpa's left side and on the brass watch. Grandpa
+# asleep in his wingback armchair (right), his arm hanging over the armrest, the pocket watch dangling on its chain, STOPPED at
+# ten past twelve. Ticks: shot-local 0.05 s + k*0.5 s = sound 'watchtick*' / 'nailtick' frames.
+PW_FIRE = (150, 1150)
+PW_HAND = (505, 1065)     # the hanging hand (chain pivot)
+PW_CHAIN = 150            # chain length
+PW_TAP = (230, 1400)      # where the fingernail taps, under the pillow corner
+_PW_CACHE = {}
+
+def _pw_hit(tl):
+    if tl is None: return 0.0
+    ph = (tl - 0.05) % 0.5
+    return math.exp(-ph / 0.06)
+
+def _pw_static():
+    if "s" in _PW_CACHE: return _PW_CACHE["s"]
+    img = canvas((30, 22, 20), (20, 14, 12))
+    rng = np.random.default_rng(61)
+    # wood panelling: vertical boards with grain + a chair rail
+    shapes(img, lambda d: [d.rectangle((x, 0, x + 3, 1240), fill=(14, 10, 9, 255)) for x in range(0, CW, 75)], alpha=0.8, blur=1)
+    shapes(img, lambda d: [d.line((x + rng.uniform(10, 60), 0, x + rng.uniform(10, 60), 1240), fill=(40, 28, 22, 255), width=2) for x in range(0, CW, 75) for _ in range(3)], alpha=0.4, blur=2)
+    shapes(img, lambda d: d.rectangle((0, 760, CW, 780), fill=(46, 32, 24, 255)), blur=1)
+    # framed photo upper right (a fishing trip: two little figures + a lake, unreadable on purpose)
+    shapes(img, lambda d: (d.rectangle((600, 180, 800, 340), fill=(70, 52, 30, 255)), d.rectangle((616, 196, 784, 324), fill=(40, 46, 50, 255))), blur=1)
+    shapes(img, lambda d: (d.rectangle((616, 280, 784, 324), fill=(30, 38, 46, 255)), d.ellipse((660, 236, 680, 256), fill=(20, 20, 22, 255)), d.rectangle((662, 252, 678, 290), fill=(20, 20, 22, 255)), d.ellipse((700, 248, 714, 262), fill=(20, 20, 22, 255)), d.rectangle((701, 260, 713, 290), fill=(20, 20, 22, 255))), blur=1.2)
+    # stone fireplace low left + mantel
+    shapes(img, lambda d: d.rectangle((0, 900, 330, 1250), fill=(52, 46, 42, 255)))
+    shapes(img, lambda d: [d.rounded_rectangle((x, y, x + rng.uniform(50, 80), y + rng.uniform(30, 44)), 8, outline=(30, 26, 24, 255), width=3) for y in range(905, 1240, 42) for x in range(int(rng.uniform(-30, 0)), 330, 72)], alpha=0.8, blur=1.5)
+    shapes(img, lambda d: d.rectangle((0, 880, 360, 910), fill=(66, 44, 30, 255)), blur=1)
+    shapes(img, lambda d: d.rectangle((40, 1010, 270, 1250), fill=(10, 7, 6, 255)), blur=2)   # firebox
+    # floor + braided rug
+    shapes(img, lambda d: d.rectangle((0, 1250, CW, CH), fill=(40, 26, 18, 255)))
+    shapes(img, lambda d: [d.line((0, y, CW, y + 10), fill=(26, 16, 11, 255), width=3) for y in range(1270, CH, 55)], alpha=0.6, blur=1.5)
+    shapes(img, lambda d: d.ellipse((300, 1250, 980, 1400), fill=(70, 40, 34, 255)), alpha=0.8, blur=3)
+    shapes(img, lambda d: [d.ellipse((300 + k * 26, 1250 + k * 5, 980 - k * 26, 1400 - k * 5), outline=(92, 58, 40, 255), width=3) for k in range(1, 6)], alpha=0.45, blur=1.5)
+    # the wingback armchair (oxblood leather), right
+    ch = (78, 26, 24, 255); chd = (46, 14, 14, 255)
+    shapes(img, lambda d: (d.rounded_rectangle((520, 560, 860, 1120), 60, fill=ch), d.polygon([(500, 640), (560, 600), (560, 960), (500, 990)], fill=chd), d.polygon([(860, 600), (900, 640), (900, 1000), (860, 990)], fill=chd)), blur=2)
+    shapes(img, lambda d: [d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(30, 10, 10, 255)) for x in range(560, 840, 46) for y in (620, 690)], alpha=0.8, blur=1.5)   # buttons
+    shapes(img, lambda d: (d.rounded_rectangle((470, 960, 600, 1080), 30, fill=ch), d.rounded_rectangle((500, 1060, 880, 1170), 20, fill=chd)), blur=2)   # armrest + seat front
+    shapes(img, lambda d: [d.rectangle((x, 1160, x + 22, 1260), fill=(30, 18, 12, 255)) for x in (520, 840)], blur=1.5)
+    _PW_CACHE["s"] = img
+    return img
+
+def _pw_grandpa(img, P, t):
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.6) * (1 - P.get("still", 0.0))
+    sw = P.get("swap", 0.0); se = sw * sw * (3 - 2 * sw)
+    # torso: red-and-black flannel, breathing
+    shapes(img, lambda d: d.polygon([(590, 1060), (830, 1060), (842 + 4 * br, 820), (720, 770 - 5 * br), (600, 810)], fill=(110, 30, 28, 255)), blur=2)
+    shapes(img, lambda d: [d.line((x, 790, x - 8, 1060), fill=(30, 10, 10, 255), width=8) for x in range(620, 840, 36)], alpha=0.55, blur=1.5)
+    shapes(img, lambda d: [d.line((600, y, 840, y - 6), fill=(30, 10, 10, 255), width=6) for y in range(830, 1060, 40)], alpha=0.45, blur=1.5)
+    # legs to the floor
+    shapes(img, lambda d: (d.line((640, 1080, 560, 1120, 560, 1250), fill=(44, 42, 50, 255), width=56), d.line((760, 1080, 690, 1130, 700, 1250), fill=(40, 38, 46, 255), width=56)), blur=2)
+    shapes(img, lambda d: [d.ellipse((x - 40, 1236, x + 36, 1264), fill=(36, 24, 18, 255)) for x in (552, 700)], blur=1.5)
+    # head tipped toward his left shoulder, mouth open, glasses pushed up, white beard
+    hx, hy = 700, 720
+    shapes(img, lambda d: d.ellipse((hx - 58, hy - 70, hx + 58, hy + 66), fill=(160, 118, 98, 255)), blur=1.5)
+    shapes(img, lambda d: d.chord((hx - 60, hy - 10, hx + 60, hy + 96), 0, 180, fill=(196, 194, 196, 255)), blur=2)          # beard
+    shapes(img, lambda d: d.ellipse((hx - 14, hy + 26, hx + 12, hy + 44 + 3 * br), fill=(30, 18, 18, 255)), blur=1.2)        # open mouth (snoring)
+    shapes(img, lambda d: d.chord((hx - 60, hy - 80, hx + 60, hy - 10), 180, 360, fill=(190, 190, 194, 255)), blur=2)         # white hair
+    shapes(img, lambda d: [d.arc((hx + ox - 22, hy - 4, hx + ox, hy + 8), 0, 180, fill=(40, 24, 20, 255), width=4) for ox in (-14, 34)], blur=1)   # closed eyes
+    shapes(img, lambda d: [d.ellipse((hx + ox - 20, hy - 54, hx + ox + 20, hy - 34), outline=(220, 200, 150, 255), width=4) for ox in (-24, 24)], blur=0.8)   # glasses on the forehead
+    add_layer(img, lambda d: d.arc((hx - 62, hy - 74, hx + 62, hy + 70), 110, 230, fill=(255, 130, 50), width=6), 0.5, blur=4)   # fire rim (fire is left)
+    # his REAL hands (appear at the 'swap' reveal): folded on his belly
+    if se > 0.01:
+        shapes(img, lambda d: (d.ellipse((660, 930, 740, 980), fill=(162, 120, 100, 255)), d.ellipse((700, 944, 780, 992), fill=(150, 110, 92, 255))), alpha=se, blur=1.5)
+    # the arm over the armrest
+    shapes(img, lambda d: d.line((640, 840, 560, 960, 515, 1040), fill=(100, 28, 26, 255), width=46, joint="curve"), blur=2)
+    hx2, hy2 = PW_HAND
+    skin = tuple(int(a + (b - a) * se) for a, b in zip((162, 120, 100), (116, 120, 130))) + (255,)
+    shapes(img, lambda d: d.ellipse((hx2 - 26, hy2 - 22, hx2 + 24, hy2 + 22), fill=skin), blur=1.5)
+    L = 30 + 46 * se    # fingers lengthen + knuckle when it is not his hand
+    def fings(d):
+        for i in range(4):
+            x0 = hx2 - 18 + 11 * i; sp = (i - 1.5) * 7 * se; ln = L * (0.8 + 0.2 * (i % 2))
+            d.line((x0, hy2 + 10, x0 + sp, hy2 + 10 + 0.6 * ln, x0 + sp - 2 - 10 * se, hy2 + 10 + ln), fill=skin, width=int(11 - se), joint="curve")   # tips hook inward
+    shapes(img, fings, blur=1.2)
+    if se > 0.3:
+        shapes(img, lambda d: [d.ellipse((hx2 - 26 + 11 * i, hy2 + 8 + L * 0.5, hx2 - 14 + 11 * i, hy2 + 18 + L * 0.5), fill=skin) for i in range(4)], alpha=se, blur=1)   # knuckles
+        shapes(img, lambda d: [d.line((hx2 - 22 + 11 * i, hy2 + 10 + L * 0.9, hx2 - 22 + 11 * i, hy2 + 22 + L * 0.9), fill=(50, 50, 58, 255), width=5) for i in range(4)], alpha=se, blur=0.8)   # dark nails
+
+def _pw_watch(img, P, t):
+    hx, hy = PW_HAND; run = P.get("run", 0.0)
+    a = 0.10 * P.get("swing", 1.0) * math.sin(t * 2 * math.pi / 2.2)
+    wx, wy = hx - 8 + PW_CHAIN * math.sin(a), hy + 26 + PW_CHAIN * math.cos(a)
+    shapes(img, lambda d: d.line([(hx - 8 + k / 12 * (wx - hx + 8) + 3 * math.sin(k * 1.7), hy + 26 + k / 12 * (wy - hy - 26)) for k in range(13)], fill=(200, 160, 80, 255), width=3, joint="curve"), blur=0.6)   # chain
+    R = 50
+    shapes(img, lambda d: (d.ellipse((wx - 9, wy - R - 16, wx + 9, wy - R + 2), outline=(210, 170, 90, 255), width=4), d.rectangle((wx - 6, wy - R - 6, wx + 6, wy - R + 4), fill=(200, 160, 80, 255))), blur=0.6)   # bow + crown
+    shapes(img, lambda d: d.ellipse((wx - R, wy - R, wx + R, wy + R), fill=(190, 150, 70, 255)), blur=0.8)
+    shapes(img, lambda d: d.ellipse((wx - R + 8, wy - R + 8, wx + R - 8, wy + R - 8), fill=(226, 218, 196, 255)), blur=0.6)
+    shapes(img, lambda d: [d.line((wx + (R - 14) * math.sin(k * math.pi / 6), wy - (R - 14) * math.cos(k * math.pi / 6), wx + (R - 20) * math.sin(k * math.pi / 6), wy - (R - 20) * math.cos(k * math.pi / 6)), fill=(30, 26, 24, 255), width=3) for k in range(12)], blur=0.5)
+    m = (10 + run * t * 0.2) / 60 * 2 * math.pi; h = (0 + 10 / 60) / 12 * 2 * math.pi
+    sec = (math.floor(t * 2) / 2 * run) * 2 * math.pi / 60 * 6 if run else 0.0     # jumps on every tick when running
+    shapes(img, lambda d: (d.line((wx, wy, wx + 20 * math.sin(h), wy - 20 * math.cos(h)), fill=(20, 18, 18, 255), width=5),
+                           d.line((wx, wy, wx + 32 * math.sin(m), wy - 32 * math.cos(m)), fill=(20, 18, 18, 255), width=4),
+                           d.line((wx, wy, wx + 34 * math.sin(sec), wy - 34 * math.cos(sec)), fill=(150, 30, 30, 255), width=2)), blur=0.4)
+    add_layer(img, lambda d: d.arc((wx - R, wy - R, wx + R, wy + R), 120, 250, fill=(255, 170, 80), width=5), 0.7, blur=2)   # firelight on the brass
+    glow(img, wx - 24, wy - 20, 14, (255, 240, 210), 0.35)                                                                    # glass glint
+    return wx, wy
+
+def _pw_hand_under(img, P, t, hit):
+    """Under the folded-back pillow corner: a long grey hand lying palm down on the couch seat, its index finger lifting and
+    tapping its dark nail on each tick (hit), in the watch's rhythm. Eased in with lift."""
+    lift = P.get("lift", 0.0); e = min(1, max(0, (lift - 0.3) / 0.7)); e = e * e * (3 - 2 * e)
+    if e <= 0: return
+    tx, ty = PW_TAP; up = 22 * (1 - hit); g = (116, 120, 130, 255); nail = (52, 50, 58, 255)
+    shapes(img, lambda d: d.ellipse((tx - 260, ty + 60, tx + 120, ty + 170), fill=(0, 0, 0, 255)), alpha=0.5 * e, blur=16)   # its shadow
+    def hand(d):
+        d.line((-60, ty + 150, tx - 100, ty + 80), fill=g, width=64)                                     # forearm from under the couch back
+        d.ellipse((tx - 160, ty + 10, tx + 10, ty + 140), fill=g)                                       # back of the hand
+        for k, ln in enumerate((150, 172, 150)):                                                         # three fingers lying flat, long
+            y0 = ty + 50 + k * 30
+            d.line((tx - 20, y0, tx - 20 + 0.6 * ln, y0 + 12, tx - 20 + ln, y0 + 34), fill=g, width=26, joint="curve")
+            d.ellipse((tx - 20 + ln - 14, y0 + 22, tx - 20 + ln + 14, y0 + 46), fill=nail)
+            d.ellipse((tx - 20 + 0.6 * ln - 15, y0 - 2, tx - 20 + 0.6 * ln + 15, y0 + 26), fill=(100, 104, 114, 255))   # middle knuckle
+        d.line((tx - 30, ty + 30, tx + 70, ty + 4 - up, tx + 170, ty + 16 - up), fill=g, width=26, joint="curve")   # index finger, lifting
+        d.ellipse((tx + 70 - 15, ty - 8 - up, tx + 70 + 15, ty + 18 - up), fill=(100, 104, 114, 255))
+        d.ellipse((tx + 154, ty + 2 - up, tx + 184, ty + 30 - up), fill=nail)
+    shapes(img, hand, alpha=e, blur=1.2)
+    add_layer(img, lambda d: d.ellipse((tx + 140, ty + 26, tx + 210, ty + 46), fill=(255, 160, 80)), 0.8 * hit * e, blur=5)   # the tap catches the firelight
+
+def _pw_pillow(img, P, t, hit):
+    lift = P.get("lift", 0.0); le = lift * lift * (3 - 2 * lift); tk = P.get("tick", 0.0) * hit
+    tx, ty = PW_TAP
+    # the pillow itself, bobbing a hair on each tick. lift: you fold the near-left corner back: the pillow is cut at a fold line
+    # that slides right, the underside flap stands up at the fold, and the couch seat (the dark gap + the hand) shows left of it.
+    off = -3 * tk; xf = 430 * le
+    if le > 0.01:
+        shapes(img, lambda d: d.polygon([(-40, 1360), (xf + 10, 1356), (xf + 10, CH), (-40, CH)], fill=(34, 30, 40, 255)), blur=6)    # couch seat under it
+        shapes(img, lambda d: [d.line((x, 1360, x - 20, CH), fill=(24, 20, 30, 255), width=5) for x in range(0, int(xf), 40)], alpha=0.6, blur=3)
+        _pw_hand_under(img, P, t, hit)
+    body = [(xf, 1372 + off), (520, 1350 + off), (660, 1430 + off), (640, 1720), (xf, 1720)] if le > 0.01 else [(-40, 1380 + off), (520, 1350 + off), (660, 1430 + off), (640, 1720), (-40, 1720)]
+    shapes(img, lambda d: d.polygon(body, fill=(150, 140, 128, 255)), blur=10)
+    shapes(img, lambda d: d.ellipse((120 + xf, 1440 + off, 420 + xf * 0.4, 1560 + off), fill=(110, 100, 92, 255)), alpha=0.7 * (1 - le), blur=22)   # your head's dent
+    add_layer(img, lambda d: d.polygon(body[:3], fill=(255, 140, 60)), 0.05, blur=30)
+    if le > 0.01:   # the folded flap: underside of the pillow standing up at the fold, catching firelight on its edge
+        flap = [(xf, 1372), (xf, 1720), (xf + 70 * le, 1660), (xf + 100 * le, 1330)]
+        shapes(img, lambda d: d.polygon(flap, fill=(118, 108, 100, 255)), blur=7)
+        add_layer(img, lambda d: d.line((xf, 1372, xf + 100 * le, 1330), fill=(255, 150, 70), width=6), 0.35 * le, blur=4)
+    if tk > 0.03 and le < 0.5:   # what the ticking looks like: tiny lint motes jump off the pillow + a faint ripple
+        for k in range(5): glow(img, tx + (k - 2) * 26, ty - 40 - 50 * (1 - hit) - 8 * k, 2.2, (255, 210, 170), 0.9 * tk)
+        add_layer(img, lambda d: d.ellipse((tx - 60 - 40 * (1 - hit), ty - 30, tx + 60 + 40 * (1 - hit), ty + 10), outline=(255, 190, 130), width=3), 0.5 * tk, blur=3)
+    # blanket, bottom right
+    shapes(img, lambda d: d.chord((380, 1500, 1200, 2100), 180, 300, fill=(46, 54, 70, 255)), alpha=0.95, blur=12)
+
+def sc_pocketwatch(P, t):
+    """Params: run (watch running: second hand jumps on ticks), swing, tick (ticking under the pillow, 0..1), lift (pillow corner
+    lifts: a grey hand taps its nail in the watch's rhythm), swap (the hand holding the watch turns grey + long; Grandpa's real
+    hands fade in folded on his belly), still (breath stops), lamp (fire). Uses shot-local _tl for the tick frames."""
+    img = _pw_static().copy()
+    lv = P.get("lamp", 1.0) * (0.92 + 0.05 * math.sin(t * 7.3) * math.sin(t * 2.1) + 0.03 * math.sin(t * 13.7))
+    fx, fy = PW_FIRE
+    shapes(img, lambda d: [d.ellipse((fx - 90 + 30 * k, fy + 50, fx - 40 + 30 * k, fy + 90), fill=(255, 110, 40, 255)) for k in range(6)], alpha=0.8 * lv, blur=6)   # ember bed
+    glow(img, fx, fy + 70, 90, (255, 120, 40), 0.9 * lv, sy=0.4)
+    glow(img, fx + 120, fy, 520, (255, 110, 40), 0.22 * lv)                    # firelight on the room
+    add_layer(img, lambda d: d.polygon([(260, 1000), (330, 1000), (900, 700), (900, 1400)], fill=(255, 120, 50)), 0.04 * lv, blur=40)
+    hit = _pw_hit(P.get("_tl"))
+    _pw_grandpa(img, P, t)
+    _pw_watch(img, P, t)
+    particles(img, t, "dust", 26, (240, 700, 700, 1250), seed=611, col=(255, 170, 110), s=0.25)
+    for k in range(4):   # a few sparks rising off the embers
+        ph = (t * 0.6 + k * 0.27) % 1; glow(img, fx - 40 + 30 * k + 10 * math.sin(t * 3 + k), fy + 40 - 140 * ph, 2.5, (255, 170, 80), 0.9 * (1 - ph) * lv)
+    _pw_pillow(img, P, t, hit)
+    fog(img, t, 0.014, col=(130, 100, 80), speed=3)
+    if "v" not in _PW_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _PW_CACHE["v"] = np.clip(1 - (((xx - 480) / 760) ** 2 + ((yy - 1000) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _PW_CACHE["v"]
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
 
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker, "pocketwatch": sc_pocketwatch}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

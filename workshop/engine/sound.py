@@ -514,6 +514,34 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt = np.arange(int(0.30 * SR)) / SR
                 add(_bq(rng.standard_normal(len(tt)), "bandpass", [90, 260]) * np.sin(np.pi * tt / 0.30) ** 2, at + k - 0.06, 0.20)
                 k += 1.0; j += 1
+        elif name in ("watchtick", "watchtick_pillow", "nailtick"):   # 2026-12-19 Reel 61 (Pocket Watch): Grandpa's pocket watch ticking.
+            # tick/tock every 0.5 s from +0.05 s = noir.sc_pocketwatch pulse frames (shot-local 0.05 + k*0.5). Each = a tiny
+            # band-limited escapement click (1.8-4.5 kHz burst, 4 ms) + a short brass case ring (2.9/4.1 kHz, tock a touch lower),
+            # never above ~5 kHz so phones play it with no hiss block. _pillow = the same ticking UNDER your pillow, right at your ear:
+            # low-passed ~1.6 kHz, louder, with a soft felt thump (heard through stuffing). nailtick = what it really is: a fingernail
+            # tapping in the watch's rhythm, CC0 kenney glass/wood tap slice pitched up + band-limited, drier, a little uneven.
+            k = 0.05; j = 0
+            while k < max(dur - 0.1, 0.3):
+                tt = np.arange(int(0.09 * SR)) / SR
+                click = _bq(_bq(rng.standard_normal(len(tt)), "highpass", 1800), "lowpass", 4500) * np.exp(-tt * 900)
+                f1, f2 = (2900, 4100) if j % 2 == 0 else (2500, 3600)
+                ring = (np.sin(2 * np.pi * f1 * tt) + 0.5 * np.sin(2 * np.pi * f2 * tt)) * np.exp(-tt * 140)
+                x_ = click * 1.0 + ring * 0.35
+                if name == "nailtick":
+                    a = _cc0("kenney_impactsounds/impactWood_light_*.ogg", rng)
+                    if a is not None:
+                        a = _pitch(a, 7)[: int(0.06 * SR)]; a = a * np.linspace(1, 0, len(a)) ** 2
+                        x_ = click * 0.5; x_[: len(a)] += _bq(_bq(a, "highpass", 900), "lowpass", 4200) * 1.2
+                    k_at = at + k + rng.uniform(-0.015, 0.015); lvl = 0.34
+                elif name == "watchtick_pillow":
+                    x_ = _bq(_bq(x_, "lowpass", 1600), "lowpass", 1600) * 2.2
+                    th = np.arange(int(0.08 * SR)) / SR
+                    x_[: len(th)] += np.sin(2 * np.pi * 95 * th) * np.exp(-th * 60) * 0.5
+                    k_at = at + k; lvl = 0.36
+                else:
+                    k_at = at + k; lvl = 0.22
+                add(x_, k_at, lvl)
+                k += 0.5; j += 1
         elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
             tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)
             tt = np.arange(int(0.9 * SR)) / SR

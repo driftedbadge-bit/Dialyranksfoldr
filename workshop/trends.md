@@ -294,3 +294,6 @@
 
 ## 2026-12-19 16:40 UTC scan
 - WebSearch (viral scary story shorts this week): same evergreen set (bloody-disgusting viral horror shorts, TIME scary TikTok, virlo horror board, startups.co.uk December list, hooked.so, Nutter Butter creepy TikTok, dailydot mimic). No new early premise. Own signal: Hairbrush 570 YouTube views at 3 h (best YT start this week) -> keep Mom/Grandma ritual Part 1s. Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://virlo.ai/agents/horror-storytelling-gn4j9q
+
+## 2026-12-19 17:40 UTC scan
+- WebSearch (viral scary story Reels this week): same evergreen set (dailydot secret-of-the-mimic, TIME/AOL scary TikTok, startups.co.uk December list, "Obsession" prank = not a story format, Nutter Butter creepy TikTok, hooked.so). No new early premise. Lane: Grandpa ritual next (Pocket Watch #61). Sources: https://dailydot.com/secret-of-the-mimic-tiktok https://startups.co.uk/news/social-media-trends-december-2026/

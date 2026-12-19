@@ -433,7 +433,7 @@ def encoder(path):
 # and the story's amb is the fallback. Returns a plain kind string when nothing changes (old renders sound identical).
 SCENE_AMB = {"landline": "house", "kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
              "pond": "ice", "polar": "wind", "desert": "wind", "sky": "night", "snowyard": "wind", "driveway": "night", "porch": "night",
-             "gamer": "room", "candle": "storm", "tree": "house", "fogwindow": "winterwin", "stairwell": "house", "advent": "house", "backseat": "car", "musicbox": "bedroom", "hearth": "fire", "shanty": "ice", "lockup": "house", "guestroom": "house", "angelyard": "winterwin", "twinbeds": "bedroom", "tent": "winterwin", "woodstove": "fire", "fort": "fort", "train": "train", "hairbrush": "bedroom", "radiator": "house", "rocker": "bedroom"}
+             "gamer": "room", "candle": "storm", "tree": "house", "fogwindow": "winterwin", "stairwell": "house", "advent": "house", "backseat": "car", "musicbox": "bedroom", "hearth": "fire", "shanty": "ice", "lockup": "house", "guestroom": "house", "angelyard": "winterwin", "twinbeds": "bedroom", "tent": "winterwin", "woodstove": "fire", "fort": "fort", "train": "train", "hairbrush": "bedroom", "radiator": "house", "rocker": "bedroom", "pocketwatch": "fire"}
 KEEP_AMB = {"black", "face", "eye", "herohead", "phone", "photos", "videocall", "book"}
 def amb_segments(story, P):
     base = story.get("amb", "bedroom"); segs = []; cur = base

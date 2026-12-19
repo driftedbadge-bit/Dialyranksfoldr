@@ -42,6 +42,9 @@ VOICES = {
     # GRANDMA speaking (2026-12-16, Music Box P1): an older, softer female voice that is clearly not the narrator or Mom; af_nicole
     # (breathy) at a slow pace + the same soft family-member chain, no pitch shifting.
     "grandma": ("af_nicole", 0.84, "highpass=f=90,treble=g=-2:f=6000,acompressor=threshold=-20dB:ratio=2.5:makeup=3,aecho=0.8:0.3:25:0.12"),
+    # GRANDPA speaking (2026-12-19, Pocket Watch P1): an older, warmer male voice clearly not the narrator (am_michael) or Dad
+    # (am_onyx): a blend leaning on bm_george's age/gravel with am_onyx for an American feel, slow, soft family chain, no pitch shift.
+    "grandpa": ("bm_george:0.6+am_onyx:0.4", 0.84, "highpass=f=75,treble=g=-4:f=5500,acompressor=threshold=-20dB:ratio=2.5:makeup=3,aecho=0.8:0.3:25:0.12"),
     # a big SISTER (2026-12-17, Top Bunk P1): young, light female voice (not Mom/Grandma/narrator), soft family chain, no pitch shift.
     "sister": ("af_bella", 0.9, "highpass=f=100,treble=g=-2:f=6500,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.3:22:0.12"),
     # a little BROTHER (2026-12-17, Door Gap P1: the thing in the hall uses his voice): Kokoro has no boy voice, so af_sky (the
@@ -369,7 +372,7 @@ def speak(text, kind="narrator", speed=None):
     text = clean(text)
     key = (text, kind, speed)
     if key not in _cache:
-        own = ("monster", "mom", "dad", "grandma", "sister", "brother")   # kinds with their own voice + pace
+        own = ("monster", "mom", "dad", "grandma", "grandpa", "sister", "brother")   # kinds with their own voice + pace
         a = _render(text, kind if kind in own else "narrator", speed if kind not in own else None)
         if kind == "monster":
             b = _render(text, "whisper")
