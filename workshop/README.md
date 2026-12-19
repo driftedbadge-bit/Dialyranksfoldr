@@ -827,3 +827,6 @@ holdsync.py now ends with a DUE CHECK: median views of the last 10 posts, every 
 
 ## Tent: real Dad awake + shh (2026-12-19 06:40 UTC, Three Zips P4 prep)
 - sc_tent/_tz_dad new params: `dadawake` 0..1 (lids open eased; normal white eyes + brown irises + worried brows, distinct from P2's pale `dadeyes`), `dadlook` -1 (wall/outside) .. +1 (you), keyframeable; `shh` 0..1 (gloved hand rises from the bag, index finger across the lips, solid once moving). Lets a story show the REAL parent awake and scared, not only asleep or replaced.
+
+## slot.py (2026-12-19 07:40 UTC)
+`python3 engine/slot.py log.md` reads the "| Instagram | REEL/STORY |" log lines and prints minutes since the last Reel (DUE at 170+, else the next slot time) and whether the current Story window (04:00 / 18:00 UTC) is still open. Run it at the start of every run instead of counting by hand.
