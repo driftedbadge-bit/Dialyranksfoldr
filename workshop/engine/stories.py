@@ -1763,4 +1763,30 @@ HAIR = dict(
              p=dict(stroke=1, fingers=1, refl=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR]
+# 2026-12-19 Reel 59 "Radiator" (fresh Part 1, only-knows hook after dont-asleep-but Hairbrush). Old apartment in a snowstorm. Every
+# night Mom taps the radiator pipe twice with a spoon "so the pipes know we're home". Tonight she fell asleep in her armchair, spoon
+# in her hand (frame 1 = Mom asleep + the spoon + the tap ring climbing the riser pipe). 2:10: two taps come up the pipe from the
+# basement, then inside the wall, then right behind the radiator. FLASH (~62% of words): grey fingers curl over the radiator from the
+# wall side; under it, a flat pale face on the floor. In Mom's voice: "Tap back, baby. Let Mommy in." New scene `radiator`, new sfx
+# `pipetap` (_far / _near). Hook only-knows (hookscore 85.6 STRONG; alts dont-asleep-but 85.8 = 3rd in a row, only-knows 80.0).
+RD_KEEP = (160, 700, 830, 1170)   # radiator + Mom's face + spoon
+RAD = dict(
+    slug="59-radiator", part=1, style="noir", title="Radiator", series="RADIATOR, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("TAP BACK", "tap"), ("WAKE MOM", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment tap back, or wake Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="radiator", hook="Only your mom taps the radiator. She's asleep, but it's tapping.", card="MOM'S ASLEEP. WHO'S TAPPING?",
+             cam=[1.3, 1.34, 0.55, 0.5], keep=RD_KEEP, sfx=["pipetap"], p=dict(tap=1, src=0.6)),
+        dict(scene="radiator", text="Every night, Mom taps it twice, so the cold stays out.", cam=[1.5, 1.65, 0.62, 0.62], sfx=["pipetap"], p=dict(tap=1, src=1)),
+        dict(scene="radiator", text="Tonight she fell asleep first.", cam=[1.9, 2.1, 0.72, 0.6], p=dict()),
+        dict(scene="radiator", text="Two ten. Two taps... from the basement.", cam=[1.6, 1.75, 0.16, 0.72], sfx=["pipetap_far"], p=dict(tap=1, src=0, steam=0.3)),
+        dict(scene="radiator", text="Then... right behind the radiator.", cam=[1.4, 1.55, 0.3, 0.6], sfx=["pipetap", "pipetap_near"], p=dict(tap=1, src=[0.5, 1], lamp=0.92)),
+        dict(scene="radiator", text="Grey fingers curl over it.", cam=[1.8, 2.0, 0.36, 0.55], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(fingers=[0.2, 1], lamp=0.85, steam=0)),
+        dict(scene="radiator", text="Under it, a flat white face is smiling.", cam=[1.9, 2.05, 0.36, 0.76], fx=["red"], p=dict(fingers=1, face=[0.2, 1], lamp=0.85)),
+        dict(scene="radiator", say="Tap back, baby. Let Mommy in.", voice="mom", cam=[1.6, 1.75, 0.34, 0.6], fx=["red"], sfx=["pipetap_near"], p=dict(fingers=1, face=1, tap=1, src=1, lamp=0.85)),
+        dict(scene="radiator", text="Tap back... or wake Mom?", cam=[1.3, 1.34, 0.55, 0.5], keep=RD_KEEP, fx=["red"],
+             p=dict(fingers=1, face=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD]

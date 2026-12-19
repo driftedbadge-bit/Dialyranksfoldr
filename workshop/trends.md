@@ -279,3 +279,6 @@
 
 ## 2026-12-19 11:40 UTC scan
 - WebSearch (viral horror story Reels Dec 2026; Christmas Eve scary POV): same evergreen set (TIME, virlo horror board, dailydot mimic, bloody-disgusting viral shorts, holiday-horror roundups). No new early premise; Christmas Eve plan (Santa's Note #48, Longest Night #46) stays.
+
+## 2026-12-19 12:40 UTC scan
+- WebSearch (viral scary-story Reels Dec 2026 POV horror): same evergreen set (virlo horror board, TIME/AOL scary TikTok, dailydot mimic, Nutter Butter creepy-brand TikTok). One format note: a "Pick a Door" POV survival-horror Reel breakdown (~60 s, viewer picks a door) = choose-your-path, a format we may copy later as a 3-option vote; not a rising premise (1 source, unknown date). No new early premise. Lane unchanged: parent asleep in frame 1 + a sound ritual something else performs (next: Radiator #59). Sources: https://virlo.ai/agents/horror-storytelling-gn4j9q https://app.notion.com/p/Video-Style-Framework-Breakdown-389566f8312580f4ada7f69897d81365

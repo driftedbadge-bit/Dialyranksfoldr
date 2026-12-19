@@ -472,6 +472,30 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if a is not None: add(_pitch(a, 2)[: int(0.35 * SR)], at + 2.35 + k_ * 0.24, 0.42)
                 else:
                     tt, e = env(0.08, 0.0005, 60); add(np.sin(2 * np.pi * 900 * tt) * e, at + 2.35 + k_ * 0.24, 0.25)
+        elif name in ("pipetap", "pipetap_far", "pipetap_near"):   # 2026-12-19 Reel 59 (Radiator): Mom's ritual = two taps of a spoon on
+            # the cast-iron radiator pipe. Each tap = CC0 metalClick transient + an inharmonic cast-iron pipe ring (380/1040/2030/3350 Hz,
+            # high partials die first) + a short band-limited strike burst. Hits at +0.00 and +0.30 s, matching the radiator scene's
+            # tap frames (shot-local 0.02 / 0.32 s). _far = heard through the building from the basement: low-passed ~900 Hz, softer,
+            # longer smeared tail; _near = right behind the radiator: brighter, louder, a little rattle of the radiator fins after.
+            far = name == "pipetap_far"; near = name == "pipetap_near"
+            for k_ in range(2):
+                d_ = 1.1 if far else 0.8; tt = np.arange(int(d_ * SR)) / SR
+                ring = sum(a_ * np.sin(2 * np.pi * f * tt * (1 + 0.002 * k_)) * np.exp(-tt * dk) for f, a_, dk in ((380, 1.0, 5), (1040, 0.7, 8), (2030, 0.45, 13), (3350, 0.25, 20)))
+                strike = _bq(_bq(rng.standard_normal(len(tt)), "highpass", 1500), "lowpass", 5000) * np.exp(-tt * 90)
+                x_ = ring * 0.5 + strike * 0.8
+                a = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
+                if a is not None:
+                    a = a[: int(0.07 * SR)] * np.linspace(1, 0, min(len(a), int(0.07 * SR))) ** 2   # first click only (the file holds a click train)
+                    a = _bq(_bq(a, "lowpass", 5000), "lowpass", 5000)                                   # band-limited: no hiss block to 12 kHz
+                    x_[: len(a)] += a * 1.2
+                if far:
+                    x_ = _bq(_bq(x_, "lowpass", 900), "lowpass", 900) * 1.6
+                    x_ = x_ + 0.35 * np.concatenate([np.zeros(int(0.045 * SR)), x_[: -int(0.045 * SR)]])   # smear: echo up the riser
+                lvl = 0.30 if far else (0.55 if near else 0.42)
+                add(x_, at + k_ * 0.30, lvl)
+            if near:   # the radiator fins buzz a moment after the second tap
+                tt = np.arange(int(0.35 * SR)) / SR
+                add(_bq(np.sign(np.sin(2 * np.pi * 120 * tt)) * 0.3 + 0.2 * rng.standard_normal(len(tt)), "bandpass", [300, 2500]) * np.exp(-tt * 9), at + 0.36, 0.10)
         elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
             tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)
             tt = np.arange(int(0.9 * SR)) / SR

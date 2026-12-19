@@ -165,3 +165,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Hairbrush P1 (#58, RENDERING: Mom's brushing ritual performed by a mimic while she sleeps in frame; new `hairbrush` scene + `brush` sfx; hook dont-asleep-but 85.6; flash ~60%): first run after ~13:21 UTC. Vote HOLD STILL / WAKE MOM.
 2. Three Zips P5 once P4 votes land (SAY IT / STAY QUIET) - P4 out 10:31 UTC; if P4 pops (2x median), P5 jumps the queue.
 3. Longest Night P1 (rendered, HELD for Dec 20-21). 4. Santa's Note #48 prepped (render Dec 22-23, post Dec 23-24).
+
+### 2026-12-19 12:45 UTC re-plan
+1. Hairbrush P1 (#58, rendered): first run after ~13:21 UTC. Vote HOLD STILL / WAKE MOM.
+2. Radiator P1 (#59, PREPPED this run: Mom's spoon-tap-on-the-radiator ritual in an old apartment, new `radiator` scene + `pipetap` sfx, hook only-knows 85.6, flash ~62% of words, 63 words / ~35 s, stills + hookframe OK, caption PASS/READY): render at the 13:29 run once Hairbrush is out, post ~16:20 UTC. Vote TAP BACK / WAKE MOM.
+3. Three Zips P4 did NOT pop (191 IG views / 9 s at 2 h, no votes) -> P5 only if votes arrive. 4. Longest Night P1 (rendered, HELD Dec 20-21). 5. Santa's Note #48 prepped (render Dec 22-23).

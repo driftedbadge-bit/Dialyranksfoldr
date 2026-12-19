@@ -6990,10 +6990,169 @@ def sc_hairbrush(P, t):
     img *= _HB_CACHE["v"]
     return img
 
+# ------------------------------------------------------------------ radiator (2026-12-19, Reel 59 "Radiator")
+# Old apartment living room at night, seen from the couch under a blanket. ONE motivated source: the sodium streetlight through
+# the window above the radiator (orange key from the upper left, cold snow-blue fill in the glass). Mid-ground: the cream cast-iron
+# radiator under the window, its riser pipe running floor-to-ceiling up the left wall (that pipe carries the taps). Right: Mom asleep
+# in her armchair, arm hanging over the armrest, the tapping spoon loose in her fingers. Foreground depth: your blanket edge, soft.
+RD_WIN = (130, 170, 560, 700)    # window (x0, y0, x1, y1)
+RD_RAD = (150, 840, 560, 1170)   # radiator body
+RD_PIPE_X = 92                   # riser pipe centre x
+RD_MOM = (720, 800)              # Mom's face (head tilted on the wing)
+RD_SPOON = (612, 1135)           # spoon bowl in her hanging hand
+_RD_CACHE = {}
+
+def _rd_static():
+    if "s" in _RD_CACHE: return _RD_CACHE["s"]
+    img = canvas((30, 36, 34), (22, 20, 20))
+    rng = np.random.default_rng(59)
+    # plaster wall: blotchy old paint + hairline cracks (texture)
+    shapes(img, lambda d: [d.ellipse((x - r, y - r, x + r, y + r), fill=(44, 50, 46, 255)) for x, y, r in zip(rng.uniform(0, CW, 40), rng.uniform(0, 1180, 40), rng.uniform(30, 110, 40))], alpha=0.35, blur=25)
+    def cracks(d):
+        for _ in range(7):
+            x, y = rng.uniform(0, CW), rng.uniform(80, 1100); pts = [(x, y)]
+            for _k in range(6): x += rng.uniform(-30, 30); y += rng.uniform(10, 40); pts.append((x, y))
+            d.line(pts, fill=(18, 20, 20, 255), width=2)
+    shapes(img, cracks, alpha=0.5, blur=0.8)
+    # window: streetlit snow outside, a lamp post glow, frost creeping up the lower panes
+    x0, y0, x1, y1 = RD_WIN
+    shapes(img, lambda d: d.rectangle((x0, y0, x1, y1), fill=(16, 18, 34, 255)))
+    glow(img, x0 + 330, y0 + 150, 170, (255, 150, 60), 0.55)                     # sodium streetlight outside
+    glow(img, x0 + 330, y0 + 150, 26, (255, 210, 140), 1.2)
+    shapes(img, lambda d: d.polygon([(x0, y1 - 110), (x0 + 160, y1 - 160), (x1, y1 - 120), (x1, y1), (x0, y1)], fill=(70, 62, 66, 255)), blur=3)   # snowy street
+    yy = np.linspace(0, 1, y1 - y0, dtype=np.float32)[:, None, None]
+    img[y0:y1, x0:x1] += np.clip((yy - 0.62) * 1.4, 0, 1) * np.array((0.20, 0.24, 0.30), np.float32)   # frost on the lower panes
+    shapes(img, lambda d: (d.rectangle((x0 - 16, y0 - 16, x1 + 16, y1 + 16), outline=(64, 58, 50, 255), width=18), d.line(((x0 + x1) // 2, y0, (x0 + x1) // 2, y1), fill=(64, 58, 50, 255), width=10),
+                           d.line((x0, (y0 + y1) // 2 - 40, x1, (y0 + y1) // 2 - 40), fill=(64, 58, 50, 255), width=10), d.rectangle((x0 - 40, y1 + 16, x1 + 40, y1 + 40), fill=(80, 72, 62, 255))), blur=1.2)   # frame + sill
+    # floorboards
+    shapes(img, lambda d: d.rectangle((0, 1180, CW, CH), fill=(44, 30, 22, 255)))
+    shapes(img, lambda d: [d.line((0, y, CW, y + 30), fill=(26, 18, 14, 255), width=3) for y in range(1200, CH, 70)], alpha=0.7, blur=1.5)
+    shapes(img, lambda d: d.rectangle((0, 1170, CW, 1190), fill=(60, 48, 40, 255)), blur=1)   # skirting board
+    # riser pipe up the left wall (floor to ceiling) with two brackets
+    px = RD_PIPE_X
+    shapes(img, lambda d: (d.rectangle((px - 16, 0, px + 16, 1185), fill=(150, 140, 120, 255)), d.rectangle((px - 24, 300, px + 24, 324), fill=(90, 84, 72, 255)), d.rectangle((px - 24, 760, px + 24, 784), fill=(90, 84, 72, 255))), blur=1.2)
+    shapes(img, lambda d: d.rectangle((px - 16, 0, px - 4, 1185), fill=(0, 0, 0, 255)), alpha=0.35, blur=4)
+    # feed pipe from the riser into the radiator (low left)
+    shapes(img, lambda d: d.rectangle((px, 1110, RD_RAD[0] + 10, 1136), fill=(140, 130, 112, 255)), blur=1.2)
+    # the dark gap behind/under the radiator
+    rx0, ry0, rx1, ry1 = RD_RAD
+    shapes(img, lambda d: d.rectangle((rx0 - 10, ry0 - 20, rx1 + 10, ry1 + 30), fill=(6, 6, 8, 255)), alpha=0.8, blur=14)
+    # armchair (right): wing back, seat, armrest toward us
+    shapes(img, lambda d: (d.rounded_rectangle((600, 620, CW + 60, 1280), 80, fill=(70, 40, 38, 255)), d.rounded_rectangle((580, 1060, CW + 40, 1300), 50, fill=(84, 48, 44, 255))), blur=2)
+    shapes(img, lambda d: [d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(40, 22, 20, 255)) for x in range(640, CW, 52) for y in range(680, 1040, 60)], alpha=0.6, blur=1)   # buttons
+    _RD_CACHE["s"] = img
+    return img
+
+def _rd_radiator(img, P, t, shake):
+    rx0, ry0, rx1, ry1 = RD_RAD; n = 9; w = (rx1 - rx0) / n
+    def body(d):
+        for i in range(n):
+            cx = rx0 + w * (i + 0.5) + shake
+            d.rounded_rectangle((cx - w * 0.42, ry0, cx + w * 0.42, ry1), int(w * 0.4), fill=(176, 164, 136, 255))
+        d.rectangle((rx0 + shake, ry0 + 40, rx1 + shake, ry0 + 62), fill=(150, 138, 112, 255))
+        d.rectangle((rx0 + shake, ry1 - 60, rx1 + shake, ry1 - 40), fill=(150, 138, 112, 255))
+        for fx in (rx0 + 20, rx1 - 30): d.rectangle((fx + shake, ry1, fx + 12 + shake, ry1 + 26), fill=(110, 100, 84, 255))   # feet
+    shapes(img, body, blur=1.5)
+    shapes(img, lambda d: [d.line((rx0 + w * (i + 0.5) - w * 0.3 + shake, ry0 + 20, rx0 + w * (i + 0.5) - w * 0.3 + shake, ry1 - 20), fill=(60, 50, 40, 255), width=5) for i in range(n)], alpha=0.5, blur=3)   # column shadows
+    rng = np.random.default_rng(591)
+    shapes(img, lambda d: [d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=(70, 56, 44, 255)) for x, y, r in zip(rng.uniform(rx0, rx1, 26), rng.uniform(ry0, ry1, 26), rng.uniform(3, 9, 26))], alpha=0.7, blur=0.8)   # chipped paint
+    add_layer(img, lambda d: [d.line((rx0 + w * (i + 0.5) + w * 0.2 + shake, ry0 + 14, rx0 + w * (i + 0.5) + w * 0.2 + shake, ry1 - 14), fill=(255, 160, 80), width=4) for i in range(n)], 0.30, blur=3)   # streetlight sheen
+    # valve on the right with a little steam
+    shapes(img, lambda d: (d.rectangle((rx1 - 4 + shake, ry0 + 30, rx1 + 34 + shake, ry0 + 54), fill=(120, 110, 90, 255)), d.ellipse((rx1 + 22 + shake, ry0 + 4, rx1 + 52 + shake, ry0 + 34), fill=(150, 60, 40, 255))), blur=1)
+    st = P.get("steam", 0.6)
+    for k in range(5):
+        ph = (t * 0.35 + k / 5) % 1
+        glow(img, rx1 + 40 + 30 * math.sin(t * 0.9 + k) * ph, ry0 - 10 - 260 * ph, 18 + 40 * ph, (200, 190, 180), 0.10 * st * math.sin(math.pi * ph))
+
+def _rd_mom(img, P, t):
+    """Mom asleep in the armchair, head tilted on the wing, slow breath; arm over the armrest, spoon loose in her fingers."""
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.0) * (1 - P.get("still", 0.0))
+    x, y = RD_MOM
+    shapes(img, lambda d: d.polygon([(640, 900 - 10 * br), (CW + 40, 880 - 10 * br), (CW + 40, 1180), (630, 1170)], fill=(70, 72, 96, 255)), blur=2.5)   # cardigan, rises with breath
+    shapes(img, lambda d: d.ellipse((x - 100, y - 120, x + 110, y + 90), fill=(48, 30, 24, 255)), blur=3)        # hair
+    shapes(img, lambda d: d.ellipse((x - 74, y - 86, x + 70, y + 94), fill=(160, 118, 96, 255)), blur=1.5)       # face (tilted)
+    shapes(img, lambda d: d.polygon([(x - 80, y - 40), (x - 60, y - 96), (x, y - 112), (x + 66, y - 92), (x + 76, y - 36), (x + 40, y - 58), (x + 6, y - 44), (x - 34, y - 60)], fill=(48, 30, 24, 255)), blur=2)   # fringe
+    shapes(img, lambda d: [d.arc((x + ox - 18, y - 8, x + ox + 18, y + 12), 20, 160, fill=(70, 40, 30, 255), width=4) for ox in (-30, 28)], blur=0.8)   # shut eyes
+    shapes(img, lambda d: d.ellipse((x - 10, y + 44, x + 12, y + 56 + 4 * br), fill=(80, 40, 36, 255)), blur=1)  # mouth slightly open
+    shapes(img, lambda d: d.ellipse((x - 74, y - 86, x, y + 94), fill=(0, 0, 0, 255)), alpha=0.30, blur=16)      # shadow side
+    add_layer(img, lambda d: d.arc((x - 74, y - 86, x + 70, y + 94), 160, 260, fill=(255, 150, 70), width=5), 0.45, blur=3)   # streetlight rim (window is left)
+    # arm over the armrest, hand hanging, spoon loose (bowl down, toward the radiator)
+    sx, sy = RD_SPOON; sw = 3 * math.sin(t * 2 * math.pi / 4.0)
+    shapes(img, lambda d: (d.line((708, 950, 652, 1078), fill=(52, 54, 76, 255), width=48), d.ellipse((684, 926, 732, 974), fill=(52, 54, 76, 255)), d.ellipse((628, 1054, 676, 1102), fill=(52, 54, 76, 255))), blur=2.5)   # sleeve (darker than the body)
+    shapes(img, lambda d: d.ellipse((620, 1060, 680, 1110), fill=(156, 114, 92, 255)), blur=1.5)                  # hand
+    shapes(img, lambda d: d.line((640, 1090, sx + sw, sy - 10), fill=(190, 190, 196, 255), width=7), blur=0.8)    # spoon handle
+    shapes(img, lambda d: d.ellipse((sx - 14 + sw, sy - 18, sx + 14 + sw, sy + 18), fill=(200, 200, 206, 255)), blur=0.8)
+    add_layer(img, lambda d: d.ellipse((sx - 6 + sw, sy - 10, sx + 4 + sw, sy), fill=(255, 190, 120)), 0.6, blur=2)
+
+def _rd_taps(t, tl):
+    """Two taps per cycle, synced to sound 'pipetap*': hits at shot-local 0.02 s and 0.32 s, then every 2.4 s. Returns 0..1."""
+    if tl is None: return 0.0
+    ph = (tl - 0.02) % 2.4
+    return max(math.exp(-ph / 0.09) if ph >= 0 else 0, math.exp(-(ph - 0.30) / 0.09) if ph >= 0.30 else 0)
+
+def _rd_thing(img, P, t, shake):
+    """fingers 0..1: long grey fingers curl over the top of the radiator from the wall side; face 0..1: a flat pale face pressed
+    to the floor in the gap under the radiator, eyes open (eased in)."""
+    rx0, ry0, rx1, ry1 = RD_RAD; fg = P.get("fingers", 0.0); fc = P.get("face", 0.0)
+    if fg > 0.01:
+        e = 1 - (1 - min(1, fg)) ** 3
+        def fing(d, c, g):
+            for i, cx in enumerate((246, 298, 352, 404)):
+                L = (120 + 22 * (1.5 - abs(i - 1.5))) * e; cx += shake; top = ry0 - 22
+                pts = [(cx - 6, top - 10), (cx + 2, top + 0.25 * L), (cx - 3, top + 0.55 * L), (cx + 4, top + L)]   # three bony segments down the column face
+                d.line(pts, fill=c, width=13 + g, joint="curve")
+                for jx, jy in pts[1:3]: d.ellipse((jx - 9 - g / 2, jy - 7, jx + 9 + g / 2, jy + 7), fill=c)        # knuckles
+                d.polygon([(pts[-1][0] - 6, pts[-1][1] - 4), (pts[-1][0] + 6, pts[-1][1] - 4), (pts[-1][0] + 1, pts[-1][1] + 16)], fill=c)   # long nail
+        add_layer(img, lambda d: fing(d, (255, 150, 70), 6), 0.14 * e, blur=5)
+        shapes(img, lambda d: fing(d, (118, 122, 132, 255), 0), alpha=min(1, 2.5 * e), blur=1.2)
+        shapes(img, lambda d: [d.line((cx + shake - 6, ry0 - 22 + k * 30, cx + shake + 6, ry0 - 20 + k * 30), fill=(60, 62, 70, 255), width=2) for cx in (246, 298, 352, 404) for k in (1, 2)], alpha=0.8 * e, blur=0.6)   # creases
+    if fc > 0.01:
+        e = fc * fc * (3 - 2 * fc); cx, cy = 330 + shake, ry1 + 22
+        shapes(img, lambda d: d.ellipse((cx - 130, cy - 20, cx + 130, cy + 22), fill=(112, 116, 126, 255)), alpha=0.75 * e, blur=4)   # a long face lying flat, half in shadow
+        shapes(img, lambda d: d.ellipse((cx + 20, cy - 22, cx + 140, cy + 24), fill=(0, 0, 0, 255)), alpha=0.45 * e, blur=10)
+        shapes(img, lambda d: [d.ellipse((cx + ox - 18, cy - 10, cx + ox + 18, cy + 6), fill=(14, 12, 16, 255)) for ox in (-46, 34)], alpha=0.95 * e, blur=1.5)   # deep eye sockets
+        for ox in (-46, 34): glow(img, cx + ox + 2, cy - 2, 4, (235, 238, 220), 2.4 * e)                                    # pinpoint eyes
+        shapes(img, lambda d: d.arc((cx - 70, cy - 2, cx + 60, cy + 18), 15, 165, fill=(22, 20, 24, 255), width=3), alpha=0.9 * e, blur=1)   # too-wide thin smile
+
+def sc_radiator(P, t):
+    """Params: tap (0..1 show the taps on the pipe), src (0 basement/floor .. 1 radiator: where the tap ring appears on the riser),
+    fingers, face, still (Mom's breath stops), steam, lamp. Uses shot-local _tl so taps land on the 'pipetap*' sound frames."""
+    img = _rd_static().copy()
+    x0, y0, x1, y1 = RD_WIN
+    sn = img.copy(); particles(sn, t, "snow", 34, (x0, y0, x1, y1), seed=591, col=(255, 220, 190), s=0.5)
+    img[y0:y1, x0:x1] = sn[y0:y1, x0:x1]
+    hit = _rd_taps(t, P.get("_tl")) * P.get("tap", 0.0)
+    src = P.get("src", 0.0)
+    shake = 2.5 * hit * src * math.sin(t * 90)
+    lv = P.get("lamp", 1.0) * (0.97 + 0.03 * math.sin(t * 4.1) * math.sin(t * 1.3))
+    glow(img, x0 + 200, y1 + 160, 420, (255, 140, 60), 0.30 * lv)            # streetlight pool on the radiator + floor
+    add_layer(img, lambda d: d.polygon([(x0, y0), (x1, y0), (x1 + 260, CH), (x0 - 40, CH)], fill=(255, 140, 60)), 0.05 * lv, blur=40)   # light shaft
+    _rd_radiator(img, P, t, shake)
+    if hit > 0.02:   # the tap travels: a bright ring + dust shaken off the riser at the tap height
+        ty = 1180 - 340 * src; px = RD_PIPE_X + 1.5 * hit * math.sin(t * 80)
+        rr = 26 + 30 * (1 - hit)   # the ring expands as it fades = reads as a "ping" travelling out of the pipe at phone size
+        add_layer(img, lambda d: d.ellipse((px - rr, ty - rr * 0.3, px + rr, ty + rr * 0.3), outline=(255, 210, 150), width=5), 1.1 * hit, blur=2)
+        add_layer(img, lambda d: d.ellipse((px - rr * 1.8, ty - rr * 0.55, px + rr * 1.8, ty + rr * 0.55), outline=(255, 180, 110), width=3), 0.5 * hit, blur=3)
+        glow(img, px, ty, 46, (255, 190, 120), 0.7 * hit)
+        for k in range(6): glow(img, px + (k - 2.5) * 8, ty + 20 + 120 * (1 - hit) + 12 * k, 2.5, (220, 200, 170), 0.8 * hit)
+    _rd_thing(img, P, t, shake)
+    _rd_mom(img, P, t)
+    particles(img, t, "dust", 30, (120, 300, 640, 1150), seed=592, col=(255, 190, 130), s=0.25)
+    # foreground: your blanket edge (soft, out of focus) along the bottom
+    shapes(img, lambda d: d.chord((-200, 1420, CW + 200, 2100), 180, 360, fill=(60, 54, 70, 255)), alpha=0.95, blur=12)
+    shapes(img, lambda d: [d.line((x, 1440, x + 40, CH), fill=(40, 36, 48, 255), width=6) for x in range(0, CW, 90)], alpha=0.5, blur=6)
+    fog(img, t, 0.016, col=(130, 110, 100), speed=3)
+    if "v" not in _RD_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _RD_CACHE["v"] = np.clip(1 - (((xx - 430) / 760) ** 2 + ((yy - 900) / 980) ** 2), 0.3, 1)[..., None]
+    img *= _RD_CACHE["v"]
+    return img
+
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)
