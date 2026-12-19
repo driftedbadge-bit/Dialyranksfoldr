@@ -836,3 +836,9 @@ film2.py's dip between shots used to start at pure black for 0.07 s (about one f
 
 ## slot.py BACKLOG (2026-12-19 09:40 UTC)
 slot.py now also reads the newest "Pending Instagram" log line and prints each backlog video with file size, whether captions/<name>.txt exists, and HELD/SHELVED marks, then whether the 2-Reel backlog cap is reached (improve vs room to render). Posting runs: post the first entry that is file ok + caption ok and not HELD/SHELVED.
+
+## Hairbrush scene + brush sfx (2026-12-19 10:50 UTC, Reel 58)
+`hairbrush` = from your pillow, facing Mom asleep on top of your covers with her wooden paddle brush in her hand (one warm lamp behind her, right; window upper left). Params: stroke (0..1: your hair in the bottom-left foreground is dragged back by nobody, 3 eased strokes per 2.6 s cycle, matching sfx `brush`), fingers (long grey fingers comb in from the left edge, ease-out), refl (the dark window becomes a mirror: a long pale face leaning over YOUR shoulder, glowing eyes, thin smile), still (Mom stops breathing), lamp. HB_KEEP in stories.py = hair + brush; hookframe passes at (120, 940, 640, 1200) (a taller keep box got pushed down by the caption-safe rule and left the card over the pillow).
+sfx `brush` = three band-limited bristle strokes (1.2-5.5 kHz, sin^1.6 swell, single bristles catching) 0.75 s apart + two CC0 impactWood_light taps at +2.35 s (synth fallback). Band-limited like zip3 so it reads on phones with no hiss block. SCENE_AMB hairbrush = bedroom.
+Lesson: particles() only works on full-size canvases (it clips with CW/CH): for snow inside a window, draw on a copy and paste the window rect back.
+- Voice lesson (Hairbrush first render): kokoro softens a word-final stop on a short word before a pause: "tap. Tap." was heard as "tab tab" (eyescheck FAIL) although the phonemes were right. Put the stop in a cluster ("Two taps... behind me.") instead of adding a SAME fold, which would hide real mistakes.

@@ -1736,4 +1736,31 @@ ZIPS4 = dict(
              p=dict(dadawake=1, dadlook=-1, shadow=1, tug=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4]
+# 58 Hairbrush (2026-12-19 10:50 UTC): fresh Part 1, a MOM ritual (four Dad stories in a row before it). Mom brushes your hair
+# every night: three long strokes, then two taps of the brush on the headboard. Tonight she fell asleep mid-ritual on top of your
+# covers, brush still in her hand (frame 1 = her sleeping hand + brush + your hair being pulled back by nobody). 1:40 AM the
+# strokes start again; her hand hasn't moved; two taps behind your head; FLASH (~60%): the dark window mirrors the room: a long
+# pale face leaning over your shoulder; its grey fingers are in your hair; in Mom's voice: "Hold still, sweetheart." New scene
+# `hairbrush`, new sfx `brush`. Hook dont-asleep-but (hookscore 85.6 STRONG; alts only-knows 78.6 / question 37.8).
+HB_KEEP = (120, 940, 640, 1200)   # your hair + the brush in Mom's hand + her face
+HAIR = dict(
+    slug="58-hairbrush", part=1, style="noir", title="Hairbrush", series="HAIRBRUSH, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("HOLD STILL", "still"), ("WAKE MOM", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment hold still, or wake Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="hairbrush", hook="Don't hold still. Mom's asleep, but someone's brushing your hair.", card="MOM'S ASLEEP. WHO'S BRUSHING?",
+             cam=[1.3, 1.38, 0.38, 0.6], keep=HB_KEEP, sfx=["brush"], p=dict(stroke=1)),
+        dict(scene="hairbrush", text="Every night, Mom brushes my hair. Three strokes, then two taps.", cam=[1.5, 1.65, 0.3, 0.72], sfx=["brush"], p=dict(stroke=1)),
+        dict(scene="hairbrush", text="Tonight she fell asleep mid-brush.", cam=[1.8, 2.0, 0.45, 0.6], p=dict()),
+        dict(scene="hairbrush", text="One forty. The strokes start again.", cam=[1.05, 1.15, 0.5, 0.55], sfx=["brush"], p=dict(stroke=[0, 1])),
+        dict(scene="hairbrush", text="Her hand never moved.", cam=[2.2, 2.4, 0.44, 0.6], p=dict(stroke=1)),
+        dict(scene="hairbrush", text="Two taps... behind me.", cam=[1.6, 1.75, 0.25, 0.75], sfx=["knock_wall"], p=dict(stroke=0.4, lamp=0.9)),
+        dict(scene="hairbrush", text="In the dark window... it's leaning over me.", cam=[1.7, 1.9, 0.24, 0.2], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(refl=[0.2, 1], stroke=1, lamp=0.85)),
+        dict(scene="hairbrush", text="Its long grey fingers are in my hair.", cam=[1.6, 1.75, 0.2, 0.76], fx=["red"], sfx=["brush"], p=dict(refl=1, stroke=1, fingers=[0.3, 1], lamp=0.85)),
+        dict(scene="hairbrush", say="Hold still, sweetheart. Mommy's almost done.", voice="mom", cam=[1.25, 1.4, 0.5, 0.35], fx=["red"], p=dict(refl=1, stroke=1, fingers=1, lamp=0.85)),
+        dict(scene="hairbrush", text="Hold still... or wake Mom?", cam=[1.3, 1.34, 0.38, 0.6], keep=HB_KEEP, fx=["red"],
+             p=dict(stroke=1, fingers=1, refl=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR]

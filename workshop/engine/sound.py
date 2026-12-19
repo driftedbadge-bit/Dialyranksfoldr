@@ -456,6 +456,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     off = 0.18 * (j / 14) ** 1.3; tt, e = env(0.010, 0.0003, 300)
                     add((_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 4500) * 1.6 + 0.6 * np.sin(2 * np.pi * 2600 * tt)) * e, g0 + off, 0.20)
                 tt, e = env(0.05, 0.0005, 90); add(np.sin(2 * np.pi * 3400 * tt) * e, g0 + 0.2, 0.08)
+        elif name == "brush":   # 2026-12-19 Reel 58 (Hairbrush): Mom's ritual = three long slow hairbrush strokes through hair
+            # (bristle noise band-passed 1.2-5.5 kHz with a swell-and-fade envelope ~0.55 s each, 0.75 s apart, a slight pitch-up
+            # of the band as the stroke speeds up), then two light wooden taps of the brush on the headboard (CC0 impactWood_light,
+            # synth fallback). Band-limited like zip3 so it reads on phone speakers without a hiss block.
+            for g in range(3):
+                d_ = 0.55; tt = np.arange(int(d_ * SR)) / SR
+                sw = np.sin(np.pi * np.clip(tt / d_, 0, 1)) ** 1.6
+                nz = rng.standard_normal(len(tt))
+                br_ = _bq(_bq(_bq(nz, "highpass", 1200), "lowpass", 5500), "lowpass", 5500)
+                grit = (rng.random(len(tt)) > 0.992) * rng.standard_normal(len(tt)) * 2.2   # single bristles catching
+                add((br_ * 1.5 + _bq(_bq(_bq(grit, "highpass", 1500), "lowpass", 5000), "lowpass", 5000) * 1.6) * sw, at + g * 0.75, 0.16)   # grit band-limited too (first render drew thin ticks to 12 kHz)
+            for k_ in range(2):
+                a = _cc0("kenney_impactsounds/impactWood_light_*.ogg", rng)
+                if a is not None: add(_pitch(a, 2)[: int(0.35 * SR)], at + 2.35 + k_ * 0.24, 0.42)
+                else:
+                    tt, e = env(0.08, 0.0005, 60); add(np.sin(2 * np.pi * 900 * tt) * e, at + 2.35 + k_ * 0.24, 0.25)
         elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
             tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)
             tt = np.arange(int(0.9 * SR)) / SR

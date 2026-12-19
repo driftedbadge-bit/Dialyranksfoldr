@@ -6844,10 +6844,156 @@ def sc_train(P, t):
     img = cv2.warpAffine(img, M, (CW, CH), borderMode=cv2.BORDER_REFLECT)
     return img
 
+# 58 Hairbrush (2026-12-19 10:50 UTC): from your pillow, lying on your side facing Mom, who fell asleep on top of your covers
+# mid-ritual with her wooden brush still in her hand on the pillow between you. One motivated source = the bedside lamp behind her
+# (warm, right); the window behind her (upper left) is the cool fill and, at the reveal, a dark mirror that shows what is leaning
+# over YOUR shoulder. Foreground depth = your own hair, out of focus down the left edge, which gets brushed back by nobody.
+HB_LAMP = (770, 560)          # lamp shade centre on the nightstand behind Mom
+HB_MOM = (600, 840)           # Mom's face on her pillow
+HB_BRUSH = (330, 1000)        # brush head in her sleeping hand
+HB_WIN = (40, 120, 380, 560)  # window frame (x0, y0, x1, y1)
+_HB_CACHE = {}
+
+def _hb_static():
+    if "s" in _HB_CACHE: return _HB_CACHE["s"]
+    img = canvas((26, 28, 40), (18, 16, 22))
+    # wallpaper: faint vertical stripes + tiny sprigs (texture), darker toward the floor
+    shapes(img, lambda d: [d.line((x, 0, x, 900), fill=(40, 42, 58, 255), width=10) for x in range(0, CW, 44)], alpha=0.5, blur=2)
+    rng = np.random.default_rng(58)
+    shapes(img, lambda d: [d.ellipse((x - 4, y - 6, x + 4, y + 6), fill=(54, 52, 70, 255)) for x, y in zip(rng.uniform(0, CW, 70), rng.uniform(0, 880, 70))], alpha=0.45, blur=1)
+    # window (upper left): night sky, snowy roofs, frame + cross bar
+    x0, y0, x1, y1 = HB_WIN
+    shapes(img, lambda d: d.rectangle((x0, y0, x1, y1), fill=(14, 20, 40, 255)))
+    shapes(img, lambda d: d.polygon([(x0, y1 - 90), (x0 + 120, y1 - 150), (x0 + 220, y1 - 100), (x1, y1 - 170), (x1, y1), (x0, y1)], fill=(52, 60, 84, 255)), blur=2)   # snowy roofline
+    shapes(img, lambda d: (d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), outline=(60, 50, 44, 255), width=16), d.line(((x0 + x1) // 2, y0, (x0 + x1) // 2, y1), fill=(60, 50, 44, 255), width=10),
+                           d.line((x0, (y0 + y1) // 2, x1, (y0 + y1) // 2), fill=(60, 50, 44, 255), width=10)), blur=1.2)
+    glow(img, x0 + 250, y0 + 90, 40, (200, 215, 255), 0.6)   # moon
+    # headboard rail behind the pillows (wood) + nightstand + lamp base and shade (right)
+    shapes(img, lambda d: d.rounded_rectangle((-40, 640, CW + 40, 720), 20, fill=(70, 46, 30, 255)), blur=1.5)
+    shapes(img, lambda d: d.line((-40, 650, CW + 40, 650), fill=(120, 84, 56, 255), width=4), alpha=0.6, blur=1.5)
+    shapes(img, lambda d: (d.rectangle((690, 640, CW + 20, 760), fill=(50, 34, 24, 255)), d.rectangle((755, 560, 785, 640), fill=(90, 80, 70, 255)),
+                           d.polygon([(700, 470), (840, 470), (870, 590), (670, 590)], fill=(200, 160, 110, 255))), blur=1.2)
+    # Mom's pillow (big, mid-ground), the quilt (patchwork) over her shoulder
+    shapes(img, lambda d: d.rounded_rectangle((300, 700, CW + 80, 1010), 90, fill=(176, 170, 176, 255)), blur=2)
+    def quilt(d):
+        d.polygon([(380, 1000), (CW + 40, 930), (CW + 40, CH), (180, CH)], fill=(84, 52, 60, 255))
+        for i, (qx, qy) in enumerate([(x, y) for y in range(960, CH, 110) for x in range(160, CW + 40, 120)]):
+            if (i * 7) % 3 == 0: d.rectangle((qx, qy, qx + 118, qy + 108), fill=(58, 60, 80, 255))
+            elif (i * 5) % 4 == 0: d.rectangle((qx, qy, qx + 118, qy + 108), fill=(92, 72, 50, 255))
+    shapes(img, quilt, alpha=0.95, blur=2.5)
+    img[930:] *= np.linspace(0.75, 0.35, CH - 930, dtype=np.float32)[:, None, None]   # quilt falls into shadow away from the lamp
+    shapes(img, lambda d: [d.line((x, 940, x - 160, CH), fill=(30, 20, 24, 255), width=3) for x in range(260, CW + 40, 120)], alpha=0.35, blur=2)   # stitching
+    _HB_CACHE["s"] = img
+    return img
+
+def _hb_mom(img, P, t):
+    """Mom asleep facing you: hair fanned on the pillow, eyes shut, slow breath lifting the quilt, her hand with the brush."""
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.8) * (1 - P.get("still", 0.0))
+    x, y = HB_MOM
+    shapes(img, lambda d: d.ellipse((x - 190, y - 150 - 4 * br, x + 210, y + 110), fill=(52, 32, 24, 255)), blur=3)            # hair fanned out
+    shapes(img, lambda d: [d.arc((x - 170 + k * 18, y - 140 + k * 6, x + 190 - k * 10, y + 100), 190, 340, fill=(80, 52, 38, 255), width=3) for k in range(6)], alpha=0.5, blur=1.5)
+    shapes(img, lambda d: d.ellipse((x - 92, y - 104, x + 92, y + 108), fill=(170, 124, 100, 255)), blur=1.5)                   # face, lit from the right
+    shapes(img, lambda d: d.chord((x - 100, y - 130, x + 100, y + 10), 180, 360, fill=(52, 32, 24, 255)), blur=1.5)             # fringe
+    shapes(img, lambda d: [d.arc((x + ox - 22, y - 14, x + ox + 22, y + 10), 20, 160, fill=(70, 40, 30, 255), width=4) for ox in (-36, 36)], blur=0.8)   # shut eyes
+    shapes(img, lambda d: [d.line((x + ox - 18, y - 30, x + ox + 18, y - 34), fill=(60, 36, 26, 255), width=4) for ox in (-36, 36)], alpha=0.8, blur=0.8)
+    shapes(img, lambda d: d.arc((x - 22, y + 46, x + 22, y + 62 + 3 * br), 10, 170, fill=(110, 56, 50, 255), width=4), blur=0.8)    # soft mouth
+    shapes(img, lambda d: d.ellipse((x - 92, y - 104, x - 10, y + 108), fill=(0, 0, 0, 255)), alpha=0.28, blur=18)            # shadow side (lamp is right)
+    add_layer(img, lambda d: d.arc((x - 92, y - 104, x + 92, y + 108), 290, 70, fill=(255, 190, 120), width=5), 0.45, blur=3)  # lamp rim
+    # quilt over her shoulder rises with the breath
+    shapes(img, lambda d: d.chord((x - 150, y + 70 - 18 * br, x + 380, y + 330), 180, 360, fill=(96, 60, 68, 255)), blur=2.5)
+    # her hand on the pillow between you, the wooden paddle brush in it (bristles toward you)
+    bx, by = HB_BRUSH
+    shapes(img, lambda d: (d.line((bx + 60, by + 10, bx + 220, by - 30), fill=(120, 76, 44, 255), width=26),                   # handle
+                           d.ellipse((bx - 80, by - 60, bx + 80, by + 60), fill=(110, 70, 40, 255))), blur=1.2)                  # paddle head
+    shapes(img, lambda d: [d.ellipse((bx + i * 16 - 5, by + j * 16 - 5, bx + i * 16 + 5, by + j * 16 + 5), fill=(30, 22, 18, 255)) for i in range(-4, 5) for j in range(-3, 4) if (i / 4.6) ** 2 + (j / 3.4) ** 2 < 1], alpha=0.85, blur=0.6)   # bristle pins
+    shapes(img, lambda d: (d.rounded_rectangle((bx + 160, by - 66, bx + 250, by - 6), 26, fill=(166, 120, 96, 255)), d.ellipse((bx + 230, by - 90, bx + 330, by - 20), fill=(150, 108, 86, 255))), blur=1.5)   # her loose fist round the handle + wrist
+    shapes(img, lambda d: [d.arc((bx + 160 + k * 22, by - 30, bx + 184 + k * 22, by - 4), 0, 180, fill=(120, 84, 66, 255), width=3) for k in range(4)], alpha=0.8, blur=0.8)   # curled fingers
+    add_layer(img, lambda d: d.arc((bx - 80, by - 60, bx + 80, by + 60), 280, 60, fill=(255, 190, 120), width=4), 0.4, blur=2)
+
+def _hb_window(img, P, t):
+    """refl 0..1: the dark glass turns into a mirror of the room behind YOU: a long pale face leaning over your shoulder,
+    taller than the bed, its hand in your hair. Ease-in, slight drift."""
+    r = P.get("refl", 0.0)
+    if r <= 0.01: return
+    e = r * r * (3 - 2 * r); x0, y0, x1, y1 = HB_WIN; sw = 3 * math.sin(t * 0.8)
+    cx, cy = (x0 + x1) // 2 + 30 + sw, y0 + 190
+    def face(d, c):
+        d.ellipse((cx - 52, cy - 120, cx + 52, cy + 120), fill=c)               # long face
+        d.polygon([(cx - 40, cy + 100), (cx + 40, cy + 100), (cx + 120, y1), (cx - 110, y1)], fill=c)   # stooped shoulders
+    lay = Image.new("L", (CW, CH), 0); face(ImageDraw.Draw(lay), 255)
+    m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 4)[..., None]
+    win = np.zeros_like(img); win[y0:y1, x0:x1] = 1
+    m = m * win * e
+    img[:] = img * (1 - 0.8 * m) + np.array((150, 156, 168), np.float32) / 255 * 0.8 * m
+    for ox in (-20, 20): glow(img, cx + ox, cy - 20, 7, (240, 244, 230), 2.6 * e)
+    shapes(img, lambda d: d.arc((cx - 26, cy + 30, cx + 26, cy + 66), 20, 160, fill=(30, 30, 36, 255), width=4), alpha=0.9 * e, blur=1)   # a thin smile
+
+def _hb_hair(img, P, t):
+    """Your hair, out of focus down the left edge (foreground). stroke 0..1 = an unseen brush drags it back toward the top-left in
+    three long slow strokes per cycle (period 2.6 s: 3 x 0.75 s strokes, then the two taps), matching sound 'brush'. fingers 0..1 =
+    long grey fingers comb through it from the top-left (behind you)."""
+    s = P.get("stroke", 0.0); fg = P.get("fingers", 0.0)
+    ph = t % 2.6; k = -1; u = 0.0
+    if ph < 2.25: k = int(ph / 0.75); u = (ph - 0.75 * k) / 0.75
+    pull = s * (math.sin(math.pi * min(1, u / 0.75)) ** 2 if k >= 0 and u < 0.75 else 0.0)
+    strands = []
+    for i in range(14):          # your hair spills across YOUR pillow, bottom-left foreground, toward Mom; the brush drags it back left
+        by_ = 1080 + i * 30; reach = 380 + 60 * math.sin(i * 1.9) - 170 * pull
+        p0 = (-80, by_ - 60); p3 = (reach, by_ + 120 + 30 * math.sin(i * 2.7))
+        p1 = (60, by_ - 80 - 40 * pull); p2 = (reach - 140, by_ + 40 - 30 * pull)
+        strands.append((p0, p1, p2, p3))
+    shapes(img, lambda d: d.chord((-300, 1020, 520, 1900), 180, 360, fill=(50, 48, 60, 255)), alpha=0.95, blur=10)   # your pillow edge, soft, in shadow
+    shapes(img, lambda d: d.ellipse((-260, 1060, 200 - 120 * pull, 1560), fill=(24, 16, 14, 255)), alpha=0.9, blur=14)   # the mass of your hair under the strands
+    shapes(img, lambda d: draw_front(d, strands, (22, 14, 12, 255), 16), alpha=0.95, blur=4)          # dark, soft (foreground = out of focus)
+    add_layer(img, lambda d: draw_front(d, strands, (255, 170, 100), 4), 0.22 + 0.30 * pull, blur=3)  # lamp sheen moves on the strands as they're pulled
+    if fg > 0.01:
+        fe = 1 - (1 - min(1, fg)) ** 3; tubes = []
+        for i in range(4):
+            y0_ = 1060 + i * 34; L = (300 + 60 * (1.5 - abs(i - 1.5))) * fe; comb = 50 * pull
+            p0 = (-90, y0_ + 40); p3 = (-90 + L - comb, y0_ + 90 + i * 6)
+            p1 = (-90 + 0.35 * L, y0_ - 10); p2 = (-90 + 0.7 * L - comb, y0_ + 50)
+            tubes.append(_pt_tube([(p0, p1, p2, p3, 17, 8)], 40))
+        def fing(d, c, gg):
+            for tb in tubes:
+                for x, y, rr in tb:
+                    rr += gg; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+        add_layer(img, lambda d: fing(d, (255, 176, 104), 4), 0.22 * fe, blur=4)
+        shapes(img, lambda d: fing(d, (168, 172, 186, 255), 0), alpha=min(1, 3 * fe), blur=1.5)
+        shapes(img, lambda d: [d.ellipse((x - 6, y - 4, x + 6, y + 4), fill=(150, 156, 170, 255)) for tb in tubes for x, y, rr in (tb[14], tb[28])], alpha=0.5 * fe, blur=1.5)
+        front = [st for n_, st in enumerate(strands) if n_ % 3 == 1]          # a few strands pass over the fingers (they're IN your hair)
+        shapes(img, lambda d: draw_front(d, front), alpha=0.85 * fe, blur=3)
+
+def draw_front(d, strands, c=(22, 14, 12, 255), w=10):
+    for p0, p1, p2, p3 in strands:
+        pts = [((1 - u) ** 3 * p0[0] + 3 * (1 - u) ** 2 * u * p1[0] + 3 * (1 - u) * u * u * p2[0] + u ** 3 * p3[0],
+                (1 - u) ** 3 * p0[1] + 3 * (1 - u) ** 2 * u * p1[1] + 3 * (1 - u) * u * u * p2[1] + u ** 3 * p3[1]) for u in [j / 25 for j in range(26)]]
+        d.line(pts, fill=c, width=w, joint="curve")
+
+def sc_hairbrush(P, t):
+    """From your pillow, facing Mom asleep with the brush in her hand. Params: stroke, fingers, refl, still, lamp."""
+    img = _hb_static().copy()
+    x0, y0, x1, y1 = HB_WIN
+    sn = img.copy(); particles(sn, t, "snow", 30, (x0, y0, x1, y1), seed=58, col=(210, 220, 255), s=0.5)
+    img[y0:y1, x0:x1] = sn[y0:y1, x0:x1]
+    _hb_window(img, P, t)
+    lv = P.get("lamp", 1.0) * (0.97 + 0.03 * math.sin(t * 5.3) * math.sin(t * 1.7))
+    glow(img, HB_LAMP[0], HB_LAMP[1] - 30, 60, (255, 210, 150), 0.9 * lv)
+    glow(img, HB_LAMP[0] - 60, HB_LAMP[1] + 220, 420, (255, 160, 80), 0.26 * lv)     # warm pool over Mom + pillow
+    _hb_mom(img, P, t)
+    glow(img, HB_MOM[0] + 120, HB_MOM[1] - 20, 160, (255, 170, 100), 0.10 * lv)
+    particles(img, t, "dust", 26, (420, 380, 880, 1000), seed=59, col=(255, 205, 150), s=0.26)
+    _hb_hair(img, P, t)
+    fog(img, t, 0.018, col=(110, 110, 150), speed=3)
+    if "v" not in _HB_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _HB_CACHE["v"] = np.clip(1 - (((xx - 560) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
+    img *= _HB_CACHE["v"]
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

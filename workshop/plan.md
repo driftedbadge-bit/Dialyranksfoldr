@@ -160,3 +160,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 ### 2026-12-19 03:40 UTC re-plan
 1. Three Zips P3 (#54 part 3, RENDERED: due, P2 = 599 views / 18.4 s ≈ 3.6x median; vote OPEN IT 1): first run after ~04:21 UTC. Vote WAKE DAD / RUN.
 2. Night Train P1 (#57, rendered, Three Zips spin-off): ~07:21 UTC slot. 3. Longest Night P1 (rendered, HELD Dec 20-21). 4. Santa's Note #48 prepped (render Dec 22-23). 5. Next fresh Part 1 for ~10:20 UTC: a Mom or Grandma ritual (three Dad stories in a row), hook only-knows or timestamp.
+
+### 2026-12-19 10:50 UTC re-plan
+1. Hairbrush P1 (#58, RENDERING: Mom's brushing ritual performed by a mimic while she sleeps in frame; new `hairbrush` scene + `brush` sfx; hook dont-asleep-but 85.6; flash ~60%): first run after ~13:21 UTC. Vote HOLD STILL / WAKE MOM.
+2. Three Zips P5 once P4 votes land (SAY IT / STAY QUIET) - P4 out 10:31 UTC; if P4 pops (2x median), P5 jumps the queue.
+3. Longest Night P1 (rendered, HELD for Dec 20-21). 4. Santa's Note #48 prepped (render Dec 22-23, post Dec 23-24).
