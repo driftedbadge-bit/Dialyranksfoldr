@@ -19,13 +19,33 @@ if not _cands: sys.exit("stills: no story %s part %s" % (slug, part))
 if not part and len({s.get("part", 1) for s in _cands}) > 1:
     sys.exit("stills: %s has parts %s; set PART=n or use an outdir ending in -partN" % (slug, sorted({s.get("part", 1) for s in _cands})))
 S = _cands[0]
+# CAMERA FRAMING (2026-12-19 15:29 run): stills used to show the whole uncropped scene for every shot, so a story whose shots
+# differ only by cam (Rocking Chair: face close-up, slipper close-up) produced 9 identical stills and framing problems (a subject
+# cut off, a close-up that shows nothing) were invisible until the 15-minute render. Now each still is the shot's own base
+# framing at u (cam zoom/centre, keep box), like film2.frame_at without auto-cut beats, punch, drift or shake. RAW=1 = old view.
+def _eio(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def _V(v, k): return v[0] + (v[1] - v[0]) * k if isinstance(v, (list, tuple)) else v
+def _framed(img, sh, u):
+    import cv2
+    cam = sh.get("cam", [1.0, 1.08, 0.5, 0.5]); W, H = 1080, 1920
+    z = cam[0] + (cam[1] - cam[0]) * _eio(u)
+    cx = _V(cam[2], u) * noir.CW; cy = _V(cam[3], u) * noir.CH
+    ww, hh = noir.CW / z, noir.CH / z
+    x0 = min(max(cx - ww / 2, 0), noir.CW - ww); y0 = min(max(cy - hh / 2, 0), noir.CH - hh)
+    kb = sh.get("keep")
+    if kb:
+        if kb[2] - kb[0] <= ww: x0 = max(min(max(min(x0, kb[0]), kb[2] - ww), noir.CW - ww), 0)
+        if kb[3] - kb[1] <= hh: y0 = max(min(max(min(y0, kb[1]), kb[3] - hh), noir.CH - hh), 0)
+    M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
+    return cv2.warpAffine(img.astype(np.float32), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 ims = []
 for i, sh in enumerate(S["shots"]):
     P = {k: (v[0] + (v[1] - v[0]) * u if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) else v)
          for k, v in sh.get("p", {}).items()}
     P["_tl"] = 1.0
     img = noir.render(sh["scene"], P, 1.0 + i * 0.37)
-    im = Image.fromarray((img * 255).astype(np.uint8)); p = os.path.join(out, "still-%02d.jpg" % i)
+    if os.environ.get("RAW") != "1": img = _framed(img, sh, u)
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); p = os.path.join(out, "still-%02d.jpg" % i)
     im.save(p, quality=80); ims.append(im.resize((225, 400)))
 sheet = Image.new("RGB", (225 * 7, 400 * ((len(ims) + 6) // 7)))
 for i, im in enumerate(ims): sheet.paste(im, ((i % 7) * 225, (i // 7) * 400))

@@ -7207,18 +7207,27 @@ def _rk_parts(P, t):
     out = []
     # the thing BEHIND the chair (drawn first; chair occludes it): long arms from the dark to the crest rail, a face rising over it
     if face > 0.01:   # a long pale face rising over the crest rail right behind her head, neck + shoulders lost behind the chair back
-        e = face * face * (3 - 2 * face); hy = 640 - 150 * e
+        e = face * face * (3 - 2 * face); hy = 640 - 196 * e   # 15:29: higher, neck gap over the hands (was 150)
         out.append(("poly", [(652, hy + 70), (710, hy + 70), (744, 900), (736, 1330), (668, 1330), (650, 900)], None, (24, 24, 30, 255), "thing"))   # long thin body, lost in the dark
         out.append(("ell", (680, hy, 52, 84), None, (112, 116, 126, 255), "thing"))
         out.append(("ell", (660, hy - 6, 13, 11), None, (12, 10, 14, 255), "eyeL"))
         out.append(("ell", (702, hy - 6, 13, 11), None, (12, 10, 14, 255), "eyeR"))
-    if hands > 0.01:   # long grey fingers curl over the top of the crest rail from behind (two hands), thin wrists going down behind it
-        e = 1 - (1 - min(1, hands)) ** 3
-        for hx0 in (624, 690):
-            out.append(("line", [(hx0 + 30, 820), (hx0 + 14, 580)], 16, (40, 42, 50, 255), "thing_back"))
-            for j in range(4):
-                fx = hx0 - 22 + j * 16; L = (62 + 14 * (1.5 - abs(j - 1.5))) * e
-                out.append(("line", [(fx + 12, 562), (fx, 542), (fx - 8, 542 + 0.5 * L), (fx - 5, 542 + L)], 11, (118, 122, 132, 255), "thing"))
+    if hands > 0.01:
+        # 2026-12-19 15:29: HANDS THAT READ AS HANDS. The first version hung 4 equal thin straight fingers 60-80 px down the rail
+        # = a comb / tentacles under the face at phone size. Now each hand = a grey back-of-hand cap on top of the rail, 4 knuckled
+        # fingers of DIFFERENT lengths that hook over the rail toward us (thick to the knuckle, thinner to the tip, dark nail),
+        # and a thumb wrapped round the post side. The fingers grow over the rail with an ease-out (they "take hold").
+        e = 1 - (1 - min(1, hands)) ** 3; skin = (118, 122, 132, 255); nail = (60, 60, 68, 255)
+        for hx0, side in ((626, -1), (690, 1)):
+            out.append(("line", [(hx0 + 18 * side + 10, 840), (hx0 + 6 * side, 590)], 18, (40, 42, 50, 255), "thing_back"))   # wrist, behind
+            out.append(("poly", [(hx0 - 30, 552), (hx0 - 22, 528), (hx0 + 26, 524), (hx0 + 34, 548)], None, skin, "hand"))       # back of hand on the rail
+            for j, lf in enumerate((0.78, 1.0, 0.94, 0.7)):
+                fx = hx0 - 24 + j * 16; L = 54 * lf * e
+                out.append(("line", [(fx + 2, 532), (fx - 2, 552), (fx - 5, 552 + 0.55 * L)], 13, skin, "hand"))                 # knuckle + first joint
+                out.append(("line", [(fx - 5, 552 + 0.5 * L), (fx - 2, 552 + L)], 9, skin, "hand"))                               # tip, curling back in
+                if e > 0.5: out.append(("ell", (fx - 2, 552 + L - 2, 4, 4), None, nail, "hand"))                                   # nail
+            tx = hx0 + 34 * side
+            out.append(("line", [(tx, 540), (tx + 8 * side, 560), (tx + 6 * side, 560 + 30 * e)], 11, skin, "hand"))              # thumb round the post
     # rockers, legs, seat, arm, back posts, crest rail
     out.append(("line", [(290, 1318), (360, 1338), (470, 1345), (580, 1338), (660, 1316)], 16, wood, "chair"))
     for x in (370, 585): out.append(("line", [(x, 1336), (x - 6, 1086)], 16, wood, "chair"))
@@ -7229,8 +7238,8 @@ def _rk_parts(P, t):
     out.append(("line", [(608, 572), (RK_CREST[0], RK_CREST[1] - 14), (700, 572)], 26, wood, "chair"))
     for k in range(3): out.append(("line", [(598 + k * 10, 1080), (626 + k * 10, 590)], 6, dark, "chair"))   # spindles
     # Grandma: slippers hanging off the floor, legs, cardigan torso (breath), arm, knitting, head tilted forward asleep, bun
-    out.append(("line", [(530, 1070), (390, 1056), (382, 1282)], 50, (60, 54, 66, 255), "gma"))
-    out.append(("poly", [(330, 1278), (392, 1270), (400, 1302), (326, 1306)], None, (120, 92, 100, 255), "gma"))   # slipper, toes off the floor
+    out.append(("line", [(530, 1070), (390, 1056), (384, 1250)], 50, (60, 54, 66, 255), "gma"))   # 15:29: shins shorter, feet visibly off the rug
+    out.append(("poly", [(332, 1246), (394, 1238), (402, 1270), (328, 1274)], None, (120, 92, 100, 255), "gma"))   # slipper, hanging ~40 px over the rug
     out.append(("poly", [(500, 1078), (606, 1066), (618 - 4 * br, 780), (556, 748 - 6 * br), (486, 800)], None, (92, 74, 88, 255), "gma"))   # cardigan
     out.append(("line", [(548, 790), (500, 940), (440, 1000)], 34, (86, 70, 84, 255), "gma"))                                      # arm
     out.append(("ell", (440, 1004, 22, 18), None, (170, 132, 112, 255), "gma"))                                                       # hand
@@ -7276,7 +7285,7 @@ def sc_rocker(P, t):
     # the thing + chair + Grandma (real)
     shapes(img, _rk_draw(img, [p for p in parts if p[4] == "thing_back" or (p[4] in ("thing", "eyeL", "eyeR") and p[0] != "line")], th), blur=1.5)   # body/face/wrists behind
     shapes(img, _rk_draw(img, [p for p in parts if p[4] in ("chair", "gma", "head", "yarn")], th), blur=1.4)
-    shapes(img, _rk_draw(img, [p for p in parts if p[4] == "thing" and p[0] == "line"], th), blur=1.4)                     # arms + hands over the rail
+    shapes(img, _rk_draw(img, [p for p in parts if p[4] == "hand"], th), blur=1.2)                                         # hands hooked over the rail (in front)
     (hx, hy), = _rk_rot([RK_HEAD], th)
     # sleeping face details: closed eye, glasses slipped down, open mouth (cool fill from the window on the face side)
     shapes(img, lambda d: (d.arc((hx - 42, hy - 18, hx - 14, hy + 4), 20, 160, fill=(70, 40, 32, 255), width=4), d.ellipse((hx - 58, hy + 30, hx - 44, hy + 44 + 3 * (0.5 + 0.5 * math.sin(t * 1.43))), fill=(70, 36, 32, 255))), blur=0.8)
@@ -7290,14 +7299,14 @@ def sc_rocker(P, t):
     (bx, by), = _rk_rot([(RK_HEAD[0] + 70, RK_HEAD[1] - 50)], th)
     add_layer(img, lambda d: d.arc((bx - 26, by - 24, bx + 26, by + 24), -80, 60, fill=(255, 160, 80), width=5), 0.6 * lv, blur=2)
     if P.get("face", 0) > 0.01:   # pinpoint eyes in the face behind her (the only cold light near the chair)
-        e = P["face"]; hyf = 640 - 150 * e * e * (3 - 2 * e)
+        e = P["face"]; hyf = 640 - 196 * e * e * (3 - 2 * e)
         for ex in (660, 702):
             (gx, gy), = _rk_rot([(ex, hyf - 6)], th); glow(img, gx, gy, 4, (235, 240, 220), 2.4 * e)
         (sx, sy), = _rk_rot([(681, hyf + 42)], th)
         shapes(img, lambda d: d.arc((sx - 34, sy - 16, sx + 34, sy + 12), 15, 165, fill=(22, 20, 24, 255), width=3), alpha=0.9 * e, blur=1)
     # slipper gap: a sliver of night-light under her feet (she's not pushing)
-    (fx, fy), = _rk_rot([(362, 1300)], th)
-    add_layer(img, lambda d: d.line((fx - 34, fy + 14, fx + 34, fy + 14), fill=(255, 150, 70), width=4), 0.35 * lv, blur=3)
+    (fx, fy), = _rk_rot([(364, 1282)], th)
+    add_layer(img, lambda d: d.line((fx - 36, fy + 14, fx + 36, fy + 14), fill=(255, 150, 70), width=6), 0.55 * lv, blur=3)   # 15:29 brighter sliver = readable gap
     particles(img, t, "dust", 26, (420, 700, 880, 1300), seed=601, col=(255, 190, 130), s=0.25)
     # foreground: your quilt edge (soft, out of focus)
     shapes(img, lambda d: d.chord((-300, 1440, CW + 120, 2200), 180, 360, fill=(70, 60, 80, 255)), alpha=0.95, blur=12)
