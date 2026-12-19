@@ -496,6 +496,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             if near:   # the radiator fins buzz a moment after the second tap
                 tt = np.arange(int(0.35 * SR)) / SR
                 add(_bq(np.sign(np.sin(2 * np.pi * 120 * tt)) * 0.3 + 0.2 * rng.standard_normal(len(tt)), "bandpass", [300, 2500]) * np.exp(-tt * 9), at + 0.36, 0.10)
+        elif name in ("rock2", "rock2_slow"):   # 2026-12-19 Reel 60 (Rocking Chair): a wooden rocking chair rocking on old floorboards.
+            # One creak at each end of the swing = noir.sc_rocker extremes (shot-local 0.05 / 1.05 s, then every 1.0 s). Each = a
+            # short slice of a recorded CC0 wood creak (kenney creak*.ogg, 0.38 s, pitched down 3-5 st, low-passed 4 kHz so no hiss
+            # block) + a soft low "roll" of the runner on the board (90-260 Hz band, felt more than heard). _slow = darker, louder.
+            slow = name == "rock2_slow"; k = 0.03; j = 0
+            while k < max(dur - 0.15, 0.2):
+                a = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if a is not None:
+                    a = _pitch(a, -5 if slow else -3 + (j % 2))[: int(0.38 * SR)]
+                    a = a * np.sin(np.pi * np.linspace(0, 1, len(a))) ** 0.7
+                    add(_bq(_bq(a, "lowpass", 4000), "lowpass", 4000), at + k, 0.40 if slow else 0.30)
+                else:
+                    tt = np.arange(int(0.35 * SR)) / SR; fr = 230 - 60 * tt
+                    saw = (np.cumsum(fr) / SR) % 1 * 2 - 1
+                    add(lp(saw, 4) * np.sin(np.pi * tt / 0.35), at + k, 0.22)
+                tt = np.arange(int(0.30 * SR)) / SR
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", [90, 260]) * np.sin(np.pi * tt / 0.30) ** 2, at + k - 0.06, 0.20)
+                k += 1.0; j += 1
         elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
             tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)
             tt = np.arange(int(0.9 * SR)) / SR

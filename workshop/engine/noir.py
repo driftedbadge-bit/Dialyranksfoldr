@@ -7149,10 +7149,171 @@ def sc_radiator(P, t):
     return img
 
 
+# ------------------------------------------------------------------ rocker (2026-12-19, Reel 60 "Rocking Chair")
+# Your bedroom at Grandma's house, seen from the bed (quilt edge soft in the foreground). ONE motivated source: a little amber
+# plug-in night-light low on the right wall. It uplights the rocking chair from behind/right and throws Grandma's shadow big and
+# high on the back wall above you (the shadow rocks with the chair; at the reveal it shows a second, taller shape behind her).
+# Faint cool fill from the curtained window (left) so her sleeping face reads. Grandma in profile facing the bed, asleep, knitting
+# in her lap, slippers hanging an inch off the floor. The whole chair + Grandma (+ the thing's hands on the crest rail) rotate about
+# the runner contact; extremes land at shot-local 0.05 / 1.05 s (+2 s ...) = the 'rock2' creaks.
+RK_PIV = (470, 1345)      # runner contact (rotation pivot)
+RK_NL = (830, 1170)       # the night-light
+RK_HEAD = (505, 700)      # Grandma's head centre (unrotated)
+RK_CREST = (650, 560)     # middle of the chair's crest rail
+RK_K = 1.5                # shadow projection scale (from the night-light onto the back wall)
+_RK_CACHE = {}
+
+def _rk_static():
+    if "s" in _RK_CACHE: return _RK_CACHE["s"]
+    img = canvas((34, 30, 34), (24, 20, 22))
+    rng = np.random.default_rng(60)
+    # old wallpaper: faint vertical stripes + tiny flower dots (texture)
+    shapes(img, lambda d: [d.rectangle((x, 0, x + 14, 1260), fill=(44, 38, 42, 255)) for x in range(0, CW, 56)], alpha=0.5, blur=2)
+    shapes(img, lambda d: [d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(58, 46, 50, 255)) for x in range(28, CW, 56) for y in range(40, 1260, 70)], alpha=0.55, blur=1.2)
+    shapes(img, lambda d: [d.ellipse((x - r, y - r, x + r, y + r), fill=(20, 18, 20, 255)) for x, y, r in zip(rng.uniform(0, CW, 24), rng.uniform(0, 1250, 24), rng.uniform(40, 120, 24))], alpha=0.25, blur=30)   # damp blotches
+    # curtained window, upper left: faint cold moon fill only
+    shapes(img, lambda d: d.rectangle((40, 150, 250, 560), fill=(22, 30, 52, 255)))
+    glow(img, 150, 300, 90, (120, 150, 220), 0.35)
+    shapes(img, lambda d: (d.polygon([(20, 130), (120, 130), (90, 600), (10, 600)], fill=(70, 44, 50, 255)), d.polygon([(170, 130), (275, 130), (285, 600), (205, 600)], fill=(70, 44, 50, 255))), blur=3)   # curtains
+    shapes(img, lambda d: [d.line((x, 140, x - 6, 600), fill=(44, 26, 30, 255), width=5) for x in (40, 70, 100, 190, 225, 255)], alpha=0.6, blur=3)
+    # floor + skirting
+    shapes(img, lambda d: d.rectangle((0, 1260, CW, CH), fill=(46, 32, 24, 255)))
+    shapes(img, lambda d: [d.line((0, y, CW, y + 18), fill=(28, 20, 15, 255), width=3) for y in range(1290, CH, 60)], alpha=0.7, blur=1.5)
+    shapes(img, lambda d: d.rectangle((0, 1250, CW, 1268), fill=(62, 50, 42, 255)), blur=1)
+    # rag rug under the chair
+    shapes(img, lambda d: d.ellipse((240, 1310, 760, 1420), fill=(76, 44, 40, 255)), alpha=0.8, blur=3)
+    shapes(img, lambda d: [d.ellipse((240 + k * 22, 1310 + k * 4, 760 - k * 22, 1420 - k * 4), outline=(96, 60, 46, 255), width=3) for k in range(1, 6)], alpha=0.5, blur=1.5)
+    # yarn ball on the rug
+    shapes(img, lambda d: d.ellipse((248, 1340, 300, 1388), fill=(140, 40, 44, 255)), blur=1.2)
+    # the night-light: a small amber dome in an outlet, low on the right wall
+    x, y = RK_NL
+    shapes(img, lambda d: (d.rounded_rectangle((x - 24, y - 34, x + 24, y + 34), 6, fill=(150, 140, 120, 255)), d.ellipse((x - 18, y - 22, x + 18, y + 14), fill=(255, 190, 110, 255))), blur=1)
+    _RK_CACHE["s"] = img
+    return img
+
+def _rk_rot(pts, th):
+    px, py = RK_PIV; c, s_ = math.cos(th), math.sin(th)
+    return [(px + (x - px) * c - (y - py) * s_, py + (x - px) * s_ + (y - py) * c) for x, y in pts]
+
+def _rk_proj(pts):
+    lx, ly = RK_NL
+    return [(lx + (x - lx) * RK_K, ly + (y - ly) * RK_K) for x, y in pts]
+
+def _rk_parts(P, t):
+    """Primitive list (kind, pts, width_or_None, colour) for chair + Grandma + the thing, unrotated. kind: 'poly' | 'line' | 'ell'."""
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.4) * (1 - P.get("still", 0.0))
+    wood = (78, 50, 34, 255); dark = (40, 26, 20, 255)
+    hands = P.get("hands", 0.0); face = P.get("face", 0.0)
+    out = []
+    # the thing BEHIND the chair (drawn first; chair occludes it): long arms from the dark to the crest rail, a face rising over it
+    if face > 0.01:   # a long pale face rising over the crest rail right behind her head, neck + shoulders lost behind the chair back
+        e = face * face * (3 - 2 * face); hy = 640 - 150 * e
+        out.append(("poly", [(652, hy + 70), (710, hy + 70), (744, 900), (736, 1330), (668, 1330), (650, 900)], None, (24, 24, 30, 255), "thing"))   # long thin body, lost in the dark
+        out.append(("ell", (680, hy, 52, 84), None, (112, 116, 126, 255), "thing"))
+        out.append(("ell", (660, hy - 6, 13, 11), None, (12, 10, 14, 255), "eyeL"))
+        out.append(("ell", (702, hy - 6, 13, 11), None, (12, 10, 14, 255), "eyeR"))
+    if hands > 0.01:   # long grey fingers curl over the top of the crest rail from behind (two hands), thin wrists going down behind it
+        e = 1 - (1 - min(1, hands)) ** 3
+        for hx0 in (624, 690):
+            out.append(("line", [(hx0 + 30, 820), (hx0 + 14, 580)], 16, (40, 42, 50, 255), "thing_back"))
+            for j in range(4):
+                fx = hx0 - 22 + j * 16; L = (62 + 14 * (1.5 - abs(j - 1.5))) * e
+                out.append(("line", [(fx + 12, 562), (fx, 542), (fx - 8, 542 + 0.5 * L), (fx - 5, 542 + L)], 11, (118, 122, 132, 255), "thing"))
+    # rockers, legs, seat, arm, back posts, crest rail
+    out.append(("line", [(290, 1318), (360, 1338), (470, 1345), (580, 1338), (660, 1316)], 16, wood, "chair"))
+    for x in (370, 585): out.append(("line", [(x, 1336), (x - 6, 1086)], 16, wood, "chair"))
+    out.append(("poly", [(330, 1060), (610, 1074), (606, 1100), (330, 1088)], None, wood, "chair"))
+    out.append(("line", [(372, 1070), (368, 905)], 12, wood, "chair"))
+    out.append(("line", [(340, 900), (590, 884)], 16, wood, "chair"))
+    for ox in (0, 30): out.append(("line", [(584 + ox, 1090), (612 + ox, 820), (640 + ox, 560)], 15, dark if ox else wood, "chair"))
+    out.append(("line", [(608, 572), (RK_CREST[0], RK_CREST[1] - 14), (700, 572)], 26, wood, "chair"))
+    for k in range(3): out.append(("line", [(598 + k * 10, 1080), (626 + k * 10, 590)], 6, dark, "chair"))   # spindles
+    # Grandma: slippers hanging off the floor, legs, cardigan torso (breath), arm, knitting, head tilted forward asleep, bun
+    out.append(("line", [(530, 1070), (390, 1056), (382, 1282)], 50, (60, 54, 66, 255), "gma"))
+    out.append(("poly", [(330, 1278), (392, 1270), (400, 1302), (326, 1306)], None, (120, 92, 100, 255), "gma"))   # slipper, toes off the floor
+    out.append(("poly", [(500, 1078), (606, 1066), (618 - 4 * br, 780), (556, 748 - 6 * br), (486, 800)], None, (92, 74, 88, 255), "gma"))   # cardigan
+    out.append(("line", [(548, 790), (500, 940), (440, 1000)], 34, (86, 70, 84, 255), "gma"))                                      # arm
+    out.append(("ell", (440, 1004, 22, 18), None, (170, 132, 112, 255), "gma"))                                                       # hand
+    out.append(("poly", [(400, 1010), (482, 994), (492, 1040), (404, 1052)], None, (150, 46, 50, 255), "gma"))                    # knitting
+    out.append(("line", [(404, 1040), (360, 1150), (290, 1300), (274, 1350)], 3, (150, 46, 50, 255), "yarn"))                 # yarn down to the ball
+    out.append(("line", [(392, 990), (500, 1050)], 4, (200, 200, 206, 255), "gma")); out.append(("line", [(398, 1050), (494, 986)], 4, (200, 200, 206, 255), "gma"))
+    hx, hy = RK_HEAD
+    out.append(("ell", (hx, hy, 60, 66), None, (166, 126, 108, 255), "head"))
+    out.append(("poly", [(hx - 56, hy - 4), (hx - 74, hy + 22), (hx - 54, hy + 26)], None, (166, 126, 108, 255), "head"))   # nose
+    out.append(("ell", (hx - 30, hy + 52, 26, 18), None, (160, 120, 102, 255), "head"))                                  # chin, dropped on her chest
+    out.append(("ell", (hx + 38, hy - 34, 46, 44), None, (150, 150, 156, 255), "gma"))   # grey hair (back/top)
+    out.append(("poly", [(hx - 52, hy - 30), (hx - 30, hy - 62), (hx + 10, hy - 72), (hx + 50, hy - 60), (hx + 30, hy - 30), (hx - 10, hy - 42)], None, (150, 150, 156, 255), "gma"))   # grey hair over the crown + fringe
+    out.append(("ell", (hx + 70, hy - 50, 26, 24), None, (170, 170, 176, 255), "gma"))   # bun
+    return out
+
+def _rk_draw(img, parts, th, shadow=False, keep=None):
+    def tr(pts): return _rk_proj(_rk_rot(pts, th)) if shadow else _rk_rot(pts, th)
+    def draw(d):
+        for kind, geo, w, col, tag in parts:
+            if keep and tag not in keep: continue
+            c = (0, 0, 0, 255) if shadow else col
+            if kind == "poly": d.polygon(tr(geo), fill=c)
+            elif kind == "line": d.line(tr(geo), fill=c, width=int(w * (RK_K if shadow else 1)), joint="curve")
+            else:
+                x, y, rx, ry = geo; (cx, cy), = tr([(x, y)]); k = RK_K if shadow else 1
+                d.ellipse((cx - rx * k, cy - ry * k, cx + rx * k, cy + ry * k), fill=c)
+    return draw
+
+def sc_rocker(P, t):
+    """Params: rock (0..1 chair rocking amplitude; extremes at shot-local 0.05 / 1.05 s = 'rock2' creaks), hands (0..1 grey hands
+    reach out of the dark onto the crest rail), face (0..1 a long pale face rises over the crest rail behind her head), still (her
+    breath stops), lamp (night-light level), glasses (0..1 glint)."""
+    img = _rk_static().copy()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    th = math.radians(5.0) * P.get("rock", 0.0) * math.cos(2 * math.pi * (tl - 0.05) / 2.0)
+    lv = P.get("lamp", 1.0) * (0.96 + 0.04 * math.sin(t * 3.3) * math.sin(t * 0.7))
+    parts = _rk_parts(P, t)
+    # the night-light's warm uplight on the wall + floor
+    nx, ny = RK_NL
+    glow(img, nx - 40, ny - 60, 300, (255, 150, 70), 0.42 * lv); glow(img, nx, ny, 40, (255, 200, 130), 1.3 * lv); glow(img, nx - 120, 1300, 260, (255, 140, 60), 0.25 * lv, sy=0.35)
+    # the big shadow on the back wall (rocks with the chair; shows the thing too)
+    shapes(img, _rk_draw(img, [p for p in parts if p[4] not in ("eyeL", "eyeR")], th, shadow=True), alpha=0.62, blur=9)
+    # the thing + chair + Grandma (real)
+    shapes(img, _rk_draw(img, [p for p in parts if p[4] == "thing_back" or (p[4] in ("thing", "eyeL", "eyeR") and p[0] != "line")], th), blur=1.5)   # body/face/wrists behind
+    shapes(img, _rk_draw(img, [p for p in parts if p[4] in ("chair", "gma", "head", "yarn")], th), blur=1.4)
+    shapes(img, _rk_draw(img, [p for p in parts if p[4] == "thing" and p[0] == "line"], th), blur=1.4)                     # arms + hands over the rail
+    (hx, hy), = _rk_rot([RK_HEAD], th)
+    # sleeping face details: closed eye, glasses slipped down, open mouth (cool fill from the window on the face side)
+    shapes(img, lambda d: (d.arc((hx - 42, hy - 18, hx - 14, hy + 4), 20, 160, fill=(70, 40, 32, 255), width=4), d.ellipse((hx - 58, hy + 30, hx - 44, hy + 44 + 3 * (0.5 + 0.5 * math.sin(t * 1.43))), fill=(70, 36, 32, 255))), blur=0.8)
+    shapes(img, lambda d: d.ellipse((hx - 60, hy - 6, hx - 22, hy + 22), outline=(200, 200, 210, 255), width=3), blur=0.6)
+    glow(img, hx - 50, hy + 2, 5, (220, 230, 255), 0.6 * P.get("glasses", 1.0))
+    glow(img, hx - 40, hy, 90, (110, 140, 210), 0.10)
+    shapes(img, lambda d: d.ellipse((hx - 10, hy - 66, hx + 60, hy + 66), fill=(0, 0, 0, 255)), alpha=0.28, blur=16)
+    # warm rim from the night-light on the right edges of chair, cardigan, hair
+    rim = _rk_rot([(632, 600), (618, 790), (606, 1066)], th)
+    add_layer(img, lambda d: d.line(rim, fill=(255, 150, 70), width=6, joint="curve"), 0.55 * lv, blur=3)
+    (bx, by), = _rk_rot([(RK_HEAD[0] + 70, RK_HEAD[1] - 50)], th)
+    add_layer(img, lambda d: d.arc((bx - 26, by - 24, bx + 26, by + 24), -80, 60, fill=(255, 160, 80), width=5), 0.6 * lv, blur=2)
+    if P.get("face", 0) > 0.01:   # pinpoint eyes in the face behind her (the only cold light near the chair)
+        e = P["face"]; hyf = 640 - 150 * e * e * (3 - 2 * e)
+        for ex in (660, 702):
+            (gx, gy), = _rk_rot([(ex, hyf - 6)], th); glow(img, gx, gy, 4, (235, 240, 220), 2.4 * e)
+        (sx, sy), = _rk_rot([(681, hyf + 42)], th)
+        shapes(img, lambda d: d.arc((sx - 34, sy - 16, sx + 34, sy + 12), 15, 165, fill=(22, 20, 24, 255), width=3), alpha=0.9 * e, blur=1)
+    # slipper gap: a sliver of night-light under her feet (she's not pushing)
+    (fx, fy), = _rk_rot([(362, 1300)], th)
+    add_layer(img, lambda d: d.line((fx - 34, fy + 14, fx + 34, fy + 14), fill=(255, 150, 70), width=4), 0.35 * lv, blur=3)
+    particles(img, t, "dust", 26, (420, 700, 880, 1300), seed=601, col=(255, 190, 130), s=0.25)
+    # foreground: your quilt edge (soft, out of focus)
+    shapes(img, lambda d: d.chord((-300, 1440, CW + 120, 2200), 180, 360, fill=(70, 60, 80, 255)), alpha=0.95, blur=12)
+    shapes(img, lambda d: [d.rectangle((x, 1470, x + 60, CH), outline=(50, 44, 60, 255), width=5) for x in range(0, CW, 120)], alpha=0.45, blur=6)
+    fog(img, t, 0.014, col=(130, 110, 100), speed=3)
+    if "v" not in _RK_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _RK_CACHE["v"] = np.clip(1 - (((xx - 520) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
+    img *= _RK_CACHE["v"]
+    return img
+
 SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "peephole": sc_peephole, "stairs": sc_stairs,
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator}
+
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker}
 
 def render(scene, P, t):
     img = SCENES[scene](P, t)

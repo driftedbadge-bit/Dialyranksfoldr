@@ -1789,4 +1789,31 @@ RAD = dict(
              p=dict(fingers=1, face=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD]
+# 2026-12-19 Reel 60 "Rocking Chair" (fresh Part 1, Grandma's ritual; dont-asleep-but hook after only-knows Radiator). Sleeping
+# over at Grandma's: she rocks in her rocking chair beside the bed until you fall asleep (creak... creak). Tonight she fell asleep
+# first and the chair stopped. 2:40 it starts rocking again; her slippers aren't touching the floor. FLASH (~60% of words): two long
+# grey hands over the crest rail are rocking it, and her huge shadow on the wall has a taller one behind it; over her head a pale face
+# rocks with the chair. In Grandma's voice: "Close your eyes, pumpkin. I'll rock you next." New scene `rocker` (night-light uplight
+# + projected rocking shadow), new sfx `rock2` / `rock2_slow` (CC0 creak slices on the swing extremes). Hook 85.8 STRONG.
+RK_KEEP = (300, 540, 720, 1320)   # chair + Grandma + crest rail
+ROCK = dict(
+    slug="60-rocking-chair", part=1, style="noir", title="Rocking Chair", series="ROCKING CHAIR, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("CLOSE EYES", "close"), ("WAKE GRANDMA", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment close eyes, or wake Grandma. Follow for Part 2.",
+    shots=[
+        dict(scene="rocker", hook="Don't wake her. Grandma's asleep, but her chair is rocking.", card="GRANDMA'S ASLEEP. WHO'S ROCKING?",
+             cam=[1.3, 1.34, 0.46, 0.46], keep=RK_KEEP, sfx=["rock2"], p=dict(rock=1)),
+        dict(scene="rocker", text="When I sleep over, Grandma rocks me to sleep.", cam=[1.45, 1.6, 0.5, 0.6], sfx=["rock2"], p=dict(rock=0.8)),
+        dict(scene="rocker", text="Tonight she fell asleep first. The chair stopped.", cam=[1.9, 2.1, 0.56, 0.45], p=dict(rock=0)),
+        dict(scene="rocker", text="Two forty. Creak... creak.", cam=[1.25, 1.4, 0.5, 0.45], sfx=["rock2_slow"], p=dict(rock=[0.2, 1], lamp=0.95)),
+        dict(scene="rocker", text="Her feet aren't even touching the floor.", cam=[1.8, 1.95, 0.42, 0.78], sfx=["rock2"], p=dict(rock=1)),
+        dict(scene="rocker", text="Two grey hands... are rocking her chair.", cam=[1.2, 1.35, 0.55, 0.38], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(rock=1, hands=[0.2, 1], lamp=0.88)),
+        dict(scene="rocker", text="Over her head... a face rocks with it.", cam=[1.7, 1.9, 0.68, 0.36], fx=["red"], sfx=["rock2"], p=dict(rock=1, hands=1, face=[0.2, 1], lamp=0.85)),
+        dict(scene="rocker", say="Close your eyes, pumpkin. I'll rock you next.", voice="grandma", cam=[1.45, 1.6, 0.6, 0.42], fx=["red"], sfx=["rock2_slow"],
+             p=dict(rock=1, hands=1, face=1, still=1, lamp=0.85)),
+        dict(scene="rocker", text="Close your eyes... or wake Grandma?", cam=[1.3, 1.34, 0.46, 0.46], keep=RK_KEEP, fx=["red"],
+             p=dict(rock=1, hands=1, face=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK]

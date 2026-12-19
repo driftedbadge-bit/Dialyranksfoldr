@@ -851,3 +851,6 @@ Lesson: particles() only works on full-size canvases (it clips with CW/CH): for 
 
 ## slot.py YOUTUBE check (2026-12-19 13:29 run)
 `python3 engine/slot.py` now also prints `YOUTUBE TODO:` for every youtube_queue.md row still to upload (file exists, not uploaded/HELD/SHELVED/skipped) and `YOUTUBE MISSING FROM QUEUE:` for any Instagram REEL log line whose video has no queue row, so a run can't forget an upload. "YOUTUBE: queue clear" = nothing to do.
+
+## Rocker scene + rock2 sfx (2026-12-19 14:29 run, Reel 60)
+`rocker` = Grandma asleep in a rocking chair beside your bed (profile, facing the bed). Params: rock (0..1 swing amplitude; cosine ±5° about the runner contact, extremes at shot-local 0.05 / 1.05 s), hands (grey fingers curl over the crest rail from behind), face (pale face rises over the rail behind her head), still (breath stops), lamp, glasses. NEW technique: the whole figure is a primitive list (`_rk_parts`) drawn twice: once real, once projected from the night-light position onto the back wall (`_rk_proj`, x1.5) as a soft dark shadow, so the shadow rocks with the chair and shows the thing (tall head) at the reveal for free. Reusable for any lamp-lit figure. Sound `rock2` / `rock2_slow` = CC0 creak slices on the swing extremes + low runner roll (band-limited 4 kHz). SCENE_AMB rocker = bedroom.
