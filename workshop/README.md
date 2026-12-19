@@ -821,3 +821,6 @@ Without PART, stills.py silently used the first story with that slug (Part 1), s
 
 ## teaser.py auto defaults (2026-12-19 04:29)
 `python3 engine/teaser.py videos/NN.mp4 stories/NN-teaser.mp4` now needs no flags: --secs defaults to 55% of the Reel (max 24 s, so the Story stops before the ~60% peak beat) and --sub defaults to the caption's vote ("X OR Y?") read from captions/<same name>.txt. Pass --secs/--sub to override.
+
+## holdsync DUE CHECK (2026-12-19 05:40 UTC)
+holdsync.py now ends with a DUE CHECK: median views of the last 10 posts, every post at >= 2x that median, and whether its next Part already exists in captions/ or videos/ ("DUE" when neither does; "(early)" when the post is under 6 h old). Applies the 2x-median Part 2 rule from the run prompt automatically instead of by eye. Non-story posts (no caption match, e.g. the compilation promo) count toward the median but are never flagged. Feed it a full 14-day media pull with media_caption.

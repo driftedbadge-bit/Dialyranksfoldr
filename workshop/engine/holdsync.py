@@ -103,6 +103,7 @@ def main():
         else:
             rows.append(new); key[k] = new
         changed += 1
+    due_report(data, idx, now)
     if write and changed:
         with open(HOLDS, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["slug", "part", "ig_views", "ig_avg_watch_s", "as_of"])
@@ -112,6 +113,44 @@ def main():
         print(f"{changed} change(s); re-run with --write to save")
     else:
         print("holds.csv up to date")
+
+
+def due_report(data, idx, now):
+    """The 2x-median rule: any of the last 10 Reels at >= 2x their median views is due a next Part
+    (unless captions/ or videos/ already hold it). Posts under 6 h old are compared too but marked
+    'early' (still climbing). Non-story posts (no caption match, e.g. the compilation promo) count
+    toward the median but are never flagged."""
+    posts = []
+    for d in data:
+        if d.get("media_views") is None or not d.get("timestamp"):
+            continue
+        try:
+            ts = datetime.strptime(d["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        except Exception:
+            continue
+        posts.append((ts, d))
+    posts.sort(key=lambda p: p[0])
+    last = posts[-10:]
+    if len(last) < 5:
+        return
+    vs = sorted(int(d["media_views"]) for _, d in last)
+    med = (vs[len(vs) // 2] + vs[(len(vs) - 1) // 2]) / 2
+    print(f"\nDUE CHECK: median views of the last {len(last)} posts = {med:g} (2x = {2 * med:g})")
+    for ts, d in last:
+        v = int(d["media_views"])
+        if v < 2 * med:
+            continue
+        hit = idx.get(norm((d.get("media_caption") or "").split("\n")[0]))
+        if not hit:
+            continue
+        slug, part = hit
+        nxt = part + 1
+        have = [p for p in (os.path.join(CAP, f"{slug}-part{nxt}.txt"),
+                            os.path.join(VIDS, f"{slug}-part{nxt}.mp4")) if os.path.exists(p)]
+        age = (now - ts).total_seconds() / 3600
+        tag = " (early)" if age < 6 else ""
+        state = "ready/prepped: " + ", ".join(os.path.relpath(p, os.path.dirname(WS)) for p in have) if have else "DUE"
+        print(f"  {slug} p{part}: {v} views = {v / med:.1f}x{tag} -> Part {nxt} {state}")
 
 
 if __name__ == "__main__":

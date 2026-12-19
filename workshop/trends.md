@@ -264,3 +264,6 @@
 
 ## 2026-12-19 04:40 UTC scan
 - No new early premise. Seen: Christmas-mail horror ("I sort Santa's mail and broke the only rule" podcast episode) = same lane as our Santa's Note #48 (render Dec 22-23); "Christmas tradition" listicles = family-ritual fuel, evergreen. Bloody Disgusting "viral horror shorts" roundup = long-form shorts, not a Reels format. Nothing to switch to.
+
+## 2026-12-19 05:40 UTC scan
+- WebSearch (viral horror Reels/POV camping, Dec 2026): dailydot cabin "figure in my room", virlo horror board, hooked.so, bloody-disgusting viral shorts, a snowy haunted-camper animation case study = evergreen; no new early premise. Our own outlier: Three Zips P2 now 1,303 IG views / 19.3 s avg (~6x median) and P3 209 views in ~1 h (Password had 95 at 3 h) -> the tent series stays the engine; Part 4 once P3 votes land, + the camping spin-off. Sources: https://dailydot.com/theres-a-figure-in-my-room-man-says-he-spotted-something-unsettling-during-his-first-night-in-a-cabin-in-the-woods https://virlo.ai/agents/horror-storytelling-gn4j9q
