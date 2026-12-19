@@ -696,6 +696,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             else:
                 if kn is not None: add(_bq(_pitch(kn, -3), "lowpass", 1600), at + 0.30, 0.75)
                 add(np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 18) * e, at + 0.30, 0.25)
+        elif name == "knock_glass":   # 2026-12-19 Reel 57 Night Train: Dad's ritual tap tap... tap on the frosted glass of the
+            # compartment door, on noir.TR_TAP (0.10 / 0.38 / 1.05 s in every 2.0 s cycle, SHOT clock; contact at +0.11 s when the
+            # fist reaches the glass). Each tap = recorded CC0 light glass impact pitched down 2 st (a thick pane, not a wine glass)
+            # and low-passed at 3.2 kHz (no hiss), a dry wood-frame thock (CC0 plank, low-passed 1.4 kHz) and a 160 Hz door-leaf
+            # body thump; the third tap is a touch harder. Repeats for the whole shot like the picture.
+            taps, cyc = (0.10, 0.38, 1.05), 2.0
+            k = 0
+            while k * cyc + taps[0] < max(dur - 0.15, 0.3):
+                for j, t0 in enumerate(taps):
+                    c = k * cyc + t0 + 0.11
+                    if c > dur - 0.05: break
+                    g = (1.0 if j < 2 else 1.25) * (0.9 + 0.2 * rng.random())
+                    gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                    if gl is not None: add(_bq(_pitch(gl, -2 + rng.uniform(-0.3, 0.3)), "lowpass", 3200), at + c, 0.34 * g)
+                    pl = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                    if pl is not None: add(_bq(pl, "lowpass", 1400), at + c, 0.30 * g)
+                    tt, e = env(0.14, 0.001, 30); add(np.sin(2 * np.pi * 160 * tt) * e, at + c, 0.20 * g)
+                k += 1
         elif name == "fort_tap":   # 2026-12-18 Reel 56 Password: two knuckle taps on the taut blanket wall of a fort at noir.FT_TAP
             # (0.30 / 0.62 s): recorded CC0 soft impact pitched down + low-passed (wool swallows the click) + a 140 Hz cloth "thup",
             # a high-passed copy at low level so phone speakers keep the tap, and a short wool brush after each one.

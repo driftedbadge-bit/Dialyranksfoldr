@@ -6661,6 +6661,8 @@ TR_GLASS = (410, 380, 670, 880)       # frosted glass panel in the door
 TR_HANDLE = (690, 930)                # lever handle pivot
 TR_DAD = (250, 1235)                  # Dad's head on the bottom-bunk pillow
 TR_JOINT = 1.1                        # seconds between rail joints (shared with sound.py `train`)
+TR_TAP = (0.10, 0.38, 1.05)           # knuckle tap starts in each TR_TAP_CYCLE, SHOT clock (= sfx knock_glass, contact at +0.11 s)
+TR_TAP_CYCLE = 2.0
 _TR_CACHE = {}
 
 def _tr_static():
@@ -6746,8 +6748,8 @@ def _tr_glass(img, P, t, lv):
         # the knuckle: a fist raised beside the head (in the lit frost) that taps the ritual rhythm tap tap... tap (2 s cycle)
         kn = P.get("knuckle", 0.0)
         if kn > 0.01:
-            ph = t % 2.0; tap = 0.0
-            for at in (0.10, 0.38, 1.05):
+            ph = P.get("_tl", t) % TR_TAP_CYCLE; tap = 0.0                     # shot clock, so sfx knock_glass lands on each tap
+            for at in TR_TAP:
                 u = (ph - at) / 0.22
                 if 0 <= u <= 1: tap = max(tap, math.sin(math.pi * u) ** 2)
             fx = cx + sw - 6 - 4 * tap; fy = max(70, shy - 60)

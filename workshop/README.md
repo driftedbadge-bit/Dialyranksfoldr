@@ -803,3 +803,8 @@ run.py now checks every noir story's scene names against noir.SCENES and every s
 ### Train scene + train ambience (2026-12-18 22:50 UTC)
 - noir `train` (sc_train): params shadow (0.3 normal person .. 1 too tall), knuckle (taps tap tap... tap on a 2 s cycle), dad (1 asleep / 0 empty bunk), handle (0..1 with a hold at 40-60%), lamp. Lesson: a silhouette that grows WIDER just turns a lit panel black and stops reading; grow it TALLER (head out of frame on a long neck) and keep lit frost on both sides.
 - sound.py `train` bed; the rail-joint clack runs on 1.1 s = noir.TR_JOINT, the same clock as the picture's bump, so the sound lands on the jolt.
+
+### Glass knock on the train door, shot-clock taps (2026-12-19 00:40 UTC, Reel 57 Night Train)
+- noir `train` knuckle taps now run on the SHOT clock (`P["_tl"]`) at noir.TR_TAP (0.10 / 0.38 / 1.05 s in every TR_TAP_CYCLE 2.0 s); before they ran on the global clock, so no sound could be placed on them.
+- sound.py `knock_glass`: Dad's tap tap... tap on the frosted door glass at TR_TAP + 0.11 s (fist contact), repeating for the whole shot like the picture. Each tap = CC0 Kenney light glass impact pitched down 2 st + low-passed 3.2 kHz, a CC0 plank thock low-passed 1.4 kHz, and a 160 Hz door-leaf thump; third tap a little harder. Measured over the `train` bed: taps -4..-6 dB peak vs -15 dB between, centroid ~935 Hz (phone band), report ok, spectrogram = glass partials 1-2 kHz, no hiss block. The generic `knock` (5 synthetic wood knocks, own rhythm) was wrong for this ritual.
+- Night Train story: knock -> knock_glass (shots 1, 3, 5), `latch` on the handle shot (score asked for it), flash line "A shadow..." -> "Now a shadow..." (sentence-initial "A" gets masked by the sting).
