@@ -104,6 +104,43 @@ def backlog(path):
     print(f"BACKLOG: {ready} rendered (cap 2) -> {'improve, do not render new' if ready >= 2 else 'room to render one'}")
 
 
+def ytqueue(logpath, qpath="youtube_queue.md"):
+    """YOUTUBE: queue rows still to upload (file exists, not HELD/SHELVED/skipped/uploaded)
+    and Instagram REEL log lines whose video is missing from the queue."""
+    import os
+    base = os.path.dirname(os.path.abspath(logpath))
+    qpath = os.path.join(base, qpath)
+    if not os.path.exists(qpath):
+        print("YOUTUBE: no youtube_queue.md")
+        return
+    q = open(qpath, encoding="utf-8").read()
+    todo = []
+    for ln in q.splitlines():
+        if not ln.startswith("|") or "videos/" not in ln:
+            continue
+        status = ln.rstrip("| ").rsplit("|", 1)[-1].lower()
+        if any(k in status for k in ("uploaded", "held", "shelved", "skipped", "private on purpose")):
+            continue
+        for m in VID.finditer(ln):
+            f = os.path.join(os.path.dirname(base), "videos", m.group(1))
+            todo.append((m.group(1), os.path.exists(f)))
+    queued = set(m.group(1) for m in VID.finditer(q))
+    missing = []
+    for ln in open(logpath, encoding="utf-8"):
+        if "| Instagram | REEL |" in ln:
+            for m in VID.finditer(ln):
+                n = m.group(1)
+                if n not in queued and n not in missing and not n.startswith("23-most-searched"):
+                    missing.append(n)
+    for n, ok in todo:
+        print(f"YOUTUBE TODO: {n}" + ("" if ok else " (FILE MISSING)"))
+    for n in missing:
+        print(f"YOUTUBE MISSING FROM QUEUE: {n} (posted on Instagram, add a queue row)")
+    if not todo and not missing:
+        print("YOUTUBE: queue clear, nothing to upload")
+
+
 if __name__ == "__main__":
     main()
     backlog(sys.argv[1] if len(sys.argv) > 1 else "log.md")
+    ytqueue(sys.argv[1] if len(sys.argv) > 1 else "log.md")
