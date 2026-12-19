@@ -1340,3 +1340,6 @@
 - ENGINE: stills.py now renders each still with the shot's camera framing (cam + keep box; RAW=1 = old view). README "stills.py shows each shot's camera framing".
 - Trend scan (trends.md 15:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/59-radiator-part1.mp4 at the first run after ~16:21 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Rocking Chair #60 prepped (render after Radiator posts, ~19:20 slot). Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 18:00 UTC (8 AM HST).
+
+- 2026-12-19 16:31 UTC | Instagram | REEL | Radiator Part 1 | videos/59-radiator-part1.mp4 raw@a69287d | media 18114617480224226, is_ai_generated false, thumb_offset 1500 | first comment 18123291734095115
+- 2026-12-19 16:32 UTC | YouTube | UPLOAD | Radiator Part 1 | DGYu_C0y94c public cat 24, title "Don't tap back. Mom's asleep, but the radiator is tapping #shorts"
