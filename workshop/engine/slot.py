@@ -5,6 +5,10 @@ Reads workshop/log.md, finds the last Instagram REEL and STORY lines
 ("- YYYY-MM-DD HH:MM UTC | Instagram | REEL | ..."), and prints:
   minutes since the last Reel, whether a Reel is DUE (170+ min),
   and whether a Story is due (first run after 08:00 / 18:00 HST = 18:00 / 04:00 UTC).
+Also prints the BACKLOG: the videos named on the newest "Pending Instagram"
+log line, whether each file exists (videos/ at the repo root), whether its
+caption exists (captions/<NN-name-partK>.txt), and HELD/SHELVED marks, so the
+posting run picks the oldest ready story and never a SHELVED one.
 Usage: python3 engine/slot.py [log.md]
 """
 import re, sys, datetime as dt
@@ -59,5 +63,40 @@ def main():
     print(f" -> {'DUE' if sdue else 'done for this window'}")
 
 
+VID = re.compile(r"videos/([\w.-]+?\.mp4)(.{0,40})")
+
+
+def backlog(path):
+    import os
+    pend = None
+    for ln in open(path, encoding="utf-8"):
+        if "Pending Instagram" in ln:
+            pend = ln
+    if pend is None:
+        print("BACKLOG: no 'Pending Instagram' line")
+        return
+    base = os.path.dirname(os.path.abspath(path))
+    root = os.path.dirname(base)
+    seen = []
+    for m in VID.finditer(pend):
+        name, after = m.group(1), m.group(2)
+        if name in seen:
+            continue
+        seen.append(name)
+        f = os.path.join(root, "videos", name)
+        cap = os.path.join(base, "captions", name[:-4] + ".txt")
+        flags = []
+        flags.append("file ok %.1f MB" % (os.path.getsize(f) / 1e6) if os.path.exists(f) else "FILE MISSING")
+        flags.append("caption ok" if os.path.exists(cap) else "NO CAPTION")
+        if "HELD" in after:
+            flags.append("HELD")
+        if "SHELVED" in after or name.startswith("23-most-searched"):
+            flags.append("SHELVED - never post")
+        print(f"BACKLOG {len(seen)}: {name}: " + ", ".join(flags))
+    ready = sum(1 for n in seen)
+    print(f"BACKLOG: {ready} rendered (cap 2) -> {'improve, do not render new' if ready >= 2 else 'room to render one'}")
+
+
 if __name__ == "__main__":
     main()
+    backlog(sys.argv[1] if len(sys.argv) > 1 else "log.md")
