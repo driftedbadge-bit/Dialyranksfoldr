@@ -884,3 +884,12 @@ Reusable as a location for any travel story (red-eye, holiday flight home).
 
 ## Render claims (inflight.py, 2026-12-19 22:29 run)
 Overlapping hourly runs once rendered the same Reel twice (Hairbrush P2, 20:29). Before any render: `git pull --rebase origin main`, then `python3 engine/inflight.py check <slug>` (exit 1 = another run claimed it < 90 min ago: skip and improve something else). If free: `python3 engine/inflight.py claim <slug>`, commit + push workshop/inflight.txt at once, then start run.py. After the render is pushed: `python3 engine/inflight.py done <slug>` in the same commit.
+
+## Hearcheck: hear the narration before rendering (2026-12-19 23:29 UTC)
+`python3 engine/hearcheck.py <slug> <PART>` (~35 s after eyes_setup.sh) synthesizes only the narrator/say lines with
+voice.speak (hook pace, reveal pace after "...", say= voices), runs whisper.cpp small.en on them and compares word by word
+with eyescheck.norm + the homophone rule. Run it right after the DRY SHOW_VOICE read, before run.py. Catches TTS
+mispronunciations and wrong words for ~35 s instead of a 15-min re-render. LIMIT (tested): the clean old Palm Circles line
+"then a squeeze" passes here, so that miss came from the MIX (sfx/ambience over the word), not the voice -> eyescheck on the
+final mp4 stays mandatory; if hearcheck passes but eyescheck fails, lower the sfx/amb under that word instead of rewording.
+Also: eyescheck SAME gets "til" -> "till" (whisper's spelling, same sound; first hearcheck on Pocket Watch flagged it).
