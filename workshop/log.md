@@ -1233,3 +1233,6 @@
 - ENGINE: (1) sound.py `zip`/`zip3` teeth noise band-passed 700-4,500 Hz (was ~white: the Three Zips P3 spectrogram showed a solid block to 12 kHz on the flap zip = harsh on phones). (2) noir tent shadow darker (0.62 -> 0.74) + P3 reveal cams framed on it: it read faint at phone size. (3) stills.py picks the Part from the outdir (-partN) and STOPs on an ambiguous slug (it silently drew Part 1 for projects/54-three-zips-part3). README "stills.py picks the right Part".
 - Trend scan (trends.md 03:40): no new early premise ("Other Mommy" parent-mimic = evergreen, already our core twist). comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/54-three-zips-part3.mp4 at the first run after ~04:21 UTC (due Part 3 jumps the queue); 2) videos/57-night-train-part1.mp4 at ~07:21 UTC; videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 04:00 UTC (6 PM HST) = the 04:29 run.
+
+- 2026-12-19 04:32 UTC | Instagram | REEL | Three Zips Part 3 | videos/54-three-zips-part3.mp4 raw@10553b5 | media 18106255325064989, is_ai_generated false, thumb_offset 1500 | first comment 18143949628651120
+- 2026-12-19 04:33 UTC | YouTube | UPLOAD | Three Zips Part 3 | MVdskbVA1aE public cat 24, title "You opened the tent. Now it's talking in your voice #shorts"
