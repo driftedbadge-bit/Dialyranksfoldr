@@ -811,3 +811,7 @@ run.py now checks every noir story's scene names against noir.SCENES and every s
 
 ## Vote lint (2026-12-19 01:40 UTC)
 run.py now reads captions/<slug>-part<N>.txt line 1 ("Comment one word: X or Y.") and LINTs when either option's words are not in the spoken last line, or when line 1 has another shape; DRY also LINTs when no caption exists yet. Why: comment tallies decide Part 2s, and a caption offering different words than the narrator splits the votes. All current stories pass.
+
+## Clock lint + DRY-all fix (2026-12-19 02:40 UTC)
+- run.py: when a line SAYS a time ("At nine forty", "at two thirty", "9:40") and the shot draws a clock (p=dict(clock="H:MM")), the two must match, else `LINT: shot N says X but its clock shows Y`. Tested with a forced mismatch (caught); 0 mismatches in the 65 existing stories.
+- run.py: the jump-cut lint crashed on keyframed cams (a list inside cam), which aborted a full `DRY=1` pass after 20 stories. Now it skips non-numeric cams; `LINT_OK=1 VOICE_OK=1 DRY=1 python3 engine/run.py out` walks all 65 stories.

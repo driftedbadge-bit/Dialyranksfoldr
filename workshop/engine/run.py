@@ -53,7 +53,9 @@ for S in STORIES:
     for i in range(1, len(sh_)):
         a, b = sh_[i - 1], sh_[i]
         ca, cb = a.get("cam"), b.get("cam")
-        if a.get("scene") == b.get("scene") and ca and cb and len(ca) >= 4 and len(cb) >= 4 and not b.get("flash"):
+        # (2026-12-19 02:40: skip keyframed cams like [1.2, [0.4, 0.6], ...] - they crashed this lint and so the whole DRY pass)
+        if a.get("scene") == b.get("scene") and ca and cb and len(ca) >= 4 and len(cb) >= 4 and not b.get("flash") \
+                and all(isinstance(v, (int, float)) for v in list(ca[:4]) + list(cb[:4])):
             if abs(ca[1] - cb[0]) < 0.12 and abs(ca[2] - cb[2]) < 0.05 and abs(ca[3] - cb[3]) < 0.05:
                 lint.append("shots %d->%d: same scene, camera carries on (zoom %.2f->%.2f): no new picture on the new line - reframe unless the push is the point" % (i - 1, i, ca[1], cb[0]))
     # 2026-12-18 21:40 UTC: names lint. A typo'd or not-yet-built scene / sfx name used to pass DRY silently and only fail ~10 min
@@ -82,6 +84,28 @@ for S in STORIES:
                 if not all(w in _last for w in _ws):
                     lint.append("vote option %r from the caption is not in the spoken last line %r" % (_opt, sh_[-1].get("text")))
     elif os.environ.get("DRY"): lint.append("no caption yet at captions/%s" % os.path.basename(_cap))
+    # 2026-12-19 02:40 UTC: clock lint. Many scenes draw a clock (p=dict(clock="9:40")); when a line SAYS a time, the time on screen
+    # in that shot must be the same one, or sharp-eyed viewers comment "the clock says 7:21" instead of voting.
+    _NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+    _NUM.update({"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50})
+    def _said_times(txt):
+        out_, ws = [], _re.findall(r"[a-z]+|\d{1,2}:\d{2}", voice.clean(txt).lower().replace("-", " "))
+        for k, w in enumerate(ws):
+            if ":" in w: out_.append(w.lstrip("0")); continue
+            if k and ws[k - 1] == "at" and w in _NUM and 1 <= _NUM[w] <= 12:
+                h, m, j = _NUM[w], 0, k + 1
+                if j < len(ws) and ws[j] in _NUM and _NUM[ws[j]] >= 20:
+                    m = _NUM[ws[j]]; j += 1
+                    if j < len(ws) and ws[j] in _NUM and _NUM[ws[j]] < 10: m += _NUM[ws[j]]
+                elif j < len(ws) and ws[j] in _NUM and 10 <= _NUM[ws[j]] < 20: m = _NUM[ws[j]]
+                out_.append("%d:%02d" % (h, m))
+        return out_
+    for i, sh in enumerate(sh_):
+        _clk = str((sh.get("p") or {}).get("clock") or "")
+        if not _re.match(r"^\d{1,2}:\d{2}$", _clk): continue
+        for _t in _said_times(" ".join(sh.get(k) or "" for k in ("hook", "text", "say"))):
+            if _t != _clk.lstrip("0") and not (_t.endswith(":00") and _t.split(":")[0] == _clk.split(":")[0].lstrip("0")):
+                lint.append("shot %d says %s but its clock shows %s" % (i, _t, _clk))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
