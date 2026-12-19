@@ -7428,22 +7428,34 @@ def _pw_grandpa(img, P, t):
     # wrist, tapered fingers that curl around the chain bow, a thumb pinching it; at the swap the palm thins, the fingers grow
     # long and bony (two visible knuckle bends) and the nails go dark.
     pw = 26 - 6 * se; ph = 24 + 14 * se
-    def palm(d):
-        d.polygon([(hx2 - pw, hy2 - 18), (hx2 + pw - 2, hy2 - 20), (hx2 + pw + 2, hy2 + ph), (hx2 - pw - 2, hy2 + ph + 4)], fill=skin)
-        d.ellipse((hx2 - pw - 4, hy2 - 30, hx2 + pw + 2, hy2 - 6), fill=skin)                # wrist into the cuff
+    # 2026-12-19 20:29: at phone size the swapped hand read as a small squiggle (stills 6-8). Now: a dark OUTLINE pass under the
+    # whole hand (separates grey from the dark trousers), a grey WRIST that stretches out of the flannel cuff (the arm is too long),
+    # and fingers that hook back UP around the chain bow like a claw instead of dangling.
+    ol = (14, 12, 16, 255)
+    def palm(d, c=skin, g=0):
+        if se > 0.05:   # stretched wrist between the cuff and the palm
+            d.polygon([(hx2 - 12 - g, hy2 - 34 - g), (hx2 + 12 + g, hy2 - 34 - g), (hx2 + 10 + g, hy2 - 6), (hx2 - 10 - g, hy2 - 6)], fill=c)
+        d.polygon([(hx2 - pw - g, hy2 - 18 - g), (hx2 + pw - 2 + g, hy2 - 20 - g), (hx2 + pw + 2 + g, hy2 + ph + g), (hx2 - pw - 2 - g, hy2 + ph + 4 + g)], fill=c)
+        d.ellipse((hx2 - pw - 4 - g, hy2 - 30 - g, hx2 + pw + 2 + g, hy2 - 6 + g), fill=c)                # wrist into the cuff
+    if se > 0.05:
+        shapes(img, lambda d: palm(d, ol, 4), alpha=0.85 * se, blur=1.5)
     shapes(img, palm, blur=1.2)
     if se > 0.2:   # tendons on the back of the hand
         shapes(img, lambda d: [d.line((hx2 - 14 + 9 * i, hy2 - 14, hx2 - 18 + 11 * i, hy2 + ph), fill=shade, width=3) for i in range(4)], alpha=se, blur=0.8)
-    L = 34 + 58 * se; tips = []
-    def fings(d):
+    L = 34 + 66 * se; tips = []
+    def fings(d, c=skin, g=0, rec=True):
         for i in range(4):
             x0 = hx2 - 19 + 12.5 * i; ln = L * (0.86, 1.0, 0.96, 0.78)[i]
-            pts = _pw_finger(x0, hy2 + ph - 2, -0.05 + 0.04 * (i - 1.5) * (1 + se), ln, 1.7 + 0.5 * se)   # curl under, toward the chain
-            _pw_taper(d, pts, 12 - 2 * se, 7 - 1.5 * se, skin); tips.append(pts[-1])
+            pts = _pw_finger(x0, hy2 + ph - 2, -0.05 * (1 - se) + (0.04 + 0.22 * se) * (i - 1.5), ln, 1.7 - 1.0 * se + 0.25 * se * (1.5 - i))   # splays into a long fan when swapped
+            _pw_taper(d, pts, 13 - 1 * se + g, 7 - 1 * se + g, c)
+            if rec: tips.append(pts[-1])
         th = _pw_finger(hx2 + pw, hy2 + 4, 0.9, 30 + 22 * se, -1.6)                                      # thumb pinching the bow
-        _pw_taper(d, th, 12 - 2 * se, 8, skin); tips.append(th[-1])
+        _pw_taper(d, th, 12 - 2 * se + g, 8 + g, c)
+        if rec: tips.append(th[-1])
+    if se > 0.05:
+        shapes(img, lambda d: fings(d, ol, 5, False), alpha=0.85 * se, blur=1.5)
     shapes(img, fings, blur=1.0)
-    shapes(img, lambda d: [d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=nailc) for x, y in tips], alpha=0.4 + 0.6 * se, blur=0.6)   # nails
+    shapes(img, lambda d: [d.ellipse((x - 4 - 2 * se, y - 4 - 2 * se, x + 4 + 2 * se, y + 4 + 2 * se), fill=nailc) for x, y in tips], alpha=0.4 + 0.6 * se, blur=0.6)   # nails
     if se > 0.3:   # knuckle bumps catching the firelight
         add_layer(img, lambda d: [d.ellipse((hx2 - 25 + 12.5 * i, hy2 + ph - 6, hx2 - 15 + 12.5 * i, hy2 + ph + 4), fill=(170, 176, 190)) for i in range(4)], 0.5 * se, blur=1.5)
 

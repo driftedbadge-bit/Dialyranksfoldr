@@ -874,3 +874,6 @@ Lesson: a "fold back" reveal reads better as a cut-away at a fold line + an upri
 - `hairbrush` scene new params: eyes 0..1 (Mom's eyes open, smoothstep-eased, whites + irises + lids + lamp catchlights; brows lift),
   gaze -1..1 (iris shift; -1 = toward the window), smile 0..1 (mouth widens), lift 0..1 (brush raised up-left, clear of her face,
   with two quick dips every 1.1 s = the headboard taps; pair with sfx knock_wall). Reusable for any "the parent is awake and in on it" beat.
+
+## Swapped hands read at phone size (2026-12-19 20:29 run, Pocket Watch #61)
+The grey hand that replaces Grandpa's on the watch read as a small squiggle in the camera-framed stills. `_pw_grandpa` now (only while `swap` > 0): draws a dark OUTLINE pass (palm + fingers, +4/5 px, 85 % alpha) under the hand so grey separates from dark clothes, adds a stretched grey WRIST between the cuff and the palm (the arm is too long), and fans the fingers out (spread 0.04 -> 0.26 rad per finger, curl 1.7 -> 0.7) so four long bony fingers with dark nails read separately. Rule for any monster limb over a dark background: outline pass + fan the digits; curled fingers that converge merge into one blob.
