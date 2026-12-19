@@ -842,3 +842,6 @@ slot.py now also reads the newest "Pending Instagram" log line and prints each b
 sfx `brush` = three band-limited bristle strokes (1.2-5.5 kHz, sin^1.6 swell, single bristles catching) 0.75 s apart + two CC0 impactWood_light taps at +2.35 s (synth fallback). Band-limited like zip3 so it reads on phones with no hiss block. SCENE_AMB hairbrush = bedroom.
 Lesson: particles() only works on full-size canvases (it clips with CW/CH): for snow inside a window, draw on a copy and paste the window rect back.
 - Voice lesson (Hairbrush first render): kokoro softens a word-final stop on a short word before a pause: "tap. Tap." was heard as "tab tab" (eyescheck FAIL) although the phonemes were right. Put the stop in a cluster ("Two taps... behind me.") instead of adding a SAME fold, which would hide real mistakes.
+
+## slot.py skips posted backlog items (2026-12-19 11:29 run)
+- BACKLOG now ignores videos that already have an `| Instagram | REEL |` line in log.md (it listed the posted Three Zips P4 as pending when a run ended before writing its summary), and the video regex uses a lookahead so two videos close together on the Pending line are both found (Longest Night #46 was being missed).

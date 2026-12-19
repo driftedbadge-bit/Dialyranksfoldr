@@ -63,7 +63,7 @@ def main():
     print(f" -> {'DUE' if sdue else 'done for this window'}")
 
 
-VID = re.compile(r"videos/([\w.-]+?\.mp4)(.{0,40})")
+VID = re.compile(r"videos/([\w.-]+?\.mp4)(?=(.{0,40}))")
 
 
 def backlog(path):
@@ -75,6 +75,10 @@ def backlog(path):
     if pend is None:
         print("BACKLOG: no 'Pending Instagram' line")
         return
+    posted = set()
+    for ln in open(path, encoding="utf-8"):
+        if "| Instagram | REEL |" in ln:
+            posted.update(m.group(1) for m in VID.finditer(ln))
     base = os.path.dirname(os.path.abspath(path))
     root = os.path.dirname(base)
     seen = []
@@ -83,6 +87,9 @@ def backlog(path):
         if name in seen:
             continue
         seen.append(name)
+        if name in posted:
+            print(f"BACKLOG -: {name}: already POSTED to Instagram (log REEL line) - skip")
+            continue
         f = os.path.join(root, "videos", name)
         cap = os.path.join(base, "captions", name[:-4] + ".txt")
         flags = []
@@ -93,7 +100,7 @@ def backlog(path):
         if "SHELVED" in after or name.startswith("23-most-searched"):
             flags.append("SHELVED - never post")
         print(f"BACKLOG {len(seen)}: {name}: " + ", ".join(flags))
-    ready = sum(1 for n in seen)
+    ready = sum(1 for n in seen if n not in posted)
     print(f"BACKLOG: {ready} rendered (cap 2) -> {'improve, do not render new' if ready >= 2 else 'room to render one'}")
 
 
