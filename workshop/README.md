@@ -815,3 +815,6 @@ run.py now reads captions/<slug>-part<N>.txt line 1 ("Comment one word: X or Y."
 ## Clock lint + DRY-all fix (2026-12-19 02:40 UTC)
 - run.py: when a line SAYS a time ("At nine forty", "at two thirty", "9:40") and the shot draws a clock (p=dict(clock="H:MM")), the two must match, else `LINT: shot N says X but its clock shows Y`. Tested with a forced mismatch (caught); 0 mismatches in the 65 existing stories.
 - run.py: the jump-cut lint crashed on keyframed cams (a list inside cam), which aborted a full `DRY=1` pass after 20 stories. Now it skips non-numeric cams; `LINT_OK=1 VOICE_OK=1 DRY=1 python3 engine/run.py out` walks all 65 stories.
+
+## stills.py picks the right Part (2026-12-19 03:40 UTC)
+Without PART, stills.py silently used the first story with that slug (Part 1), so `stills.py 54-three-zips projects/54-three-zips-part3` drew Part 1 shots. Now PART falls back to the `-partN` at the end of the outdir, and a slug with several parts and neither STOPs with the list of parts.

@@ -1686,4 +1686,33 @@ TRAIN = dict(
              p=dict(dad=1, shadow=0.8, handle=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN]
+# 54 Three Zips, Part 3 (2026-12-19 03:40 UTC). Part 2 hit 599 IG views / 18.4 s avg (best hold we have) = ~3.6x the median of
+# the last 10 -> due Part 3 as the next Reel (Night Train slides one slot). Vote: OPEN IT 1 (cambria57760). You opened the flap:
+# nobody, just snow. Behind you Dad's bag zips itself shut, zip zip zip, and he's snoring again like nothing happened. Then three
+# tugs on the flap, a shadow rises up the tent wall, and it talks in YOUR voice: "Dad... it's me. Let me in." Escalation = the
+# mimic now has the narrator's voice (not the text-message twist). Hook dont-asleep-but 87.0 STRONG (alts 54.8 timestamp, 35.4
+# you-did). Vote WAKE DAD / RUN. Loops to the shadow on the door panel + Dad asleep.
+TZ3_KEEP = (150, 600, 600, 1380)
+ZIPS3 = dict(
+    slug="54-three-zips", part=3, style="noir", title="Three Zips, Part 3", series="THREE ZIPS, PART 3", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("WAKE DAD", "wake"), ("RUN", "run")), ask_foot="THE WINNER DECIDES PART 4",
+    outro="Comment wake, or run. Follow for Part 4.",
+    shots=[
+        dict(scene="tent", hook="Don't let it in. Dad's asleep, but it's using your voice.", card="IT HAS YOUR VOICE NOW.",
+             cam=[1.3, 1.38, 0.5, 0.45], keep=TZ3_KEEP, sfx=["zip3"], p=dict(shadow=1, tug=1)),
+        dict(scene="tent", text="You voted... open it. So I did.", cam=[1.8, 2.0, 0.5, 0.42], sfx=["zip"], p=dict(open=[0, 0.85])),
+        dict(scene="tent", text="Nobody. Just snow.", cam=[1.3, 1.45, 0.5, 0.45], p=dict(open=0.85, lamp=0.9)),
+        dict(scene="tent", text="Then, behind me... zip, zip, zip. Dad's bag zipped itself shut.", cam=[1.5, 1.7, 0.36, 0.86], sfx=["zip3"],
+             p=dict(open=0.85, bag=[1, 0], still=1)),
+        dict(scene="tent", text="And he was snoring again.", cam=[1.8, 2.0, 0.26, 0.82], sfx=["snore"], p=dict(open=0.85)),
+        dict(scene="tent", text="I zipped it shut. It tugged back. Three times.", cam=[2.2, 2.4, 0.5, 0.33], sfx=["zip3"], p=dict(open=[0.85, 0], tug=1, lamp=0.85)),
+        dict(scene="tent", text="Then its shadow rose up the wall...", cam=[1.3, 1.45, 0.62, 0.38], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(shadow=[0, 1], lamp=0.8)),
+        dict(scene="tent", text="and it spoke in my voice. Dad... it's me. Let me in.", cam=[1.5, 1.65, 0.6, 0.32], fx=["red"], sfx=["creak"],
+             p=dict(shadow=1, tug=1, lamp=0.8)),
+        dict(scene="tent", text="Dad didn't even stir.", cam=[1.8, 2.0, 0.26, 0.82], fx=["red"], p=dict(shadow=0.8)),
+        dict(scene="tent", text="Wake Dad... or run?", cam=[1.3, 1.34, 0.5, 0.45], keep=TZ3_KEEP, fx=["red"],
+             p=dict(shadow=1, tug=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3]

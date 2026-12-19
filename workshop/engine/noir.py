@@ -6211,7 +6211,7 @@ def _tz_shadow(img, P, t):
         d.line((650 + sw, 300, 560, 760, 540, 980), fill=255, width=22, joint="curve")    # long arm reaching toward the door
     lay = Image.new("L", (CW, CH), 0); fig(ImageDraw.Draw(lay))
     m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 9)[..., None]
-    img *= 1 - 0.62 * e * m
+    img *= 1 - 0.74 * e * m   # 2026-12-19: 0.62 -> 0.74, the shadow read faint at phone size in P3
 
 def _tz_dad(img, P, t):
     """Dad asleep in his sleeping bag (lower left): beanie, beard line, the bag rising with slow snores. Your bag edge lower right."""

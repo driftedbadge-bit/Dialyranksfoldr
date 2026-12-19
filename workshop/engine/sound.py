@@ -444,7 +444,9 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             n_ = 70
             for j in range(n_):
                 off = 1.4 * (j / n_) ** 0.8; tt, e = env(0.012, 0.0003, 260)
-                add((lp(rng.standard_normal(len(tt)), 2) + 0.5 * np.sin(2 * np.pi * 2400 * tt)) * e, at + off, 0.18)
+                # 2026-12-19: teeth noise band-passed 700-4,500 Hz (lp(.., 2) left it white: 70 clicks in 1.4 s drew a solid block to
+                # 12 kHz on the Three Zips P3 spectrogram = harsh hiss on phones); a little louder to keep the same phone-band level.
+                add((_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 4500) * 1.6 + 0.5 * np.sin(2 * np.pi * 2400 * tt)) * e, at + off, 0.18)
         elif name == "zip3":    # 2026-12-18 Reel 54: Dad's ritual = three SHORT zipper tugs (zip, zip, zip): three quick bursts of
             # teeth clicks (each ~0.18 s, 14 teeth, fast then slowing), 0.42 s apart, band-limited so they read on phone speakers,
             # each ending in a tiny metal tick of the pull tab; meant to land on the tug frames of the tent scene (period 1.6 s / 3).
@@ -452,7 +454,7 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 g0 = at + g * 0.42
                 for j in range(14):
                     off = 0.18 * (j / 14) ** 1.3; tt, e = env(0.010, 0.0003, 300)
-                    add((lp(rng.standard_normal(len(tt)), 2) + 0.6 * np.sin(2 * np.pi * 2600 * tt)) * e, g0 + off, 0.20)
+                    add((_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 4500) * 1.6 + 0.6 * np.sin(2 * np.pi * 2600 * tt)) * e, g0 + off, 0.20)
                 tt, e = env(0.05, 0.0005, 90); add(np.sin(2 * np.pi * 3400 * tt) * e, g0 + 0.2, 0.08)
         elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
             tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)

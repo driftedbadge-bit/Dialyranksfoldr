@@ -8,7 +8,17 @@ from stories import STORIES
 slug, out = sys.argv[1], sys.argv[2]; u = float(sys.argv[3]) if len(sys.argv) > 3 else 0.8
 os.makedirs(out, exist_ok=True)
 part = os.environ.get("PART")   # Part 2s share the slug: PART=2 picks the right story
-S = [s for s in STORIES if s["slug"] == slug and (not part or str(s.get("part", 1)) == part)][0]
+# 2026-12-19: without PART the first matching story (Part 1) was used silently, so stills for projects/<slug>-part3 showed Part 1.
+# Now PART falls back to the "-partN" at the end of the outdir name, and an ambiguous slug without either STOPs.
+if not part:
+    import re as _re
+    _m = _re.search(r"-part(\d+)/?$", out.rstrip("/"))
+    if _m: part = _m.group(1); print("stills: PART=%s from the outdir name" % part)
+_cands = [s for s in STORIES if s["slug"] == slug and (not part or str(s.get("part", 1)) == part)]
+if not _cands: sys.exit("stills: no story %s part %s" % (slug, part))
+if not part and len({s.get("part", 1) for s in _cands}) > 1:
+    sys.exit("stills: %s has parts %s; set PART=n or use an outdir ending in -partN" % (slug, sorted({s.get("part", 1) for s in _cands})))
+S = _cands[0]
 ims = []
 for i, sh in enumerate(S["shots"]):
     P = {k: (v[0] + (v[1] - v[0]) * u if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) else v)
