@@ -1205,3 +1205,7 @@
 - ENGINE: noir train taps on the shot clock (TR_TAP) + sound.py `knock_glass` (CC0 glass + plank + 160 Hz body on each tap; measured -4..-6 dB peaks over a -15 dB bed, 935 Hz centroid, no hiss block). README "Glass knock on the train door".
 - Trend scan (trends.md 00:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/56-password-part1.mp4 at the first run after ~01:23 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. #57 Night Train ready to render. Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 04:00 UTC (6 PM HST).
+
+- 2026-12-19 01:31 UTC | Instagram | REEL | Password Part 1 | videos/56-password-part1.mp4 raw@12051d6 | media 18120366704021398, is_ai_generated false, thumb_offset 1500 | first comment 18130933282906130
+- 2026-12-19 01:33 UTC | YouTube | UPLOAD | Password Part 1 | LgxJWhilv18 public cat 24, title "Don't say the password. Your sister's upstairs, but it knows it #shorts"
+- Next Reel: first run after ~04:21 UTC (01:31 + 170 min).
