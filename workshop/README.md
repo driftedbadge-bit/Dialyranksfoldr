@@ -869,3 +869,8 @@ Lesson: a "fold back" reveal reads better as a cut-away at a fold line + an upri
 ## 2026-12-19 18:29 — Bony hands: `_pw_taper` / `_pw_finger` (noir.py)
 - `_pw_finger(x, y, ang, length, curl)` returns the points of a finger that curls along its length (ang 0 = straight down, pi/2 = right); `_pw_taper(d, pts, w0, w1, fill)` draws it tapering from w0 to w1 with round joints. Use these for any monster hand instead of fixed-width lines: three splayed fingers + knuckle ellipses at pts[3] + a dark nail at pts[-1] read as a long grey hand at phone size; fixed-width parallel lines read as a comb or a jellyfish.
 - Camera reminder: noir canvas is 900x1600. A cam centre near the bottom edge gets clamped, so a subject low in frame needs a higher zoom (>= 2.3) and cy 1.0 to fill the shot.
+
+## Hairbrush Part 2 states (2026-12-19 19:40 UTC, Reel Hairbrush P2)
+- `hairbrush` scene new params: eyes 0..1 (Mom's eyes open, smoothstep-eased, whites + irises + lids + lamp catchlights; brows lift),
+  gaze -1..1 (iris shift; -1 = toward the window), smile 0..1 (mouth widens), lift 0..1 (brush raised up-left, clear of her face,
+  with two quick dips every 1.1 s = the headboard taps; pair with sfx knock_wall). Reusable for any "the parent is awake and in on it" beat.

@@ -1763,6 +1763,32 @@ HAIR = dict(
              p=dict(stroke=1, fingers=1, refl=1), hold=0.4),
     ])
 
+# 58 Hairbrush, Part 2 (2026-12-19 19:50 UTC). Part 1 hit 1,091 IG views / 12.3 s avg in 6 h = 3.4x the median of the last 10
+# (320) and 811 YouTube views -> due Part 2 as the next Reel (Pocket Watch moves one slot). No votes yet, so the story takes the
+# braver branch without claiming a vote: you don't hold still, you whisper "Mom". She wakes, looks PAST you at the window, and
+# doesn't scream: she taps the brush twice on the headboard (the ritual's taps were never for you). FLASH (~60%): in the window
+# it's braiding your hair around its fingers. Mom: "Don't turn around, baby. Let it finish." New hairbrush params eyes / gaze /
+# smile / lift. Hook other (hookscore 87.0 STRONG; the timestamp alt scored 100 but timestamp holds worst on IG, 26.8 % vs other 35.9 %; alts dont-other 85.6 / 45.0). Vote TURN AROUND / CUT IT FREE.
+HAIR2 = dict(
+    slug="58-hairbrush", part=2, style="noir", title="Hairbrush, Part 2", series="HAIRBRUSH, PART 2", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("TURN AROUND", "eye"), ("CUT IT FREE", "hand")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment turn around, or cut it free. Follow for Part 3.",
+    shots=[
+        dict(scene="hairbrush", hook="Mom's awake now. But your hair is still being brushed.", card="MOM'S AWAKE. WHO'S BRUSHING?",
+             cam=[1.3, 1.38, 0.38, 0.6], keep=HB_KEEP, sfx=["brush"], p=dict(stroke=1, eyes=1, gaze=-1, fingers=0.6, still=1)),
+        dict(scene="hairbrush", text="So I didn't hold still. I whispered... Mom.", cam=[1.8, 2.0, 0.45, 0.6], sfx=["brush"], p=dict(stroke=1)),
+        dict(scene="hairbrush", text="Her eyes opened. She looked past me, at the window.", cam=[2.2, 2.4, 0.5, 0.52], p=dict(stroke=1, eyes=[0, 1], gaze=[0, -1])),
+        dict(scene="hairbrush", text="And she didn't scream.", cam=[1.5, 1.62, 0.56, 0.46], p=dict(stroke=1, eyes=1, gaze=-1, still=1)),
+        dict(scene="hairbrush", text="She tapped the brush twice on the headboard.", cam=[1.6, 1.75, 0.35, 0.66], sfx=["knock_wall"], p=dict(stroke=0.5, eyes=1, gaze=-1, lift=[0, 1], still=1)),
+        dict(scene="hairbrush", text="Behind me... the brushing stopped.", cam=[1.5, 1.6, 0.3, 0.7], p=dict(eyes=1, gaze=-1, lift=1, still=1, lamp=0.9)),
+        dict(scene="hairbrush", text="In the window... it was braiding my hair around its fingers.", cam=[1.7, 1.9, 0.24, 0.2], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(refl=[0.2, 1], fingers=1, stroke=0.3, eyes=1, gaze=-1, lift=1, still=1, lamp=0.85)),
+        dict(scene="hairbrush", say="Don't turn around, baby. Let it finish.", voice="mom", cam=[2.0, 2.2, 0.52, 0.5], fx=["red"], p=dict(refl=1, fingers=1, eyes=1, gaze=0, smile=1, lift=1, still=1, lamp=0.85)),
+        dict(scene="hairbrush", text="Three strokes, two taps. They were never for me.", cam=[1.6, 1.75, 0.2, 0.76], fx=["red"], sfx=["brush"], p=dict(refl=1, fingers=1, stroke=1, eyes=1, gaze=-1, lift=1, still=1, lamp=0.85)),
+        dict(scene="hairbrush", text="Turn around... or cut it free?", cam=[1.3, 1.34, 0.38, 0.6], keep=HB_KEEP, fx=["red"],
+             p=dict(stroke=1, fingers=1, refl=1, eyes=1, gaze=-1, smile=1, still=1), hold=0.4),
+    ])
+
 # 2026-12-19 Reel 59 "Radiator" (fresh Part 1, only-knows hook after dont-asleep-but Hairbrush). Old apartment in a snowstorm. Every
 # night Mom taps the radiator pipe twice with a spoon "so the pipes know we're home". Tonight she fell asleep in her armchair, spoon
 # in her hand (frame 1 = Mom asleep + the spoon + the tap ring climbing the riser pipe). 2:10: two taps come up the pipe from the
@@ -1843,4 +1869,4 @@ POCKET = dict(
              p=dict(tick=1, swap=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET]
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2]

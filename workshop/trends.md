@@ -299,3 +299,5 @@
 - WebSearch (viral scary story Reels this week): same evergreen set (dailydot secret-of-the-mimic, TIME/AOL scary TikTok, startups.co.uk December list, "Obsession" prank = not a story format, Nutter Butter creepy TikTok, hooked.so). No new early premise. Lane: Grandpa ritual next (Pocket Watch #61). Sources: https://dailydot.com/secret-of-the-mimic-tiktok https://startups.co.uk/news/social-media-trends-december-2026/
 
 - 2026-12-19 18:40 UTC scan: no new early premise in Shorts/Reels horror roundups or Christmas-trend pages. Christmas Eve ghost-story tradition already covered by plan (Longest Night Dec 20-21, Santa's Note Dec 22-23). Hairbrush (Mom touch ritual) remains our strongest YouTube start this week (708 at 5 h).
+
+- 2026-12-19 19:40 UTC scan (horror shorts roundups, nosleep/Christmas): no new early premise; Christmas-week story premises already planned (Longest Night Dec 20-21, Santa's Note Dec 22-23). Our own outlier this run: Hairbrush P1 (3.4x median) -> Part 2 next.

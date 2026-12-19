@@ -6894,15 +6894,28 @@ def _hb_mom(img, P, t):
     shapes(img, lambda d: [d.arc((x - 170 + k * 18, y - 140 + k * 6, x + 190 - k * 10, y + 100), 190, 340, fill=(80, 52, 38, 255), width=3) for k in range(6)], alpha=0.5, blur=1.5)
     shapes(img, lambda d: d.ellipse((x - 92, y - 104, x + 92, y + 108), fill=(170, 124, 100, 255)), blur=1.5)                   # face, lit from the right
     shapes(img, lambda d: d.chord((x - 100, y - 130, x + 100, y + 10), 180, 360, fill=(52, 32, 24, 255)), blur=1.5)             # fringe
-    shapes(img, lambda d: [d.arc((x + ox - 22, y - 14, x + ox + 22, y + 10), 20, 160, fill=(70, 40, 30, 255), width=4) for ox in (-36, 36)], blur=0.8)   # shut eyes
-    shapes(img, lambda d: [d.line((x + ox - 18, y - 30, x + ox + 18, y - 34), fill=(60, 36, 26, 255), width=4) for ox in (-36, 36)], alpha=0.8, blur=0.8)
-    shapes(img, lambda d: d.arc((x - 22, y + 46, x + 22, y + 62 + 3 * br), 10, 170, fill=(110, 56, 50, 255), width=4), blur=0.8)    # soft mouth
+    eo = P.get("eyes", 0.0); eo = eo * eo * (3 - 2 * eo)            # Part 2: eyes open (eased), gaze -1 = toward the window (left), smile 0..1
+    gz = P.get("gaze", 0.0); sm = P.get("smile", 0.0)
+    if eo < 0.15:
+        shapes(img, lambda d: [d.arc((x + ox - 22, y - 14, x + ox + 22, y + 10), 20, 160, fill=(70, 40, 30, 255), width=4) for ox in (-36, 36)], blur=0.8)   # shut eyes
+    else:
+        hh = 13 * eo
+        shapes(img, lambda d: [d.ellipse((x + ox - 20, y - 2 - hh, x + ox + 20, y - 2 + hh), fill=(226, 214, 196, 255)) for ox in (-36, 36)], blur=0.8)   # whites
+        shapes(img, lambda d: [d.ellipse((x + ox + 9 * gz - 8, y - 2 - min(hh, 8), x + ox + 9 * gz + 8, y - 2 + min(hh, 8)), fill=(34, 22, 16, 255)) for ox in (-36, 36)], blur=0.6)   # irises
+        shapes(img, lambda d: [d.arc((x + ox - 22, y - 4 - hh, x + ox + 22, y + hh), 200, 340, fill=(60, 36, 26, 255), width=4) for ox in (-36, 36)], blur=0.8)   # upper lids
+        for ox in (-36, 36): glow(img, x + ox + 9 * gz + 3, y - 5, 3, (255, 230, 200), 1.2 * eo)    # lamp catchlights: she's awake
+    shapes(img, lambda d: [d.line((x + ox - 18, y - 30 - 6 * eo, x + ox + 18, y - 34 - 6 * eo), fill=(60, 36, 26, 255), width=4) for ox in (-36, 36)], alpha=0.8, blur=0.8)
+    shapes(img, lambda d: d.arc((x - 22 - 8 * sm, y + 46 - 6 * sm, x + 22 + 8 * sm, y + 62 + 3 * br + 6 * sm), 10, 170, fill=(110, 56, 50, 255), width=4), blur=0.8)    # mouth (smile widens it)
     shapes(img, lambda d: d.ellipse((x - 92, y - 104, x - 10, y + 108), fill=(0, 0, 0, 255)), alpha=0.28, blur=18)            # shadow side (lamp is right)
     add_layer(img, lambda d: d.arc((x - 92, y - 104, x + 92, y + 108), 290, 70, fill=(255, 190, 120), width=5), 0.45, blur=3)  # lamp rim
     # quilt over her shoulder rises with the breath
     shapes(img, lambda d: d.chord((x - 150, y + 70 - 18 * br, x + 380, y + 330), 180, 360, fill=(96, 60, 68, 255)), blur=2.5)
     # her hand on the pillow between you, the wooden paddle brush in it (bristles toward you)
     bx, by = HB_BRUSH
+    lf = P.get("lift", 0.0)                                            # Part 2: she lifts the brush and taps it twice on the headboard
+    if lf > 0.01:
+        ph = t % 1.1; tap = max(0.0, 1 - abs(ph - 0.25) / 0.12) + max(0.0, 1 - abs(ph - 0.55) / 0.12)   # two quick dips per 1.1 s
+        bx, by = int(bx - 130 * lf), int(by - 80 * lf + 26 * lf * tap)   # up and left, clear of her face
     shapes(img, lambda d: (d.line((bx + 60, by + 10, bx + 220, by - 30), fill=(120, 76, 44, 255), width=26),                   # handle
                            d.ellipse((bx - 80, by - 60, bx + 80, by + 60), fill=(110, 70, 40, 255))), blur=1.2)                  # paddle head
     shapes(img, lambda d: [d.ellipse((bx + i * 16 - 5, by + j * 16 - 5, bx + i * 16 + 5, by + j * 16 + 5), fill=(30, 22, 18, 255)) for i in range(-4, 5) for j in range(-3, 4) if (i / 4.6) ** 2 + (j / 3.4) ** 2 < 1], alpha=0.85, blur=0.6)   # bristle pins
@@ -6970,7 +6983,8 @@ def draw_front(d, strands, c=(22, 14, 12, 255), w=10):
         d.line(pts, fill=c, width=w, joint="curve")
 
 def sc_hairbrush(P, t):
-    """From your pillow, facing Mom asleep with the brush in her hand. Params: stroke, fingers, refl, still, lamp."""
+    """From your pillow, facing Mom asleep with the brush in her hand. Params: stroke, fingers, refl, still, lamp,
+    Part 2: eyes 0..1 (Mom awake), gaze -1..1 (her look; -1 = the window), smile 0..1, lift 0..1 (brush raised, double tap)."""
     img = _hb_static().copy()
     x0, y0, x1, y1 = HB_WIN
     sn = img.copy(); particles(sn, t, "snow", 30, (x0, y0, x1, y1), seed=58, col=(210, 220, 255), s=0.5)
