@@ -1369,3 +1369,6 @@
 - ENGINE: noir `_pw_taper` / `_pw_finger` helpers (tapered curling fingers with round joints) for monster hands. README "Bony hands".
 - Trend scan (trends.md 18:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/60-rocking-chair-part1.mp4 at the first run after ~19:21 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Pocket Watch #61 prepped (render after Rocking Chair posts, ~22:30 slot). Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 04:00 UTC (6 PM HST).
+
+- 2026-12-19 19:31 UTC | Instagram | REEL | Rocking Chair Part 1 | videos/60-rocking-chair-part1.mp4 raw@29d7658 | media 18165637396505759, is_ai_generated false, thumb_offset 1500 | first comment 18191760265420079
+- 2026-12-19 19:32 UTC | YouTube | UPLOAD | Rocking Chair Part 1 | VJ07pv2uSuk public cat 24, title "Don't wake her. Grandma's asleep, but her chair is rocking #shorts"
