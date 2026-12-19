@@ -1313,3 +1313,6 @@
 - ENGINE: new noir scene `radiator` + new sfx `pipetap` / `pipetap_far` / `pipetap_near` (CC0 metalClick, first click only + band-limited 5 kHz after the test spectrogram showed broadband blocks to 12 kHz, + cast-iron ring; sound.report ok, clipping 0), taps drawn from shot-local _tl so picture and sound hit on the same frame; expanding "ping" ring readable at phone size. README "Radiator scene + pipetap sfx".
 - Trend scan (trends.md 12:40): no new early premise; noted a "Pick a Door" choose-your-path format. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/58-hairbrush-part1.mp4 at the first run after ~13:21 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Radiator #59 prepped (render 13:29 run, post ~16:20 UTC). Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 18:00 UTC (8 AM HST).
+
+- 2026-12-19 13:31 UTC | Instagram | REEL | Hairbrush Part 1 | videos/58-hairbrush-part1.mp4 raw@a851e3e | media 18019581323964192, is_ai_generated false, thumb_offset 1500 | first comment 18107171333635092
+- 2026-12-19 13:32 UTC | YouTube | UPLOAD | Hairbrush Part 1 | wt21P_wneGk public cat 24, title "Don't hold still. Mom's asleep, but someone's brushing your hair #shorts"
