@@ -11,10 +11,21 @@ import film2
 
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("dst")
-ap.add_argument("--secs", type=float, default=24)
+ap.add_argument("--secs", type=float, default=None, help="default: 55%% of the Reel (cuts before the peak beat at ~60%%)")
 ap.add_argument("--line", default="VOTE ON THE REEL")
-ap.add_argument("--sub", default="THE MAJORITY WRITES PART 2")
+ap.add_argument("--sub", default=None, help="default: the vote from the caption's line 1 ('X OR Y?')")
 a = ap.parse_args()
+import re
+if a.secs is None:
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", a.src],
+                               capture_output=True, text=True, check=True).stdout.strip())
+    a.secs = round(min(24.0, dur * 0.55), 1)
+if a.sub is None:
+    cap = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "captions",
+                       os.path.splitext(os.path.basename(a.src))[0] + ".txt")
+    m = re.match(r"Comment one word:\s*(.+?)\s+or\s+(.+?)\.", open(cap).readline()) if os.path.exists(cap) else None
+    a.sub = f"{m.group(1).upper()} OR {m.group(2).upper()}?" if m else "THE MAJORITY WRITES THE NEXT PART"
+    print("teaser sub:", a.sub)
 a.secs = max(12.0, min(a.secs, 57.0))
 tmp = a.dst + ".end.png"
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(a.secs - 0.05), "-i", a.src, "-frames:v", "1", tmp], check=True)

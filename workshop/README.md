@@ -818,3 +818,6 @@ run.py now reads captions/<slug>-part<N>.txt line 1 ("Comment one word: X or Y."
 
 ## stills.py picks the right Part (2026-12-19 03:40 UTC)
 Without PART, stills.py silently used the first story with that slug (Part 1), so `stills.py 54-three-zips projects/54-three-zips-part3` drew Part 1 shots. Now PART falls back to the `-partN` at the end of the outdir, and a slug with several parts and neither STOPs with the list of parts.
+
+## teaser.py auto defaults (2026-12-19 04:29)
+`python3 engine/teaser.py videos/NN.mp4 stories/NN-teaser.mp4` now needs no flags: --secs defaults to 55% of the Reel (max 24 s, so the Story stops before the ~60% peak beat) and --sub defaults to the caption's vote ("X OR Y?") read from captions/<same name>.txt. Pass --secs/--sub to override.
