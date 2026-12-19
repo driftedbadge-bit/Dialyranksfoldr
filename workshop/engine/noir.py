@@ -6233,6 +6233,19 @@ def _tz_dad(img, P, t):
         shapes(img, lambda d: [d.ellipse((x + ox - 17, y - 28 + 6 * (1 - de), x + ox + 17, y - 28 + 6 * (1 - de) + 16 * de), fill=(226, 232, 236, 255)) for ox in (-30, 30)], alpha=de, blur=0.8)
         shapes(img, lambda d: [d.ellipse((x + ox + 5, y - 22, x + ox + 9, y - 18), fill=(10, 8, 8, 255)) for ox in (-30, 30)], alpha=de, blur=0.5)
         for ox in (-30, 30): glow(img, x + ox, y - 20, 14, (220, 235, 255), 0.9 * de)
+    aw = P.get("dadawake", 0.0); aw = aw * aw * (3 - 2 * aw)
+    if aw > 0.01 and de < 0.01:   # Part 4: the REAL Dad awake - normal eyes (white + brown iris) that look at you (+1) or at the wall (-1)
+        lk = P.get("dadlook", 1.0); lk = lk if not isinstance(lk, (int, float)) else max(-1.0, min(1.0, lk))
+        shapes(img, lambda d: [d.arc((x + ox - 18, y - 22, x + ox + 18, y - 2), 20, 160, fill=(150, 108, 84, 255), width=6) for ox in (-30, 30)], alpha=aw, blur=0.8)  # hide shut lids
+        shapes(img, lambda d: [d.ellipse((x + ox - 15, y - 26, x + ox + 15, y - 10), fill=(214, 206, 196, 255)) for ox in (-30, 30)], alpha=aw, blur=0.8)
+        shapes(img, lambda d: [d.ellipse((x + ox - 6 + 8 * lk, y - 25 - 3 * (lk < 0), x + ox + 6 + 8 * lk, y - 11 - 3 * (lk < 0)), fill=(60, 36, 22, 255)) for ox in (-30, 30)], alpha=aw, blur=0.6)
+        shapes(img, lambda d: [d.line((x + ox - 18, y - 30 - 4 * (lk < 0), x + ox + 16, y - 33), fill=(60, 36, 26, 255), width=5) for ox in (-30, 30)], alpha=aw, blur=0.8)  # worried brows
+    sh = P.get("shh", 0.0); sh = sh * sh * (3 - 2 * sh)
+    if sh > 0.01:   # finger to his lips: a gloved hand rises from the bag edge (ease-in-out), index finger up across the mouth
+        hy = y + 260 - 210 * sh
+        shapes(img, lambda d: (d.rounded_rectangle((x - 34, hy, x + 34, hy + 120), 22, fill=(70, 60, 54, 255)),
+                               d.rounded_rectangle((x - 9, hy - 70, x + 9, hy + 10), 9, fill=(78, 66, 58, 255))), alpha=min(1, sh * 5), blur=1.2)
+        glow(img, x + 30, hy - 30, 30, (255, 170, 90), 0.18 * sh)   # lantern rim on the finger
     snore = 1 - P.get("still", 0.0)   # still=1: the snoring has stopped (mouth shut, no breath)
     shapes(img, lambda d: d.ellipse((x - 12, y + 26, x + 12, y + 30 + 8 * br * snore), fill=(40, 22, 18, 255)), blur=1)   # open snoring mouth
     if br > 0.7 and snore > 0.5:   # breath vapour in the cold

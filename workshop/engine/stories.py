@@ -1715,4 +1715,25 @@ ZIPS3 = dict(
              p=dict(shadow=1, tug=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3]
+# 54 Three Zips Part 4 (prepped 2026-12-19 06:40 UTC, WAKE DAD branch: first P3 vote on YouTube). The real Dad wakes (normal eyes,
+# finger to lips), the mimic outside claims to be YOU, Dad asks the family's camp question, and the thing answers first.
+ZIPS4 = dict(
+    slug="54-three-zips", part=4, style="noir", title="Three Zips, Part 4", series="THREE ZIPS, PART 4", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("SAY IT", "say"), ("STAY QUIET", "quiet")), ask_foot="THE WINNER DECIDES PART 5",
+    outro="Comment say it, or stay quiet. Follow for Part 5.",
+    shots=[
+        dict(scene="tent", hook="Don't answer Dad. The thing outside answered first.", card="IT ANSWERED FIRST.",
+             cam=[1.3, 1.38, 0.3, 0.78], keep=TZ3_KEEP, p=dict(dadawake=1, dadlook=-1, shadow=1)),
+        dict(scene="tent", text="You voted... wake Dad. So I shook him.", cam=[1.8, 2.0, 0.26, 0.82], sfx=["cloth"], p=dict(dadawake=[0, 1], dadlook=1)),
+        dict(scene="tent", text="Finger to his lips.", cam=[1.5, 1.6, 0.3, 0.76], p=dict(dadawake=1, dadlook=1, shh=[0, 1])),
+        dict(scene="tent", text="Then my voice, outside... Dad, that's not me in there.", cam=[1.3, 1.45, 0.62, 0.38], sfx=["creak"],
+             p=dict(dadawake=1, dadlook=-1, shh=1, shadow=[0.4, 1], lamp=0.85)),
+        dict(scene="tent", text="Dad asked our camp question. What did we name the canoe?", cam=[2.0, 2.2, 0.27, 0.8], p=dict(dadawake=1, dadlook=[-1, 1], shadow=1, lamp=0.85)),
+        dict(scene="tent", text="I opened my mouth...", cam=[2.2, 2.4, 0.5, 0.45], flash=True, fx=["shake"], sfx=["sting"], p=dict(dadawake=1, shadow=1, tug=1, lamp=0.8)),
+        dict(scene="tent", text="and outside, my voice said it first. Biscuit.", cam=[1.4, 1.55, 0.6, 0.34], fx=["red"], p=dict(dadawake=1, dadlook=-1, shadow=1, tug=1, lamp=0.8)),
+        dict(scene="tent", text="Dad slid away from me.", cam=[1.8, 2.0, 0.26, 0.82], fx=["red"], sfx=["cloth"], p=dict(dadawake=1, dadlook=1, shadow=1)),
+        dict(scene="tent", text="Say it too... or stay quiet?", cam=[1.3, 1.34, 0.3, 0.78], keep=TZ3_KEEP, fx=["red"],
+             p=dict(dadawake=1, dadlook=-1, shadow=1, tug=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4]

@@ -824,3 +824,6 @@ Without PART, stills.py silently used the first story with that slug (Part 1), s
 
 ## holdsync DUE CHECK (2026-12-19 05:40 UTC)
 holdsync.py now ends with a DUE CHECK: median views of the last 10 posts, every post at >= 2x that median, and whether its next Part already exists in captions/ or videos/ ("DUE" when neither does; "(early)" when the post is under 6 h old). Applies the 2x-median Part 2 rule from the run prompt automatically instead of by eye. Non-story posts (no caption match, e.g. the compilation promo) count toward the median but are never flagged. Feed it a full 14-day media pull with media_caption.
+
+## Tent: real Dad awake + shh (2026-12-19 06:40 UTC, Three Zips P4 prep)
+- sc_tent/_tz_dad new params: `dadawake` 0..1 (lids open eased; normal white eyes + brown irises + worried brows, distinct from P2's pale `dadeyes`), `dadlook` -1 (wall/outside) .. +1 (you), keyframeable; `shh` 0..1 (gloved hand rises from the bag, index finger across the lips, solid once moving). Lets a story show the REAL parent awake and scared, not only asleep or replaced.

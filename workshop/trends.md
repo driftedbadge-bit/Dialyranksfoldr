@@ -267,3 +267,6 @@
 
 ## 2026-12-19 05:40 UTC scan
 - WebSearch (viral horror Reels/POV camping, Dec 2026): dailydot cabin "figure in my room", virlo horror board, hooked.so, bloody-disgusting viral shorts, a snowy haunted-camper animation case study = evergreen; no new early premise. Our own outlier: Three Zips P2 now 1,303 IG views / 19.3 s avg (~6x median) and P3 209 views in ~1 h (Password had 95 at 3 h) -> the tent series stays the engine; Part 4 once P3 votes land, + the camping spin-off. Sources: https://dailydot.com/theres-a-figure-in-my-room-man-says-he-spotted-something-unsettling-during-his-first-night-in-a-cabin-in-the-woods https://virlo.ai/agents/horror-storytelling-gn4j9q
+
+## 2026-12-19 06:40 UTC scan
+- WebSearch (viral scary-story Reels Dec 2026; mimic/skinwalker camping): TIME/AOL scary-TikTok evergreen, virlo Dec board, hooked.so; distractify "Something mimicked your voice directly behind me" (couple's Appalachian camping trip) + dailydot cabin/mimic = the voice-mimic-while-camping premise keeps circulating = exactly Three Zips P3/P4 (evergreen, not a new early premise). Steer unchanged: Three Zips P4 prepped (WAKE DAD branch). Sources: https://www.distractify.com/p/couple-hears-mimic-in-appalachian-woods https://virlo.ai/trends/2026-12?via=newsletter
