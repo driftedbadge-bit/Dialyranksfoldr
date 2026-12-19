@@ -31,7 +31,8 @@ def _spell(n):
 # both sides so they never count as a wrong word (Music Box: "grey" heard as "gray" was a false FAIL).
 SAME = {"grey": "gray", "greys": "grays", "okay": "ok", "colour": "color", "favourite": "favorite", "theatre": "theater",
         "pyjamas": "pajamas", "towards": "toward", "mum": "mom", "mama": "mom", "alright": "all right", "whisky": "whiskey",
-        "goodnight": "good night", "goodbye": "good bye", "everyday": "every day"}
+        "goodnight": "good night", "goodbye": "good bye", "everyday": "every day",
+        "creek": "creak", "creeks": "creaks", "fordy": "forty", "thirdy": "thirty", "fifdy": "fifty"}
 
 def norm(text):
     text = text.lower().replace("…", " ").replace("’", "'").replace("-", " ")

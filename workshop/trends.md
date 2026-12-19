@@ -291,3 +291,6 @@
 
 ## 2026-12-19 15:40 UTC scan
 - WebSearch (viral horror story Reels this week, new format): same evergreen set (TIME/AOL scary TikTok, virlo horror board, Nutter Butter creepy TikTok, mean.ceo Reels December, startups.co.uk December list, hooked.so, the "Pick a Door" breakdown already noted 12:40). No new early premise. Lane unchanged: parent/grandparent asleep in frame 1 + a ritual something else performs; Longest Night Dec 20-21, Santa's Note Dec 22-23. Sources: https://virlo.ai/agents/horror-storytelling-gn4j9q https://blog.mean.ceo/instagram-reels-trends-december-2026/ https://startups.co.uk/news/social-media-trends-december-2026/
+
+## 2026-12-19 16:40 UTC scan
+- WebSearch (viral scary story shorts this week): same evergreen set (bloody-disgusting viral horror shorts, TIME scary TikTok, virlo horror board, startups.co.uk December list, hooked.so, Nutter Butter creepy TikTok, dailydot mimic). No new early premise. Own signal: Hairbrush 570 YouTube views at 3 h (best YT start this week) -> keep Mom/Grandma ritual Part 1s. Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://virlo.ai/agents/horror-storytelling-gn4j9q
