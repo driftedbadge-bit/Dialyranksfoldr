@@ -1396,3 +1396,6 @@
 - ENGINE: new noir scene `planeseat` + amb `plane` + sfx `trace` (test mix ok, first version leaked hiss to 12 kHz -> 3-stage low-pass, gain down). README "Planeseat scene + plane amb + trace sfx".
 - Trend scan (trends.md 21:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/58-hairbrush-part2.mp4 at the first run after ~22:21 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Prepped: Pocket Watch #61, Palm Circles #62 (Hairbrush spin-off, Dec 20; render once a backlog slot frees), Santa's Note #48 (Dec 22-23). Next Story: first run after 04:00 UTC.
+
+- 2026-12-19 22:31 UTC | Instagram | REEL | Hairbrush Part 2 | videos/58-hairbrush-part2.mp4 raw@36bff7d | media 18119336572857728, is_ai_generated false, thumb_offset 1500 | first comment 18224605921357074
+- 2026-12-19 22:32 UTC | YouTube | UPLOAD | Hairbrush Part 2 | -HQx-5qhoaE public cat 24, title "Mom's awake now. But your hair is still being brushed #shorts"

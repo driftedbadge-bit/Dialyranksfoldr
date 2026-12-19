@@ -74,4 +74,5 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 66 | Hairbrush Part 1 (horror, Instagram 2026-12-19 13:31 UTC, media 18019581323964192) | videos/58-hairbrush-part1.mp4 | uploaded: wt21P_wneGk (2026-12-19 ~13:32 UTC, public, cat 24) |
 | 67 | Radiator Part 1 (horror, Instagram 2026-12-19 16:31 UTC, media 18114617480224226) | videos/59-radiator-part1.mp4 | uploaded: DGYu_C0y94c (2026-12-19 ~16:32 UTC, public, cat 24) |
 | 68 | Rocking Chair Part 1 (horror, Instagram 2026-12-19 19:31 UTC, media 18165637396505759) | videos/60-rocking-chair-part1.mp4 | uploaded: VJ07pv2uSuk (2026-12-19 ~19:32 UTC, public, cat 24) |
+| 69 | Hairbrush Part 2 (horror, Instagram 2026-12-19 22:31 UTC, media 18119336572857728) | videos/58-hairbrush-part2.mp4 | uploaded: -HQx-5qhoaE (2026-12-19 ~22:32 UTC, public, cat 24) |
 | - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |
