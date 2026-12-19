@@ -830,3 +830,6 @@ holdsync.py now ends with a DUE CHECK: median views of the last 10 posts, every 
 
 ## slot.py (2026-12-19 07:40 UTC)
 `python3 engine/slot.py log.md` reads the "| Instagram | REEL/STORY |" log lines and prints minutes since the last Reel (DUE at 170+, else the next slot time) and whether the current Story window (04:00 / 18:00 UTC) is still open. Run it at the start of every run instead of counting by hand.
+
+## Soft shot-change dip (2026-12-19 08:50 UTC)
+film2.py's dip between shots used to start at pure black for 0.07 s (about one frame at 30 fps), so check_animation flagged a single dark frame ("flash") on shot changes (Three Zips P4 f226). Now 0.12 s, eased, bottoming at 30% brightness: reads as a cut, never a blink. Re-render of Three Zips P4: FLASHES none. Also run.py's "Did you mean" now lists `ONLY=<slug> PART=<n>` once each.

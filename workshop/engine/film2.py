@@ -401,7 +401,9 @@ def frame_at(story, P, total, t, fi):
     fr = boil(fr, fi)
     fr = whip(fr, story, P, seg, tl, t, total)
     if sh.get("flash") and tl < 0.2 and t < total: fr = fr + (1 - tl / 0.2) * 0.85
-    if t < total and tl < 0.07 and seg is not P[0]: fr = fr * (tl / 0.07)  # quick dip between shots
+    # 2026-12-19 08:50: the 0.07 s dip started at pure black and lasted ~1 frame at 30 fps, so check_animation saw a
+    # single dark frame ("flash") on shot changes. Now a 0.12 s eased dip that bottoms at 30%: reads as a cut, never a blink.
+    if t < total and tl < 0.12 and seg is not P[0]: fr = fr * (0.3 + 0.7 * (tl / 0.12) ** 0.8)  # quick dip between shots
     if beatdip is not None and t < total: fr = fr * (0.35 + 0.65 * beatdip)  # softer dip on auto-cut beats
     fr = finish(fr, fi, fx if t < total else [], tl, t)
     out = Image.fromarray((np.clip(fr, 0, 1) * 255).astype(np.uint8))
