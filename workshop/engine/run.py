@@ -69,6 +69,19 @@ for S in STORIES:
                 _seen.add(sh.get("scene")); (lint if os.environ.get("DRY") else stop).append("shot %d: scene %r is not in noir.SCENES (build it first)" % (i, sh.get("scene")))
             for n in sh.get("sfx", []) or []:
                 if _sfx and n not in _sfx: lint.append("shot %d: sfx %r is not a sound.py effect (it would play nothing)" % (i, n))
+    # 2026-12-19 01:40 UTC: vote lint. The spoken vote (last shot), the caption's line 1 and so the first comment must offer the
+    # SAME two options, or comment tallies split across words nobody was offered. Checks captions/<slug>-part<N>.txt line 1.
+    _cap = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "captions", "%s-part%s.txt" % (S["slug"], S.get("part", 1)))
+    if os.path.exists(_cap):
+        _m = _re.match(r"Comment one word:\s*(.+?)\s+or\s+(.+?)\.", open(_cap).readline().strip())
+        _last = voice.clean(sh_[-1].get("text", "") or "").lower()
+        if not _m: lint.append("caption line 1 is not 'Comment one word: X or Y.' (%s)" % os.path.basename(_cap))
+        else:
+            for _opt in _m.groups():
+                _ws = [w for w in _re.findall(r"[a-z']+", _opt.lower())]
+                if not all(w in _last for w in _ws):
+                    lint.append("vote option %r from the caption is not in the spoken last line %r" % (_opt, sh_[-1].get("text")))
+    elif os.environ.get("DRY"): lint.append("no caption yet at captions/%s" % os.path.basename(_cap))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
