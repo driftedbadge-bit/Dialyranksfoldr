@@ -1285,3 +1285,6 @@
 - ENGINE: slot.py BACKLOG (lists pending videos with file/caption/HELD/SHELVED checks + backlog cap). README "slot.py BACKLOG".
 - No render: backlog full (Three Zips P4 ready + Longest Night HELD). Trend scan (trends.md 09:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/54-three-zips-part4.mp4 at the first run after ~10:20 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Santa's Note #48 prepped (render Dec 22-23). Next Story: first run after 18:00 UTC (8 AM HST).
+
+- 2026-12-19 10:31 UTC | Instagram | REEL | Three Zips Part 4 | videos/54-three-zips-part4.mp4 raw@042892c | media 17960744844312283, is_ai_generated false, thumb_offset 1500 | first comment 18395673919231429
+- 2026-12-19 10:32 UTC | YouTube | UPLOAD | Three Zips Part 4 | hYY4QUcf6PA public cat 24, title "Don't answer Dad. The thing outside answered first #shorts"
