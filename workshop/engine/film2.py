@@ -258,6 +258,9 @@ def icon(d, kind, cx, cy, s, col=WHITE):
     elif kind == "candle":  # candle with a flame (blow it out)
         d.rectangle((cx - 9 * s, cy - 6 * s, cx + 9 * s, cy + 34 * s), fill=col)
         d.ellipse((cx - 9 * s, cy - 36 * s, cx + 9 * s, cy - 10 * s), outline=col, width=int(5 * s))
+    elif kind == "shade":   # 2026-12-20 (Palm Circles P2): airplane window with its shade pulled half down
+        d.rounded_rectangle((cx - 24 * s, cy - 34 * s, cx + 24 * s, cy + 34 * s), int(16 * s), outline=col, width=int(6 * s))
+        d.rounded_rectangle((cx - 24 * s, cy - 34 * s, cx + 24 * s, cy + 2 * s), int(12 * s), fill=col)
     elif kind == "check":   # tick mark (yes / got it)
         d.line([(cx - 32 * s, cy + 2 * s), (cx - 8 * s, cy + 26 * s), (cx + 34 * s, cy - 26 * s)], fill=col, width=int(11 * s), joint="curve")
     elif kind == "cross":   # X (no / missed it)

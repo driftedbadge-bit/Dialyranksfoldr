@@ -1897,4 +1897,31 @@ PALM = dict(
              p=dict(arm=1, grip=0.45), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM]
+# 62 Palm Circles, Part 2 (2026-12-20 06:30 UTC, made on the user's handed-over task while posting is paused). Part 1 = 1,889 IG
+# views / 13.3 s avg in ~5 h (our fastest Reel start) + 96 YouTube views. Vote: LET IT HOLD 1-0 (IG @dareallbabyray; no YouTube
+# votes). You let it hold; it's cold but gentle, like Mom's; she never wakes. Then the wing strobe blinks and a long grey face is
+# pressed to the OUTSIDE of the window: its arm goes into the wall, down to your seat. In Mom's voice: "Don't let go, sweetie.
+# It's a long way down." New planeseat param `wing` (face on the glass pulses with the strobe), new vote icon `shade`.
+# Vote PULL THE SHADE / CALL BUTTON (new choice, not wake Mom again). Loops to the Part 1 hook framing (your hand in its grip).
+PALM2 = dict(
+    slug="62-palm-circles", part=2, style="noir", title="Palm Circles, Part 2", series="PALM CIRCLES, PART 2", amb="plane", amb_map=True, end=3.0,
+    choice=(("PULL THE SHADE", "shade"), ("CALL BUTTON", "bell")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment pull the shade, or call button. Follow for Part 3.",
+    shots=[
+        dict(scene="planeseat", hook="You let it hold your hand. Now it won't let go.", card="IT WON'T LET GO",
+             cam=[1.3, 1.38, 0.52, 0.68], keep=PS_KEEP, sfx=["cloth"], p=dict(arm=1, grip=0.45, lamp=0.9)),
+        dict(scene="planeseat", text="You voted *let it hold.* So I didn't pull away.", cam=[1.8, 1.95, 0.6, 0.8], p=dict(arm=1, grip=0.45, lamp=0.9)),
+        dict(scene="planeseat", text="Its fingers were cold... but gentle. Just like Mom's.", cam=[1.5, 1.65, 0.62, 0.76], sfx=["cloth"], p=dict(arm=1, grip=[0.3, 0.45], lamp=0.9)),
+        dict(scene="planeseat", text="Mom never woke up. Her hands stayed in her lap.", cam=[2.2, 2.4, 0.37, 0.68], p=dict(arm=1, grip=0.45, lamp=0.9)),
+        dict(scene="planeseat", text="Then the wing light blinked...", cam=[2.2, 2.4, 0.18, 0.31], p=dict(arm=1, grip=0.45, lamp=0.88)),
+        dict(scene="planeseat", text="A long grey face was pressed to the *window.*", cam=[2.3, 2.5, 0.18, 0.31], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(arm=1, grip=0.45, wing=[0.2, 1], lamp=0.85)),
+        dict(scene="planeseat", text="Its arm goes into the wall... all the way down to my seat.", cam=[1.2, 1.32, 0.38, 0.6], fx=["red"], sfx=["cloth"],
+             p=dict(arm=1, grip=0.45, wing=1, lamp=0.85)),
+        dict(scene="planeseat", say="Don't let go, sweetie. It's a long way down.", voice="mom", cam=[1.9, 2.05, 0.62, 0.8], fx=["red"],
+             p=dict(arm=1, grip=0.45, wing=1, lamp=0.85)),
+        dict(scene="planeseat", text="Pull the shade... or press the call button?", cam=[1.3, 1.34, 0.52, 0.68], keep=PS_KEEP, fx=["red"],
+             p=dict(arm=1, grip=0.45, wing=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2]

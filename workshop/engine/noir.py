@@ -7752,11 +7752,36 @@ def _ps_thing(img, P, t):
     shapes(img, lambda d: [d.ellipse((x - 7, y - 6, x + 7, y + 6), fill=(40, 38, 46, 255)) for x, y in tips], blur=0.6)
     add_layer(img, lambda d: [d.line((wx + 30, wy - 30 + 20 * i, x, y), fill=(255, 200, 140), width=3) for i, (x, y) in enumerate(tips)], 0.25, blur=2)
 
+def _ps_wing(img, P, t):
+    """wing 0..1 (Palm Circles P2): a long grey face pressed to the OUTSIDE of the window glass. Barely there in the dark, it
+    jumps out on each wing-strobe double blink (same 1.4 s clock as _ps_window), so the reveal pulses with the light."""
+    w = P.get("wing", 0.0)
+    if w < 0.01: return
+    x0, y0, x1, y1 = PS_WIN
+    ph = t % 1.4; b = math.exp(-((ph - 0.05) / 0.05) ** 2) + 0.7 * math.exp(-((ph - 0.22) / 0.05) ** 2)
+    a = w * (0.45 + 0.55 * min(1.0, b))
+    cx, cy = (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 40      # high in the glass so both eyes clear Mom's headrest
+    if "wm" not in _PS_CACHE:   # only the glass shows it: window oval minus Mom's headrest (which is inside the cabin, in front)
+        m = Image.new("L", (CW, CH), 0); dm = ImageDraw.Draw(m)
+        dm.rounded_rectangle((x0 + 2, y0 + 2, x1 - 2, y1 - 2), 84, fill=255); dm.rounded_rectangle((170, 470, 440, 590), 30, fill=0)
+        _PS_CACHE["wm"] = (np.asarray(m.filter(ImageFilter.GaussianBlur(2)), np.float32) / 255.0)[..., None]
+    base = img.copy()
+    shapes(img, lambda d: d.ellipse((cx - 66, cy - 150, cx + 66, cy + 150), fill=(150, 154, 168, 255)), alpha=a, blur=4)   # long face
+    shapes(img, lambda d: d.ellipse((cx - 50, cy - 120, cx + 50, cy + 80), fill=(178, 182, 196, 255)), alpha=a * 0.6, blur=10)   # pressed flat (paler)
+    for ox in (-26, 26):
+        shapes(img, lambda d, ox=ox: d.ellipse((cx + ox - 19, cy - 52, cx + ox + 19, cy - 2), fill=(12, 12, 16, 255)), alpha=a, blur=2)   # eye hollows
+        glow(img, cx + ox, cy - 24, 5, (230, 236, 255), 1.2 * a)                                                                        # pinpoint eyes
+    shapes(img, lambda d: d.line((cx - 30, cy + 74, cx + 30, cy + 80), fill=(30, 28, 34, 255), width=6), alpha=a, blur=1.5)           # slit mouth
+    shapes(img, lambda d: [d.ellipse((cx + ox - 26, cy + 120, cx + ox + 26, cy + 148), fill=(120, 124, 136, 255)) for ox in (-40, 40)], alpha=a * 0.8, blur=5)   # breath fog / chin on the glass
+    img[:] = base + (img - base) * _PS_CACHE["wm"]
+    add_layer(img, lambda d: d.rounded_rectangle((x0, y0, x1, y1), 86, outline=(200, 210, 240), width=6), 0.25 * a * min(1.0, b), blur=4)   # glass rim catches the strobe
+
 def sc_planeseat(P, t):
     """Overnight flight, from your seat. Params: trace (fingertip circles), arm, grip, still (Mom stops breathing), lamp."""
     img = _ps_static().copy()
     lv = P.get("lamp", 1.0) * (0.98 + 0.02 * math.sin(t * 3.1))
     _ps_window(img, t)
+    _ps_wing(img, P, t)
     _ps_screen(img, t)
     # the reading-light cone: from the panel down over Mom's lap and your palm (the ONE source)
     lx, ly = PS_LAMP
