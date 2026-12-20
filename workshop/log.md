@@ -1423,3 +1423,6 @@
 - ENGINE: slot.py now reads `| STORY (morning slot) |` lines (it falsely said a Story was DUE). README "Grandpa's real folded hands + slot.py Story lines".
 - Trend scan (trends.md 00:40): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog): 1) videos/62-palm-circles-part1.mp4 at the first run after ~01:21 UTC; 2) videos/46-longest-night-part1.mp4 HELD for Dec 20-21. Prepped: Pocket Watch #61, Santa's Note #48 (Dec 22-23). Next Story: first run after 04:00 UTC.
+
+- 2026-12-20 01:31 UTC | Instagram | REEL | Palm Circles Part 1 | videos/62-palm-circles-part1.mp4 raw@bee0545 | media 18121915990997215, is_ai_generated false, thumb_offset 1500 | first comment 18120851588168142
+- 2026-12-20 01:33 UTC | YouTube | UPLOAD | Palm Circles Part 1 | fsofiGXfX38 public cat 24, title "Only Mom draws circles on your palm. She's asleep #shorts"
