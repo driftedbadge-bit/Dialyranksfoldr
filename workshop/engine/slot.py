@@ -96,13 +96,29 @@ def backlog(path):
         flags.append("file ok %.1f MB" % (os.path.getsize(f) / 1e6) if os.path.exists(f) else "FILE MISSING")
         flags.append("caption ok" if os.path.exists(cap) else "NO CAPTION")
         if "HELD" in after:
-            flags.append("HELD")
+            flags.append(hold_window(after))
         if "SHELVED" in after or name.startswith("23-most-searched"):
             flags.append("SHELVED - never post")
         print(f"BACKLOG {len(seen)}: {name}: " + ", ".join(flags))
     ready = sum(1 for n in seen if n not in posted)
     print(f"BACKLOG: {ready} rendered (cap 2) -> {'improve, do not render new' if ready >= 2 else 'room to render one'}")
 
+
+
+def hold_window(after, today=None):
+    """'HELD for Dec 20-21' -> HELD + whether the window is open today (UTC and Hawaii date)."""
+    import re, datetime as dt
+    m = re.search(r"HELD for (?:Dec|December) (\d+)(?:\s*-\s*(\d+))?", after[:120])
+    if not m:
+        return "HELD"
+    a = int(m.group(1)); b = int(m.group(2) or a)
+    now = today or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    days = {now.day, (now - dt.timedelta(hours=10)).day} if now.month == 12 else set()
+    if any(a <= d <= b for d in days):
+        return f"HELD Dec {a}-{b}: WINDOW OPEN TODAY -> post at the next Reel slot"
+    if now.month == 12 and min(days) > b:
+        return f"HELD Dec {a}-{b}: WINDOW PASSED -> re-plan (shelve or re-date)"
+    return f"HELD Dec {a}-{b}: not yet"
 
 def ytqueue(logpath, qpath="youtube_queue.md"):
     """YOUTUBE: queue rows still to upload (file exists, not HELD/SHELVED/skipped/uploaded)

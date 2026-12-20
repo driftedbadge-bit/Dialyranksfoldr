@@ -897,3 +897,8 @@ Also: eyescheck SAME gets "til" -> "till" (whisper's spelling, same sound; first
 ## Grandpa's real folded hands + slot.py Story lines (2026-12-20 00:29 run)
 - noir `pocketwatch` swap: Grandpa's REAL hands on his belly were a beige blob, so the twist didn't read. Now two flannel forearms + clasped hands (outline pass, interlaced finger bands with knuckle bumps, two thumbs on top, fire rim), faded in with the swap. Stills redone in projects/61-pocket-watch-part1/.
 - slot.py: the log line regex only matched `| STORY |`, so `| STORY (morning slot) |` lines were missed and slot.py said a Story was DUE when the window was already done. It now accepts any `REEL...`/`STORY...` label.
+
+## slot.py hold windows (2026-12-20 01:29 run)
+A backlog line like `videos/46-longest-night-part1.mp4 HELD for Dec 20-21` is now read as a date window (checked against both the
+UTC and the Hawaii date): "WINDOW OPEN TODAY -> post at the next Reel slot", "not yet", or "WINDOW PASSED -> re-plan". Seasonal
+Reels can no longer sit HELD past their date unnoticed. Write holds as `HELD for Dec A-B` so slot.py can parse them.

@@ -312,3 +312,6 @@
 
 ## 2026-12-20 00:40 UTC scan
 - virlo horror-storytelling page still shows the July outliers (stale copy); "relatable setup that escalates into horror" + creepypasta narration still the rising themes = our shape. Web searches (solstice / winter horror shorts, nosleep this week): nothing new or early. No new premise; Longest Night (solstice Dec 21) stays held for today/tomorrow.
+
+## 2026-12-20 01:40 UTC scan
+- WebSearch (viral horror story shorts December; nosleep Christmas Eve family tradition): same evergreen set (TIME scary TikTok, virlo horror board, bloody-disgusting viral shorts, shortoftheweek Shorts horror auteur, startups.co.uk December list, hooked.so, flowshorts). No new early premise. Seasonal premise idea for Dec 24 (fits the winning shape): Dad reads the same Christmas Eve poem at your bedside every year; tonight he's asleep downstairs and the reading continues from the hall, one line ahead (poem = public-domain 1823 text, quote only a line or two). Score 7/10 fit, low competition, safe. Sources: https://folklore.usc.edu/?p=86361 https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://startups.co.uk/news/social-media-trends-december-2026/
