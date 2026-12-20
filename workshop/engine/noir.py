@@ -7417,7 +7417,24 @@ def _pw_grandpa(img, P, t):
     add_layer(img, lambda d: d.arc((hx - 62, hy - 74, hx + 62, hy + 70), 110, 230, fill=(255, 130, 50), width=6), 0.5, blur=4)   # fire rim (fire is left)
     # his REAL hands (appear at the 'swap' reveal): folded on his belly
     if se > 0.01:
-        shapes(img, lambda d: (d.ellipse((660, 930, 740, 980), fill=(162, 120, 100, 255)), d.ellipse((700, 944, 780, 992), fill=(150, 110, 92, 255))), alpha=se, blur=1.5)
+        # 2026-12-20 00:29: the stills showed a beige blob, so the twist ("the hand on the watch isn't his") didn't read. Now two
+        # flannel forearms come in from his sides and end in clearly folded hands: dark outline, interlaced finger bands with
+        # knuckle bumps, two thumbs resting on top, and a warm fire rim on the left edge.
+        def _folded(d):
+            sk, sh, ol_ = (170, 126, 104, 255), (128, 92, 76, 255), (26, 16, 16, 255)
+            d.line((610, 900, 668, 950), fill=(92, 26, 24, 255), width=40)                  # left flannel forearm
+            d.line((820, 905, 772, 954), fill=(84, 24, 22, 255), width=40)                  # right flannel forearm
+            d.rounded_rectangle((652, 922, 790, 996), 30, fill=ol_)                         # outline pass
+            d.rounded_rectangle((658, 928, 784, 990), 26, fill=sk)                          # the clasped hands
+            for k in range(4):                                                              # interlaced finger bands
+                y = 940 + k * 12
+                d.line((672, y, 770, y + 2), fill=sh, width=3)
+                for x in (684 + 24 * k % 48, 732 + 24 * k % 48):                            # knuckle bumps, alternating
+                    d.ellipse((x - 7, y - 6, x + 7, y + 4), fill=(186, 140, 116, 255))
+            d.line((690, 930, 722, 920), fill=ol_, width=16); d.line((690, 930, 722, 920), fill=sk, width=10)   # thumbs on top
+            d.line((752, 930, 724, 921), fill=ol_, width=16); d.line((752, 930, 724, 921), fill=sk, width=10)
+        shapes(img, _folded, alpha=se, blur=1.2)
+        add_layer(img, lambda d: d.arc((652, 922, 790, 996), 120, 240, fill=(255, 140, 60), width=5), 0.45 * se, blur=3)
     # the arm over the armrest
     shapes(img, lambda d: d.line((640, 840, 560, 960, 515, 1040), fill=(100, 28, 26, 255), width=46, joint="curve"), blur=2)
     hx2, hy2 = PW_HAND

@@ -13,7 +13,7 @@ Usage: python3 engine/slot.py [log.md]
 """
 import re, sys, datetime as dt
 
-LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC \| Instagram \| (REEL|STORY) \|")
+LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC \| Instagram \| (REEL|STORY)\b[^|]*\|")
 GAP_MIN = 170
 STORY_UTC_HOURS = (4, 18)  # 18:00 HST and 08:00 HST
 

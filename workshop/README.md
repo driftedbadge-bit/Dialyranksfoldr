@@ -893,3 +893,7 @@ mispronunciations and wrong words for ~35 s instead of a 15-min re-render. LIMIT
 "then a squeeze" passes here, so that miss came from the MIX (sfx/ambience over the word), not the voice -> eyescheck on the
 final mp4 stays mandatory; if hearcheck passes but eyescheck fails, lower the sfx/amb under that word instead of rewording.
 Also: eyescheck SAME gets "til" -> "till" (whisper's spelling, same sound; first hearcheck on Pocket Watch flagged it).
+
+## Grandpa's real folded hands + slot.py Story lines (2026-12-20 00:29 run)
+- noir `pocketwatch` swap: Grandpa's REAL hands on his belly were a beige blob, so the twist didn't read. Now two flannel forearms + clasped hands (outline pass, interlaced finger bands with knuckle bumps, two thumbs on top, fire rim), faded in with the swap. Stills redone in projects/61-pocket-watch-part1/.
+- slot.py: the log line regex only matched `| STORY |`, so `| STORY (morning slot) |` lines were missed and slot.py said a Story was DUE when the window was already done. It now accepts any `REEL...`/`STORY...` label.
