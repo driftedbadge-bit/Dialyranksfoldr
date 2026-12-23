@@ -1023,3 +1023,9 @@ share one shape: one long sentence + an ALL-CAPS vote line ("caps-shout" tell). 
 casual turn ("Problem is," / "Funny thing is,") and one concrete detail (a time like 9:40 or 12:01), vote words in normal case inside a
 question, then "Drop one word. Part 2 goes with whatever wins." Vary the casual turn per post (never repeat a line). Run it when writing the
 first-comment draft at prep time, not at posting.
+
+## Render progress lines (2026-12-23 21:29 run)
+- film2.render prints `<slug> frame i/N (pct%) Ns elapsed, ETA Ns` every 5 s of video (flushed), so `nohup run.py OUT > OUT/render.log`
+  can be polled while it runs (the 17:29 line-buffering fix alone left render.log empty until the end: nothing was printed per frame).
+  Use `tail -1 OUT/render.log` instead of watching the .v.tmp.mp4 grow. Xmasbed (#71) renders slowly (~25+ min for 40 s): many
+  per-bulb glows per frame; reuse its stills for checks rather than re-rendering.

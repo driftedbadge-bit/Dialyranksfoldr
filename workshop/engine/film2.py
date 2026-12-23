@@ -9,7 +9,7 @@ Story format (same dict as v1, with style="noir"):
          sfx=["knock","sting","riser","buzz","steps"]; p=dict(scene params, numbers or [from, to] pairs); hold=extra seconds)
   choice=(("WORD", icon), ("WORD", icon)) or 4 options for the A-D grid.
 """
-import math, os, re, subprocess
+import math, os, re, subprocess, time
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -460,8 +460,13 @@ def render(story, out, stills=None):
         import shutil; shutil.copy(out + ".mp4", vt)
     else:
         p = encoder(vt)
-        for i in range(int(total * FPS)):
+        n = int(total * FPS); t0 = time.time()
+        for i in range(n):
             p.stdin.write(frame_at(story, P, total_story, i / FPS, i).tobytes())
+            if i and i % (FPS * 5) == 0:   # progress every 5 s of video so a background render.log can be polled (2026-12-23)
+                el = time.time() - t0
+                print("  %s frame %d/%d (%d%%) %.0fs elapsed, ETA %.0fs" % (story["slug"], i, n, 100 * i // n, el, el * (n - i) / i),
+                      flush=True)
         p.stdin.close(); assert p.wait() == 0
     ev = []
     for s in P:
