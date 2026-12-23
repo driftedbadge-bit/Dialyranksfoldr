@@ -327,3 +327,6 @@
 
 ## 2026-12-23 07:45 UTC scan
 - WebSearch (Christmas morning scary story shorts trend): same evergreen set (morbidlybeautiful holiday horror shorts, dreadcentral Creepy Christmas Fest, startups.co.uk December list, bloody-disgusting monthly shorts). One viral holiday item = parents' "Grinch break-in" prank videos (criticized for scaring kids): NOT for us (real-kid prank, backlash). No new early premise. Calendar -> Christmas morning story: Spider Fingers #64 (Grandma's wake-up ritual), post Dec 25 UTC. Sources: https://morbidlybeautiful.com/twenty-frightfully-fun-holiday-horror-shorts/ https://www.aol.com/mean-parents-slammed-traumatizing-kids-120738108.html https://startups.co.uk/news/social-media-trends-december-2026/
+
+## 2026-12-23 08:40 UTC scan
+- WebSearch (viral scary story shorts this week; New Year's Eve horror POV): same evergreen set (bloody-disgusting viral shorts, TIME scary TikTok, virlo horror board, startups.co.uk December list, hooked.so); NYE results are movie lists only. No new early premise. Plan stays: NYE story Dec 30-31 (midnight countdown as the family ritual).
