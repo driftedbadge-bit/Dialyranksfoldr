@@ -83,3 +83,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 74 | Snug as a Bug Part 1 (horror, Instagram 2026-12-23 11:30 UTC, media 18086329889713612) | videos/65-snug-bug-part1.mp4 | uploaded: xk8n1xFFjKk (2026-12-23 ~11:31 UTC, public, cat 24) |
 | 75 | Hull Knock Part 1 (horror, Instagram 2026-12-23 14:31 UTC, media 18119048054181184) | videos/66-hull-knock-part1.mp4 | uploaded: 2A_V0OgfbkM (2026-12-23 ~14:32 UTC, public, cat 24) |
 | 76 | Treehouse Bell Part 1 (horror, Instagram 2026-12-23 17:31 UTC, media 17923539990539574) | videos/67-treehouse-bell-part1.mp4 | uploaded: _2HRzpxCITk (2026-12-23 ~17:32 UTC, public, cat 24) |
+| 77 | Skylight Part 1 (horror, Instagram 2026-12-23 20:31 UTC, media 17874015375658173) | videos/68-skylight-part1.mp4 | uploaded: 1xFZxG-9Dyo (2026-12-23 ~20:33 UTC, public, cat 24) |
