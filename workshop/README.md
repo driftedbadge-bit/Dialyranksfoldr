@@ -905,3 +905,14 @@ Reels can no longer sit HELD past their date unnoticed. Write holds as `HELD for
 
 ## Muffled voice: lines from under the bed / behind a door (2026-12-23 05:29 run, The Last Line #63)
 `voice.muffled(a, depth=1.0)`: 2-pole low-pass ~1.6 kHz (wood/mattress eat the highs), +4 dB body bump at 250 Hz, 90 Hz high-pass, a dark 7 ms early reflection (floor gap). No hiss, no band-pass (that is `radio`). In a story: a `say=` shot with `muffle=True` (or `muffle=0.6` to blend). film2 and hearcheck both apply it, so the pre-render whisper check hears the filtered line. Test: Dad's "One more tap, kiddo. Then you sleep down here." transcribed word-perfect dry AND muffled (whisper small.en).
+
+## Bedtimebook scene + nosetap sfx (Reel 63 The Last Line, 2026-12-23)
+- noir `bedtimebook`: your bedroom on Christmas Eve from the pillow; tabletop tree on the nightstand = the one light; Dad asleep in a green
+  armchair with the poem book face-down on his chest (rides the breath). Params: words (poem lines glow up out of the under-bed dark),
+  line (0 "not a creature was stirring" / 1 "and to all a good night"), finger (grey hand grips the quilt edge, foreshortened index finger
+  unfolds toward the lens: dip, overshoot, settle), tap (shot-local s of the nose tap: pull back, lunge, defocus, pale ring; use 0.47 with
+  sfx `nosetap`), still, lamp, book.
+- sfx `nosetap` (one tap at +0.45 s) / `nosetap2` (+0.45 / +0.75): close skin thump 150 Hz + band-limited skin click, no hiss.
+- LESSON (render 1): IN-WORLD TEXT must stay out of film2's caption band (CAP_Y 1180 of 1920 = 61%, say text ~57-66%). eyescheck's CLIP /
+  overlap warnings caught poem lines under the subtitles and clipped by a 2.1x close-up. Keep diegetic text in the bottom 25% of the frame
+  (or above the hook card), and drop it from close-ups.

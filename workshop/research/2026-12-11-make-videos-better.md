@@ -95,3 +95,7 @@ report() with phone check + spectrogram; voice.py radio hiss band-limited; AUDIO
 
 ## Added 2026-12-11 16:35 UTC (shortsfast format guide, checked Dec 6 2026)
 - Repetition with one break: keep the same framing/layout for 3+ beats so a single change carries the scare (Monthly Photo already does this; use it in the Christmas loop idea). Give each discovery its own beat, never two in one shot. Make the changed detail big (enlarge numerals/objects) if a phone test would miss it. Source: https://shortsfast.com/blog/original-horror-stories-youtube-channels-best-examples-by-format/
+
+## 2026-12-23 add: YouTube "inauthentic content" (July 16 2026) and our template risk
+- Not monetized in YPP: generic/repetitive/template uploads with little variation; content built to be distressing to chase views; AI personas on health/finance/legal. Enforced at channel level from recent uploads. YouTube's stated test: a real narrative arc and visible creative variation, not the AI label.
+- For us: keep every Reel a distinct story (new location, monster, twist, look - already the rule) AND rotate the hook formula and story structure; don't run the same "Only X... X's asleep" hook more than 2 in a row (hookvariety.py already flags 3rd-in-a-row; treat 2 as the soft cap). Source: https://hackernoon.com/youtubes-ai-slop-crackdown-cant-tell-a-directed-ai-film-from-a-bot-farm

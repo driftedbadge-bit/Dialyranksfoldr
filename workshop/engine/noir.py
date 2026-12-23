@@ -7919,7 +7919,9 @@ def _bb_words(img, P, t):
     gx, gy = BB_GAP
     ph = (t * 0.13) % 1.0                                       # the two lines drift up together as one block, then fade
     for i, s in enumerate(txt):
-        y = gy - 70 - ph * 300 + i * 62; x = gx - 300 + 22 * i + 16 * math.sin(t * 0.8 + i)
+        # 06:29 render 1: drifting 300 px up put the lines into film2's caption band (CAP_Y) and the say text -> a short 120 px drift
+        # (scene y 1180..1408) that, with the story's wide cams (zoom <= 1.45, cy 0.52-0.56), always lands below the captions
+        y = gy - 90 - ph * 120 + i * 62; x = gx - 300 + 22 * i + 16 * math.sin(t * 0.8 + i)
         a = w * min(1, math.sin(math.pi * ph) * 1.6)
         add_layer(img, lambda d, s=s, x=x, y=y: d.text((x, y), s, font=f, fill=(255, 216, 150)), 0.95 * a, blur=0.6)
         add_layer(img, lambda d, s=s, x=x, y=y: d.text((x, y), s, font=f, fill=(255, 170, 90)), 0.5 * a, blur=8)
