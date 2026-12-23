@@ -1987,7 +1987,7 @@ SNUG = dict(
              cam=[1.3, 1.38, 0.5, 0.66], keep=TB_KEEP, sfx=["cloth"], p=dict(tuck=[0.35, 0.6])),
         dict(scene="tuckbed", text="Every night, Mom tucks my feet in. Three pats. Snug as a bug.", cam=[1.45, 1.55, 0.64, 0.46], sfx=["pat3_slow"], p=dict()),
         dict(scene="tuckbed", text="Three ten. My blanket pulls tight.", cam=[1.8, 1.95, 0.5, 0.56], sfx=["cloth"], p=dict(tuck=[0.0, 0.7], lamp=0.9)),
-        dict(scene="tuckbed", text="Pat... pat... pat.", cam=[1.55, 1.68, 0.5, 0.5], sfx=["pat3"], p=dict(pat=1, tuck=0.7, lamp=0.88)),
+        dict(scene="tuckbed", text="Three pats... on my feet.", cam=[1.55, 1.68, 0.5, 0.5], sfx=["pat3"], p=dict(pat=1, tuck=0.7, lamp=0.88)),
         dict(scene="tuckbed", text="But both of Mom's hands are on me.", cam=[1.5, 1.65, 0.68, 0.88], p=dict(tuck=0.7, lamp=0.88)),
         dict(scene="tuckbed", text="Grey fingers... tucking the corners.", cam=[1.7, 1.9, 0.5, 0.53], flash=True, fx=["shake"], sfx=["sting", "cloth"],
              p=dict(tuck=[0.7, 1.0], lamp=0.85, still=1)),
