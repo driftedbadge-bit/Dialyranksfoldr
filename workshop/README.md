@@ -902,3 +902,6 @@ Also: eyescheck SAME gets "til" -> "till" (whisper's spelling, same sound; first
 A backlog line like `videos/46-longest-night-part1.mp4 HELD for Dec 20-21` is now read as a date window (checked against both the
 UTC and the Hawaii date): "WINDOW OPEN TODAY -> post at the next Reel slot", "not yet", or "WINDOW PASSED -> re-plan". Seasonal
 Reels can no longer sit HELD past their date unnoticed. Write holds as `HELD for Dec A-B` so slot.py can parse them.
+
+## Muffled voice: lines from under the bed / behind a door (2026-12-23 05:29 run, The Last Line #63)
+`voice.muffled(a, depth=1.0)`: 2-pole low-pass ~1.6 kHz (wood/mattress eat the highs), +4 dB body bump at 250 Hz, 90 Hz high-pass, a dark 7 ms early reflection (floor gap). No hiss, no band-pass (that is `radio`). In a story: a `say=` shot with `muffle=True` (or `muffle=0.6` to blend). film2 and hearcheck both apply it, so the pre-render whisper check hears the filtered line. Test: Dad's "One more tap, kiddo. Then you sleep down here." transcribed word-perfect dry AND muffled (whisper small.en).

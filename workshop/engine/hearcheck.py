@@ -33,7 +33,10 @@ def main():
             t = sh.get(k)
             if not t: continue
             if k == "hook": a = voice.speak(t, "narrator", voice.HOOK_SPEED)
-            elif k == "say": a = voice.speak(t, sh.get("voice", "monster"))
+            elif k == "say":
+                a = voice.speak(t, sh.get("voice", "monster"))
+                if sh.get("radio"): a = voice.radio(a)
+                if sh.get("muffle"): a = voice.muffled(a, 1.0 if sh["muffle"] is True else float(sh["muffle"]))
             else:
                 # film2 reads the part after a "..." slower (REVEAL_SPEED); do the same so whisper hears that delivery
                 parts = [p for p in re.split(r"\.\.\.|…", t) if p.strip()]

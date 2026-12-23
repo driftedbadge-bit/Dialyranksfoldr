@@ -397,3 +397,19 @@ def radio(a, seed=3):
     H = _np.fft.rfft(hz) / (1 + (500 / _np.maximum(f, 1)) ** 4) / (1 + (f / 3200) ** 4)
     y += _np.fft.irfft(H, n)
     return y / (_np.abs(y).max() or 1) * 0.8
+
+def muffled(a, depth=1.0):
+    """A line heard from UNDER the bed / behind a door (2026-12-23 05:29, The Last Line #63): no radio band, no hiss. Wood and
+    mattress eat the highs (gentle 2-pole low-pass ~1.6 kHz), a little low-mid body boost (~250 Hz, the box resonance), and a
+    short dark early reflection 7 ms (the floor gap). Keeps 300-1500 Hz intact so whisper/eyescheck still hear every word.
+    depth 0..1 blends dry -> muffled. Used by film2 for say= shots with muffle=True (or muffle=0.6)."""
+    import numpy as _np
+    n = len(a); f = _np.fft.rfftfreq(n, 1 / SR); X = _np.fft.rfft(a)
+    lp = 1 / (1 + (f / 1600) ** 4) ** 0.5
+    body = 1 + 0.6 * _np.exp(-((f - 250) / 120) ** 2)
+    hp = 1 / (1 + (90 / _np.maximum(f, 1)) ** 4) ** 0.5
+    y = _np.fft.irfft(X * lp * body * hp, n)
+    d = int(0.007 * SR); r = _np.zeros(n); r[d:] = y[:-d] * 0.35 if d < n else 0
+    y = y + r
+    y = depth * y / (_np.abs(y).max() or 1) + (1 - depth) * a / (_np.abs(a).max() or 1)
+    return y / (_np.abs(y).max() or 1) * 0.8

@@ -81,6 +81,7 @@ def plan(story):
         if "say" in sh:
             a = voice.speak(sh["say"], sh.get("voice", "monster"))   # voice="mom" for a real person's line (not the copy)
             if sh.get("radio"): a = voice.radio(a)     # line heard through a walkie-talkie / phone speaker
+            if sh.get("muffle"): a = voice.muffled(a, 1.0 if sh["muffle"] is True else float(sh["muffle"]))   # from under the bed / behind a door
             d = 0.2 + len(a) / voice.SR + 0.35
             clips.append((t + 0.2, a)); P.append(dict(st=t, dur=d + sh.get("hold", 0.2), sh=sh, words=[], kind="say")); t += d + sh.get("hold", 0.2); continue
         # Human-sounding read (2026-12-10, user: "make the voice sound like a person made it"): the whole shot is spoken as ONE
