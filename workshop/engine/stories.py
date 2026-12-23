@@ -1924,4 +1924,29 @@ PALM2 = dict(
              p=dict(arm=1, grip=0.45, wing=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2]
+# 63 The Last Line, Part 1 (2026-12-23 06:29 run; Christmas Eve seasonal, post Dec 24 UTC). Dad's Christmas Eve ritual: he reads the
+# 1823 poem (public domain) from the armchair by your bed and taps your nose twice on the last line. Tonight he fell asleep mid-poem,
+# the book face-down on his chest. 2:40: the poem starts again in his voice from under the bed (muffled), skips to the last line;
+# a long grey finger rises over the quilt and taps your nose ONCE. New scene `bedtimebook` (tabletop tree = the one light), new sfx
+# `nosetap` / `nosetap2`. Hook only-knows 77.8 STRONG (hookvariety: dont-asleep-but would be a 3rd in a row).
+BB_KEEP = (330, 620, 860, 1400)   # Dad asleep with the book + the poem rising out of the under-bed dark
+LASTLINE = dict(
+    slug="63-last-line", part=1, style="noir", title="The Last Line", series="THE LAST LINE, PART 1", amb="bedroom", end=3.0,
+    choice=(("LET IT TAP", "tap"), ("WAKE DAD", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let it tap, or wake Dad. Follow for Part 2.",
+    shots=[
+        dict(scene="bedtimebook", hook="Only Dad reads me this poem. He's asleep.", card="DAD'S ASLEEP. WHO'S READING?",
+             cam=[1.3, 1.38, 0.6, 0.52], keep=BB_KEEP, p=dict(words=1, line=1)),
+        dict(scene="bedtimebook", text="Every Christmas Eve, on the last line, Dad taps my nose twice.", cam=[1.5, 1.65, 0.68, 0.5], sfx=["nosetap2"], p=dict()),
+        dict(scene="bedtimebook", text="Two forty. It starts again... under my bed.", cam=[1.5, 1.7, 0.62, 0.8], sfx=["snore"], p=dict(words=[0, 1], line=0, lamp=0.92)),
+        dict(scene="bedtimebook", text="Dad's voice. But his book's still on his chest.", cam=[2.1, 2.3, 0.72, 0.56], p=dict(words=1, line=0, lamp=0.92)),
+        dict(scene="bedtimebook", say="And to all... a good night.", voice="dad", muffle=True, cam=[1.6, 1.75, 0.6, 0.8], p=dict(words=1, line=1, lamp=0.9)),
+        dict(scene="bedtimebook", text="A long grey finger... rose over my quilt.", cam=[1.35, 1.5, 0.68, 0.74], flash=True, fx=["shake"], sfx=["sting", "cloth"],
+             p=dict(finger=[0.2, 1], still=1, lamp=0.88)),
+        dict(scene="bedtimebook", text="It tapped my nose. Once.", cam=[1.5, 1.7, 0.6, 0.66], fx=["red"], sfx=["nosetap"], p=dict(finger=1, tap=0.47, still=1, lamp=0.86)),
+        dict(scene="bedtimebook", say="One more tap, kiddo. Then you sleep down here.", voice="dad", muffle=True, cam=[1.4, 1.55, 0.7, 0.75], fx=["red"],
+             p=dict(finger=1, still=1, lamp=0.85)),
+        dict(scene="bedtimebook", text="Let it tap... or wake Dad?", cam=[1.3, 1.36, 0.6, 0.52], keep=BB_KEEP, fx=["red"], p=dict(words=1, line=1, finger=0.42), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE]

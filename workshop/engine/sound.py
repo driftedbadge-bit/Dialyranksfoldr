@@ -475,6 +475,14 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             a = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
             if a is not None: add(_bq(_bq(a[: int(0.4 * SR)], "lowpass", 3000), "lowpass", 3000), at + 2.0, 0.35)
             tt, e = env(0.18, 0.02, 14); add(np.sin(2 * np.pi * 120 * tt) * e, at + 2.02, 0.18)
+        elif name in ("nosetap", "nosetap2"):   # 2026-12-23 Reel 63 (The Last Line): a fingertip tapping the tip of your nose, right at
+            # the lens = a soft, close, dry contact: a short low skin thump (150 Hz, 70 ms) + a tiny band-passed skin click (900-2600 Hz,
+            # 3 low-pass stages so no hiss climbs to 12 kHz). nosetap = ONE tap at +0.45 s (noir bedtimebook tap=0.47 frame);
+            # nosetap2 = Dad's ritual, two taps at +0.45 / +0.75 s.
+            for off in ((0.45,) if name == "nosetap" else (0.45, 0.75)):
+                tt, e = env(0.07, 0.002, 45); add(np.sin(2 * np.pi * 150 * tt) * e, at + off, 0.42)
+                tt, e = env(0.03, 0.0005, 140)
+                add(_bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 900), "lowpass", 2600), "lowpass", 2600), "lowpass", 2600) * e * 2.0, at + off, 0.22)
         elif name == "brush":   # 2026-12-19 Reel 58 (Hairbrush): Mom's ritual = three long slow hairbrush strokes through hair
             # (bristle noise band-passed 1.2-5.5 kHz with a swell-and-fade envelope ~0.55 s each, 0.75 s apart, a slight pitch-up
             # of the band as the stroke speeds up), then two light wooden taps of the brush on the headboard (CC0 impactWood_light,

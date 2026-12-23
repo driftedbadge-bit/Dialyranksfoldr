@@ -7814,6 +7814,181 @@ SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "pe
 
           "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker, "pocketwatch": sc_pocketwatch, "planeseat": sc_planeseat}
 
+
+# ------------------------------------------------------------------ bedtimebook (2026-12-23, Reel 63 "The Last Line")
+# Your bedroom on Christmas Eve, seen from your pillow. ONE motivated source: a little tabletop Christmas tree on the nightstand
+# (warm multicolour bulbs, slow twinkle, one bulb dead) side-lighting Dad, asleep in the green armchair by your bed, the poem book
+# open face-down on his chest, rising and falling with his breath, both hands resting on it. Cold moonlight only on the frosted
+# window (snow drifting past). Foreground: your quilt, and on the right the dark gap between the mattress and the floor = under the
+# bed. Params: words (0..1 the poem's lines drift up out of the under-bed dark, glowing), line (0 = "not a creature was stirring",
+# 1 = "to all a good night"), finger (0..1 a long grey finger rises over the quilt edge: dip, overshoot, settle), tap (shot-local
+# second of the nose tap: the tip lunges at the lens; sfx 'nosetap' lands at shot start + 0.45 s -> use tap=0.47), still (Dad's
+# breath stops), lamp (tree level), book (0..1 the book slides a little: 'he's really asleep' proof stays on his chest).
+BB_TREE = (250, 760)      # tree tip
+BB_HEAD = (640, 700)
+BB_GAP = (700, 1390)      # mouth of the under-bed dark
+_BB_CACHE = {}
+
+def _bb_static():
+    if "s" in _BB_CACHE: return _BB_CACHE["s"]
+    img = canvas((20, 28, 52), (12, 16, 30))
+    rng = np.random.default_rng(63)
+    # star wallpaper (tiny five-dot stars, faint)
+    def stars(d):
+        for _ in range(70):
+            x, y = rng.uniform(0, CW), rng.uniform(0, 1120); r = rng.uniform(3, 6)
+            d.polygon([(x + r * math.cos(a), y + r * math.sin(a)) for a in [math.pi / 2 + k * 4 * math.pi / 5 for k in range(5)]], fill=(60, 70, 110, 255))
+    shapes(img, stars, alpha=0.55, blur=1.2)
+    # skirting + floor (wood, boards toward the window)
+    shapes(img, lambda d: d.rectangle((0, 1120, CW, 1150), fill=(34, 30, 40, 255)), blur=1)
+    shapes(img, lambda d: d.rectangle((0, 1150, CW, CH), fill=(30, 22, 20, 255)))
+    shapes(img, lambda d: [d.line((x, 1150, x * 1.6 - 270, CH), fill=(18, 13, 12, 255), width=3) for x in range(-200, CW + 300, 90)], alpha=0.6, blur=1.5)
+    # frosted window upper left (moon + snowy trees come from window())
+    window(img, 60, 230, 330, 640, 0.0, moon=0.8)
+    shapes(img, lambda d: (d.rectangle((52, 222, 338, 648), outline=(40, 44, 60, 255), width=12), d.line((195, 230, 195, 640), fill=(40, 44, 60, 255), width=8), d.line((60, 435, 330, 435), fill=(40, 44, 60, 255), width=8)), blur=1)
+    for cx, cy in ((60, 230), (330, 230), (60, 640), (330, 640)):   # frost creeping from the corners
+        glow(img, cx, cy, 70, (190, 210, 255), 0.22)
+    # nightstand (left of the chair) with a stack of books
+    shapes(img, lambda d: (d.rectangle((150, 900, 360, 1130), fill=(52, 36, 28, 255)), d.rectangle((140, 885, 370, 905), fill=(66, 46, 34, 255)), d.line((170, 1010, 340, 1010), fill=(30, 20, 16, 255), width=4), d.ellipse((247, 1035, 263, 1051), fill=(120, 96, 60, 255))), blur=1.5)
+    # the green armchair (velvet, rounded back, wings)
+    ch = (40, 66, 52, 255); chd = (24, 40, 32, 255)
+    shapes(img, lambda d: (d.rounded_rectangle((440, 540, 830, 1120), 90, fill=ch), d.polygon([(420, 640), (470, 610), (470, 980), (420, 1000)], fill=chd), d.polygon([(830, 610), (880, 650), (880, 1010), (830, 990)], fill=chd)), blur=2)
+    shapes(img, lambda d: [d.arc((450 + k * 2, 550 + k * 2, 820 - k * 2, 900), 200, 340, fill=(30, 52, 40, 255), width=3) for k in range(0, 40, 9)], alpha=0.6, blur=2)   # velvet sheen lines
+    shapes(img, lambda d: (d.rounded_rectangle((400, 950, 520, 1070), 34, fill=ch), d.rounded_rectangle((790, 950, 900, 1070), 34, fill=ch), d.rounded_rectangle((440, 1060, 860, 1160), 24, fill=chd)), blur=2)
+    shapes(img, lambda d: [d.rectangle((x, 1150, x + 20, 1240), fill=(24, 16, 12, 255)) for x in (470, 820)], blur=1.5)
+    _BB_CACHE["s"] = img
+    return img
+
+def _bb_tree(img, P, t, lv):
+    tx, ty = BB_TREE
+    shapes(img, lambda d: (d.rectangle((tx - 14, 870, tx + 14, 890), fill=(80, 40, 30, 255)), d.polygon([(tx, ty), (tx - 80, 875), (tx + 80, 875)], fill=(18, 44, 26, 255))), blur=1.5)
+    shapes(img, lambda d: [d.line((tx - 18 - k * 14, ty + 30 + k * 26, tx + 18 + k * 14, ty + 24 + k * 26), fill=(10, 28, 16, 255), width=4) for k in range(5)], alpha=0.7, blur=1.5)
+    cols = [(255, 70, 50), (255, 200, 80), (80, 190, 255), (120, 255, 130)]
+    pts = [(tx + (-1) ** i * (8 + i * 6.5) * (1 if i % 2 else 0.6), ty + 18 + i * 9.5) for i in range(11)]
+    shapes(img, lambda d: d.line(pts, fill=(12, 12, 10, 255), width=2), blur=0.8)
+    for i, (x, y) in enumerate(pts):
+        if i == 6: continue   # the dead bulb
+        k = lv * (0.6 + 0.4 * (0.5 + 0.5 * math.sin(t * 1.9 + i * 2.3)) ** 2)   # eased twinkle, never on/off
+        glow(img, x, y, 6, cols[i % 4], 1.7 * k); glow(img, x, y, 36, cols[i % 4], 0.22 * k)
+    glow(img, tx, ty - 4, 8, (255, 220, 140), 1.4 * lv)   # star on top
+    # the tree is the room's light: warm pool on the wall, the nightstand top and Dad's near side
+    glow(img, tx + 40, 820, 330, (255, 160, 90), 0.30 * lv); glow(img, tx, 890, 160, (255, 190, 120), 0.35 * lv, sy=0.25)
+
+def _bb_dad(img, P, t, lv):
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.6) * (1 - P.get("still", 0.0))
+    hx, hy = BB_HEAD
+    # legs (plaid pajama bottoms) + slippers
+    shapes(img, lambda d: (d.line((560, 1070, 500, 1120, 500, 1250), fill=(36, 50, 74, 255), width=58), d.line((690, 1070, 640, 1130, 650, 1250), fill=(32, 46, 70, 255), width=58)), blur=2)
+    shapes(img, lambda d: [d.ellipse((x - 42, 1236, x + 38, 1266), fill=(70, 26, 26, 255)) for x in (494, 650)], blur=1.5)
+    # torso: plaid pajama shirt, breathing
+    shapes(img, lambda d: d.polygon([(520, 1080), (770, 1080), (790 + 4 * br, 820), (650, 770 - 6 * br), (530, 820)], fill=(46, 62, 92, 255)), blur=2)
+    shapes(img, lambda d: [d.line((x, 800, x - 6, 1080), fill=(110, 40, 40, 255), width=5) for x in range(545, 785, 40)], alpha=0.55, blur=1.2)
+    shapes(img, lambda d: [d.line((525, y, 790, y - 5), fill=(110, 40, 40, 255), width=4) for y in range(840, 1080, 44)], alpha=0.45, blur=1.2)
+    # rounded shoulders + neck so the torso stops reading as a box
+    shapes(img, lambda d: (d.ellipse((500, 770, 600, 880), fill=(46, 62, 92, 255)), d.ellipse((720, 770, 820, 880), fill=(46, 62, 92, 255)), d.rectangle((616, 740, 664, 800), fill=(150, 108, 88, 255))), blur=2)
+    shapes(img, lambda d: d.polygon([(560, 790), (650, 800), (740, 790), (650, 860)], fill=(200, 196, 190, 255)), alpha=0.5, blur=2)   # undershirt V
+    # head tipped back + toward the tree, mouth open, stubble, glasses pushed up on the forehead
+    shapes(img, lambda d: d.ellipse((hx - 56, hy - 68, hx + 56, hy + 64), fill=(168, 124, 100, 255)), blur=1.5)
+    shapes(img, lambda d: d.chord((hx - 62, hy - 84, hx + 60, hy - 6), 180, 360, fill=(60, 40, 30, 255)), blur=1.5)        # brown hair
+    shapes(img, lambda d: d.chord((hx - 50, hy + 4, hx + 50, hy + 64), 0, 180, fill=(110, 80, 66, 255)), alpha=0.6, blur=3)   # stubble shade
+    shapes(img, lambda d: (d.arc((hx - 36, hy - 12, hx - 10, hy + 6), 20, 160, fill=(60, 36, 28, 255), width=4), d.arc((hx + 8, hy - 12, hx + 34, hy + 6), 20, 160, fill=(60, 36, 28, 255), width=4)), blur=0.8)
+    shapes(img, lambda d: d.ellipse((hx - 12, hy + 26, hx + 12, hy + 42 + 4 * br), fill=(40, 20, 20, 255)), blur=1.2)
+    shapes(img, lambda d: (d.ellipse((hx - 42, hy - 54, hx - 6, hy - 30), outline=(190, 190, 200, 255), width=3), d.ellipse((hx + 6, hy - 54, hx + 42, hy - 30), outline=(190, 190, 200, 255), width=3), d.line((hx - 6, hy - 44, hx + 6, hy - 44), fill=(190, 190, 200, 255), width=3)), blur=0.6)
+    glow(img, hx - 30, hy - 46, 5, (255, 230, 200), 0.8 * lv * (0.6 + 0.4 * math.sin(t * 1.9)))   # bulb glint in his glasses
+    # the book: open, face-down on his chest like a little roof, rides the breath; both hands on it
+    by = 900 - 8 * br + 14 * P.get("book", 0.0)
+    shapes(img, lambda d: (d.polygon([(530, by + 50), (650, by - 50), (770, by + 50), (758, by + 64), (650, by - 30), (542, by + 64)], fill=(130, 28, 30, 255)), d.line((650, by - 50, 650, by - 30), fill=(60, 10, 12, 255), width=4)), blur=1.2)
+    add_layer(img, lambda d: d.line((540, by + 50, 650, by - 46), fill=(255, 200, 110), width=4), 0.55 * lv, blur=1)        # gold edge catching the tree
+    shapes(img, lambda d: (d.line((540, by + 60, 760, by + 60), fill=(230, 220, 196, 255), width=6)), blur=0.8)               # page edges
+    # arms: plaid sleeves from the shoulders, elbows out on the armrests, forearms in to the hands on the book
+    sl = (40, 54, 82, 255)
+    shapes(img, lambda d: (d.line((540, 830, 492, 960, 560, by + 30), fill=sl, width=52, joint="curve"), d.line((780, 830, 822, 960, 740, by + 30), fill=sl, width=52, joint="curve")), blur=2)
+    shapes(img, lambda d: [d.line((x0, y0, x1, y1), fill=(110, 40, 40, 255), width=4) for x0, y0, x1, y1 in ((470, 930, 520, 920), (480, 980, 528, 976), (800, 920, 848, 930), (796, 976, 842, 984))], alpha=0.5, blur=1.2)
+    glow(img, 500, 930, 90, (255, 150, 80), 0.22 * lv, sy=1.4)   # tree light on his near sleeve (soft, not a line: the 06:29 line read as a wire)
+    for x0 in (575, 725):   # hands resting on the cover
+        shapes(img, lambda d, x0=x0: (d.rounded_rectangle((x0 - 26, by + 10, x0 + 26, by + 40), 12, fill=(168, 124, 100, 255)), *[d.line((x0 - 18 + j * 12, by + 34, x0 - 20 + j * 12, by + 52), fill=(160, 116, 92, 255), width=8) for j in range(4)]), blur=1)
+    # warm rim on his tree side (left), cool fill is the window's job
+    add_layer(img, lambda d: d.arc((hx - 58, hy - 70, hx + 58, hy + 66), 120, 250, fill=(255, 160, 90), width=6), 0.6 * lv, blur=3)
+    shapes(img, lambda d: d.ellipse((hx + 10, hy - 66, hx + 70, hy + 66), fill=(0, 0, 0, 255)), alpha=0.25, blur=14)
+
+def _bb_words(img, P, t):
+    w = P.get("words", 0.0)
+    if w <= 0.01: return
+    txt = ["...not a creature", "was stirring..."] if P.get("line", 0) < 0.5 else ["...and to all", "a good night."]
+    f = _ad_font(46)
+    gx, gy = BB_GAP
+    ph = (t * 0.13) % 1.0                                       # the two lines drift up together as one block, then fade
+    for i, s in enumerate(txt):
+        y = gy - 70 - ph * 300 + i * 62; x = gx - 300 + 22 * i + 16 * math.sin(t * 0.8 + i)
+        a = w * min(1, math.sin(math.pi * ph) * 1.6)
+        add_layer(img, lambda d, s=s, x=x, y=y: d.text((x, y), s, font=f, fill=(255, 216, 150)), 0.95 * a, blur=0.6)
+        add_layer(img, lambda d, s=s, x=x, y=y: d.text((x, y), s, font=f, fill=(255, 170, 90)), 0.5 * a, blur=8)
+    glow(img, gx, gy + 40, 160, (255, 160, 80), 0.18 * w, sy=0.4)   # the voice's warm breath at the mouth of the dark
+
+def _bb_finger(img, P, t):
+    """A grey hand comes up out of the under-bed dark, grips the quilt edge (three short fingers hooked over it) and one long
+    index finger unfolds toward the lens. finger 0..1: anticipation dip, overshoot, settle. tap: the fingertip lunges at you."""
+    fi = P.get("finger", 0.0)
+    if fi <= 0.01: return
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    e = max(0.0, fi - 0.10 * math.sin(math.pi * min(1, fi / 0.25)) * (fi < 0.25))
+    e = e * 1.08 if fi < 0.9 else 1.08 - 0.08 * (fi - 0.9) / 0.1
+    tp = P.get("tap"); lunge = 0.0
+    if tp is not None:
+        dt = tl - tp
+        if -0.3 < dt < 0: lunge = -0.25 * math.sin(math.pi * (dt + 0.3) / 0.3)
+        elif 0 <= dt < 0.7: lunge = math.exp(-dt / 0.14)
+    skin = (124, 128, 126, 255); dk = (62, 64, 66, 255); nail = (78, 76, 80, 255)
+    hx, hy = 690, 1400 + 240 * (1 - min(1, e * 1.6))            # the hand rises to the quilt edge first
+    sc = 1.0 + 0.55 * max(0, lunge)
+    def hand(d):
+        d.line((hx + 60, CH + 40, hx + 20, hy + 40), fill=dk, width=70)                                 # wrist out of the dark
+        d.ellipse((hx - 62, hy - 36, hx + 70, hy + 54), fill=skin)                                     # back of the hand
+        for j, (dx, L) in enumerate(((-50, 52), (-20, 64), (14, 58))):                                 # three fingers hooked over the edge
+            d.line((hx + dx, hy - 10, hx + dx - 8, hy - 10 - 0.45 * L, hx + dx - 20, hy - 10 - 0.2 * L), fill=skin, width=24, joint="curve")   # up and over, hooking back down toward us
+            d.ellipse((hx + dx - 30, hy - 10 - 0.26 * L, hx + dx - 12, hy - 10 - 0.08 * L), fill=nail)
+    shapes(img, hand, blur=1.6)
+    if e > 0.35:   # the long index finger unfolds toward you
+        u = min(1, (e - 0.35) / 0.65)
+        # it points AT you, so it is foreshortened: short, thick, aimed up-left at the middle of the frame, tip swelling as it nears
+        ang = math.radians(222 - 10 * u); ln = (90 + 230 * u) * (1 + 0.25 * max(0, lunge))
+        pts = _pw_finger(hx + 30, hy - 30, ang, ln, math.radians(-30) * (1 - u) + math.radians(6), k=7)
+        if lunge > 0: pts = [(x - 70 * lunge * i / 7, y - 50 * lunge * i / 7) for i, (x, y) in enumerate(pts)]
+        shapes(img, lambda d: _pw_taper(d, pts, 46 * sc, (34 + 10 * u) * sc, skin), blur=1.5 + 4 * max(0, lunge))   # out of focus when it's at the lens
+        for k in (2, 4):
+            x, y = pts[k]; shapes(img, lambda d, x=x, y=y: d.arc((x - 18 * sc, y - 8, x + 18 * sc, y + 8), 200, 340, fill=dk, width=3), blur=1)
+        tx, ty = pts[-1]
+        shapes(img, lambda d: d.ellipse((tx - 15 * sc, ty - 13 * sc, tx + 13 * sc, ty + 15 * sc), fill=nail), blur=1 + 4 * max(0, lunge))
+        add_layer(img, lambda d: d.line(pts, fill=(255, 160, 90), width=4), 0.3, blur=3)              # tree rim along the top
+        if lunge > 0.05:
+            r = 60 + 260 * (1 - lunge)
+            add_layer(img, lambda d: d.ellipse((tx - r, ty - r, tx + r, ty + r), outline=(255, 235, 220), width=6), 0.35 * lunge, blur=6)
+    add_layer(img, lambda d: d.arc((hx - 62, hy - 36, hx + 70, hy + 54), 190, 300, fill=(255, 160, 90), width=5), 0.35, blur=3)
+
+def sc_bedtimebook(P, t):
+    img = _bb_static().copy()
+    lv = P.get("lamp", 1.0) * (0.95 + 0.05 * math.sin(t * 2.1) * math.sin(t * 0.6))
+    # snow drifting past the window (only cold thing that moves)
+    particles(img, t, "snow", 40, (64, 234, 326, 636), seed=631, col=(220, 230, 255), s=0.6)
+    _bb_tree(img, P, t, lv)
+    _bb_dad(img, P, t, lv)
+    particles(img, t, "dust", 30, (140, 640, 560, 1100), seed=632, col=(255, 200, 140), s=0.25)
+    # foreground: your quilt (patchwork, soft) and the dark gap under the bed on the right
+    shapes(img, lambda d: d.polygon([(560, CH), (640, 1380), (CW, 1330), (CW, CH)], fill=(2, 2, 4, 255)), blur=6)
+    shapes(img, lambda d: d.chord((-420, 1370, 760, 2300), 180, 360, fill=(84, 52, 60, 255)), blur=10)
+    shapes(img, lambda d: [d.rectangle((x, 1440, x + 70, CH), outline=(58, 34, 42, 255), width=5) for x in range(-20, 700, 140)], alpha=0.5, blur=6)
+    add_layer(img, lambda d: d.arc((-420, 1370, 760, 2300), 230, 320, fill=(255, 150, 90), width=8), 0.35 * lv, blur=6)   # tree light on the quilt crest
+    _bb_words(img, P, t)
+    _bb_finger(img, P, t)
+    fog(img, t, 0.012, col=(120, 110, 130), speed=3)
+    if "v" not in _BB_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _BB_CACHE["v"] = np.clip(1 - (((xx - 480) / 780) ** 2 + ((yy - 880) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _BB_CACHE["v"]
+    return img
+
+SCENES["bedtimebook"] = sc_bedtimebook
+
 def render(scene, P, t):
     img = SCENES[scene](P, t)
     if scene not in ("black",):
