@@ -135,7 +135,7 @@ def ytqueue(logpath, qpath="youtube_queue.md"):
         if not ln.startswith("|") or "videos/" not in ln:
             continue
         status = ln.rstrip("| ").rsplit("|", 1)[-1].lower()
-        if any(k in status for k in ("uploaded", "held", "shelved", "skipped", "private on purpose")):
+        if any(k in status for k in ("uploaded", "held", "shelved", "skipped", "private on purpose", "ig only")):
             continue
         for m in VID.finditer(ln):
             f = os.path.join(os.path.dirname(base), "videos", m.group(1))

@@ -78,3 +78,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | - | Compilation (YouTube only, not an Instagram post) | videos/compilation-01-family-secrets.mp4 | uploaded PRIVATE on purpose: bkLfpdTx9MI (visibility check skips it) |
 | 70 | Palm Circles Part 1 (horror, Instagram 2026-12-20 01:31 UTC, media 18121915990997215) | videos/62-palm-circles-part1.mp4 | uploaded: fsofiGXfX38 (2026-12-20 ~01:33 UTC, public, cat 24) |
 | 71 | Palm Circles Part 2 (horror, Instagram 2026-12-20 23:51 UTC, media 18175955245464938) | videos/62-palm-circles-part2.mp4 | IG only (YouTube trial) |
+| 72 | Santa's Note Part 1 (horror, Instagram 2026-12-23 05:03 UTC, media 18186254005451537) | videos/48-santas-note-part1.mp4 | queued (YouTube quota used up 04:29 UTC; retry after 08:00 UTC). Title "Don't read Santa's note. Mom's asleep #shorts" |
