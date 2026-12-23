@@ -1466,3 +1466,7 @@
 - ENGINE: new noir scene `airbed` + sfx `fingerwalk`/`fingerwalk4`; walking steps timed on the shot clock (AB_STEP 0.4 s) so the pats land on each plant. README "Airbed scene + fingerwalk sfx".
 - Trend scan (trends.md 07:45): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog 2/2): 1) videos/61-pocket-watch-part1.mp4 at the first run after ~07:53 UTC; 2) videos/63-last-line-part1.mp4 Dec 24 UTC. Next render: Spider Fingers #64 once Pocket Watch is out.
+
+- 2026-12-23 08:31 UTC | Instagram | REEL | Pocket Watch Part 1 | videos/61-pocket-watch-part1.mp4 raw@6663b7d | media 18089416625715051, is_ai_generated false, thumb_offset 1500 | first comment 18150790084578958
+- 2026-12-23 08:33 UTC | YouTube | UPLOAD | Santa's Note Part 1 | jwSdPJcGMoo public cat 24
+- 2026-12-23 08:33 UTC | YouTube | UPLOAD | Pocket Watch Part 1 | CswaTUVgDoY public cat 24
