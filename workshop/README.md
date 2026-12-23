@@ -1029,3 +1029,22 @@ first-comment draft at prep time, not at posting.
   can be polled while it runs (the 17:29 line-buffering fix alone left render.log empty until the end: nothing was printed per frame).
   Use `tail -1 OUT/render.log` instead of watching the .v.tmp.mp4 grow. Xmasbed (#71) renders slowly (~25+ min for 40 s): many
   per-bulb glows per frame; reuse its stills for checks rather than re-rendering.
+
+## Cousin-row scene + count_tap sfx + _cr_limb (2026-12-23 22:29 run, Reel 72 Head Count)
+- noir `cousinrow`: a row of five sleeping bags on Grandpa's living-room floor (4 cousins + one extra), the tree's mini-lights = the one
+  light (upper right), Grandpa asleep in a recliner at the back left with both hands on his belly. Params: count (0..5, one forehead tap per
+  whole number, landing at .5; CR_HEADS lists the five heads far -> you), reach, tapt (held-shot tapping), gtap (Grandpa's ritual hand),
+  face (the extra bag's hood opens on a grey face), whisper, squeeze, still, lamp, drop.
+- `_cr_limb(img, p0, ctrl, p2, w0, w1, col, dk)`: reusable soft tapering limb along a quadratic curve (outline pass + fill). LESSON
+  (stills round 1): a polyline arm of one width reads as a pole / desk lamp; a curved, tapering limb with a big hand reads as an arm.
+- sfx `count_tap1..4` time each tap by inverting film2.V's smoothstep (tap i of N where smoothstep(k) = (i + 0.5) / N), so a sound
+  lands on the frame where a param-driven picture event happens. Use the same trick for any [a, b] param that triggers an action.
+  `count_tapt` = one tap per 1.1 s for held shots (noir tapt).
+
+## 6.8x faster renders: bounding-box compositing in shapes()/add_layer() (2026-12-23 22:29 run)
+- Every shapes()/add_layer() call used to Gaussian-blur and composite a full 900x1600 float layer, even for a 20 px eyelid. Now it
+  takes the drawn bounding box (alpha getbbox), grows it by the blur's reach (4 sigma + 2 px) and blurs/composites only that crop.
+  `_blur_box` reflects the sides that touch the canvas edge (cv2's old default BORDER_REFLECT_101) and zero-pads interior sides, so
+  the output is PIXEL-IDENTICAL: all 68 scenes diffed against the old noir.py at max diff 0.0000.
+- Measured: cousinrow 2.08 s -> 0.19 s per scene draw; Head Count full render 150 frames in 34 s vs 230 s (1089 frames ~4 min instead
+  of ~28). Renders that took 15-30 min now take ~3-5 min, so a run can render, check, fix and re-render inside the hour.

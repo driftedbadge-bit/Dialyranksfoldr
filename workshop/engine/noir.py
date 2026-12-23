@@ -29,20 +29,44 @@ def glow(img, x, y, r, col, s=1.0, sy=1.0):
     g = np.exp(-(((xx - x) / r) ** 2 + ((yy - y) / (r * sy)) ** 2))
     img[y0:y1, x0:x1] += g[..., None] * (np.array(col, np.float32) / 255 * s)
 
+def _bbox_pad(bb, blur):
+    """Drawn bounding box grown by the blur's reach (4 sigma + 2 px), clipped to the canvas. 2026-12-23 speed-up: blurring and
+    compositing only this box instead of the full 900x1600 layer gives the same pixels (the gaussian tail past 4 sigma is < 1/255)."""
+    pad = int(math.ceil(4 * blur)) + 2 if blur else 0
+    return max(0, bb[0] - pad), max(0, bb[1] - pad), min(CW, bb[2] + pad), min(CH, bb[3] + pad)
+
+def _blur_box(a, blur, x0, y0, x1, y1):
+    """Gaussian blur of a crop that matches blurring the full canvas: sides on the canvas edge are reflected (cv2's default
+    BORDER_REFLECT_101, as before), interior sides are zero (nothing was drawn past the bounding box)."""
+    p = int(math.ceil(4 * blur)) + 2
+    pads = ((p if y0 == 0 else 0, p if y1 == CH else 0), (p if x0 == 0 else 0, p if x1 == CW else 0), (0, 0))
+    if any(v for pr in pads[:2] for v in pr) and min(a.shape[:2]) > p:
+        a = np.pad(a, pads, mode="reflect")
+        a = cv2.GaussianBlur(a, (0, 0), blur, borderType=cv2.BORDER_CONSTANT)
+        return a[pads[0][0]:a.shape[0] - pads[0][1], pads[1][0]:a.shape[1] - pads[1][1]]
+    return cv2.GaussianBlur(a, (0, 0), blur, borderType=cv2.BORDER_CONSTANT)
+
 def shapes(img, fn, alpha=1.0, blur=0):
-    """Draw with PIL onto a mask layer: fn(draw) draws RGBA shapes; composited over img."""
+    """Draw with PIL onto a mask layer: fn(draw) draws RGBA shapes; composited over img (only inside the drawn bounding box)."""
     lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); fn(ImageDraw.Draw(lay))
-    a = np.asarray(lay, np.float32) / 255
-    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
+    bb = lay.getchannel("A").getbbox()
+    if not bb: return
+    x0, y0, x1, y1 = _bbox_pad(bb, blur)
+    a = np.asarray(lay.crop((x0, y0, x1, y1)), np.float32) / 255
+    if blur: a = _blur_box(a, blur, x0, y0, x1, y1)
     m = a[..., 3:4] * alpha
-    img[:] = img * (1 - m) + a[..., :3] * m
+    sub = img[y0:y1, x0:x1]
+    sub[:] = sub * (1 - m) + a[..., :3] * m
 
 def add_layer(img, fn, s=1.0, blur=0):
-    """Additive light layer drawn with PIL (light shafts, light leaks)."""
+    """Additive light layer drawn with PIL (light shafts, light leaks); blurred/added only inside the drawn bounding box."""
     lay = Image.new("RGB", (CW, CH), (0, 0, 0)); fn(ImageDraw.Draw(lay))
-    a = np.asarray(lay, np.float32) / 255
-    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
-    img += a * s
+    bb = lay.getbbox()
+    if not bb: return
+    x0, y0, x1, y1 = _bbox_pad(bb, blur)
+    a = np.asarray(lay.crop((x0, y0, x1, y1)), np.float32) / 255
+    if blur: a = _blur_box(a, blur, x0, y0, x1, y1)
+    img[y0:y1, x0:x1] += a * s
 
 def bloom(img, s=0.55):
     small = cv2.resize(img, (CW // 4, CH // 4), interpolation=cv2.INTER_AREA)

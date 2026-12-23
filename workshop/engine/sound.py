@@ -1011,8 +1011,8 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             if name == "count_tapt":
                 times = [k + 0.33 for k in np.arange(0, max(dur, 1.1) - 0.2, 1.1)]
             else:
-                n = int(name[len("count_tap"):] or 1)
-                times = [_inv_ss((i + 0.5) / n) * dur for i in range(n)]
+                ntap = int(name[len("count_tap"):] or 1)          # NOT n: build() uses n for the mix length
+                times = [_inv_ss((i + 0.5) / ntap) * dur for i in range(ntap)]
             for t0 in times:
                 im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
                 if im is not None: add(_bq(_pitch(im, 5), "lowpass", 1800)[:int(0.16 * SR)], at + t0, 0.34)
