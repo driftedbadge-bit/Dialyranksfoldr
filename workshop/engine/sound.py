@@ -235,6 +235,29 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             roar = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [120, 450]) * 0.40
             vent = _bq(rng.standard_normal(n), "bandpass", [600, 1500]) * 0.035
             o += _bq((roar * 0.11 + vent) * sw_, "lowpass", 2500)
+        elif kind == "harbor":  # (2026-12-23 11:29, Reel 66 Hull Knock) INSIDE a small wooden boat at anchor (scene `hullbunk`):
+            # water lapping on the hull = band-passed 150-900 Hz noise bursts on an irregular ~1.6 s swell (each lap = a soft slap +
+            # a short trickle), a low hull resonance 70-160 Hz that swells with the roll (noir rock period 5.0 s), a rope/wood creak
+            # every ~5 s on the roll's turn (recorded CC0 creak pitched down), and a far-off bell buoy now and then. Low-passed at
+            # 3 kHz overall: no hiss block.
+            roll = 0.75 + 0.25 * np.sin(2 * np.pi * t / 5.0)
+            hull = _bq(rng.standard_normal(n), "lowpass", 160) * 0.9 * roll
+            o += hull * 0.10
+            at = 0.2
+            while at < total:
+                d_ = rng.uniform(0.25, 0.55); tt = np.arange(int(d_ * SR)) / SR
+                e = np.minimum(1, tt / 0.03) * np.exp(-tt * rng.uniform(5, 9))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [150, 900]) * e, at, 0.09 * rng.uniform(0.6, 1.0))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2400]) * e * np.exp(-tt * 6), at + 0.05, 0.015)
+                at += rng.uniform(1.1, 2.1)
+            for k in range(int(total / 5.0) + 1):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -6), "lowpass", 1800), k * 5.0 + 1.2 + rng.uniform(-0.2, 0.2), 0.10)
+            for k in range(int(total / 9.0) + 1):
+                tt = np.arange(int(2.5 * SR)) / SR
+                bell = (np.sin(2 * np.pi * 523 * tt) + 0.4 * np.sin(2 * np.pi * 1307 * tt)) * np.exp(-tt * 1.6) * np.minimum(1, tt / 0.004)
+                addo(_bq(bell, "lowpass", 2200), k * 9.0 + rng.uniform(3, 7), 0.018)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "train":  # (2026-12-18 22:55) inside a sleeper compartment on a moving night train (scene `train`): a low
             # rail rumble WITH harmonics phones can play (the 40-70 Hz body is felt, the 110-330 Hz band is heard), a soft carriage
             # rattle band, and the clack-clack of the wheels over each rail joint on noir.TR_JOINT (1.1 s, the same clock as the
@@ -830,6 +853,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             else:
                 if kn is not None: add(_bq(_pitch(kn, -3), "lowpass", 1600), at + 0.30, 0.75)
                 add(np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 18) * e, at + 0.30, 0.25)
+        elif name in ("hull_knock", "hull_knock_up"):   # 2026-12-23 Reel 66 Hull Knock: TWO knocks on the boat's wooden hull at
+            # noir.HB_KNOCK (0.30 / 0.62 s, shot clock). hull_knock = from OUTSIDE, below the waterline: recorded CC0 plank knock pitched
+            # down 4 st and low-passed at 700 Hz (water + planking eat the highs), a 90 Hz hull boom, and a short watery "glug" tail
+            # (band-passed noise with a falling 300->120 Hz tone). hull_knock_up = your own two knocks from inside: drier, brighter
+            # (plank low-passed 2 kHz, 130 Hz body), no tail.
+            import noir as _nr
+            for j, c in enumerate(_nr.HB_KNOCK):
+                g = 1.0 if j == 0 else 1.1
+                pl = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                tt, e = env(0.22, 0.001, 18)
+                if name == "hull_knock":
+                    if pl is not None: add(_bq(_pitch(pl, -4), "lowpass", 700), at + c, 0.85 * g)
+                    add(np.sin(2 * np.pi * 90 * tt) * e, at + c, 0.38 * g)
+                    tg = np.arange(int(0.35 * SR)) / SR
+                    glug = np.sin(2 * np.pi * np.cumsum(300 - 180 * tg / 0.35) / SR) * np.exp(-tg * 9) * np.minimum(1, tg / 0.01)
+                    add(glug + _bq(rng.standard_normal(len(tg)), "bandpass", [200, 800]) * np.exp(-tg * 12) * 0.5, at + c + 0.04, 0.10 * g)
+                else:
+                    if pl is not None: add(_bq(pl, "lowpass", 2000), at + c, 0.60 * g)
+                    add(np.sin(2 * np.pi * 130 * tt) * e, at + c, 0.22 * g)
         elif name == "knock_glass":   # 2026-12-19 Reel 57 Night Train: Dad's ritual tap tap... tap on the frosted glass of the
             # compartment door, on noir.TR_TAP (0.10 / 0.38 / 1.05 s in every 2.0 s cycle, SHOT clock; contact at +0.11 s when the
             # fist reaches the glass). Each tap = recorded CC0 light glass impact pitched down 2 st (a thick pane, not a wine glass)

@@ -8397,3 +8397,212 @@ def sc_tuckbed(P, t):
     return img
 
 SCENES["tuckbed"] = sc_tuckbed
+
+
+# ------------------------------------------------------------------ hullbunk (2026-12-23 11:29 run, Reel 66 "Hull Knock")
+# Grandpa's small fishing boat at anchor, night. You lie in the V-berth in the bow, looking aft. ONE motivated source: the full
+# moon through a round brass PORTHOLE in the hull on the left. The boat sits low, so the porthole is HALF UNDER WATER: moonlit sky
+# in the top half, dark green water with bubbles in the bottom half, the waterline sloshing with the boat's rock. The moonlight
+# bounces off the water into rippling CAUSTICS on the curved hull planks and the low ceiling (= the effect alive in the air; a new
+# look: cold silver-green, no lamp). Through the open companionway hatch (centre top) you see Grandpa asleep in his chair at the
+# wheel, cap down, chin on his chest, breathing; the only other light is the tiny red compass lamp by the wheel (practical).
+# Foreground: your plaid wool blanket and your own fist resting by the hull (the ritual: two knocks = all's well).
+# Params: rock (sway amount, default 1), knock (1 = two knocks on the SHOT CLOCK at HB_KNOCK; the planks flex, droplets shake off
+# the ribs; sfx 'hull_knock' lands on each), hand (0..1 a grey hand rises out of the dark water up to the glass; knuck 1 = its
+# knuckles rap the glass on HB_KNOCK too, ripple rings + bubbles burst), face (0..1 a pale face under the waterline, eyes open),
+# fist (0..1 your fist lifts toward the hull), tilt (0..1 the boat lists toward the porthole, eased), still (Grandpa's breath
+# stops), lamp (moon level).
+HB_KNOCK = (0.30, 0.62)                  # contact times (s, shot clock) of the two knocks
+HB_PORT = (215, 830, 172)                # porthole centre x, y, radius
+HB_HATCH = (360, 150, 760, 700)          # companionway opening x0, y0, x1, y1
+_HB_CACHE = {}
+
+def _hb_static():
+    if "s" in _HB_CACHE: return _HB_CACHE["s"]
+    img = canvas((12, 16, 18), (8, 10, 12))
+    # curved hull planks on the left converging to the bow behind the camera; ceiling planks at the top
+    def planks(d):
+        for k in range(9):
+            y = 80 + k * 150
+            d.line((0, y, 300, y + 40 + k * 6, 360, y + 70 + k * 8), fill=(30, 30, 28, 255), width=10, joint="curve")
+        for k in range(6):
+            x = 360 + k * 110
+            d.line((x, 0, x + 30 - k * 8, 150), fill=(28, 26, 24, 255), width=9)
+        for x in (80, 250):                                     # two heavy ribs
+            d.line((x, 0, x + 50, 700, x + 30, 1250), fill=(22, 20, 18, 255), width=36, joint="curve")
+    shapes(img, planks, alpha=0.9, blur=2)
+    # right: cabin side with a shelf, coiled rope, an oilskin hanging
+    shapes(img, lambda d: (d.polygon([(760, 150), (CW, 90), (CW, 1150), (760, 1050)], fill=(20, 20, 20, 255)),
+                           d.rectangle((770, 520, CW, 540), fill=(40, 34, 28, 255)),
+                           d.ellipse((790, 440, 880, 520), outline=(70, 60, 44, 255), width=10), d.ellipse((806, 456, 864, 506), outline=(60, 52, 38, 255), width=8),
+                           d.polygon([(800, 600), (870, 600), (888, 900), (786, 900)], fill=(52, 50, 20, 255))), blur=2)
+    # the companionway hatch: steps up into the wheelhouse
+    x0, y0, x1, y1 = HB_HATCH
+    whl = canvas((10, 14, 22), (6, 6, 8))[y0:y1, x0:x1]
+    img[y0:y1, x0:x1] = whl
+    # wheelhouse windows: night sky + far harbour lights
+    shapes(img, lambda d: (d.rectangle((x0 + 20, y0 + 30, x1 - 20, y0 + 170), fill=(22, 32, 50, 255)),
+                           *[d.rectangle((x0 + 20 + k * 92, y0 + 30, x0 + 30 + k * 92, y0 + 170), fill=(8, 8, 10, 255)) for k in range(5)]), blur=1)
+    for k, (hx, hy, c) in enumerate(((x0 + 70, y0 + 150, (255, 200, 120)), (x0 + 150, y0 + 156, (255, 210, 140)), (x0 + 300, y0 + 152, (140, 255, 160)))):
+        glow(img, hx, hy, 3, c, 0.8)
+    # steps
+    shapes(img, lambda d: [d.rectangle((x0 + 40, y1 - 90 - k * 110, x1 - 40, y1 - 70 - k * 110), fill=(46, 38, 30, 255)) for k in range(3)], blur=1.5)
+    shapes(img, lambda d: d.rectangle((x0 - 18, y0 - 18, x1 + 18, y1), outline=(36, 30, 24, 255), width=20), blur=1.5)
+    # V-berth cushion edge + your pillow (lower half)
+    shapes(img, lambda d: d.polygon([(0, 1060), (CW, 1120), (CW, CH), (0, CH)], fill=(30, 34, 30, 255)), blur=4)
+    _HB_CACHE["s"] = img
+    return img
+
+def _hb_caustics(img, t, lv, cx, cy):
+    """Moonlight bounced off the sloshing water: rippling bright cells on the planks/ceiling around the porthole."""
+    w, h = 225, 400
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    a = (np.sin(xx * 0.16 + t * 1.2 + np.sin(yy * 0.11 + t * 0.7) * 1.6) * np.sin(yy * 0.14 - t * 0.9 + np.sin(xx * 0.10 - t * 0.5) * 1.6))
+    c = np.clip(np.abs(a) - 0.55, 0, None) * 2.2
+    c = cv2.GaussianBlur(cv2.resize(c, (CW, CH), interpolation=cv2.INTER_LINEAR), (0, 0), 3)
+    Y, X = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    m = np.exp(-(((X - cx - 160) / 420) ** 2 + ((Y - cy + 380) / 520) ** 2))      # above and right of the porthole
+    img += (c * m)[..., None] * (np.array((150, 220, 200), np.float32) / 255 * 0.16 * lv)
+
+def _hb_grandpa(img, P, t, lv):
+    x0, y0, x1, y1 = HB_HATCH
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.4) * (1 - P.get("still", 0.0))
+    gx, gy = x0 + 250, y0 + 300
+    # compass lamp: tiny red practical by the wheel
+    glow(img, gx - 120, gy - 40, 5, (255, 60, 40), 1.0); glow(img, gx - 120, gy - 40, 70, (200, 30, 20), 0.30)
+    # the wheel (spoked) left of him
+    shapes(img, lambda d: (d.ellipse((gx - 200, gy - 110, gx - 60, gy + 30), outline=(50, 40, 32, 255), width=10),
+                           *[d.line((gx - 130, gy - 40, gx - 130 + 90 * math.cos(k * math.pi / 4), gy - 40 + 90 * math.sin(k * math.pi / 4)), fill=(50, 40, 32, 255), width=6) for k in range(8)]), blur=1.2)
+    # chair + Grandpa slumped, side-on: cap, chin on chest, arms folded on his belly; breath lifts the shoulders
+    dy = -5 * br
+    shapes(img, lambda d: (d.rectangle((gx - 40, gy + 40, gx + 110, gy + 250), fill=(26, 20, 16, 255)),
+                           d.rounded_rectangle((gx - 30, gy - 30 + dy, gx + 90, gy + 170), 40, fill=(56, 40, 30, 255)),          # flannel torso
+                           d.ellipse((gx - 8, gy - 110 + dy, gx + 74, gy - 22 + dy), fill=(150, 112, 96, 255)),                  # head, tipped forward
+                           d.chord((gx - 16, gy - 130 + dy, gx + 80, gy - 50 + dy), 180, 360, fill=(30, 46, 40, 255)),         # cap
+                           d.polygon([(gx - 20, gy - 74 + dy), (gx - 60, gy - 62 + dy), (gx - 14, gy - 58 + dy)], fill=(30, 46, 40, 255)),   # brim
+                           d.ellipse((gx + 10, gy - 40 + dy, gx + 64, gy + 0 + dy), fill=(200, 200, 196, 255)),                 # grey beard on chest
+                           d.line((gx - 20, gy + 70 + dy, gx + 80, gy + 64 + dy), fill=(150, 112, 96, 255), width=26),
+                           d.arc((gx + 8, gy - 78 + dy, gx + 30, gy - 64 + dy), 20, 160, fill=(40, 26, 22, 255), width=3),
+                           d.arc((gx + 42, gy - 78 + dy, gx + 64, gy - 64 + dy), 20, 160, fill=(40, 26, 22, 255), width=3)), blur=1.3)  # folded hands + shut eyes
+    add_layer(img, lambda d: d.arc((gx - 8, gy - 110 + dy, gx + 74, gy - 22 + dy), 150, 250, fill=(255, 70, 50)), 0.45, blur=3)   # red rim from the compass
+    add_layer(img, lambda d: d.arc((gx - 30, gy - 30 + dy, gx + 90, gy + 170), 160, 230, fill=(255, 70, 50)), 0.25, blur=4)
+
+def _hb_porthole(img, P, t, lv, rockv):
+    px, py, r = HB_PORT
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    # glass interior: sky above the waterline, green-black water below; waterline sloshes with the rock
+    wl = py + 8 + 14 * rockv + 6 * math.sin(t * 2.3)
+    Y, X = np.mgrid[py - r:py + r, px - r:px + r].astype(np.float32)
+    inside = ((X - px) ** 2 + (Y - py) ** 2) <= (r - 18) ** 2
+    wave = wl + 5 * np.sin((X - px) * 0.05 + t * 2.0)
+    sky = np.stack([np.full_like(X, 0.10), np.full_like(X, 0.14), np.full_like(X, 0.24)], -1)
+    d = np.clip((Y - wave) / (r * 1.2), 0, 1)
+    sea = np.stack([0.04 + 0.03 * (1 - d), 0.10 + 0.08 * (1 - d), 0.09 + 0.06 * (1 - d)], -1)
+    under = (Y > wave)[..., None]
+    patch = np.where(under, sea, sky)
+    reg = img[py - r:py + r, px - r:px + r]
+    reg[inside] = patch[inside]
+    # moon in the sky half + its broken streak on the surface
+    glow(img, px + 50, py - 80, 16, (235, 240, 255), 1.2 * lv); glow(img, px + 50, py - 80, 60, (120, 150, 200), 0.35 * lv)
+    for k in range(5):
+        glow(img, px + 50 + 10 * math.sin(t * 3 + k), wl + 4 + k * 3, 20 - k * 3, (200, 230, 230), 0.25 * lv, sy=0.2)
+    # the grey hand under the water, rising to the glass; knuckles rap on HB_KNOCK
+    hd = eio_(P.get("hand", 0.0))
+    if hd > 0.01:
+        rap = 0.0
+        if P.get("knuck", 0.0) > 0:
+            for c in HB_KNOCK:
+                rap = max(rap, math.exp(-((tl - c) / 0.07) ** 2))
+            pre = max(math.exp(-((tl - c + 0.12) / 0.06) ** 2) for c in HB_KNOCK)
+        else: pre = 0.0
+        hx, hy = px + 6 + 62 * eio_(P.get("face", 0.0)), py + r * 0.54 + (1 - hd) * 170 - 18 * pre + 10 * rap
+        sc = 1.05 + 0.10 * rap
+        def hand(dd):
+            # a long grey fist seen front-on through the glass: four finger rolls stacked across, a thumb folded over,
+            # a thin wrist running down into the dark water (reads as a FIST at phone size, not a face)
+            col, kn, dk = (104, 128, 120, 255), (126, 150, 140, 255), (60, 78, 72, 255)
+            dd.rectangle((hx - 22 * sc, hy + 40 * sc, hx + 22 * sc, hy + 240), fill=(70, 92, 86, 255))
+            dd.rounded_rectangle((hx - 56 * sc, hy - 46 * sc, hx + 56 * sc, hy + 50 * sc), 26 * sc, fill=col)
+            for k in range(4):
+                ky = hy - 42 * sc + k * 22 * sc
+                dd.rounded_rectangle((hx - 60 * sc, ky, hx + 40 * sc, ky + 20 * sc), 10 * sc, fill=kn)
+                dd.line((hx - 50 * sc, ky + 20 * sc, hx + 34 * sc, ky + 20 * sc), fill=dk, width=max(2, int(3 * sc)))
+                dd.ellipse((hx - 66 * sc, ky + 2 * sc, hx - 50 * sc, ky + 18 * sc), fill=(150, 170, 160, 255))   # knuckle tips facing the glass
+            dd.rounded_rectangle((hx - 10 * sc, hy + 8 * sc, hx + 64 * sc, hy + 34 * sc), 12 * sc, fill=kn)       # thumb across
+        lay = img.copy(); shapes(lay, hand, blur=2.2)
+        m = inside[..., None] & under
+        reg2 = img[py - r:py + r, px - r:px + r]; lreg = lay[py - r:py + r, px - r:px + r]
+        a_ = min(1.0, hd * 1.3)
+        reg2[:] = np.where(m, reg2 * (1 - a_) + lreg * a_, reg2)
+        if rap > 0.05:                                                                                     # ripple rings + bubbles burst
+            add_layer(img, lambda d: [d.ellipse((hx - rr, hy - 24 - rr * 0.4, hx + rr, hy - 24 + rr * 0.4), outline=(160, 230, 210), width=3) for rr in (30 + 60 * (1 - rap), 70 + 80 * (1 - rap))], 0.35 * rap, blur=2)
+    fc = eio_(P.get("face", 0.0))
+    if fc > 0.01:
+        fx, fy = px - 50, py + r * 0.62 - 30 * fc
+        lay = img.copy()
+        shapes(lay, lambda d: (d.ellipse((fx - 56, fy - 70, fx + 56, fy + 70), fill=(150, 168, 160, 255)),
+                               d.ellipse((fx - 38, fy - 30, fx - 8, fy + 4), fill=(4, 6, 6, 255)), d.ellipse((fx + 8, fy - 30, fx + 38, fy + 4), fill=(4, 6, 6, 255)),
+                               d.ellipse((fx - 12, fy + 22, fx + 12, fy + 50), fill=(8, 12, 12, 255))), blur=2.5)
+        m = inside[..., None] & under
+        reg3 = img[py - r:py + r, px - r:px + r]; lreg = lay[py - r:py + r, px - r:px + r]
+        reg3[:] = np.where(m, reg3 * (1 - fc) + lreg * fc, reg3)
+        glow(img, fx - 22, fy - 12, 2.5, (200, 255, 230), 0.7 * fc); glow(img, fx + 22, fy - 12, 2.5, (200, 255, 230), 0.7 * fc)
+    particles(img, t, "snow", 10, (px - r + 30, int(wl) + 10, px + r - 30, py + r - 20), seed=661, col=(150, 210, 200), s=0.25)   # (rising) bubbles drift
+    # brass rim + bolts + glass sheen
+    shapes(img, lambda d: (d.ellipse((px - r, py - r, px + r, py + r), outline=(110, 84, 46, 255), width=22),
+                           *[d.ellipse((px + (r - 8) * math.cos(k * math.pi / 4) - 6, py + (r - 8) * math.sin(k * math.pi / 4) - 6,
+                                        px + (r - 8) * math.cos(k * math.pi / 4) + 6, py + (r - 8) * math.sin(k * math.pi / 4) + 6), fill=(70, 54, 30, 255)) for k in range(8)]), blur=1.2)
+    add_layer(img, lambda d: d.arc((px - r + 10, py - r + 10, px + r - 10, py + r - 10), 200, 290, fill=(220, 230, 255)), 0.30 * lv, blur=3)
+    add_layer(img, lambda d: d.line((px - 60, py - 90, px - 10, py - 120), fill=(220, 230, 255), width=6), 0.12 * lv, blur=3)   # glass sheen
+
+def _hb_fore(img, P, t, lv):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    kn = P.get("knock", 0.0)
+    flex = 0.0
+    if kn > 0:
+        for c in HB_KNOCK: flex = max(flex, math.exp(-((tl - c) / 0.06) ** 2))
+    # moonlight shaft from the porthole across the berth
+    px, py, r = HB_PORT
+    add_layer(img, lambda d: d.polygon([(px - r * 0.6, py - r * 0.2), (px + r * 0.7, py - r * 0.5), (CW, 1300), (360, CH)], fill=(110, 150, 150)), 0.08 * lv, blur=40)
+    # plaid wool blanket over you (from the lens toward the bow)
+    shapes(img, lambda d: d.polygon([(0, 1180), (CW, 1260), (CW, CH), (0, CH)], fill=(70, 30, 28, 255)), blur=5)
+    shapes(img, lambda d: [*[d.line((x, 1180 + x * 0.09, x + 200, CH), fill=(40, 52, 40, 255), width=14) for x in range(-200, CW, 120)],
+                           *[d.line((0, y, CW, y + 80), fill=(40, 52, 40, 255), width=12) for y in range(1230, CH, 110)]], alpha=0.55, blur=3)
+    add_layer(img, lambda d: d.line((0, 1180, CW, 1260), fill=(160, 210, 200), width=6), 0.25 * lv, blur=5)
+    # your fist by the hull (left), lifting toward the planks with anticipation
+    fs = eio_(P.get("fist", 0.0)); jolt = 8 * flex
+    fx, fy = 150 + 30 * fs, 1230 - 110 * fs - jolt
+    skin = (176, 132, 110, 255)
+    shapes(img, lambda d: (d.line((fx + 200, CH + 40, fx + 120, fy + 90, fx + 20, fy + 30), fill=(54, 60, 92, 255), width=120, joint="curve"),   # pajama sleeve
+                           d.rounded_rectangle((fx - 60, fy - 40, fx + 60, fy + 50), 30, fill=skin),
+                           *[d.ellipse((fx - 64, fy - 44 + k * 22, fx - 34, fy - 18 + k * 22), fill=(190, 146, 124, 255)) for k in range(4)]), blur=1.5)
+    add_layer(img, lambda d: d.arc((fx - 62, fy - 42, fx + 62, fy + 52), 180, 260, fill=(170, 230, 220)), 0.4 * lv, blur=3)
+    if flex > 0.05:   # the planks flex: droplets shake loose off the ribs, dust lifts
+        rng = np.random.default_rng(int(tl * 10) + 7)
+        for _ in range(10):
+            x, y = rng.uniform(40, 340), rng.uniform(300, 1100)
+            glow(img, x, y + 30 * (1 - flex), 2.5, (190, 240, 230), 0.8 * flex)
+
+def sc_hullbunk(P, t):
+    img = _hb_static().copy()
+    lv = P.get("lamp", 1.0) * (0.95 + 0.05 * math.sin(t * 0.7) * math.sin(t * 0.21))
+    rockv = math.sin(t * 2 * math.pi / 5.0) * P.get("rock", 1.0)
+    _hb_caustics(img, t, lv, HB_PORT[0], HB_PORT[1])
+    _hb_grandpa(img, P, t, lv)
+    _hb_porthole(img, P, t, lv, rockv)
+    glow(img, HB_PORT[0], HB_PORT[1], 260, (90, 140, 140), 0.12 * lv)
+    _hb_fore(img, P, t, lv)
+    particles(img, t, "dust", 26, (60, 300, 760, 1200), seed=662, col=(170, 230, 220), s=0.2)
+    fog(img, t, 0.012, col=(90, 120, 120), speed=3)
+    if "v" not in _HB_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _HB_CACHE["v"] = np.clip(1 - (((xx - 420) / 760) ** 2 + ((yy - 850) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _HB_CACHE["v"]
+    # the boat rocks at anchor: slow eased roll; tilt = it lists toward the porthole
+    ang = 0.8 * rockv + 4.0 * eio_(P.get("tilt", 0.0))
+    if abs(ang) > 0.05:
+        M = cv2.getRotationMatrix2D((CW / 2, CH * 0.55), ang, 1.04)
+        img = cv2.warpAffine(img, M, (CW, CH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return img
+
+SCENES["hullbunk"] = sc_hullbunk

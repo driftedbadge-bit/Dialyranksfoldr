@@ -950,3 +950,17 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
   than the cached 14-day one) and replace same-media_id rows. Reels under 24 h are tagged `young` and kept out of the medians.
 - Last lines: median views of the last 10 Reels (24 h+) with the 2x "Part 2 due" list (skips titles whose next Part already exists),
   and a one-line young-Reel snapshot (views / avg s / hold %) to compare first hours.
+
+## Hullbunk scene + harbor amb + hull_knock sfx (2026-12-23 11:29 UTC, Reel 66 Hull Knock)
+- New noir scene `hullbunk`: Grandpa's fishing boat at anchor from the V-berth. One source = moon through a brass porthole that is
+  HALF UNDER WATER (sky top, green-black water bottom, sloshing waterline); moonlight caustics ripple on the planks; the WHOLE FRAME
+  rolls on a 5 s eased sine (cv2 rotation about the berth, 1.04 scale so no edges show) and `tilt` lists it toward the porthole.
+  Grandpa asleep at the wheel through the hatch (red compass practical). Params: rock, knock (two knocks at HB_KNOCK, shot clock),
+  hand/knuck (grey fist rises under the waterline and raps the glass, ripple rings), face (pale face under the water), fist (your
+  fist lifts), tilt, still, lamp. Masked compositing: things "in the water" are drawn on a copy and only blended inside the glass
+  below the waterline (reuse the trick for any window/aquarium/ice view).
+- Sound: amb `harbor` (SCENE_AMB hullbunk): hull laps on an irregular 1.1-2.1 s swell, roll-synced hull resonance, CC0 creak
+  (-6 st) on each roll turn, a far bell buoy, LP 3 kHz. sfx `hull_knock` (outside, under water: CC0 plank -4 st LP 700 Hz + 90 Hz boom +
+  falling-tone glug) and `hull_knock_up` (your own knocks from inside: drier, 2 kHz).
+- Lesson: whisper (hearcheck) dropped the first word of a line that starts right after a "..." line ending ("it. Knock back...");
+  starting the vote line with a short lead-in ("Do I knock back...") fixed it.
