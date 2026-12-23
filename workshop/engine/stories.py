@@ -1341,7 +1341,7 @@ SANTA = dict(
              p=dict(view="note", pen=1, writing=1, note=[0.5, 0.75], lines=SANTA_LAST, bite=1)),
         dict(scene="hearth", text="See you *upstairs.*", cam=[1.3, 1.5, 0.35, 0.68], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(mom=1, figure=1, feyes=[0, 1], unfold=[0, 0.4], embers=0.6, note=1, lines=SANTA_LAST, sign=1)),
-        dict(scene="hearth", text="The cookie bite has way too many teeth.", cam=[1.3, 1.45, 0.5, 0.82], sfx=["cloth"],
+        dict(scene="hearth", text="The cookie bite has far too many teeth.", cam=[1.3, 1.45, 0.5, 0.82], sfx=["cloth"],
              p=dict(view="note", bite=1, note=0.5, lines=SANTA_LAST)),
         dict(scene="hearth", text="Something in the fireplace... is reaching for you.", cam=[1.4, 1.6, 0.4, 0.74], fx=["red"], sfx=["cloth"],
              p=dict(mom=1, figure=1, feyes=1, unfold=[0.4, 1], embers=0.6, note=1, lines=SANTA_LAST, sign=1)),

@@ -3401,9 +3401,15 @@ def _hh_pen(img, P, t, hx, hy, sc):
     if pn <= 0.01 and hd <= 0.01: return
     w = P.get("writing", 1.0); jx = math.sin(t * 31) * 4 * sc * w; jy = math.sin(t * 23 + 1) * 3 * sc * w
     px, py = hx + jx, hy + jy
-    shapes(img, lambda d: (d.line((px, py, px + 70 * sc, py - 150 * sc), fill=(18, 18, 22, 255), width=int(10 * sc)),
+    a = max(pn, hd); bw = max(7, int(12 * sc))                                       # room view (sc 0.45) was a 4 px hairline
+    ex, ey = px + 70 * sc, py - 150 * sc
+    shapes(img, lambda d: d.line((px + 6, py + 10, ex + 16, ey + 18), fill=(8, 6, 6, 255), width=bw), alpha=0.35 * a, blur=4)   # cast shadow on the card
+    add_layer(img, lambda d: d.line((px, py, ex, ey), fill=(255, 170, 100), width=bw + 6), 0.30 * a, blur=3)                    # ember rim = separates from dark room
+    shapes(img, lambda d: (d.line((px, py, ex, ey), fill=(18, 18, 22, 255), width=bw),
                            d.polygon([(px - 3 * sc, py + 2 * sc), (px + 6 * sc, py - 14 * sc), (px - 6 * sc, py - 12 * sc)], fill=(200, 190, 150, 255))),
-           alpha=max(pn, hd), blur=0.6)
+           alpha=a, blur=0.6)
+    gl = 0.55 + 0.45 * abs(math.sin(t * 17)) * w                                      # ink-tip glint flickers while it writes
+    add_layer(img, lambda d: d.ellipse((px - 9, py - 9, px + 9, py + 9), fill=(255, 230, 170)), 0.55 * a * gl, blur=5)
     if hd > 0.01:                                                                     # long pale-grey fingers wrapped round it
         def fingers(d, col, wd):
             for k, (ox, oy, ln) in enumerate(((20, -60, 170), (34, -78, 210), (48, -94, 230), (60, -108, 200))):

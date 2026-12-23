@@ -26,3 +26,7 @@ unfold leans it out). Shot 3 showed the default "Dear Santa" text -> blank card 
 note so card text, pen and Mom all read at phone size (hookframe card 0.17 / below 0.63 / loop 0.099 OK).
 Next pass: the free pen is a thin line in the room view -> thicker pen + tip glint; bite close-up could show tooth marks more clearly.
 Voice: DRY SHOW_VOICE 12 lines, 74 words (~38.7 s); read (present) = ɹˈid, Santa's via pron, reindeer ɹˈAndˌɪɹ, upstairs ˌʌpstˈɛɹz.
+
+## Render 2026-12-23 04:29 run
+- Render 1 (32.6 s): eyescheck 98%: "way too many teeth" heard as "weighed too many teeth" -> reworded "far too many teeth" (hearcheck 100%), re-rendered.
+- Render 2 (32.3 s, 62 words, 15 shots avg 2.15 s): check_animation nothing broken, -15.4 LUFS, peak -0.8 dB, clipping 0, hush before the sting, spectrogram speech-shaped (no hiss block). eyescheck 98%: full-file whisper heard "line... See" as "is he"; the 13.5-18.5 s and 14.5-19.5 s clips transcribe "Then the last line. See you upstairs." exactly (context artefact, not the voice). "far too many teeth" confirmed. Pen now visible in the room view (rim + glint, engine change this run). Directed: yes.
