@@ -57,6 +57,9 @@ def main():
     from stories import STORIES
     import voice
     S = [s for s in STORIES if s["slug"] == slug and str(s.get("part", 1)) == part][0]
+    # 2026-12-23 05:29: load the story's own pron (as run.py / hearcheck do), or the homophone check below phonemizes a word
+    # like "tock" letter by letter ("voice: no pronunciation for 'tock'") and can never match what whisper wrote.
+    voice.PRON.clear(); voice.PRON.update({k.lower(): v for k, v in S.get("pron", {}).items()})
     lines = [sh[k] for sh in S["shots"] for k in ("hook", "text", "say") if sh.get(k)]
     script = norm(" ".join(voice.clean(l) for l in lines))
 
@@ -84,7 +87,9 @@ def main():
         # wrong word. Compared through voice.phonemize, so any homophone (cocoa/coco, knight/night) passes without a SAME entry.
         if op == "replace":
             try:
-                ph = lambda ws: re.sub(r"[ˈˌ\s.,?!]", "", voice.phonemize(" ".join(ws)))
+                # ɔ -> ɑ: the cot-caught merger. Most US listeners (and whisper) hear tock/talk, cot/caught as one word
+                # (Pocket Watch "tick... tock" was written "talk"), so a merged vowel is the same sound, not a wrong word.
+                ph = lambda ws: re.sub(r"[ˈˌ\s.,?!]", "", voice.phonemize(" ".join(ws))).replace("ɔ", "ɑ")
                 if ph(script[a0:a1]) == ph(heard[b0:b1]): continue
             except Exception: pass
         msg = "said %r, script %r (near script word %d)" % (" ".join(heard[b0:b1]), " ".join(script[a0:a1]), a0)
