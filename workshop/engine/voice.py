@@ -171,6 +171,8 @@ PAST = {"had", "has", "have", "i've", "you've", "we've", "they've", "was", "were
 VERB_S_NEXT = {"up", "open", "off", "down", "apart", "it", "itself", "the", "his", "her", "its", "my", "your", "through", "around", "back", "a"}
 NOUN_S_PREV = {"the", "a", "her", "his", "my", "your", "cold", "strong", "high", "icy", "north", "winter", "these", "those", "in", "of", "with", "no", "happy", "real"}
 
+CLOSE_SUBJ_PL = {"fingers", "hands", "arms", "jaws", "teeth", "lids", "eyelids", "curtains", "blinds", "gates", "walls", "they", "doors", "lips"}
+
 def _hetero(lw, prev, nxt):
     if lw == "read":
         # 2026-12-18 17:45 UTC: inverted questions / causatives ("Will you read it?", "Did Mom read the note?", "let her read it",
@@ -180,6 +182,9 @@ def _hetero(lw, prev, nxt):
         return None
     if lw == "close":
         if prev in AUX or prev in SUBJ or nxt in DET or prev in {"door", "doors", "eyes"}: return ["VERB"]
+        # 2026-12-23 13:40 UTC (voice_audit): "her fingers close around mine" (Palm Circles #62) was read as the adjective klOs.
+        # A plural body-part / thing subject, or a motion particle after it, makes it the verb klOz; "close to" stays klOs.
+        if prev in CLOSE_SUBJ_PL or nxt in {"around", "over", "behind", "tight", "slowly", "shut", "softly", "together"}: return ["VERB"]
         return None
     if lw in ("closes", "closed", "closing"): return None
     if lw == "live":  # 2026-12-11 21:55 UTC: verb unless it's the adjective (a live camera, it's live, go live on air)

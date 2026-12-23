@@ -979,3 +979,9 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
   The hook card sits at ~0.24-0.37 of frame height: put the "impossible" object above it and the threat below it (cam cy 0.56).
   Pale grey hands under a flashlight hotspot bloom to white: darker grey + aim the hotspot off them.
 - Voice lesson: whisper hears the name "Leo" as "Leah" -> prefer one-syllable hard-consonant names (Max) for kids in stories.
+
+## voice: "close" verb after plural subjects (2026-12-23 13:29 run)
+- voice_audit sweep found "her fingers close around mine" (Palm Circles #62) read as the adjective klOs. `_hetero("close")` now
+  returns the verb klOz after a plural subject in CLOSE_SUBJ_PL (fingers, hands, jaws, lids, they, ...) or before a motion word
+  (around, over, behind, tight, slowly, shut, together). "close to you" / "getting closer" unchanged. Run `python3 engine/voice_audit.py`
+  after any story batch; its HETERONYMS list is where wrong readings hide.
