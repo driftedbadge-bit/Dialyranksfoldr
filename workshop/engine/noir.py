@@ -8169,3 +8169,231 @@ def sc_airbed(P, t):
     return img
 
 SCENES["airbed"] = sc_airbed
+
+
+# ------------------------------------------------------------------ tuckbed (2026-12-23 09:29 run, Reel 65 "Snug as a Bug")
+# Your bed after a nightmare, seen from your pillow down the length of the quilt toward your feet. ONE motivated source: a star
+# projector on the nightstand (right) throwing a slow-turning field of cyan stars over the walls, the ceiling and the quilt
+# (= the effect alive in the air; it also gives the scene its own look: cool teal, not the amber lamps of the last Reels).
+# Mom is sleeping in your bed behind you: her arm (oatmeal cardigan) lies across your chest in the foreground, wedding ring, and
+# her OTHER hand holds your shoulder at the lower right = "both of Mom's hands are on me" (big, lit, readable at phone size).
+# Far end: your two feet make bumps under the quilt in front of a wooden footboard; a dark doorway behind it on the left.
+# Params: tuck (0..1 long grey fingers come over the footboard corners and push the quilt in; the quilt pulls tight around your
+# feet), pat (1 = a flat grey hand pats your feet three times on the SHOT CLOCK, TB_PAT s apart from +TB_PAT; sfx 'pat3' lands on
+# each), face (0..1 a flat pale face rises over the middle of the footboard, eased with overshoot), grip (0..1 Mom's fingers curl
+# tight on your chest), still (her breath stops), lamp (projector level).
+TB_PAT = 0.5
+TB_PROJ = (800, 1010)                    # star projector dome
+TB_FEET = [(372, 905), (512, 905)]       # your feet under the quilt (left, right)
+TB_FB = (150, 760, 760, 862)            # footboard x0, y0, x1, y1
+_TB_CACHE = {}
+
+def _tb_static():
+    if "s" in _TB_CACHE: return _TB_CACHE["s"]
+    img = canvas((14, 22, 30), (10, 12, 18))
+    # far wall: faint painted planets/rocket border (a kid's room), very low contrast
+    shapes(img, lambda d: [d.ellipse((x - 18, 470 - 18, x + 18, 470 + 18), outline=(30, 40, 52, 255), width=4) for x in range(40, CW, 140)], alpha=0.6, blur=1.5)
+    shapes(img, lambda d: d.line((0, 520, CW, 520), fill=(26, 34, 44, 255), width=8), blur=1)
+    # doorway on the left behind the footboard: open, black hallway
+    shapes(img, lambda d: (d.rectangle((40, 230, 250, 800), fill=(4, 4, 7, 255)), d.rectangle((28, 220, 262, 800), outline=(34, 40, 50, 255), width=14)), blur=1.5)
+    # window right, night, thin curtains
+    window(img, 560, 200, 800, 470, 0.0, moon=0.12)
+    shapes(img, lambda d: (d.rectangle((552, 192, 808, 478), outline=(30, 36, 48, 255), width=12), d.line((680, 200, 680, 470), fill=(30, 36, 48, 255), width=8),
+                           d.polygon([(530, 180), (600, 180), (580, 520), (520, 520)], fill=(36, 52, 66, 255)),
+                           d.polygon([(760, 180), (830, 180), (840, 520), (780, 520)], fill=(36, 52, 66, 255))), blur=2)
+    # floor strip visible between door and footboard
+    shapes(img, lambda d: d.rectangle((0, 790, CW, 830), fill=(20, 18, 22, 255)), blur=1)
+    _TB_CACHE["s"] = img
+    return img
+
+def _tb_stars(img, t, lv, box, n, seed, s):
+    """Projected stars: a field turning slowly around the projector (eased wobble so it never moves at a flat rate)."""
+    rng = np.random.default_rng(seed); x0, y0, x1, y1 = box
+    px, py = TB_PROJ
+    ang0 = 0.05 * t + 0.03 * math.sin(t * 0.4)
+    rs = rng.uniform(250, 1500, n); th = rng.uniform(0, 2 * math.pi, n); sz = rng.uniform(1.5, 4.0, n)
+    for i in range(n):
+        a = th[i] + ang0
+        x = px + rs[i] * math.cos(a); y = py + rs[i] * math.sin(a) * 0.8
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            tw = 0.7 + 0.3 * math.sin(t * 1.7 + i * 1.3)
+            glow(img, x, y, sz[i], (120, 230, 255), s * tw * lv)
+
+def _tb_quilt(img, P, t, lv):
+    tk = eio_(P.get("tuck", 0.0))
+    (lx, ly), (rx, ry) = TB_FEET
+    # quilt surface from the footboard to the lens (perspective: wide near, narrow far), navy with pale moons
+    pinch = 40 * tk                                        # tight tuck pulls the far edges in around your feet
+    far_l, far_r = 150 + pinch, 760 - pinch
+    shapes(img, lambda d: d.polygon([(far_l, 870), (far_r, 870), (CW + 220, CH), (-220, CH)], fill=(34, 46, 76, 255)), blur=3)
+    # your legs: two long ridges converging to the feet
+    for (fx, fy), nx in ((TB_FEET[0], 330), (TB_FEET[1], 600)):
+        shapes(img, lambda d, fx=fx, fy=fy, nx=nx: d.polygon([(fx - 46 + 14 * tk, fy + 10), (fx + 46 - 14 * tk, fy + 10), (nx + 120, 1330), (nx - 120, 1330)], fill=(44, 58, 92, 255)), blur=10)
+        # sharper shadow fold along each ridge's inner side when tucked tight
+        add_layer(img, lambda d, fx=fx, fy=fy, nx=nx: d.line((fx, fy + 20, nx, 1320), fill=(0, 0, 0)), -0.08 - 0.10 * tk, blur=8)
+    # feet bumps (toes up); tighter + higher when tucked
+    for fx, fy in TB_FEET:
+        h = 52 + 14 * tk; w = 58 - 10 * tk
+        shapes(img, lambda d, fx=fx, fy=fy, h=h, w=w: d.ellipse((fx - w, fy - h, fx + w, fy + h * 0.6), fill=(52, 68, 104, 255)), blur=3)
+        add_layer(img, lambda d, fx=fx, fy=fy, h=h, w=w: d.arc((fx - w, fy - h, fx + w, fy + h * 0.6), 200, 330, fill=(110, 220, 255)), 0.20 * lv, blur=3)
+    # quilt pattern: little pale moons, squeezed toward the far end
+    rng = np.random.default_rng(651)
+    def moons(d):
+        for _ in range(70):
+            u, v = rng.uniform(0, 1), rng.uniform(0, 1) ** 1.6
+            y = 900 + v * 700; half = 300 + v * 600; x = 455 + (u - 0.5) * 2 * half
+            r = 5 + 10 * v
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(150, 160, 190, 255)); d.ellipse((x - r + r * 0.5, y - r, x + r + r * 0.5, y + r), fill=(34, 46, 76, 255))
+    shapes(img, moons, alpha=0.30, blur=1.2)
+    # tension creases running from the corners to the feet when tucked
+    if tk > 0.02:
+        add_layer(img, lambda d: [d.line((far_l + 10, 878, lx - 30, ly + 30), fill=(0, 0, 0), width=6), d.line((far_r - 10, 878, rx + 30, ry + 30), fill=(0, 0, 0), width=6),
+                                  d.line((far_l + 30, 900, lx - 40, ly + 120), fill=(0, 0, 0), width=4), d.line((far_r - 30, 900, rx + 40, ry + 120), fill=(0, 0, 0), width=4)], -0.35 * tk, blur=4)
+        add_layer(img, lambda d: [d.line((far_l + 14, 872, lx - 34, ly + 24), fill=(110, 220, 255), width=3), d.line((far_r - 14, 872, rx + 34, ry + 24), fill=(110, 220, 255), width=3)], 0.25 * tk * lv, blur=2)
+
+def _tb_footboard(img, lv):
+    x0, y0, x1, y1 = TB_FB
+    shapes(img, lambda d: (d.rectangle((x0, y0, x1, y1), fill=(46, 32, 28, 255)), d.rectangle((x0 - 16, y0 - 20, x0 + 14, y1 + 20), fill=(40, 28, 24, 255)),
+                           d.rectangle((x1 - 14, y0 - 20, x1 + 16, y1 + 20), fill=(40, 28, 24, 255)),
+                           d.ellipse((x0 - 22, y0 - 40, x0 + 20, y0 - 4), fill=(44, 30, 26, 255)), d.ellipse((x1 - 20, y0 - 40, x1 + 22, y0 - 4), fill=(44, 30, 26, 255)),
+                           *[d.line((x, y0 + 14, x, y1 - 8), fill=(36, 24, 22, 255), width=5) for x in range(x0 + 60, x1 - 30, 70)]), blur=1.2)
+    add_layer(img, lambda d: d.line((x0, y0 + 2, x1, y0 + 2), fill=(110, 220, 255), width=4), 0.30 * lv, blur=2)   # projector rim on the top rail
+
+def _tb_hand(img, x, y, sc, ang, spread, kn=0.0, blur=1.2, col=(124, 130, 132), wrist=None):
+    """A long grey hand seen from above, fingers pointing along ang (radians); wrist = list of points the forearm trails back
+    through (default: straight back), drawn as a tapering grey limb, not a stick."""
+    skin = col + (255,); dk = (84, 88, 92, 255)
+    ca, sa = math.cos(ang), math.sin(ang)
+    pts = wrist if wrist else [(x - ca * 330 * sc, y - sa * 330 * sc)]
+    chain = list(pts) + [(x - ca * 30 * sc, y - sa * 30 * sc)]
+    for i in range(len(chain) - 1):
+        w0 = int((30 + 8 * i) * sc); 
+        shapes(img, lambda d, a=chain[i], b=chain[i + 1], w0=w0: (d.line((a, b), fill=dk, width=w0), d.ellipse((b[0] - w0 / 2, b[1] - w0 / 2, b[0] + w0 / 2, b[1] + w0 / 2), fill=dk)), blur=blur)
+    shapes(img, lambda d: d.ellipse((x - 48 * sc, y - 40 * sc, x + 48 * sc, y + 40 * sc), fill=skin), blur=blur)
+    for k in range(4):
+        off = (k - 1.5) * (22 + 10 * spread) * sc
+        bx, by = x + ca * 30 * sc - sa * off, y + sa * 30 * sc + ca * off
+        L = (150 + 60 * kn) * sc * (0.85 if k in (0, 3) else 1.0)
+        a2 = ang + (k - 1.5) * 0.08 * spread
+        tx, ty = bx + math.cos(a2) * L, by + math.sin(a2) * L
+        shapes(img, lambda d, bx=bx, by=by, tx=tx, ty=ty: d.line((bx, by, tx, ty), fill=skin, width=max(3, int(17 * sc))), blur=blur)
+        for j in range(1, 3 + int(3 * kn)):
+            q = j / (3 + int(3 * kn)); cx, cy = bx + (tx - bx) * q, by + (ty - by) * q
+            shapes(img, lambda d, cx=cx, cy=cy: d.ellipse((cx - 5 * sc, cy - 3 * sc, cx + 5 * sc, cy + 3 * sc), fill=dk), alpha=0.8, blur=blur)
+        shapes(img, lambda d, tx=tx, ty=ty: d.ellipse((tx - 9 * sc, ty - 9 * sc, tx + 9 * sc, ty + 9 * sc), fill=skin), blur=blur)
+        shapes(img, lambda d, tx=tx, ty=ty: d.ellipse((tx - 6 * sc, ty - 5 * sc, tx + 6 * sc, ty + 5 * sc), fill=(80, 78, 86, 255)), blur=blur)
+
+def _tb_tuckers(img, P, t, lv):
+    tk = P.get("tuck", 0.0)
+    if tk <= 0.01: return
+    e = eio_(min(1.0, tk * 1.4))
+    # two hands come over the footboard corners (anticipation: rise, then press down and in), knuckles first
+    push = math.sin(min(1.0, tk) * math.pi * 0.5) ** 2
+    for side in (-1, 1):
+        # anticipation: rise up past the mattress edge, then press down and in toward your feet (settle)
+        cx = 455 + side * (300 - 70 * push)
+        cy = 900 - 40 * e + 30 * push
+        ang = (0.12 if side < 0 else math.pi - 0.12) + side * 0.15 * push
+        wr = [(455 + side * 560, 1120), (455 + side * 430, 980)]      # forearm comes up out of the dark beside the bed
+        _tb_hand(img, cx, cy, 0.6 + 0.1 * e, ang, 0.4, kn=0.6 * tk, blur=1.6, wrist=wr)
+        add_layer(img, lambda d, cx=cx, cy=cy: d.arc((cx - 40, cy - 34, cx + 40, cy + 34), 200, 320, fill=(110, 220, 255)), 0.35 * lv * e, blur=2)
+
+def _tb_patter(img, P, t, lv):
+    if P.get("pat", 0.0) <= 0.01: return
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    k = int(tl // TB_PAT); fr = (tl % TB_PAT) / TB_PAT
+    # 3 pats landing at +TB_PAT, +2*TB_PAT, +3*TB_PAT (end of each cycle); between pats the palm lifts with an eased arc, overshoot on contact
+    if k >= 3: lift = 0.25
+    else:
+        lift = math.sin(math.pi * fr) ** 0.8
+    fx = (TB_FEET[0][0] + TB_FEET[1][0]) / 2; fy = TB_FEET[0][1] - 70
+    y = fy - 120 * lift
+    sq = 1.0 if lift > 0.15 else 1.08                     # palm flattens a little on contact
+    _tb_hand(img, fx, y, 0.7 * sq, math.pi / 2, 0.8, blur=1.8, wrist=[(fx + 30, TB_FB[1] - 10), (fx + 10, y - 80)])   # arm reaches over the rail
+    if lift < 0.15 and k < 3:
+        add_layer(img, lambda d: d.ellipse((fx - 120, fy + 20, fx + 120, fy + 70), fill=(0, 0, 0)), -0.25, blur=8)   # the quilt dents
+
+def _tb_face(img, P, t, lv):
+    fc = P.get("face", 0.0)
+    if fc <= 0.01: return
+    e = eio_(fc); ov = math.sin(min(1.0, fc) * math.pi) * 0.08    # slight overshoot past rest, then settle
+    cx = 455; top = TB_FB[1]
+    cy = top + 120 - 210 * (e + ov)
+    shapes(img, lambda d: d.ellipse((cx - 92, cy - 120, cx + 92, cy + 120), fill=(196, 198, 196, 255)), blur=1.5)
+    shapes(img, lambda d: (d.ellipse((cx - 56, cy - 40, cx - 18, cy + 6), fill=(4, 4, 6, 255)), d.ellipse((cx + 18, cy - 40, cx + 56, cy + 6), fill=(4, 4, 6, 255)),
+                           d.arc((cx - 58, cy + 10, cx + 58, cy + 84), 15, 165, fill=(20, 16, 18, 255), width=6)), blur=1)
+    glow(img, cx - 37, cy - 18, 3, (140, 230, 255), 0.6); glow(img, cx + 37, cy - 18, 3, (140, 230, 255), 0.6)
+    add_layer(img, lambda d: d.arc((cx - 92, cy - 120, cx + 92, cy + 120), 300, 60, fill=(110, 220, 255)), 0.45 * lv, blur=3)
+    # it is below the footboard top: redraw the rail over its chin
+    x0, y0, x1, y1 = TB_FB
+    shapes(img, lambda d: d.rectangle((x0, y0, x1, y1), fill=(46, 32, 28, 255)), blur=1.2)
+    add_layer(img, lambda d: d.line((x0, y0 + 2, x1, y0 + 2), fill=(110, 220, 255), width=4), 0.30 * lv, blur=2)
+    # its long fingers hook over the rail either side of the face
+    shapes(img, lambda d: [d.line((cx + s * (60 + 18 * j), y0 - 26, cx + s * (60 + 18 * j), y0 + 30), fill=(124, 130, 132, 255), width=12) for s in (-1, 1) for j in range(4)], alpha=min(1, e * 1.5), blur=1.2)
+
+def _tb_mom(img, P, t, lv):
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.0) * (1 - P.get("still", 0.0))
+    gp = eio_(P.get("grip", 0.0))
+    dy = -6 * br
+    # her hair spilling in at the lower left (she's lying behind your head)
+    shapes(img, lambda d: d.pieslice((-260, 1330, 260, 1900), 270, 360, fill=(46, 30, 24, 255)), blur=4)
+    shapes(img, lambda d: [d.arc((-200 + k * 26, 1380 + k * 8, 200 + k * 20, 1800), 280, 350, fill=(70, 46, 34, 255), width=4) for k in range(6)], alpha=0.6, blur=2)
+    # her arm across your chest: oatmeal cable-knit cardigan from the left edge to a wrist at center
+    sl = (150, 134, 110, 255)
+    shapes(img, lambda d: d.line((-40, 1520 + dy, 260, 1440 + dy, 470, 1400 + dy), fill=sl, width=120, joint="curve"), blur=3)
+    shapes(img, lambda d: [d.arc((x - 30, 1400 + dy + (x % 3) * 6, x + 30, 1470 + dy), 200, 340, fill=(124, 110, 90, 255), width=5) for x in range(40, 440, 40)], alpha=0.7, blur=1.5)
+    add_layer(img, lambda d: d.line((0, 1468 + dy, 260, 1388 + dy, 470, 1350 + dy), fill=(110, 220, 255), width=6), 0.32 * lv, blur=4)   # projector rim on the sleeve top
+    # her hand: warm skin, fingers spread across your pajama top, ring glint; grip curls them in
+    hx, hy = 560, 1390 + dy
+    skin = (200, 150, 124, 255)
+    shapes(img, lambda d: d.ellipse((hx - 80, hy - 48, hx + 70, hy + 52), fill=skin), blur=1.5)
+    for k in range(4):
+        a = -0.35 + k * 0.24; L = 112 - 30 * gp - (14 if k in (0, 3) else 0)
+        bx, by = hx + 50, hy - 30 + k * 22
+        mx, my = bx + math.cos(a) * L * 0.55, by + math.sin(a) * L * 0.55 - 10 * gp
+        tx, ty = bx + math.cos(a + 0.9 * gp) * L, by + math.sin(a + 0.9 * gp) * L
+        shapes(img, lambda d, bx=bx, by=by, mx=mx, my=my, tx=tx, ty=ty: (d.line((bx, by, mx, my, tx, ty), fill=skin, width=26, joint="curve"),
+                                                                       d.ellipse((tx - 13, ty - 13, tx + 13, ty + 13), fill=skin), d.ellipse((mx - 13, my - 13, mx + 13, my + 13), fill=skin)), blur=1.3)
+        shapes(img, lambda d, tx=tx, ty=ty, a=a: d.ellipse((tx - 7 + 4 * math.cos(a), ty - 6, tx + 7 + 4 * math.cos(a), ty + 6), fill=(226, 186, 170, 255)), blur=0.8)   # nail
+        if gp > 0.2:   # knuckles go pale under the pressure
+            glow(img, mx, my, 9, (255, 235, 220), 0.25 * gp)
+    shapes(img, lambda d: d.line((hx - 70, hy + 30, hx - 10, hy + 54), fill=skin, width=30), blur=1.3)   # thumb
+    shapes(img, lambda d: d.ellipse((hx + 66, hy + 4, hx + 84, hy + 20), fill=(230, 200, 110, 255)), blur=0.6)   # ring
+    glow(img, hx + 76, hy + 10, 6, (255, 240, 180), 0.6)
+    add_layer(img, lambda d: d.arc((hx - 80, hy - 50, hx + 72, hy + 54), 250, 340, fill=(120, 225, 255)), 0.45 * lv, blur=3)
+    # her OTHER hand on your shoulder, lower right corner
+    ox, oy = 790, 1520 + dy
+    shapes(img, lambda d: d.ellipse((ox - 70, oy - 40, ox + 90, oy + 60), fill=skin), blur=1.5)
+    shapes(img, lambda d: [(d.line((ox - 40 + k * 30, oy - 20, ox - 70 + k * 28, oy - 110 + 20 * gp), fill=skin, width=24),
+                            d.ellipse((ox - 82 + k * 28, oy - 122 + 20 * gp, ox - 58 + k * 28, oy - 98 + 20 * gp), fill=skin)) for k in range(4)], blur=1.3)
+    add_layer(img, lambda d: d.arc((ox - 80, oy - 120, ox + 80, oy + 40), 200, 300, fill=(120, 225, 255)), 0.35 * lv, blur=3)
+
+def sc_tuckbed(P, t):
+    img = _tb_static().copy()
+    lv = P.get("lamp", 1.0) * (0.95 + 0.05 * math.sin(t * 0.9) * math.sin(t * 0.23))
+    # the projector's cyan wash on the walls + its stars (one source, alive in the air)
+    glow(img, TB_PROJ[0] - 120, 600, 520, (40, 140, 170), 0.16 * lv, sy=1.3)
+    _tb_stars(img, t, lv, (0, 0, CW, 860), 120, 652, 0.9)
+    _tb_footboard(img, lv)
+    if P.get("face", 0.0) > 0.01: _tb_face(img, P, t, lv)
+    _tb_quilt(img, P, t, lv)
+    _tb_stars(img, t, lv, (0, 870, CW, CH), 60, 653, 0.6)       # stars sliding over the quilt too
+    _tb_tuckers(img, P, t, lv)
+    _tb_patter(img, P, t, lv)
+    # projector on the nightstand at the right edge: dark dome, cyan pinholes
+    px, py = TB_PROJ
+    shapes(img, lambda d: (d.rectangle((px - 90, py + 30, CW + 20, py + 220), fill=(26, 22, 26, 255)), d.chord((px - 50, py - 50, px + 50, py + 50), 180, 360, fill=(30, 40, 56, 255)),
+                           d.rectangle((px - 54, py, px + 54, py + 34), fill=(36, 44, 58, 255))), blur=1.2)
+    for k in range(9):
+        glow(img, px - 36 + k * 9, py - 18 - 12 * math.sin(k * 0.7), 2.2, (150, 240, 255), 1.0 * lv)
+    glow(img, px, py - 10, 70, (60, 190, 230), 0.35 * lv)
+    _tb_mom(img, P, t, lv)
+    particles(img, t, "dust", 30, (100, 500, 800, 1300), seed=654, col=(140, 230, 255), s=0.2)
+    fog(img, t, 0.010, col=(90, 130, 150), speed=3)
+    if "v" not in _TB_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _TB_CACHE["v"] = np.clip(1 - (((xx - 470) / 760) ** 2 + ((yy - 1000) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _TB_CACHE["v"]
+    return img
+
+SCENES["tuckbed"] = sc_tuckbed

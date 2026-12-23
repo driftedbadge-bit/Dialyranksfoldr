@@ -1972,4 +1972,29 @@ SPIDER = dict(
         dict(scene="airbed", text="Peek... or play dead?", cam=[1.3, 1.36, 0.42, 0.7], keep=AB_KEEP, fx=["red"], p=dict(walk=0.28, knuck=0.5, lift=1.0, still=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER]
+# 2026-12-23 09:29 run: Reel 65 "Snug as a Bug" (fresh Part 1, non-holiday, TIMESTAMP hook for formula rotation after three
+# "asleep" hooks). Mom's tuck-in ritual (quilt tucked under your feet, three pats, "snug as a bug"). After a nightmare she's sleeping
+# in your bed: her arm across your chest + her other hand on your shoulder = proof in frame 1. 3:10 the quilt pulls tight, three pats
+# on your feet. FLASH (~60% of words): grey fingers tucking the corners; a flat face over the footboard says Mom's line. Her arm
+# tightens. New scene `tuckbed` (star projector = one cyan source, stars turning over walls + quilt), new sfx `pat3`.
+TB_KEEP = (300, 780, 640, 1440)   # feet + footboard corners + Mom's hand
+SNUG = dict(
+    slug="65-snug-bug", part=1, style="noir", title="Snug as a Bug", series="SNUG AS A BUG, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("KICK FREE", "kick"), ("HOLD STILL", "still")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment kick free, or hold still. Follow for Part 2.",
+    shots=[
+        dict(scene="tuckbed", hook="At 3:10, Mom's holding you. But something's tucking your feet.", card="MOM'S HOLDING YOU. WHO'S TUCKING?",
+             cam=[1.3, 1.38, 0.5, 0.66], keep=TB_KEEP, sfx=["cloth"], p=dict(tuck=[0.35, 0.6])),
+        dict(scene="tuckbed", text="Every night, Mom tucks my feet in. Three pats. Snug as a bug.", cam=[1.45, 1.55, 0.64, 0.46], sfx=["pat3_slow"], p=dict()),
+        dict(scene="tuckbed", text="Three ten. My blanket pulls tight.", cam=[1.8, 1.95, 0.5, 0.56], sfx=["cloth"], p=dict(tuck=[0.0, 0.7], lamp=0.9)),
+        dict(scene="tuckbed", text="Pat... pat... pat.", cam=[1.55, 1.68, 0.5, 0.5], sfx=["pat3"], p=dict(pat=1, tuck=0.7, lamp=0.88)),
+        dict(scene="tuckbed", text="But both of Mom's hands are on me.", cam=[1.5, 1.65, 0.68, 0.88], p=dict(tuck=0.7, lamp=0.88)),
+        dict(scene="tuckbed", text="Grey fingers... tucking the corners.", cam=[1.7, 1.9, 0.5, 0.53], flash=True, fx=["shake"], sfx=["sting", "cloth"],
+             p=dict(tuck=[0.7, 1.0], lamp=0.85, still=1)),
+        dict(scene="tuckbed", say="Snug as a bug, baby. Now you can't kick.", voice="mom", cam=[1.6, 1.75, 0.5, 0.47], fx=["red"],
+             p=dict(tuck=1.0, face=[0.2, 1.0], lamp=0.85, still=1)),
+        dict(scene="tuckbed", text="And Mom's arm... just held me tighter.", cam=[1.6, 1.75, 0.62, 0.86], fx=["red"], p=dict(tuck=1.0, face=1.0, grip=[0.0, 1.0], lamp=0.85, still=1)),
+        dict(scene="tuckbed", text="Kick free... or hold still?", cam=[1.3, 1.36, 0.5, 0.66], keep=TB_KEEP, fx=["red"], p=dict(tuck=1.0, face=1.0, grip=1.0, still=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG]

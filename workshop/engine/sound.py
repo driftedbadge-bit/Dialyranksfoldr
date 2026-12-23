@@ -484,6 +484,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt, e = env(0.06, 0.002, 50); add(np.sin(2 * np.pi * (170 + 18 * (k % 2)) * tt) * e, at + off, lv)
                 tt, e = env(0.09, 0.004, 40)
                 add(_bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 500), "lowpass", 2000), "lowpass", 2000), "lowpass", 2000) * e * 1.6, at + off - 0.01, 0.6 * lv)
+        elif name in ("pat3", "pat3_slow"):   # 2026-12-23 09:29 run, Reel 65 (Snug as a Bug): a flat palm patting your feet through a
+            # thick quilt, three times, on noir.TB_PAT (0.5 s; tuckbed pats land at +0.5 / +1.0 / +1.5 s). Each pat = a dull 120 Hz
+            # body thump (90 ms, the quilt eats the attack) + a soft fabric "fff" (band 400-1800 Hz, 3 low-pass stages = no hiss block),
+            # the third pat a touch heavier. pat3_slow = 0.8 s apart (Mom's version in the memory line).
+            gap = 0.5 if name == "pat3" else 0.8
+            for k in range(3):
+                off = gap * (k + 1); lv = 0.36 + 0.05 * k
+                tt, e = env(0.09, 0.004, 32); add(np.sin(2 * np.pi * (120 - 6 * k) * tt) * e, at + off, lv)
+                tt, e = env(0.12, 0.006, 28)
+                add(_bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 400), "lowpass", 1800), "lowpass", 1800), "lowpass", 1800) * e * 1.5, at + off - 0.01, 0.5 * lv)
         elif name in ("nosetap", "nosetap2"):   # 2026-12-23 Reel 63 (The Last Line): a fingertip tapping the tip of your nose, right at
             # the lens = a soft, close, dry contact: a short low skin thump (150 Hz, 70 ms) + a tiny band-passed skin click (900-2600 Hz,
             # 3 low-pass stages so no hiss climbs to 12 kHz). nosetap = ONE tap at +0.45 s (noir bedtimebook tap=0.47 frame);

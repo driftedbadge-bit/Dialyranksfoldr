@@ -330,3 +330,6 @@
 
 ## 2026-12-23 08:40 UTC scan
 - WebSearch (viral scary story shorts this week; New Year's Eve horror POV): same evergreen set (bloody-disgusting viral shorts, TIME scary TikTok, virlo horror board, startups.co.uk December list, hooked.so); NYE results are movie lists only. No new early premise. Plan stays: NYE story Dec 30-31 (midnight countdown as the family ritual).
+
+## 2026-12-23 09:45 UTC scan
+- WebSearch (viral scary story shorts late Dec 2026; r/nosleep winter-break stories): same evergreen set (bloody-disgusting viral shorts, TIME scary TikTok, virlo horror board, startups.co.uk December list, hooked.so, fluxnote horror shorts ideas). No new early premise. Used this run: evergreen "bedtime tuck-in ritual" premise (winning shape) with a timestamp hook for formula rotation -> Snug as a Bug #65.

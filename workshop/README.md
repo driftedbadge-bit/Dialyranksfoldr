@@ -930,3 +930,17 @@ Reels can no longer sit HELD past their date unnoticed. Write holds as `HELD for
 
 ## YouTube reply to-do (ytreplies.py, 2026-12-23)
 Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author, comment_published_at, comment_video_id; last_7dT) and run `python3 engine/ytreplies.py <file>`: prints `TODO` for every comment whose id is not in log.md, or `YT REPLIES: all answered`, plus `YT VOTES <video> ...` for 1-3 word comments. Log every YouTube reply as `YT reply <comment_id>` so the next run sees it.
+
+## Tuckbed scene + pat3 sfx (2026-12-23 09:29 run, Reel 65 Snug as a Bug)
+- noir `tuckbed`: your bed from the pillow down to your feet; ONE source = a star projector on the nightstand (right) whose cyan
+  stars turn slowly (eased wobble) over the walls AND the quilt - a new cool-teal look after six amber-lamp Reels. Mom's arm across
+  your chest (FG, ring) + her other hand on your shoulder = "both her hands are on me" proof. Params: tuck (grey hands rise out of
+  the dark beside the bed and press the quilt in; quilt pinches + tension creases), pat (3 pats on the SHOT CLOCK, noir.TB_PAT 0.5 s,
+  arm reaches over the footboard rail), face (rises over the rail with overshoot; rail redrawn over its chin, fingers hook the rail),
+  grip (Mom's fingers curl, knuckles pale), still, lamp.
+- `_tb_hand(..., wrist=[pts])`: reusable grey hand with a jointed, tapering forearm through given points. LESSON (stills round 1): a
+  straight forearm trailing "back" from a hand seen from above reads as a stick/pole - always route the forearm to where the body
+  plausibly is (out of the dark beside the bed, over a rail).
+- sfx `pat3` (3 quilt pats at +0.5/+1.0/+1.5 s: 120 Hz body thump + 400-1800 Hz fabric, 3 low-pass stages) / `pat3_slow` (0.8 s apart).
+- Voice lesson: whisper hears "three oh four" as "304" and drops the "oh" -> hearcheck FAIL; "three ten" only fails as numerals
+  ("3'10"), which is a transcription format, not a mispronunciation. Prefer clock times without "oh".
