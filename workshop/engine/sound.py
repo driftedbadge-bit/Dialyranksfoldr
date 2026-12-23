@@ -275,6 +275,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if kn is not None: addo(_bq(_pitch(kn, -2), "lowpass", 1500), at, 0.035)
                 at += rng.uniform(3.5, 7.0)
             o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "chairlift":  # (2026-12-23 16:29, Reel 69 Last Chair) a stopped chairlift high over the trees at night: open
+            # mountain wind (low body + a gust-swept whistle band, nothing above ~1.6 kHz), the chair's hanger creaking on slow swings,
+            # and now and then a far, small metal tick from the next tower (cable settling). No hum: the lift is stopped.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 1.4 * np.sin(2 * np.pi * 0.021 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 280) * 0.85 + _bq(rng.standard_normal(n), "bandpass", [600, 1500]) * 0.22 * gust ** 2) * (0.45 + 0.55 * gust) * 0.2
+            for k in range(int(total / 3.4)):   # hanger creak on the slow sway
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -4)[:int(0.5 * SR)], "bandpass", [250, 1800]), 1.2 + k * 3.4 + rng.uniform(-0.4, 0.4), 0.035)
+            for k in range(int(total / 5)):     # far cable tick
+                tt, e = env(0.03, 0.0005, 140); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1200, 2600]) * e, rng.uniform(0.5, total - 0.5), 0.012)
         elif kind == "train":  # (2026-12-18 22:55) inside a sleeper compartment on a moving night train (scene `train`): a low
             # rail rumble WITH harmonics phones can play (the 40-70 Hz body is felt, the 110-330 Hz band is heard), a soft carriage
             # rattle band, and the clack-clack of the wheels over each rail joint on noir.TR_JOINT (1.1 s, the same clock as the
@@ -952,6 +962,26 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: add(_pitch(cr, -4), at + k + 0.18, 0.16)
                 k += 0.7; j += 1
+        elif name == "lift_stop":   # 2026-12-23 Reel 69: a chairlift lurching to a stop: one heavy low metal clunk through the hanger
+            # (CC0 heavy bell impact -12 st, low-passed = steel, not a bell) + a latch rattle, then hanger creaks on the turning points of
+            # the damped sway in noir.sc_chairlift (angle ~ exp(-0.55 t) sin(2.6 t + 0.15) -> turns at ~0.55, 1.76, 2.97 s), fading.
+            bl = _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng)
+            if bl is not None: add(_bq(_pitch(bl, -12), "lowpass", 1400), at, 0.55)
+            tt, e = env(0.35, 0.002, 12); add(_bq(rng.standard_normal(len(tt)), "lowpass", 180) * e, at, 0.5)
+            ml = _cc0("kenney_rpgaudio/metalLatch*.ogg", rng)
+            if ml is not None: add(_bq(_pitch(ml, -5), "bandpass", [300, 4000]), at + 0.04, 0.22)
+            for j, tc in enumerate((0.55, 1.76, 2.97)):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: add(_bq(_pitch(cr, -3 - j)[:int(0.45 * SR)], "bandpass", [250, 2200]), at + tc, 0.16 * float(np.exp(-0.55 * tc)))
+        elif name == "knee_tap2":   # 2026-12-23 Reel 69: two taps on a padded ski-pants knee at noir.CL_TAP (0.02 / 0.34 s): soft
+            # recorded CC0 cloth-muffled impacts (impactSoft_medium, pitched up a little, low-passed) + a nylon swish on each
+            for j, t0 in enumerate((0.0, 0.32)):
+                im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if im is not None: add(_bq(_pitch(im, 2), "lowpass", 2600), at + t0, 0.42)
+                else:
+                    tt, e = env(0.08, 0.001, 60); add(_bq(rng.standard_normal(len(tt)), "lowpass", 900) * e, at + t0, 0.35)
+                cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                if cl is not None: add(_bq(cl[:int(0.18 * SR)], "bandpass", [500, 3500]), at + t0 - 0.02, 0.10)
         elif name == "snow_wipe":   # 2026-12-23 Reel 68 Skylight: a bare palm wiping packed snow off a skylight pane in circles, heard
             # from INSIDE through the glass: each half-circle = a soft scraping swell (band 300-2200 Hz, glass damps the highs) + a CC0
             # snow-footstep crunch pitched way down and low-passed (the snow giving), and a faint rubbery squeak of skin on cold glass

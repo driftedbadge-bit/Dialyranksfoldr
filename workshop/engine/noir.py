@@ -9092,3 +9092,186 @@ def sc_skylight(P, t):
     return img
 
 SCENES["skylight"] = sc_skylight
+
+# ------------------------------------------------------------------ chairlift (2026-12-23 16:29 run, Reel 69 "Last Chair")
+# A night-skiing chairlift stopped halfway up, seen from in front of the chair. ONE motivated source: the sodium floodlight on the
+# lift tower to the right (warm orange cone full of falling snow; everything else is blue night + snow glow). Depth: FG snowy spruce
+# tops far below the dangling skis, MG the chair (you left, Dad right), BG the slope climbing to the upper right with the next towers'
+# lamps in the haze. Dad's ritual: last chair of the night he pulls the safety bar down and taps your knee twice (safe). Tonight both
+# his mittens stay on the bar (IN frame = proof) and something taps your knee from below.
+# Params: bar (0..1 safety bar lowered), dadtap (0..1 Dad's right mitten over on your knee; taps on CL_TAP), stop (1 = the lift just
+# stopped: damped pendulum sway from the shot start), arm (0..1 a long grey arm rising out of the trees to your knee; taps on CL_TAP
+# when tap=1), grab (0..1 its fingers wrapped around your left ski instead), dadlook (0..1 Dad's head turns down to you), still
+# (Dad stops breathing), kick (0..1 your ski jerks), lamp.
+CL_TAP = (0.02, 0.34)
+CL_PIV = (450, 30)
+CL_KNEE = (292, 965)
+CL_SKI = (196, 1250)
+_CL_CACHE = {}
+
+def _cl_static():
+    if "s" in _CL_CACHE: return _CL_CACHE
+    img = canvas((8, 10, 24), (18, 22, 40))
+    rng = np.random.default_rng(691)
+    for _ in range(40): glow(img, rng.uniform(0, CW), rng.uniform(0, 520), rng.uniform(0.7, 1.4), (200, 210, 255), rng.uniform(0.2, 0.6))
+    def bg(d):
+        d.polygon([(0, 1250), (CW, 420), (CW, CH), (0, CH)], fill=(30, 36, 54, 255))                     # the slope, snow in starlight
+        for k in range(26):                                                                               # tree line along the run edge
+            x = (k * 61) % CW; y = 1250 - (x / CW) * 830 - 30 - (k * 37) % 70
+            d.polygon([(x, y - 70), (x - 22, y + 10), (x + 22, y + 10)], fill=(16, 20, 30, 255))
+        for k in range(3):                                                                                # far lift towers up the slope
+            x = 560 + k * 140; y = 1250 - (x / CW) * 830 - 210 + k * 10
+            d.line((x, y, x, y + 230 - k * 40), fill=(22, 24, 34, 255), width=8 - 2 * k)
+            d.line((x - 30 + 6 * k, y, x + 30 - 6 * k, y), fill=(22, 24, 34, 255), width=6 - k)
+        # the near tower on the right with the floodlight
+        d.polygon([(800, 120), (836, 120), (870, CH), (780, CH)], fill=(14, 14, 20, 255))
+        d.line((760, 150, 900, 150), fill=(18, 18, 24, 255), width=16)
+        d.rounded_rectangle((770, 168, 822, 206), 8, fill=(40, 34, 30, 255))
+    shapes(img, bg, blur=1.6)
+    for k in range(3):
+        x = 560 + k * 140; y = 1250 - (x / CW) * 830 - 214 + k * 10
+        glow(img, x, y, 5 - k, (255, 180, 100), 0.9); glow(img, x, y, 30 - 6 * k, (255, 160, 80), 0.12)
+    _CL_CACHE["s"] = img
+    yv, xv = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _CL_CACHE["v"] = np.clip(1 - (((xv - 470) / 820) ** 2 + ((yv - 760) / 1050) ** 2), 0.25, 1)[..., None]
+    return _CL_CACHE
+
+def _cl_taps(tl):
+    v = 0.0
+    for c in CL_TAP:
+        dt = tl - c
+        if -0.08 < dt < 0: v = max(v, -0.3 * (dt + 0.08) / 0.08)
+        elif 0 <= dt < 0.22: v = max(v, math.exp(-(dt / 0.06) ** 2))
+    return v
+
+def _cl_angle(P, t, tl):
+    a = 0.5 * math.sin(t * 1.1)                                                                           # idle sway in the wind
+    if P.get("stop", 0.0) > 0.5:                                                                          # lift just stopped: pendulum
+        a += 5.5 * math.exp(-tl * 0.55) * math.sin(tl * 2.6 + 0.15)
+    return a
+
+def _cl_chair(P, t, tl):
+    """The chair group (hanger, seat, riders, bar, skis, the arm) drawn upright on its own RGBA layer; rotated later about CL_PIV."""
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    st = P.get("still", 0.0); br = math.sin(t * 2 * math.pi / 3.0) * (1 - st)
+    bar = eio_(P.get("bar", 1.0)); lk = eio_(P.get("dadlook", 0.0))
+    steel, steel_d = (70, 74, 84, 255), (34, 36, 44, 255)
+    d.line((450, 30, 450, 560), fill=steel_d, width=18); d.line((446, 30, 446, 560), fill=steel, width=6)  # hanger
+    d.ellipse((428, 14, 472, 52), fill=steel)                                                             # grip on the cable
+    d.line((450, 560, 450, 610), fill=steel_d, width=18); d.line((140, 600, 760, 600), fill=steel_d, width=16)
+    d.rounded_rectangle((150, 610, 750, 820), 22, fill=(38, 44, 66, 255))                                 # seat back
+    for k in range(4): d.line((170, 650 + k * 44, 730, 650 + k * 44), fill=(28, 32, 50, 255), width=5)
+    # you (left): blue jacket, white beanie with a pompom, goggles up on the forehead
+    yh = (300, 640)
+    d.rounded_rectangle((200, 700 + br * 1.5, 400, 930), 50, fill=(40, 92, 150, 255))
+    d.ellipse((yh[0] - 62, yh[1] - 70, yh[0] + 62, yh[1] + 74), fill=(176, 134, 110, 255))
+    d.chord((yh[0] - 68, yh[1] - 104, yh[0] + 68, yh[1] + 10), 180, 360, fill=(220, 222, 228, 255))
+    d.ellipse((yh[0] - 20, yh[1] - 132, yh[0] + 20, yh[1] - 92), fill=(220, 222, 228, 255))
+    d.rounded_rectangle((yh[0] - 58, yh[1] - 46, yh[0] + 58, yh[1] - 14), 14, fill=(30, 30, 40, 255))
+    d.rounded_rectangle((yh[0] - 50, yh[1] - 42, yh[0] + 50, yh[1] - 18), 10, fill=(200, 120, 60, 255))  # goggle lens
+    ey = yh[1] + 6
+    d.ellipse((yh[0] - 38, ey, yh[0] - 12, ey + 18), fill=(232, 232, 228, 255)); d.ellipse((yh[0] + 12, ey, yh[0] + 38, ey + 18), fill=(232, 232, 228, 255))
+    look = 6 * (1 if P.get("arm", 0) > 0.3 or P.get("grab", 0) > 0.3 else 0)
+    d.ellipse((yh[0] - 30, ey + 3 + look, yh[0] - 18, ey + 15 + look), fill=(10, 8, 8, 255)); d.ellipse((yh[0] + 20, ey + 3 + look, yh[0] + 32, ey + 15 + look), fill=(10, 8, 8, 255))
+    # Dad (right): red jacket, dark beanie, beard
+    hx, hy = 600 - 18 * lk, 615 + 10 * lk + br * 2
+    d.rounded_rectangle((470, 690 + br * 2, 740, 940), 60, fill=(150, 40, 36, 255))
+    d.line((605, 700, 605, 930), fill=(110, 28, 26, 255), width=6)                                        # zip
+    d.ellipse((hx - 70, hy - 82, hx + 70, hy + 84), fill=(160, 120, 96, 255))
+    d.chord((hx - 76, hy - 110, hx + 76, hy + 6), 180, 360, fill=(30, 32, 40, 255))
+    d.chord((hx - 66, hy + 6, hx + 66, hy + 100), 0, 180, fill=(70, 50, 38, 255))
+    ey = hy - 4
+    d.ellipse((hx - 44, ey, hx - 16, ey + 18), fill=(230, 230, 226, 255)); d.ellipse((hx + 14, ey, hx + 42, ey + 18), fill=(230, 230, 226, 255))
+    dx, dy = -8 * lk, 5 * lk
+    d.ellipse((hx - 36 + dx, ey + 3 + dy, hx - 24 + dx, ey + 15 + dy), fill=(10, 8, 8, 255)); d.ellipse((hx + 22 + dx, ey + 3 + dy, hx + 34 + dx, ey + 15 + dy), fill=(10, 8, 8, 255))
+    # legs: thighs toward us, shins hanging, boots
+    for kx, col in ((255, (30, 40, 70, 255)), (345, (30, 40, 70, 255)), (560, (34, 34, 42, 255)), (660, (34, 34, 42, 255))):
+        d.rounded_rectangle((kx - 40, 900, kx + 40, 1000), 30, fill=col)
+        d.rounded_rectangle((kx - 32, 980, kx + 32, 1110), 20, fill=col)
+        d.rounded_rectangle((kx - 38, 1090, kx + 38, 1160), 14, fill=(46, 46, 56, 255))
+    # skis hanging from the boots, tips toward us and down; your left ski jerks when kicked / grabbed
+    kick = P.get("kick", 0.0) * math.sin(t * 22) * 10
+    for j, (kx, col) in enumerate(((255, (220, 200, 60, 255)), (345, (220, 200, 60, 255)), (560, (60, 140, 180, 255)), (660, (60, 140, 180, 255)))):
+        off = kick if j == 0 else 0
+        d.polygon([(kx - 20 + off, 1150), (kx + 20 + off, 1150), (kx + 26 + off * 1.5, 1420), (kx - 26 + off * 1.5, 1420)], fill=col)
+        d.ellipse((kx - 26 + off * 1.5, 1400, kx + 26 + off * 1.5, 1440), fill=col)
+    # the safety bar: hinged at the hanger, swings from over our heads down to our laps
+    by = 470 + 420 * bar
+    d.line((160, by, 740, by), fill=steel_d, width=20); d.line((160, by - 4, 740, by - 4), fill=steel, width=6)
+    d.line((450, 600, 450, by), fill=steel_d, width=14)
+    if bar > 0.85:                                                                                        # footrest under the boots
+        d.line((450, by, 450, 1120), fill=steel_d, width=12); d.line((190, 1120, 710, 1120), fill=steel_d, width=12)
+    # mittens: both of Dad's on the bar (proof), unless he is doing the ritual tap on your knee
+    dt = eio_(P.get("dadtap", 0.0)); pr = _cl_taps(tl) if dt > 0.5 else 0.0
+    mit = (200, 60, 50, 255)
+    d.rounded_rectangle((520, by - 34, 584, by + 22), 20, fill=mit)
+    mx = 680 + (CL_KNEE[0] + 40 - 680) * dt; my = (by - 6) + (CL_KNEE[1] - 20 - (by - 6)) * dt - 18 * pr
+    if dt > 0.05: d.line((700, 800, mx + 20, my), fill=(150, 40, 36, 255), width=46)
+    d.rounded_rectangle((mx - 34, my - 28, mx + 34, my + 28), 20, fill=mit)
+    d.rounded_rectangle((200, by - 30, 256, by + 20), 18, fill=(40, 92, 150, 255))                         # your glove on the bar
+    # the arm out of the trees
+    a = eio_(P.get("arm", 0.0)); g = eio_(P.get("grab", 0.0))
+    if a > 0.01 or g > 0.01:
+        tap = _cl_taps(tl) if P.get("tap", 0.0) > 0.5 else 0.0
+        tx, ty = (CL_KNEE[0] - 30, CL_KNEE[1] + 30 - 22 * tap) if g < 0.5 else CL_SKI
+        base = (150, 1700)
+        hx2 = base[0] + (tx - base[0]) * max(a, g); hy2 = base[1] + (ty - base[1]) * max(a, g)
+        ex, ey = (base[0] + hx2) / 2 - 90, (base[1] + hy2) / 2 + 20                                     # elbow bent outward
+        grey, dark = (150, 156, 160, 255), (20, 22, 28, 255)
+        for w, c in ((60, dark), (48, grey)):
+            d.line((base[0], base[1], ex, ey), fill=c, width=w); d.line((ex, ey, hx2, hy2), fill=c, width=w - 6)
+        d.ellipse((ex - 30, ey - 30, ex + 30, ey + 30), fill=grey)
+        d.ellipse((hx2 - 56, hy2 - 50, hx2 + 56, hy2 + 54), fill=dark)
+        d.ellipse((hx2 - 50, hy2 - 44, hx2 + 50, hy2 + 48), fill=grey)                                    # palm
+        for j, ang in enumerate((-0.9, -0.45, 0.0, 0.45)):                                                 # long bony fingers, curled over
+            L = 140 - 14 * abs(j - 1.5)
+            if g > 0.5: fx, fy = hx2 + 118, hy2 - 42 + j * 30 + 10                                     # across the ski = gripping it                     # wrapped around the ski
+            else: fx, fy = hx2 + L * math.sin(ang + 0.3), hy2 - L * math.cos(ang + 0.3)
+            sx_, sy_ = (hx2 + 30, hy2 - 40 + j * 26) if g > 0.5 else (hx2, hy2 - 10)                     # gripping: knuckles in a row
+            d.line((sx_, sy_, fx, fy), fill=dark, width=30); d.line((sx_, sy_, fx, fy), fill=grey, width=22)
+            mx_, my_ = (sx_ + fx) / 2, (sy_ + fy) / 2
+            d.line((mx_ - 8, my_ - 3, mx_ + 8, my_ + 3), fill=(96, 102, 108, 255), width=3)
+            d.ellipse((fx - 13, fy - 13, fx + 13, fy + 13), fill=(190, 196, 196, 255))
+        th = (hx2 + 10, hy2 + 36, hx2 + 96, hy2 + 70) if g > 0.5 else (hx2 - 40, hy2 + 4, hx2 - 90, hy2 - 50)
+        d.line(th, fill=dark, width=32); d.line(th, fill=grey, width=24)                               # thumb
+    return lay
+
+def sc_chairlift(P, t):
+    C = _cl_static()
+    img = C["s"].copy()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0)
+    # the cable running up the slope through the grip, sagging slightly; the floodlight cone (behind the chair)
+    shapes(img, lambda d: d.line((0, 92, CW, -32), fill=(20, 20, 28, 255), width=7), blur=1.0)
+    add_layer(img, lambda d: d.polygon([(780, 200), (815, 200), (560, 1600), (-200, 1600)], fill=(255, 150, 70)), 0.07 * lamp, blur=40)
+    glow(img, 796, 196, 10, (255, 200, 130), 1.4 * lamp); glow(img, 796, 196, 70, (255, 150, 70), 0.30 * lamp)
+    particles(img, t, "snow", 34, (0, 160, CW, 1500), seed=692, col=(255, 210, 160), s=0.35 * lamp)    # snow lit in the cone
+    # the chair, swaying about its grip
+    lay = np.asarray(_cl_chair(P, t, tl), np.float32) / 255
+    ang = _cl_angle(P, t, tl)
+    M = cv2.getRotationMatrix2D(CL_PIV, ang, 1.0)
+    lay = cv2.warpAffine(lay, M, (CW, CH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+    lay = cv2.GaussianBlur(lay, (0, 0), 1.3)
+    m = lay[..., 3:4]
+    # lighting on the chair: cool night fill + warm floodlight from the right
+    xr = np.linspace(0, 1, CW, dtype=np.float32)[None, :, None]
+    light = (0.42 + 0.30 * xr) * lamp
+    warm = np.array((1.10, 0.92, 0.78), np.float32)
+    img[:] = img * (1 - m) + lay[..., :3] * light * warm * m
+    # warm rim down the right edges (Dad's shoulder + head) from the floodlight
+    add_layer(img, lambda d: d.arc((560, 520, 700, 720), 280, 40, fill=(255, 160, 80)), 0.35 * lamp, blur=5)
+    # FG: snowy spruce tops far below, dark, slightly out of focus
+    def trees(d):
+        for k, x in enumerate((-20, 170, 400, 610, 800, 960)):
+            y = 1400 + (k * 53) % 90
+            for tier in range(4):                                                                         # layered spruce boughs
+                ty = y + tier * 70; w_ = 60 + tier * 45
+                d.polygon([(x, ty), (x - w_, ty + 120), (x + w_, ty + 120)], fill=(8, 10, 16, 255))
+                d.polygon([(x, ty), (x - w_ * 0.7, ty + 50), (x + w_ * 0.7, ty + 50)], fill=(56, 64, 90, 255))
+    shapes(img, trees, blur=3.0)
+    particles(img, t, "snow", 26, (0, 0, CW, CH), seed=693, col=(210, 220, 250), s=0.28)                  # snow in the night air
+    fog(img, t, 0.035, col=(90, 100, 140), speed=6)
+    img *= C["v"]
+    return img
+
+SCENES["chairlift"] = sc_chairlift

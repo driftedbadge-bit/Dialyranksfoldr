@@ -2075,4 +2075,30 @@ SKY = dict(
         dict(scene="skylight", text="Do I pull the blind... or run?", cam=[1.3, 1.36, 0.6, 0.31], keep=SK_KEEP, fx=["red"], p=dict(clear=0.8, wipe=1, face=1, dadlook=1, still=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY]
+# 2026-12-23 16:29 run: Reel 69 "Last Chair" (fresh Part 1, non-holiday, NEW location: a night-skiing chairlift stopped halfway up).
+# Dad's ritual: on the last chair of the night he pulls the safety bar down and taps your knee twice = safe. Tonight the lift stops
+# halfway; both Dad's mittens stay on the bar (IN frame = proof); two taps on your knee anyway. FLASH: a long grey arm reaching up out
+# of the trees. Dad: "Pull your feet up." It grabs your ski. Vote KICK / HOLD ON. Hook dont-other 85.6 (timestamp 78.7 alternate).
+# New scene `chairlift` (sodium tower floodlight = one source, damped pendulum sway after the stop), sfx `lift_stop` + `knee_tap2`,
+# amb `chairlift`.
+CL_KEEP = (180, 560, 760, 1060)    # both riders' faces + the bar with Dad's mittens + your knee
+LIFT = dict(
+    slug="69-last-chair", part=1, style="noir", title="Last Chair", series="LAST CHAIR, PART 1", amb="chairlift", amb_map=True, end=3.0,
+    choice=(("KICK", "kick"), ("HOLD ON", "hold")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment kick, or hold on. Follow for Part 2.",
+    shots=[
+        dict(scene="chairlift", hook="Don't look down. Dad's holding the bar, but something's tapping your knee.", card="DAD'S HOLDING THE BAR. WHO TAPPED?",
+             cam=[1.3, 1.36, 0.45, 0.4], keep=CL_KEEP, sfx=["knee_tap2"], p=dict(bar=1, arm=1, tap=1, dadlook=1, still=1)),
+        dict(scene="chairlift", text="Last chair up, Dad pulls the bar down,", cam=[1.5, 1.6, 0.5, 0.42], sfx=["lift_stop"], p=dict(bar=[0.0, 1.0])),
+        dict(scene="chairlift", text="then taps my knee twice. Safe.", cam=[1.9, 2.0, 0.4, 0.55], sfx=["knee_tap2"], p=dict(bar=1, dadtap=1)),
+        dict(scene="chairlift", text="Tonight it stopped halfway.", cam=[1.25, 1.35, 0.5, 0.45], sfx=["lift_stop"], p=dict(bar=1, stop=1)),
+        dict(scene="chairlift", text="Dad's mittens never left the bar.", cam=[2.0, 2.1, 0.62, 0.52], p=dict(bar=1)),
+        dict(scene="chairlift", text="Then... two taps. On my knee.", cam=[1.9, 2.05, 0.38, 0.58], sfx=["knee_tap2"], p=dict(bar=1, arm=[0.75, 1.0], tap=1, lamp=0.95)),
+        dict(scene="chairlift", text="A grey arm... reaching up from the trees.", cam=[1.35, 1.5, 0.35, 0.72], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(bar=1, arm=[0.3, 1.0], lamp=0.95)),
+        dict(scene="chairlift", say="Pull your feet up.", voice="dad", cam=[1.9, 2.05, 0.62, 0.42], fx=["red"], p=dict(bar=1, arm=1, dadlook=[0.0, 1.0], still=1)),
+        dict(scene="chairlift", text="It grabbed my ski.", cam=[1.6, 1.75, 0.35, 0.7], fx=["red", "shake"], sfx=["lift_stop"], p=dict(bar=1, grab=[0.0, 1.0], kick=1, dadlook=1, still=1, stop=1)),
+        dict(scene="chairlift", text="Do I kick... or hold on?", cam=[1.3, 1.36, 0.45, 0.4], keep=CL_KEEP, fx=["red"], p=dict(bar=1, arm=1, dadlook=1, still=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT]
