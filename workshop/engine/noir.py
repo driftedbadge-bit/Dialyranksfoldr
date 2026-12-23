@@ -8858,3 +8858,237 @@ def sc_treehouse(P, t):
     return img
 
 SCENES["treehouse"] = sc_treehouse
+
+# ------------------------------------------------------------------ skylight (2026-12-23 15:29 run, Reel 68 "Skylight")
+# An attic bedroom on a snowy night, seen from the foot of the bed. ONE motivated source: the moon, coming through the SKYLIGHT in
+# the sloped ceiling. While snow covers the glass the whole room is a dim blue glow; every patch that gets cleared lets a hard cold
+# shaft down onto the bed, so the room literally lights up as the thing wipes. Dad sits in the armchair on the right (he is IN
+# frame = visible proof he is not the one on the roof); you are under the quilt bottom-left, looking up. Dad's ritual: every snow
+# night he climbs out, brushes the skylight clear and taps the glass twice (goodnight). Params: brush (0..1 a broom sweeps the snow
+# off left->right, ragged edge), clear (0..1 radius of a wiped CIRCLE in the middle of the glass), wipe (0..1 a long grey hand
+# pressed on the glass, circling = wiping), glove (0..1 Dad's dark glove knuckles at the glass edge; taps on SK_TAP), dent (taps
+# on snow-covered glass: two finger dents appear + the snow shivers on SK_TAP), face (0..1 a pale face pressed into the circle),
+# dadlook (0..1 Dad's head tips up toward the glass), still (Dad stops breathing), lamp.
+SK_TAP = (0.02, 0.34)
+SK_QUAD = [(300, 250), (620, 250), (700, 650), (220, 650)]
+SK_BOX = (220, 250, 700, 650)
+SK_C = (455, 440)
+_SK_CACHE = {}
+
+def _sk_static():
+    if "s" in _SK_CACHE: return _SK_CACHE
+    img = canvas((22, 22, 30), (14, 14, 20))
+    def room(d):
+        # sloped ceiling (planks running toward the ridge) above, a low knee wall below, floor at the bottom
+        d.polygon([(0, 0), (CW, 0), (CW, 780), (0, 860)], fill=(34, 33, 42, 255))
+        for k in range(10):
+            y = 80 * k + 20
+            d.line((0, y + 40, CW, y - 30), fill=(20, 19, 26, 255), width=4)
+        for x in (90, 820):                                                                  # two rafters
+            d.polygon([(x - 26, 0), (x + 26, 0), (x + 30 + (x - 450) * 0.25, 830), (x - 30 + (x - 450) * 0.25, 830)], fill=(28, 24, 26, 255))
+        d.polygon([(0, 860), (CW, 780), (CW, 1260), (0, 1260)], fill=(26, 30, 46, 255))       # knee wall, dark blue paper
+        for k in range(26):                                                                  # tiny star print on the wallpaper
+            sx, sy = (k * 137) % CW, 900 + (k * 263) % 330
+            d.regular_polygon((sx, sy, 7), 5, fill=(52, 58, 84, 255))
+        d.line((0, 860, CW, 780), fill=(16, 14, 18, 255), width=10)
+        d.polygon([(0, 1260), (CW, 1260), (CW, CH), (0, CH)], fill=(30, 24, 22, 255))         # floor
+        for k in range(8): d.line((0, 1290 + k * 42, CW, 1280 + k * 44), fill=(18, 14, 13, 255), width=3)
+        # the skylight frame (deep wooden well in the slope)
+        q = SK_QUAD
+        d.polygon([(q[0][0] - 40, q[0][1] - 34), (q[1][0] + 40, q[1][1] - 34), (q[2][0] + 50, q[2][1] + 46), (q[3][0] - 50, q[3][1] + 46)], fill=(44, 36, 32, 255))
+        d.polygon([(q[0][0] - 14, q[0][1] - 12), (q[1][0] + 14, q[1][1] - 12), (q[2][0] + 18, q[2][1] + 16), (q[3][0] - 18, q[3][1] + 16)], fill=(26, 21, 20, 255))
+        # pull-down blind rolled up at the bottom edge of the well + its cord
+        d.rounded_rectangle((q[3][0] - 30, q[3][1] + 20, q[2][0] + 30, q[2][1] + 44), 10, fill=(170, 160, 140, 255))
+        d.line((SK_C[0], q[2][1] + 44, SK_C[0] + 6, q[2][1] + 170), fill=(170, 160, 140, 255), width=4)
+        d.ellipse((SK_C[0] - 4, q[2][1] + 164, SK_C[0] + 16, q[2][1] + 184), fill=(170, 160, 140, 255))
+    shapes(img, room, blur=1.4)
+    # glass mask
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(SK_QUAD, fill=255)
+    M = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 1.0)
+    x0, y0, x1, y1 = SK_BOX
+    gm = M[y0:y1, x0:x1][..., None]
+    w, h = x1 - x0, y1 - y0
+    # sky behind the glass: deep navy, stars, the moon just off the top-right corner (glow)
+    sky = np.zeros((h, w, 3), np.float32); sky[:] = np.linspace(0, 1, h, dtype=np.float32)[:, None, None] * (np.array((18, 26, 52), np.float32) / 255 - np.array((6, 9, 24), np.float32) / 255) + np.array((6, 9, 24), np.float32) / 255
+    big = np.zeros((CH, CW, 3), np.float32); big[y0:y1, x0:x1] = sky
+    rng = np.random.default_rng(681)
+    for _ in range(55): glow(big, rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(0.8, 1.6), (210, 220, 255), rng.uniform(0.3, 0.8))
+    glow(big, 640, 270, 120, (150, 170, 230), 0.55); glow(big, 650, 262, 34, (235, 240, 255), 1.2)
+    sky = big[y0:y1, x0:x1].copy()
+    # snow lying on the glass, seen from below: soft blue-white, lumpy, brightest where the moon is
+    n = sum(cv2.resize(rng.random((max(2, h // s), max(2, w // s)), dtype=np.float32), (w, h), interpolation=cv2.INTER_CUBIC) / (i + 1) for i, s in enumerate((90, 36, 12, 5)))
+    n = (n - n.min()) / (n.max() - n.min())
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    moonish = np.exp(-(((xx + x0 - 640) / 380) ** 2 + ((yy + y0 - 270) / 380) ** 2))
+    snow = (np.array((70, 84, 118), np.float32) / 255)[None, None] * (0.55 + 0.45 * n[..., None]) * (0.7 + 0.6 * moonish[..., None])
+    _SK_CACHE.update(s=img, gm=gm, sky=sky, snow=snow, noise=n, xx=xx, yy=yy)
+    yv, xv = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _SK_CACHE["v"] = np.clip(1 - (((xv - 450) / 760) ** 2 + ((yv - 820) / 1000) ** 2), 0.22, 1)[..., None]
+    return _SK_CACHE
+
+def _sk_taps(P, tl):
+    """Press amount 0..1 from the two taps on the shot clock (anticipation lift, quick press, settle)."""
+    v = 0.0
+    for c in SK_TAP:
+        dt = tl - c
+        if -0.08 < dt < 0: v = max(v, -0.3 * (dt + 0.08) / 0.08)
+        elif 0 <= dt < 0.22: v = max(v, math.exp(-(dt / 0.06) ** 2))
+    return v
+
+def _sk_glass(img, P, t, C):
+    x0, y0, x1, y1 = SK_BOX
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    xx, yy, n = C["xx"], C["yy"], C["noise"]
+    clear = np.zeros(xx.shape, np.float32)
+    br = eio_(P.get("brush", 0.0))
+    if br > 0.001:                                                                            # broom swept area, ragged edge
+        bx = -40 + (x1 - x0 + 80) * br
+        clear = np.maximum(clear, np.clip((bx - xx + 30 * (n - 0.5)) / 14, 0, 1)) * (0.92 + 0.08 * (yy > 20))
+    cr = eio_(P.get("clear", 0.0))
+    if cr > 0.001:                                                                            # wiped circle, smeared rim
+        R = 40 + 150 * cr
+        d = np.hypot(xx + x0 - SK_C[0], (yy + y0 - SK_C[1]) * 1.12)
+        clear = np.maximum(clear, np.clip((R - d + 40 * (n - 0.5)) / 18, 0, 1))
+    snow = C["snow"]
+    dent = P.get("dent", 0.0)
+    if dent > 0.001:                                                                          # taps from outside dent the snow
+        pr = _sk_taps(P, tl)
+        snow = snow * (1 + 0.10 * pr)
+        for k, (dx, dy) in enumerate(((-30, 40), (34, 28))):
+            if tl > SK_TAP[k] - 0.02 or dent >= 1.5:
+                dd = np.exp(-(((xx + x0 - SK_C[0] - dx) / 16) ** 2 + ((yy + y0 - SK_C[1] - dy) / 22) ** 2))
+                snow = snow * (1 - 0.55 * dd[..., None])
+    sky = C["sky"].copy()
+    if 0.001 < br < 0.999:                                                                    # Dad's broom head at the sweep edge
+        bx = -40 + (x1 - x0 + 80) * br
+        bb = np.clip(1 - np.abs(xx - bx - 10) / 16, 0, 1) * (yy > 30)
+        bh = np.clip(1 - np.abs(xx - bx - 40 - 0.25 * (yy - 200)) / 9, 0, 1) * (yy < 210)
+        dark = np.maximum(bb * (0.8 + 0.2 * np.sin(yy * 0.9)), bh)[..., None]
+        sky = sky * (1 - dark) + np.array((0.07, 0.05, 0.04), np.float32) * dark
+        snow = snow * (1 - dark) + np.array((0.07, 0.05, 0.04), np.float32) * dark
+    glass = snow * (1 - clear[..., None]) + sky * clear[..., None]
+    reg = img[y0:y1, x0:x1]
+    reg[:] = reg * (1 - C["gm"]) + glass * C["gm"]
+    # falling snow seen through the cleared glass + a faint reflection streak on the pane
+    lay = np.zeros_like(img)
+    particles(lay, t, "snow", 18, SK_BOX, seed=682, col=(220, 228, 250), s=0.5)
+    img[y0:y1, x0:x1] += lay[y0:y1, x0:x1] * (clear[..., None] * C["gm"])
+    frac = float(clear.mean())
+    return frac, clear
+
+def _sk_hand(img, P, t, C):
+    w = P.get("wipe", 0.0)
+    if w <= 0.001: return
+    cr = eio_(P.get("clear", 0.0)); R = 40 + 150 * cr
+    ang = t * 3.0 if P.get("still", 0.0) < 0.5 or P.get("face", 0) < 0.5 else 1.3
+    hx = SK_C[0] + (R - 30) * 0.8 * math.cos(ang); hy = SK_C[1] + (R - 30) * 0.7 * math.sin(ang)
+    lay = img.copy()
+    def hand(d):
+        g, gd = (128, 134, 138, 255), (84, 90, 96, 255)
+        d.line((hx + 10, hy - 40, hx + 70, 120), fill=(70, 76, 82, 255), width=70)                   # forearm going up the roof
+        d.ellipse((hx - 62, hy - 56, hx + 62, hy + 66), fill=g)                                   # palm pressed flat on the glass
+        for j, a in enumerate((-0.6, -0.2, 0.2, 0.6)):                                            # four long bony fingers, gaps between
+            L = 150 - 18 * abs(j - 1.5)
+            ex, ey = hx + L * math.sin(a), hy + 50 + L * math.cos(a)
+            d.line((hx + 40 * math.sin(a), hy + 36, ex, ey), fill=(20, 22, 28, 255), width=24)
+            d.line((hx + 40 * math.sin(a), hy + 36, ex, ey), fill=g, width=17)
+            mx, my = (hx + 40 * math.sin(a) + ex) / 2, (hy + 36 + ey) / 2
+            d.line((mx - 9, my, mx + 9, my), fill=gd, width=3)                                    # knuckle crease
+            d.ellipse((ex - 11, ey - 11, ex + 11, ey + 11), fill=(184, 190, 190, 255))           # pale pressed pads
+        d.line((hx + 56, hy + 6, hx + 104, hy - 30), fill=g, width=26)                            # thumb
+        d.ellipse((hx - 30, hy - 20, hx + 30, hy + 36), fill=(150, 156, 160, 255))               # palm flattened on the pane
+    shapes(lay, hand, blur=1.4)
+    x0, y0, x1, y1 = SK_BOX
+    m = np.zeros((CH, CW, 1), np.float32); m[y0:y1, x0:x1] = C["gm"]
+    a = min(1.0, w)
+    img[:] = img * (1 - m * a) + lay * (m * a)
+
+def _sk_face(img, P, t, C):
+    fc = eio_(P.get("face", 0.0))
+    if fc <= 0.01: return
+    fx, fy = SK_C[0] - 10, SK_C[1] + 10
+    lay = img.copy()
+    s = 0.8 + 0.2 * fc
+    shapes(lay, lambda d: (d.ellipse((fx - 82 * s, fy - 104 * s, fx + 82 * s, fy + 112 * s), fill=(96, 102, 108, 255)),
+                           d.ellipse((fx - 70 * s, fy - 92 * s, fx + 70 * s, fy + 100 * s), fill=(146, 152, 156, 255)),
+                           d.ellipse((fx - 54 * s, fy - 40 * s, fx - 10 * s, fy + 10 * s), fill=(4, 4, 6, 255)),
+                           d.ellipse((fx + 10 * s, fy - 40 * s, fx + 54 * s, fy + 10 * s), fill=(4, 4, 6, 255)),
+                           d.ellipse((fx - 12 * s, fy + 20 * s, fx + 12 * s, fy + 40 * s), fill=(168, 172, 174, 255)),    # nose flattened on the glass
+                           d.ellipse((fx - 22 * s, fy + 56 * s, fx + 22 * s, fy + 86 * s), fill=(20, 18, 22, 255))), blur=2.2)   # mouth hanging open
+    glow(lay, fx - 30 * s, fy - 14 * s, 2.6, (230, 240, 255), 0.9 * fc); glow(lay, fx + 32 * s, fy - 14 * s, 2.6, (230, 240, 255), 0.9 * fc)
+    x0, y0, x1, y1 = SK_BOX
+    m = np.zeros((CH, CW, 1), np.float32); m[y0:y1, x0:x1] = C["gm"]
+    img[:] = img * (1 - m * fc) + lay * (m * fc)
+
+def _sk_glove(img, P, t):
+    g = P.get("glove", 0.0)
+    if g <= 0.001: return
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    pr = _sk_taps(P, tl)
+    gx, gy = SK_C[0] + 20, 590 - 16 * pr
+    shapes(img, lambda d: (d.line((gx + 20, gy - 40, gx + 80, 270), fill=(18, 16, 18, 255), width=60),
+                           d.rounded_rectangle((gx - 46, gy - 40, gx + 46, gy + 26), 22, fill=(22, 20, 24, 255)),
+                           *[d.ellipse((gx - 44 + k * 24, gy + 4 + 6 * pr, gx - 22 + k * 24, gy + 30 + 6 * pr), fill=(34, 30, 34, 255)) for k in range(4)]),
+           alpha=min(1, g), blur=1.2)
+
+def _sk_people(img, P, t, lv):
+    st = P.get("still", 0.0)
+    br = math.sin(t * 2 * math.pi / 3.2) * (1 - st)
+    lk = eio_(P.get("dadlook", 0.0))
+    # Dad in the armchair on the right: flannel shirt, beard, a mug on the armrest, a book on his lap
+    hx, hy = 700 - 14 * lk, 930 - 26 * lk + br * 2
+    def dad(d):
+        d.rounded_rectangle((540, 960, 880, 1440), 60, fill=(30, 46, 40, 255))                       # armchair
+        d.rounded_rectangle((520, 1120, 600, 1420), 30, fill=(34, 52, 44, 255))                       # left armrest
+        d.ellipse((585, 1000 + br * 3, 815, 1300), fill=(96, 40, 36, 255))                             # flannel torso
+        for k in range(5): d.line((600 + k * 44, 1010, 600 + k * 44, 1290), fill=(70, 28, 26, 255), width=6)
+        d.polygon([(600, 1260), (820, 1260), (760, 1440), (560, 1440)], fill=(40, 42, 56, 255))        # legs
+        d.polygon([(610, 1220), (720, 1200), (730, 1250), (620, 1270)], fill=(140, 120, 90, 255))       # book on his lap
+        d.ellipse((hx - 66, hy - 80, hx + 66, hy + 80), fill=(150, 114, 92, 255))                       # head
+        d.chord((hx - 70, hy - 88, hx + 70, hy + 10), 180, 360, fill=(46, 34, 28, 255))                 # hair
+        d.chord((hx - 64, hy + 4, hx + 64, hy + 96), 0, 180, fill=(58, 42, 34, 255))                    # beard
+        ey = hy - 12 - 10 * lk
+        d.ellipse((hx - 40, ey, hx - 14, ey + 16), fill=(226, 226, 222, 255)); d.ellipse((hx + 12, ey, hx + 38, ey + 16), fill=(226, 226, 222, 255))
+        d.ellipse((hx - 32, ey + 1 - 4 * lk, hx - 22, ey + 13 - 4 * lk), fill=(10, 8, 8, 255)); d.ellipse((hx + 20, ey + 1 - 4 * lk, hx + 30, ey + 13 - 4 * lk), fill=(10, 8, 8, 255))
+        d.rounded_rectangle((540, 1080, 590, 1140), 8, fill=(190, 186, 176, 255))                       # mug on the armrest
+    shapes(img, dad, blur=1.4)
+    for k in range(3):                                                                                  # steam off his mug
+        ph = (t * 0.35 + k / 3) % 1
+        glow(img, 565 + 10 * math.sin(t + k), 1070 - 70 * ph, 10 + 14 * ph, (170, 180, 200), 0.05 * (1 - ph) * lv)
+    # you under the quilt, bottom-left, eyes up at the skylight
+    def you(d):
+        d.ellipse((20, 1330, 860, 1760), fill=(54, 64, 104, 255))                                        # quilt
+        for k in range(5): d.line((60 + k * 170, 1350, 20 + k * 170, 1700), fill=(40, 46, 80, 255), width=6)
+        d.rounded_rectangle((60, 1260, 340, 1380), 40, fill=(190, 192, 200, 255))                         # pillow
+        d.ellipse((140, 1220, 280, 1370), fill=(170, 130, 108, 255))                                      # your face
+        d.chord((130, 1200, 290, 1320), 180, 360, fill=(40, 28, 22, 255))
+        d.ellipse((168, 1270, 196, 1290), fill=(236, 236, 232, 255)); d.ellipse((222, 1270, 250, 1290), fill=(236, 236, 232, 255))
+        d.ellipse((178, 1268, 190, 1280), fill=(10, 8, 8, 255)); d.ellipse((232, 1268, 244, 1280), fill=(10, 8, 8, 255))
+        d.line((240, 1395, 330, 1360), fill=(54, 64, 104, 255), width=40)                                 # quilt pulled up
+    shapes(img, you, blur=1.4)
+
+def sc_skylight(P, t):
+    C = _sk_static()
+    img = C["s"].copy()
+    frac, clear = _sk_glass(img, P, t, C)
+    _sk_hand(img, P, t, C)
+    _sk_face(img, P, t, C)
+    _sk_glove(img, P, t)
+    lamp = P.get("lamp", 1.0)
+    lit = 0.30 + 0.70 * min(1.0, frac * 2.2)                                                         # the room lights up as glass clears
+    lv = lamp * lit
+    _sk_people(img, P, t, lv)
+    # the moon shaft from the cleared glass down onto the bed + dust in it; dim diffuse blue from the snow otherwise
+    x0, y0, x1, y1 = SK_BOX
+    add_layer(img, lambda d: d.polygon([(x0 + 40, y1), (x1 - 40, y1), (x1 + 120, 1500), (x0 - 160, 1500)], fill=(120, 140, 200)), 0.16 * lv * min(1, frac * 2.5), blur=34)
+    glow(img, 330, 1330, 260, (110, 130, 190), 0.16 * lv, sy=0.6)
+    glow(img, 460, 450, 300, (90, 110, 170), 0.10 * lamp, sy=0.8)
+    particles(img, t, "dust", 20, (x0 - 100, y1, x1 + 100, 1450), seed=683, col=(210, 220, 255), s=0.22 * lv * min(1, frac * 2.5))
+    # rim light from the moon on Dad's head + your face
+    add_layer(img, lambda d: d.arc((634 - 14 * P.get("dadlook", 0), 850, 766, 1010), 200, 330, fill=(200, 215, 255)), 0.45 * lv, blur=4)
+    fog(img, t, 0.012, col=(90, 100, 140), speed=3)
+    img *= C["v"]
+    img *= 0.55 + 0.45 * lit
+    return img
+
+SCENES["skylight"] = sc_skylight

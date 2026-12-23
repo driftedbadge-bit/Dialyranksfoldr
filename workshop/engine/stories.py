@@ -2049,4 +2049,30 @@ TREE = dict(
         dict(scene="treehouse", text="Do I cut the rope... or hide?", cam=[1.3, 1.36, 0.5, 0.56], keep=TH_KEEP, fx=["red"], p=dict(taut=1, climb=1.0, face=1, aim=1, still=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE]
+# 2026-12-23 15:29 run: Reel 68 "Skylight" (fresh Part 1, non-holiday, NEW location: an attic bedroom with a snowed-over skylight).
+# Dad's ritual: every snow night he climbs out, brushes your skylight clear, then taps the glass twice = goodnight. Tonight you're sick,
+# so Dad is IN your armchair (visible proof, in frame the whole time). 3 AM: two taps on the snowed-over glass. FLASH (~60% of words):
+# a long grey hand wiping a circle. Dad looks up and whispers "That's not me." Then a face presses to the glass. Vote PULL THE BLIND /
+# RUN. Hook dont-other 85.6 (not an "asleep" hook, per plan). New scene `skylight` (the moon through the glass = one source; the room
+# lights up as the snow is wiped off), sfx `snow_wipe`, amb winterwin.
+SK_KEEP = (230, 240, 860, 1000)    # the skylight + Dad's face in the chair
+SKY = dict(
+    slug="68-skylight", part=1, style="noir", title="Skylight", series="SKYLIGHT, PART 1", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("PULL THE BLIND", "blind"), ("RUN", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment pull the blind, or run. Follow for Part 2.",
+    shots=[
+        dict(scene="skylight", hook="Don't look up. Dad's right here, but someone's wiping your skylight.", card="DAD'S HERE. WHO'S ON THE ROOF?",
+             cam=[1.3, 1.36, 0.6, 0.31], keep=SK_KEEP, sfx=["snow_wipe"], p=dict(clear=[0.55, 0.75], wipe=1, dadlook=1, still=1)),
+        dict(scene="skylight", text="Every snow night, Dad brushes my skylight clear.", cam=[1.6, 1.7, 0.5, 0.27], sfx=["snow_swish"], p=dict(brush=[0.1, 0.9])),
+        dict(scene="skylight", text="Then two taps. Goodnight.", cam=[2.1, 2.2, 0.55, 0.33], sfx=["tap_glass"], p=dict(brush=1, glove=1)),
+        dict(scene="skylight", text="Tonight I'm sick, so he's in my chair.", cam=[1.55, 1.65, 0.62, 0.68], p=dict(lamp=0.9)),
+        dict(scene="skylight", text="At three... two taps.", cam=[1.7, 1.85, 0.5, 0.28], sfx=["tap_glass"], p=dict(dent=1, lamp=0.9)),
+        dict(scene="skylight", text="A grey hand... wiping a circle.", cam=[1.8, 2.0, 0.5, 0.28], flash=True, fx=["shake"], sfx=["sting", "snow_wipe"],
+             p=dict(dent=1, clear=[0.05, 0.55], wipe=1, lamp=0.95)),
+        dict(scene="skylight", say="That's not me.", voice="dad", cam=[1.9, 2.05, 0.75, 0.6], fx=["red"], p=dict(clear=0.6, wipe=1, dadlook=[0.0, 1.0], still=1)),
+        dict(scene="skylight", text="Then it pressed its face... to the glass.", cam=[1.6, 1.75, 0.5, 0.3], fx=["red", "shake"], sfx=["thud_glass"],
+             p=dict(clear=[0.6, 0.8], wipe=1, face=[0.0, 1.0], dadlook=1, still=1)),
+        dict(scene="skylight", text="Do I pull the blind... or run?", cam=[1.3, 1.36, 0.6, 0.31], keep=SK_KEEP, fx=["red"], p=dict(clear=0.8, wipe=1, face=1, dadlook=1, still=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY]

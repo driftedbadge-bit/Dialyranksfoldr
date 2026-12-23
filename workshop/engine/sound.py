@@ -952,6 +952,29 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: add(_pitch(cr, -4), at + k + 0.18, 0.16)
                 k += 0.7; j += 1
+        elif name == "snow_wipe":   # 2026-12-23 Reel 68 Skylight: a bare palm wiping packed snow off a skylight pane in circles, heard
+            # from INSIDE through the glass: each half-circle = a soft scraping swell (band 300-2200 Hz, glass damps the highs) + a CC0
+            # snow-footstep crunch pitched way down and low-passed (the snow giving), and a faint rubbery squeak of skin on cold glass
+            # every other stroke. Period ~1.05 s (= noir.sc_skylight hand angle t*3.0 -> half turn ~1.05 s).
+            k = 0.0; j = 0
+            while k < max(dur, 1.1) - 0.3:
+                ts = np.arange(int(0.6 * SR)) / SR
+                sw = _bq(_bq(rng.standard_normal(len(ts)), "bandpass", [300, 2200], 4), "lowpass", 2400, 4) * np.sin(np.pi * ts / ts[-1]) ** 1.5
+                add(sw, at + k, 0.09)   # 1st spectrogram: 2nd-order band leaked a hiss plume to 12 kHz -> 4th order + LP
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: add(_bq(_pitch(cr, -6), "lowpass", 1800), at + k + 0.12, 0.20)
+                if j % 2:
+                    ln = 0.18; tt = np.arange(int(ln * SR)) / SR
+                    ph = 2 * np.pi * np.cumsum(500 + 300 * tt / ln) / SR
+                    sq = _bq(np.sign(np.sin(ph)) * 0.5 + np.sin(2 * ph) * 0.5, "bandpass", [700, 2600]) * np.sin(np.pi * tt / ln)
+                    add(sq, at + k + 0.3, 0.05)
+                k += 1.05; j += 1
+        elif name == "thud_glass":   # a face pressed against a thick pane from outside: a dull low glass thump (CC0 glass impact pitched
+            # down + low-passed, so it is felt more than heard) and a short cold creak of the frame
+            th = _cc0("kenney_impactsounds/impactGlass_heavy_*.ogg", rng)
+            if th is not None: add(_bq(_pitch(th, -7), "lowpass", 2000), at + 0.05, 0.45)
+            cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+            if cr is not None: add(_bq(_pitch(cr, -2)[:int(0.4 * SR)], "bandpass", [300, 2200]), at + 0.15, 0.08)
         elif name == "aid_take":   # 2026-12-17 Reel 51: a hearing aid lifted out of a drinking glass: a tiny plastic tick on the glass
             # wall (CC0 Kenney light glass hit, pitched up, high-passed) then a faint rim ring at 2.9 kHz decaying, at +0.35 s
             gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
