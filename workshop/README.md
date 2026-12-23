@@ -988,3 +988,16 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
 
 ## slot.py SLOT planner + undated cap (2026-12-23 14:29 run)
 `python3 engine/slot.py log.md` now prints `SLOT <time> UTC:` for every Reel slot in the next 24 h (last Reel + 3 h steps), with the backlog video that will go there: date-locked items (any "Dec NN" right after the filename on the Pending line, e.g. "first slot on/after 00:00 UTC Dec 24", "Dec 25 UTC", "HELD for Dec 20-21") take the first slot on that UTC day, undated ones fill the earliest free slots in order. `EMPTY -> needs a new Reel` = a slot to build for (render ~4 h ahead). The BACKLOG cap now counts only undated videos (seasonal Reels wait for their date and never fill the gap), so the line reads e.g. "3 rendered (1 undated, 2 date-locked; cap 2 undated) -> room to render one".
+
+## Skylight scene + snow_wipe / thud_glass sfx (2026-12-23 15:29 run, Reel 68 Skylight)
+`skylight` = an attic bedroom from the foot of the bed, a snowed-over skylight in the sloped ceiling, Dad in the green armchair right,
+you under the quilt bottom-left. The moon through the glass is the ONLY light: the room level follows the cleared fraction of the
+pane (snow = dim blue, every cleared patch opens a shaft onto the bed), so the wiping itself lights the scene. Params: brush (broom
+sweep L->R, ragged edge + visible bristle bar), clear (radius of a wiped circle at SK_C), wipe (long grey hand circling on the glass,
+clipped to the pane), glove (Dad's dark glove knuckles, taps on SK_TAP = sfx tap_glass times 0.02/0.34), dent (taps on snow-covered
+glass: two finger dents + the snow shivers), face (pale face pressed into the circle), dadlook (head tips up), still, lamp.
+Sound: `snow_wipe` (palm wiping packed snow heard through glass: 4th-order 300-2200 band swell + LP 2.4 kHz, CC0 snow crunch -6 st LP,
+skin-on-glass squeak every other stroke, period 1.05 s = hand half turn). Lesson: a 2nd-order `_bq` bandpass on white noise leaks a
+visible hiss plume to 12 kHz on the spectrogram; use order 4 + a lowpass for noise swells. `thud_glass` = CC0 heavy glass impact
+-7 st LP 2 kHz + a frame creak (face against the pane). Hand lesson: thin splayed fingers read as a spider at phone size, fat ones
+merge into a mitten; long fingers with a dark outline gap between them read as a hand.

@@ -205,3 +205,10 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 2. 20:31 + 23:31 UTC slots EMPTY: prep #68 at the 15:29 run (fresh non-holiday Part 1: sibling or Dad ritual, NEW location + new scene, timestamp or object-contradiction hook, NOT "asleep" / dont-asleep-but), render at 16:29 for 20:31. slot.py now says "room to render one" (cap counts undated backlog only).
 3. The Last Line P1 (#63): Dec 24 ~02:31 UTC slot. 4. Spider Fingers P1 (#64): Dec 25 UTC. Dec 24 05:31-14:31 slots also EMPTY -> #69 after #68.
 5. Hull Knock P1 watch: if it reaches 2x median (697) -> Part 2 jumps the queue. 6. New Year's Eve story (build Dec 27-29, post Dec 31, "Pick a Door").
+
+### 2026-12-23 15:40 UTC re-plan
+1. Treehouse Bell P1 (#67, rendered): 17:29 run. Vote CUT THE ROPE / HIDE.
+2. Skylight P1 (#68, prepped + RENDERING this run: Dad's broom-and-two-taps skylight ritual, Dad awake IN frame, new `skylight` scene, hook dont-other 85.6): 20:29 run. Vote PULL THE BLIND / RUN.
+3. The Last Line P1 (#63): first slot on/after 00:00 UTC Dec 24. 4. Spider Fingers P1 (#64): Dec 25 UTC.
+5. Dec 24 05:31-14:31 slots EMPTY -> prep #69 at the 16:29/17:29 runs (fresh Part 1: sibling or Grandma ritual, timestamp or object hook, new location; vote NOT "X back").
+6. Hull Knock P1 watch (118 v at 1 h): if it reaches 2x median (697) -> Part 2 jumps the queue. 7. New Year's Eve story (build Dec 27-29, post Dec 31, "Pick a Door").
