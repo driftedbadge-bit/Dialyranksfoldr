@@ -11,6 +11,10 @@ Usage:
 ig.json = the Windsor Instagram rows (list, or {"data": [...]}) with media_id, timestamp,
 media_views, media_reach, media_reel_avg_watch_time (ms), media_like_count, media_shares.
 yt.json (optional) = YouTube rows with video, video_view_count.
+Extra args ending in .json after those two are FRESHER pulls (e.g. a last_3dT pull that is newer than
+the 14-day cache): their rows replace same-media_id rows.
+Reels under 24 h old are marked "young" and left out of the medians; the last lines print the
+median views of the last 10 Reels (24 h+) and every Reel at 2x that = Part 2 due (WHAT'S WORKING rule).
 Video files are found through youtube_queue.md ("media <id>" ... "videos/<file>") and
 measured with ffprobe, so hold % uses the real length of what was posted.
 """
@@ -54,8 +58,19 @@ def length(path):
 
 
 def main():
+    import datetime as _dt
     ig = rows(sys.argv[1])
     yt = {r.get("video"): r.get("video_view_count") for r in rows(sys.argv[2])} if len(sys.argv) > 2 else {}
+    for extra in sys.argv[3:]:
+        fresh = {r.get("media_id"): r for r in rows(extra)}
+        ig = [dict(r, **fresh.pop(r.get("media_id"))) if r.get("media_id") in fresh else r for r in ig] + list(fresh.values())
+    now = _dt.datetime.now(_dt.timezone.utc)
+
+    def age_h(ts):
+        try:
+            return (now - _dt.datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=_dt.timezone.utc)).total_seconds() / 3600
+        except Exception:
+            return 999
     mm = media_map()
     table = []
     for r in ig:
@@ -70,25 +85,42 @@ def main():
         L = length(path)
         hold = 100.0 * avg / L if (L and avg) else None
         rep = v / reach if reach else None
-        table.append(dict(title=title[:28], views=v, avg=avg, L=L, hold=hold, rep=rep,
+        table.append(dict(title=title[:40], views=v, avg=avg, L=L, hold=hold, rep=rep,
                           likes=r.get("media_like_count") or 0, shares=r.get("media_shares") or 0,
-                          yt=yt.get(yid), ts=(r.get("timestamp") or "")[:16]))
+                          yt=yt.get(yid), ts=(r.get("timestamp") or "")[:16],
+                          young=age_h(r.get("timestamp") or "") < 24))
     table.sort(key=lambda t: -(t["hold"] or 0))
     print(f"{'title':28} {'views':>5} {'avg s':>6} {'len s':>6} {'hold%':>6} {'replay':>6} {'YT':>5}  posted")
     for t in table:
         print(f"{t['title']:28} {t['views']:5d} {t['avg']:6.1f} {t['L'] or 0:6.1f} "
-              f"{(t['hold'] or 0):6.1f} {(t['rep'] or 0):6.2f} {str(t['yt'] or '-'):>5}  {t['ts']}")
-    holds = [t["hold"] for t in table if t["hold"]]
-    reps = [t["rep"] for t in table if t["rep"]]
+              f"{(t['hold'] or 0):6.1f} {(t['rep'] or 0):6.2f} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}")
+    ripe = [t for t in table if not t["young"]]
+    holds = [t["hold"] for t in ripe if t["hold"]]
+    reps = [t["rep"] for t in ripe if t["rep"]]
     if holds:
         print(f"\nmedian hold {statistics.median(holds):.1f}%  median replay {statistics.median(reps):.2f}  (n={len(holds)})")
     # loop effect: Reels whose story ends back on the hook framing started 2026-12-11 (research rules)
-    new = [t for t in table if t["ts"] >= "2026-12-11T09" and t["hold"]]
-    old = [t for t in table if t["ts"] < "2026-12-11T09" and t["hold"]]
+    new = [t for t in ripe if t["ts"] >= "2026-12-11T09" and t["hold"]]
+    old = [t for t in ripe if t["ts"] < "2026-12-11T09" and t["hold"]]
     if new and old:
         f = lambda xs, k: statistics.median([x[k] for x in xs])
         print(f"before research rules: hold {f(old,'hold'):.1f}% replay {f(old,'rep'):.2f} (n={len(old)}) | "
               f"after: hold {f(new,'hold'):.1f}% replay {f(new,'rep'):.2f} (n={len(new)})")
+
+    last10 = sorted(ripe, key=lambda t: t["ts"])[-10:]
+    if last10:
+        med = statistics.median([t["views"] for t in last10])
+        titles = {v[0] for v in mm.values()}
+
+        def has_next(title):
+            m = re.match(r"(.*) Part (\d+)$", title)
+            return bool(m) and f"{m.group(1)} Part {int(m.group(2)) + 1}" in titles
+        hot = [t for t in table if t["views"] >= 2 * med and t["ts"] >= last10[0]["ts"] and not has_next(t["title"])]
+        print(f"median views last 10 (24 h+): {med:.0f} -> 2x = {2*med:.0f}; Part 2 due: "
+              + (", ".join(f"{t['title']} ({t['views']})" for t in hot) or "none"))
+    young = [t for t in table if t["young"]]
+    if young:
+        print("young (<24 h): " + "; ".join(f"{t['title']} {t['views']} v / {t['avg']:.1f} s / hold {(t['hold'] or 0):.0f}%" for t in young))
 
 
 if __name__ == "__main__":

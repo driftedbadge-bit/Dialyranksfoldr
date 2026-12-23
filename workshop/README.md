@@ -944,3 +944,9 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
 - sfx `pat3` (3 quilt pats at +0.5/+1.0/+1.5 s: 120 Hz body thump + 400-1800 Hz fabric, 3 low-pass stages) / `pat3_slow` (0.8 s apart).
 - Voice lesson: whisper hears "three oh four" as "304" and drops the "oh" -> hearcheck FAIL; "three ten" only fails as numerals
   ("3'10"), which is a transcription format, not a mispronunciation. Prefer clock times without "oh".
+
+## board.py: fresh pulls, young Reels, Part 2 trigger (2026-12-23 10:29 run)
+- `python3 engine/board.py ig14d.json yt.json [fresh.json ...]`: extra JSON files are newer pulls (the last_3dT pull is often fresher
+  than the cached 14-day one) and replace same-media_id rows. Reels under 24 h are tagged `young` and kept out of the medians.
+- Last lines: median views of the last 10 Reels (24 h+) with the 2x "Part 2 due" list (skips titles whose next Part already exists),
+  and a one-line young-Reel snapshot (views / avg s / hold %) to compare first hours.

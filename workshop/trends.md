@@ -333,3 +333,6 @@
 
 ## 2026-12-23 09:45 UTC scan
 - WebSearch (viral scary story shorts late Dec 2026; r/nosleep winter-break stories): same evergreen set (bloody-disgusting viral shorts, TIME scary TikTok, virlo horror board, startups.co.uk December list, hooked.so, fluxnote horror shorts ideas). No new early premise. Used this run: evergreen "bedtime tuck-in ritual" premise (winning shape) with a timestamp hook for formula rotation -> Snug as a Bug #65.
+
+## 2026-12-23 10:40 UTC scan
+- WebSearch (horror story shorts trend late Dec 2026; scary story reels hook/retention tips): same evergreen set (shortoftheweek Shorts horror auteur, TIME scary TikTok, bloody-disgusting viral shorts, avclub YouTube-to-horror, opus.pro / buffer / metricool hook guides). No new early premise. Plan unchanged: NYE story Dec 30-31. Sources: https://www.shortoftheweek.com/news/youtube-shorts-horror-auteur/ https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://www.opus.pro/blog/instagram-reels-hook-formulas
