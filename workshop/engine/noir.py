@@ -9275,3 +9275,232 @@ def sc_chairlift(P, t):
     return img
 
 SCENES["chairlift"] = sc_chairlift
+
+
+# ------------------------------------------------------------------ pullout (2026-12-23 18:29 run, Reel 70 "Scoot Over")
+# Grandma's basement, 1:12 AM, a pull-out couch. Camera low behind you, just over the couch's back cushions (big, dark, blurred at
+# the bottom edge = foreground). You lie on your side facing AWAY from us (your striped flannel back fills the lower middle); your
+# sister Maya sits up against the far arm, lit ONLY by her phone (cool white from below = the one motivated source), BOTH thumbs on
+# the screen (the proof, readable at phone size). Knotty-pine paneling, one high basement window (faint snow blue). Params:
+#   word (text written on your back; "|" = new line), write (0..1 how much of it the grey finger has traced; strokes ease in and
+#   out one at a time, letters stay as pressed grooves in the flannel), fing (0..1 a long grey finger rising out of the crack
+#   between the couch cushions to your back; the tip rides the current stroke), mwrite (0..1 Maya's own finger writes "NIGHT":
+#   phone face-down on her lap, her arm reaches across), look (0..1 Maya looks up from the phone at your back, eyes catch the
+#   light), still (your breathing stops), lamp (phone level), type (Maya's thumbs tap).
+PO_HEAD = (560, 640)       # Maya's head
+PO_PHONE = (560, 810)      # her phone, held at her chest in both hands
+PO_CRACK = (478, 1430)     # the crack between the two couch-back cushions (foreground)
+PO_TXT = (214, 1086)       # top-left of the first written line on your back
+PO_LET = (66, 84, 80, 104) # letter w, h, advance, line height
+_PO_CACHE = {}
+_PO_GLYPH = {
+    "S": [[(0.9, 0.12), (0.5, 0.0), (0.12, 0.14), (0.16, 0.4), (0.5, 0.5), (0.86, 0.6), (0.88, 0.86), (0.5, 1.0), (0.1, 0.88)]],
+    "C": [[(0.9, 0.15), (0.5, 0.0), (0.1, 0.25), (0.1, 0.75), (0.5, 1.0), (0.9, 0.85)]],
+    "O": [[(0.5 + 0.45 * math.sin(a * math.pi / 7), 0.5 - 0.5 * math.cos(a * math.pi / 7)) for a in range(15)]],
+    "T": [[(0.0, 0.0), (1.0, 0.0)], [(0.5, 0.0), (0.5, 1.0)]],
+    "N": [[(0.0, 1.0), (0.0, 0.0), (1.0, 1.0), (1.0, 0.0)]],
+    "I": [[(0.5, 0.0), (0.5, 1.0)]],
+    "G": [[(0.9, 0.15), (0.5, 0.0), (0.1, 0.25), (0.1, 0.75), (0.5, 1.0), (0.9, 0.8), (0.9, 0.55), (0.55, 0.55)]],
+    "H": [[(0.0, 0.0), (0.0, 1.0)], [(1.0, 0.0), (1.0, 1.0)], [(0.0, 0.5), (1.0, 0.5)]],
+    "V": [[(0.0, 0.0), (0.5, 1.0), (1.0, 0.0)]],
+    "E": [[(1.0, 0.0), (0.0, 0.0), (0.0, 1.0), (1.0, 1.0)], [(0.0, 0.5), (0.8, 0.5)]],
+    "R": [[(0.0, 1.0), (0.0, 0.0), (0.75, 0.04), (0.92, 0.26), (0.75, 0.48), (0.0, 0.5)], [(0.4, 0.5), (1.0, 1.0)]],
+}
+
+def _po_strokes(word, x0, y0):
+    """Strokes (lists of screen points) for `word` written on your back, following the curve of your shoulders."""
+    W, H, ADV, LH = PO_LET
+    out = []
+    for li, line in enumerate(word.split("|")):
+        lx = x0 + 18 * li
+        for ci, ch in enumerate(line):
+            for st in _PO_GLYPH.get(ch, []):
+                pts = []
+                for (u, v) in st:
+                    x = lx + ci * ADV + u * W
+                    y = y0 + li * LH + v * H + 0.00022 * (x - 430) ** 2   # the back curves away at both shoulders
+                    pts.append((x, y))
+                out.append(pts)
+    return out
+
+def _po_partial(strokes, prog):
+    """Return (drawn strokes, pen point) for progress 0..1: one stroke at a time, each eased (anticipation-free smoothstep)."""
+    n = len(strokes)
+    if n == 0 or prog <= 0: return [], None
+    f = min(prog, 1.0) * n; k = min(int(f), n - 1); fr = f - k if prog < 1 else 1.0
+    fr = fr * fr * (3 - 2 * fr)
+    done = [s for s in strokes[:k]]
+    s = strokes[k]
+    L = [0.0]
+    for a, b in zip(s, s[1:]): L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    tgt = L[-1] * fr; cur = [s[0]]; pen = s[0]
+    for i in range(1, len(s)):
+        if L[i] <= tgt: cur.append(s[i]); pen = s[i]
+        else:
+            seg = L[i] - L[i - 1]; q = (tgt - L[i - 1]) / seg if seg else 0
+            pen = (s[i - 1][0] + (s[i][0] - s[i - 1][0]) * q, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * q); cur.append(pen); break
+    done.append(cur)
+    return done, pen
+
+def _po_static():
+    if "s" in _PO_CACHE: return _PO_CACHE["s"]
+    img = canvas((20, 16, 14), (10, 8, 8))
+    rng = np.random.default_rng(70)
+    # knotty-pine paneling: vertical boards, dark seams, a few knots
+    def boards(d):
+        for x in range(-20, CW, 74):
+            c = int(34 + rng.uniform(-5, 5)); d.rectangle((x, 0, x + 72, 900), fill=(c + 8, c, c - 8, 255)); d.line((x, 0, x, 900), fill=(14, 10, 8, 255), width=4)
+            for _ in range(2):
+                ky = rng.uniform(60, 860); d.ellipse((x + 22, ky, x + 44, ky + 14), fill=(22, 16, 12, 255))
+    shapes(img, boards, alpha=0.9, blur=2.5)
+    # high basement window, upper right: faint snow-blue, snow banked against the glass
+    window(img, 600, 150, 820, 300, 0.0, moon=0.12)
+    shapes(img, lambda d: (d.rectangle((592, 142, 828, 308), outline=(30, 26, 26, 255), width=12), d.polygon([(600, 300), (650, 262), (720, 276), (820, 250), (820, 300)], fill=(150, 160, 190, 255))), blur=1.5)
+    glow(img, 710, 225, 170, (80, 100, 160), 0.10)
+    # a framed photo on the paneling (Grandma's wall), barely there
+    shapes(img, lambda d: (d.rectangle((150, 260, 290, 420), fill=(44, 36, 30, 255)), d.rectangle((166, 276, 274, 404), fill=(26, 24, 26, 255))), alpha=0.8, blur=2)
+    # the couch: far arm (right) Maya leans on, the pull-out frame, thin mattress + quilt toward us
+    shapes(img, lambda d: d.rounded_rectangle((690, 600, 880, 990), 50, fill=(54, 40, 34, 255)), blur=3)                    # far arm, rust tweed
+    shapes(img, lambda d: d.polygon([(60, 880), (860, 860), (900, 1500), (0, 1520)], fill=(70, 66, 74, 255)), blur=4)       # mattress / sheet
+    shapes(img, lambda d: d.line((40, 900, 880, 878), fill=(40, 38, 46, 255), width=10), blur=2)                              # mattress edge
+    shapes(img, lambda d: [d.line((x, 880, x * 1.12 - 50, 1500), fill=(58, 54, 62, 255), width=4) for x in range(80, 900, 110)], alpha=0.5, blur=4)
+    _PO_CACHE["s"] = img
+    return img
+
+def _po_maya(img, P, t, lv):
+    hx, hy = PO_HEAD; px, py = PO_PHONE
+    look = eio_(P.get("look", 0.0)); mw = P.get("mwrite", 0.0)
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.6)
+    # pillow behind her + quilt over her legs running toward you
+    shapes(img, lambda d: d.rounded_rectangle((470, 560, 700, 760), 50, fill=(84, 80, 78, 255)), blur=3)
+    shapes(img, lambda d: d.polygon([(420, 900), (820, 880), (860, 1040), (380, 1060)], fill=(60, 74, 96, 255)), blur=3)
+    # body: mustard hoodie, sitting up
+    shapes(img, lambda d: d.polygon([(470, 700 - 3 * br), (650, 700 - 3 * br), (690, 900), (440, 910)], fill=(110, 84, 34, 255)), blur=2.5)
+    # head (turns toward your back as she looks up: shifts left/down), dark hair + ponytail
+    hx2 = hx - 26 * look; hy2 = hy + 12 * look
+    shapes(img, lambda d: d.ellipse((hx2 - 56, hy2 - 70, hx2 + 56, hy2 + 66), fill=(150, 112, 92, 255)), blur=1.5)
+    shapes(img, lambda d: (d.chord((hx2 - 62, hy2 - 80, hx2 + 62, hy2 + 40), 180, 360, fill=(30, 20, 18, 255)),
+                           d.polygon([(hx2 + 40, hy2 - 50), (hx2 + 96, hy2 + 10), (hx2 + 70, hy2 + 90), (hx2 + 50, hy2 + 10)], fill=(30, 20, 18, 255))), blur=1.5)
+    # eyes: down at the phone, or up at your back (whites catch the screen light)
+    if look < 0.5:
+        shapes(img, lambda d: [d.arc((hx2 + dx - 14, hy2 - 4, hx2 + dx + 14, hy2 + 12), 20, 160, fill=(40, 26, 24, 255), width=4) for dx in (-22, 22)], blur=0.8)
+    else:
+        shapes(img, lambda d: [d.ellipse((hx2 + dx - 11, hy2 - 8, hx2 + dx + 11, hy2 + 8), fill=(220, 226, 236, 255)) for dx in (-24, 20)], blur=0.6)
+        shapes(img, lambda d: [d.ellipse((hx2 + dx - 5, hy2 - 3, hx2 + dx + 5, hy2 + 7), fill=(20, 16, 16, 255)) for dx in (-30, 14)], blur=0.5)
+    shapes(img, lambda d: d.line((hx2 - 14, hy2 + 34, hx2 + 14, hy2 + 34), fill=(70, 36, 36, 255), width=4), blur=0.8)
+    sl = (110, 84, 34, 255); skin = (156, 118, 98, 255)
+    if mw > 0.001:
+        # the ritual: phone face-down on her lap (its glow a thin rim on the quilt); her arm is drawn over your back in _po_mwrite
+        shapes(img, lambda d: d.rounded_rectangle((520, 880, 600, 912), 8, fill=(20, 20, 24, 255)), blur=1)
+        glow(img, 560, 912, 70, (160, 190, 255), 0.35 * lv, sy=0.3)
+        glow(img, hx2, hy2, 120, (160, 190, 255), 0.10 * lv)
+        return
+    # the phone: both hands, BOTH thumbs on the screen (the proof); screen = the one light
+    ty = P.get("type", 0.0); tp = [abs(math.sin(t * 7.0 + k)) * 6 * ty for k in (0, 1.7)]
+    shapes(img, lambda d: (d.line((470, 760, px - 46, py + 26), fill=sl, width=40), d.line((650, 760, px + 46, py + 26), fill=sl, width=40)), blur=2)
+    shapes(img, lambda d: d.rounded_rectangle((px - 44, py - 70, px + 44, py + 70), 12, fill=(16, 16, 20, 255)), blur=0.8)
+    shapes(img, lambda d: d.rounded_rectangle((px - 38, py - 62, px + 38, py + 62), 9, fill=(120, 140, 175, 255)), blur=0.6)
+    shapes(img, lambda d: [d.rectangle((px - 30, py - 50 + 14 * j, px + 30 - 18 * (j % 3), py - 44 + 14 * j), fill=(70, 86, 120, 255)) for j in range(6)], alpha=0.7, blur=0.5)
+    # her hands around the phone sides + the two thumbs pressing in from the bottom corners
+    shapes(img, lambda d: (d.ellipse((px - 66, py - 10, px - 28, py + 56), fill=skin), d.ellipse((px + 28, py - 10, px + 66, py + 56), fill=skin),
+                           d.line((px - 44, py + 36, px - 14, py + 2 - tp[0]), fill=skin, width=22), d.line((px + 44, py + 36, px + 14, py + 2 - tp[1]), fill=skin, width=22)), blur=1)
+    shapes(img, lambda d: (d.line((px - 44, py + 38, px - 14, py + 4 - tp[0]), fill=(90, 60, 50, 255), width=3), d.line((px + 44, py + 38, px + 14, py + 4 - tp[1]), fill=(90, 60, 50, 255), width=3)), alpha=0.6, blur=0.8)
+    shapes(img, lambda d: (d.ellipse((px - 22, py - 2 - tp[0], px - 6, py + 12 - tp[0]), fill=(190, 160, 150, 255)), d.ellipse((px + 6, py - 2 - tp[1], px + 22, py + 12 - tp[1]), fill=(190, 160, 150, 255))), blur=0.6)
+    # the screen lights her face from below + her hands, spills a little forward onto your shoulder
+    glow(img, px, py - 30, 30, (200, 225, 255), 0.30 * lv)
+    glow(img, px, py - 90, 150, (140, 175, 255), 0.20 * lv, sy=1.2)
+    glow(img, hx2, hy2 + 30, 90, (150, 185, 255), 0.22 * lv)
+    add_layer(img, lambda d: d.arc((hx2 - 56, hy2 - 66, hx2 + 56, hy2 + 66), 20, 160, fill=(150, 185, 255), width=6), 0.5 * lv, blur=3)
+
+def _po_mwrite(img, P, t, lv):
+    """Maya's own finger writing NIGHT on your back (the ritual): her mustard sleeve reaches down from her side over your shoulder."""
+    mw = P.get("mwrite", 0.0)
+    if mw <= 0.001: return
+    strokes = _po_strokes("NIGHT", PO_TXT[0] + 40, PO_TXT[1] + 10)
+    dn, pen = _po_partial(strokes, min(1.0, mw))
+    _po_grooves(img, dn, 0.9)
+    if pen is None: return
+    ex, ey = pen; sl = (110, 84, 34, 255); skin = (156, 118, 98, 255)
+    shapes(img, lambda d: (d.line((480, 780, (480 + ex) / 2 + 40, (780 + ey) / 2 - 80, ex + 30, ey - 50), fill=sl, width=46, joint="curve"),
+                           d.ellipse((ex + 4, ey - 68, ex + 56, ey - 22), fill=skin), d.line((ex + 18, ey - 30, ex + 2, ey - 4), fill=skin, width=16)), blur=1.6)
+    add_layer(img, lambda d: d.line((480, 780, (480 + ex) / 2 + 40, (780 + ey) / 2 - 80), fill=(130, 160, 230), width=5), 0.25 * lv, blur=3)
+
+def _po_grooves(img, strokes, a=1.0):
+    """Letters pressed into the flannel: a dark groove with a faint cool rim on its lower edge (lit from Maya's phone)."""
+    if not strokes: return
+    shapes(img, lambda d: [d.line([(x, y) for x, y in s], fill=(18, 20, 24, 255), width=8, joint="curve") for s in strokes if len(s) > 1], alpha=0.75 * a, blur=1.6)
+    add_layer(img, lambda d: [d.line([(x + 1, y + 5) for x, y in s], fill=(120, 150, 210), width=3) for s in strokes if len(s) > 1], 0.35 * a, blur=1.5)
+
+def _po_me(img, P, t, lv):
+    """You, on your side facing away from us: the back of your head, your striped flannel back, quilt at your hip."""
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.8) * (1 - P.get("still", 0.0))
+    sh = 6 * br
+    # hair (back of your head) on the pillow edge, upper left of your back
+    shapes(img, lambda d: d.ellipse((250, 890 - sh, 430, 1050 - sh), fill=(44, 30, 24, 255)), blur=2)
+    shapes(img, lambda d: [d.arc((262 + k * 12, 896 - sh, 420 - k * 10, 1046 - sh), 200, 330, fill=(64, 46, 36, 255), width=3) for k in range(5)], alpha=0.7, blur=1)
+    # the back: a broad rounded shape, teal/grey flannel with vertical stripes following the curve
+    back = [(150, 1040 - sh), (300, 1000 - sh), (560, 1010 - sh), (730, 1080 - sh), (780, 1260), (760, 1440), (120, 1460), (100, 1240)]
+    shapes(img, lambda d: d.polygon(back, fill=(54, 76, 82, 255)), blur=3)
+    def stripes(d):
+        for x in range(150, 780, 34):
+            d.line((x, 1030 - sh + 0.00028 * (x - 430) ** 2 * 100 / 100, x + (x - 440) * 0.1, 1450), fill=(40, 58, 64, 255), width=6)
+        for y in range(1060, 1450, 46):
+            d.line((110, y - sh * (1460 - y) / 460, 780, y - sh * (1460 - y) / 460), fill=(66, 90, 96, 255), width=2)
+    shapes(img, stripes, alpha=0.55, blur=1.8)
+    # phone light on the top edge of your shoulder + the far side of your head (rim, cool)
+    add_layer(img, lambda d: d.line((300, 1000 - sh, 560, 1010 - sh, 730, 1080 - sh), fill=(130, 165, 235), width=7, joint="curve"), 0.30 * lv, blur=5)
+    add_layer(img, lambda d: d.arc((250, 890 - sh, 430, 1050 - sh), 280, 20, fill=(130, 165, 235), width=5), 0.30 * lv, blur=3)
+    # quilt over your hip, lower right
+    shapes(img, lambda d: d.polygon([(470, 1330), (900, 1250), (900, 1520), (420, 1520)], fill=(70, 48, 56, 255)), blur=4)
+    shapes(img, lambda d: [d.line((520 + k * 70, 1310 - k * 12, 560 + k * 70, 1520), fill=(56, 38, 46, 255), width=5) for k in range(6)], alpha=0.5, blur=3)
+    return sh
+
+def _po_finger(img, P, t, pen):
+    fg = eio_(P.get("fing", 0.0))
+    if fg <= 0.01: return
+    cx, cy = PO_CRACK
+    # where the tip is: rising out of the crack toward the writing point (or the first letter if nothing is written yet)
+    tgt = pen if pen is not None else (PO_TXT[0] + 10, PO_TXT[1] + 20)
+    tx = cx + (tgt[0] - cx) * fg; ty = cy + (tgt[1] - cy) * fg
+    jit = 2.0 * math.sin(t * 13) * fg                     # a faint living tremor while it writes
+    tx += jit; ty += jit * 0.5
+    grey = (92, 98, 104, 255); dk = (30, 32, 36, 255)
+    mx, my = (cx + tx) / 2 + 40, (cy + ty) / 2 + 20     # one long bend: too long to be a hand's finger
+    shapes(img, lambda d: d.line((cx, cy + 30, mx, my, tx, ty), fill=dk, width=52, joint="curve"), blur=2)
+    shapes(img, lambda d: d.line((cx, cy + 30, mx, my, tx, ty), fill=grey, width=40, joint="curve"), blur=1.4)
+    shapes(img, lambda d: d.line((cx, cy + 30, mx, my, tx, ty), fill=dk, width=4, joint="curve"), alpha=0.5, blur=1.2)   # shadowed underside
+    for q in (0.25, 0.45, 0.62, 0.8):                   # too many knuckle creases
+        kx = cx + (mx - cx) * q * 2 if q < 0.5 else mx + (tx - mx) * (q - 0.5) * 2
+        ky = cy + 30 + (my - cy - 30) * q * 2 if q < 0.5 else my + (ty - my) * (q - 0.5) * 2
+        shapes(img, lambda d, kx=kx, ky=ky: d.arc((kx - 12, ky - 6, kx + 12, ky + 6), 200, 340, fill=dk, width=3), blur=0.8)
+    shapes(img, lambda d: d.ellipse((tx - 11, ty - 9, tx + 11, ty + 9), fill=(92, 88, 94, 255)), blur=0.8)    # the grey nail
+    add_layer(img, lambda d: d.line((mx - 10, my, tx - 8, ty), fill=(120, 150, 220), width=4), 0.18, blur=3)          # phone-light rim
+    # the dent where it presses the flannel
+    add_layer(img, lambda d: d.ellipse((tx - 26, ty + 4, tx + 26, ty + 20), fill=(0, 0, 0)), 0.0, blur=1)
+    shapes(img, lambda d: d.ellipse((tx - 24, ty + 2, tx + 24, ty + 18), fill=(10, 12, 14, 255)), alpha=0.35, blur=5)
+
+def sc_pullout(P, t):
+    img = _po_static().copy()
+    lv = P.get("lamp", 1.0) * (0.97 + 0.03 * math.sin(t * 0.9))
+    particles(img, t, "snow", 22, (606, 156, 814, 294), seed=701, col=(190, 205, 240), s=0.4)
+    _po_maya(img, P, t, lv)
+    particles(img, t, "dust", 30, (380, 560, 760, 1000), seed=702, col=(170, 200, 255), s=0.25)   # dust in the screen light
+    _po_me(img, P, t, lv)
+    word = P.get("word", "SCOOT|OVER")
+    strokes = _po_strokes(word, *PO_TXT)
+    dn, pen = _po_partial(strokes, P.get("write", 0.0))
+    _po_grooves(img, dn)
+    _po_mwrite(img, P, t, lv)
+    # foreground: the couch's back cushions, huge and dark at the lens, a black crack between them
+    # the finger is drawn BEFORE the cushions so it comes up out of the black crack between them (no visible hand)
+    _po_finger(img, P, t, pen)
+    shapes(img, lambda d: (d.rounded_rectangle((-60, 1440, 462, 1760), 80, fill=(36, 26, 24, 255)), d.rounded_rectangle((494, 1420, 980, 1760), 80, fill=(40, 30, 26, 255))), blur=7)
+    shapes(img, lambda d: d.polygon([(462, 1470), (494, 1460), (490, CH), (466, CH)], fill=(2, 2, 3, 255)), alpha=0.85, blur=4)
+    fog(img, t, 0.008, col=(110, 120, 150), speed=2)
+    if "v" not in _PO_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _PO_CACHE["v"] = np.clip(1 - (((xx - 500) / 760) ** 2 + ((yy - 980) / 1000) ** 2), 0.28, 1)[..., None]
+    img *= _PO_CACHE["v"]
+    return img
+
+SCENES["pullout"] = sc_pullout

@@ -534,6 +534,20 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt, e = env(0.06, 0.002, 50); add(np.sin(2 * np.pi * (170 + 18 * (k % 2)) * tt) * e, at + off, lv)
                 tt, e = env(0.09, 0.004, 40)
                 add(_bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 500), "lowpass", 2000), "lowpass", 2000), "lowpass", 2000) * e * 1.6, at + off - 0.01, 0.6 * lv)
+        elif name in ("backwrite", "backwrite3"):   # 2026-12-23 18:29 run, Reel 70 (Scoot Over): a fingertip writing letters on a
+            # flannel pajama back. One stroke = a dry fabric drag (noise band-passed 300-1500 Hz, 4 low-pass stages so nothing climbs to
+            # 12 kHz) with a swell-and-fade envelope, 0.22-0.34 s, plus a soft 140 Hz press at its start (the fingertip landing);
+            # gaps vary like handwriting (short inside a letter, longer between letters). backwrite = 7 strokes (~2.6 s, one word),
+            # backwrite3 = 3 strokes (the hook). Phones hear the 300-1500 Hz band; level sits under the narration.
+            n_ = 7 if name == "backwrite" else 3
+            off = 0.15
+            for k in range(n_):
+                d_ = 0.22 + 0.12 * rng.random(); tt = np.arange(int(d_ * SR)) / SR
+                sw = np.sin(np.pi * np.clip(tt / d_, 0, 1)) ** 1.5 * (0.75 + 0.25 * np.sin(2 * np.pi * tt * (9 + 4 * rng.random())))
+                rub = _bq(_bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 300), "lowpass", 1500), "lowpass", 1500), "lowpass", 1500), "lowpass", 1500)
+                add(rub * sw * 1.8, at + off, 0.16)
+                tt2, e2 = env(0.07, 0.003, 40); add(np.sin(2 * np.pi * 140 * tt2) * e2, at + off, 0.16)
+                off += d_ + (0.08 if k % 2 == 0 else 0.2) * (0.8 + 0.4 * rng.random())
         elif name in ("pat3", "pat3_slow"):   # 2026-12-23 09:29 run, Reel 65 (Snug as a Bug): a flat palm patting your feet through a
             # thick quilt, three times, on noir.TB_PAT (0.5 s; tuckbed pats land at +0.5 / +1.0 / +1.5 s). Each pat = a dull 120 Hz
             # body thump (90 ms, the quilt eats the attack) + a soft fabric "fff" (band 400-1800 Hz, 3 low-pass stages = no hiss block),

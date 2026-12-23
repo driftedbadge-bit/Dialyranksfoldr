@@ -218,3 +218,9 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 3. Last Chair P1 (#69, PREPPED: Dad's chairlift bar + knee-tap ritual, new `chairlift` scene, hook dont-other 85.6): render at the 17:29 run after #67 posts -> 23:31 slot (Last Line #63 keeps the first slot on/after 00:00 UTC Dec 24).
 4. Spider Fingers P1 (#64): Dec 25 UTC. Dec 24 08:31-14:31 slots still EMPTY -> prep #70 at the 18:29/19:29 runs (sibling or Grandma ritual, timestamp or only-knows hook, indoor new location; vote not KICK/RUN).
 5. Hull Knock / Treehouse watch: 2x median (~697) -> Part 2 jumps the queue. 6. New Year's Eve story (build Dec 27-29, post Dec 31, "Pick a Door").
+
+### 2026-12-23 18:40 UTC re-plan
+1. Skylight P1 (#68, rendered): 20:29 run. 2. Last Chair P1 (#69, rendered): 23:29 run. 3. The Last Line P1 (#63): Dec 24 02:29 run.
+4. Scoot Over P1 (#70, PREPPED: sister's back-writing ritual, new `pullout` scene, hook timestamp 83.0): render at the 20:29 run after #68 posts -> Dec 24 05:31.
+5. Spider Fingers P1 (#64): Dec 25 UTC. Dec 24 08:31-14:31 slots EMPTY -> prep #71 at the 21:29/22:29 runs (Grandpa or brother ritual, only-knows or dont-asleep-but hook, a NEW place outside the bedroom: car, laundry room, cabin porch...; vote not KICK/RUN/WAKE).
+6. 2x median watch (~520-700 views) -> Part 2 jumps the queue. 7. New Year's Eve story (build Dec 27-29, post Dec 31, "Pick a Door").

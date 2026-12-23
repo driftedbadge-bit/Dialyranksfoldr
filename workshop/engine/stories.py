@@ -2101,4 +2101,29 @@ LIFT = dict(
         dict(scene="chairlift", text="Do I kick... or hold on?", cam=[1.3, 1.36, 0.45, 0.4], keep=CL_KEEP, fx=["red"], p=dict(bar=1, arm=1, dadlook=1, still=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT]
+# 2026-12-23 18:29 run: Reel 70 "Scoot Over" (fresh Part 1, non-holiday, NEW location: a pull-out couch in Grandma's basement).
+# Sister ritual: every night Maya writes a word on my back with her finger and I guess it. Tonight she's texting, BOTH thumbs on her
+# phone (IN frame = proof); a fingertip writes slow letters on my back anyway. FLASH: a long grey finger out of the crack between the
+# couch cushions. Maya: "I'm not touching you." It wrote SCOOT OVER (the letters are visible as grooves in the flannel). Vote TELL
+# MAYA / SCOOT OVER. Hook timestamp 83.0 (hookvariety OK; dont-other is weak and was used twice in a row). New scene `pullout`
+# (the phone = the one light), new sfx `backwrite`.
+PO_KEEP = (200, 560, 760, 1330)    # Maya's lit face + both thumbs on the phone + the letters on your back + the finger
+SCOOT = dict(
+    slug="70-scoot-over", part=1, style="noir", title="Scoot Over", series="SCOOT OVER, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("TELL MAYA", "tell"), ("SCOOT OVER", "scoot")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment tell Maya, or scoot over. Follow for Part 2.",
+    shots=[
+        dict(scene="pullout", hook="At 1:12, your sister's texting. But something's writing on your back.", card="SHE'S TEXTING. WHO'S WRITING?",
+             cam=[1.3, 1.36, 0.5, 0.47], keep=PO_KEEP, sfx=["backwrite3"], p=dict(fing=1, write=[0.12, 0.3], type=1)),
+        dict(scene="pullout", text="At Grandma's, Maya and I share the pull-out couch.", cam=[1.05, 1.12, 0.5, 0.52], p=dict(type=1)),
+        dict(scene="pullout", text="Every night, she writes a word on my back.", cam=[1.45, 1.55, 0.45, 0.66], sfx=["backwrite"], p=dict(mwrite=[0.05, 1.0])),
+        dict(scene="pullout", text="Tonight she's texting. Both thumbs on her phone.", cam=[2.1, 2.2, 0.62, 0.47], p=dict(type=1)),
+        dict(scene="pullout", text="Then... slow letters, on my back.", cam=[1.8, 1.9, 0.4, 0.71], sfx=["backwrite"], p=dict(fing=[0.75, 1.0], write=[0.0, 0.25], lamp=0.95, type=1)),
+        dict(scene="pullout", text="A grey finger... out of the couch cushions.", cam=[1.5, 1.62, 0.5, 0.84], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(fing=[0.35, 1.0], write=0.25, lamp=0.95)),
+        dict(scene="pullout", say="I'm not touching you.", voice="sister", cam=[2.0, 2.1, 0.6, 0.45], fx=["red"], p=dict(fing=1, write=0.3, look=[0.0, 1.0], still=1)),
+        dict(scene="pullout", text="It wrote... scoot over.", cam=[1.5, 1.62, 0.42, 0.72], fx=["red"], sfx=["backwrite"], p=dict(fing=1, write=[0.42, 1.0], look=1, still=1)),
+        dict(scene="pullout", text="Do I tell Maya... or scoot over?", cam=[1.3, 1.36, 0.5, 0.47], keep=PO_KEEP, fx=["red"], p=dict(fing=1, write=1, look=1, still=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT]
