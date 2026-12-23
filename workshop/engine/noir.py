@@ -8606,3 +8606,255 @@ def sc_hullbunk(P, t):
     return img
 
 SCENES["hullbunk"] = sc_hullbunk
+
+# ------------------------------------------------------------------ treehouse (2026-12-23 12:29 run, Reel 67 "Treehouse Bell")
+# A backyard treehouse on a winter night, seen from the back wall toward the open doorway. ONE motivated source: your little
+# brother's flashlight (cold white cone, he holds it in both hands on the right). Through the doorway: bare branches swaying, a
+# dark winter sky, far below the house roof with snow, one warm kitchen window (practical) and the DRIVEWAY with a car-shaped DRY
+# PATCH in the snow (= Mom's car is gone, visible proof). The ritual: Mom yanks the pulley rope from the yard twice, the brass bell
+# on the rope rings twice, and the basket comes up with cocoa. The rope runs over a pulley beam above the doorway and down past the
+# sill. Params: ring (1 = two rings on the SHOT CLOCK at TH_RING: rope jerks down, bell swings and settles), basket (0..1 basket
+# height; 1 = just above the sill, 0 = gone below), taut (0..1 rope pulled tight, sway stops), climb (0..1 two long grey hands
+# climb the rope up over the sill line, hand over hand; drawn only OUTSIDE above the sill), face (0..1 a pale head rises over the
+# sill left of the rope, black eyes), aim (0..1 Leo's beam swings from the floor to the sill/rope), grab (0..1 Leo's hand grabs
+# your sleeve, FG), pull (0..1 Leo's arm reaches out and yanks the rope = he rings back), still (Leo stops breathing), lamp.
+TH_RING = (0.30, 0.95)
+TH_DOOR = (230, 230, 640, 1010)
+TH_ROPE = 500
+TH_SILL = 1010
+_TH_CACHE = {}
+
+def _th_static():
+    if "s" in _TH_CACHE: return _TH_CACHE["s"]
+    img = canvas((16, 14, 16), (10, 9, 10))
+    # back wall: rough vertical boards with gaps; slanted roof boards on top
+    def boards(d):
+        for k in range(12):
+            x = k * 80 - 10
+            d.rectangle((x, 0, x + 74, CH), fill=(40 + (k * 7) % 9, 32 + (k * 5) % 7, 30, 255))
+            d.line((x + 76, 0, x + 76, CH), fill=(8, 7, 8, 255), width=5)
+            for j in range(3):
+                kx, ky = x + 20 + (k * 37 + j * 53) % 40, 200 + (k * 211 + j * 397) % 1100
+                d.ellipse((kx, ky, kx + 12, ky + 18), outline=(18, 14, 12, 255), width=3)          # knots
+        d.polygon([(0, 0), (CW, 0), (CW, 120), (0, 200)], fill=(22, 18, 18, 255))
+        for k in range(5):
+            d.line((0, 40 * k + 30, CW, 25 * k + 10), fill=(12, 10, 10, 255), width=4)
+    shapes(img, boards, blur=1.5)
+    # the doorway view (outside), rebuilt per frame for sway; here only the frame
+    x0, y0, x1, y1 = TH_DOOR
+    img[y0:y1, x0:x1] = 0
+    # floor: planks converging to the doorway
+    shapes(img, lambda d: (d.polygon([(0, 1110), (CW, 1110), (CW, CH), (0, CH)], fill=(38, 30, 26, 255)),
+                           d.polygon([(x0 - 30, y1), (x1 + 30, y1), (CW, 1110), (0, 1110)], fill=(34, 27, 24, 255)),
+                           *[d.line((x0 + (x1 - x0) * k / 6, y1, -400 + (CW + 800) * k / 6, CH), fill=(16, 12, 11, 255), width=5) for k in range(7)]), blur=1.5)
+    _TH_CACHE["s"] = img
+    return img
+
+def _th_outside(img, P, t, lv):
+    x0, y0, x1, y1 = TH_DOOR
+    w, h = x1 - x0, y1 - y0
+    out = canvas((8, 12, 30), (20, 28, 46))[:h + y0, :w + x0].copy()
+    out = np.zeros((CH, CW, 3), np.float32); out[:] = canvas((8, 12, 30), (22, 30, 50))
+    rng = np.random.default_rng(671)
+    for _ in range(40):                                                                  # faint stars
+        sx, sy = rng.uniform(x0, x1), rng.uniform(y0, y0 + 420)
+        glow(out, sx, sy, 1.2, (200, 210, 255), 0.5 * (0.6 + 0.4 * math.sin(t * 1.7 + sx)))
+    # far below: the house roof with snow + one warm kitchen window + the driveway with a car-shaped dry patch
+    def house(d):
+        d.polygon([(x0 + 90, 880), (x0 + 260, 790), (x0 + 430, 880), (x0 + 430, y1), (x0 + 90, y1)], fill=(14, 14, 20, 255))
+        d.polygon([(x0 + 90, 880), (x0 + 260, 790), (x0 + 430, 880), (x0 + 410, 892), (x0 + 260, 808), (x0 + 110, 892)], fill=(150, 160, 180, 255))   # snow on the roof
+        d.polygon([(x0 - 10, y1), (x0 - 10, 895), (x0 + 160, 895), (x0 + 250, y1)], fill=(130, 138, 156, 255))     # snowy driveway
+        for dx_ in (0, 70):                                                                                     # empty driveway: two fresh tyre tracks leaving
+            d.line((x0 + 60 + dx_, y1, x0 + 50 + dx_ * 0.8, 950, x0 + 20 + dx_ * 0.6, 896), fill=(60, 64, 78, 255), width=12, joint="curve")
+    shapes(out, house, blur=1.2)
+    glow(out, x0 + 330, 930, 22, (255, 170, 80), 0.55, sy=0.8)
+    shapes(out, lambda d: d.rectangle((x0 + 310, 912, x0 + 352, 950), fill=(255, 190, 110, 255)), alpha=0.9, blur=1)
+    shapes(out, lambda d: d.line((x0 + 331, 912, x0 + 331, 950), fill=(40, 30, 20, 255), width=3), blur=0.5)
+    # bare branches in the wind (MG), snow flurries
+    sway = math.sin(t * 0.9) * 0.6 + math.sin(t * 2.1 + 1) * 0.25
+    def branches(d):
+        for (bx, by, ln, ang, wd) in ((x0 - 40, 360, 330, -0.25, 16), (x1 + 30, 300, 300, 3.5, 14), (x0 - 20, 640, 260, 0.15, 12)):
+            a = ang + sway * 0.05
+            ex, ey = bx + ln * math.cos(a), by + ln * math.sin(a)
+            d.line((bx, by, ex, ey), fill=(6, 6, 8, 255), width=wd)
+            for k in range(4):
+                f = 0.35 + 0.17 * k; tx, ty = bx + (ex - bx) * f, by + (ey - by) * f
+                a2 = a + (0.7 if k % 2 else -0.7) + sway * 0.08
+                d.line((tx, ty, tx + 90 * math.cos(a2), ty + 90 * math.sin(a2)), fill=(6, 6, 8, 255), width=max(3, wd // 3))
+    shapes(out, branches, blur=1.0)
+    particles(out, t, "snow", 22, (x0, y0, x1, y1), seed=672, col=(210, 220, 240), s=0.35)
+    # the rope + bell + basket + hands (outside layer, clipped above the sill)
+    _th_rope(out, P, t, lv)
+    m = np.zeros((CH, CW, 1), np.float32); m[y0:y1, x0:x1] = 1
+    img[:] = img * (1 - m) + out * m
+
+def _th_ringv(P, tl):
+    """Bell swing angle + rope jerk from the two rings (shot clock)."""
+    if P.get("ring", 0) <= 0 and P.get("pull", 0) < 0.95: return 0.0, 0.0
+    times = TH_RING
+    ang, jerk = 0.0, 0.0
+    for c in times:
+        if tl >= c - 0.1:
+            dt = tl - c
+            if dt < 0: jerk = max(jerk, (dt + 0.1) / 0.1 * 0.3)                                  # anticipation: a small lift
+            else:
+                ang += 26 * math.sin(dt * 14) * math.exp(-dt * 3.2)
+                jerk = max(jerk, math.exp(-(dt / 0.08) ** 2))
+    return ang, jerk
+
+def _th_rope(out, P, t, lv):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    taut = eio_(P.get("taut", 0.0))
+    ang, jerk = _th_ringv(P, tl)
+    sw = (1 - taut) * (10 * math.sin(t * 1.1) + 4 * math.sin(t * 2.7))
+    vib = taut * 2.5 * math.sin(t * 40)
+    def rx(y):                                                                                 # rope x at height y (slack curve)
+        f = (y - 200) / (TH_SILL + 200 - 200)
+        return TH_ROPE + sw * math.sin(math.pi * min(1, max(0, f))) + vib
+    pts = [(rx(y), y + 16 * jerk * (y - 200) / 1000) for y in range(200, TH_SILL + 220, 30)]
+    # pulley beam + wheel above the doorway
+    shapes(out, lambda d: (d.rectangle((TH_ROPE - 160, 186, TH_ROPE + 60, 214), fill=(26, 20, 16, 255)),
+                           d.ellipse((TH_ROPE - 22, 186, TH_ROPE + 22, 230), outline=(70, 70, 74, 255), width=8)), blur=1)
+    shapes(out, lambda d: d.line(pts, fill=(118, 104, 80, 255), width=9, joint="curve"), blur=0.8)
+    # basket on the rope (wicker), hangs below the bell
+    bk = P.get("basket", 0.0)
+    if bk > 0.001:
+        by = TH_SILL - 130 * bk + 150 * (1 - bk) + 10 * jerk
+        bx = rx(by) - 4
+        def basket(d):
+            d.line((bx, by - 70, bx - 46, by - 6), fill=(118, 104, 80, 255), width=4); d.line((bx, by - 70, bx + 46, by - 6), fill=(118, 104, 80, 255), width=4)
+            d.polygon([(bx - 52, by - 8), (bx + 52, by - 8), (bx + 40, by + 56), (bx - 40, by + 56)], fill=(96, 70, 40, 255))
+            for k in range(4): d.line((bx - 50 + k * 2, by + 6 + k * 14, bx + 50 - k * 2, by + 6 + k * 14), fill=(60, 42, 24, 255), width=3)
+            d.rounded_rectangle((bx - 18, by - 34, bx + 14, by - 6), 6, fill=(150, 40, 40, 255))      # Mom's red thermos
+        shapes(out, basket, blur=1.0)
+    # the brass bell tied on the rope, swings on each ring
+    bby = 380 + 16 * jerk * 0.18
+    bbx = rx(bby)
+    a = math.radians(ang)
+    def bell(d):
+        L = 90
+        cx, cy = bbx + L * math.sin(a), bby + L * math.cos(a)
+        d.line((bbx, bby, cx, cy - 20), fill=(80, 70, 50, 255), width=4)
+        poly = []
+        for k in range(13):
+            th = math.pi * k / 12
+            r_ = 58 + 10 * math.sin(th * 2)
+            px_, py_ = -r_ * math.cos(th), -r_ * 1.0 * math.sin(th) + 34
+            poly.append((cx + px_ * math.cos(a) - py_ * math.sin(a), cy + px_ * math.sin(a) + py_ * math.cos(a)))
+        d.polygon(poly, fill=(160, 120, 50, 255))
+        d.ellipse((cx - 13 + 24 * math.sin(a * 1.6), cy + 30, cx + 13 + 24 * math.sin(a * 1.6), cy + 56), fill=(90, 66, 30, 255))
+        d.line((cx - 52, cy + 30, cx + 52, cy + 30), fill=(200, 160, 80, 255), width=5)  # clapper lags
+    shapes(out, bell, blur=0.9)
+    add_layer(out, lambda d: d.ellipse((bbx - 50 + 90 * math.sin(a), bby + 40, bbx - 10 + 90 * math.sin(a), bby + 90), fill=(255, 230, 170)), 0.35 * lv, blur=6)
+    # the climbing hands: long grey fingers wrapped round the rope, hand over hand
+    cl = P.get("climb", 0.0)
+    if cl > 0.001:
+        base = TH_SILL + 180 - 470 * eio_(cl) - 40 * (P.get("fast", 0.0) * (0.5 + 0.5 * math.sin(t * 9)))
+        for k, off in enumerate((0, 170)):
+            hy = base + off + 14 * math.sin(t * 3.2 + k * math.pi) * (1 if cl < 0.999 or P.get("fast", 0) else 0.3)
+            hx = rx(hy)
+            side = -1 if k == 0 else 1
+            def hand(d, hx=hx, hy=hy, side=side):
+                g, gd = (104, 112, 114, 255), (62, 68, 72, 255)
+                S = 1.6
+                d.line((hx + side * 40, hy + 50, hx + side * 90, hy + 330), fill=(80, 86, 90, 255), width=50)          # thin forearm down into the dark
+                d.ellipse((hx + side * 6 - 46, hy - 16, hx + side * 6 + 46, hy + 82), fill=g)                              # palm behind the rope
+                for j in range(4):                                                                                          # four long fingers across the rope
+                    fy = hy - 10 + j * 24
+                    d.line((hx + side * 32, fy, hx - side * 48, fy - 6, hx - side * 92, fy + 16), fill=g, width=17, joint="curve")
+                    d.ellipse((hx - side * 92 - 9, fy + 6, hx - side * 92 + 9, fy + 26), fill=(170, 176, 172, 255))            # pale nail tips
+                    d.line((hx - side * 48, fy - 12, hx - side * 48, fy + 4), fill=gd, width=3)                                # knuckle crease
+            shapes(out, hand, blur=1.3)
+    # the face rising over the sill, left of the rope
+    fc = eio_(P.get("face", 0.0))
+    if fc > 0.01:
+        fx, fy = TH_ROPE - 120, TH_SILL + 70 - 150 * fc
+        shapes(out, lambda d: (d.ellipse((fx - 64, fy - 80, fx + 64, fy + 90), fill=(150, 156, 158, 255)),
+                               d.ellipse((fx - 44, fy - 30, fx - 10, fy + 6), fill=(4, 4, 6, 255)), d.ellipse((fx + 10, fy - 30, fx + 44, fy + 6), fill=(4, 4, 6, 255))), blur=1.8)
+        glow(out, fx - 26, fy - 16, 2.5, (230, 240, 255), 0.8 * fc); glow(out, fx + 28, fy - 16, 2.5, (230, 240, 255), 0.8 * fc)
+
+def _th_leo(img, P, t, lv):
+    """Little brother on the right, knees up, flashlight in both hands; wide eyes; breath vapour in the cold."""
+    st = P.get("still", 0.0)
+    br = math.sin(t * 2 * math.pi / 2.6) * (1 - st)
+    gx, gy = 760, 880
+    pl = eio_(P.get("pull", 0.0))
+    def body(d):
+        d.ellipse((gx - 110, gy + 80 + br * 3, gx + 150, gy + 460), fill=(92, 28, 30, 255))                 # red hoodie
+        d.ellipse((gx - 140, gy + 330, gx + 30, gy + 520), fill=(40, 44, 70, 255))                           # knees (jeans)
+        d.ellipse((gx - 62, gy - 70 + br * 2, gx + 62, gy + 70 + br * 2), fill=(176, 134, 112, 255))          # head
+        d.chord((gx - 70, gy - 84 + br * 2, gx + 70, gy + 40 + br * 2), 180, 360, fill=(92, 28, 30, 255))     # hood up
+        d.ellipse((gx - 36, gy - 8, gx - 10, gy + 20), fill=(240, 240, 236, 255)); d.ellipse((gx + 10, gy - 8, gx + 36, gy + 20), fill=(240, 240, 236, 255))
+        lk = 6 * eio_(P.get("aim", 0.0)) + 8 * pl
+        d.ellipse((gx - 30 - lk, gy - 2, gx - 18 - lk, gy + 12), fill=(10, 8, 8, 255)); d.ellipse((gx + 16 - lk, gy - 2, gx + 28 - lk, gy + 12), fill=(10, 8, 8, 255))
+        d.ellipse((gx - 10, gy + 34, gx + 6, gy + 50), fill=(50, 20, 20, 255))                               # mouth open a little
+    shapes(img, body, blur=1.3)
+    # flashlight in his hands
+    fx, fy = 676, 1060
+    shapes(img, lambda d: (d.rounded_rectangle((fx - 10, fy - 18, fx + 70, fy + 18), 8, fill=(40, 40, 44, 255)),
+                           d.ellipse((fx - 40, fy - 22, fx + 0, fy + 22), fill=(150, 112, 96, 255)), d.ellipse((fx + 40, fy - 20, fx + 80, fy + 24), fill=(150, 112, 96, 255))), blur=1)
+    # his arm reaching for the rope (rings back)
+    if pl > 0.01:
+        tl = P.get("_tl"); tl = t if tl is None else tl
+        _, jerk = _th_ringv(P, tl)
+        hx, hy = gx - 60 + (TH_ROPE + 10 - gx + 60) * pl, 640 + 20 * jerk
+        shapes(img, lambda d: (d.line((gx + 40, gy + 150, (gx + hx) / 2 + 20, hy + 60, hx + 20, hy), fill=(92, 28, 30, 255), width=48, joint="curve"),
+                               d.ellipse((hx - 6, hy - 26, hx + 40, hy + 26), fill=(176, 134, 112, 255))), blur=1.2)
+    # breath vapour
+    for k in range(3):
+        ph = (t * 0.4 + k / 3) % 1
+        glow(img, gx - 30 - 60 * ph, gy + 40 - 40 * ph, 14 + 26 * ph, (180, 190, 210), 0.06 * (1 - ph) * (1 - st) * lv)
+    add_layer(img, lambda d: d.arc((gx - 62, gy - 70, gx + 62, gy + 70), 120, 240, fill=(200, 215, 255)), 0.3 * lv, blur=4)   # rim from the beam
+
+def _th_beam(img, P, t, lv):
+    a = eio_(P.get("aim", 0.0))
+    sx, sy = 636, 1060
+    tx = 470 + (TH_ROPE - 30 - 470) * a + 6 * math.sin(t * 2.3) * (1 - P.get("still", 0.0))
+    ty = 1380 + (TH_SILL - 200 - 1380) * a + 5 * math.sin(t * 3.1)
+    dx, dy = tx - sx, ty - sy; L = math.hypot(dx, dy); nx, ny = -dy / L, dx / L
+    spread = 0.30 * L
+    add_layer(img, lambda d: d.polygon([(sx, sy), (tx + nx * spread, ty + ny * spread), (tx - nx * spread, ty - ny * spread)], fill=(150, 170, 200)), 0.16 * lv, blur=26)
+    glow(img, tx, ty, 120, (190, 205, 255), 0.20 * lv, sy=0.8)
+    glow(img, tx, ty, 40, (255, 255, 255), 0.05 * lv, sy=0.8)
+    glow(img, sx, sy, 12, (255, 255, 240), 1.1 * lv)
+    particles(img, t, "dust", 16, (int(min(sx, tx)), int(min(sy, ty)) - 60, int(max(sx, tx)), int(max(sy, ty)) + 60), seed=673, col=(220, 230, 255), s=0.25 * lv)
+
+def _th_fore(img, P, t, lv):
+    # your arm/sleeve on the floor (bottom-left) and Leo's small hand grabbing it
+    shapes(img, lambda d: (d.line((180, CH + 60, 300, 1480, 440, 1390), fill=(30, 40, 70, 255), width=120, joint="curve"),
+                           d.ellipse((410, 1340, 510, 1430), fill=(170, 128, 106, 255))), blur=2)
+    g = eio_(P.get("grab", 0.0))
+    if g > 0.01:
+        hx, hy = 560 - 150 * g, 1330 + 90 * g
+        shapes(img, lambda d: (d.line((700, 1220, 640, 1330, hx + 40, hy), fill=(92, 28, 30, 255), width=52, joint="curve"),
+                               d.ellipse((hx - 34, hy - 30, hx + 40, hy + 34), fill=(176, 134, 112, 255)),
+                               *[d.line((hx - 20 + k * 14, hy - 26, hx - 26 + k * 14, hy - 52 + 30 * g), fill=(176, 134, 112, 255), width=12) for k in range(4)]), blur=1.5)
+    # empty cocoa mug + comic on the floor (FG depth, catches the beam spill)
+    shapes(img, lambda d: (d.rounded_rectangle((90, 1440, 170, 1530), 10, fill=(200, 196, 186, 255)), d.arc((150, 1460, 200, 1510), 270, 90, fill=(200, 196, 186, 255), width=10),
+                           d.polygon([(600, 1500), (800, 1470), (830, 1560), (620, 1590)], fill=(170, 60, 50, 255))), blur=2.5)
+
+def sc_treehouse(P, t):
+    img = _th_static().copy()
+    lv = P.get("lamp", 1.0) * (0.96 + 0.04 * math.sin(t * 5.3) * math.sin(t * 1.3))    # cheap flashlight: tiny unsteady output
+    _th_outside(img, P, t, lv)
+    # door frame (FG of the outside), moonlight spill on the sill
+    x0, y0, x1, y1 = TH_DOOR
+    shapes(img, lambda d: (d.rectangle((x0 - 28, y0 - 30, x0, y1), fill=(40, 30, 24, 255)), d.rectangle((x1, y0 - 30, x1 + 28, y1), fill=(40, 30, 24, 255)),
+                           d.rectangle((x0 - 28, y0 - 30, x1 + 28, y0), fill=(40, 30, 24, 255)), d.rectangle((x0 - 40, y1 - 6, x1 + 40, y1 + 16), fill=(52, 40, 30, 255))), blur=1.2)
+    add_layer(img, lambda d: d.polygon([(x0, y1 + 10), (x1, y1 + 10), (x1 + 160, 1300), (x0 - 160, 1300)], fill=(60, 80, 130)), 0.10, blur=30)
+    # fingers hooked on the sill INSIDE (after the face rises)
+    fc = eio_(P.get("face", 0.0))
+    if fc > 0.3:
+        k_ = (fc - 0.3) / 0.7
+        shapes(img, lambda d: [d.line((TH_ROPE - 200 + j * 26, y1 + 2, TH_ROPE - 206 + j * 26, y1 + 8 + 36 * k_), fill=(150, 156, 158, 255), width=11) for j in range(4)], blur=1.2)
+    _th_leo(img, P, t, lv)
+    _th_beam(img, P, t, lv)
+    _th_fore(img, P, t, lv)
+    fog(img, t, 0.014, col=(90, 100, 130), speed=4)
+    if "v" not in _TH_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _TH_CACHE["v"] = np.clip(1 - (((xx - 470) / 720) ** 2 + ((yy - 860) / 980) ** 2), 0.25, 1)[..., None]
+    img *= _TH_CACHE["v"]
+    return img
+
+SCENES["treehouse"] = sc_treehouse

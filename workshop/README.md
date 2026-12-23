@@ -966,3 +966,16 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
   starting the vote line with a short lead-in ("Do I knock back...") fixed it.
 - Lesson 2: "leaned toward" was heard as "lean toward" (the -ed melts into the next t/d). Past tense -ed before a t/d word is a
   risk: reword so a vowel or a pause follows ("leaned in", "leaned... toward it").
+
+## Treehouse scene + treehouse amb + rope_bell2 sfx (2026-12-23 12:29 run, Reel 67 Treehouse Bell)
+- noir `treehouse`: inside a backyard treehouse looking at the open doorway. ONE source = the brother's flashlight cone (`aim` 0..1
+  swings it from the floor to the sill/rope; tiny output flicker). The doorway view (sky, branches, snowy house roof, warm kitchen
+  window, driveway with tyre tracks) is drawn on its own layer and masked to TH_DOOR, so anything "climbing up from outside" is cut
+  cleanly at the sill line (TH_SILL) - reuse for any window/ledge reveal. Params: ring (2 rings on the shot clock TH_RING, rope jerk,
+  damped bell swing, lagging clapper), basket, taut, climb (+fast), face (+ fingers hooked inside on the sill), aim, grab, pull, still.
+- amb `treehouse`: gusts in bare branches (two incommensurate swells), low board body, CC0 creak every ~6 s, rope taps; LP 3 kHz.
+- sfx `rope_bell2`: per yank a CC0 creak flick + clapper double-strike on a 1.25 kHz hand-bell modal model (ratios 1/2/2.76/5.4/0.5).
+- Lessons (stills): a car-shaped dry patch in the snow reads as a CAR at phone size -> show absence with tracks leaving instead.
+  The hook card sits at ~0.24-0.37 of frame height: put the "impossible" object above it and the threat below it (cam cy 0.56).
+  Pale grey hands under a flashlight hotspot bloom to white: darker grey + aim the hotspot off them.
+- Voice lesson: whisper hears the name "Leo" as "Leah" -> prefer one-syllable hard-consonant names (Max) for kids in stories.

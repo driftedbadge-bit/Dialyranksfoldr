@@ -258,6 +258,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 bell = (np.sin(2 * np.pi * 523 * tt) + 0.4 * np.sin(2 * np.pi * 1307 * tt)) * np.exp(-tt * 1.6) * np.minimum(1, tt / 0.004)
                 addo(_bq(bell, "lowpass", 2200), k * 9.0 + rng.uniform(3, 7), 0.018)
             o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "treehouse":  # (2026-12-23 12:29, Reel 67 Treehouse Bell) INSIDE a small plank treehouse in a bare tree on a
+            # winter night (scene `treehouse`): wind gusting through bare branches = band-passed 250-1400 Hz noise on two slow
+            # incommensurate swells (never constant), a low 60-140 Hz body of the tree/boards that rises with each gust, a branch/board
+            # creak (recorded CC0 creak pitched -3 st) every ~6 s on a gust peak, and the rope tapping the door frame now and then (CC0
+            # plank knock, -2 st, LP 1.5 kHz, very soft). Low-passed at 3 kHz overall: no hiss block.
+            gust = 0.55 + 0.30 * np.sin(2 * np.pi * t / 7.3) + 0.15 * np.sin(2 * np.pi * t / 2.9 + 1.0)
+            o += _bq(rng.standard_normal(n), "bandpass", [250, 1400]) * gust * 0.05
+            o += _bq(rng.standard_normal(n), "lowpass", 140) * (0.6 + 0.4 * gust) * 0.08
+            for k in range(int(total / 6.0) + 1):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -3), "lowpass", 2000), k * 6.0 + 2.0 + rng.uniform(-0.6, 0.6), 0.07)
+            at = 1.5
+            while at < total:
+                kn = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                if kn is not None: addo(_bq(_pitch(kn, -2), "lowpass", 1500), at, 0.035)
+                at += rng.uniform(3.5, 7.0)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "train":  # (2026-12-18 22:55) inside a sleeper compartment on a moving night train (scene `train`): a low
             # rail rumble WITH harmonics phones can play (the 40-70 Hz body is felt, the 110-330 Hz band is heard), a soft carriage
             # rattle band, and the clack-clack of the wheels over each rail joint on noir.TR_JOINT (1.1 s, the same clock as the
@@ -830,6 +847,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 th = _pitch(th, -3 + rng.uniform(-0.4, 0.4)); m = _bq(th, "lowpass", 1600)
                 add(_bq(m + 0.6 * _bq(m, "highpass", 500), "lowpass", 3200), at + t0, 0.6)   # 1st spectrogram: hits reached 9 kHz -> capped
                 tt, e = env(0.12, 0.01, 25); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2600]) * e, at + t0 + 0.04, 0.03)
+        elif name == "rope_bell2":   # 2026-12-23 Reel 67 Treehouse Bell: a small brass bell tied on a pulley rope, yanked twice from
+            # below = two rings at noir.TH_RING (+0.30 / +0.95 s). Each yank: a rope creak/flick (CC0 creak +3 st, band 400-2500 Hz), the
+            # clapper hits one side then the other (2 strikes 70 ms apart), each strike = click + inharmonic modes of a hand bell
+            # (f0 ~1250 Hz, ratios of a thin bell), long-ish decay. Modes capped < 9 kHz (no hiss).
+            for c in (0.30, 0.95):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: add(_bq(_pitch(cr, 3)[:int(0.25 * SR)], "bandpass", [400, 2500]), at + c - 0.08, 0.06)
+                for j, g_ in enumerate((0.15, 0.09)):
+                    tt = np.arange(int(1.6 * SR)) / SR; f0 = 1250 * (1 + rng.uniform(-0.01, 0.01))
+                    sig = sum(a_ * np.sin(2 * np.pi * f0 * r_ * tt + rng.uniform(0, 6.3)) * np.exp(-tt * d_)
+                              for r_, a_, d_ in ((1.0, 1.0, 2.6), (2.0, 0.45, 4.0), (2.76, 0.4, 5.5), (5.4, 0.18, 9.0), (0.5, 0.25, 2.0)))
+                    click = _bq(np.diff(rng.standard_normal(len(tt)), prepend=0) * np.exp(-tt * 450), "lowpass", 6000)
+                    add(sig * np.minimum(1, tt / 0.001) + click * 0.5, at + c + j * 0.07, g_)
         elif name == "tipbell":   # 2026-12-17 Reel 49 Flag's Up: the tiny brass bell clipped to an ice-fishing rod tip when a fish
             # (or something) tugs the line: 6-9 fast jingles in ~0.8 s, each a pellet click + a few inharmonic modes of a SMALL bell
             # (f0 ~3.1 kHz, thinner and quicker than the sleigh `bell`), getting weaker as the tip settles. Modes capped < 9 kHz.

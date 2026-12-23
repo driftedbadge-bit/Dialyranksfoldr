@@ -2022,4 +2022,31 @@ HULL = dict(
         dict(scene="hullbunk", text="Do I knock back... or wake Grandpa?", cam=[1.3, 1.34, 0.45, 0.385], keep=HB_KEEP, fx=["red"], p=dict(hand=1, face=1, tilt=1.0, still=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL]
+# 2026-12-23 12:29 run: Reel 67 "Treehouse Bell" (fresh Part 1, non-holiday, NEW location: a backyard treehouse on a winter night).
+# Mom's ritual: she yanks the pulley rope twice from the yard, the brass bell rings twice, and the basket comes up with cocoa.
+# Mom's at work (car-shaped dry patch in the snowy driveway = proof). 2 AM: two rings. Your little brother Max grabs your sleeve.
+# The rope pulls tight. FLASH (~56% of words): long grey fingers climbing the rope; a face over the sill says Mom's line (muffled);
+# Max rings back (the thing the hook told you not to do); it climbs faster. Vote CUT THE ROPE / HIDE. Hook formula dont-away (93.8).
+# New scene `treehouse` (Leo's flashlight = one source), new amb `treehouse`, sfx `rope_bell2`.
+TH_KEEP = (300, 400, 640, 1040)    # bell + the climbing hands at the sill
+TREE = dict(
+    slug="67-treehouse-bell", part=1, style="noir", title="Treehouse Bell", series="TREEHOUSE BELL, PART 1", amb="treehouse", amb_map=True, end=3.0,
+    choice=(("CUT THE ROPE", "cut"), ("HIDE", "hide")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment cut the rope, or hide. Follow for Part 2.",
+    shots=[
+        dict(scene="treehouse", hook="Don't ring back. Mom's at work, but your treehouse bell rang twice.", card="MOM'S AT WORK. WHO'S RINGING?",
+             cam=[1.3, 1.36, 0.5, 0.56], keep=TH_KEEP, sfx=["rope_bell2"], p=dict(ring=1, climb=0.8, aim=1, taut=1)),
+        dict(scene="treehouse", text="Two rings means Mom's cocoa.", cam=[1.55, 1.65, 0.56, 0.5], sfx=["rope_bell2"], p=dict(ring=1, basket=[0.3, 1.0])),
+        dict(scene="treehouse", text="My little brother Max grabs my sleeve.", cam=[1.6, 1.7, 0.66, 0.72], p=dict(grab=[0.0, 1.0], aim=0.1)),
+        dict(scene="treehouse", text="Her car is gone.", cam=[2.2, 2.35, 0.4, 0.58], p=dict(aim=0.1)),
+        dict(scene="treehouse", text="Then the rope pulls tight...", cam=[1.6, 1.75, 0.55, 0.52], sfx=["creak"], p=dict(taut=[0.0, 1.0], basket=[1.0, 0.0], aim=[0.1, 0.9], lamp=0.95)),
+        dict(scene="treehouse", text="Grey fingers... climbing the rope.", cam=[1.9, 2.1, 0.52, 0.55], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(taut=1, climb=[0.35, 0.75], aim=1, still=1, lamp=0.92)),
+        dict(scene="treehouse", say="Cocoa's ready, sweetie. Ring back.", voice="mom", muffle=True, cam=[1.9, 2.05, 0.42, 0.6], fx=["red"],
+             p=dict(taut=1, climb=0.75, face=[0.1, 1.0], aim=1, still=1, lamp=0.9)),
+        dict(scene="treehouse", text="And Max... rang back.", cam=[1.45, 1.55, 0.62, 0.45], fx=["red", "shake"], sfx=["rope_bell2"], p=dict(taut=1, climb=0.75, face=1, aim=1, pull=[0.2, 1.0], ring=1)),
+        dict(scene="treehouse", text="Now it's climbing faster.", cam=[1.7, 1.85, 0.5, 0.55], fx=["red"], sfx=["creak"], p=dict(taut=1, climb=[0.75, 1.0], face=1, aim=1, fast=1, still=1)),
+        dict(scene="treehouse", text="Do I cut the rope... or hide?", cam=[1.3, 1.36, 0.5, 0.56], keep=TH_KEEP, fx=["red"], p=dict(taut=1, climb=1.0, face=1, aim=1, still=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE]

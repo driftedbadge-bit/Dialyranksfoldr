@@ -192,3 +192,10 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 2. The Last Line P1 (#63): first slot on/after 00:00 UTC Dec 24. 3. Spider Fingers P1 (#64): Dec 25 UTC.
 4. 17:29 / 20:29 slots today: one more non-holiday fresh Part 1 (sibling ritual, POV or choose-your-path structure, timestamp/object hook; not "asleep") - prep at 12:29/13:29, render once Hull Knock is out.
 5. New Year's Eve story (build Dec 27-29, post Dec 31).
+
+### 2026-12-23 12:40 UTC re-plan
+1. Hull Knock P1 (#66, rendered): 14:29 run. Vote KNOCK BACK / WAKE GRANDPA.
+2. Treehouse Bell P1 (#67, PREPPED: Mom's pulley-rope bell ritual, brother Max awake in frame, new `treehouse` scene, hook dont-away 93.8): render at 13:29/14:29, post at the 17:29 run. Vote CUT THE ROPE / HIDE.
+3. The Last Line P1 (#63): first slot on/after 00:00 UTC Dec 24. 4. Spider Fingers P1 (#64): Dec 25 UTC.
+5. 20:29 slot today + Dec 24 later slots: one more fresh Part 1 (timestamp or object hook, new location; not "asleep").
+6. New Year's Eve story (build Dec 27-29, post Dec 31): try the "Pick a Door" choose-your-path structure.
