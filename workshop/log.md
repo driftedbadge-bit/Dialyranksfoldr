@@ -1495,3 +1495,6 @@
 - ENGINE: new noir scene `tuckbed` (star projector = one cyan source with turning stars over walls + quilt, new look), reusable `_tb_hand(wrist=[...])` jointed forearm, sfx `pat3` / `pat3_slow`. README "Tuckbed scene + pat3 sfx" (+ voice lesson: avoid "oh" in clock times).
 - Trend scan (trends.md 09:45): no new early premise. comments_to_post: nothing verified to add.
 - Pending Instagram (backlog 3, two date-locked): 1) videos/65-snug-bug-part1.mp4 at the 11:29 run (first comment draft: "Her ring is still cold on your chest, and the pats just stopped at your ankles. KICK FREE or HOLD STILL? One word, Part 2 follows the winner."; YouTube title "At 3:10, Mom's holding you. But something's tucking your feet #shorts"). 2) videos/63-last-line-part1.mp4 Christmas Eve, first slot on/after 00:00 UTC Dec 24. 3) videos/64-spider-fingers-part1.mp4 Dec 25 UTC. The 14:29-20:29 slots today still have nothing: next build = another non-holiday fresh Part 1 (Grandpa or sibling ritual, POV or only-knows hook, not timestamp twice). Next Story: first run after 18:00 UTC.
+
+- 2026-12-23 11:30 UTC | Instagram | REEL | Snug as a Bug Part 1 | videos/65-snug-bug-part1.mp4 raw@97099ff | media 18086329889713612, is_ai_generated false, thumb_offset 1500 | first comment 18492629695116089
+- 2026-12-23 11:31 UTC | YouTube | UPLOAD | Snug as a Bug Part 1 | xk8n1xFFjKk public cat 24
