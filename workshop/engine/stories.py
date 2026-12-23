@@ -2009,7 +2009,7 @@ HULL = dict(
     outro="Comment knock back, or wake Grandpa. Follow for Part 2.",
     shots=[
         dict(scene="hullbunk", hook="Don't knock back. Grandpa's asleep, but something underwater is knocking.", card="GRANDPA'S ASLEEP. WHO'S KNOCKING?",
-             cam=[1.3, 1.34, 0.42, 0.426], keep=HB_KEEP, sfx=["hull_knock"], p=dict(hand=1, knuck=1)),
+             cam=[1.3, 1.34, 0.45, 0.385], keep=HB_KEEP, sfx=["hull_knock"], p=dict(hand=1, knuck=1)),
         dict(scene="hullbunk", text="Every night on his boat, Grandpa knocks twice. All's well. I knock back.", cam=[1.5, 1.6, 0.3, 0.68], sfx=["hull_knock_up"], p=dict(fist=1, knock=1)),
         dict(scene="hullbunk", text="Tonight he's asleep at the wheel.", cam=[1.9, 2.0, 0.66, 0.27], p=dict()),
         dict(scene="hullbunk", text="Two in the morning. Two knocks... below the waterline.", cam=[1.7, 1.85, 0.27, 0.55], sfx=["hull_knock"], p=dict(knock=1, hand=[0.0, 0.35], lamp=0.92)),
@@ -2018,8 +2018,8 @@ HULL = dict(
         dict(scene="hullbunk", say="All's well, kiddo. Knock back.", voice="grandpa", muffle=True, cam=[1.9, 2.05, 0.25, 0.56], fx=["red"],
              p=dict(hand=1, face=[0.1, 1.0], lamp=0.88, still=1)),
         dict(scene="hullbunk", text="And Grandpa hasn't moved.", cam=[1.8, 1.9, 0.66, 0.27], fx=["red"], p=dict(hand=1, face=1, still=1, lamp=0.88)),
-        dict(scene="hullbunk", text="Then the boat... leaned toward it.", cam=[1.45, 1.55, 0.4, 0.5], fx=["red", "shake"], sfx=["creak"], p=dict(hand=1, face=1, tilt=[0.0, 1.0], still=1, lamp=0.86)),
-        dict(scene="hullbunk", text="Do I knock back... or wake Grandpa?", cam=[1.3, 1.34, 0.42, 0.426], keep=HB_KEEP, fx=["red"], p=dict(hand=1, face=1, tilt=1.0, still=1), hold=0.4),
+        dict(scene="hullbunk", text="Then the whole boat... leaned in.", cam=[1.45, 1.55, 0.4, 0.5], fx=["red", "shake"], sfx=["creak"], p=dict(hand=1, face=1, tilt=[0.0, 1.0], still=1, lamp=0.86)),
+        dict(scene="hullbunk", text="Do I knock back... or wake Grandpa?", cam=[1.3, 1.34, 0.45, 0.385], keep=HB_KEEP, fx=["red"], p=dict(hand=1, face=1, tilt=1.0, still=1), hold=0.4),
     ])
 
 STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL]

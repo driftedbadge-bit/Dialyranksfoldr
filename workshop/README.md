@@ -964,3 +964,5 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
   falling-tone glug) and `hull_knock_up` (your own knocks from inside: drier, 2 kHz).
 - Lesson: whisper (hearcheck) dropped the first word of a line that starts right after a "..." line ending ("it. Knock back...");
   starting the vote line with a short lead-in ("Do I knock back...") fixed it.
+- Lesson 2: "leaned toward" was heard as "lean toward" (the -ed melts into the next t/d). Past tense -ed before a t/d word is a
+  risk: reword so a vowel or a pause follows ("leaned in", "leaned... toward it").
