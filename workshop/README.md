@@ -1048,3 +1048,12 @@ first-comment draft at prep time, not at posting.
   the output is PIXEL-IDENTICAL: all 68 scenes diffed against the old noir.py at max diff 0.0000.
 - Measured: cousinrow 2.08 s -> 0.19 s per scene draw; Head Count full render 150 frames in 34 s vs 230 s (1089 frames ~4 min instead
   of ~28). Renders that took 15-30 min now take ~3-5 min, so a run can render, check, fix and re-render inside the hour.
+
+## Sled-path scene + boot_tapt sfx + snowpath amb (2026-12-23 23:29 run, Reel 73 Still On?)
+`sledpath` = POV from a wooden toboggan being pulled home through pines at night. The ONE light is an oil lantern hanging from the
+sled's curl. Params: mtap (Dad's sleeve + red mitten taps your right boot: the ritual; hides the far Dad), reach/tap (grey arm from
+the bottom-left edge = from behind you, two fingertip taps per 1.2 s on noir.SL_TAP, shot-local), grab (grey hand over the left rail),
+face (half a gaunt grey face at the left edge), whisper (Dad's head turns), stop, still, lamp. Dad walks on noir.SL_STEP = 0.55 s of
+GLOBAL time and amb `snowpath` puts a CC0 snow-footstep crunch on every 0.55 s, so his steps land on the picture's foot plants.
+`boot_tapt` = the tap pairs on the same shot-local clock as the picture (film2 fires sfx at shot start + 0.02, so the sfx subtracts it).
+Reusable for any woods / walk-home / sled story; the POV-down-your-own-legs framing works for any "something touches your feet" beat.

@@ -275,6 +275,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if kn is not None: addo(_bq(_pitch(kn, -2), "lowpass", 1500), at, 0.035)
                 at += rng.uniform(3.5, 7.0)
             o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "snowpath":  # (2026-12-23 23:29, Reel 73 Still On?) a sled pulled through still pine woods at night: soft low wind
+            # in the trees (nothing above ~1.4 kHz), the sled runners' low hush on packed snow, and Dad's boots crunching on noir.SL_STEP
+            # (0.55 s, the same global clock as the picture's walk bob) using recorded CC0 snow footsteps, quiet, low-passed (he's ahead).
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 1.2 * np.sin(2 * np.pi * 0.017 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 260) * 0.7 + _bq(rng.standard_normal(n), "bandpass", [500, 1300]) * 0.12 * gust ** 2) * (0.5 + 0.5 * gust) * 0.16
+            o += _bq(rng.standard_normal(n), "bandpass", [180, 700]) * 0.025 * (0.8 + 0.2 * np.sin(2 * np.pi * 1.0 / 0.55 * t))   # runners
+            k = 0
+            while k * 0.55 < total:
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-3, -1)), "lowpass", 2400), k * 0.55, 0.11 * (0.85 + 0.3 * rng.random()))
+                k += 1
         elif kind == "chairlift":  # (2026-12-23 16:29, Reel 69 Last Chair) a stopped chairlift high over the trees at night: open
             # mountain wind (low body + a gust-swept whistle band, nothing above ~1.6 kHz), the chair's hanger creaking on slow swings,
             # and now and then a far, small metal tick from the next tower (cable settling). No hum: the lift is stopped.
@@ -987,6 +998,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, tc in enumerate((0.55, 1.76, 2.97)):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: add(_bq(_pitch(cr, -3 - j)[:int(0.45 * SR)], "bandpass", [250, 2200]), at + tc, 0.16 * float(np.exp(-0.55 * tc)))
+        elif name == "boot_tapt":   # 2026-12-23 Reel 73 Still On?: two fingertip taps on a rubber snow boot every 1.2 s, on the picture's
+            # clock (noir.SL_TAP = 0.30 / 0.62 s inside each shot-local 1.2 s cycle): a CC0 soft impact pitched up (+4 st, the hollow rubber toe),
+            # low-passed 2.4 kHz, plus a tiny low knock body; kept under the narration.
+            c = 0.0
+            while c < max(dur - 0.25, 0.3):
+                for t0 in (0.30, 0.62):
+                    if c + t0 >= dur: break
+                    im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                    if im is not None: add(_bq(_pitch(im, 4), "lowpass", 2400), at + c + t0 - 0.02, 0.40)
+                    tt, e = env(0.07, 0.001, 70); add(np.sin(2 * np.pi * 180 * tt) * e, at + c + t0 - 0.02, 0.10)
+                c += 1.2
         elif name == "knee_tap2":   # 2026-12-23 Reel 69: two taps on a padded ski-pants knee at noir.CL_TAP (0.02 / 0.34 s): soft
             # recorded CC0 cloth-muffled impacts (impactSoft_medium, pitched up a little, low-passed) + a nylon swish on each
             for j, t0 in enumerate((0.0, 0.32)):

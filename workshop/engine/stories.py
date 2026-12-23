@@ -2176,4 +2176,27 @@ HEADCOUNT = dict(
         dict(scene="cousinrow", text="Do I play dead... or open my eyes?", cam=[1.3, 1.34, 0.4, 0.58], keep=CR_KEEP, fx=["red"], sfx=["count_tapt"], p=dict(face=1, reach=1, count=4.6, tapt=1, squeeze=1, still=1, drop=1, lamp=0.85), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT]
+# 73 Still On?, Part 1 (2026-12-23 23:29 run, fresh Part 1, NON-holiday winter, NEW location: a toboggan pulled home through the woods
+# at night). Dad's ritual: every hundred steps he reaches back and taps my boot twice ("Still on?"). Tonight he's carrying my sleeping
+# little sister piggyback, BOTH red mittens under her knees (IN frame = proof). Halfway home: two taps on my boot anyway. FLASH: a grey
+# face beside the sled, its hand on the rail. Dad, without turning: "Don't look back. It's been pushing since Grandma's." Vote JUMP OFF
+# / STAY ON. Hook only-knows 78.6 (formula rotation: the last 4 were dont-other/dont-asleep-but). New scene `sledpath` (the sled's
+# lantern = the one light), new sfx `boot_tapt`, new amb `snowpath` (Dad's crunching steps on noir.SL_STEP).
+SL_KEEP = (300, 600, 640, 1300)    # Dad's two red mittens + your boots + the grey fingers
+SLED = dict(
+    slug="73-still-on", part=1, style="noir", title="Still On?", series="STILL ON?, PART 1", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("JUMP OFF", "jump"), ("STAY ON", "stay")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment jump off, or stay on. Follow for Part 2.",
+    shots=[
+        dict(scene="sledpath", hook="Only your dad taps your boot. His hands are full.", card="HIS HANDS ARE FULL. WHO TAPPED?",
+             cam=[1.3, 1.34, 0.47, 0.58], keep=SL_KEEP, sfx=["boot_tapt"], p=dict(reach=1, tap=1)),
+        dict(scene="sledpath", text="Dad pulls me home from Grandma's on the sled.", cam=[1.02, 1.12, 0.5, 0.5], p=dict()),
+        dict(scene="sledpath", text="Every hundred steps, he taps my boot twice. Still on?", cam=[1.45, 1.55, 0.55, 0.68], sfx=["boot_tapt"], p=dict(mtap=[0.0, 1.0])),
+        dict(scene="sledpath", text="Tonight he's carrying my sleeping sister. Both arms.", cam=[2.0, 2.1, 0.5, 0.3], p=dict()),
+        dict(scene="sledpath", text="Two taps on my boot... A grey face.", cam=[1.7, 1.85, 0.2, 0.72], flash=True, fx=["shake"], sfx=["boot_tapt", "sting"],
+             p=dict(reach=[0.6, 1.0], tap=1, grab=[0.3, 1.0], face=[0.0, 1.0], lamp=0.9)),
+        dict(scene="sledpath", say="Don't look back. It's been pushing since Grandma's.", voice="dad", cam=[1.9, 2.0, 0.5, 0.3], fx=["red"], p=dict(reach=1, grab=1, face=1, whisper=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="sledpath", text="Do I jump off... or stay on?", cam=[1.3, 1.34, 0.47, 0.58], keep=SL_KEEP, fx=["red"], sfx=["boot_tapt"], p=dict(reach=1, tap=1, grab=1, still=1, lamp=0.9), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED]
