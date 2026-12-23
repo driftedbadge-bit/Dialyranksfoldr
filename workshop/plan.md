@@ -180,3 +180,9 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Pocket Watch P1 (#61, rendered): first run after ~07:53 UTC (= 08:29 run). 2. The Last Line P1 (#63, rendered): Dec 24 UTC, next slot.
 3. Spider Fingers P1 (#64, PREPPED this run: Grandma's Christmas-morning finger-walk ritual, new `airbed` scene + `fingerwalk` sfx, hook dont-asleep-but 85.8, 59 words, hearcheck 100 %, stills OK, caption PASS/READY): render once Pocket Watch is out, post Dec 25 UTC (Christmas morning). Vote PEEK / PLAY DEAD.
 4. New Year's Eve story (build Dec 27-29, post Dec 31) with a non-"asleep" hook (timestamp or object contradiction) + a new structure (POV or choose-your-path) for YPP variety.
+
+### 2026-12-23 10:55 UTC re-plan
+1. Snug as a Bug P1 (#65, RENDERED: Mom's tuck-in ritual, timestamp hook 83.0, new `tuckbed` scene): 11:29 run. Vote KICK FREE / HOLD STILL.
+2. The Last Line P1 (#63): first slot on/after 00:00 UTC Dec 24. 3. Spider Fingers P1 (#64): Dec 25 UTC.
+4. Today's 14:29 / 17:29 / 20:29 slots: build one more non-holiday fresh Part 1 (Grandpa or sibling ritual; POV or only-knows hook; new location) - prep at 11:29, render at 12:29.
+5. New Year's Eve story (build Dec 27-29, post Dec 31).
