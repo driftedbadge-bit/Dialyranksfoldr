@@ -7996,3 +7996,176 @@ def render(scene, P, t):
     if scene not in ("black",):
         bloom(img, P.get("bloom", 0.55))
     return np.clip(grade(img), 0, 1)
+
+
+# ------------------------------------------------------------------ airbed (2026-12-23 07:29 run, Reel 64 "Spider Fingers")
+# Christmas morning, 5:58 AM, seen from your pillow at the edge of your bed. ONE motivated source: a little amber plug-in nightlight
+# low on the far wall, raking across the floorboards and side-lighting Grandma, asleep on an air mattress on your floor (staying for
+# Christmas): pink sleep mask, curlers, mouth open, a granny-square blanket, BOTH hands folded on her chest (the proof). Cold pre-dawn
+# blue only in the window (snow). Presents stacked by the door. Foreground: your quilt and your own arm lying along the bed edge
+# (wrist far, shoulder at the lens). Params: walk (0..1 two grey fingers walk up your arm, wrist -> elbow -> shoulder/neck, alternating
+# eased steps; the hand's long grey wrist trails back over the bed edge), knuck (0..1 the fingers stretch and grow extra knuckles),
+# still (Grandma's breath stops), lamp (nightlight level), lift (0..1 the walking stops, both fingers raised = "it noticed").
+AB_NL = (690, 800)       # nightlight (right of her, so it rakes across her instead of blowing out her hands)
+AB_STEP = 0.4            # one finger step (lift, swing, plant) = one sfx fingerwalk pat
+AB_HEAD = (232, 975)     # Grandma's head on her pillow
+AB_ARM = [(196, 1296), (500, 1402), (930, 1640)]   # your wrist -> elbow -> shoulder (off frame)
+_AB_CACHE = {}
+
+def _ab_static():
+    if "s" in _AB_CACHE: return _AB_CACHE["s"]
+    img = canvas((22, 22, 34), (14, 12, 18))
+    rng = np.random.default_rng(64)
+    # wallpaper: faint vertical stripes + tiny holly sprigs
+    shapes(img, lambda d: [d.line((x, 0, x, 820), fill=(34, 30, 44, 255), width=10) for x in range(0, CW, 48)], alpha=0.5, blur=2)
+    def holly(d):
+        for _ in range(40):
+            x, y = rng.uniform(0, CW), rng.uniform(40, 780)
+            d.ellipse((x - 5, y - 3, x + 5, y + 3), fill=(36, 54, 44, 255)); d.ellipse((x + 2, y - 2, x + 8, y + 4), fill=(70, 30, 34, 255))
+    shapes(img, holly, alpha=0.6, blur=1.2)
+    # window (pre-dawn blue) upper right, frame + mullions
+    window(img, 570, 150, 820, 520, 0.0, moon=0.15)
+    shapes(img, lambda d: (d.rectangle((562, 142, 828, 528), outline=(38, 40, 56, 255), width=12), d.line((695, 150, 695, 520), fill=(38, 40, 56, 255), width=8),
+                           d.line((570, 335, 820, 335), fill=(38, 40, 56, 255), width=8), d.rectangle((548, 524, 842, 540), fill=(44, 44, 58, 255))), blur=1)
+    glow(img, 695, 335, 230, (90, 120, 200), 0.18)
+    # door on the left, closed, brass knob
+    shapes(img, lambda d: (d.rectangle((50, 250, 300, 822), fill=(40, 32, 34, 255)), d.rectangle((50, 250, 300, 822), outline=(28, 22, 24, 255), width=10),
+                           d.rectangle((86, 300, 264, 520), outline=(32, 26, 28, 255), width=6), d.rectangle((86, 570, 264, 790), outline=(32, 26, 28, 255), width=6),
+                           d.ellipse((262, 540, 284, 562), fill=(120, 96, 50, 255))), blur=1.5)
+    # skirting + floorboards in perspective toward the far wall
+    shapes(img, lambda d: d.rectangle((0, 808, CW, 830), fill=(36, 30, 34, 255)), blur=1)
+    shapes(img, lambda d: d.rectangle((0, 830, CW, CH), fill=(34, 24, 20, 255)))
+    shapes(img, lambda d: [d.line((450 + (x - 450) * 0.55, 830, x, CH), fill=(20, 14, 12, 255), width=3) for x in range(-600, CW + 700, 95)], alpha=0.6, blur=1.5)
+    # presents stacked by the door (Christmas morning), ribbons
+    for (x0, y0, x1, y1, c, r) in ((70, 742, 190, 836, (120, 30, 34), (220, 190, 90)), (176, 770, 268, 840, (30, 80, 60), (230, 220, 210)), (104, 690, 170, 744, (40, 60, 120), (220, 190, 90))):
+        shapes(img, lambda d, x0=x0, y0=y0, x1=x1, y1=y1, c=c, r=r: (d.rectangle((x0, y0, x1, y1), fill=c + (255,)), d.line(((x0 + x1) // 2, y0, (x0 + x1) // 2, y1), fill=r + (255,), width=6),
+                                                                       d.line((x0, (y0 + y1) // 2, x1, (y0 + y1) // 2), fill=r + (255,), width=6)), blur=1.2)
+    # the air mattress: pale grey-blue vinyl, puffy rim, quilting ridges
+    shapes(img, lambda d: d.rounded_rectangle((90, 905, 830, 1190), 60, fill=(70, 84, 104, 255)), blur=3)
+    shapes(img, lambda d: [d.line((120, y, 800, y), fill=(56, 68, 88, 255), width=5) for y in range(960, 1180, 44)], alpha=0.6, blur=3)
+    shapes(img, lambda d: d.rounded_rectangle((90, 1150, 830, 1215), 30, fill=(44, 54, 70, 255)), blur=3)   # side wall of the mattress
+    _AB_CACHE["s"] = img
+    return img
+
+def _ab_grandma(img, P, t, lv):
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.2) * (1 - P.get("still", 0.0))
+    hx, hy = AB_HEAD
+    # pillow
+    shapes(img, lambda d: d.rounded_rectangle((120, 920, 350, 1040), 40, fill=(190, 186, 176, 255)), blur=2.5)
+    # body under the granny-square blanket (rises with the breath)
+    top = 990 - 10 * br
+    shapes(img, lambda d: d.polygon([(300, top), (520, top - 20 - 6 * br), (790, 1010), (800, 1150), (300, 1160)], fill=(92, 40, 46, 255)), blur=2.5)
+    cols = [(150, 110, 50), (60, 100, 80), (130, 50, 60), (180, 160, 130)]
+    def squares(d):
+        for i, x in enumerate(range(320, 790, 58)):
+            for j, y in enumerate(range(int(top) + 30, 1150, 58)):
+                c = cols[(i + j) % 4]
+                d.rectangle((x, y, x + 46, y + 46), outline=c + (255,), width=5); d.rectangle((x + 16, y + 16, x + 30, y + 30), fill=c + (255,))
+    shapes(img, squares, alpha=0.5, blur=1.5)
+    # head: grey curlers, face toward us, pink sleep mask, mouth open
+    shapes(img, lambda d: d.ellipse((hx - 58, hy - 62, hx + 58, hy + 62), fill=(176, 136, 116, 255)), blur=1.5)
+    shapes(img, lambda d: [d.rounded_rectangle((hx - 64 + k * 30, hy - 84 + abs(k - 2) * 8, hx - 36 + k * 30, hy - 50 + abs(k - 2) * 8), 10, fill=(170, 170, 180, 255)) for k in range(5)], blur=1)
+    shapes(img, lambda d: (d.rounded_rectangle((hx - 56, hy - 26, hx + 56, hy + 6), 14, fill=(210, 110, 140, 255)), d.line((hx - 56, hy - 10, hx - 70, hy - 20), fill=(210, 110, 140, 255), width=6)), blur=1.2)
+    shapes(img, lambda d: d.ellipse((hx - 14, hy + 22, hx + 14, hy + 38 + 5 * br), fill=(50, 22, 24, 255)), blur=1.2)
+    # her hands: BOTH folded on her chest, on top of the blanket = the proof (big, lit, readable at phone size)
+    hy2 = top + 8
+    # lilac nightgown sleeves come in from her sides, the two hands lie one over the other, fingers across (folded, readable)
+    shapes(img, lambda d: (d.line((330, hy2 + 60, 372, hy2 + 8), fill=(120, 104, 140, 255), width=34), d.line((470, hy2 + 64, 428, hy2 + 10), fill=(120, 104, 140, 255), width=34)), blur=2)
+    shapes(img, lambda d: (d.ellipse((350, hy2 - 22, 420, hy2 + 22), fill=(176, 134, 112, 255)), d.ellipse((384, hy2 - 16, 452, hy2 + 26), fill=(186, 144, 122, 255))), blur=1)
+    shapes(img, lambda d: [d.line((392, hy2 - 8 + j * 9, 446, hy2 - 10 + j * 9), fill=(150, 108, 90, 255), width=2) for j in range(4)], alpha=0.8, blur=0.6)   # finger lines
+    shapes(img, lambda d: d.ellipse((392, hy2 + 8, 404, hy2 + 18), fill=(220, 200, 120, 255)), blur=0.5)   # her wedding ring glint
+    # nightlight side-light on her face + hands, cool window rim on the far side
+    glow(img, hx + 70, hy, 120, (255, 170, 90), 0.14 * lv); glow(img, 410, hy2, 90, (255, 180, 110), 0.12 * lv)
+    add_layer(img, lambda d: d.arc((hx - 60, hy - 64, hx + 60, hy + 64), 300, 60, fill=(255, 170, 100), width=6), 0.5 * lv, blur=3)
+
+def _ab_arm(img, P, t, lv):
+    """Your own arm lying along the bed edge: pale hand at the far (wrist) end, red snowflake pajama sleeve toward the lens."""
+    (wx, wy), (ex, ey), (sx, sy) = AB_ARM
+    skin = (196, 150, 128, 255)
+    shapes(img, lambda d: (d.line((wx, wy, ex, ey), fill=skin, width=58), d.ellipse((wx - 70, wy - 34, wx + 20, wy + 30), fill=skin),
+                           *[d.line((wx - 50, wy - 20 + j * 13, wx - 104, wy - 30 + j * 15), fill=skin, width=13) for j in range(4)]), blur=1.5)
+    sl = (130, 30, 36, 255)
+    shapes(img, lambda d: (d.line((wx + 150, wy + 52, ex, ey, sx, sy), fill=sl, width=96, joint="curve"), d.ellipse((wx + 120, wy + 4, wx + 200, wy + 100), fill=sl)), blur=2)
+    def flakes(d):
+        for k in range(9):
+            u = k / 8; x = wx + 170 + (sx - wx - 170) * u; y = wy + 60 + (sy - wy - 60) * u + 14 * math.sin(k * 2.1)
+            for a in range(3):
+                an = a * math.pi / 3; r = 9 + 8 * u
+                d.line((x - r * math.cos(an), y - r * math.sin(an), x + r * math.cos(an), y + r * math.sin(an)), fill=(230, 226, 220, 255), width=3)
+    shapes(img, flakes, alpha=0.7, blur=1)
+    add_layer(img, lambda d: d.line((wx - 60, wy - 30, ex, ey - 28), fill=(255, 170, 100), width=6), 0.35 * lv, blur=4)   # nightlight rim along the top of your arm
+
+def _ab_point(u):
+    (x0, y0), (x1, y1), (x2, y2) = AB_ARM
+    if u < 0.45:
+        k = u / 0.45; return x0 + 40 + (x1 - x0 - 40) * k, y0 - 26 + (y1 - y0) * k
+    k = (u - 0.45) / 0.55; k = min(1.0, k * 0.82)
+    return x1 + (x2 - x1) * k, y1 - 26 + (y2 - y1) * k - 30 * k
+
+def _ab_fingers(img, P, t):
+    wk = P.get("walk", 0.0)
+    if wk <= 0.005: return
+    kn = eio_(P.get("knuck", 0.0)); lift = eio_(P.get("lift", 0.0))
+    # stepping: progress comes in eased steps (each step = one finger lifts, swings, plants) so it never moves at constant speed
+    # steps are timed on the shot clock (AB_STEP s each) so sfx 'fingerwalk' pats land on every plant; the planted point surges
+    # forward in an eased lurch each step around the (linearly interpolated) walk value instead of gliding at constant speed
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    base = int(tl // AB_STEP); fr = (tl % AB_STEP) / AB_STEP
+    ease = fr * fr * (3 - 2 * fr)
+    u = max(0.0, min(1.0, wk - 0.035 * (1 - ease) * (1 - lift)))
+    px, py = _ab_point(u)
+    sc = 1.0 + 1.1 * u ** 1.6                                  # nearer the lens = bigger
+    blur = 1.4 + 5 * max(0, u - 0.8) / 0.2
+    skin = (128, 132, 130, 255); dk = (66, 68, 70, 255); nail = (84, 80, 86, 255)
+    # back of the hand hovers just past the planted tips, the long grey wrist trails back over the bed edge into the dark
+    hx, hy = px - 30 * sc, py - 92 * sc
+    ox, oy = 40, 1236                                          # where it came up over the edge (near your wrist)
+    shapes(img, lambda d: d.line((ox, oy + 40, (ox + hx) / 2 - 20, (oy + hy) / 2 - 40, hx, hy), fill=dk, width=int(40 * sc ** 0.6), joint="curve"), blur=blur)
+    shapes(img, lambda d: d.ellipse((hx - 36 * sc, hy - 24 * sc, hx + 40 * sc, hy + 26 * sc), fill=skin), blur=blur)
+    for i in range(2):                                         # index + middle finger, alternate steps
+        mine = (base + i) % 2 == 0
+        up = (math.sin(math.pi * fr) if mine else 0.0) * (1 - lift) + lift
+        L = (140 + 120 * kn) * sc
+        kx, ky = hx - 22 * sc + 40 * sc * i, hy + 20 * sc
+        tx = px - 26 * sc + 38 * sc * i + (14 * sc if mine else 0) * (1 - fr)
+        ty = py - 4 - up * 46 * sc
+        mx, my = (kx + tx) / 2 - (26 + 40 * kn) * sc * (1 if i == 0 else -0.6), min(ky, ty) - (40 + 70 * kn) * sc   # knuckle arch high above
+        pts = [(kx, ky), (mx, my), (tx, ty)]
+        shapes(img, lambda d, pts=pts: d.line(pts, fill=skin, width=int(15 * sc), joint="curve"), blur=blur)
+        nk = 1 + int(round(5 * kn))                               # extra knuckles: dark creases along the finger
+        for j in range(1, nk + 1):
+            q = j / (nk + 1); seg = pts[0] if q < 0.5 else pts[1]
+            a2 = q * 2 if q < 0.5 else (q - 0.5) * 2; nxt = pts[1] if q < 0.5 else pts[2]
+            cx, cy = seg[0] + (nxt[0] - seg[0]) * a2, seg[1] + (nxt[1] - seg[1]) * a2
+            shapes(img, lambda d, cx=cx, cy=cy: d.arc((cx - 9 * sc, cy - 5 * sc, cx + 9 * sc, cy + 5 * sc), 200, 340, fill=dk, width=max(2, int(3 * sc))), blur=blur)
+        shapes(img, lambda d, tx=tx, ty=ty: d.ellipse((tx - 8 * sc, ty - 7 * sc, tx + 8 * sc, ty + 7 * sc), fill=nail), blur=blur)
+        if not mine and lift < 0.5:                             # the planted tip dents your sleeve a little
+            add_layer(img, lambda d, tx=tx, ty=ty: d.ellipse((tx - 20 * sc, ty + 4, tx + 20 * sc, ty + 14 * sc), fill=(0, 0, 0)), 0.25, blur=4)
+    add_layer(img, lambda d: d.arc((hx - 46 * sc, hy - 30 * sc, hx + 50 * sc, hy + 34 * sc), 190, 300, fill=(255, 170, 100), width=5), 0.35, blur=3)
+
+def sc_airbed(P, t):
+    img = _ab_static().copy()
+    lv = P.get("lamp", 1.0) * (0.96 + 0.04 * math.sin(t * 1.3) * math.sin(t * 0.37))
+    particles(img, t, "snow", 34, (576, 158, 814, 514), seed=641, col=(200, 215, 255), s=0.5)
+    # the nightlight: small amber dome in a wall socket = the room's one warm light, raking across the boards
+    nx, ny = AB_NL
+    shapes(img, lambda d: (d.rounded_rectangle((nx - 22, ny - 30, nx + 22, ny + 16), 8, fill=(200, 196, 186, 255)), d.chord((nx - 20, ny - 42, nx + 20, ny - 2), 180, 360, fill=(255, 190, 110, 255))), blur=1)
+    glow(img, nx, ny - 20, 12, (255, 210, 140), 1.2 * lv); glow(img, nx, ny, 260, (255, 150, 70), 0.22 * lv)
+    glow(img, nx - 120, 900, 420, (255, 140, 70), 0.14 * lv, sy=0.35)   # pool on the floor
+    _ab_grandma(img, P, t, lv)
+    particles(img, t, "dust", 26, (200, 640, 640, 1000), seed=642, col=(255, 200, 140), s=0.22)
+    # foreground: your bed. the edge runs across the frame, quilt beyond it toward the lens, a black gap under the edge at the left
+    shapes(img, lambda d: d.polygon([(0, 1200), (CW, 1150), (CW, 1236), (0, 1290)], fill=(4, 3, 6, 255)), blur=5)            # the dark under your bed
+    shapes(img, lambda d: d.polygon([(0, 1262), (CW, 1206), (CW, CH), (0, CH)], fill=(70, 58, 80, 255)), blur=6)              # quilt top
+    shapes(img, lambda d: [d.line((x, 1262 - x * 0.06, x + 260, CH), fill=(52, 42, 60, 255), width=5) for x in range(-200, CW, 150)], alpha=0.5, blur=6)
+    add_layer(img, lambda d: d.line((0, 1262, CW, 1206), fill=(255, 160, 90), width=6), 0.3 * lv, blur=5)                 # nightlight on the quilt edge
+    _ab_arm(img, P, t, lv)
+    _ab_fingers(img, P, t)
+    fog(img, t, 0.010, col=(120, 110, 130), speed=3)
+    if "v" not in _AB_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _AB_CACHE["v"] = np.clip(1 - (((xx - 430) / 760) ** 2 + ((yy - 1000) / 980) ** 2), 0.3, 1)[..., None]
+    img *= _AB_CACHE["v"]
+    return img
+
+SCENES["airbed"] = sc_airbed

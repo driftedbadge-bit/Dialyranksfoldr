@@ -1949,4 +1949,27 @@ LASTLINE = dict(
         dict(scene="bedtimebook", text="Let it tap... or wake Dad?", cam=[1.3, 1.36, 0.6, 0.52], keep=BB_KEEP, fx=["red"], p=dict(words=1, line=1, finger=0.42), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE]
+# Reel 64 - Spider Fingers (2026-12-23 07:29 run): Christmas-morning seasonal, post Dec 25 UTC. Grandma's ritual: on Christmas
+# morning she walks two fingers up your arm like a spider = "Santa came". She's asleep on an air mattress on your floor, both hands
+# folded on her chest; two grey fingers walk up your arm anyway. Hook formula dont-asleep-but (best hold 38 %), 85.6 STRONG.
+AB_KEEP = (110, 880, 640, 1420)   # Grandma's folded hands + the fingers on your wrist/forearm
+SPIDER = dict(
+    slug="64-spider-fingers", part=1, style="noir", title="Spider Fingers", series="SPIDER FINGERS, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("PEEK", "eye"), ("PLAY DEAD", "sleep")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment peek, or play dead. Follow for Part 2.",
+    shots=[
+        dict(scene="airbed", hook="Don't move. Grandma's asleep, but her fingers aren't.", card="GRANDMA'S ASLEEP. WHOSE FINGERS?",
+             cam=[1.3, 1.38, 0.42, 0.7], keep=AB_KEEP, sfx=["fingerwalk4"], p=dict(walk=[0.22, 0.3])),
+        dict(scene="airbed", text="Every Christmas, Grandma's fingers walk up my arm. Santa came.", cam=[1.6, 1.75, 0.2, 0.5], sfx=["fingerwalk4"], p=dict()),
+        dict(scene="airbed", text="Five fifty-eight. Two fingers start at my wrist.", cam=[1.7, 1.85, 0.26, 0.8], sfx=["fingerwalk4"], p=dict(walk=[0.0, 0.14])),
+        dict(scene="airbed", text="But Grandma's hands are on her chest.", cam=[2.0, 2.15, 0.42, 0.62], sfx=["snore"], p=dict(walk=0.16)),
+        dict(scene="airbed", text="Past my elbow... my shoulder...", cam=[1.3, 1.45, 0.55, 0.82], sfx=["fingerwalk"], p=dict(walk=[0.3, 0.78])),
+        dict(scene="airbed", text="Too many knuckles... on my neck.", cam=[1.4, 1.6, 0.74, 0.86], flash=True, fx=["shake"], sfx=["sting", "cloth"],
+             p=dict(walk=[0.82, 1.0], knuck=[0.3, 1.0], still=1, lamp=0.9)),
+        dict(scene="airbed", say="Santa came, sweetheart. He's still here.", voice="grandma", muffle=True, cam=[1.15, 1.22, 0.5, 0.66], fx=["red"],
+             p=dict(walk=1.0, knuck=1.0, lift=1.0, still=1, lamp=0.88)),
+        dict(scene="airbed", text="And Grandma's snoring just stopped.", cam=[2.0, 2.1, 0.3, 0.62], fx=["red"], p=dict(walk=1.0, knuck=1.0, lift=1.0, still=1, lamp=0.86)),
+        dict(scene="airbed", text="Peek... or play dead?", cam=[1.3, 1.36, 0.42, 0.7], keep=AB_KEEP, fx=["red"], p=dict(walk=0.28, knuck=0.5, lift=1.0, still=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER]

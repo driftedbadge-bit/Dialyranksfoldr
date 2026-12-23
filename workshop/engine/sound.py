@@ -475,6 +475,15 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             a = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
             if a is not None: add(_bq(_bq(a[: int(0.4 * SR)], "lowpass", 3000), "lowpass", 3000), at + 2.0, 0.35)
             tt, e = env(0.18, 0.02, 14); add(np.sin(2 * np.pi * 120 * tt) * e, at + 2.02, 0.18)
+        elif name in ("fingerwalk", "fingerwalk4"):   # 2026-12-23 07:29 run, Reel 64 (Spider Fingers): two fingertips walking up a
+            # pajama sleeve. One soft pat per plant on noir.AB_STEP (0.4 s; noir airbed plants at the END of each step = +0.4, +0.8 ...):
+            # a dull 170 Hz flannel thump (60 ms) + a short cloth brush (band 500-2000 Hz, 3 low-pass stages = no hiss block), alternate
+            # fingers slightly different in level/pitch so it reads as two. fingerwalk = 7 pats (2.8 s), fingerwalk4 = 4 pats.
+            for k in range(7 if name == "fingerwalk" else 4):
+                off = 0.4 * (k + 1); lv = 0.30 + 0.06 * (k % 2) + 0.02 * k
+                tt, e = env(0.06, 0.002, 50); add(np.sin(2 * np.pi * (170 + 18 * (k % 2)) * tt) * e, at + off, lv)
+                tt, e = env(0.09, 0.004, 40)
+                add(_bq(_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 500), "lowpass", 2000), "lowpass", 2000), "lowpass", 2000) * e * 1.6, at + off - 0.01, 0.6 * lv)
         elif name in ("nosetap", "nosetap2"):   # 2026-12-23 Reel 63 (The Last Line): a fingertip tapping the tip of your nose, right at
             # the lens = a soft, close, dry contact: a short low skin thump (150 Hz, 70 ms) + a tiny band-passed skin click (900-2600 Hz,
             # 3 low-pass stages so no hiss climbs to 12 kHz). nosetap = ONE tap at +0.45 s (noir bedtimebook tap=0.47 frame);

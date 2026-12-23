@@ -175,3 +175,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Radiator P1 (#59, rendered): first run after ~16:21 UTC. Vote TAP BACK / WAKE MOM.
 2. Rocking Chair P1 (#60, PREPPED this run: Grandma's rocking ritual, new `rocker` scene + shadow projection + `rock2` sfx, hook dont-asleep-but 85.8, flash ~60%, 67 words / ~36 s, stills + hookframe OK, caption PASS/READY): render at the 16:29 run once Radiator is out, post ~19:20 UTC. Vote CLOSE EYES / WAKE GRANDMA.
 3. Longest Night P1 (rendered, HELD Dec 20-21: post at the first slot on Dec 20 UTC, ~22:20 UTC Dec 19 is still Dec 19 HST). 4. Santa's Note #48 prepped (render Dec 22-23). 5. Any Part 2 whose vote moves first.
+
+### 2026-12-23 07:45 UTC re-plan
+1. Pocket Watch P1 (#61, rendered): first run after ~07:53 UTC (= 08:29 run). 2. The Last Line P1 (#63, rendered): Dec 24 UTC, next slot.
+3. Spider Fingers P1 (#64, PREPPED this run: Grandma's Christmas-morning finger-walk ritual, new `airbed` scene + `fingerwalk` sfx, hook dont-asleep-but 85.8, 59 words, hearcheck 100 %, stills OK, caption PASS/READY): render once Pocket Watch is out, post Dec 25 UTC (Christmas morning). Vote PEEK / PLAY DEAD.
+4. New Year's Eve story (build Dec 27-29, post Dec 31) with a non-"asleep" hook (timestamp or object contradiction) + a new structure (POV or choose-your-path) for YPP variety.

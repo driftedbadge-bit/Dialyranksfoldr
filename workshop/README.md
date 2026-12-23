@@ -916,3 +916,14 @@ Reels can no longer sit HELD past their date unnoticed. Write holds as `HELD for
 - LESSON (render 1): IN-WORLD TEXT must stay out of film2's caption band (CAP_Y 1180 of 1920 = 61%, say text ~57-66%). eyescheck's CLIP /
   overlap warnings caught poem lines under the subtitles and clipped by a 2.1x close-up. Keep diegetic text in the bottom 25% of the frame
   (or above the hook card), and drop it from close-ups.
+
+## Airbed scene + fingerwalk sfx (2026-12-23 07:29 run, Reel 64 Spider Fingers)
+- noir `airbed`: Christmas morning from your pillow at the bed edge; amber plug-in nightlight (AB_NL, right of Grandma) = the one light;
+  Grandma asleep on an air mattress (granny-square blanket, sleep mask, curlers, BOTH hands folded on her chest = proof); presents by the
+  door; your own arm along the bed edge in a snowflake sleeve. Params: walk (0..1 wrist -> elbow -> shoulder/neck), knuck (fingers stretch +
+  extra knuckles), lift (fingers raised), still (her breath stops), lamp.
+- Steps run on the SHOT CLOCK (noir.AB_STEP = 0.4 s per lift/swing/plant, from P["_tl"]) instead of on the interpolated param, so the new
+  sfx `fingerwalk` (7 pats) / `fingerwalk4` (4 pats) at +0.4 s steps lands on every plant whatever the shot length. Reuse this pattern for
+  any repeated contact (knocks, taps, footsteps): time the visual on _tl and the sfx on the same constant.
+- Lesson (stills): a nightlight placed BEHIND the subject blows out faces/hands at 2x close-ups -> put the source to the side and keep the
+  subject glows <= 0.15.
