@@ -9504,3 +9504,207 @@ def sc_pullout(P, t):
     return img
 
 SCENES["pullout"] = sc_pullout
+
+# ------------------------------------------------------------------ xmasbed (2026-12-23 19:29 run, Reel 71 "Santa Can't Come")
+# Christmas Eve, Grandma's guest room, 11:58 PM. Camera low at the pillows, close. You lie on your side FACING us, eyes squeezed shut
+# (left-centre, big); Mom sleeps on the far pillow (right, a little higher = further away), BOTH hands folded under her cheek = the
+# proof, readable at phone size. The ONE motivated source: a string of old big-bulb Christmas lights wound along the top rail of the
+# wooden headboard (warm, multicolour, a slow uneven twinkle) - it lights the tops of both faces and, later, the thing from below.
+# Params:
+#   reach (0..1 a long grey arm comes down over the headboard to your face), tap (1 = its two fingertips tap your eyelids, twice per
+#   ~1.2 s while reach is 1), face (0..1 a grey face rising behind the headboard rail and peeking over it, lit from below by the bulbs, eyes open),
+#   mtap (0..1 the ritual: Mom's own hand reaches across and taps your eyelids), whisper (Mom's lips move, eyes still shut),
+#   squeeze (your eyes screw tighter), still (your breathing stops), lamp (lights level), drop (0..1 one bulb by the thing goes out).
+XB_ME = (330, 905)        # your face centre
+XB_MOM = (655, 760)       # Mom's face centre
+XB_RAIL = 470             # headboard top rail y
+_XB_CACHE = {}
+_XB_BULBS = [(60 + 64 * k, XB_RAIL + 10 + 16 * math.sin(k * 0.9) ** 2, [(255, 70, 50), (60, 200, 90), (255, 190, 60), (70, 120, 255), (240, 90, 200)][k % 5])
+             for k in range(13)]
+
+def _xb_static():
+    if "s" in _XB_CACHE: return _XB_CACHE["s"]
+    img = canvas((20, 16, 20), (8, 6, 8))
+    rng = np.random.default_rng(71)
+    # faded rose wallpaper behind the headboard (barely there), a small dark window upper left with snow ticking past
+    shapes(img, lambda d: [d.ellipse((x, y, x + 22, y + 22), outline=(40, 30, 36, 255), width=3) for x in range(-10, CW, 90) for y in range(20, 460, 110)], alpha=0.6, blur=2)
+    window(img, 70, 120, 250, 330, 0.0, moon=0.08)
+    shapes(img, lambda d: d.rectangle((62, 112, 258, 338), outline=(34, 28, 30, 255), width=12), blur=1.5)
+    # headboard: dark walnut, a top rail + spindles (the bulbs sit on the rail)
+    shapes(img, lambda d: (d.rectangle((0, XB_RAIL - 26, CW, XB_RAIL + 22), fill=(52, 34, 24, 255)),
+                           [d.rectangle((x, XB_RAIL + 20, x + 26, 640), fill=(44, 28, 20, 255)) for x in range(30, CW, 110)]), blur=2)
+    shapes(img, lambda d: d.line((0, XB_RAIL - 22, CW, XB_RAIL - 22), fill=(80, 56, 40, 255), width=4), alpha=0.7, blur=1.5)
+    # pillows: Mom's (far, right, higher) and yours (near, left, bigger)
+    shapes(img, lambda d: d.rounded_rectangle((470, 610, 880, 860), 70, fill=(150, 140, 150, 255)), blur=4)
+    shapes(img, lambda d: d.rounded_rectangle((20, 700, 600, 1060), 90, fill=(170, 160, 168, 255)), blur=4)
+    shapes(img, lambda d: [d.arc((40 + k * 60, 720, 300 + k * 60, 1040), 200, 260, fill=(140, 130, 140, 255), width=4) for k in range(4)], alpha=0.5, blur=3)
+    # the patchwork quilt pulled up to your chins, running to the bottom of the frame
+    def quilt(d):
+        cols = [(110, 40, 44), (50, 74, 60), (120, 96, 60), (60, 58, 90), (96, 50, 70)]
+        for i, y in enumerate(range(1000, CH + 120, 120)):
+            for j, x in enumerate(range(-40, CW + 120, 120)):
+                c = cols[(i * 2 + j) % 5]; dy = 0.00018 * (x - 300) ** 2
+                d.polygon([(x, y + dy), (x + 120, y + dy + 6), (x + 124, y + 126 + dy), (x + 2, y + 120 + dy)], fill=c + (255,))
+    shapes(img, quilt, alpha=0.95, blur=3)
+    shapes(img, lambda d: [d.line((x, 990, x + 40, CH), fill=(30, 20, 22, 255), width=5) for x in range(-40, CW + 120, 120)], alpha=0.5, blur=2.5)
+    _XB_CACHE["s"] = img
+    return img
+
+def _xb_lights(img, t, lv, drop):
+    """The string of bulbs on the rail: each twinkles on its own slow cycle; returns the warm mean level for the faces."""
+    shapes(img, lambda d: d.line([(x, y - 6) for x, y, _ in _XB_BULBS], fill=(16, 30, 18, 255), width=4, joint="curve"), blur=1)
+    tot = 0.0
+    for k, (x, y, c) in enumerate(_XB_BULBS):
+        f = 0.82 + 0.18 * math.sin(t * (0.7 + 0.13 * k) + k * 1.7)
+        if k == 6: f *= (1 - eio_(drop))                       # the bulb nearest the thing dies
+        f *= lv; tot += f
+        shapes(img, lambda d, x=x, y=y, c=c, f=f: d.ellipse((x - 9, y - 4, x + 9, y + 20), fill=tuple(int(v * (0.25 + 0.75 * f)) for v in c) + (255,)), blur=0.7)
+        glow(img, x, y + 8, 46, c, 0.42 * f)
+        glow(img, x, y + 60, 150, c, 0.07 * f, sy=1.4)
+    return tot / len(_XB_BULBS)
+
+def _xb_closed_eye(d, x, y, w, tight, col):
+    # a closed lid = one soft downward arc; tighter = more creases at the outer corner
+    d.arc((x - w, y - 8 - 4 * tight, x + w, y + 10), 20, 160, fill=col, width=4)
+    for k in range(int(round(2 * tight))):
+        d.line((x + w * (0.9 + 0.12 * k), y - 2 + 6 * k, x + w * (1.25 + 0.12 * k), y - 6 + 8 * k), fill=col, width=2)
+
+def _xb_mom(img, P, t, lv, warm):
+    hx, hy = XB_MOM
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.4)
+    skin = (150, 118, 104, 255); hair = (58, 36, 26, 255)
+    shapes(img, lambda d: d.ellipse((hx - 96, hy - 100 - 2 * br, hx + 90, hy + 40), fill=hair), blur=2.5)      # hair on the pillow
+    # the quilt pulled up to her shoulders (her side of the bed), hem across
+    shapes(img, lambda d: d.polygon([(hx - 200, hy + 96), (CW, hy + 70), (CW, 1100), (hx - 240, 1100)], fill=(64, 70, 96, 255)), blur=3)
+    shapes(img, lambda d: d.line((hx - 200, hy + 96, CW, hy + 70), fill=(110, 110, 140, 255), width=5), alpha=0.6, blur=2)
+    shapes(img, lambda d: d.ellipse((hx - 66, hy - 76, hx + 62, hy + 70), fill=skin), blur=1.5)
+    shapes(img, lambda d: d.chord((hx - 74, hy - 92, hx + 70, hy + 10), 180, 360, fill=hair), blur=1.5)
+    shapes(img, lambda d: (_xb_closed_eye(d, hx - 26, hy - 6, 15, 0, (60, 34, 30, 255)), _xb_closed_eye(d, hx + 22, hy - 6, 15, 0, (60, 34, 30, 255))), blur=0.7)
+    wh = P.get("whisper", 0.0); m = abs(math.sin(t * 9.0)) * wh
+    shapes(img, lambda d: d.ellipse((hx - 14, hy + 34 - 2 * m, hx + 14, hy + 40 + 7 * m), fill=(84, 40, 40, 255)), blur=0.8)
+    # BOTH hands folded together under her cheek (the proof): two pale ovals + finger lines, lit by the bulbs
+    mt = eio_(P.get("mtap", 0.0))
+    if mt < 0.02:
+        shapes(img, lambda d: (d.ellipse((hx - 120, hy + 20, hx - 20, hy + 96), fill=(168, 132, 118, 255)), d.ellipse((hx - 108, hy + 44, hx + 4, hy + 118), fill=(160, 126, 112, 255))), blur=1)
+        shapes(img, lambda d: [d.line((hx - 100 + 18 * k, hy + 50, hx - 92 + 18 * k, hy + 108), fill=(110, 80, 70, 255), width=3) for k in range(4)], alpha=0.7, blur=0.8)
+        glow(img, hx - 60, hy + 60, 70, (255, 200, 150), 0.16 * warm)
+    glow(img, hx, hy - 60, 110, (255, 180, 120), 0.18 * warm)
+    add_layer(img, lambda d: d.arc((hx - 96, hy - 100, hx + 90, hy + 40), 200, 340, fill=(255, 170, 120), width=6), 0.35 * warm, blur=3)
+
+def _xb_me(img, P, t, lv, warm):
+    hx, hy = XB_ME
+    still = P.get("still", 0.0); br = (0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.4)) * (1 - still)
+    sq = max(P.get("squeeze", 0.0), 0.0)
+    skin = (176, 138, 118, 255); hair = (70, 44, 30, 255)
+    yb = hy - 4 * br
+    shapes(img, lambda d: d.ellipse((hx - 140, yb - 158, hx + 134, yb + 50), fill=hair), blur=2.5)
+    shapes(img, lambda d: d.ellipse((hx - 118, yb - 128, hx + 112, yb + 128), fill=skin), blur=1.6)
+    shapes(img, lambda d: d.chord((hx - 128, yb - 150, hx + 122, yb + 0), 180, 360, fill=hair), blur=1.6)
+    shapes(img, lambda d: d.chord((hx - 118, yb - 120, hx + 112, yb + 10), 180, 360, fill=hair), blur=2.2)   # a soft fringe
+    shapes(img, lambda d: [d.arc((hx - 150 + 26 * k, yb - 160, hx + 60 + 24 * k, yb - 10), 200, 300, fill=(92, 60, 42, 255), width=3) for k in range(5)], alpha=0.5, blur=1.2)
+    ec = (70, 40, 34, 255)
+    shapes(img, lambda d: (_xb_closed_eye(d, hx - 46, yb + 6, 26, sq, ec), _xb_closed_eye(d, hx + 44, yb + 6, 26, sq, ec)), blur=0.8)
+    shapes(img, lambda d: (d.arc((hx - 76, yb - 30 - 6 * sq, hx - 16, yb - 6), 200, 340, fill=ec, width=4), d.arc((hx + 14, yb - 30 - 6 * sq, hx + 74, yb - 6), 200, 340, fill=ec, width=4)), alpha=0.8, blur=0.8)
+    shapes(img, lambda d: d.line((hx - 18, yb + 74, hx + 18, yb + 74 - 2 * sq), fill=(110, 56, 54, 255), width=5), blur=0.8)   # pressed lips
+    shapes(img, lambda d: d.ellipse((hx - 8, yb + 30, hx + 8, yb + 48), fill=(150, 108, 92, 255)), alpha=0.6, blur=2)
+    glow(img, hx, yb - 90, 150, (255, 180, 120), 0.20 * warm)
+    add_layer(img, lambda d: d.arc((hx - 140, yb - 158, hx + 134, yb + 50), 200, 340, fill=(255, 170, 110), width=8), 0.45 * warm, blur=4)
+    # the quilt pulled up under your chin: a folded-over hem of the top patch row (covers the shoulders)
+    shapes(img, lambda d: d.polygon([(0, yb + 112), (CW, yb + 60), (CW, yb + 190), (0, yb + 230)], fill=(118, 44, 48, 255)), blur=3)
+    shapes(img, lambda d: d.line((0, yb + 114, CW, yb + 62), fill=(160, 90, 80, 255), width=5), alpha=0.6, blur=2)
+    shapes(img, lambda d: [d.line((x, yb + 112 - x * 0.058, x + 4, yb + 230 - x * 0.044), fill=(84, 30, 34, 255), width=3) for x in range(60, CW, 120)], alpha=0.6, blur=1.5)
+    return yb
+
+def _xb_mtap(img, P, t, yb, warm):
+    """The ritual: Mom's hand reaches across the pillows and taps your eyelids twice with two fingertips."""
+    mt = eio_(P.get("mtap", 0.0))
+    if mt < 0.02: return
+    hx, hy = XB_MOM; ex, ey = XB_ME[0], yb + 6
+    ph = (t % 1.2) / 1.2; dip = (math.exp(-((ph - 0.25) / 0.05) ** 2) + math.exp(-((ph - 0.55) / 0.05) ** 2)) * 10 * (mt > 0.98)
+    tx = hx - 40 + (ex + 10 - (hx - 40)) * mt; ty = hy + 60 + (ey - 34 - (hy + 60)) * mt + dip
+    shapes(img, lambda d: d.line((hx + 40, hy + 110, (hx + tx) / 2 + 20, ty - 30, tx + 60, ty - 10), fill=(96, 100, 120, 255), width=58, joint="curve"), blur=2)
+    shapes(img, lambda d: (d.ellipse((tx + 20, ty - 46, tx + 100, ty + 14), fill=(168, 132, 118, 255)),
+                           d.line((tx + 34, ty - 8, tx - 20, ty + 22), fill=(168, 132, 118, 255), width=16), d.line((tx + 44, ty + 2, tx + 60, ty + 26), fill=(168, 132, 118, 255), width=16)), blur=1)
+    glow(img, tx + 50, ty - 20, 60, (255, 190, 140), 0.14 * warm)
+
+def _xb_reach(img, P, t, yb, warm):
+    """The grey arm: down over the headboard rail between the bulbs, too long, bending once; two fingertips settle on your lids."""
+    r = eio_(P.get("reach", 0.0))
+    if r < 0.02: return
+    ex, ey = XB_ME[0], yb + 4
+    tap = P.get("tap", 0.0)
+    ph = (t % 1.2) / 1.2; lift = (1 - math.exp(-((ph - 0.25) / 0.06) ** 2) - math.exp(-((ph - 0.55) / 0.06) ** 2)) * 14 * tap
+    sx, sy = 250, XB_RAIL - 150                 # behind the headboard, left of where the face rises
+    ex2, ey2 = 300, XB_RAIL - 6                  # the elbow hooked over the rail
+    tx = ex2 + (ex - ex2) * r; ty = ey2 + (ey - 48 - lift - ey2) * r
+    jit = 1.6 * math.sin(t * 11) * r
+    mx, my = ex2, ey2
+    grey = (96, 100, 106, 255); dk = (28, 30, 34, 255)
+    wx, wy = tx + 6, ty - 118                     # wrist = top of the palm
+    shapes(img, lambda d: d.line((sx, sy, mx, my, wx, wy), fill=dk, width=74, joint="curve"), blur=2)
+    shapes(img, lambda d: d.line((sx, sy, mx, my, wx, wy), fill=grey, width=60, joint="curve"), blur=1.4)
+    shapes(img, lambda d: d.ellipse((mx - 40, my - 34, mx + 40, my + 30), fill=grey), blur=1.4)                 # the elbow on the rail
+    shapes(img, lambda d: d.arc((mx - 30, my - 20, mx + 30, my + 20), 30, 150, fill=dk, width=4), alpha=0.7, blur=1)
+    # the hand, palm-down over your brow: a long grey palm, two fingers curled under it, the thumb out to the side, and two long
+    # fingers (index + middle) reaching down onto your closed lids - drawn dark outline first, then grey, then nails
+    palm = [(tx - 58, ty - 120), (tx + 66, ty - 114), (tx + 62, ty - 30), (tx - 52, ty - 34)]
+    shapes(img, lambda d: d.ellipse((tx - 66, ty - 128, tx + 74, ty - 22), fill=dk), blur=2.5)
+    shapes(img, lambda d: d.ellipse((tx - 60, ty - 122, tx + 68, ty - 28), fill=grey), blur=2.5)     # soft, rounded = flesh, not metal
+    shapes(img, lambda d: d.ellipse((tx - 30, ty - 104, tx + 40, ty - 60), fill=(112, 116, 122, 255)), alpha=0.6, blur=10)   # bulb light on the back of the hand
+    shapes(img, lambda d: d.line((tx + 60, ty - 90, tx + 120, ty - 60, tx + 128, ty - 20), fill=dk, width=30, joint="curve"), blur=1.4)    # thumb
+    shapes(img, lambda d: d.line((tx + 60, ty - 90, tx + 120, ty - 60, tx + 128, ty - 20), fill=grey, width=22, joint="curve"), blur=1)
+    shapes(img, lambda d: [d.ellipse((tx - 8 + 30 * k, ty - 46, tx + 24 + 30 * k, ty - 14), fill=(84, 88, 94, 255)) for k in range(2)], blur=1)   # curled knuckles
+    shapes(img, lambda d: [d.arc((tx - 50 + 24 * k, ty - 80, tx - 26 + 24 * k, ty - 66), 200, 340, fill=dk, width=3) for k in range(4)], alpha=0.6, blur=0.8)
+    for (fx, fy, bx) in ((-46 + jit, 46, -34), (44 + jit, 48, 30)):
+        pts = (tx + bx, ty - 36, tx + fx - 4 * (bx < 0), ty + fy - 30, tx + fx, ty + fy)
+        shapes(img, lambda d, pts=pts: d.line(pts, fill=dk, width=32, joint="curve"), blur=1.4)
+        shapes(img, lambda d, pts=pts: d.line(pts, fill=grey, width=24, joint="curve"), blur=1)
+        shapes(img, lambda d, pts=pts: d.arc((pts[2] - 12, pts[3] - 6, pts[2] + 12, pts[3] + 6), 200, 340, fill=dk, width=3), blur=0.6)  # a crease
+        shapes(img, lambda d, fx=fx, fy=fy: d.ellipse((tx + fx - 11, ty + fy - 12, tx + fx + 11, ty + fy + 6), fill=(122, 116, 122, 255)), blur=0.6)  # nail
+    for q in (0.75,):                             # one crease = a wrist, not robot segments
+        kx = sx + (mx - sx) * q * 1.6 if q < 0.6 else mx + (wx - mx) * (q - 0.6) * 2.5
+        ky = sy + (my - sy) * q * 1.6 if q < 0.6 else my + (wy - my) * (q - 0.6) * 2.5
+        shapes(img, lambda d, kx=kx, ky=ky: d.arc((kx - 16, ky - 6, kx + 16, ky + 6), 200, 340, fill=dk, width=3), blur=0.8)
+    add_layer(img, lambda d: d.line((sx, sy, mx, my), fill=(255, 150, 110), width=6), 0.20 * warm, blur=3)   # bulb light along its top
+
+def _xb_face(img, P, t, warm):
+    """A grey face rising behind the headboard rail, peeking over it: only the top half shows above the bulbs (the rail hides the
+    rest), lit from below by them, eyes wide open, pupils down on you. Too long a skull, no hair parting = not a person."""
+    f = eio_(P.get("face", 0.0))
+    if f < 0.02: return
+    cx = 470; ey = XB_RAIL + 60 - 130 * f          # eye line (ends ~70 px above the rail)
+    grey = (104, 106, 112, 255); dk = (20, 20, 24, 255)
+    shapes(img, lambda d: d.ellipse((cx - 84, ey - 190, cx + 84, ey + 120), fill=grey), blur=1.6)
+    shapes(img, lambda d: d.ellipse((cx - 70, ey - 40, cx + 70, ey + 40), fill=(70, 72, 80, 255)), alpha=0.7, blur=8)   # sunken sockets
+    shapes(img, lambda d: [d.line((cx - 70 + 14 * k, ey - 170 + 6 * abs(k - 5), cx - 80 + 16 * k, ey - 40 + 10 * abs(k - 5)), fill=(30, 28, 30, 255), width=4) for k in range(11)], alpha=0.8, blur=1.2)   # lank strands
+    shapes(img, lambda d: [d.ellipse((cx + dx - 22, ey - 16, cx + dx + 22, ey + 16), fill=(226, 226, 220, 255)) for dx in (-38, 38)], blur=0.6)
+    shapes(img, lambda d: [d.ellipse((cx + dx - 6, ey + 2, cx + dx + 6, ey + 14), fill=dk) for dx in (-38, 38)], blur=0.4)
+    shapes(img, lambda d: [d.arc((cx + dx - 26, ey - 28, cx + dx + 26, ey + 4), 200, 340, fill=dk, width=4) for dx in (-38, 38)], blur=0.8)
+    glow(img, cx, ey + 40, 120, (255, 170, 110), 0.24 * warm)
+    add_layer(img, lambda d: d.arc((cx - 84, ey - 190, cx + 84, ey + 120), 20, 160, fill=(255, 160, 110), width=8), 0.4 * warm, blur=3)
+
+def sc_xmasbed(P, t):
+    img = _xb_static().copy()
+    lv = P.get("lamp", 1.0)
+    particles(img, t, "snow", 18, (76, 126, 244, 324), seed=711, col=(180, 190, 230), s=0.35)
+    _xb_face(img, P, t, 1.0)                     # behind the rail + bulbs
+    if P.get("face", 0) >= 0.02:                 # the rail + spindles again, in front of it
+        shapes(img, lambda d: (d.rectangle((0, XB_RAIL - 26, CW, XB_RAIL + 22), fill=(52, 34, 24, 255)),
+                               d.rectangle((362, XB_RAIL + 20, 600, 600), fill=(14, 10, 10, 255)),
+                               [d.rectangle((x, XB_RAIL + 20, x + 26, 640), fill=(44, 28, 20, 255)) for x in range(30, CW, 110)]), blur=2)
+    warm = _xb_lights(img, t, lv, P.get("drop", 0.0))
+    particles(img, t, "dust", 26, (60, 480, 860, 900), seed=712, col=(255, 200, 150), s=0.22)
+    _xb_mom(img, P, t, lv, warm)
+    yb = _xb_me(img, P, t, lv, warm)
+    _xb_mtap(img, P, t, yb, warm)
+    _xb_reach(img, P, t, yb, warm)
+    # foreground: the near quilt fold, big and soft at the lens
+    shapes(img, lambda d: d.ellipse((-200, 1360, 1100, 1900), fill=(70, 28, 32, 255)), blur=9)
+    fog(img, t, 0.006, col=(150, 120, 110), speed=2)
+    if "v" not in _XB_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _XB_CACHE["v"] = np.clip(1 - (((xx - 450) / 780) ** 2 + ((yy - 820) / 950) ** 2), 0.25, 1)[..., None]
+    img *= _XB_CACHE["v"]
+    return img
+
+SCENES["xmasbed"] = sc_xmasbed

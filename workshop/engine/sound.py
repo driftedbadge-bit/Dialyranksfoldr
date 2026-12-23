@@ -996,6 +996,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     tt, e = env(0.08, 0.001, 60); add(_bq(rng.standard_normal(len(tt)), "lowpass", 900) * e, at + t0, 0.35)
                 cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
                 if cl is not None: add(_bq(cl[:int(0.18 * SR)], "bandpass", [500, 3500]), at + t0 - 0.02, 0.10)
+        elif name == "eyelid_tap":   # 2026-12-23 Reel 71: two fingertips tapping closed eyelids, twice per 1.2 s cycle (noir.sc_xmasbed
+            # tap dips at 0.25 / 0.55 of the cycle): tiny, close, intimate - a recorded CC0 soft impact pitched UP and low-passed (skin on
+            # skin, no room), a breath-small 900 Hz-band puff under each; level kept low so it sits under the narration, not over it
+            k = 0.0
+            while k < max(dur, 1.2) - 0.2:
+                for t0 in (0.30, 0.66):
+                    im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                    if im is not None: add(_bq(_pitch(im, 7), "lowpass", 2200)[:int(0.15 * SR)], at + k + t0, 0.30)
+                    tt, e = env(0.06, 0.001, 70); add(_bq(rng.standard_normal(len(tt)), "bandpass", [500, 1500]) * e, at + k + t0, 0.06)
+                k += 1.2
         elif name == "snow_wipe":   # 2026-12-23 Reel 68 Skylight: a bare palm wiping packed snow off a skylight pane in circles, heard
             # from INSIDE through the glass: each half-circle = a soft scraping swell (band 300-2200 Hz, glass damps the highs) + a CC0
             # snow-footstep crunch pitched way down and low-passed (the snow giving), and a faint rubbery squeak of skin on cold glass

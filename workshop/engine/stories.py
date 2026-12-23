@@ -2126,4 +2126,30 @@ SCOOT = dict(
         dict(scene="pullout", text="Do I tell Maya... or scoot over?", cam=[1.3, 1.36, 0.5, 0.47], keep=PO_KEEP, fx=["red"], p=dict(fing=1, write=1, look=1, still=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT]
+# 2026-12-23 19:29 run: Reel 71 "Santa Can't Come" (fresh Part 1, CHRISTMAS EVE, NEW location: Grandma's guest bed under a string of
+# old big-bulb lights). Mom's ritual: every Christmas Eve she taps my eyelids twice "so you can't peek at Santa". Tonight she fell
+# asleep first, BOTH hands folded under her cheek (IN frame = proof). 11:58: two cold taps on my eyelids anyway. FLASH: a grey face
+# peeking over the headboard behind the bulbs. Mom whispers with her eyes still shut: "Don't peek. That isn't Santa." Vote PEEK /
+# KEEP THEM SHUT. Hook dont-asleep-but 85.6 (best-holding formula 38 %). New scene `xmasbed` (the bulbs = the one light), new sfx
+# `eyelid_tap`.
+XB_KEEP = (200, 640, 700, 1040)    # your face + the grey fingers on your lids + Mom's folded hands
+XMASEVE = dict(
+    slug="71-santa-cant-come", part=1, style="noir", title="Santa Can't Come", series="SANTA CAN'T COME, PART 1", amb="bedroom", amb_map=True, end=3.0,
+    pron={"santa": "sˈæntə", "eyelids": "ˈIlˌɪdz"},
+    choice=(("PEEK", "peek"), ("KEEP THEM SHUT", "shut")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment peek, or keep them shut. Follow for Part 2.",
+    shots=[
+        dict(scene="xmasbed", hook="Don't peek. Mom's asleep, but something's tapping your eyelids.", card="MOM'S ASLEEP. WHO'S TAPPING?",
+             cam=[1.3, 1.34, 0.42, 0.36], keep=XB_KEEP, sfx=["eyelid_tap"], p=dict(reach=1, tap=1, squeeze=1)),
+        dict(scene="xmasbed", text="Christmas Eve, in Grandma's guest bed.", cam=[1.05, 1.12, 0.5, 0.42], p=dict()),
+        dict(scene="xmasbed", text="Every year, Mom taps my eyelids so I can't peek at Santa.", cam=[1.45, 1.55, 0.45, 0.55], sfx=["eyelid_tap"], p=dict(mtap=[0.0, 1.0])),
+        dict(scene="xmasbed", text="Tonight she fell asleep first, hands under her cheek.", cam=[2.0, 2.1, 0.68, 0.5], p=dict()),
+        dict(scene="xmasbed", text="At midnight... two cold taps, on my eyelids.", cam=[1.8, 1.9, 0.38, 0.56], sfx=["eyelid_tap"], p=dict(reach=[0.0, 1.0], tap=1, squeeze=[0, 1])),
+        dict(scene="xmasbed", text="Over the headboard... a grey face.", cam=[1.5, 1.6, 0.52, 0.3], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(face=[0.2, 1.0], reach=1, squeeze=1, drop=[0, 1], lamp=0.9)),
+        dict(scene="xmasbed", say="Don't peek. That isn't Santa.", voice="mom", cam=[1.9, 2.0, 0.68, 0.5], fx=["red"], p=dict(face=1, reach=1, squeeze=1, whisper=1, still=1, drop=1, lamp=0.9)),
+        dict(scene="xmasbed", text="Its fingers are still on my eyes.", cam=[2.0, 2.15, 0.38, 0.56], fx=["red"], sfx=["eyelid_tap"], p=dict(face=1, reach=1, tap=1, squeeze=1, still=1, drop=1, lamp=0.9)),
+        dict(scene="xmasbed", text="Do I peek... or keep them shut?", cam=[1.3, 1.34, 0.42, 0.36], keep=XB_KEEP, fx=["red"], p=dict(face=1, reach=1, tap=1, squeeze=1, still=1, drop=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE]
