@@ -100,8 +100,11 @@ def backlog(path):
         if "SHELVED" in after or name.startswith("23-most-searched"):
             flags.append("SHELVED - never post")
         print(f"BACKLOG {len(seen)}: {name}: " + ", ".join(flags))
-    ready = sum(1 for n in seen if n not in posted)
-    print(f"BACKLOG: {ready} rendered (cap 2) -> {'improve, do not render new' if ready >= 2 else 'room to render one'}")
+    ready = [n for n in seen if n not in posted]
+    locked = sum(1 for n in ready if DATE_LOCK.search(pend.split(n, 1)[1][:70].split("videos/")[0]))
+    und = len(ready) - locked
+    print(f"BACKLOG: {len(ready)} rendered ({und} undated, {locked} date-locked; cap 2 undated) -> "
+          f"{'improve, do not render new' if und >= 2 else 'room to render one (see SLOT EMPTY lines)'}")
 
 
 
@@ -156,7 +159,64 @@ def ytqueue(logpath, qpath="youtube_queue.md"):
         print("YOUTUBE: queue clear, nothing to upload")
 
 
+DATE_LOCK = re.compile(r"(?:HELD for |on/after [^,;)]*?|first slot [^,;)]*?)?(?:Dec|December) (\d{1,2})\b")
+
+
+def slots(path, hours=24, gap_h=3):
+    """SLOTS: project the Reel slots of the next `hours` (last Reel + 3 h steps, never
+    earlier than now), give each backlog video a slot (date-locked ones go to the first
+    slot on their UTC day, the rest fill the earliest free slots in order) and print
+    EMPTY slots, so a run sees which slot needs a new Reel and when it must be rendered."""
+    import os
+    last = last_posts(path).get("REEL")
+    now = dt.datetime.now(dt.timezone.utc)
+    if last is None:
+        return
+    t = last + dt.timedelta(hours=gap_h)
+    if t < now:
+        t = now
+    slist = []
+    while t <= now + dt.timedelta(hours=hours):
+        slist.append(t)
+        t += dt.timedelta(hours=gap_h)
+    pend = None
+    for ln in open(path, encoding="utf-8"):
+        if "Pending Instagram" in ln:
+            pend = ln
+    posted = set()
+    for ln in open(path, encoding="utf-8"):
+        if "| Instagram | REEL |" in ln:
+            posted.update(m.group(1) for m in VID.finditer(ln))
+    items, seen = [], set()
+    for m in VID.finditer(pend or ""):
+        n = m.group(1)
+        if n in seen or n in posted or n.startswith("23-most-searched"):
+            continue
+        seen.add(n)
+        after = (pend[m.end():m.end() + 70]).split("videos/")[0]
+        d = DATE_LOCK.search(after)
+        items.append((n, int(d.group(1)) if d else None))
+    plan = {}
+    for n, day in items:
+        if day is not None:
+            for s_ in slist:
+                if s_.day >= day and s_ not in plan:
+                    plan[s_] = n + f" (Dec {day})"
+                    break
+    for n, day in items:
+        if day is None:
+            for s_ in slist:
+                if s_ not in plan:
+                    plan[s_] = n
+                    break
+    undated = sum(1 for _, d in items if d is None)
+    for s_ in slist:
+        print(f"SLOT {s_:%b %d %H:%M} UTC: " + plan.get(s_, "EMPTY -> needs a new Reel"))
+    print(f"SLOTS: {undated} undated + {len(items) - undated} date-locked in backlog")
+
+
 if __name__ == "__main__":
     main()
+    slots(sys.argv[1] if len(sys.argv) > 1 else "log.md")
     backlog(sys.argv[1] if len(sys.argv) > 1 else "log.md")
     ytqueue(sys.argv[1] if len(sys.argv) > 1 else "log.md")

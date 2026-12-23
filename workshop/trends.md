@@ -345,3 +345,6 @@
 
 ## 2026-12-23 13:40 UTC scan
 - WebSearch (viral horror story shorts Dec 2026; r/nosleep Christmas Eve stories this week): same evergreen set (bloody-disgusting viral shorts, shortoftheweek Shorts horror auteur, virlo horror storytelling, hooked.so horror); Christmas horror demand = podcasts' annual Christmas episodes + "Santa's mail rules" Reddit-horror narration (rules format = paused for us). No new early premise. Christmas Eve/Day slots already built (Last Line #63, Spider Fingers #64). Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://www.buzzsprout.com/2534473/episodes/18364287-reddit-horror-i-sort-santa-s-mail-and-i-broke-the-only-rule
+
+## 2026-12-23 14:40 UTC scan
+- WebSearch (viral scary story shorts/reels this week Dec 2026): same evergreen set (virlo horror storytelling, bloody-disgusting viral shorts, TIME scary TikTok, miraflow/faceless.so/reelforge AI scary-story guides, hooked.so horror, flowshorts horror ideas, fluxnote horror Shorts ideas). No new early premise. Plan unchanged: fresh non-holiday Part 1s for the empty Dec 23-24 slots, NYE "Pick a Door" story Dec 31. Sources: https://virlo.ai/agents/horror-storytelling-gn4j9q https://www.hooked.so/viral-videos/tiktok/horror_scary https://fluxnote.io/guides/horror-youtube-shorts-ideas

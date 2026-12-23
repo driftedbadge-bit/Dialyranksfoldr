@@ -985,3 +985,6 @@ Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author,
   returns the verb klOz after a plural subject in CLOSE_SUBJ_PL (fingers, hands, jaws, lids, they, ...) or before a motion word
   (around, over, behind, tight, slowly, shut, together). "close to you" / "getting closer" unchanged. Run `python3 engine/voice_audit.py`
   after any story batch; its HETERONYMS list is where wrong readings hide.
+
+## slot.py SLOT planner + undated cap (2026-12-23 14:29 run)
+`python3 engine/slot.py log.md` now prints `SLOT <time> UTC:` for every Reel slot in the next 24 h (last Reel + 3 h steps), with the backlog video that will go there: date-locked items (any "Dec NN" right after the filename on the Pending line, e.g. "first slot on/after 00:00 UTC Dec 24", "Dec 25 UTC", "HELD for Dec 20-21") take the first slot on that UTC day, undated ones fill the earliest free slots in order. `EMPTY -> needs a new Reel` = a slot to build for (render ~4 h ahead). The BACKLOG cap now counts only undated videos (seasonal Reels wait for their date and never fill the gap), so the line reads e.g. "3 rendered (1 undated, 2 date-locked; cap 2 undated) -> room to render one".
