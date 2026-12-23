@@ -1,4 +1,9 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# line-buffer stdout/stderr so `nohup ... > render.log` shows progress while rendering
+try:
+    sys.stdout.reconfigure(line_buffering=True); sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
 from stories import STORIES
 out = sys.argv[1] if len(sys.argv) > 1 else "out"; os.makedirs(out, exist_ok=True)
 only = os.environ.get("ONLY"); part = os.environ.get("PART")

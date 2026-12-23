@@ -1007,3 +1007,5 @@ merge into a mitten; long fingers with a dark outline gap between them read as a
 - Pattern worth reusing: rotate a whole drawn group with cv2.warpAffine on its RGBA layer for swinging things (hanging chairs, lanterns, swings, hammocks) instead of rotating each point.
 - sound: `lift_stop` (CC0 heavy impact -12 st LP 1.4 kHz + low thump + CC0 latch, creaks on the pendulum turning points 0.55/1.76/2.97 s), `knee_tap2` (2 CC0 soft impacts + cloth at CL_TAP), amb `chairlift` (wind body + whistle band <1.6 kHz, CC0 hanger creaks every ~3.4 s, rare far cable ticks; no motor hum since the lift is stopped). Test mix: report ok, spectrogram clean.
 - hearcheck catch: "Lift your feet" -> whisper heard "left" (lift/left are one vowel apart in Kokoro) -> reworded "Pull your feet up." Avoid "lift" as a lone imperative at the start of a line.
+
+- run.py line-buffered output (2026-12-23 17:29): stdout/stderr are line-buffered at import, so `nohup python3 engine/run.py OUT > OUT/render.log &` shows progress lines while rendering instead of an empty log until the end.
