@@ -1015,3 +1015,11 @@ merge into a mitten; long fingers with a dark outline gap between them read as a
 
 ## Christmas bed scene (2026-12-23 19:29 run, Reel 71)
 `xmasbed` = Grandma's guest bed on Christmas Eve, camera at the pillows. The only light is a string of old big bulbs on the headboard rail (per-bulb twinkle; `drop` kills the bulb nearest the thing). Params: reach (grey arm over the rail, elbow hooked on it), tap (two fingertips double-tap your closed lids on a 1.2 s cycle - sfx `eyelid_tap` uses the same rhythm), face (a grey face rising behind the rail; the rail + spindles are redrawn in front of it), mtap (Mom's own ritual taps), whisper (Mom's lips), squeeze (your eyes screw tighter), still, lamp. Lessons from 4 still rounds: a fringe made of separate strokes reads as hash marks (use one chord); an arm coming straight down from the face reads as a neck (start it off to one side with an elbow); a square palm with thin straight fingers reads as a robot grabber (rounded palm + thumb + curled knuckles + nails); rim-light arcs on a forehead read as a headband (put the rim on the hair outline). hookframe flags bright decor (the bulbs) under the card as CARD COVER even when the impossible detail is clear below it: check by eye.
+
+## fccheck.py: first-comment drafts checked at prep time (2026-12-23 20:29 run)
+`python3 engine/fccheck.py "draft" [...]` or `python3 engine/fccheck.py --log log.md` scores first-comment / reply drafts with ig-human
+detect.py (PASS = 75+; exit 1 if any needs a rewrite). The four pending drafts all scored 69-71 (REVIEW, weakest BURSTINESS) because they
+share one shape: one long sentence + an ALL-CAPS vote line ("caps-shout" tell). What passes (80-86): a short sentence, then a long one with a
+casual turn ("Problem is," / "Funny thing is,") and one concrete detail (a time like 9:40 or 12:01), vote words in normal case inside a
+question, then "Drop one word. Part 2 goes with whatever wins." Vary the casual turn per post (never repeat a line). Run it when writing the
+first-comment draft at prep time, not at posting.
