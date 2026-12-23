@@ -927,3 +927,6 @@ Reels can no longer sit HELD past their date unnoticed. Write holds as `HELD for
   any repeated contact (knocks, taps, footsteps): time the visual on _tl and the sfx on the same constant.
 - Lesson (stills): a nightlight placed BEHIND the subject blows out faces/hands at 2x close-ups -> put the source to the side and keep the
   subject glows <= 0.15.
+
+## YouTube reply to-do (ytreplies.py, 2026-12-23)
+Save the Windsor YouTube comment pull (comment_id, comment_text, comment_author, comment_published_at, comment_video_id; last_7dT) and run `python3 engine/ytreplies.py <file>`: prints `TODO` for every comment whose id is not in log.md, or `YT REPLIES: all answered`, plus `YT VOTES <video> ...` for 1-3 word comments. Log every YouTube reply as `YT reply <comment_id>` so the next run sees it.
