@@ -2152,4 +2152,28 @@ XMASEVE = dict(
         dict(scene="xmasbed", text="Do I peek... or keep them shut?", cam=[1.3, 1.34, 0.42, 0.36], keep=XB_KEEP, fx=["red"], p=dict(face=1, reach=1, tap=1, squeeze=1, still=1, drop=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE]
+# 72 Head Count, Part 1 (2026-12-23 22:29 run, CHRISTMAS EVE): four cousins sleep in a row under Grandpa's tree; every year Grandpa
+# counts us with a tap on the forehead. Tonight he's asleep first in his recliner, BOTH hands folded on his belly (IN frame = proof).
+# 1:20: cold taps down the row, one, two, three... four lands on a fifth sleeping bag nobody brought... five on me. FLASH: inside the
+# extra bag, a grey face. Grandpa whispers, eyes shut: "Stay still. It's choosing one." Vote PLAY DEAD / OPEN MY EYES.
+# Hook dont-asleep-but 92.6. New scene `cousinrow` (tree lights = the one light), new sfx count_tapN / count_tapt.
+CR_KEEP = (60, 400, 640, 1450)     # your face + the finger on your forehead + Grandpa's folded hands
+HEADCOUNT = dict(
+    slug="72-head-count", part=1, style="noir", title="Head Count", series="HEAD COUNT, PART 1", amb="house", amb_map=True, end=3.0,
+    pron={"cousins": "kˈʌzᵊnz"},
+    choice=(("PLAY DEAD", "dead"), ("OPEN MY EYES", "open")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment play dead, or open my eyes. Follow for Part 2.",
+    shots=[
+        dict(scene="cousinrow", hook="Don't move. Grandpa's asleep, but something counted five of us.", card="4 OF US. IT COUNTED 5.",
+             cam=[1.3, 1.34, 0.4, 0.58], keep=CR_KEEP, sfx=["count_tapt"], p=dict(reach=1, count=4.6, tapt=1, squeeze=1)),
+        dict(scene="cousinrow", text="Every Christmas Eve, Grandpa counts us cousins with a tap on the forehead.", cam=[1.02, 1.5, [0.5, 0.38], [0.5, 0.72]], p=dict(gtap=[0.0, 1.0])),
+        dict(scene="cousinrow", text="Tonight he's asleep first, in his recliner.", cam=[2.0, 2.1, 0.22, 0.33], p=dict()),
+        dict(scene="cousinrow", text="At one twenty... cold taps, down the row. One. Two. Three.", cam=[1.25, 1.32, 0.62, 0.52], sfx=["count_tap3"], p=dict(reach=1, count=[0.0, 3.0])),
+        dict(scene="cousinrow", text="Four... on a bag nobody brought. A grey face.", cam=[1.8, 1.95, 0.42, 0.68], flash=True, fx=["shake"], sfx=["count_tap1", "sting"],
+             p=dict(reach=1, count=[3.0, 4.0], face=[0.0, 1.0], drop=[0, 1], lamp=0.85)),
+        dict(scene="cousinrow", text="Then my forehead... Five.", cam=[1.6, 1.7, 0.3, 0.78], fx=["red"], sfx=["count_tap1"], p=dict(reach=1, count=[4.0, 5.0], face=1, squeeze=[0, 1], drop=1, lamp=0.85)),
+        dict(scene="cousinrow", say="Stay still. It's choosing one.", voice="grandpa", cam=[1.9, 2.0, 0.22, 0.33], fx=["red"], p=dict(face=1, reach=1, count=4.6, squeeze=1, whisper=1, still=1, drop=1, lamp=0.85)),
+        dict(scene="cousinrow", text="Do I play dead... or open my eyes?", cam=[1.3, 1.34, 0.4, 0.58], keep=CR_KEEP, fx=["red"], sfx=["count_tapt"], p=dict(face=1, reach=1, count=4.6, tapt=1, squeeze=1, still=1, drop=1, lamp=0.85), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT]

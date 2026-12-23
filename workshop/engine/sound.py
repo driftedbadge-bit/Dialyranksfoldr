@@ -996,6 +996,27 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     tt, e = env(0.08, 0.001, 60); add(_bq(rng.standard_normal(len(tt)), "lowpass", 900) * e, at + t0, 0.35)
                 cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
                 if cl is not None: add(_bq(cl[:int(0.18 * SR)], "bandpass", [500, 3500]), at + t0 - 0.02, 0.10)
+        elif name in ("count_tap1", "count_tap2", "count_tap3", "count_tap4", "count_tapt"):   # 2026-12-23 Reel 72 Head Count: ONE fingertip tap on a forehead per count. The picture
+            # (noir.sc_cousinrow) eases count over the shot with film2.V = smoothstep, and the finger lands at count = i + 0.5, so tap i of
+            # N lands where smoothstep(k) = (i + 0.5) / N -> k by bisection, time = k * dur. "count_tapt" = held shot: one tap per 1.1 s
+            # at 0.3 of the cycle (noir tapt). Sound: a CC0 soft impact pitched +5 st, LP 1.8 kHz (a dull skull tap, no room) + a tiny
+            # low knock body; kept under the narration.
+            def _inv_ss(y):
+                lo, hi = 0.0, 1.0
+                for _ in range(30):
+                    m = (lo + hi) / 2
+                    if m * m * (3 - 2 * m) < y: lo = m
+                    else: hi = m
+                return (lo + hi) / 2
+            if name == "count_tapt":
+                times = [k + 0.33 for k in np.arange(0, max(dur, 1.1) - 0.2, 1.1)]
+            else:
+                n = int(name[len("count_tap"):] or 1)
+                times = [_inv_ss((i + 0.5) / n) * dur for i in range(n)]
+            for t0 in times:
+                im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if im is not None: add(_bq(_pitch(im, 5), "lowpass", 1800)[:int(0.16 * SR)], at + t0, 0.34)
+                tt, e = env(0.07, 0.001, 55); add(_bq(rng.standard_normal(len(tt)), "bandpass", [180, 700]) * e, at + t0, 0.12)
         elif name == "eyelid_tap":   # 2026-12-23 Reel 71: two fingertips tapping closed eyelids, twice per 1.2 s cycle (noir.sc_xmasbed
             # tap dips at 0.25 / 0.55 of the cycle): tiny, close, intimate - a recorded CC0 soft impact pitched UP and low-passed (skin on
             # skin, no room), a breath-small 900 Hz-band puff under each; level kept low so it sits under the narration, not over it

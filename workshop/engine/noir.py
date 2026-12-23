@@ -9708,3 +9708,259 @@ def sc_xmasbed(P, t):
     return img
 
 SCENES["xmasbed"] = sc_xmasbed
+
+# ------------------------------------------------------------------ cousinrow (2026-12-23 22:29 run, Reel 72 "Head Count")
+# Christmas Eve, Grandpa's living room, 1:20 AM. Camera on the carpet at the end of a ROW of sleeping bags: four cousins' heads run
+# from you (bottom left, big, eyes shut) diagonally up toward the tree (upper right). Between the third cousin and you lies a FIFTH
+# bag nobody brought (dark, hood cinched, a few grey strands showing). Grandpa sleeps in his recliner at the back left, BOTH hands
+# folded on his belly (the proof). ONE motivated source: the tree's small warm-white lights (a few coloured), from the upper right.
+# Params:
+#   count (0..5: a long grey arm out from under the tree skirt taps one forehead per whole number, landing at .5: 0.5 = far cousin,
+#          1.5, 2.5 = the next two, 3.5 = the extra bag, 4.5 = YOU; sound count_tapN uses the same eased timing), reach (0..1 arm out),
+#   tapt (1 = time-based tapping on the current head, 1.1 s cycle, for held shots), gtap (0..1 the ritual: Grandpa's warm hand in a
+#   cardigan sleeve comes down from above and taps your forehead), face (0..1 the extra bag's hood turns: a grey face looks at you),
+#   whisper (Grandpa's lips move, eyes shut), squeeze (your eyes screw tighter), still (your breathing stops), lamp, drop (0..1 half
+#   the tree lights go out).
+CR_HEADS = [(655, 790, 30), (575, 885, 38), (482, 995, 48), (372, 1125, 60), (225, 1320, 112)]   # x, y, r: far cousin .. YOU
+CR_GP = (175, 455)          # Grandpa's face centre (recliner, back left)
+CR_TREE = (730, 110, 690)   # tree cx, top y, base y
+_CR_CACHE = {}
+
+def _cr_static():
+    if "s" in _CR_CACHE: return _CR_CACHE["s"]
+    img = canvas((18, 16, 22), (10, 8, 10))
+    rng = np.random.default_rng(72)
+    cx, ty, by = CR_TREE
+    # wall + a dark window at the back with snow, the carpet plane from y ~640
+    window(img, 380, 150, 560, 400, 0.0, moon=0.06)
+    shapes(img, lambda d: d.rectangle((372, 142, 568, 408), outline=(30, 26, 28, 255), width=10), blur=1.5)
+    shapes(img, lambda d: d.polygon([(0, 640), (CW, 600), (CW, CH), (0, CH)], fill=(40, 30, 30, 255)), blur=3)
+    shapes(img, lambda d: [d.line((0, 640 + 60 * k + 3 * k * k, CW, 600 + 62 * k + 3 * k * k), fill=(34, 25, 26, 255), width=2) for k in range(18)], alpha=0.5, blur=1.5)
+    # the tree (upper right, partly out of frame): tiers of dark needles
+    def tree(d):
+        for i in range(6):
+            y0 = ty + i * (by - ty) / 6.4; y1 = y0 + (by - ty) / 3.6; hw = 60 + 290 * (y1 - ty) / (by - ty)
+            pts = [(cx, y0)] + [(cx + hw - 2 * hw * j / 8 + rng.uniform(-10, 10), y1 + (14 if j % 2 == 0 else -6)) for j in range(9)]
+            g = 18 + 2 * i; d.polygon(pts, fill=(int(g * 0.45), g, int(g * 0.6), 255))
+    shapes(img, tree, blur=1.2)
+    shapes(img, lambda d: [d.line((x, y, x + rng.uniform(-14, 14), y + rng.uniform(6, 16)), fill=(20, 40, 26, 255), width=2)
+                           for x, y in [(cx + rng.uniform(-300, 300), rng.uniform(ty + 60, by)) for _ in range(1600)]
+                           if abs(x - cx) < 60 + 290 * (y - ty) / (by - ty)], alpha=0.8, blur=0.6)
+    # tree skirt + presents (a dark gap in the middle: where the arm comes out)
+    shapes(img, lambda d: d.ellipse((cx - 300, by - 20, cx + 300, by + 70), fill=(70, 18, 22, 255)), blur=2)
+    gift_pile(img, [(470, 640, 600, 720), (600, 660, 660, 720), (800, 630, 900, 720), (740, 680, 820, 730)], lit=0.9)
+    shapes(img, lambda d: d.ellipse((660, 668, 744, 724), fill=(6, 5, 6, 255)), blur=6)
+    # Grandpa's recliner (back left): a big padded silhouette tipped back, footrest out
+    def chair(d):
+        d.rounded_rectangle((40, 360, 320, 720), 70, fill=(34, 26, 22, 255))
+        d.rounded_rectangle((20, 560, 110, 760), 40, fill=(40, 30, 26, 255)); d.rounded_rectangle((260, 560, 350, 760), 40, fill=(40, 30, 26, 255))
+        d.polygon([(110, 700), (330, 690), (380, 770), (150, 790)], fill=(38, 28, 24, 255))
+    shapes(img, chair, blur=2)
+    # tree-light pool on the carpet
+    glow(img, cx - 60, by + 120, 320, (255, 190, 130), 0.16, sy=0.35)
+    glow(img, cx, 420, 360, (255, 170, 110), 0.10)
+    # light positions on the tree (stored)
+    lights = []
+    for k in range(64):
+        u = k / 64; y = ty + 40 + u * (by - ty - 60); hw = (60 + 290 * (y - ty) / (by - ty)) * 0.85
+        x = cx + hw * math.sin(k * 2.3)
+        col = (255, 226, 170) if k % 5 else [(255, 80, 60), (90, 200, 120), (90, 140, 255)][(k // 5) % 3]
+        lights.append((x, y, col))
+    _CR_CACHE["s"] = (img, lights)
+    return _CR_CACHE["s"]
+
+def _cr_lights(img, t, lv, drop, lights):
+    tot = 0.0
+    for k, (x, y, c) in enumerate(lights):
+        f = (0.78 + 0.22 * math.sin(t * (0.9 + 0.07 * (k % 9)) + k * 2.1)) * lv
+        if k % 2 and drop > 0: f *= 1 - eio_(drop)                 # half the string dies on the reveal
+        tot += f
+        glow(img, x, y, 4, c, 1.5 * f); glow(img, x, y, 22, c, 0.10 * f)
+    glow(img, CR_TREE[0], 400, 300, (255, 190, 130), 0.08 * lv)
+    return tot / len(lights)
+
+def _cr_closed_eye(d, x, y, w, tight, col, wd=3):
+    d.arc((x - w, y - 6 - 3 * tight, x + w, y + 8), 20, 160, fill=col, width=wd)
+
+def _cr_bags(img, P, t, warm, still):
+    """The row: each cousin = a sleeping bag (diagonal, feet to the lower right) + a small head on a pillow, eyes shut, breathing."""
+    cols = [(60, 80, 130), (120, 50, 50), (54, 96, 70), (34, 34, 38), (150, 70, 52)]
+    for i, (hx, hy, r) in enumerate(CR_HEADS[:4]):
+        br = math.sin(t * 2 * math.pi / (3.6 + 0.4 * i) + i) * (1 - still * (i == 3))
+        c = cols[i]
+        body = [(hx - 1.3 * r, hy + 0.6 * r), (hx + 1.6 * r, hy + 0.1 * r), (hx + 5.2 * r, hy + 2.6 * r), (hx + 2.4 * r, hy + 3.6 * r + 2 * br)]
+        shapes(img, lambda d, body=body, c=c: d.polygon(body, fill=c + (255,)), blur=2.5)
+        shapes(img, lambda d, body=body: d.line([body[0], body[3]], fill=(20, 16, 18, 255), width=max(2, int(r * 0.12))), alpha=0.6, blur=1.5)
+        add_layer(img, lambda d, body=body: d.line([body[1], body[2]], fill=(255, 190, 130), width=max(2, int(r * 0.14))), 0.30 * warm, blur=2)
+        shapes(img, lambda d, hx=hx, hy=hy, r=r: d.ellipse((hx - 1.5 * r, hy - 0.5 * r, hx + 0.6 * r, hy + 0.9 * r), fill=(130, 124, 132, 255)), blur=2)   # pillow
+        if i < 3:
+            skin = (168, 132, 112, 255); hair = [(60, 40, 28, 255), (120, 80, 40, 255), (40, 28, 22, 255)][i]
+            shapes(img, lambda d, hx=hx, hy=hy, r=r, hair=hair: d.ellipse((hx - 1.1 * r, hy - 1.05 * r, hx + 1.0 * r, hy + 0.6 * r), fill=hair), blur=1.5)
+            shapes(img, lambda d, hx=hx, hy=hy, r=r, skin=skin: d.ellipse((hx - 0.85 * r, hy - 0.8 * r, hx + 0.8 * r, hy + 0.85 * r), fill=skin), blur=1.2)
+            shapes(img, lambda d, hx=hx, hy=hy, r=r, hair=hair: d.chord((hx - 0.95 * r, hy - 1.0 * r, hx + 0.9 * r, hy - 0.05 * r), 180, 360, fill=hair), blur=1.2)
+            shapes(img, lambda d, hx=hx, hy=hy, r=r: (_cr_closed_eye(d, hx - 0.32 * r, hy + 0.08 * r, 0.2 * r, 0, (70, 40, 34, 255), 2),
+                                                      _cr_closed_eye(d, hx + 0.3 * r, hy + 0.08 * r, 0.2 * r, 0, (70, 40, 34, 255), 2)), blur=0.6)
+            add_layer(img, lambda d, hx=hx, hy=hy, r=r: d.arc((hx - 0.85 * r, hy - 0.8 * r, hx + 0.8 * r, hy + 0.85 * r), 280, 40, fill=(255, 190, 130), width=max(2, int(r * 0.12))), 0.45 * warm, blur=2)
+            # the bag's top pulled to the chin
+            shapes(img, lambda d, hx=hx, hy=hy, r=r, c=c: d.chord((hx - 1.3 * r, hy + 0.45 * r, hx + 1.7 * r, hy + 1.4 * r), 180, 360, fill=tuple(int(v * 1.15) for v in c) + (255,)), blur=1.5)
+        else:
+            _cr_extra(img, P, t, warm, hx, hy, r, c)
+
+def _cr_extra(img, P, t, warm, hx, hy, r, c):
+    """The fifth bag: hood cinched shut to a dark puckered hole, a few grey strands poking out; face (0..1) the hood turns toward
+    you and opens: a long grey face, eyes wide, looking down-left at you, lit from the tree behind it (rim only)."""
+    f = eio_(P.get("face", 0.0))
+    shapes(img, lambda d: d.ellipse((hx - 1.25 * r, hy - 1.05 * r, hx + 1.05 * r, hy + 0.95 * r), fill=tuple(int(v * 1.2) for v in c) + (255,)), blur=1.6)
+    shapes(img, lambda d: [d.line((hx - 1.1 * r + 0.25 * r * k, hy - 0.9 * r + 0.1 * r * (k % 2), hx - 0.2 * r + 0.1 * r * k, hy - 0.1 * r), fill=(20, 20, 24, 255), width=2) for k in range(6)], alpha=0.7, blur=1)   # cinch folds
+    if f < 0.02:
+        shapes(img, lambda d: d.ellipse((hx - 0.35 * r, hy - 0.3 * r, hx + 0.15 * r, hy + 0.2 * r), fill=(6, 6, 8, 255)), blur=2)          # the puckered hole
+        shapes(img, lambda d: [d.line((hx - 0.15 * r, hy - 0.05 * r, hx - 0.6 * r + 0.18 * r * k, hy - 0.75 * r - 0.08 * r * k), fill=(140, 142, 146, 255), width=2) for k in range(5)], alpha=0.85, blur=0.6)   # grey strands
+    else:
+        fx, fy = hx - 0.25 * r, hy - 0.05 * r
+        w = 0.62 * r * f; hgt = 0.95 * r * f
+        grey = (112, 114, 118, 255); dk = (16, 16, 20, 255)
+        shapes(img, lambda d: d.ellipse((fx - 0.8 * r, fy - 1.05 * r, fx + 0.8 * r, fy + 1.0 * r), fill=(8, 8, 10, 255)), blur=3)            # hood opened
+        shapes(img, lambda d: d.ellipse((fx - w, fy - hgt, fx + w, fy + hgt * 1.1), fill=grey), blur=1.4)
+        shapes(img, lambda d: [d.line((fx - w + 0.2 * w * k, fy - hgt, fx - w * 1.1 + 0.22 * w * k, fy + 0.2 * hgt), fill=(40, 40, 44, 255), width=3) for k in range(10)], alpha=0.75, blur=1)   # lank strands
+        for dx in (-0.36, 0.30):
+            ex, ey = fx + dx * w * 1.4, fy - 0.05 * hgt
+            shapes(img, lambda d, ex=ex, ey=ey: d.ellipse((ex - 0.26 * w, ey - 0.2 * w, ex + 0.26 * w, ey + 0.2 * w), fill=(228, 228, 222, 255)), blur=0.5)
+            shapes(img, lambda d, ex=ex, ey=ey: d.ellipse((ex - 0.2 * w, ey - 0.02 * w, ex - 0.04 * w, ey + 0.16 * w), fill=dk), blur=0.4)   # pupils down-left = on you
+        shapes(img, lambda d: d.arc((fx - 0.4 * w, fy + 0.35 * hgt, fx + 0.4 * w, fy + 0.7 * hgt), 20, 160, fill=dk, width=3), alpha=0.8 * f, blur=0.8)   # a thin smile
+        add_layer(img, lambda d: d.arc((fx - w, fy - hgt, fx + w, fy + hgt * 1.1), 280, 60, fill=(255, 180, 120), width=6), 0.5 * warm, blur=2.5)
+
+def _cr_me(img, P, t, warm):
+    hx, hy, r = CR_HEADS[4]
+    still = P.get("still", 0.0); br = (0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.4)) * (1 - still)
+    sq = P.get("squeeze", 0.0); yb = hy - 4 * br
+    skin = (176, 138, 118, 255); hair = (64, 40, 28, 255); ec = (70, 40, 34, 255)
+    shapes(img, lambda d: d.ellipse((hx - 200, yb - 70, hx + 120, yb + 150), fill=(140, 132, 140, 255)), blur=4)       # pillow
+    shapes(img, lambda d: d.ellipse((hx - 130, yb - 140, hx + 124, yb + 70), fill=hair), blur=2.5)
+    shapes(img, lambda d: d.ellipse((hx - 104, yb - 110, hx + 104, yb + 116), fill=skin), blur=1.6)
+    shapes(img, lambda d: d.chord((hx - 116, yb - 134, hx + 116, yb - 6), 180, 360, fill=hair), blur=1.6)
+    shapes(img, lambda d: (_cr_closed_eye(d, hx - 42, yb + 8, 24, sq, ec, 4), _cr_closed_eye(d, hx + 42, yb + 8, 24, sq, ec, 4)), blur=0.8)
+    shapes(img, lambda d: (d.arc((hx - 72, yb - 26 - 6 * sq, hx - 14, yb - 4), 200, 340, fill=ec, width=4), d.arc((hx + 14, yb - 26 - 6 * sq, hx + 72, yb - 4), 200, 340, fill=ec, width=4)), alpha=0.8, blur=0.8)
+    shapes(img, lambda d: d.line((hx - 16, yb + 70, hx + 16, yb + 70 - 2 * sq), fill=(110, 56, 54, 255), width=5), blur=0.8)
+    shapes(img, lambda d: d.ellipse((hx - 8, yb + 28, hx + 8, yb + 44), fill=(150, 108, 92, 255)), alpha=0.6, blur=2)
+    add_layer(img, lambda d: d.arc((hx - 104, yb - 110, hx + 104, yb + 116), 280, 30, fill=(255, 190, 130), width=8), 0.5 * warm, blur=4)
+    glow(img, hx + 70, yb - 60, 120, (255, 190, 130), 0.12 * warm)
+    # your plaid bag pulled up to your chin, running off the bottom right
+    shapes(img, lambda d: d.polygon([(hx - 170, yb + 100), (hx + 200, yb + 40), (CW + 40, CH), (hx - 200, CH)], fill=(104, 46, 40, 255)), blur=3)
+    shapes(img, lambda d: [d.line((hx - 170 + 70 * k, yb + 100 - 12 * k, hx - 120 + 140 * k, CH), fill=(70, 30, 28, 255), width=6) for k in range(8)], alpha=0.5, blur=2)
+    shapes(img, lambda d: [d.line((hx - 190, yb + 180 + 90 * k, CW, yb + 120 + 110 * k), fill=(140, 80, 60, 255), width=4) for k in range(5)], alpha=0.35, blur=2)
+    shapes(img, lambda d: d.line((hx - 170, yb + 102, hx + 200, yb + 42), fill=(160, 96, 80, 255), width=8), alpha=0.7, blur=2)
+    return yb
+
+def _cr_grandpa(img, P, t, warm):
+    hx, hy = CR_GP
+    br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 4.8)
+    skin = (150, 118, 102, 255)
+    shapes(img, lambda d: d.ellipse((hx - 60, hy - 64, hx + 56, hy + 60), fill=skin), blur=1.5)
+    shapes(img, lambda d: d.chord((hx - 62, hy - 70, hx + 58, hy + 4), 180, 360, fill=(170, 170, 172, 255)), blur=1.5)     # white hair
+    shapes(img, lambda d: d.arc((hx - 30, hy - 58, hx + 30, hy - 20), 200, 340, fill=(150, 150, 152, 255), width=3), alpha=0.6, blur=1)
+    shapes(img, lambda d: (_cr_closed_eye(d, hx - 22, hy - 6, 13, 0, (60, 36, 30, 255)), _cr_closed_eye(d, hx + 20, hy - 6, 13, 0, (60, 36, 30, 255))), blur=0.7)
+    shapes(img, lambda d: d.arc((hx - 34, hy + 8, hx + 34, hy + 40), 200, 340, fill=(200, 200, 200, 255), width=6), alpha=0.8, blur=1)   # moustache
+    wh = P.get("whisper", 0.0); m = abs(math.sin(t * 9.0)) * wh
+    shapes(img, lambda d: d.ellipse((hx - 12, hy + 32 - 2 * m, hx + 12, hy + 38 + 7 * m), fill=(84, 40, 40, 255)), blur=0.8)
+    # cardigan body tipped back, belly up, BOTH hands folded on it (the proof)
+    shapes(img, lambda d: d.polygon([(hx - 90, hy + 60), (hx + 90, hy + 50 + 3 * br), (hx + 150, 700), (hx - 70, 720)], fill=(70, 60, 48, 255)), blur=2.5)
+    shapes(img, lambda d: d.line((hx + 4, hy + 64, hx + 40, 710), fill=(46, 38, 30, 255), width=5), alpha=0.7, blur=1.5)
+    gt = eio_(P.get("gtap", 0.0))
+    if gt < 0.02:
+        bx, by = hx + 30, 600 - 3 * br
+        shapes(img, lambda d: (d.ellipse((bx - 58, by - 26, bx + 34, by + 30), fill=(176, 140, 120, 255)), d.ellipse((bx - 30, by - 14, bx + 60, by + 40), fill=(168, 132, 112, 255))), blur=1)
+        shapes(img, lambda d: [d.line((bx - 18 + 16 * k, by - 6, bx - 10 + 16 * k, by + 34), fill=(110, 80, 66, 255), width=3) for k in range(4)], alpha=0.7, blur=0.8)
+        glow(img, bx, by, 60, (255, 200, 150), 0.14 * warm)
+    add_layer(img, lambda d: d.arc((hx - 60, hy - 64, hx + 56, hy + 60), 290, 40, fill=(255, 180, 120), width=6), 0.4 * warm, blur=3)
+
+def _cr_hover(i):
+    hx, hy, r = CR_HEADS[max(0, min(4, i))]
+    return hx + 0.1 * r, hy - 0.55 * r
+
+def _cr_limb(img, p0, p1, p2, w0, w1, col, dk, n=26, blur=1.4):
+    """A soft tapering limb along a quadratic curve p0 -> (p1 control) -> p2: dark outline pass then fill, width w0 -> w1."""
+    pts = []
+    for i in range(n + 1):
+        u = i / n; a = (1 - u) ** 2; b = 2 * u * (1 - u); c = u * u
+        pts.append((a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1], w0 + (w1 - w0) * u))
+    def draw(d, col, extra):
+        for (x0, y0, wa), (x1, y1, wb) in zip(pts, pts[1:]):
+            wv = (wa + wb) / 2 + extra
+            d.line((x0, y0, x1, y1), fill=col, width=int(wv)); d.ellipse((x1 - wv / 2, y1 - wv / 2, x1 + wv / 2, y1 + wv / 2), fill=col)
+    shapes(img, lambda d: draw(d, dk, 10), blur=blur + 0.6)
+    shapes(img, lambda d: draw(d, col, 0), blur=blur)
+    return pts
+
+def _cr_arm(img, P, t, warm):
+    """The grey arm: out of the dark gap under the tree skirt, far too long, elbow lifted; one long finger taps one forehead per count."""
+    rc = eio_(P.get("reach", 0.0))
+    if rc < 0.02: return
+    c = P.get("count", 0.0); j = int(min(4, max(0, math.floor(c)))); u = min(1.0, max(0.0, c - j)) if c < 5 else 1.0
+    tx, ty = _cr_hover(j)
+    if u < 0.35:
+        px, py = _cr_hover(j - 1) if j > 0 else (700, 700)
+        e = eio_(u / 0.35); tx, ty = px + (tx - px) * e, py + (ty - py) * e - 40 * math.sin(math.pi * e)
+    r = CR_HEADS[j][2]
+    dip = math.exp(-((u - 0.5) / 0.07) ** 2) * (0.25 * r + 6)
+    if P.get("tapt", 0) > 0:
+        ph = (t % 1.1) / 1.1; dip = max(dip, math.exp(-((ph - 0.3) / 0.06) ** 2) * (0.25 * r + 6))
+    ty += dip - 28
+    sx, sy = 700, 700
+    tx, ty = sx + (tx - sx) * rc, sy + (ty - sy) * rc
+    mx, my = (sx + tx) / 2 + 90, min(sy, ty) - 90 * rc          # control point: the arm arcs up and over the row
+    jit = 1.5 * math.sin(t * 10)
+    grey = (98, 100, 106, 255); dk = (26, 28, 32, 255)
+    sc = 0.55 + 0.45 * (ty - 700) / 650                         # nearer = bigger
+    w = int(34 * sc + 10)
+    sc *= 1.45                                                  # hand big enough to read as a hand at phone size
+    wx, wy = tx + 10 * sc, ty - 70 * sc
+    lp = _cr_limb(img, (sx, sy), (mx, my), (wx, wy), 30, w * 1.35, grey, dk)
+    xm, ym, _ = lp[len(lp) // 2]
+    shapes(img, lambda d: [d.arc((xm - 16 + 9 * k, ym - 8 + 5 * k, xm + 14 + 9 * k, ym + 6 + 5 * k), 200, 340, fill=dk, width=2) for k in range(2)], alpha=0.6, blur=0.8)   # a joint crease
+    shapes(img, lambda d: d.ellipse((wx - 40 * sc, wy - 36 * sc, wx + 44 * sc, wy + 30 * sc), fill=dk), blur=2)
+    shapes(img, lambda d: d.ellipse((wx - 34 * sc, wy - 30 * sc, wx + 38 * sc, wy + 24 * sc), fill=grey), blur=2)        # back of the hand
+    shapes(img, lambda d: [d.ellipse((wx - 30 * sc + 18 * sc * k, wy + 6 * sc, wx - 12 * sc + 18 * sc * k, wy + 28 * sc), fill=(82, 84, 90, 255)) for k in range(3)], blur=1)  # curled fingers
+    pts = (wx - 4 * sc, wy + 10 * sc, tx - 8 * sc + jit, ty - 20 * sc, tx + jit, ty + 6)
+    shapes(img, lambda d: d.line(pts, fill=dk, width=int(18 * sc + 6), joint="curve"), blur=1.2)
+    shapes(img, lambda d: d.line(pts, fill=grey, width=int(12 * sc + 4), joint="curve"), blur=0.9)                      # the one long finger
+    shapes(img, lambda d: d.ellipse((tx + jit - 7 * sc - 2, ty - 4, tx + jit + 7 * sc + 2, ty + 10), fill=(126, 120, 124, 255)), blur=0.6)   # nail
+    add_layer(img, lambda d: d.line([(x, y - 0.4 * ww) for x, y, ww in lp[:18]], fill=(255, 170, 120), width=4), 0.22 * warm, blur=3)   # tree light along its top
+
+def _cr_gtap(img, P, t, yb, warm):
+    """The ritual: Grandpa's warm hand, cardigan sleeve, down from the top of frame; one fingertip taps your forehead."""
+    g = eio_(P.get("gtap", 0.0))
+    if g < 0.02: return
+    hx, hy, r = CR_HEADS[4]
+    ph = (t % 1.1) / 1.1; dip = math.exp(-((ph - 0.3) / 0.06) ** 2) * 14 * (g > 0.98)
+    tx, ty = hx + 10, yb - 70 + dip
+    sx, sy = CW + 60, yb - 330                    # from the right edge, close: Grandpa kneeling just out of frame
+    tx, ty = sx + (tx - sx) * g, sy + (ty - sy) * g
+    _cr_limb(img, (sx, sy), ((sx + tx) / 2 + 40, sy - 30), (tx + 60, ty - 80), 120, 80, (92, 78, 60, 255), (40, 32, 26, 255), blur=3)   # cardigan sleeve
+    shapes(img, lambda d: [d.line((tx + 30 + 8 * k, ty - 120, tx + 70 + 8 * k, ty - 96), fill=(60, 50, 40, 255), width=4) for k in range(3)], alpha=0.6, blur=1)  # ribbed cuff
+    shapes(img, lambda d: (d.ellipse((tx - 4, ty - 120, tx + 120, ty - 20), fill=(178, 142, 122, 255)),
+                           [d.line((tx + 40 + 22 * k, ty - 40, tx + 46 + 22 * k, ty - 6), fill=(166, 130, 112, 255), width=20) for k in range(3)],
+                           d.line((tx + 30, ty - 50, tx + 2, ty + 2), fill=(178, 142, 122, 255), width=24)), blur=1)
+    shapes(img, lambda d: d.ellipse((tx - 6, ty - 8, tx + 12, ty + 6), fill=(200, 170, 150, 255)), alpha=0.7, blur=0.6)
+    glow(img, tx + 40, ty - 50, 60, (255, 200, 150), 0.14 * warm)
+
+def sc_cousinrow(P, t):
+    base, lights = _cr_static()
+    img = base.copy()
+    lv = P.get("lamp", 1.0)
+    particles(img, t, "snow", 16, (386, 156, 554, 394), seed=721, col=(180, 190, 230), s=0.35)
+    warm = _cr_lights(img, t, lv, P.get("drop", 0.0), lights)
+    particles(img, t, "dust", 30, (300, 200, 900, 900), seed=722, col=(255, 210, 160), s=0.22)
+    _cr_grandpa(img, P, t, warm)
+    _cr_bags(img, P, t, warm, P.get("still", 0.0))
+    yb = _cr_me(img, P, t, warm)
+    _cr_arm(img, P, t, warm)
+    _cr_gtap(img, P, t, yb, warm)
+    shapes(img, lambda d: d.ellipse((-260, 1420, 520, 1900), fill=(60, 26, 24, 255)), blur=10)      # FG: a bag fold at the lens
+    fog(img, t, 0.006, col=(150, 120, 110), speed=2)
+    if "v" not in _CR_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _CR_CACHE["v"] = np.clip(1 - (((xx - 520) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.25, 1)[..., None]
+    img *= _CR_CACHE["v"]
+    return img
+
+SCENES["cousinrow"] = sc_cousinrow
