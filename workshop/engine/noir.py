@@ -10607,3 +10607,186 @@ def sc_backdoor(P, t):
     return img
 
 SCENES["backdoor"] = sc_backdoor
+
+
+# ------------------------------------------------------------------ barn (2026-12-24 05:29 run, Reel 76 "Last Stall")
+# Grandpa's barn at midnight on Christmas Eve, from where I sit on a hay bale at kid height, looking down the centre aisle. ONE
+# motivated source: a kerosene lantern hanging from the post at the left, warm, flickering. Down the aisle: stall half-doors on the
+# right receding to the LAST STALL at the far end (dark, its top half open). Moonlight leaks between the wall boards in thin blue lines.
+# Left: Grandpa asleep on a hay bale (red plaid coat, cap, white beard, hands folded, chin down). Right: Bessie the cow lying in the
+# straw, her brass bell on a strap round her neck (the PROOF: she's right here, so who's talking from the last stall?).
+# Params: gpa (0..1 memory: Grandpa awake, sitting up, a hand cupped at his mouth doing "Bessie's voice", lantern brighter), hand (0..1
+#   long grey fingers curl over the top of the last stall's half-door), fig (0..1 a long grey face rises over that door, far too
+#   high), smile (0..1 its grin widens), chew (1 = its jaw works slowly, a straw in its mouth), breath (fog from its mouth in the cold),
+#   hook (0..1 glint on Bessie's bell), lamp.
+BN_STALL = (372, 520, 528, 880)     # last stall doorway box (x0, y0, x1, y1); half-door from y 720 down
+BN_LANTERN = (232, 640)
+BN_BELL = (700, 1150)
+_BN_CACHE = {}
+
+def _bn_static():
+    if "s" in _BN_CACHE: return _BN_CACHE
+    img = canvas((16, 14, 14), (30, 24, 20))
+    sx0, sy0, sx1, sy1 = BN_STALL
+    def barn(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 300), (560, 470), (340, 470), (0, 300)], fill=(14, 12, 12, 255))     # roof dark
+        for k in range(1, 7): y = 470 - 470 * (k / 7) ** 1.6; d.line((340 - (340 * (1 - y / 470) ** 0.9), y, 560 + (340 * (1 - y / 470) ** 0.9), y), fill=(24, 19, 17, 255), width=int(4 + 8 * (1 - y / 470)))   # crossbeams
+        d.rectangle((300, 470, 600, 900), fill=(36, 28, 22, 255))                                              # far end wall
+        for k in range(300, 600, 30): d.line((k, 470, k, 900), fill=(28, 22, 18, 255), width=3)
+        d.rectangle((sx0, sy0, sx1, sy1), fill=(4, 4, 6, 255))                                                  # last stall opening (black)
+        d.rectangle((sx0, 720, sx1, sy1), fill=(58, 42, 30, 255))                                               # its half-door
+        d.line((sx0, 720, sx1, sy1), fill=(40, 30, 22, 255), width=8); d.line((sx0, sy1, sx1, 720), fill=(40, 30, 22, 255), width=8)
+        d.rectangle((sx0 - 10, 712, sx1 + 10, 728), fill=(70, 52, 36, 255))                                     # door top rail
+        d.polygon([(0, 300), (300, 470), (300, 900), (0, 1240)], fill=(30, 24, 20, 255))                       # left wall in perspective
+        d.polygon([(CW, 300), (600, 470), (600, 900), (CW, 1240)], fill=(34, 26, 22, 255))                     # right wall: stalls
+        for i, u in enumerate((0.0, 0.35, 0.62, 0.84)):                                                        # stall posts receding
+            x = CW - (CW - 600) * u; ytop = 300 + 170 * u; ybot = 1240 - 340 * u
+            d.line((x, ytop + 60, x, ybot), fill=(22, 16, 14, 255), width=int(26 - 18 * u))
+            hd = (ybot - ytop) * 0.42
+            d.polygon([(x, ybot - hd), (x - (CW - 600) * 0.27 * (1 - u * 0.6), ybot - hd + 40 * (1 - u)), (x - (CW - 600) * 0.27 * (1 - u * 0.6), ybot), (x, ybot)], fill=(52, 38, 28, 255))
+        d.polygon([(0, 1240), (300, 900), (600, 900), (CW, 1240), (CW, CH), (0, CH)], fill=(70, 56, 34, 255))  # straw floor
+        for k in range(160):
+            import random as _r; r = _r.Random(k * 7 + 3)
+            x = r.uniform(0, CW); y = r.uniform(920, CH); L = r.uniform(10, 40); a = r.uniform(-0.6, 0.6)
+            d.line((x, y, x + L * math.cos(a), y + L * math.sin(a)), fill=(120, 96, 52, 255), width=2)
+        d.rectangle((220, 300, 246, 1300), fill=(40, 30, 22, 255))                                              # lantern post
+        d.line((232, 560, 232, BN_LANTERN[1] - 50), fill=(30, 26, 22, 255), width=3)
+    shapes(img, barn, blur=1.2)
+    for x, ya, yb in ((70, 360, 1120), (180, 420, 1000), (700, 420, 1000), (820, 360, 1120)):                 # moonlight between wall boards
+        add_layer(img, lambda d, x=x, ya=ya, yb=yb: d.line((x, ya, x, yb), fill=(110, 140, 220), width=2), 0.10, blur=2.5)
+    _BN_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _BN_CACHE["v"] = np.clip(1 - (((xx - 430) / 700) ** 2 + ((yy - 900) / 950) ** 2), 0.2, 1)[..., None]
+    return _BN_CACHE
+
+def _bn_gpa(img, P, t):
+    a = eio_(P.get("gpa", 0.0))                                   # 0 asleep, 1 awake doing the voice
+    bob = 4 * math.sin(t * 2 * math.pi / 3.6) * (1 - a)           # slow sleeping breath
+    hx, hy = 190, 1010 - 40 * a + bob
+    def body(d):
+        d.rounded_rectangle((20, 1180, 380, 1420), 30, fill=(150, 120, 60, 255))                         # hay bale
+        for k in range(40, 380, 22): d.line((k, 1186, k + 10, 1414), fill=(120, 92, 44, 255), width=2)
+        d.line((20, 1260, 380, 1260), fill=(80, 50, 30, 255), width=4); d.line((20, 1350, 380, 1350), fill=(80, 50, 30, 255), width=4)
+        d.rounded_rectangle((hx - 120, hy + 60, hx + 130, hy + 250), 50, fill=(130, 30, 30, 255))          # red plaid coat
+        for k in range(-100, 130, 40): d.line((hx + k, hy + 64, hx + k, hy + 246), fill=(60, 14, 16, 255), width=6)
+        for k in range(90, 250, 40): d.line((hx - 116, hy + k, hx + 126, hy + k), fill=(60, 14, 16, 255), width=6)
+        d.rounded_rectangle((hx - 110, hy + 230, hx + 150, hy + 300), 30, fill=(46, 52, 70, 255))          # legs
+        d.ellipse((hx - 54, hy - 60 + 30 * (1 - a), hx + 54, hy + 50 + 30 * (1 - a)), fill=(196, 150, 126, 255))   # face (chin down asleep)
+        fy = hy + 30 * (1 - a)
+        d.chord((hx - 50, fy - 10, hx + 50, fy + 70), 0, 180, fill=(222, 222, 226, 255))                  # white beard
+        d.chord((hx - 64, fy - 78, hx + 64, fy - 10), 180, 360, fill=(40, 60, 46, 255))                    # green cap
+        d.rectangle((hx - 70, fy - 30, hx + 30, fy - 18), fill=(34, 50, 38, 255))                          # brim
+        if a < 0.5:
+            for s in (-1, 1): d.arc((hx + s * 22 - 12, fy - 8, hx + s * 22 + 12, fy + 6), 10, 170, fill=(70, 40, 34, 255), width=3)   # shut eyes
+            d.ellipse((hx - 9, fy + 22, hx + 9, fy + 36), fill=(60, 30, 30, 255))                          # mouth open, snoring
+        else:
+            for s in (-1, 1): d.ellipse((hx + s * 22 - 6, fy - 8, hx + s * 22 + 6, fy + 4), fill=(30, 24, 22, 255))
+            d.arc((hx - 18, fy + 14, hx + 18, fy + 36), 20, 160, fill=(70, 30, 30, 255), width=4)          # grin
+    shapes(img, body, blur=1.4)
+    if a < 0.5:                                                                                           # hands folded on his belly
+        shapes(img, lambda d: (d.ellipse((hx - 34, hy + 150, hx + 20, hy + 196), fill=(190, 146, 120, 255)), d.ellipse((hx - 4, hy + 146, hx + 50, hy + 192), fill=(180, 138, 114, 255))), blur=1.2)
+    else:                                                                                                 # hand cupped at his mouth
+        _cr_limb(img, (hx + 90, hy + 110), (hx + 120, hy + 60), (hx + 52, hy + 30), 40, 30, (130, 30, 30, 255), (50, 12, 14, 255), blur=1.4)
+        shapes(img, lambda d: d.ellipse((hx + 30, hy + 6, hx + 76, hy + 56), fill=(190, 146, 120, 255)), blur=1.2)
+
+def _bn_cow(img, P, t):
+    bob = 3 * math.sin(t * 2 * math.pi / 4.2 + 1)
+    def cow(d):
+        d.ellipse((520, 1080 + bob, 920, 1360), fill=(90, 60, 42, 255))                                   # body lying in straw
+        d.ellipse((600, 1120 + bob, 740, 1220), fill=(210, 200, 186, 255))                                # white patch
+        d.ellipse((800, 1180 + bob, 900, 1300), fill=(210, 200, 186, 255))
+        d.polygon([(560, 1090 + bob), (640, 1060 + bob), (660, 1180 + bob), (580, 1200 + bob)], fill=(82, 54, 38, 255))   # neck
+        d.ellipse((520, 950 + bob, 650, 1110 + bob), fill=(96, 64, 46, 255))                              # head
+        d.ellipse((540, 1060 + bob, 640, 1130 + bob), fill=(190, 150, 140, 255))                          # pale muzzle
+        for s in (-1, 1):
+            d.ellipse((585 + s * 26 - 6, 1090 + bob, 585 + s * 26 + 6, 1102 + bob), fill=(60, 36, 34, 255))   # nostrils
+            d.ellipse((585 + s * 56 - 30, 960 + bob, 585 + s * 56 + 20, 990 + bob), fill=(84, 56, 40, 255))   # ears
+            d.arc((585 + s * 34 - 12, 1010 + bob, 585 + s * 34 + 12, 1030 + bob), 10, 170, fill=(30, 20, 16, 255), width=4)  # sleepy eyes
+        d.ellipse((545, 950 + bob, 625, 975 + bob), fill=(220, 214, 200, 255))                            # blaze
+        d.line((600, 1120 + bob, BN_BELL[0], BN_BELL[1] - 40 + bob), fill=(70, 40, 24, 255), width=10)    # bell strap
+    shapes(img, cow, blur=1.4)
+    bx, by = BN_BELL[0], BN_BELL[1] + bob
+    shapes(img, lambda d: (d.polygon([(bx - 26, by - 40), (bx + 26, by - 40), (bx + 40, by + 30), (bx - 40, by + 30)], fill=(186, 140, 64, 255)),
+                           d.ellipse((bx - 8, by + 22, bx + 8, by + 38), fill=(90, 64, 30, 255))), blur=1.0)
+    lp = P.get("lamp", 1.0)
+    glow(img, bx - 12, by - 20, 6, (255, 240, 190), (0.45 + 0.6 * P.get("hook", 0.0)) * lp)
+    glow(img, bx, by, 60, (255, 180, 90), (0.06 + 0.10 * P.get("hook", 0.0)) * lp)
+
+def _bn_thing(img, P, t):
+    sx0, sy0, sx1, sy1 = BN_STALL
+    f = eio_(P.get("fig", 0.0)); hd = eio_(P.get("hand", 0.0))
+    grey, dk = (124, 128, 132, 255), (30, 32, 36, 255)
+    if f > 0.02:                                                                                          # long face rising over the door
+        cx, cy = 450, 720 - 250 * f
+        sm = eio_(P.get("smile", 0.0)); ch = (0.5 + 0.5 * math.sin(t * 2 * math.pi / 1.1)) * P.get("chew", 0.0)
+        def face(d):
+            d.ellipse((cx - 64, cy - 210, cx + 64, cy - 60), fill=grey)                                      # rounded skull
+            d.polygon([(cx - 62, cy - 140), (cx + 62, cy - 140), (cx + 60, cy + 40), (cx + 36, cy + 200 + 8 * ch), (cx - 36, cy + 200 + 8 * ch), (cx - 60, cy + 40)], fill=grey)
+            for s_ in (-1, 1): d.polygon([(cx + s_ * 58, cy + 10), (cx + s_ * 30, cy + 40), (cx + s_ * 34, cy + 120), (cx + s_ * 52, cy + 90)], fill=(92, 96, 102, 255))   # hollow cheeks
+            for s in (-1, 1):
+                d.polygon([(cx + s * 6, cy - 70), (cx + s * 58, cy - 80), (cx + s * 50, cy - 20), (cx + s * 10, cy - 16)], fill=(22, 22, 28, 255))
+                d.ellipse((cx + s * 30 - 12, cy - 66, cx + s * 30 + 12, cy - 42), fill=(4, 4, 6, 255))
+                d.ellipse((cx + s * 30 - 3, cy - 58, cx + s * 30 + 3, cy - 52), fill=(240, 236, 224, 255))   # pinprick eyes, on me
+                d.line((cx + s * 24, cy + 10, cx + s * 50, cy + 120), fill=(76, 78, 84, 255), width=5)
+            w = 22 + 30 * sm; my = cy + 150 + 8 * ch
+            d.arc((cx - w, my - 20 - 20 * sm, cx + w, my + 20 + 10 * sm), 15, 165, fill=(18, 18, 22, 255), width=6)
+            if sm > 0.4:
+                for k in range(-3, 4): d.line((cx + k * w / 4.2, my + 12 + 6 * sm, cx + k * w / 4.2, my + 22 + 8 * sm), fill=(200, 196, 184, 255), width=3)
+            d.line((cx + 10, my + 4, cx + 70, my + 30 + 10 * ch), fill=(176, 146, 70, 255), width=3)             # a straw, chewing
+        shapes(img, face, blur=1.6)
+        img[720:, sx0 - 10:sx1 + 10] = img[720:, sx0 - 10:sx1 + 10]  # (door redrawn below covers the neck)
+    if hd > 0.02 or f > 0.02:                                                                              # fingers curled over the door rail
+        hh = max(hd, f)
+        def fingers(d):
+            for k in range(4):                                                                          # long, bony, knuckled
+                x = 396 + 32 * k; L = 40 + 60 * hh + (8 if k in (1, 2) else 0)
+                d.rounded_rectangle((x - 13, 716 - 10, x + 13, 716 + L), 12, fill=dk)
+                d.rounded_rectangle((x - 11, 716 - 8, x + 11, 716 + L - 2), 10, fill=grey)
+                d.line((x - 8, 716 + L * 0.45, x + 8, 716 + L * 0.45), fill=(80, 84, 90, 255), width=3)   # knuckle crease
+                d.ellipse((x - 9, 716 + L - 18, x + 9, 716 + L - 2), fill=(196, 196, 186, 255))            # pale nails
+            d.ellipse((380, 688, 520, 726), fill=grey)
+        shapes(img, fingers, blur=1.0)
+    b = P.get("breath", 0.0)
+    if b > 0.02 and f > 0.02:
+        pul = 0.6 + 0.4 * math.sin(t * 2 * math.pi / 2.2)
+        glow(img, 450, 720 - 250 * f + 190, 46, (190, 200, 220), 0.25 * b * pul, sy=0.7)
+
+def _bn_door_over(img):
+    sx0, sy0, sx1, sy1 = BN_STALL
+    shapes(img, lambda d: (d.rectangle((sx0, 728, sx1, sy1), fill=(58, 42, 30, 255)),
+                           d.line((sx0, 728, sx1, sy1), fill=(40, 30, 22, 255), width=8), d.line((sx0, sy1, sx1, 728), fill=(40, 30, 22, 255), width=8)), blur=1.0)
+
+def sc_barn(P, t):
+    C = _bn_static()
+    img = C["s"].copy()
+    lamp = P.get("lamp", 1.0)
+    _bn_thing(img, P, t)
+    _bn_door_over(img)
+    if P.get("hand", 0.0) > 0.02 or P.get("fig", 0.0) > 0.02:                                             # fingers stay over the rail
+        _bn_thing(img, dict(hand=max(P.get("hand", 0.0), P.get("fig", 0.0))), t)
+    _bn_cow(img, P, t)
+    _bn_gpa(img, P, t)
+    lx, ly = BN_LANTERN
+    fl = 0.88 + 0.12 * math.sin(t * 8.3) * math.sin(t * 3.1)
+    g = 1.0 + 0.35 * eio_(P.get("gpa", 0.0))
+    shapes(img, lambda d: (d.rectangle((lx - 26, ly - 50, lx + 26, ly + 40), outline=(40, 34, 28, 255), width=5),
+                           d.ellipse((lx - 22, ly - 40, lx + 22, ly + 34), fill=(255, 210, 140, 255)),
+                           d.rectangle((lx - 30, ly + 36, lx + 30, ly + 50), fill=(50, 40, 30, 255)),
+                           d.arc((lx - 20, ly - 80, lx + 20, ly - 40), 180, 360, fill=(40, 34, 28, 255), width=4)), blur=1.0)
+    glow(img, lx, ly - 4, 16, (255, 240, 200), 1.0 * lamp * fl)
+    glow(img, lx, ly, 170, (255, 160, 70), 0.34 * lamp * fl * g)
+    glow(img, lx + 120, ly + 400, 420, (255, 140, 60), 0.12 * lamp * fl * g, sy=1.1)
+    glow(img, 450, 760, 90, (255, 150, 70), 0.04 * lamp * fl)                                               # a little reaches the far door
+    particles(img, t, "dust", 50, (60, 420, 640, 1100), seed=761, col=(255, 210, 150), s=0.28 * lamp)      # hay dust in the lantern light
+    particles(img, t, "dust", 14, (330, 500, 560, 900), seed=762, col=(150, 170, 230), s=0.18)              # moonlit motes down the aisle
+    def fg(d):                                                                                            # my knees in jeans + straw, blurred FG
+        d.ellipse((260, 1450, 560, 1700), fill=(40, 50, 80, 255)); d.ellipse((520, 1460, 820, 1720), fill=(38, 48, 76, 255))
+        for k in range(30):
+            d.line((k * 31, CH, k * 31 + 40, 1520 + (k % 5) * 14), fill=(150, 120, 60, 255), width=4)
+    shapes(img, fg, blur=6.0)
+    add_layer(img, lambda d: d.arc((260, 1450, 820, 1720), 200, 340, fill=(255, 150, 70), width=6), 0.25 * lamp, blur=4)
+    fog(img, t, 0.03, col=(120, 110, 100), speed=4)
+    img *= C["v"]
+    return img
+
+SCENES["barn"] = sc_barn

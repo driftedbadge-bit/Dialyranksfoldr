@@ -190,6 +190,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             o += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1800]) * 0.05) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.14
             for i in range(int(total / 6)):
                 addo(ice_chirp(rng.uniform(0.6, 1.2), rng.uniform(1800, 3200), rng.uniform(120, 260), rng), rng.uniform(1.5, total - 2), rng.uniform(0.012, 0.025))
+        elif kind == "barn":  # (2026-12-24 05:29, scene `barn`) Grandpa's barn at midnight: wind pressing on the board walls (low body,
+            # nothing above ~1 kHz, slow gusts) with a faint whistle through the board gaps (narrow band ~700 Hz, only on gust peaks),
+            # Bessie's slow breaths on the picture's 4.2 s cow-bob clock (out-breath = soft low-passed noise puff 150-600 Hz),
+            # rare straw rustles (band 1.5-4 kHz, very quiet) and the odd low board creak. No broadband hiss.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 1.4 * np.sin(2 * np.pi * 0.021 * t)), 0, 1)
+            o += _bq(rng.standard_normal(n), "lowpass", 300) * (0.45 + 0.55 * gust) * 0.15
+            o += _bq(rng.standard_normal(n), "bandpass", [640, 760]) * np.clip(gust - 0.7, 0, 1) * 0.10
+            ph0 = 4.2 * (0.25 - 1 / (2 * np.pi))
+            for k in range(int(total / 4.2) + 1):
+                at = ph0 + k * 4.2 + 1.4
+                tb = np.arange(int(1.3 * SR)) / SR; eb = np.sin(np.pi * tb / 1.3) ** 2
+                addo(_bq(rng.standard_normal(len(tb)), "bandpass", [150, 600]) * eb, at, 0.05)
+            for i in range(int(total / 5)):
+                tt = np.arange(int(0.35 * SR)) / SR; e = np.sin(np.pi * tt / 0.35) ** 2 * (0.5 + 0.5 * np.sin(tt * 90))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1500, 4000]) * e, rng.uniform(0.5, total - 0.6), 0.012)
+            for i in range(int(total / 9)):
+                tt = np.arange(int(0.6 * SR)) / SR; f = 95 + 25 * np.sin(tt * 7)
+                cr = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.6) * (0.6 + 0.4 * np.sign(np.sin(tt * 2 * np.pi * 38)))
+                addo(_bq(cr, "lowpass", 700), rng.uniform(1, total - 1), 0.035)
         elif kind == "winterwin":  # (2026-12-16 08:45) bedroom by a closed, fogged window on a snowy night: the glass muffles the
             # outside, so the wind is a low pressing body (nothing above ~1 kHz), a soft radiator tick-tick in the room, the odd dry
             # snow grain flicked against the pane (tiny 3-6 kHz ticks, rare and quiet), and one far car hissing by on wet snow
