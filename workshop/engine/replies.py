@@ -75,13 +75,30 @@ def blind_spot(rows=()):
     print(line)
 
 
+def logged_replies():
+    """Comment ids we already answered, from log.md REPLY lines
+    ("... | REPLY | ... comment <id> -> reply <id>"). Windsor's comment cache lags
+    our own replies by hours, so without this a reply posted last run shows as TODO."""
+    import os
+    log = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "log.md")
+    try:
+        txt = open(log, encoding="utf-8").read()
+    except OSError:
+        return set()
+    return set(re.findall(r"\|\s*REPLY\s*\|.*?comment\s+([\w.-]+)\s*->", txt))
+
+
 def main():
     rows = load(sys.argv[1] if len(sys.argv) > 1 else "-")
     blind_spot(rows)
     ours = [r for r in rows if r.get("comment_username") == OWN]
+    logged = logged_replies()
     todo = []
     for r in rows:
         if r.get("comment_username") == OWN:
+            continue
+        if r["comment_id"] in logged:
+            # our reply is logged in log.md but not in the (lagging) comment cache yet
             continue
         cid, parent, ts = r["comment_id"], r.get("comment_parent_id"), r["comment_timestamp"]
         if parent is None:

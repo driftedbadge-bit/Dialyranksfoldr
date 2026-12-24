@@ -1137,3 +1137,6 @@ When title + first comment are found, postpack.py also runs ytmeta.py and prints
 
 ## replies.py honest comment-cache freshness (2026-12-24 21:29 run)
 Windsor's `cache_age.instagram` dates the OLDEST cached day, not the newest row: this run's "14 h old, as of 07:31" comment pull held a visitor comment from 16:31 and our 20:31 first comment on Grandma's Bells, and the old header listed five Reels as "not visible yet" while one of them had an unanswered comment. replies.py now also prints the newest visitor comment time when it is later than the cache_age time, and leaves a Reel out of the "not visible yet" list when any comment on its media id (our first comment included) is in the pull.
+
+## replies.py reads logged replies (2026-12-24 22:29 run)
+Windsor's comment cache lags OUR replies too: the 21:31 reply to @official.korry was not in the 22:29 pull, so replies.py listed that comment as TODO again (a double-reply risk). replies.py now reads log.md `| REPLY |` lines ("comment <id> -> reply <id>") and counts those comment ids as answered. Keep logging every reply in that exact format.
