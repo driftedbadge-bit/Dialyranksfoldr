@@ -1081,3 +1081,16 @@ HOLD CHECK used `full[-10:]` (stories.py file order), so a Reel written early bu
 - New sfx `bells3`: a strap of sleigh bells shaken in a 3-shake rhythm on the picture's clock (noir.GB_RING 0.25/0.55/1.15 s per
   2.0 s, shot-local), three bell sizes (modal synthesis), low-passed 5 kHz (heard through the glass) + CC0 leather creak. Spectrogram:
   bell partials show as short lines at 2-5 kHz, no hiss block. SCENE_AMB backdoor = winterwin.
+
+## Barn scene + barn amb (2026-12-24 05:29 run, Reel 76 Last Stall)
+- New noir scene `barn`: Grandpa's barn aisle at midnight from a hay bale at kid height. One light = the kerosene lantern on the left
+  post (brighter in memory shots via gpa). Left: Grandpa on the hay bale (gpa 0 = asleep, chin down, hands folded, slow breath; gpa 1 =
+  awake, hand cupped at his mouth doing the animal voice). Right: Bessie the cow lying in the straw, brass bell on her neck (hook = glint
+  on the bell = proof she's right here). Far end: the LAST STALL (BN_STALL), black top half over a cross-braced half-door. hand = long
+  bony grey fingers curl over the door rail (bigger + knuckle creases + pale nails after stills round 1: the first version was unreadable
+  at phone size); fig/smile/chew/breath = a long grey face with a rounded skull rises over the door, chewing a straw. The door is redrawn
+  over the face's neck, then the fingers again on top. Static barn cached: 32.6 s Reel renders in ~2.5 min.
+- Lesson (hook framing): hookframe.py passed at cy 0.52 but in the render the card's second line sat ON the fingers. Check the frame-0
+  still from the render sheet, not only hookframe's numbers; cy 0.43 fixed it (card 0.01 overlap).
+- New amb `barn` in sound.py: low wind on the boards with a narrow ~700 Hz gap whistle only on gust peaks, Bessie's breaths on the
+  picture's 4.2 s bob clock, rare quiet straw rustles (1.5-4 kHz), low board creaks (<700 Hz). SCENE_AMB barn -> barn.

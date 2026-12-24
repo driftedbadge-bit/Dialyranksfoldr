@@ -2255,7 +2255,7 @@ LASTSTALL = dict(
     outro="Comment wake grandpa, or answer it. Follow for Part 2.",
     shots=[
         dict(scene="barn", hook="Don't answer it. Grandpa's asleep, but the empty stall knows your name.", card="GRANDPA'S ASLEEP. WHO'S TALKING?",
-             cam=[1.3, 1.34, 0.5, 0.52], keep=BN_KEEP, p=dict(hand=1, hook=1)),
+             cam=[1.3, 1.34, 0.5, 0.43], keep=BN_KEEP, p=dict(hand=1, hook=1)),
         dict(scene="barn", text="Grandpa swears the animals talk at midnight on Christmas Eve.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(gpa=1)),
         dict(scene="barn", text="So every year, he does Bessie's voice.", cam=[1.45, 1.55, 0.27, 0.68], p=dict(gpa=1)),
         dict(scene="barn", text="Tonight, he fell asleep first.", cam=[1.15, 1.22, 0.36, 0.64], p=dict(gpa=[1.0, 0.0])),
@@ -2263,7 +2263,7 @@ LASTSTALL = dict(
         dict(scene="barn", text="At midnight, something said my name... from the last stall.", cam=[1.6, 1.85, 0.5, 0.4], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(hand=1, fig=[0.0, 1.0], smile=[0.0, 1.0], chew=1, lamp=0.9)),
         dict(scene="barn", say="Merry Christmas, kiddo. Come closer.", voice="grandpa", cam=[1.9, 2.0, 0.5, 0.34], fx=["red"], p=dict(hand=1, fig=1, smile=1, chew=1, breath=1, lamp=0.9)),
-        dict(scene="barn", text="Do I wake Grandpa... or answer it?", cam=[1.3, 1.34, 0.5, 0.52], keep=BN_KEEP, fx=["red"], p=dict(hand=1, fig=1, smile=1, chew=1, breath=1, hook=1, lamp=0.9), hold=0.4),
+        dict(scene="barn", text="Do I wake Grandpa... or answer it?", cam=[1.3, 1.34, 0.5, 0.43], keep=BN_KEEP, fx=["red"], p=dict(hand=1, fig=1, smile=1, chew=1, breath=1, hook=1, lamp=0.9), hold=0.4),
     ])
 
 STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL]
