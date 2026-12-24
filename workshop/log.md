@@ -1846,3 +1846,5 @@
 - ENGINE: replies.py treats comment ids in log.md REPLY lines as answered (the comment cache lags our own replies, so last run's reply showed as TODO = double-reply risk). README section.
 - Trend scan (trends.md 22:40): no new early premise.
 - Pending Instagram (backlog 3 rendered): 1) videos/74-back-row-part1.mp4 Dec 24 23:31 slot. 2) videos/76-last-stall-part1.mp4 Dec 25 02:31. 3) videos/77-five-oclock-part1.mp4 Dec 25 05:31 (Christmas morning). Run python3 engine/postpack.py <slug>. Dec 25 08:31 open (build when backlog <= 2, aim 28-33 s). Next Story: first run after 04:00 UTC (6 PM HST).
+- 2026-12-24 23:31 UTC | Instagram | REEL | Back Row Part 1 | videos/74-back-row-part1.mp4 raw@54b8a46 | media 18132555530298900, is_ai_generated false, thumb_offset 1500 | first comment 18124380626083631
+- 2026-12-24 23:33 UTC | YouTube | UPLOAD | Back Row Part 1 | L0k7YZQTArQ public cat 24
