@@ -1814,3 +1814,5 @@
 - ENGINE: stairtop figure's back now reads as a back (angular shoulder blades, flat dim vertebrae, ears + swaying hair strands + crown seam on the back of the head), fixing the #77 QA nit "faceless front before the head-turn". Stills re-rendered, hookframe OK. README section.
 - Trend scan (trends.md 19:40): no new early premise (TikTok "The Knock" Christmas short confirms the knock lane).
 - Pending Instagram (backlog 3 rendered): 1) videos/75-grandmas-bells-part1.mp4 Dec 24 20:31 slot. 2) videos/74-back-row-part1.mp4 Dec 24 23:31 slot. 3) videos/76-last-stall-part1.mp4 Dec 25 02:31 (run python3 engine/postpack.py <slug>). Dec 25 05:31 = #77 Five O'Clock (prepped; render `ONLY=77-five-oclock PART=1 python3 engine/run.py out` after the 20:31 post, then hearcheck). Dec 25 08:31 open. Next Story: first run after 04:00 UTC (6 PM HST).
+- 2026-12-24 20:31 UTC | Instagram | REEL | Grandma's Bells Part 1 | videos/75-grandmas-bells-part1.mp4 raw@18c4a3e | media 17907508479371742, is_ai_generated false, thumb_offset 1500 | first comment 18123724060772607
+- 2026-12-24 20:33 UTC | YouTube | UPLOAD | Grandma's Bells Part 1 | gSKJo0n2-pE public cat 24
