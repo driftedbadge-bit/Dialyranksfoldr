@@ -10880,8 +10880,11 @@ def _st_fig(img, P, t):
     def body(d):
         d.polygon([(fx - 110, fb), (fx - 70, fb - 250), (fx - 36, fb - 360), (fx + 40, fb - 360), (fx + 80, fb - 250), (fx + 120, fb)], fill=dk)   # hunched back
         for k in range(7):                                                                                   # spine bumps
-            y = fb - 340 + k * 40; w_ = 7 - k * 0.5; d.ellipse((fx - w_, y - 6, fx + w_ + 2, y + 6), fill=(128, 130, 138, 255))   # knobbly vertebrae
-        for sd in (-1, 1): d.ellipse((fx + sd * 44 - 26, fb - 330, fx + sd * 44 + 26, fb - 250), fill=(54, 56, 62, 255))     # shoulder blades
+            y = fb - 340 + k * 40 + (3 if k % 2 else -2); w_ = 15 - k * 1.2                                  # knobbly vertebrae: wide flat ridges, not round 'buttons'
+            d.polygon([(fx - w_, y), (fx + 1, y - 7), (fx + w_ + 2, y), (fx + 1, y + 6)], fill=(88, 90, 98, 255))
+        for sd in (-1, 1):                                                                                   # shoulder blades: angular wings pointing in, so the hunch reads as a BACK
+            d.polygon([(fx + sd * 18, fb - 338), (fx + sd * 78, fb - 326), (fx + sd * 62, fb - 248), (fx + sd * 26, fb - 290)], fill=(56, 58, 64, 255))
+            d.line((fx + sd * 20, fb - 336, fx + sd * 60, fb - 252), fill=(34, 36, 40, 255), width=3)
         for sd in (-1, 1):                                                                                   # elbows working out to the sides
             ex = fx + sd * (130 + 30 * work); ey = fb - 220 - 40 * work
             d.line((fx + sd * 50, fb - 320, ex, ey), fill=dk, width=26); d.line((ex, ey, fx + sd * 40, fb - 120), fill=dk, width=22)
@@ -10898,7 +10901,11 @@ def _st_fig(img, P, t):
             if sm > 0.4:
                 for k in range(-3, 4): d.line((hx + k * w / 4.2, hy + 36 + 3 * sm, hx + k * w / 4.2, hy + 44 + 4 * sm), fill=(200, 196, 184, 255), width=3)
         else:
-            d.arc((hx - 40, hy - 40, hx + 40, hy + 50), 200, 340, fill=(90, 92, 100, 255), width=3)        # skull ridge from behind
+            for sd in (-1, 1): d.ellipse((hx + sd * 50 - 10, hy - 14, hx + sd * 50 + 8, hy + 18), fill=(62, 64, 70, 255))   # ears, from behind
+            for k in range(-5, 6):                                                                           # lank strands hanging from under the crown: the BACK of a head
+                x0 = hx + k * 8.5; sway = 3 * math.sin(t * 0.9 + k)
+                d.line((x0, hy - 44, x0 + k * 1.5 + sway, hy + 58 + 10 * (1 - abs(k) / 5)), fill=(30, 30, 34, 255), width=4)
+            d.line((hx - 46, hy - 46, hx + 46, hy - 46), fill=(170, 140, 50, 255), width=4)                     # crown's glued seam at the back
     shapes(img, body, alpha=s, blur=1.5)
     glow(img, hx + 50, hy, 70, (255, 160, 100), 0.10 * s * P.get("lamp", 1.0))                               # tree light on its cheek
     if P.get("rip", 0.0) > 0.02:
