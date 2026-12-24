@@ -65,6 +65,15 @@ def main():
         fresh = {r.get("media_id"): r for r in rows(extra)}
         ig = [dict(r, **fresh.pop(r.get("media_id"))) if r.get("media_id") in fresh else r for r in ig] + list(fresh.values())
     now = _dt.datetime.now(_dt.timezone.utc)
+    # 2026-12-24 13:29: say how old the Instagram numbers are, so a cached pull is never read as "views stalled"
+    try:
+        ca = (json.load(open(sys.argv[1])).get("cache_age") or {}).get("instagram")
+    except Exception:
+        ca = None
+    if ca:
+        asof = (now - _dt.timedelta(seconds=ca)).strftime("%H:%M")
+        print(f"IG cache age {ca/60:.0f} min: numbers as of ~{asof} UTC"
+              + ("  (CACHED: treat unchanged views as no new data)" if ca >= 2700 else ""))
 
     def age_h(ts):
         try:

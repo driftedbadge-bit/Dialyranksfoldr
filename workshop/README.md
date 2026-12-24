@@ -1110,3 +1110,6 @@ board.py only compares Reels after 24 h, so a read like "Scoot Over 22 v at 1 h"
 
 ## board.py reach-lag guard (2026-12-24 12:29 run)
 Instagram Insights fills media_reach hours after media_views (Head Count at 1 h: 123 views, reach 7), so views/reach printed "replay 17.57" at the top of the board. A views/reach ratio over 3 is now shown as `lag` and left out of the replay median; real replay ratios sit around 1.0-1.5.
+
+## board.py cache-age header (2026-12-24 13:29 run)
+board.py's first line now reads the pull's `cache_age.instagram` and prints `IG cache age N min: numbers as of ~HH:MM UTC`, plus `(CACHED: ...)` at 45 min+. Windsor's IG cache on our plan is often ~1 h old and cannot be force-refreshed, so log the young-Reel numbers with that "as of" time, never as the run time.
