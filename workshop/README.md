@@ -1119,3 +1119,6 @@ board.py's first line now reads the pull's `cache_age.instagram` and prints `IG 
 
 ## replies.py comment-cache blind spot (2026-12-24 15:29 run)
 Windsor's Instagram COMMENT cache is often far older than the media cache (8 h this run vs 3 h). replies.py now prints its first line as `IG comment cache N h old: comments as of ~HH:MM UTC` and, at 45 min+, lists the Reels (from log.md IG REEL lines) posted after that time: "all answered" does NOT cover them yet. board.py and replies.py exit quietly when piped into head (SIGPIPE).
+
+## board.py length buckets (2026-12-24 16:29 run)
+board.py prints `by length (24 h+, after rules)`: median views, average seconds and hold % for Reels <=33 s, 34-40 s and >40 s (posted after the research rules). Hold % alone flatters short Reels, so read views + avg seconds too. First read: <=33 s n=7 median 423 views / 12.1 s / 38%; 34-40 s n=25 193 / 11.7 s / 33%; >40 s n=17 159 / 14.0 s / 30%. Short Reels keep the same seconds and win on views: aim new Part 1s at 28-33 s (about 75-90 words).

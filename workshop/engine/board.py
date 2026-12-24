@@ -123,6 +123,18 @@ def main():
         print(f"before research rules: hold {f(old,'hold'):.1f}% replay {f(old,'rep'):.2f} (n={len(old)}) | "
               f"after: hold {f(new,'hold'):.1f}% replay {f(new,'rep'):.2f} (n={len(new)})")
 
+    # 2026-12-24 16:29: research question "do shorter Reels lift watch?" - hold % alone flatters short Reels
+    # (same seconds = higher %), so print views + avg seconds + hold per length bucket, after research rules only.
+    buckets = [("<=33 s", 0, 33.5), ("34-40 s", 33.5, 40.5), (">40 s", 40.5, 999)]
+    parts = []
+    for name, lo, hi in buckets:
+        b = [t for t in new if t["L"] and lo <= t["L"] < hi]
+        if b:
+            md = lambda k: statistics.median([x[k] for x in b])
+            parts.append(f"{name}: n={len(b)} views {md('views'):.0f} avg {md('avg'):.1f} s hold {md('hold'):.0f}%")
+    if parts:
+        print("by length (24 h+, after rules): " + " | ".join(parts))
+
     last10 = sorted(ripe, key=lambda t: t["ts"])[-10:]
     if last10:
         med = statistics.median([t["views"] for t in last10])
