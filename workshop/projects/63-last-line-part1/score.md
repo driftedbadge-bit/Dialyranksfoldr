@@ -45,3 +45,6 @@ Stills: 3 rounds. Fixed: poem lines drifting in reverse order; finger read as a 
 finger; Dad's torso read as a box -> shoulders, neck, undershirt V, arms on the armrests; hook card covered Dad's face -> cam cy 0.52
 (hookframe card 0.16 / below 0.64 / loop 0.091 OK); thin rim lines read as wires -> soft glow. hearcheck 100%.
 Note for the next Reels: YouTube July 2026 "inauthentic content" = vary the hook formula; this is the 2nd only-knows in a row max.
+
+## 2026-12-24 01:29 re-render: hook swap
+Hook -> dont-asleep-but "Don't look under your bed. Dad's asleep, but his poem keeps going." 85.6 STRONG (was only-knows 77.8; IG hold by formula: dont-asleep-but 38.0 % n=7 vs only-knows 29.6 % n=4). Card unchanged (DAD'S ASLEEP. WHO'S READING?). DRY voice OK (76 words), hearcheck 100%, eyescheck 100%, check_animation nothing broken (19 shots avg 1.89 s, -14.4 LUFS, peak -0.5 dB), sting at 19.5 s = 54%, hush -28.9 dB, spectrogram speech-shaped. 35.9 s, 13.5 MB after prepost --fix.

@@ -127,8 +127,22 @@ def hold_check(full, agg, min_n=3, gap=5.0):
     best_f = max(proven, key=proven.get)
     flags = []
     print(f"\nHOLD CHECK (upcoming Reels vs best proven formula '{best_f}' {proven[best_f]:.1f} %):")
-    for slug, part, hook, _, _ in full[-10:]:  # only the recent tail; old stories may sit under other file names
-        if f"videos/{slug}-part{part}.mp4" in posted:
+    # 2026-12-24 01:29: was full[-10:] (file order), so Reels written earlier but posted later (#63 Last Line, #64 Spider
+    # Fingers sat above #65-74 in stories.py) were never checked and #63 nearly shipped with the weak only-knows hook.
+    # Now: every story whose rendered file exists in videos/ and is not in youtube_queue.md, plus the recent tail (prepped).
+    vids = os.path.join(os.path.dirname(__file__), "..", "..", "videos")
+    tail = set(id(r) for r in full[-10:])
+    lp = os.path.join(os.path.dirname(__file__), "..", "log.md")
+    shelved = [ln for ln in open(lp)] if os.path.exists(lp) else []
+    for row in full:
+        slug, part, hook = row[0], row[1], row[2]
+        rel = f"videos/{slug}-part{part}.mp4"
+        if rel in posted:
+            continue
+        if id(row) not in tail and not os.path.exists(os.path.join(vids, f"{slug}-part{part}.mp4")):
+            continue
+        num = slug.split("-")[0]
+        if any("SHELVED" in ln and (re.search(rf"#{num}\b", ln) or f"{slug}-part" in ln) for ln in shelved):
             continue
         f = formula(hook)
         mine = proven.get(f)

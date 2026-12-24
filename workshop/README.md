@@ -1068,3 +1068,6 @@ Reusable for any woods / walk-home / sled story; the POV-down-your-own-legs fram
 - New sfx `shoulder_sq` (CC0 cloth grab + pitched-down soft impact on the SL_TAP clock), new amb `church` (still hall air, far CC0 pew
   creaks, coat rustles; no singing/organ = no music). SCENE_AMB pew -> church.
 - Hearcheck lesson: "We're the back row" was heard as "with a back row" (contraction + "the" smear) -> reword to plain words.
+
+## hookvariety HOLD CHECK covers every unposted render (2026-12-24 01:29 run)
+HOLD CHECK used `full[-10:]` (stories.py file order), so a Reel written early but posted late (#63 Last Line) was never checked and nearly shipped with the weak only-knows hook. It now checks every story whose videos/<slug>-partN.mp4 exists and is not in youtube_queue.md (plus the prepped tail), skipping log.md "#NN ... SHELVED". Run `python3 engine/hookvariety.py` in every in-between run: a WEAK HOLD on a rendered Reel = score a dont-asleep-but alternate (75+), swap the `hook=` and re-render (~5 min) before its slot.
