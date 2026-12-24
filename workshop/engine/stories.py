@@ -1935,7 +1935,7 @@ LASTLINE = dict(
     choice=(("LET IT TAP", "tap"), ("WAKE DAD", "wake")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment let it tap, or wake Dad. Follow for Part 2.",
     shots=[
-        dict(scene="bedtimebook", hook="Only Dad reads me this poem. He's asleep.", card="DAD'S ASLEEP. WHO'S READING?",
+        dict(scene="bedtimebook", hook="Don't look under your bed. Dad's asleep, but his poem keeps going.", card="DAD'S ASLEEP. WHO'S READING?",
              cam=[1.3, 1.38, 0.6, 0.52], keep=BB_KEEP, p=dict(words=1, line=1)),
         dict(scene="bedtimebook", text="Every Christmas Eve, on the last line, Dad taps my nose twice.", cam=[1.5, 1.65, 0.68, 0.5], sfx=["nosetap2"], p=dict()),
         dict(scene="bedtimebook", text="Two forty. It starts again... under my bed.", cam=[1.35, 1.45, 0.6, 0.56], sfx=["snore"], p=dict(words=[0, 1], line=0, lamp=0.92)),
@@ -1949,6 +1949,7 @@ LASTLINE = dict(
         dict(scene="bedtimebook", text="Let it tap... or wake Dad?", cam=[1.3, 1.36, 0.6, 0.52], keep=BB_KEEP, fx=["red"], p=dict(words=1, line=1, finger=0.42), hold=0.4),
     ])
 
+# 2026-12-24 01:29 run: Last Line hook swapped only-knows (77.8, IG hold 29.6 %) -> dont-asleep-but 85.6 (IG hold 38.0 %, best proven).
 # Reel 64 - Spider Fingers (2026-12-23 07:29 run): Christmas-morning seasonal, post Dec 25 UTC. Grandma's ritual: on Christmas
 # morning she walks two fingers up your arm like a spider = "Santa came". She's asleep on an air mattress on your floor, both hands
 # folded on her chest; two grey fingers walk up your arm anyway. Hook formula dont-asleep-but (best hold 38 %), 85.6 STRONG.
