@@ -1134,3 +1134,6 @@ QA nit fixed: before its head-turn the seated figure's back read as a faceless F
 
 ## postpack.py prints the full package (2026-12-24 20:29 run)
 When title + first comment are found, postpack.py also runs ytmeta.py and prints its JSON (pass those fields straight to youtube_upload_video) and an `AFTER POSTING: python3 engine/postlog.py ...` line with the slug, a Title Part K guess and the commit sha filled in; only the ids and --when are left. One tool -> Instagram post, first comment, YouTube upload, log rows.
+
+## replies.py honest comment-cache freshness (2026-12-24 21:29 run)
+Windsor's `cache_age.instagram` dates the OLDEST cached day, not the newest row: this run's "14 h old, as of 07:31" comment pull held a visitor comment from 16:31 and our 20:31 first comment on Grandma's Bells, and the old header listed five Reels as "not visible yet" while one of them had an unanswered comment. replies.py now also prints the newest visitor comment time when it is later than the cache_age time, and leaves a Reel out of the "not visible yet" list when any comment on its media id (our first comment included) is in the pull.

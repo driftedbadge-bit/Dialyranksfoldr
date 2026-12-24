@@ -31,7 +31,7 @@ def load(path):
     return d.get("data", d) if isinstance(d, dict) else d
 
 
-def blind_spot():
+def blind_spot(rows=()):
     """Windsor's IG comment cache can be many hours old (no on-request refresh on
     our plan). Say how old it is and which Reels (from log.md) went out after it,
     so "all answered" is never read as "nobody commented on the new Reels"."""
@@ -40,12 +40,29 @@ def blind_spot():
     import datetime as dt, os
     now = dt.datetime.now(dt.timezone.utc)
     asof = now - dt.timedelta(seconds=CACHE_AGE)
+    # cache_age dates the OLDEST cached day, not the newest row: comments newer than
+    # that "as of" time do show up (12-24 21:29: a 16:31 comment in a "07:30" cache).
+    # The newest comment we can see is the honest floor for freshness.
+    newest = None
+    for r in rows:
+        try:
+            t = dt.datetime.strptime(r["comment_timestamp"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
+        except (KeyError, ValueError, TypeError):
+            continue
+        if r.get("comment_username") != OWN and (newest is None or t > newest):
+            newest = t
+    seen_media = {r.get("media_id") for r in rows}
     line = f"IG comment cache {CACHE_AGE/3600:.1f} h old: comments as of ~{asof:%H:%M} UTC"
+    if newest and newest > asof:
+        line += f" (but newest visitor comment is {newest:%H:%M} UTC, so it is fresher than cache_age says)"
     log = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "log.md")
     blind = []
     try:
         for l in open(log, encoding="utf-8"):
             m = re.match(r"- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC \| Instagram \| REEL \| ([^|]+)\|", l)
+            mid = re.search(r"media (\d{15,})", l)
+            if m and mid and mid.group(1) in seen_media:
+                continue  # its comments are in this pull, so it is not blind
             if m:
                 t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
                 if t > asof:
@@ -60,7 +77,7 @@ def blind_spot():
 
 def main():
     rows = load(sys.argv[1] if len(sys.argv) > 1 else "-")
-    blind_spot()
+    blind_spot(rows)
     ours = [r for r in rows if r.get("comment_username") == OWN]
     todo = []
     for r in rows:
