@@ -275,6 +275,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if kn is not None: addo(_bq(_pitch(kn, -2), "lowpass", 1500), at, 0.035)
                 at += rng.uniform(3.5, 7.0)
             o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "church":  # (2026-12-24 00:29, Reel 74 Back Row) the back pew of a dark church at a candlelight service: big
+            # still room air (low rumble under ~220 Hz + a very soft 300-900 Hz hall wash), now and then a far pew creak (CC0 creak pitched
+            # down, band-limited, quiet) and a coat rustle a few seats away (CC0 cloth, low-passed). No singing, no organ (no music).
+            o += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.8 + _bq(rng.standard_normal(n), "bandpass", [300, 900]) * 0.10) * 0.14
+            for k in range(int(total / 4.2)):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -5)[:int(0.6 * SR)], "bandpass", [200, 1400]), 1.5 + k * 4.2 + rng.uniform(-0.8, 0.8), 0.022)
+            for k in range(int(total / 3.1)):
+                cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                if cl is not None: addo(_bq(cl, "lowpass", 1800), 0.8 + k * 3.1 + rng.uniform(-0.6, 0.6), 0.018)
         elif kind == "snowpath":  # (2026-12-23 23:29, Reel 73 Still On?) a sled pulled through still pine woods at night: soft low wind
             # in the trees (nothing above ~1.4 kHz), the sled runners' low hush on packed snow, and Dad's boots crunching on noir.SL_STEP
             # (0.55 s, the same global clock as the picture's walk bob) using recorded CC0 snow footsteps, quiet, low-passed (he's ahead).
@@ -998,6 +1008,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, tc in enumerate((0.55, 1.76, 2.97)):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: add(_bq(_pitch(cr, -3 - j)[:int(0.45 * SR)], "bandpass", [250, 2200]), at + tc, 0.16 * float(np.exp(-0.55 * tc)))
+        elif name == "shoulder_sq":   # 2026-12-24 Reel 74 Back Row: fingers squeezing a wool coat shoulder twice every 1.2 s on the picture's
+            # clock (noir.SL_TAP = 0.30 / 0.62 s, shot-local, the same as noir._pw_arm / _pw_mtap): a short CC0 cloth grab (band 300-2200 Hz,
+            # 0.16 s) + a soft low CC0 impact pitched down (the press), kept under the narration.
+            c = 0.0
+            while c < max(dur - 0.25, 0.3):
+                for t0 in (0.30, 0.62):
+                    if c + t0 >= dur: break
+                    cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                    if cl is not None: add(_bq(cl[:int(0.16 * SR)], "bandpass", [300, 2200]), at + c + t0 - 0.05, 0.30)
+                    im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                    if im is not None: add(_bq(_pitch(im, -3), "lowpass", 1200)[:int(0.14 * SR)], at + c + t0 - 0.01, 0.20)
+                c += 1.2
         elif name == "boot_tapt":   # 2026-12-23 Reel 73 Still On?: two fingertip taps on a rubber snow boot every 1.2 s, on the picture's
             # clock (noir.SL_TAP = 0.30 / 0.62 s inside each shot-local 1.2 s cycle): a CC0 soft impact pitched up (+4 st, the hollow rubber toe),
             # low-passed 2.4 kHz, plus a tiny low knock body; kept under the narration.

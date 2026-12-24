@@ -2199,4 +2199,28 @@ SLED = dict(
         dict(scene="sledpath", text="Do I jump off... or stay on?", cam=[1.3, 1.34, 0.47, 0.58], keep=SL_KEEP, fx=["red"], sfx=["boot_tapt"], p=dict(reach=1, tap=1, grab=1, still=1, lamp=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED]
+# 74 Back Row, Part 1 (2026-12-24 00:29 run, fresh Part 1, CHRISTMAS EVE, NEW location: the back pew at a candlelight service).
+# Mom's ritual: when the lights go out for the last carol, she squeezes my shoulder twice ("I'm here"). Tonight she's holding her
+# candle AND the songbook, BOTH hands IN frame (proof). Two cold squeezes anyway... FLASH: a grey face rises behind the pew back.
+# Mom, not turning: "Don't turn around. We're the back row." (nobody can be behind us). Vote TURN AROUND / KEEP SINGING.
+# Hook dont-other 85.6 (formula rotation: last were timestamp/dont-asleep-but x2/only-knows). New scene `pew` (the candles = the
+# one light), new sfx `shoulder_sq`, new amb `church`.
+PW_KEEP = (180, 420, 760, 1120)    # Mom's face + candle + songbook, my face + the grey hand on my shoulder
+BACKROW = dict(
+    slug="74-back-row", part=1, style="noir", title="Back Row", series="BACK ROW, PART 1", amb="church", amb_map=True, end=3.0,
+    choice=(("TURN AROUND", "turn"), ("KEEP SINGING", "sing")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment turn around, or keep singing. Follow for Part 2.",
+    shots=[
+        dict(scene="pew", hook="Don't turn around. Mom's singing, but something's squeezing your shoulder.", card="SHE'S SINGING. WHO'S SQUEEZING?",
+             cam=[1.3, 1.34, 0.5, 0.52], keep=PW_KEEP, sfx=["shoulder_sq"], p=dict(reach=1, sq=1)),
+        dict(scene="pew", text="Christmas Eve, the candlelight service. Back row.", cam=[1.02, 1.1, 0.5, 0.5], p=dict()),
+        dict(scene="pew", text="When the lights go out, Mom squeezes my shoulder twice.", cam=[1.45, 1.55, 0.5, 0.52], sfx=["shoulder_sq"], p=dict(mtap=[0.0, 1.0])),
+        dict(scene="pew", text="Tonight she's holding her candle and songbook. Both hands.", cam=[1.8, 1.9, 0.3, 0.5], p=dict()),
+        dict(scene="pew", text="Two cold squeezes... and behind me, a grey face.", cam=[1.6, 1.75, 0.6, 0.42], flash=True, fx=["shake"], sfx=["shoulder_sq", "sting"],
+             p=dict(reach=[0.0, 0.7], sq=1, face=[0.35, 1.0], drop=[0, 1], lamp=0.9)),
+        dict(scene="pew", say="Don't turn around. There's no row behind us.", voice="mom", cam=[1.9, 2.0, 0.3, 0.4], fx=["red"], p=dict(reach=1, face=1, whisper=[0.0, 1.0], look=1, still=1, drop=1, lamp=0.9)),
+        dict(scene="pew", text="Its hand is still on my shoulder.", cam=[1.9, 2.0, 0.76, 0.5], fx=["red"], sfx=["shoulder_sq"], p=dict(reach=1, sq=1, face=1, whisper=1, look=1, still=1, drop=1, lamp=0.9)),
+        dict(scene="pew", text="Do I turn around... or keep singing?", cam=[1.3, 1.34, 0.5, 0.52], keep=PW_KEEP, fx=["red"], sfx=["shoulder_sq"], p=dict(reach=1, sq=1, face=1, whisper=1, still=1, drop=1, lamp=0.9), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW]

@@ -10188,3 +10188,236 @@ def sc_sledpath(P, t):
     return img
 
 SCENES["sledpath"] = sc_sledpath
+
+# ------------------------------------------------------------------ pew (2026-12-24 00:29 run, Reel 74 "Back Row")
+# Christmas Eve candlelight service, seen from the pew in front of us, looking back: Mom (left) and me (right) in the BACK ROW, each
+# holding a small white candle with a paper drip guard (the ONE motivated source: warm, low, from under our faces). Behind the pew
+# back: the dark back wall, tall wooden doors, a high arched window with blue night in it, two far neighbours' candles at the edges.
+# FG = the blurred top rail + hymnal rack of the pew in front. Mom sings, candle in her right hand and the open songbook in her left
+# (BOTH hands IN frame = the proof). Something stands behind the back row and lays its hand on my shoulder.
+# Params: mtap (0..1 the ritual: Mom's left arm round me, her hand squeezing my near shoulder twice per 1.2 s cycle; hides the book),
+#   reach (0..1 a long grey arm over the pew back onto my far shoulder), sq (1 = its fingers squeeze twice per 1.2 s cycle at SL_TAP,
+#   shot-local; sound shoulder_sq uses the same clock), face (0..1 a gaunt grey face rises behind the pew back between us), drop (0..1
+#   the far neighbours' candles go out), whisper (Mom stops singing, eyes slide to me), look (my eyes slide toward Mom), still (my
+#   breathing stops), lamp.
+PW_MOM = (262, 520)
+PW_ME = (640, 700)
+PW_RAIL = 812          # top of our pew back
+_PW_CACHE = {}
+
+def _pw_static():
+    if "s" in _PW_CACHE: return _PW_CACHE
+    img = canvas((10, 9, 14), (22, 18, 20))
+    def wall(d):
+        for k in range(9):                                                                                    # wainscot boards
+            d.line((k * 110 - 20, 880, k * 110 - 20, 1500), fill=(26, 20, 18, 255), width=4)
+        d.rectangle((0, 860, CW, 880), fill=(30, 24, 22, 255))
+        d.rectangle((300, 140, 600, 900), fill=(30, 22, 18, 255))                                            # tall double doors
+        d.line((450, 140, 450, 900), fill=(14, 10, 10, 255), width=6)
+        for x0 in (320, 470):
+            d.rectangle((x0, 180, x0 + 110, 480), outline=(18, 14, 12, 255), width=6)
+            d.rectangle((x0, 540, x0 + 110, 860), outline=(18, 14, 12, 255), width=6)
+        d.chord((300, 40, 600, 260), 180, 360, fill=(30, 22, 18, 255))
+        d.chord((40, 60, 220, 240), 180, 360, fill=(20, 28, 52, 255))                                        # high arched window
+        d.rectangle((40, 150, 220, 420), fill=(20, 28, 52, 255))
+        d.line((130, 60, 130, 420), fill=(8, 8, 12, 255), width=8); d.line((40, 270, 220, 270), fill=(8, 8, 12, 255), width=8)
+        d.rectangle((700, 120, 900, 420), fill=(16, 14, 16, 255))                                            # a hymn board
+        for k in range(3): d.rectangle((730, 160 + 80 * k, 870, 210 + 80 * k), fill=(40, 34, 30, 255))
+    shapes(img, wall, blur=3.0)
+    glow(img, 130, 240, 120, (90, 120, 200), 0.10, sy=1.6)                                                   # blue night in the window
+    def pewback(d):
+        d.rectangle((0, PW_RAIL, CW, 1420), fill=(52, 30, 18, 255))
+        d.rectangle((0, PW_RAIL - 16, CW, PW_RAIL + 14), fill=(74, 44, 26, 255))                            # top rail
+        for x in range(40, CW, 150): d.line((x, PW_RAIL + 40, x, 1400), fill=(40, 22, 14, 255), width=5)
+    shapes(img, pewback, blur=1.2)
+    add_layer(img, lambda d: d.line((0, PW_RAIL - 14, CW, PW_RAIL - 14), fill=(255, 160, 90), width=4), 0.10, blur=2)
+    _PW_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _PW_CACHE["v"] = np.clip(1 - (((xx - 450) / 760) ** 2 + ((yy - 820) / 1000) ** 2), 0.2, 1)[..., None]
+    return _PW_CACHE
+
+def _pw_flame(img, x, y, t, s, seed=0):
+    """A small candle flame with a white drip-guard disc below; s scales the light (0 = out, a thin smoke thread instead)."""
+    if s < 0.05:
+        add_layer(img, lambda d: d.line([(x + 6 * math.sin(t * 2 + k * 0.5 + seed), y - 8 - 14 * k) for k in range(8)], fill=(120, 120, 130), width=2), 0.25, blur=2)
+        return
+    fl = 0.85 + 0.15 * math.sin(t * 11 + seed) * math.sin(t * 4.3 + 2 * seed)
+    sway = 2.5 * math.sin(t * 3.1 + seed)
+    shapes(img, lambda d: d.polygon([(x + sway, y - 34 * fl), (x - 7, y - 6), (x, y + 2), (x + 7, y - 6)], fill=(255, 226, 160, 255)), blur=1.2)
+    glow(img, x + sway * 0.5, y - 12, 9, (255, 240, 200), 1.1 * s * fl)
+    glow(img, x, y - 10, 90, (255, 170, 90), 0.28 * s * fl)
+    glow(img, x, y + 40, 230, (255, 140, 70), 0.10 * s * fl, sy=0.9)
+
+def _pw_eye(d, x, y, r, gx, wide, col_w=(214, 204, 190, 255)):
+    d.ellipse((x - r, y - r * (0.55 + 0.25 * wide), x + r, y + r * (0.55 + 0.25 * wide)), fill=col_w)
+    d.ellipse((x + gx * r * 0.45 - r * 0.42, y - r * 0.42, x + gx * r * 0.45 + r * 0.42, y + r * 0.42), fill=(34, 24, 20, 255))
+
+def _pw_mom(img, P, t, lamp):
+    hx, hy = PW_MOM; wh = eio_(P.get("whisper", 0.0)); mt = eio_(P.get("mtap", 0.0))
+    tilt = 10 * wh
+    coat, coat_d = (52, 40, 64, 255), (24, 18, 30, 255)
+    shapes(img, lambda d: (d.rounded_rectangle((hx - 170, hy + 90, hx + 170, 1420), 90, fill=coat),
+                           d.polygon([(hx - 40, hy + 90), (hx + 40, hy + 90), (hx, hy + 200)], fill=(170, 150, 130, 255)),   # scarf V
+                           d.line((hx - 150, hy + 330, hx - 150, 1400), fill=coat_d, width=6)), blur=1.6)
+    skin = (168, 128, 108, 255); hair = (44, 28, 22, 255)
+    shapes(img, lambda d: d.ellipse((hx - 92 + tilt, hy - 100, hx + 92 + tilt, hy + 110), fill=hair), blur=2)          # hair
+    shapes(img, lambda d: d.ellipse((hx - 66 + tilt, hy - 78, hx + 66 + tilt, hy + 86), fill=skin), blur=1.2)
+    shapes(img, lambda d: d.chord((hx - 74 + tilt, hy - 96, hx + 74 + tilt, hy + 4), 180, 360, fill=hair), blur=1.4)
+    gx = 0.9 * wh
+    shapes(img, lambda d: (_pw_eye(d, hx - 26 + tilt, hy - 4, 13, gx, 0), _pw_eye(d, hx + 26 + tilt, hy - 4, 13, gx, 0)), blur=0.6)
+    sing = 0.0 if wh > 0.5 else (0.5 + 0.5 * math.sin(t * 2 * math.pi / 1.6)) * (1 - wh)
+    mw = 4 + 6 * wh * abs(math.sin(t * 9))
+    shapes(img, lambda d: d.ellipse((hx - 12 + tilt, hy + 46 - 4 * sing, hx + 12 + tilt, hy + 52 + 12 * sing + mw * 0.3), fill=(70, 30, 30, 255)), blur=0.8)
+    glow(img, hx + tilt, hy + 70, 80, (255, 170, 100), 0.20 * lamp)                                       # candle on her chin
+    # her candle (right hand, screen left) - always held
+    cx, cy = hx - 112, 900
+    shapes(img, lambda d: (d.rectangle((cx - 9, cy - 4, cx + 9, cy + 120), fill=(226, 220, 206, 255)),
+                           d.ellipse((cx - 44, cy + 6, cx + 44, cy + 26), fill=(236, 232, 222, 255)),
+                           d.ellipse((cx - 26, cy + 60, cx + 26, cy + 120), fill=skin)), blur=1)
+    _pw_flame(img, cx, cy - 6, t, lamp, seed=1.0)
+    if mt < 0.5:                                                                                            # the open songbook, left hand
+        bx, by = hx + 70, 960
+        shapes(img, lambda d: (d.polygon([(bx - 90, by - 50), (bx, by - 36), (bx + 90, by - 50), (bx + 90, by + 60), (bx, by + 74), (bx - 90, by + 60)], fill=(204, 190, 160, 255)),
+                               d.line((bx, by - 36, bx, by + 74), fill=(120, 100, 80, 255), width=3),
+                               *[d.line((bx - 76, by - 26 + 14 * k, bx - 12, by - 18 + 14 * k), fill=(120, 106, 90, 255), width=2) for k in range(6)],
+                               *[d.line((bx + 12, by - 18 + 14 * k, bx + 76, by - 26 + 14 * k), fill=(120, 106, 90, 255), width=2) for k in range(6)],
+                               d.ellipse((bx - 30, by + 50, bx + 30, by + 100), fill=skin)), blur=1)
+        glow(img, bx - 60, by, 70, (255, 190, 120), 0.12 * lamp)
+
+def _pw_me(img, P, t, lamp):
+    hx, hy = PW_ME
+    st = P.get("still", 0.0); br = 3 * math.sin(t * 2 * math.pi / 2.8) * (1 - st)
+    yb = hy - br; lk = eio_(P.get("look", 0.0)); wide = eio_(P.get("reach", 0.0)) * 0.8
+    coat, coat_d = (110, 36, 40, 255), (56, 16, 20, 255)
+    shapes(img, lambda d: (d.rounded_rectangle((hx - 130, yb + 80, hx + 130, 1420), 70, fill=coat),
+                           d.line((hx, yb + 110, hx, 1400), fill=coat_d, width=5),
+                           *[d.ellipse((hx - 8, yb + 160 + 70 * k, hx + 8, yb + 176 + 70 * k), fill=(200, 180, 140, 255)) for k in range(3)]), blur=1.4)
+    skin = (184, 142, 120, 255); hair = (96, 62, 34, 255)
+    shapes(img, lambda d: d.ellipse((hx - 74, yb - 84, hx + 74, yb + 70), fill=hair), blur=1.8)
+    shapes(img, lambda d: d.ellipse((hx - 58, yb - 64, hx + 58, yb + 76), fill=skin), blur=1.2)
+    shapes(img, lambda d: d.chord((hx - 66, yb - 84, hx + 66, yb + 0), 180, 360, fill=hair), blur=1.4)
+    gx = -0.9 * lk
+    shapes(img, lambda d: (_pw_eye(d, hx - 22, yb + 2, 12, gx, wide), _pw_eye(d, hx + 22, yb + 2, 12, gx, wide)), blur=0.6)
+    shapes(img, lambda d: d.line((hx - 10, yb + 44, hx + 10, yb + 44), fill=(110, 56, 54, 255), width=4), blur=0.8)
+    glow(img, hx, yb + 60, 70, (255, 170, 100), 0.22 * lamp)
+    # my candle, both hands round it at the drip guard
+    cx, cy = hx, 1010
+    shapes(img, lambda d: (d.rectangle((cx - 8, cy - 4, cx + 8, cy + 110), fill=(226, 220, 206, 255)),
+                           d.ellipse((cx - 40, cy + 6, cx + 40, cy + 24), fill=(236, 232, 222, 255)),
+                           d.ellipse((cx - 44, cy + 50, cx + 4, cy + 104), fill=skin), d.ellipse((cx - 4, cy + 54, cx + 44, cy + 108), fill=skin)), blur=1)
+    _pw_flame(img, cx, cy - 6, t, lamp * (1 - 0.3 * P.get("drop", 0.0)), seed=2.3)
+    return yb
+
+def _pw_mtap(img, P, tl, yb):
+    m = eio_(P.get("mtap", 0.0))
+    if m < 0.02: return
+    sq = _sl_taps(tl) if m > 0.98 else 0.0
+    tx, ty = PW_ME[0] - 112, yb + 104 + 10 * sq
+    sx, sy = PW_MOM[0] + 120, PW_MOM[1] + 200
+    tx, ty = sx + (tx - sx) * m, sy + (ty - sy) * m
+    _cr_limb(img, (sx, sy), ((sx + tx) / 2, min(sy, ty) - 60), (tx - 10, ty - 10), 76, 60, (52, 40, 64, 255), (24, 18, 30, 255), blur=1.6)
+    skin = (168, 128, 108, 255)
+    shapes(img, lambda d: (d.ellipse((tx - 40, ty - 34, tx + 40, ty + 30), fill=skin),
+                           *[d.line((tx - 26 + 16 * k, ty + 6, tx - 24 + 16 * k + 4, ty + 44 - 6 * sq), fill=skin, width=14) for k in range(4)]), blur=1)
+
+def _pw_face(img, P, t, lamp):
+    fc = eio_(P.get("face", 0.0))
+    if fc < 0.02: return
+    fx, fy = 470, PW_RAIL + 160 - 330 * fc
+    def face(d):
+        d.polygon([(fx - 70, fy - 150), (fx + 60, fy - 160), (fx + 92, fy - 40), (fx + 70, fy + 110), (fx + 20, fy + 190), (fx - 40, fy + 190), (fx - 88, fy + 100), (fx - 96, fy - 40)], fill=(96, 100, 104, 255))
+        for s in (-1, 1):
+            d.polygon([(fx + s * 8, fy - 30), (fx + s * 74, fy - 44), (fx + s * 66, fy + 14), (fx + s * 14, fy + 18)], fill=(22, 22, 26, 255))   # sockets
+            d.ellipse((fx + s * 38 - 16, fy - 22, fx + s * 38 + 16, fy + 4), fill=(4, 4, 6, 255))
+            d.ellipse((fx + s * 38 + 5, fy - 14, fx + s * 38 + 12, fy - 7), fill=(232, 228, 216, 255))     # pinpricks, on me
+            d.line((fx + s * 30, fy + 40, fx + s * 70, fy + 110), fill=(70, 72, 78, 255), width=6)            # hollow cheeks
+        d.line((fx - 30, fy + 120, fx + 34, fy + 114), fill=(26, 26, 30, 255), width=5)                     # thin mouth
+        d.line((fx - 4, fy + 30, fx - 10, fy + 80), fill=(70, 72, 76, 255), width=4)
+    shapes(img, face, blur=2.2)
+    glow(img, fx + 60, fy + 60, 110, (255, 150, 80), 0.10 * lamp)                                         # lit from my candle
+    # the pew back is IN FRONT of it: redraw the rail + panel over its lower part
+    shapes(img, lambda d: (d.rectangle((fx - 110, PW_RAIL, fx + 110, PW_RAIL + 260), fill=(52, 30, 18, 255)),
+                           d.rectangle((fx - 110, PW_RAIL - 16, fx + 110, PW_RAIL + 14), fill=(74, 44, 26, 255))), blur=1.2)
+
+def _pw_arm(img, P, t, tl, yb, lamp):
+    """The grey arm: up from behind our pew back in the gap between Mom and me, over the rail, and down onto my NEAR shoulder
+    (the same spot Mom squeezes). Long knuckled fingers drape over the front of my coat and squeeze twice per cycle."""
+    a = eio_(P.get("reach", 0.0))
+    if a < 0.02: return
+    sq = _sl_taps(tl) if P.get("sq", 0.0) > 0.5 else 0.0
+    grey, dk = (124, 128, 132, 255), (24, 26, 30, 255)
+    bx, by = 470, PW_RAIL + 70                                                                               # hidden base behind the rail
+    tx, ty = PW_ME[0] - 96, yb + 96 + 8 * sq                                                                 # my near shoulder
+    hx, hy = bx + (tx - bx) * a, by + (ty - by) * a - 40 * math.sin(math.pi * a)
+    _cr_limb(img, (bx, by), (bx - 10, min(by, hy) - 120 * a), (hx - 20, hy - 26), 50, 40, grey, dk, blur=1.3)
+    shapes(img, lambda d: (d.rectangle((434, PW_RAIL + 14, 508, PW_RAIL + 200), fill=(52, 30, 18, 255)),
+                           d.rectangle((434, PW_RAIL - 16, 508, PW_RAIL + 14), fill=(74, 44, 26, 255))), blur=1.0)
+    def hand(d):
+        d.ellipse((hx - 46, hy - 40, hx + 44, hy + 22), fill=dk); d.ellipse((hx - 42, hy - 36, hx + 40, hy + 18), fill=grey)
+        for j in range(4):                                                                                    # long knuckled fingers
+            x0, y0 = hx - 26 + 18 * j, hy + 4
+            x1, y1 = x0 + 6 + 3 * j, y0 + 58 - 4 * j
+            ln = 70 - 8 * abs(j - 1.5) - 14 * sq
+            x2, y2 = x1 - 4, y1 + ln
+            for w, c in ((20, dk), (13, grey)):
+                d.line((x0, y0, x1, y1), fill=c, width=w); d.line((x1, y1, x2, y2), fill=c, width=w - 2)
+            d.ellipse((x1 - 7, y1 - 7, x1 + 7, y1 + 7), fill=(104, 108, 112, 255))                            # knuckle
+            d.ellipse((x2 - 7, y2 - 4, x2 + 7, y2 + 10), fill=(176, 176, 172, 255))                           # pale nail
+    shapes(img, hand, blur=1.0)
+    glow(img, hx, hy + 60, 70, (255, 150, 80), 0.12 * lamp)
+    if sq > 0.2:                                                                                              # the coat dimples under it
+        shapes(img, lambda d: d.arc((hx - 50, hy + 70, hx + 60, hy + 140), 200, 340, fill=(56, 16, 20, 255), width=5), alpha=0.6 * sq, blur=1.5)
+
+def _pw_hands(img, P, t, lamp):
+    """Hands + candles redrawn over the sleeves (the candles stay the brightest thing)."""
+    hx = PW_MOM[0]; skin = (168, 128, 108, 255); kid = (184, 142, 120, 255)
+    cx, cy = hx - 112, 900
+    shapes(img, lambda d: (d.rectangle((cx - 9, cy - 4, cx + 9, cy + 70), fill=(226, 220, 206, 255)),
+                           d.ellipse((cx - 44, cy + 6, cx + 44, cy + 26), fill=(236, 232, 222, 255)),
+                           d.ellipse((cx - 28, cy + 56, cx + 28, cy + 118), fill=skin)), blur=1)
+    _pw_flame(img, cx, cy - 6, t, lamp, seed=1.0)
+    if eio_(P.get("mtap", 0.0)) < 0.5:
+        bx, by = hx + 70, 960
+        shapes(img, lambda d: d.ellipse((bx - 30, by + 50, bx + 30, by + 100), fill=skin), blur=1)
+    mx, my = PW_ME[0], 1010
+    shapes(img, lambda d: (d.rectangle((mx - 8, my - 4, mx + 8, my + 60), fill=(226, 220, 206, 255)),
+                           d.ellipse((mx - 40, my + 6, mx + 40, my + 24), fill=(236, 232, 222, 255)),
+                           d.ellipse((mx - 44, my + 50, mx + 4, my + 104), fill=kid), d.ellipse((mx - 4, my + 54, mx + 44, my + 108), fill=kid)), blur=1)
+    _pw_flame(img, mx, my - 6, t, lamp * (1 - 0.3 * P.get("drop", 0.0)), seed=2.3)
+
+def _pw_arms(img, P, t, yb):
+    """Sleeves from our shoulders to the hands we hold things with (Mom: candle + book; me: candle)."""
+    hx, hy = PW_MOM; mt = eio_(P.get("mtap", 0.0))
+    coat, coat_d = (58, 44, 72, 255), (24, 18, 30, 255)
+    _cr_limb(img, (hx - 140, hy + 150), (hx - 190, hy + 330), (hx - 118, 980), 58, 46, coat, coat_d, blur=1.4)
+    if mt < 0.5: _cr_limb(img, (hx + 140, hy + 150), (hx + 170, hy + 360), (hx + 80, 1030), 58, 46, coat, coat_d, blur=1.4)
+    mx = PW_ME[0]; c2, c2d = (124, 42, 46, 255), (56, 16, 20, 255)
+    for s in (-1, 1): _cr_limb(img, (mx + s * 112, yb + 150), (mx + s * 140, yb + 300), (mx + s * 30, 1086), 46, 38, c2, c2d, blur=1.3)
+
+def sc_pew(P, t):
+    C = _pw_static()
+    img = C["s"].copy()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0); dr = eio_(P.get("drop", 0.0))
+    for (x, y, sd) in ((34, 930, 4.1), (868, 960, 5.7)):                                                    # far neighbours at the row ends
+        shapes(img, lambda d, x=x, y=y: d.rounded_rectangle((x - 90, y - 330, x + 90, 1420), 80, fill=(14, 12, 16, 255)), blur=5)
+        _pw_flame(img, x, y, t, lamp * (1 - dr) * 0.8, seed=sd)
+    _pw_face(img, P, t, lamp)
+    _pw_mom(img, P, t, lamp)
+    yb = _pw_me(img, P, t, lamp)
+    _pw_arms(img, P, t, yb)
+    _pw_hands(img, P, t, lamp)
+    _pw_mtap(img, P, tl, yb)
+    _pw_arm(img, P, t, tl, yb, lamp)
+    particles(img, t, "dust", 26, (60, 600, 860, 1200), seed=741, col=(255, 200, 140), s=0.22 * lamp)       # motes in the candlelight
+    def front(d):                                                                                            # FG: the pew in front of us
+        d.rectangle((0, 1400, CW, CH), fill=(30, 18, 12, 255)); d.rectangle((0, 1384, CW, 1420), fill=(64, 38, 22, 255))
+        d.rectangle((120, 1440, 780, 1560), fill=(40, 24, 16, 255))
+        for k in range(5): d.rectangle((150 + 120 * k, 1452, 230 + 120 * k, 1548), fill=(70, 22, 26, 255))   # hymnal spines
+    shapes(img, front, blur=4.0)
+    add_layer(img, lambda d: d.line((80, 1386, 820, 1386), fill=(255, 150, 80), width=5), 0.18 * lamp, blur=3)
+    fog(img, t, 0.025, col=(110, 90, 80), speed=4)
+    img *= C["v"]
+    return img
+
+SCENES["pew"] = sc_pew
