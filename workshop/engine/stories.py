@@ -2200,6 +2200,33 @@ SLED = dict(
         dict(scene="sledpath", text="Do I jump off... or stay on?", cam=[1.3, 1.34, 0.47, 0.58], keep=SL_KEEP, fx=["red"], sfx=["boot_tapt"], p=dict(reach=1, tap=1, grab=1, still=1, lamp=0.9), hold=0.4),
     ])
 
+# 73 Still On?, Part 2 (2026-12-24 23:29 run). Part 1 reached 504 IG views at ~9 h = 3.2x the median of the last 10 (160) with
+# 56% hold -> due Part 2 (rule: 2x median). Vote STAY ON 1 (@official.korry: "stay on and act like you don't notice"), so you stay
+# on and pretend. Dad walks faster, never turns. NEW sledpath params seyes / smile / wave: your sleeping sister's eyes open on his
+# shoulder, she looks PAST you (behind the sled) and waves (FLASH ~58%: the grey face beside you). She: "Hi, Grandma!" Dad, not
+# turning: "Don't wave back. We left Grandma on her porch." Vote WAVE BACK / JUMP OFF. Hook dont-other 85.6 (alts: only-knows 80.0,
+# other 78.7). Last shot = hook frame (loop).
+SL2_KEEP = (280, 340, 660, 1300)   # sister's face + waving mitten, Dad's red mittens, your boots + the grey hand
+SLED2 = dict(
+    slug="73-still-on", part=2, style="noir", title="Still On?, Part 2", series="STILL ON?, PART 2", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("WAVE BACK", "wave"), ("JUMP OFF", "jump")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment wave back, or jump off. Follow for Part 3.",
+    shots=[
+        dict(scene="sledpath", hook="Don't wave back. Dad's carrying your sister, but she's waving behind you.", card="SHE'S AWAKE. WHO'S BEHIND YOU?",
+             cam=[1.3, 1.34, 0.47, 0.5], keep=SL2_KEEP, sfx=["boot_tapt"], p=dict(seyes=1, smile=1, wave=1, reach=1, tap=1, grab=1)),
+        dict(scene="sledpath", text="So I stayed on. I acted like I didn't notice.", cam=[1.02, 1.12, 0.5, 0.5], p=dict(reach=1, grab=1, still=1)),
+        dict(scene="sledpath", text="Every hundred steps... two taps. Still on?", cam=[1.45, 1.55, 0.3, 0.68], sfx=["boot_tapt"], p=dict(reach=1, tap=1, grab=1, still=1)),
+        dict(scene="sledpath", text="Dad never turned around. He just walked faster.", cam=[2.0, 2.1, 0.45, 0.3], p=dict(reach=1, grab=1, still=1)),
+        dict(scene="sledpath", text="Then my sister's eyes opened, on his shoulder.", cam=[2.4, 2.5, 0.37, 0.23], p=dict(seyes=[0.0, 1.0], reach=1, grab=1, still=1)),
+        dict(scene="sledpath", text="She looked right past me... and waved.", cam=[1.35, 1.5, 0.35, 0.45], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(seyes=1, smile=[0.0, 1.0], wave=[0.0, 1.0], face=[0.0, 1.0], reach=1, grab=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", say="Hi, Grandma!", voice="sister", cam=[2.3, 2.4, 0.37, 0.23], fx=["red"], p=dict(seyes=1, smile=1, wave=1, face=1, reach=1, grab=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", say="Don't wave back. We left Grandma on her porch.", voice="dad", cam=[1.9, 2.0, 0.45, 0.3], fx=["red"],
+             p=dict(seyes=1, smile=1, wave=1, face=1, reach=1, grab=1, whisper=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="sledpath", text="Do I wave back... or jump off now?", cam=[1.3, 1.34, 0.47, 0.5], keep=SL2_KEEP, fx=["red"], sfx=["boot_tapt"],
+             p=dict(seyes=1, smile=1, wave=1, reach=1, tap=1, grab=1, face=1, whisper=1, still=1, lamp=0.9), hold=0.4),
+    ])
+
 # 74 Back Row, Part 1 (2026-12-24 00:29 run, fresh Part 1, CHRISTMAS EVE, NEW location: the back pew at a candlelight service).
 # Mom's ritual: when the lights go out for the last carol, she squeezes my shoulder twice ("I'm here"). Tonight she's holding her
 # candle AND the songbook, BOTH hands IN frame (proof). Two cold squeezes anyway... FLASH: a grey face rises behind the pew back.
@@ -2283,4 +2310,4 @@ FIVEAM = dict(
         dict(scene="stairtop", text="Do I wake him... or go down?", cam=[1.3, 1.34, 0.5, 0.55], keep=ST_KEEP, fx=["red"], p=dict(sit=1, turn=1, smile=1, hook=1, lamp=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM]
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2]

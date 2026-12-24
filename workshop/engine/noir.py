@@ -10000,6 +10000,8 @@ SCENES["cousinrow"] = sc_cousinrow
 #   twice per 1.2 s cycle, shot-local: taps at SL_TAP inside each cycle; sound boot_tapt uses the same clock), grab (0..1 a grey hand
 #   curls over the left rail by your hip), face (0..1 half a grey face slides in at the left edge, one eye on your boots), whisper (Dad's
 #   head turns a little toward us), stop (Dad stops walking), still (your breathing stops: no FG bob), lamp.
+#   Part 2 (2026-12-24 23:29): seyes (0..1 the sister's eyes open, pupils down-left = past you, behind the sled), smile (her small
+#   smile, needs seyes), wave (0..1 her arm rises over Dad's shoulder and waves on a 0.7 s cycle, white mitten).
 SL_TAP = (0.30, 0.62)       # seconds inside each 1.2 s cycle
 SL_STEP = 0.55              # Dad's footfall period (global t); sound amb "snowpath" crunches on the same grid
 SL_VP = (470, 560)
@@ -10069,7 +10071,22 @@ def _sl_dad(img, P, t, lamp):
         d.ellipse((sx - 48, sy - 44, sx + 48, sy + 48), fill=(186, 140, 118, 255))
         d.chord((sx - 52, sy - 70, sx + 52, sy + 8), 180, 360, fill=(226, 226, 232, 255))
         d.ellipse((sx - 18, sy - 90, sx + 18, sy - 56), fill=(236, 236, 240, 255))
-        d.arc((sx - 30, sy + 4, sx - 8, sy + 16), 0, 180, fill=(60, 40, 36, 255), width=3)                   # shut eye
+        se = eio_(P.get("seyes", 0.0))
+        if se < 0.05:
+            d.arc((sx - 30, sy + 4, sx - 8, sy + 16), 0, 180, fill=(60, 40, 36, 255), width=3)               # shut eye
+        else:                                                                                               # Part 2: her eyes open, looking past you
+            for ex in (sx - 26, sx + 6):
+                eh = 3 + 9 * se
+                d.ellipse((ex - 11, sy + 8 - eh, ex + 11, sy + 8 + eh), fill=(236, 230, 220, 255))
+                d.ellipse((ex - 8, sy + 8 - eh * 0.4, ex + 2, sy + 8 + eh * 0.9), fill=(20, 16, 18, 255))     # pupils down-left: behind the sled
+            if P.get("smile", 0.0) > 0.02:
+                d.arc((sx - 26, sy + 18, sx + 6, sy + 36), 10, 170, fill=(90, 40, 40, 255), width=4)
+        wv = eio_(P.get("wave", 0.0))
+        if wv > 0.02:                                                                                       # her little arm up over Dad's shoulder, waving
+            sw_ = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 0.7)
+            hx, hy = sx - 60 - 40 * wv - 26 * sw_, sy - 10 - 70 * wv
+            d.line((sx - 30, sy + 60, hx, hy), fill=(170, 80, 110, 255), width=30)
+            d.ellipse((hx - 24, hy - 26, hx + 24, hy + 22), fill=(236, 236, 240, 255))                        # white mitten
         # her legs at his hips (pink snow pants) and her small boots
         for s in (-1, 1):
             kx = cx + s * 128

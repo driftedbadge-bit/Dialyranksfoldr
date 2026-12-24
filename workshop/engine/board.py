@@ -114,7 +114,7 @@ def main():
     holds = [t["hold"] for t in ripe if t["hold"]]
     reps = [t["rep"] for t in ripe if t["rep"]]
     if holds:
-        print(f"\nmedian hold {statistics.median(holds):.1f}%  median replay {statistics.median(reps):.2f}  (n={len(holds)})")
+        print(f"\nmedian hold {statistics.median(holds):.1f}%  median replay {(f"{statistics.median(reps):.2f}" if reps else "n/a (no media_reach in pull)")}  (n={len(holds)})")
     # loop effect: Reels whose story ends back on the hook framing started 2026-12-11 (research rules)
     new = [t for t in ripe if t["ts"] >= "2026-12-11T09" and t["hold"]]
     old = [t for t in ripe if t["ts"] < "2026-12-11T09" and t["hold"]]
