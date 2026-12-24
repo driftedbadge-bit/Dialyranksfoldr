@@ -1113,3 +1113,6 @@ Instagram Insights fills media_reach hours after media_views (Head Count at 1 h:
 
 ## board.py cache-age header (2026-12-24 13:29 run)
 board.py's first line now reads the pull's `cache_age.instagram` and prints `IG cache age N min: numbers as of ~HH:MM UTC`, plus `(CACHED: ...)` at 45 min+. Windsor's IG cache on our plan is often ~1 h old and cannot be force-refreshed, so log the young-Reel numbers with that "as of" time, never as the run time.
+
+## postpack.py (2026-12-24 14:29 run)
+`python3 engine/postpack.py <NN-name-partK>` prints everything a posting run needs: raw + jsDelivr URLs at the latest commit holding videos/<slug>.mp4, the caption file, and the LATEST first-comment draft + YouTube title from log.md lines that name the video (Pending lines are cut at the next "N)" item so a neighbour's draft is never picked up). Exits 1 when the title or first comment is missing, the title is 70+ chars / lacks #shorts, or the Reel already has an Instagram REEL line. Run it at prep time (after writing the drafts) and at posting time; feed its title + comment to ytmeta.py, then the ids to postlog.py. When adding drafts for an already-rendered Reel, log them on a line that contains the videos/ path.
