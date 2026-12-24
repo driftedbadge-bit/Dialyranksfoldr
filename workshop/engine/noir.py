@@ -10790,3 +10790,179 @@ def sc_barn(P, t):
     return img
 
 SCENES["barn"] = sc_barn
+
+
+# ------------------------------------------------------------------ stairtop (2026-12-24 18:29 run, Reel 77 "Five O'Clock")
+# Christmas morning, 5 AM, from the TOP STEP, looking down the staircase into the living room. ONE motivated source: the tree's
+# lights (warm, multicolour, twinkling) at the right; a faint blue window at the left (snow outside). My little brother is asleep
+# with his head on my shoulder (big, left foreground: the PROOF he's right here) holding his plush reindeer. Down by the tree, a far
+# too tall thin grey figure sits hunched with its back to us in a paper cracker crown, unwrapping our presents (paper scraps flutter).
+# Params: kid (0..1 memory: brother awake, eyes open, grinning, finger at his lips), sit (0..1 the figure by the tree), rip (paper
+#   scraps + its elbows working on the 1.3 s ST_RIP clock), turn (0..1 its head turns all the way round to us: pinprick eyes, grin),
+#   smile, tag (0..1 glint on the last wrapped box at the foot of the stairs: mine), hook (rim glint on the brother), lamp.
+ST_TREE = (700, 250, 860)            # tree tip x, tip y, base y
+ST_FIG = (500, 800)                  # figure's seat (x, base y)
+ST_BOX = (470, 905)                  # my present on the bottom step
+ST_RIP = 1.3
+_ST_CACHE = {}
+
+def _st_static():
+    if "s" in _ST_CACHE: return _ST_CACHE
+    img = canvas((14, 13, 20), (20, 16, 18))
+    def room(d):
+        d.rectangle((0, 0, CW, 700), fill=(22, 20, 28, 255))                                                  # living-room back wall
+        d.rectangle((0, 700, CW, 900), fill=(40, 30, 28, 255))                                                # floor below
+        d.rectangle((90, 260, 290, 540), fill=(36, 48, 74, 255))                                              # window (blue snow light)
+        d.rectangle((90, 260, 290, 540), outline=(12, 12, 16, 255), width=10); d.line((190, 260, 190, 540), fill=(12, 12, 16, 255), width=8)
+        d.line((90, 400, 290, 400), fill=(12, 12, 16, 255), width=8)
+        d.polygon([(90, 540), (290, 540), (290, 500), (200, 486), (90, 510)], fill=(150, 160, 190, 255))     # snow on the sill outside
+        d.rectangle((60, 700, 330, 740), fill=(30, 24, 24, 255))                                              # a sofa back at the left
+        d.rounded_rectangle((40, 640, 340, 760), 30, fill=(46, 30, 34, 255))
+        # stairs: treads from the bottom step (far, y 880) up to me (near, bottom of frame)
+        steps = 9
+        for i in range(steps, -1, -1):
+            u = i / steps; y = 880 + (CH - 880) * u ** 1.25
+            x0 = 330 - 270 * u; x1 = 600 + 240 * u
+            yn = 880 + (CH - 880) * ((i + 1) / steps) ** 1.25 if i < steps else CH
+            d.rectangle((x0, y, x1, yn), fill=(64, 44, 34, 255) if i % 2 == 0 else (58, 40, 31, 255))       # tread
+            d.line((x0, y, x1, y), fill=(92, 66, 48, 255), width=max(2, int(3 + 6 * u)))                    # nosing highlight
+        d.rectangle((420, 880, 520, 1600), fill=(80, 34, 40, 80))                                             # runner (worn red carpet)
+        for i in range(steps + 1):
+            u = i / steps; y = 880 + (CH - 880) * u ** 1.25
+            d.rectangle((420 - 120 * u, y, 520 + 120 * u, y + 8 + 20 * u), fill=(96, 36, 40, 255))
+    shapes(img, room, blur=1.2)
+    def runner(d):                                                                                          # red runner down the middle
+        pts = [(420, 880), (520, 880), (640, CH), (300, CH)]
+        d.polygon(pts, fill=(90, 32, 38, 255))
+        for i in range(10):
+            u = i / 9; y = 880 + (CH - 880) * u ** 1.25
+            d.line((420 - 120 * u, y, 520 + 120 * u, y), fill=(120, 50, 52, 255), width=max(2, int(2 + 6 * u)))
+    shapes(img, runner, blur=1.4)
+    _ST_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _ST_CACHE["v"] = np.clip(1 - (((xx - 560) / 760) ** 2 + ((yy - 760) / 1000) ** 2), 0.22, 1)[..., None]
+    return _ST_CACHE
+
+def _st_tree(img, P, t):
+    tx, ty, tb = ST_TREE; lp = P.get("lamp", 1.0)
+    def tree(d):
+        for k in range(5):                                                                                   # tiers of branches
+            u0 = k / 5; u1 = (k + 1.25) / 5
+            y0 = ty + (tb - ty) * u0; y1 = ty + (tb - ty) * min(1, u1)
+            d.polygon([(tx, y0), (tx - 170 * min(1, u1), y1), (tx + 170 * min(1, u1), y1)], fill=(16, 40, 26, 255))
+        d.rectangle((tx - 18, tb, tx + 18, tb + 30), fill=(40, 26, 20, 255))
+        d.polygon([(tx, ty - 34), (tx + 10, ty - 10), (tx + 34, ty - 8), (tx + 14, ty + 6), (tx + 22, ty + 30), (tx, ty + 16), (tx - 22, ty + 30), (tx - 14, ty + 6), (tx - 34, ty - 8), (tx - 10, ty - 10)], fill=(220, 190, 90, 255))
+        for bx, by, bw, bh, col in ((600, 820, 70, 50, (120, 30, 40)), (800, 830, 60, 46, (40, 80, 120)), (860, 800, 50, 70, (150, 130, 50))):   # opened boxes
+            d.rectangle((bx - bw / 2, by - bh, bx + bw / 2, by), fill=col + (255,))
+            d.polygon([(bx - bw / 2, by - bh), (bx - bw / 2 - 20, by - bh - 26), (bx + bw / 2 - 30, by - bh - 30), (bx + bw / 2, by - bh)], fill=tuple(int(c * 0.7) for c in col) + (255,))   # flap open
+        r = __import__("random").Random(77)
+        for k in range(26):                                                                                  # torn paper on the floor
+            x = r.uniform(400, 900); y = r.uniform(800, 880); s = r.uniform(10, 26)
+            col = r.choice(((170, 40, 50), (40, 110, 70), (200, 180, 80), (190, 190, 200)))
+            d.polygon([(x, y), (x + s, y + r.uniform(-6, 6)), (x + s * 0.6, y + s * 0.5), (x - s * 0.2, y + s * 0.4)], fill=col + (255,))
+    shapes(img, tree, blur=1.3)
+    rng = np.random.default_rng(1225)
+    for i in range(44):                                                                                      # twinkling lights
+        u = rng.uniform(0.08, 1.0); yy = ty + (tb - ty) * u; xx = tx + rng.uniform(-1, 1) * 160 * u
+        tw = 0.55 + 0.45 * math.sin(t * (1.6 + rng.uniform(0, 2.2)) + i)
+        glow(img, xx, yy, 7, [(255, 80, 60), (255, 200, 80), (80, 200, 255), (120, 255, 120), (255, 240, 200)][i % 5], 1.25 * lp * tw)
+    glow(img, tx, ty, 26, (255, 230, 150), 0.6 * lp)
+    glow(img, tx, (ty + tb) / 2, 380, (255, 170, 110), 0.22 * lp, sy=1.1)
+    glow(img, 500, 1150, 520, (255, 150, 90), 0.10 * lp, sy=1.2)                                               # spill up the stairs
+
+def _st_fig(img, P, t):
+    s = eio_(P.get("sit", 0.0))
+    if s < 0.02: return
+    fx, fb = ST_FIG; tu = eio_(P.get("turn", 0.0)); sm = eio_(P.get("smile", 0.0))
+    work = P.get("rip", 0.0) * (0.5 + 0.5 * math.sin(t * 2 * math.pi / ST_RIP))
+    grey, dk = (110, 112, 118, 255), (40, 42, 48, 255)
+    hx, hy = fx + 6, fb - 420                                                                                # head far too high for a sitter
+    def body(d):
+        d.polygon([(fx - 110, fb), (fx - 70, fb - 250), (fx - 36, fb - 360), (fx + 40, fb - 360), (fx + 80, fb - 250), (fx + 120, fb)], fill=dk)   # hunched back
+        for k in range(7):                                                                                   # spine bumps
+            y = fb - 340 + k * 40; w_ = 7 - k * 0.5; d.ellipse((fx - w_, y - 6, fx + w_ + 2, y + 6), fill=(128, 130, 138, 255))   # knobbly vertebrae
+        for sd in (-1, 1): d.ellipse((fx + sd * 44 - 26, fb - 330, fx + sd * 44 + 26, fb - 250), fill=(54, 56, 62, 255))     # shoulder blades
+        for sd in (-1, 1):                                                                                   # elbows working out to the sides
+            ex = fx + sd * (130 + 30 * work); ey = fb - 220 - 40 * work
+            d.line((fx + sd * 50, fb - 320, ex, ey), fill=dk, width=26); d.line((ex, ey, fx + sd * 40, fb - 120), fill=dk, width=22)
+            d.ellipse((ex - 16, ey - 16, ex + 16, ey + 16), fill=dk)
+        d.ellipse((hx - 50, hy - 64, hx + 50, hy + 60), fill=grey if tu > 0.5 else (70, 72, 78, 255))        # head (back of it, or its face)
+        cr = (210, 180, 70, 255)                                                                             # paper cracker crown
+        d.polygon([(hx - 46, hy - 46), (hx - 34, hy - 92), (hx - 16, hy - 60), (hx, hy - 98), (hx + 16, hy - 60), (hx + 34, hy - 92), (hx + 46, hy - 46)], fill=cr)
+        if tu > 0.5:
+            for sd in (-1, 1):
+                d.ellipse((hx + sd * 20 - 13, hy - 18, hx + sd * 20 + 13, hy + 8), fill=(6, 6, 8, 255))
+                d.ellipse((hx + sd * 20 - 3, hy - 9, hx + sd * 20 + 3, hy - 3), fill=(240, 236, 224, 255))  # pinprick eyes, on me
+            w = 16 + 30 * sm
+            d.arc((hx - w, hy + 8 - 10 * sm, hx + w, hy + 40 + 6 * sm), 15, 165, fill=(18, 18, 22, 255), width=5)
+            if sm > 0.4:
+                for k in range(-3, 4): d.line((hx + k * w / 4.2, hy + 36 + 3 * sm, hx + k * w / 4.2, hy + 44 + 4 * sm), fill=(200, 196, 184, 255), width=3)
+        else:
+            d.arc((hx - 40, hy - 40, hx + 40, hy + 50), 200, 340, fill=(90, 92, 100, 255), width=3)        # skull ridge from behind
+    shapes(img, body, alpha=s, blur=1.5)
+    glow(img, hx + 50, hy, 70, (255, 160, 100), 0.10 * s * P.get("lamp", 1.0))                               # tree light on its cheek
+    if P.get("rip", 0.0) > 0.02:
+        particles(img, t, "dust", 16, (fx - 200, fb - 260, fx + 200, fb - 20), seed=771, col=(220, 120, 110), s=0.55 * P["rip"])   # paper bits
+        particles(img, t, "dust", 10, (fx - 200, fb - 260, fx + 200, fb - 20), seed=772, col=(140, 230, 150), s=0.45 * P["rip"])
+
+def _st_box(img, P, t):
+    bx, by = ST_BOX
+    def box(d):
+        d.rectangle((bx - 46, by - 60, bx + 46, by), fill=(170, 36, 46, 255))
+        d.rectangle((bx - 7, by - 60, bx + 7, by), fill=(230, 210, 120, 255)); d.rectangle((bx - 46, by - 36, bx + 46, by - 26), fill=(230, 210, 120, 255))
+        d.ellipse((bx - 24, by - 78, bx - 2, by - 58), outline=(230, 210, 120, 255), width=5); d.ellipse((bx + 2, by - 78, bx + 24, by - 58), outline=(230, 210, 120, 255), width=5)
+        d.polygon([(bx + 46, by - 34), (bx + 86, by - 44), (bx + 92, by - 18), (bx + 52, by - 10)], fill=(236, 232, 220, 255))   # name tag
+        d.line((bx + 58, by - 30, bx + 82, by - 34), fill=(60, 60, 70, 255), width=2); d.line((bx + 60, by - 22, bx + 78, by - 25), fill=(60, 60, 70, 255), width=2)
+    shapes(img, box, blur=1.1)
+    tg = P.get("tag", 0.0)
+    glow(img, bx + 70, by - 28, 10, (255, 250, 230), (0.25 + 0.9 * tg) * P.get("lamp", 1.0))
+
+def _st_kid(img, P, t):
+    a = eio_(P.get("kid", 0.0)); bob = 5 * math.sin(t * 2 * math.pi / 3.4) * (1 - a)
+    hx, hy = 250, 1210 + bob - 30 * a
+    def kid(d):
+        d.rounded_rectangle((-40, hy + 90, 360, CH + 40), 90, fill=(150, 30, 40, 255))                      # red pyjamas
+        for k in range(14):                                                                                  # snowflake print
+            x = -10 + (k * 71) % 360; y = hy + 140 + (k * 53) % 300
+            d.line((x - 8, y, x + 8, y), fill=(220, 220, 230, 255), width=3); d.line((x, y - 8, x, y + 8), fill=(220, 220, 230, 255), width=3)
+        d.ellipse((hx - 120, hy - 130, hx + 120, hy + 120), fill=(214, 160, 130, 255))                      # face, cheek on my shoulder
+        d.chord((hx - 132, hy - 150, hx + 132, hy + 30), 180, 360, fill=(70, 44, 30, 255))                    # messy hair
+        for k in range(7): d.polygon([(hx - 120 + k * 38, hy - 70), (hx - 100 + k * 38, hy - 40), (hx - 80 + k * 38, hy - 72)], fill=(70, 44, 30, 255))
+        d.ellipse((hx + 50, hy + 10, hx + 96, hy + 46), fill=(232, 140, 130, 255))                          # rosy cheek
+        if a < 0.5:
+            for sd in (-1, 1): d.arc((hx + sd * 44 - 22, hy - 10, hx + sd * 44 + 22, hy + 14), 10, 170, fill=(70, 40, 34, 255), width=5)   # shut eyes
+            d.ellipse((hx - 10, hy + 54, hx + 12, hy + 70), fill=(120, 50, 50, 255))                         # mouth open, asleep
+        else:
+            for sd in (-1, 1):
+                d.ellipse((hx + sd * 44 - 15, hy - 14, hx + sd * 44 + 15, hy + 14), fill=(40, 28, 24, 255))
+                d.ellipse((hx + sd * 44 - 4, hy - 8, hx + sd * 44 + 3, hy - 1), fill=(255, 250, 240, 255))
+            d.arc((hx - 36, hy + 30, hx + 36, hy + 80), 20, 160, fill=(120, 40, 40, 255), width=6)           # grin
+            d.rounded_rectangle((hx + 2, hy + 20, hx + 26, hy + 110), 12, fill=(214, 160, 130, 255))         # finger at his lips
+        # plush reindeer under his arm
+        d.ellipse((240, hy + 200, 380, hy + 330), fill=(140, 96, 60, 255)); d.ellipse((300, hy + 150, 400, hy + 240), fill=(150, 104, 66, 255))
+        d.ellipse((380, hy + 186, 404, hy + 208), fill=(220, 40, 40, 255))
+        for sd in (-1, 1): d.line((340 + sd * 20, hy + 160, 330 + sd * 40, hy + 100), fill=(110, 80, 50, 255), width=7)
+    shapes(img, kid, blur=1.6)
+    lp = P.get("lamp", 1.0)
+    add_layer(img, lambda d: d.arc((hx - 132, hy - 150, hx + 132, hy + 110), 280, 20, fill=(255, 170, 110), width=7), (0.35 + 0.45 * P.get("hook", 0.0)) * lp, blur=3)   # tree-light rim
+
+def sc_stairtop(P, t):
+    C = _st_static()
+    img = C["s"].copy()
+    _st_tree(img, P, t)
+    _st_fig(img, P, t)
+    _st_box(img, P, t)
+    glow(img, 190, 400, 160, (110, 140, 220), 0.10)                                                            # window cold light
+    particles(img, t, "dust", 30, (300, 300, 900, 1000), seed=773, col=(255, 200, 150), s=0.22 * P.get("lamp", 1.0))
+    def rail(d):                                                                                            # banister, right FG
+        d.line((900, 980, 640, CH), fill=(30, 20, 16, 255), width=36)
+        for k in range(5):
+            x = 690 + k * 52; y0 = 1000 + (900 - x) * -1.9 + 0
+            d.rectangle((x, max(900, 1600 - (x - 640) * 2.3), x + 18, CH), fill=(36, 24, 18, 255))
+    shapes(img, rail, blur=5.0)
+    _st_kid(img, P, t)
+    fog(img, t, 0.03, col=(150, 120, 110), speed=4)
+    img *= C["v"]
+    return img
+
+SCENES["stairtop"] = sc_stairtop

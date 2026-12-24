@@ -777,6 +777,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
                     if cl is not None: add(_bq(cl[:int(0.12 * SR)], "bandpass", [250, 1500]), at + c + t0 - 0.02, 0.10)
                 c += 2.0
+        elif name == "paper_rip":  # 2026-12-24 Reel 77 Five O'Clock: wrapping paper being ripped DOWNSTAIRS on the picture's clock
+            # (noir.ST_RIP = 1.3 s per pull): each rip = a 0.25-0.45 s band-passed noise sweep that rises in pitch (the tear running along
+            # the sheet) with sparse crackle clicks (paper fibres), then a short crinkle; low-passed 4.5 kHz + quiet (it's a floor away).
+            c = 0.15
+            while c < max(dur - 0.3, 0.3):
+                ln = rng.uniform(0.25, 0.45); tt = np.arange(int(ln * SR)) / SR; u = tt / ln
+                nz = rng.standard_normal(len(tt))
+                lo = _bq(nz, "bandpass", [900, 2600]); hi = _bq(nz, "bandpass", [2600, 4400])
+                sig = lo * (1 - u) + hi * u
+                sig *= (rng.random(len(tt)) > 0.35) * 0.6 + 0.4
+                crk = np.diff(rng.standard_normal(len(tt)), prepend=0) * (rng.random(len(tt)) > 0.992)
+                e = np.minimum(1, tt / 0.03) * np.minimum(1, (ln - tt) / 0.05)
+                add(_bq((sig + crk * 1.5) * e, "lowpass", 4500), at + c, 0.09)
+                tt2 = np.arange(int(0.18 * SR)) / SR
+                cr = rng.standard_normal(len(tt2)) * (rng.random(len(tt2)) > 0.97) * np.exp(-tt2 * 14)
+                add(_bq(cr, "bandpass", [1200, 4000]), at + c + ln + 0.05, 0.06)
+                c += 1.3
         elif name == "match":   # striking a match: 2 dry scratches on the box, a crackling flare that whooshes up, then a soft flutter
             for j, (d_, g_) in enumerate(((0.07, 0.10), (0.11, 0.16))):
                 tt, e = env(d_, 0.002, 25)

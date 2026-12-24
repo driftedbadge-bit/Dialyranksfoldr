@@ -2266,4 +2266,21 @@ LASTSTALL = dict(
         dict(scene="barn", text="Do I wake Grandpa... or answer it?", cam=[1.3, 1.34, 0.5, 0.43], keep=BN_KEEP, fx=["red"], p=dict(hand=1, fig=1, smile=1, chew=1, breath=1, hook=1, lamp=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL]
+ST_KEEP = (178, 380, 848, 1330)    # the figure by the tree, my box with its tag, and my brother asleep on my shoulder
+FIVEAM = dict(
+    slug="77-five-oclock", part=1, style="noir", title="Five O'Clock", series="FIVE O'CLOCK, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("WAKE HIM", "wake him"), ("GO DOWN", "go down")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment wake him, or go down. Follow for Part 2.",
+    shots=[
+        dict(scene="stairtop", hook="Don't go down. Your brother's asleep, but someone's opening the presents.", card="HE'S ASLEEP. WHO'S UNWRAPPING?",
+             cam=[1.3, 1.34, 0.5, 0.55], keep=ST_KEEP, sfx=["paper_rip"], p=dict(sit=1, rip=1, hook=1)),
+        dict(scene="stairtop", text="Every Christmas at five, my brother whispers, Santa came.", cam=[1.0, 1.08, 0.4, 0.6], p=dict(kid=1)),
+        dict(scene="stairtop", text="This year, he fell asleep on me.", cam=[1.25, 1.32, 0.3, 0.72], p=dict(kid=[1.0, 0.0])),
+        dict(scene="stairtop", text="Downstairs, every box is ripped open... except mine.", cam=[1.6, 1.75, 0.55, 0.5], sfx=["paper_rip"], p=dict(sit=1, rip=1, tag=[0.0, 1.0])),
+        dict(scene="stairtop", text="Then its head turned... slowly, all the way around.", cam=[1.6, 1.85, 0.56, 0.3], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(sit=1, turn=[0.0, 1.0], smile=[0.0, 1.0], lamp=0.9)),
+        dict(scene="stairtop", say="Santa came. Come down.", voice="brother", cam=[2.4, 2.5, 0.56, 0.24], fx=["red"], p=dict(sit=1, turn=1, smile=1, lamp=0.9)),
+        dict(scene="stairtop", text="Do I wake him... or go down?", cam=[1.3, 1.34, 0.5, 0.55], keep=ST_KEEP, fx=["red"], p=dict(sit=1, turn=1, smile=1, hook=1, lamp=0.9), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM]

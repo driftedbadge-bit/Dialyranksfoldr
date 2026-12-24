@@ -1125,3 +1125,6 @@ board.py prints `by length (24 h+, after rules)`: median views, average seconds 
 
 ## board.py top 3 vs bottom 3 (2026-12-24 17:29 run)
 board.py now ends with `top 3 (7 d)` / `bottom 3 (7 d)`: story Reels of the last 7 days (24 h+) by views, each with length, hold % and the hook formula of its YouTube title (hookvariety.formula; needs the yt.json pull with video_title), then `top3 vs bottom3` medians for length, hold and Part 1 share. Paste it into log.md as the step-5 comparison. First read: top = only-knows / dont-asleep-but hooks at 44% hold; bottom = object-led "other" hooks and a Part 2 at 21%.
+
+## Stairtop scene + paper_rip sfx (2026-12-24 18:29 run, Reel 77 Five O'Clock)
+`stairtop` = Christmas morning from the top step looking down the stairs into the living room. Params: kid (0..1 memory: brother awake, grin), sit (0..1 tall grey figure seated by the tree, back to us, paper crown), rip (paper bits + elbows working on noir.ST_RIP = 1.3 s), turn (0..1 head turns round to face us), smile, tag (glint on my box's name tag, bottom step), hook (rim light on the sleeping brother), lamp. Keep box for the hook framing at zoom 1.3: ST_KEEP (178, 380, 848, 1330). Sound `paper_rip` = band-passed noise sweep rising 0.9-2.6 kHz -> 2.6-4.4 kHz per tear + fibre crackle + crinkle, low-passed 4.5 kHz, gain 0.09, on the same 1.3 s clock.
