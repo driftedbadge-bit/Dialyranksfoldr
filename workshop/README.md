@@ -1071,3 +1071,13 @@ Reusable for any woods / walk-home / sled story; the POV-down-your-own-legs fram
 
 ## hookvariety HOLD CHECK covers every unposted render (2026-12-24 01:29 run)
 HOLD CHECK used `full[-10:]` (stories.py file order), so a Reel written early but posted late (#63 Last Line) was never checked and nearly shipped with the weak only-knows hook. It now checks every story whose videos/<slug>-partN.mp4 exists and is not in youtube_queue.md (plus the prepped tail), skipping log.md "#NN ... SHELVED". Run `python3 engine/hookvariety.py` in every in-between run: a WEAK HOLD on a rendered Reel = score a dont-asleep-but alternate (75+), swap the `hook=` and re-render (~5 min) before its slot.
+
+## Backdoor scene + bells3 sfx (2026-12-24 04:29 run, Reel 75 Grandma's Bells)
+- New noir scene `backdoor`: the mudroom back door from the kitchen doorway (kid height), 3x2-pane window at y 550-910 so the hook
+  detail sits BELOW the card at hook cam cy 0.39. Everything outside (yard, snow, Grandma memory, grey fist + bells, too-tall face) is
+  drawn on a copy and pasted only inside GB_WIN, then the muntins/frost go over it: a clean way to show things THROUGH glass. One
+  light = the electric window candle by the door, lighting HER strap of bells on the hook (it never moves = proof). Params: gma, ring,
+  shake, fig, smile, breath, hook, lamp, snow. Static room + yard cached: 30 s Reel rendered in ~2.2 min.
+- New sfx `bells3`: a strap of sleigh bells shaken in a 3-shake rhythm on the picture's clock (noir.GB_RING 0.25/0.55/1.15 s per
+  2.0 s, shot-local), three bell sizes (modal synthesis), low-passed 5 kHz (heard through the glass) + CC0 leather creak. Spectrogram:
+  bell partials show as short lines at 2-5 kHz, no hiss block. SCENE_AMB backdoor = winterwin.
