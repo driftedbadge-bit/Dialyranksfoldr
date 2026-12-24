@@ -18,6 +18,7 @@ median views of the last 10 Reels (24 h+) and every Reel at 2x that = Part 2 due
 Video files are found through youtube_queue.md ("media <id>" ... "videos/<file>") and
 measured with ffprobe, so hold % uses the real length of what was posted.
 """
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 import json, re, subprocess, sys, os, statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))

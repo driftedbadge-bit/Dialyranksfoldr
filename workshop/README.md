@@ -1116,3 +1116,6 @@ board.py's first line now reads the pull's `cache_age.instagram` and prints `IG 
 
 ## postpack.py (2026-12-24 14:29 run)
 `python3 engine/postpack.py <NN-name-partK>` prints everything a posting run needs: raw + jsDelivr URLs at the latest commit holding videos/<slug>.mp4, the caption file, and the LATEST first-comment draft + YouTube title from log.md lines that name the video (Pending lines are cut at the next "N)" item so a neighbour's draft is never picked up). Exits 1 when the title or first comment is missing, the title is 70+ chars / lacks #shorts, or the Reel already has an Instagram REEL line. Run it at prep time (after writing the drafts) and at posting time; feed its title + comment to ytmeta.py, then the ids to postlog.py. When adding drafts for an already-rendered Reel, log them on a line that contains the videos/ path.
+
+## replies.py comment-cache blind spot (2026-12-24 15:29 run)
+Windsor's Instagram COMMENT cache is often far older than the media cache (8 h this run vs 3 h). replies.py now prints its first line as `IG comment cache N h old: comments as of ~HH:MM UTC` and, at 45 min+, lists the Reels (from log.md IG REEL lines) posted after that time: "all answered" does NOT cover them yet. board.py and replies.py exit quietly when piped into head (SIGPIPE).

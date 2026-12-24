@@ -13,19 +13,54 @@ It also tallies one-word votes per media_id against our first-comment ask
 
 Usage: python3 engine/replies.py comments.json [our_username]
 """
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 import json, re, sys
 
 OWN = sys.argv[2] if len(sys.argv) > 2 else "sumin_1232"
 
 
+CACHE_AGE = None
+
+
 def load(path):
+    global CACHE_AGE
     raw = sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
     d = json.loads(raw)
+    if isinstance(d, dict):
+        CACHE_AGE = (d.get("cache_age") or {}).get("instagram")
     return d.get("data", d) if isinstance(d, dict) else d
+
+
+def blind_spot():
+    """Windsor's IG comment cache can be many hours old (no on-request refresh on
+    our plan). Say how old it is and which Reels (from log.md) went out after it,
+    so "all answered" is never read as "nobody commented on the new Reels"."""
+    if not CACHE_AGE:
+        return
+    import datetime as dt, os
+    now = dt.datetime.now(dt.timezone.utc)
+    asof = now - dt.timedelta(seconds=CACHE_AGE)
+    line = f"IG comment cache {CACHE_AGE/3600:.1f} h old: comments as of ~{asof:%H:%M} UTC"
+    log = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "log.md")
+    blind = []
+    try:
+        for l in open(log, encoding="utf-8"):
+            m = re.match(r"- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC \| Instagram \| REEL \| ([^|]+)\|", l)
+            if m:
+                t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+                if t > asof:
+                    blind.append(m.group(2).strip())
+    except OSError:
+        pass
+    if CACHE_AGE >= 2700:
+        line += "  (CACHED"
+        line += f"; not visible yet on: {', '.join(blind)})" if blind else ")"
+    print(line)
 
 
 def main():
     rows = load(sys.argv[1] if len(sys.argv) > 1 else "-")
+    blind_spot()
     ours = [r for r in rows if r.get("comment_username") == OWN]
     todo = []
     for r in rows:
