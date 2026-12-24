@@ -1131,3 +1131,6 @@ board.py now ends with `top 3 (7 d)` / `bottom 3 (7 d)`: story Reels of the last
 
 ## Stairtop figure reads as a BACK (2026-12-24 19:29 run, Reel 77 Five O'Clock)
 QA nit fixed: before its head-turn the seated figure's back read as a faceless FRONT (round grey spine "buttons" + oval shoulder blades looked like a coat and chest). Now: vertebrae are wide flat dim diamonds, shoulder blades are angular wings pointing in with a crease line, and the back of the head gets ears + 11 lank swaying hair strands under the crown + the crown's glued seam. When turn>0.5 the face draws exactly as before, so the head-turn reveal now reads as a real 180.
+
+## postpack.py prints the full package (2026-12-24 20:29 run)
+When title + first comment are found, postpack.py also runs ytmeta.py and prints its JSON (pass those fields straight to youtube_upload_video) and an `AFTER POSTING: python3 engine/postlog.py ...` line with the slug, a Title Part K guess and the commit sha filled in; only the ids and --when are left. One tool -> Instagram post, first comment, YouTube upload, log rows.

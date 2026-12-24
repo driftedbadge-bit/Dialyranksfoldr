@@ -54,6 +54,19 @@ def main(slug):
         ok = False
     if title and (len(title) >= 70 or "#shorts" not in title):
         print("BAD TITLE (70+ chars or no #shorts)"); ok = False
+    if title and fc and ok:
+        # 2026-12-24 20:29 run: one tool gives the whole package (YouTube fields via ytmeta + the postlog line),
+        # so posting runs never hand-type the YouTube description or the log rows.
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ytmeta.py"),
+                            slug, title, fc], capture_output=True, text=True)
+        print("YTMETA ---\n%s---" % (r.stdout or r.stderr))
+        if r.returncode != 0:
+            print("YTMETA FAILED"); ok = False
+        name = re.sub(r"^\d+-", "", slug)
+        m2 = re.match(r"(.+)-part(\d+)$", name)
+        nice = ("%s Part %s" % (m2.group(1).replace("-", " ").title(), m2.group(2))) if m2 else name
+        print('AFTER POSTING: python3 engine/postlog.py %s "%s" <ig_media_id> <first_comment_id> %s <yt_id> --when HH:MM'
+              % (slug, nice, sha))
     print("POSTPACK OK" if ok and not posted else "POSTPACK NOT READY")
     return 0 if ok and not posted else 1
 
