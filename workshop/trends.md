@@ -367,3 +367,6 @@
 
 ## 2026-12-24 07:40 UTC scan
 - Christmas-week roundups (startups.co.uk Dec 2026 trends, newengen Christmas trends, WKAR "kids who try to catch Santa"): no new rising story premise. "Catch Santa" is already in our backlog (Grandma's Bells #75), so no second one. The Dec 25 05:31 slot (Christmas morning) stays open for a first-person "the presents moved overnight / someone already opened one" story with a sleeping parent; build only once the backlog drops to 2 or fewer.
+
+## 2026-12-24 08:40 UTC scan
+- Web (viral scary story shorts Christmas morning POV): evergreen set again (bloody-disgusting viral horror shorts, morbidlybeautiful holiday shorts, FOUND TV holiday collection, fangoria JOLLY, virlo horror storytelling). No new early premise. Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://morbidlybeautiful.com/twenty-frightfully-fun-holiday-horror-shorts/ https://virlo.ai/agents/horror-storytelling-gn4j9q
