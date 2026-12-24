@@ -1057,3 +1057,14 @@ face (half a gaunt grey face at the left edge), whisper (Dad's head turns), stop
 GLOBAL time and amb `snowpath` puts a CC0 snow-footstep crunch on every 0.55 s, so his steps land on the picture's foot plants.
 `boot_tapt` = the tap pairs on the same shot-local clock as the picture (film2 fires sfx at shot start + 0.02, so the sfx subtracts it).
 Reusable for any woods / walk-home / sled story; the POV-down-your-own-legs framing works for any "something touches your feet" beat.
+
+## Pew scene + shoulder_sq sfx + church amb (2026-12-24 00:29 run, Reel 74 Back Row)
+- New noir scene `pew`: a candlelight service seen from the pew in front, looking back at Mom (left) and me (right) in the back row.
+  Our two candles (paper drip guards) are the one light; `_pw_flame` = reusable small candle flame (flicker + sway; s < 0.05 = out,
+  a smoke thread instead). Params mtap (Mom's arm round me, squeezing my near shoulder on noir.SL_TAP), reach / sq (a grey arm up
+  from behind the pew back in the gap between us onto the SAME shoulder, knuckled fingers squeezing on SL_TAP), face (gaunt face rises
+  behind the rail, rail redrawn in front), drop (row-end candles go out), whisper, look, still, lamp. `_pw_hands` redraws hands +
+  candles over the sleeves so the candles stay the brightest thing.
+- New sfx `shoulder_sq` (CC0 cloth grab + pitched-down soft impact on the SL_TAP clock), new amb `church` (still hall air, far CC0 pew
+  creaks, coat rustles; no singing/organ = no music). SCENE_AMB pew -> church.
+- Hearcheck lesson: "We're the back row" was heard as "with a back row" (contraction + "the" smear) -> reword to plain words.
