@@ -2224,4 +2224,28 @@ BACKROW = dict(
         dict(scene="pew", text="Do I turn around... or keep singing?", cam=[1.3, 1.34, 0.5, 0.52], keep=PW_KEEP, fx=["red"], sfx=["shoulder_sq"], p=dict(reach=1, sq=1, face=1, whisper=1, still=1, drop=1, lamp=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW]
+# 75 Grandma's Bells, Part 1 (2026-12-24 04:29 run, CHRISTMAS EVE night, for the Dec 24 20:31 UTC slot). Grandma's private ritual:
+# every Christmas Eve she sneaks out back and shakes her sleigh bells at the back-door window (three shakes, her rhythm) so I run
+# to "catch Santa". This year she's AWAY (snowed in two states from here) and her strap of bells is still hanging on the hook by the
+# door, lit by the window candle (proof, in frame 1). Midnight: three shakes outside, her rhythm. A grey hand holds a strap of bells
+# up to the glass... FLASH a face lowers into the TOP panes, far too tall, grinning. In her voice: "Come catch Santa, sweetheart."
+# Vote OPEN IT / HIDE. Hook dont-away 85.6 (best-holding formula, run of 1; slot neighbours #64 dont-asleep-but, #74 dont-other).
+# New scene `backdoor` (window candle = the one light), new sfx `bells3` (strap of bells on the GB_RING clock).
+GB_KEEP = (280, 550, 900, 1210)    # the door window (hand + bells) and HER strap on the hook
+GBELLS = dict(
+    slug="75-grandmas-bells", part=1, style="noir", title="Grandma's Bells", series="GRANDMA'S BELLS, PART 1", amb="winterwin", amb_map=True, end=3.0,
+    choice=(("OPEN IT", "open"), ("HIDE", "hide")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment open it, or hide. Follow for Part 2.",
+    shots=[
+        dict(scene="backdoor", hook="Don't open the door. Grandma's away, but someone's ringing her bells.", card="HER BELLS ARE HERE. WHO'S RINGING?",
+             cam=[1.3, 1.34, 0.64, 0.39], keep=GB_KEEP, sfx=["bells3"], p=dict(ring=1, shake=1, hook=1)),
+        dict(scene="backdoor", text="Every Christmas Eve, Grandma shakes her sleigh bells outside my door.", cam=[1.0, 1.08, 0.5, 0.45], sfx=["bells3"], p=dict(gma=1)),
+        dict(scene="backdoor", text="She's snowed in this year.", cam=[1.35, 1.42, 0.43, 0.44], p=dict(gma=[1.0, 0.0], snow=2.0)),
+        dict(scene="backdoor", text="Her bells are still right here.", cam=[1.8, 1.9, 0.84, 0.54], p=dict(hook=[0.0, 1.0])),
+        dict(scene="backdoor", text="Midnight... three shakes. Then a face, way too high in the glass.", cam=[1.5, 1.75, 0.45, 0.42], flash=True, fx=["shake"], sfx=["bells3", "sting"],
+             p=dict(ring=[0.3, 1.0], shake=1, fig=[0.0, 1.0], smile=[0.0, 1.0], lamp=0.9)),
+        dict(scene="backdoor", say="Come catch Santa, sweetheart.", voice="grandma", cam=[1.9, 2.0, 0.45, 0.42], fx=["red"], p=dict(ring=1, fig=1, smile=1, breath=1, lamp=0.9)),
+        dict(scene="backdoor", text="Do I open the door... or hide?", cam=[1.3, 1.34, 0.64, 0.39], keep=GB_KEEP, fx=["red"], sfx=["bells3"], p=dict(ring=1, shake=1, fig=1, smile=1, breath=1, hook=1, lamp=0.9), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS]

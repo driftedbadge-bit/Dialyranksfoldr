@@ -737,6 +737,27 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 g = (0.16 if j == 0 else 0.10) * (0.8 + 0.4 * rng.random())
                 add((sig * np.minimum(1, tt / 0.0015) + click * 0.8), at2, g)
                 at2 += rng.uniform(0.07, 0.13)
+        elif name == "bells3":  # 2026-12-24 Reel 75 Grandma's Bells: a leather strap of brass sleigh bells shaken OUTSIDE the back door in
+            # Grandma's rhythm, on the picture's clock (noir.GB_RING = 0.25 / 0.55 / 1.15 s inside each shot-local 2.0 s cycle): each shake =
+            # 6-9 jingles in ~0.25 s from three bell sizes (modal synthesis as `bell`), decaying, then low-passed 5 kHz (heard through
+            # the glass) and a touch of the strap's leather creak (CC0 cloth, band-passed). Kept under the narration.
+            c = 0.0
+            while c < max(dur - 0.3, 0.3):
+                for t0 in (0.25, 0.55, 1.15):
+                    if c + t0 >= dur: break
+                    nj = 6 + int(rng.random() * 4); ln = int(0.8 * SR); buf = np.zeros(ln + int(0.4 * SR))
+                    for j in range(nj):
+                        tt = np.arange(ln) / SR; f0 = rng.choice((2050.0, 2480.0, 2950.0)) * (1 + rng.uniform(-0.02, 0.02))
+                        sig = np.zeros(ln)
+                        for ratio, amp, dec in ((1.0, 1.0, 10), (1.52, 0.55, 13), (2.41, 0.35, 18), (0.62, 0.3, 8)):
+                            sig += amp * np.sin(2 * np.pi * f0 * ratio * tt + rng.uniform(0, 6.3)) * np.exp(-tt * dec * (1 + 0.3 * rng.random()))
+                        click = np.diff(rng.standard_normal(ln), prepend=0) * np.exp(-tt * 400)
+                        o = int(j * 0.25 / nj * SR + rng.uniform(0, 0.02) * SR)
+                        buf[o:o + ln] += (sig * np.minimum(1, tt / 0.0015) + click * 0.6) * np.exp(-j * 0.16) * (0.7 + 0.5 * rng.random())
+                    add(_bq(buf, "lowpass", 5000), at + c + t0, 0.075)
+                    cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                    if cl is not None: add(_bq(cl[:int(0.12 * SR)], "bandpass", [250, 1500]), at + c + t0 - 0.02, 0.10)
+                c += 2.0
         elif name == "match":   # striking a match: 2 dry scratches on the box, a crackling flare that whooshes up, then a soft flutter
             for j, (d_, g_) in enumerate(((0.07, 0.10), (0.11, 0.16))):
                 tt, e = env(d_, 0.002, 25)

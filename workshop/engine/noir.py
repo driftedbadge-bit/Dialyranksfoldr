@@ -10421,3 +10421,189 @@ def sc_pew(P, t):
     return img
 
 SCENES["pew"] = sc_pew
+
+
+# ------------------------------------------------------------------ backdoor (2026-12-24 04:29 run, Reel 75 "Grandma's Bells")
+# The dark mudroom on Christmas Eve, seen from the kitchen doorway at kid height: the back door straight ahead with a 3x2-pane window
+# (blue snowy yard outside, snow falling, frost in the pane corners). ONE motivated source: a small electric window candle on a wall
+# shelf right of the door, lighting Grandma's leather strap of brass sleigh bells on the coat hook above it (her red boots under it).
+# FG: blurred edge of the kitchen table with Santa's milk + cookie plate. Everything outside is drawn on a copy and only shows
+# through the glass (the door is redrawn over it).
+# Params: gma (0..1 the ritual memory: Grandma outside the glass in her red knit hat, smiling, shaking her bells up at the window),
+#   ring (0..1 a long grey hand rises into the lower panes holding a strap of bells), shake (1 = its bells shake on the GB_RING clock,
+#   shot-local; sfx 'bells3' uses the same clock), fig (0..1 a gaunt grey face lowers into the TOP panes: far too tall), smile (0..1
+#   its grin widens), breath (fog blooms on the glass in front of its mouth), hook (0..1 the camera-side glint on HER strap: it never
+#   moves = the proof), lamp, snow.
+GB_WIN = (282, 550, 560, 910)     # window glass box
+GB_STRAP = (782, 700)             # hook point of Grandma's strap
+GB_CANDLE = (712, 1000)
+GB_RING = (0.25, 0.55, 1.15)      # shake times inside each 2.0 s cycle (two quick, a pause, one)
+_GB_CACHE = {}
+
+def _gb_shake(tl):
+    ph = tl % 2.0; v = 0.0; ph_ = 0.0
+    for c in GB_RING:
+        dt = ph - c
+        if 0 <= dt < 0.4:
+            a = math.exp(-dt / 0.11)
+            if a > v: v, ph_ = a, dt
+    return v * math.sin(ph_ * 46)
+
+def _gb_static():
+    if "s" in _GB_CACHE: return _GB_CACHE
+    img = canvas((18, 20, 22), (26, 24, 24))
+    x0, y0, x1, y1 = GB_WIN
+    def room(d):
+        for k in range(0, CW, 46): d.line((k, 0, k, 1060), fill=(22, 25, 26, 255), width=3)               # beadboard
+        d.rectangle((0, 1060, CW, 1080), fill=(34, 30, 28, 255))                                            # chair rail
+        d.rectangle((0, 1380, CW, CH), fill=(30, 30, 34, 255))                                              # slate floor
+        for k in range(-4, 12): d.line((k * 120, 1380, k * 120 - 260, CH), fill=(20, 20, 24, 255), width=4)
+        d.line((0, 1460, CW, 1460), fill=(20, 20, 24, 255), width=4)
+        d.rectangle((210, 460, 630, 1400), fill=(30, 29, 28, 255))                                          # door casing
+        d.rectangle((230, 482, 610, 1396), fill=(50, 49, 47, 255))                                          # the door
+        for (a, b) in ((990, 1160), (1200, 1350)):
+            d.rectangle((262, a, 578, b), outline=(34, 33, 32, 255), width=8)                               # lower panels
+        d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), fill=(40, 38, 37, 255))                           # window frame
+        d.ellipse((570, 1050, 600, 1080), fill=(150, 130, 90, 255))                                           # brass knob
+        d.rectangle((640, 1030, 800, 1046), fill=(60, 44, 32, 255))                                           # candle shelf
+        d.rectangle((650, 650, 900, 670), fill=(60, 44, 32, 255))                                           # coat-hook rail
+        for hx in (690, 782, 870): d.line((hx, 670, hx, 700), fill=(130, 110, 80, 255), width=6)
+        d.polygon([(860, 700), (900, 700), (900, 1180), (848, 1160)], fill=(40, 46, 70, 255))                # a coat at the edge
+        for bx in (750, 812):                                                                                # her red boots
+            d.rounded_rectangle((bx - 26, 1250, bx + 26, 1390), 12, fill=(120, 26, 30, 255))
+            d.ellipse((bx - 30, 1366, bx + 40, 1400), fill=(110, 22, 26, 255))
+        d.rectangle((700, 1392, 880, 1404), fill=(26, 26, 28, 255))                                         # boot tray
+    shapes(img, room, blur=1.4)
+    _GB_CACHE["s"] = img
+    out = canvas((10, 16, 40), (60, 70, 100))
+    def yard(d):
+        d.polygon([(0, 820), (300, 780), (600, 810), (900, 790), (900, CH), (0, CH)], fill=(150, 160, 190, 255))  # snow
+        for k in range(0, CW, 40): d.rectangle((k, 760, k + 6, 830), fill=(30, 32, 50, 255))             # fence
+        d.rectangle((0, 776, CW, 782), fill=(30, 32, 50, 255))
+        d.polygon([(430, 600), (470, 600), (520, 780), (380, 780)], fill=(16, 18, 34, 255))               # a far pine
+        d.polygon([(400, 520), (500, 520), (450, 420)], fill=(16, 18, 34, 255))
+        d.polygon([(390, 670), (510, 670), (450, 510)], fill=(16, 18, 34, 255))
+    shapes(out, yard, blur=3.0)
+    glow(out, 470, 600, 160, (120, 140, 220), 0.12)
+    _GB_CACHE["out"] = out
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _GB_CACHE["v"] = np.clip(1 - (((xx - 560) / 720) ** 2 + ((yy - 900) / 980) ** 2), 0.22, 1)[..., None]
+    return _GB_CACHE
+
+def _gb_bells(img, cx, cy, n, sh, col=(196, 150, 70), lamp=1.0, sp=34, r=15, lit=0.3):
+    """A leather strap hanging from (cx, cy) with n brass bells down it; sh swings it (px)."""
+    pts = [(cx + sh * (k / max(1, n)) ** 1.3, cy + 26 + k * sp) for k in range(n)]
+    shapes(img, lambda d: d.line([(cx, cy)] + [(x, y + r) for x, y in pts], fill=(70, 40, 24, 255), width=12), blur=1.0)
+    def b(d):
+        for (x, y) in pts:
+            d.ellipse((x - r, y - r, x + r, y + r), fill=col + (255,))
+            d.line((x - r * 0.6, y + 2, x + r * 0.6, y + 2), fill=(60, 40, 20, 255), width=3)                # the slot
+    shapes(img, b, blur=0.8)
+    for (x, y) in pts: glow(img, x - 4, y - 5, 4, (255, 236, 180), lit * lamp)
+
+def _gb_gma(img, P, t, tl):
+    g = eio_(P.get("gma", 0.0))
+    if g < 0.02: return
+    hx, hy = 470, 980 - 230 * g
+    sh = _gb_shake(tl)
+    shapes(img, lambda d: (d.rounded_rectangle((hx - 120, hy + 90, hx + 120, hy + 400), 60, fill=(70, 30, 36, 255)),
+                           d.ellipse((hx - 62, hy - 70, hx + 62, hy + 80), fill=(150, 120, 108, 255)),
+                           d.ellipse((hx - 70, hy - 40, hx + 70, hy + 10), fill=(200, 200, 206, 255)),          # white curls
+                           d.chord((hx - 68, hy - 116, hx + 68, hy - 4), 180, 360, fill=(170, 30, 36, 255)),     # red knit hat
+                           d.ellipse((hx - 18, hy - 140, hx + 18, hy - 104), fill=(220, 210, 200, 255)),         # pompom
+                           d.ellipse((hx - 56, hy - 8, hx + 56, hy + 76), fill=(156, 124, 110, 255)),
+                           d.arc((hx - 30, hy + 20, hx + 30, hy + 56), 20, 160, fill=(80, 40, 40, 255), width=5),  # smile
+                           d.ellipse((hx - 30, hy + 12, hx - 16, hy + 22), fill=(40, 30, 30, 255)),
+                           d.ellipse((hx + 16, hy + 12, hx + 30, hy + 22), fill=(40, 30, 30, 255))), blur=2.4)
+    _cr_limb(img, (hx + 80, hy + 140), (hx + 150, hy + 60), (hx + 70 + sh * 8, hy - 60), 42, 30, (70, 30, 36, 255), (34, 14, 18, 255), blur=2.0)
+    _gb_bells(img, hx + 70 + sh * 8, hy - 90, 5, sh * 22, lamp=0.8, sp=30, r=13, lit=0.4)
+    glow(img, hx, hy + 20, 120, (255, 190, 130), 0.10)                                                     # porch-warm memory
+
+def _gb_ring(img, P, t, tl):
+    a = eio_(P.get("ring", 0.0))
+    if a < 0.02: return
+    sh = _gb_shake(tl) if P.get("shake", 0.0) > 0.5 else 0.0
+    hx, hy = 452 + 6 * sh, 1040 - 420 * a
+    grey, dk = (120, 124, 130, 255), (24, 26, 30, 255)
+    _cr_limb(img, (hx + 90, hy + 440), (hx + 90, hy + 220), (hx + 10, hy + 50), 58, 46, grey, dk, blur=1.6)
+    def hand(d):                                                                                             # knuckled fist round the strap
+        d.ellipse((hx - 54, hy - 14, hx + 54, hy + 92), fill=dk); d.ellipse((hx - 50, hy - 10, hx + 50, hy + 88), fill=grey)
+        for j in range(4):                                                                                    # four long fingers curled round
+            y = hy + 6 + 21 * j
+            d.line((hx - 44, y, hx + 46, y + 6), fill=(70, 74, 80, 255), width=6)
+            d.ellipse((hx + 40, y - 8, hx + 58, y + 10), fill=(184, 184, 178, 255))                         # pale nails
+        d.line((hx - 50, hy + 10, hx - 66, hy - 30), fill=grey, width=18)                                    # thumb over the strap
+    _gb_bells(img, hx, hy - 6, 6, sh * 34, lamp=1.0, sp=36, r=18, lit=0.3)
+    shapes(img, hand, blur=1.0)
+
+def _gb_fig(img, P, t):
+    f = eio_(P.get("fig", 0.0))
+    if f < 0.02: return
+    fx, fy = 400, 400 + 240 * f
+    sm = eio_(P.get("smile", 0.0))
+    def face(d):
+        d.polygon([(fx - 80, fy - 200), (fx + 70, fy - 210), (fx + 100, fy - 60), (fx + 80, fy + 110), (fx + 24, fy + 200), (fx - 44, fy + 200), (fx - 96, fy + 100), (fx - 104, fy - 60)], fill=(98, 102, 108, 255))
+        for s in (-1, 1):
+            d.polygon([(fx + s * 8, fy - 36), (fx + s * 80, fy - 50), (fx + s * 70, fy + 14), (fx + s * 14, fy + 20)], fill=(20, 20, 26, 255))
+            d.ellipse((fx + s * 40 - 16, fy - 26, fx + s * 40 + 16, fy + 4), fill=(4, 4, 6, 255))
+            d.ellipse((fx + s * 40 - 4, fy - 16, fx + s * 40 + 4, fy - 8), fill=(236, 232, 220, 255))      # pinpricks, on me
+            d.line((fx + s * 34, fy + 40, fx + s * 76, fy + 116), fill=(70, 72, 78, 255), width=6)
+        w = 30 + 46 * sm
+        d.arc((fx - w, fy + 70 - 30 * sm, fx + w, fy + 140 + 20 * sm), 15, 165, fill=(20, 20, 24, 255), width=6)   # the grin
+        if sm > 0.4:
+            for k in range(-3, 4): d.line((fx + k * w / 4.2, fy + 128 + 10 * sm, fx + k * w / 4.2, fy + 140 + 14 * sm), fill=(200, 196, 184, 255), width=3)
+    shapes(img, face, blur=2.0)
+    glow(img, fx + 120, fy + 40, 120, (255, 170, 90), 0.08)                                                 # the candle catches its cheek
+
+def sc_backdoor(P, t):
+    C = _gb_static()
+    img = C["s"].copy()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0)
+    x0, y0, x1, y1 = GB_WIN
+    out = C["out"].copy()
+    particles(out, t, "snow", int(40 * P.get("snow", 1.0)) + 10, (x0 - 40, y0 - 60, x1 + 40, y1 + 40), seed=751, col=(220, 226, 255), s=0.5)
+    _gb_gma(out, P, t, tl)
+    _gb_fig(out, P, t)
+    _gb_ring(out, P, t, tl)
+    img[y0:y1, x0:x1] = out[y0:y1, x0:x1]
+    b = P.get("breath", 0.0)
+    if b > 0.02:                                                                                             # fog on the glass under its mouth
+        pul = 0.6 + 0.4 * math.sin(t * 2 * math.pi / 2.4)
+        glow(img, 404, 768, 52, (170, 180, 200), 0.22 * b * pul, sy=0.6)
+    def muntins(d):
+        for k in (1, 2): d.line((x0 + (x1 - x0) * k / 3, y0, x0 + (x1 - x0) * k / 3, y1), fill=(54, 52, 50, 255), width=12)
+        d.line((x0, (y0 + y1) / 2, x1, (y0 + y1) / 2), fill=(54, 52, 50, 255), width=12)
+    shapes(img, muntins, blur=0.8)
+    for i in range(3):                                                                                        # frost in the pane corners
+        for j in range(2):
+            px0 = x0 + (x1 - x0) * i / 3; py0 = y0 + (y1 - y0) * j / 2
+            glow(img, px0 + 8, py0 + 8, 26, (180, 196, 230), 0.16); glow(img, px0 + (x1 - x0) / 3 - 8, py0 + (y1 - y0) / 2 - 8, 22, (180, 196, 230), 0.10)
+    add_layer(img, lambda d: d.line((236, 1395, 604, 1395), fill=(120, 150, 230), width=4), 0.35, blur=3)  # cold under the door
+    glow(img, 420, 1380, 160, (80, 110, 200), 0.05, sy=0.3)
+    # the window candle: the one warm light
+    cx, cy = GB_CANDLE
+    fl = 0.9 + 0.1 * math.sin(t * 9) * math.sin(t * 3.7)
+    shapes(img, lambda d: (d.rectangle((cx - 16, cy - 50, cx + 16, cy + 30), fill=(230, 224, 210, 255)),
+                           d.ellipse((cx - 26, cy + 20, cx + 26, cy + 38), fill=(200, 160, 80, 255))), blur=1)
+    shapes(img, lambda d: d.ellipse((cx - 8, cy - 78, cx + 8, cy - 50), fill=(255, 214, 140, 255)), blur=1.5)
+    glow(img, cx, cy - 64, 12, (255, 236, 190), 1.0 * lamp * fl)
+    glow(img, cx, cy - 60, 150, (255, 160, 80), 0.30 * lamp * fl)
+    glow(img, cx + 40, cy - 200, 260, (255, 140, 70), 0.10 * lamp * fl, sy=1.4)
+    glow(img, 480, 720, 70, (255, 170, 90), 0.05 * lamp * fl)                                                # its reflection in the glass
+    # Grandma's strap on the hook: lit, and it NEVER moves
+    _gb_bells(img, GB_STRAP[0], GB_STRAP[1], 6, 0.0, lamp=lamp, sp=40, r=17, lit=0.55 + 0.5 * P.get("hook", 0.0))
+    glow(img, GB_STRAP[0], GB_STRAP[1] + 140, 90, (255, 180, 90), 0.10 * lamp * (1 + P.get("hook", 0.0)))
+    particles(img, t, "dust", 18, (600, 500, 860, 900), seed=752, col=(255, 200, 140), s=0.20 * lamp)
+    def fg(d):                                                                                                # Santa's milk + cookies, kitchen table edge
+        d.rectangle((0, 1470, 520, CH), fill=(50, 34, 24, 255)); d.rectangle((0, 1462, 520, 1480), fill=(74, 52, 34, 255))
+        d.ellipse((60, 1430, 300, 1490), fill=(200, 196, 186, 255))
+        for k in range(3): d.ellipse((90 + 62 * k, 1430, 150 + 62 * k, 1468), fill=(150, 104, 60, 255))
+        d.rounded_rectangle((340, 1330, 410, 1470), 10, fill=(214, 214, 220, 255))
+    shapes(img, fg, blur=5.0)
+    glow(img, 380, 1360, 60, (255, 170, 100), 0.06 * lamp)
+    fog(img, t, 0.03, col=(90, 100, 130), speed=5)
+    img *= C["v"]
+    return img
+
+SCENES["backdoor"] = sc_backdoor
