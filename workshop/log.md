@@ -1755,3 +1755,5 @@
 - ENGINE: board.py prints the IG cache age and "numbers as of" time on its first line (CACHED flag at 45 min+), so cached pulls are logged with the right time. README section.
 - Trend scan (trends.md 13:40): no new early premise.
 - Pending Instagram (backlog 5 rendered, unchanged): 1) videos/73-still-on-part1.mp4 Dec 24 14:31 slot. 2) videos/64-spider-fingers-part1.mp4 17:31. 3) videos/75-grandmas-bells-part1.mp4 20:31. 4) videos/74-back-row-part1.mp4 23:31. 5) videos/76-last-stall-part1.mp4 Dec 25 02:31 (see earlier entries for captions, first comments, YouTube titles). Dec 25 05:31 + 08:31 slots open (Christmas morning; build when backlog <= 2). Next Story: first run after 18:00 UTC.
+- 2026-12-24 14:31 UTC | Instagram | REEL | Still On? Part 1 | videos/73-still-on-part1.mp4 raw@79cfef5 | media 17927385453531813, is_ai_generated false, thumb_offset 1500 | first comment 18097871573283311
+- 2026-12-24 14:33 UTC | YouTube | UPLOAD | Still On? Part 1 | beGDZOqIMUY public cat 24
