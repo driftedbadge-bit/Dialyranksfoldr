@@ -1094,3 +1094,6 @@ HOLD CHECK used `full[-10:]` (stories.py file order), so a Reel written early bu
   still from the render sheet, not only hookframe's numbers; cy 0.43 fixed it (card 0.01 overlap).
 - New amb `barn` in sound.py: low wind on the boards with a narrow ~700 Hz gap whistle only on gust peaks, Bessie's breaths on the
   picture's 4.2 s bob clock, rare quiet straw rustles (1.5-4 kHz), low board creaks (<700 Hz). SCENE_AMB barn -> barn.
+
+## pace.py: first-hours pace vs earlier Reels at the same age (2026-12-24 06:29 run)
+board.py only compares Reels after 24 h, so a read like "Scoot Over 22 v at 1 h" had nothing to compare with. `python3 engine/pace.py ig.json` (the same 14-day Instagram pull board.py uses) appends a snapshot of every Reel under 48 h to workshop/pace.csv and prints each one against the median of earlier Reels' first snapshot in the same age bucket (1 h buckets to 6 h, then 6 h): FAST (x1.5+), SLOW (x0.6 or less), normal, or "building" until 3+ Reels have a snapshot there. Run it every run right after board.py; after ~1-2 days of hourly runs every bucket is filled. Use: a SLOW Reel at 3-6 h with a normal hold = distribution, not the video; SLOW + low hold = check its hook/frame 1 before the next Reel with the same formula goes out.
