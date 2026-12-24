@@ -90,3 +90,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 81 | Santa Can't Come Part 1 (horror, Instagram 2026-12-24 08:31 UTC, media 18133732276846606) | videos/71-santa-cant-come-part1.mp4 | uploaded: sKmfvBHMDiw (2026-12-24 ~08:33 UTC, public, cat 24) |
 | 82 | Head Count Part 1 (horror, Instagram 2026-12-24 11:31 UTC, media 18118755122124331) | videos/72-head-count-part1.mp4 | uploaded: Tdln9wmF9M0 (2026-12-24 ~11:33 UTC, public, cat 24) |
 | 83 | Still On? Part 1 (horror, Instagram 2026-12-24 14:31 UTC, media 17927385453531813) | videos/73-still-on-part1.mp4 | uploaded: beGDZOqIMUY (2026-12-24 ~14:33 UTC, public, cat 24) |
+| 84 | Spider Fingers Part 1 (horror, Instagram 2026-12-24 17:31 UTC, media 18142610917637733) | videos/64-spider-fingers-part1.mp4 | uploaded: TAJ_RSKRI1o (2026-12-24 ~17:33 UTC, public, cat 24) |
