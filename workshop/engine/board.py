@@ -103,7 +103,7 @@ def main():
             hold = None
         table.append(dict(title=title[:40], views=v, avg=avg, L=L, hold=hold, rep=rep,
                           likes=r.get("media_like_count") or 0, shares=r.get("media_shares") or 0,
-                          yt=yt.get(yid), ts=(r.get("timestamp") or "")[:16],
+                          yt=yt.get(yid), yid=yid, ts=(r.get("timestamp") or "")[:16],
                           young=age_h(r.get("timestamp") or "") < 24, glitch=glitch, lag=lag))
     table.sort(key=lambda t: -(t["hold"] or 0))
     print(f"{'title':28} {'views':>5} {'avg s':>6} {'len s':>6} {'hold%':>6} {'replay':>6} {'YT':>5}  posted")
@@ -146,6 +146,27 @@ def main():
         hot = [t for t in table if t["views"] >= 2 * med and t["ts"] >= last10[0]["ts"] and not has_next(t["title"])]
         print(f"median views last 10 (24 h+): {med:.0f} -> 2x = {2*med:.0f}; Part 2 due: "
               + (", ".join(f"{t['title']} ({t['views']})" for t in hot) or "none"))
+    # 2026-12-24 17:29: task step 5 wants "what the top 3 share vs the bottom 3" every run. Compare the story
+    # Reels of the last 7 days (24 h+) by views, with length, hold and the hook formula of their YouTube title
+    # (hookvariety.formula), so the line can be pasted into log.md instead of written by hand.
+    try:
+        sys.path.insert(0, HERE)
+        from hookvariety import formula as _formula
+    except Exception:
+        _formula = lambda h: "?"
+    yt_titles = {r.get("video"): r.get("video_title") for r in rows(sys.argv[2])} if len(sys.argv) > 2 else {}
+    cutoff = (now - _dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
+    week = sorted([t for t in ripe if t["ts"] >= cutoff and "Part" in t["title"]], key=lambda t: -t["views"])
+    if len(week) >= 6:
+        def desc(t):
+            hook = (yt_titles.get(t["yid"]) or "").replace(" #shorts", "")
+            return f"{t['title']} {t['views']} v/{t['L'] or 0:.0f} s/{(t['hold'] or 0):.0f}%/{_formula(hook) if hook else '?'}"
+        print("top 3 (7 d): " + "; ".join(desc(t) for t in week[:3]))
+        print("bottom 3 (7 d): " + "; ".join(desc(t) for t in week[-3:]))
+        md = lambda xs, k: statistics.median([x[k] or 0 for x in xs])
+        print(f"top3 vs bottom3: len {md(week[:3],'L'):.0f} vs {md(week[-3:],'L'):.0f} s, "
+              f"hold {md(week[:3],'hold'):.0f} vs {md(week[-3:],'hold'):.0f}%, "
+              f"Part1 share {sum('Part 1' in t['title'] for t in week[:3])}/3 vs {sum('Part 1' in t['title'] for t in week[-3:])}/3")
     young = [t for t in table if t["young"]]
     if young:
         print("young (<24 h): " + "; ".join(f"{t['title']} {t['views']} v / {t['avg']:.1f} s / hold {(t['hold'] or 0):.0f}%" for t in young))

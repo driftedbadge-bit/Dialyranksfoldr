@@ -1122,3 +1122,6 @@ Windsor's Instagram COMMENT cache is often far older than the media cache (8 h t
 
 ## board.py length buckets (2026-12-24 16:29 run)
 board.py prints `by length (24 h+, after rules)`: median views, average seconds and hold % for Reels <=33 s, 34-40 s and >40 s (posted after the research rules). Hold % alone flatters short Reels, so read views + avg seconds too. First read: <=33 s n=7 median 423 views / 12.1 s / 38%; 34-40 s n=25 193 / 11.7 s / 33%; >40 s n=17 159 / 14.0 s / 30%. Short Reels keep the same seconds and win on views: aim new Part 1s at 28-33 s (about 75-90 words).
+
+## board.py top 3 vs bottom 3 (2026-12-24 17:29 run)
+board.py now ends with `top 3 (7 d)` / `bottom 3 (7 d)`: story Reels of the last 7 days (24 h+) by views, each with length, hold % and the hook formula of its YouTube title (hookvariety.formula; needs the yt.json pull with video_title), then `top3 vs bottom3` medians for length, hold and Part 1 share. Paste it into log.md as the step-5 comparison. First read: top = only-knows / dont-asleep-but hooks at 44% hold; bottom = object-led "other" hooks and a Part 2 at 21%.
