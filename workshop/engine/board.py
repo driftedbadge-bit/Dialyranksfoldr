@@ -103,7 +103,7 @@ def main():
     new = [t for t in ripe if t["ts"] >= "2026-12-11T09" and t["hold"]]
     old = [t for t in ripe if t["ts"] < "2026-12-11T09" and t["hold"]]
     if new and old:
-        f = lambda xs, k: statistics.median([x[k] for x in xs])
+        f = lambda xs, k: statistics.median([x[k] for x in xs if x[k] is not None] or [0])
         print(f"before research rules: hold {f(old,'hold'):.1f}% replay {f(old,'rep'):.2f} (n={len(old)}) | "
               f"after: hold {f(new,'hold'):.1f}% replay {f(new,'rep'):.2f} (n={len(new)})")
 
