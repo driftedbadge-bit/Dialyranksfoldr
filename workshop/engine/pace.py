@@ -9,9 +9,12 @@ Reels' snapshots in the same age bucket (1 h buckets up to 6 h, then 6 h buckets
 in run by run; until a bucket has 3+ other Reels it says "building".
 
 Usage: python3 engine/pace.py ig.json [--no-write]
+       python3 engine/pace.py --backfill [--no-write]   (one-off: early-hours reads written in log.md,
+       e.g. "Last Chair 55 v / 11.0 s / 34% at 2 h", become pace.csv rows marked pulled_utc=log:<run>)
+Young Reels print with their title (from youtube_queue.md) instead of a bare media id.
 ig.json = Windsor Instagram rows with media_id, timestamp, media_views, media_reel_avg_watch_time.
 """
-import csv, json, os, statistics, sys
+import csv, json, os, re, statistics, sys
 from datetime import datetime, timezone
 
 WS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +33,62 @@ def ts(s):
     return datetime.strptime(s.replace("+0000", "+00:00"), "%Y-%m-%dT%H:%M:%S%z")
 
 
+def titles():
+    out = {}
+    try:
+        for line in open(os.path.join(WS, "youtube_queue.md")):
+            m = re.search(r"media (\d{15,})", line)
+            cells = [c.strip() for c in line.split("|")]
+            if m and len(cells) > 2:
+                out[m.group(1)] = re.sub(r"\s*\(.*", "", cells[2])
+    except OSError:
+        pass
+    return out
+
+
+def backfill():
+    """Early-hours reads already written in log.md -> pace.csv rows (skips ones already there)."""
+    t = titles()
+    by_name = {}
+    for mid, title in t.items():
+        name = re.sub(r"\s+Part\s+\d+.*", "", title).strip().lower()
+        if "part 1" in title.lower() or name not in by_name:
+            by_name[name] = mid
+    have = set()
+    if os.path.exists(CSV):
+        have = {(h["media_id"], round(float(h["age_h"]))) for h in csv.DictReader(open(CSV))}
+    run, out = "?", []
+    pat = re.compile(r"([A-Z][A-Za-z' ]{2,25}?)(?:'s)? (?:had )?(\d[\d,]*) (?:v|views)\b"
+                     r"(?: / ([\d.]+) s)?[^.;()]{0,30}? at (\d+) ?h\b")
+    for line in open(os.path.join(WS, "log.md")):
+        r = re.match(r"- (2026-\d\d-\d\d) ~?(\d\d:\d\d) UTC run", line)
+        if r:
+            run = r.group(1) + "T" + r.group(2)
+        for m in pat.finditer(line):
+            name = m.group(1).strip().lower()
+            mid = next((v for k, v in by_name.items() if name.endswith(k) or k == name), None)
+            if not mid:
+                continue
+            age = int(m.group(4))
+            if (mid, age) in have:
+                continue
+            have.add((mid, age))
+            out.append({"pulled_utc": "log:" + run, "media_id": mid, "age_h": age,
+                        "views": int(m.group(2).replace(",", "")), "avg_s": float(m.group(3) or 0)})
+    for o in out:
+        print("backfill", t.get(o["media_id"], o["media_id"]), o["age_h"], "h", o["views"], "v")
+    return out
+
+
 def main():
+    if "--backfill" in sys.argv:
+        snaps = backfill()
+        if "--no-write" not in sys.argv and snaps:
+            with open(CSV, "a", newline="") as f:
+                csv.DictWriter(f, fieldnames=FIELDS).writerows(snaps)
+            print(f"pace.csv +{len(snaps)} backfilled rows")
+        return
+    names = titles()
     d = json.load(open(sys.argv[1]))
     rows = d["data"] if isinstance(d, dict) else d
     now = datetime.now(timezone.utc)
@@ -55,10 +113,10 @@ def main():
             med = statistics.median(others.values())
             ratio = s["views"] / med if med else 0
             tag = "FAST" if ratio >= 1.5 else "SLOW" if ratio <= 0.6 else "normal"
-            print(f"{s['media_id']}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
+            print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"vs median {med:.0f} at {bucket(s['age_h'])} (n={len(others)})  x{ratio:.2f} {tag}")
         else:
-            print(f"{s['media_id']}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
+            print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"{bucket(s['age_h'])}: building (n={len(others)})")
     if "--no-write" not in sys.argv and snaps:
         new = not os.path.exists(CSV)

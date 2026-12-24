@@ -1097,3 +1097,5 @@ HOLD CHECK used `full[-10:]` (stories.py file order), so a Reel written early bu
 
 ## pace.py: first-hours pace vs earlier Reels at the same age (2026-12-24 06:29 run)
 board.py only compares Reels after 24 h, so a read like "Scoot Over 22 v at 1 h" had nothing to compare with. `python3 engine/pace.py ig.json` (the same 14-day Instagram pull board.py uses) appends a snapshot of every Reel under 48 h to workshop/pace.csv and prints each one against the median of earlier Reels' first snapshot in the same age bucket (1 h buckets to 6 h, then 6 h): FAST (x1.5+), SLOW (x0.6 or less), normal, or "building" until 3+ Reels have a snapshot there. Run it every run right after board.py; after ~1-2 days of hourly runs every bucket is filled. Use: a SLOW Reel at 3-6 h with a normal hold = distribution, not the video; SLOW + low hold = check its hook/frame 1 before the next Reel with the same formula goes out.
+
+- 2026-12-24 07:29: `python3 engine/pace.py --backfill` (one-off, already run; re-running skips rows it has) adds the early-hours reads written in log.md as pace.csv rows marked `pulled_utc=log:<run>`. pace.py now prints titles (from youtube_queue.md).
