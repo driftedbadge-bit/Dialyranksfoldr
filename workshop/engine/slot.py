@@ -195,21 +195,31 @@ def slots(path, hours=24, gap_h=3):
         seen.add(n)
         after = (pend[m.end():m.end() + 70]).split("videos/")[0]
         d = DATE_LOCK.search(after)
-        items.append((n, int(d.group(1)) if d else None))
+        # 2026-12-24 03:29: "Dec 24 23:31 slot" pins a Reel to a TIME, not just a day (Back Row = a Christmas Eve
+        # candlelight service, so it should land in the US evening, not at 07:31 HST). Day-only locks work as before.
+        hm = re.search(r"(?:Dec|December) (\d{1,2}) (\d{1,2}):(\d\d) slot", after)
+        at = dt.datetime(now.year, 12, int(hm.group(1)), int(hm.group(2)), int(hm.group(3)), tzinfo=dt.timezone.utc) if hm else None
+        items.append((n, int(d.group(1)) if d else None, at))
     plan = {}
-    for n, day in items:
-        if day is not None:
+    for n, day, at in sorted(items, key=lambda it: it[2] is None):
+        if at is not None:
+            for s_ in slist:
+                if s_ >= at - dt.timedelta(minutes=10) and s_ not in plan:
+                    plan[s_] = n + f" (pinned {at:%b %d %H:%M})"
+                    break
+    for n, day, at in items:
+        if day is not None and at is None:
             for s_ in slist:
                 if s_.day >= day and s_ not in plan:
                     plan[s_] = n + f" (Dec {day})"
                     break
-    for n, day in items:
-        if day is None:
+    for n, day, at in items:
+        if day is None and at is None:
             for s_ in slist:
                 if s_ not in plan:
                     plan[s_] = n
                     break
-    undated = sum(1 for _, d in items if d is None)
+    undated = sum(1 for _, d, a in items if d is None and a is None)
     for s_ in slist:
         print(f"SLOT {s_:%b %d %H:%M} UTC: " + plan.get(s_, "EMPTY -> needs a new Reel"))
     print(f"SLOTS: {undated} undated + {len(items) - undated} date-locked in backlog")

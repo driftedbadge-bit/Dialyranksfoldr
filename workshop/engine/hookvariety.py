@@ -142,12 +142,20 @@ def hold_check(full, agg, min_n=3, gap=5.0):
         if id(row) not in tail and not os.path.exists(os.path.join(vids, f"{slug}-part{part}.mp4")):
             continue
         num = slug.split("-")[0]
-        if any("SHELVED" in ln and (re.search(rf"#{num}\b", ln) or f"{slug}-part" in ln) for ln in shelved):
+        # 2026-12-24 03:29: was "SHELVED anywhere on a line that mentions #NN", so the 01:29 ENGINE note describing this very
+        # check ("skips SHELVED ones ... Current flags: #73 ... #74") hid #64, #73 and #74 from the HOLD CHECK. Now SHELVED
+        # has to follow the Reel's own number/slug (no other #NN in between) and ENGINE notes never count.
+        shelf_rx = re.compile(rf"(?:#{num}\b|Reel {num}\b|{re.escape(slug)}-part)[^#]{{0,160}}?SHELVED")
+        if any(not ln.lstrip("- ").startswith("ENGINE") and shelf_rx.search(ln) for ln in shelved):
             continue
         f = formula(hook)
         mine = proven.get(f)
         if mine is None:
             verdict = "untested formula (n<%d) - fine as a test" % min_n
+        elif proven[best_f] - mine >= gap and any(re.search(rf"HOLD REVIEWED #{num}\b", ln) for ln in shelved):
+            # 2026-12-24 03:29: a run already looked for a better hook and found none that is TRUE to the story (e.g. #74 Back
+            # Row: Mom is beside you singing, so "Mom's asleep/away" would be clickbait). Log "HOLD REVIEWED #NN" to stop the nag.
+            verdict = f"reviewed, kept ({mine:.1f} %; no truthful '{best_f}' alternate)"
         elif proven[best_f] - mine >= gap:
             verdict = f"WEAK HOLD {mine:.1f} % (-{proven[best_f]-mine:.1f}) - try a '{best_f}' alternate if it scores 75+"
             flags.append(slug)
