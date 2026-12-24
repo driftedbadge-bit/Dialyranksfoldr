@@ -2189,7 +2189,7 @@ SLED = dict(
     choice=(("JUMP OFF", "jump"), ("STAY ON", "stay")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment jump off, or stay on. Follow for Part 2.",
     shots=[
-        dict(scene="sledpath", hook="Only your dad taps your boot. His hands are full.", card="HIS HANDS ARE FULL. WHO TAPPED?",
+        dict(scene="sledpath", hook="Don't look back. Dad's arms are full, but someone tapped your boot twice.", card="HIS ARMS ARE FULL. WHO TAPPED?",
              cam=[1.3, 1.34, 0.47, 0.58], keep=SL_KEEP, sfx=["boot_tapt"], p=dict(reach=1, tap=1)),
         dict(scene="sledpath", text="Dad pulls me home from Grandma's on the sled.", cam=[1.02, 1.12, 0.5, 0.5], p=dict()),
         dict(scene="sledpath", text="Every hundred steps, he taps my boot twice. Still on?", cam=[1.45, 1.55, 0.55, 0.68], sfx=["boot_tapt"], p=dict(mtap=[0.0, 1.0])),
