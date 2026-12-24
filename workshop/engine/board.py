@@ -85,18 +85,21 @@ def main():
         L = length(path)
         hold = 100.0 * avg / L if (L and avg) else None
         rep = v / reach if reach else None
+        lag = bool(rep and rep > 3)  # reach lags views in Insights' first hours (Head Count at 1 h: 123 v / reach 7 = "replay 17.6"); a real replay ratio sits ~1.0-1.5
+        if lag:
+            rep = None
         glitch = bool(hold and hold > 100)  # avg watch longer than the Reel = bad Insights row (e.g. Only Dad Knows #3 P2: 21 v, 99.7 s avg on a 41 s Reel)
         if glitch:
             hold = None
         table.append(dict(title=title[:40], views=v, avg=avg, L=L, hold=hold, rep=rep,
                           likes=r.get("media_like_count") or 0, shares=r.get("media_shares") or 0,
                           yt=yt.get(yid), ts=(r.get("timestamp") or "")[:16],
-                          young=age_h(r.get("timestamp") or "") < 24, glitch=glitch))
+                          young=age_h(r.get("timestamp") or "") < 24, glitch=glitch, lag=lag))
     table.sort(key=lambda t: -(t["hold"] or 0))
     print(f"{'title':28} {'views':>5} {'avg s':>6} {'len s':>6} {'hold%':>6} {'replay':>6} {'YT':>5}  posted")
     for t in table:
         print(f"{t['title']:28} {t['views']:5d} {t['avg']:6.1f} {t['L'] or 0:6.1f} "
-              f"{(t['hold'] or 0):6.1f} {(t['rep'] or 0):6.2f} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}{'  GLITCH (avg>len, left out of medians)' if t['glitch'] else ''}")
+              f"{(t['hold'] or 0):6.1f} {(f"{t['rep']:6.2f}" if t['rep'] else '   lag' if t['lag'] else '     -')} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}{'  GLITCH (avg>len, left out of medians)' if t['glitch'] else ''}")
     ripe = [t for t in table if not t["young"] and not t["glitch"]]
     holds = [t["hold"] for t in ripe if t["hold"]]
     reps = [t["rep"] for t in ripe if t["rep"]]

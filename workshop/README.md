@@ -1107,3 +1107,6 @@ board.py only compares Reels after 24 h, so a read like "Scoot Over 22 v at 1 h"
 
 ## postlog.py (2026-12-24 11:29 run)
 `python3 engine/postlog.py <NN-name-partK> "<Title Part K>" <ig_media_id> <first_comment_id> <raw_sha> [<yt_id>] [--when HH:MM] [--dry]` writes the Instagram REEL log line, the YouTube UPLOAD line and the next numbered youtube_queue.md row in the exact formats slot.py / queuesync.py / pace.py parse. Refuses (exit 1) if the media id, the video path (as an IG REEL) or the YouTube id is already logged, or the file is missing, so overlapping runs can't double-log. Use it right after posting, together with ytmeta.py; no more hand-typed log rows.
+
+## board.py reach-lag guard (2026-12-24 12:29 run)
+Instagram Insights fills media_reach hours after media_views (Head Count at 1 h: 123 views, reach 7), so views/reach printed "replay 17.57" at the top of the board. A views/reach ratio over 3 is now shown as `lag` and left out of the replay median; real replay ratios sit around 1.0-1.5.
