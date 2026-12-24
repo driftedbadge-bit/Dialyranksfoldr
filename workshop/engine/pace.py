@@ -11,6 +11,10 @@ in run by run; until a bucket has 3+ other Reels it says "building".
 Usage: python3 engine/pace.py ig.json [--no-write]
        python3 engine/pace.py --backfill [--no-write]   (one-off: early-hours reads written in log.md,
        e.g. "Last Chair 55 v / 11.0 s / 34% at 2 h", become pace.csv rows marked pulled_utc=log:<run>)
+Stale cache (2026-12-24 10:29): Windsor's Instagram cache can sit unchanged for 2+ hours (no refresh on our
+plan), so the same view count would be filed again at an older age and drag that bucket's median down.
+A snapshot whose views equal the same Reel's previous snapshot taken 0.75 h+ earlier prints STALE, is not
+written, and such rows already in pace.csv are left out of the bucket medians.
 Young Reels print with their title (from youtube_queue.md) instead of a bare media id.
 ig.json = Windsor Instagram rows with media_id, timestamp, media_views, media_reel_avg_watch_time.
 """
@@ -80,6 +84,20 @@ def backfill():
     return out
 
 
+def drop_stale(hist):
+    """Leave out rows that repeat the same Reel's previous (non-log) view count 0.75 h+ later."""
+    out, last = [], {}
+    for h in hist:
+        p = last.get(h["media_id"])
+        if (p and not h["pulled_utc"].startswith("log:") and int(p["views"]) == int(h["views"])
+                and float(h["age_h"]) - float(p["age_h"]) >= 0.75):
+            continue
+        if not h["pulled_utc"].startswith("log:"):
+            last[h["media_id"]] = h
+        out.append(h)
+    return out
+
+
 def main():
     if "--backfill" in sys.argv:
         snaps = backfill()
@@ -104,7 +122,19 @@ def main():
     hist = []
     if os.path.exists(CSV):
         hist = list(csv.DictReader(open(CSV)))
+    hist = drop_stale(hist)
+    last = {}
+    for h in hist:
+        if not h["pulled_utc"].startswith("log:"):
+            last[h["media_id"]] = h
+    fresh = []
     for s in sorted(snaps, key=lambda s: s["age_h"]):
+        p = last.get(s["media_id"])
+        if p and int(p["views"]) == s["views"] and s["age_h"] - float(p["age_h"]) >= 0.75:
+            print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
+                  f"STALE cache (same views as at {float(p['age_h']):.1f} h) - not filed")
+            continue
+        fresh.append(s)
         others = {}
         for h in hist:
             if h["media_id"] != s["media_id"] and bucket(float(h["age_h"])) == bucket(s["age_h"]):
@@ -118,6 +148,7 @@ def main():
         else:
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"{bucket(s['age_h'])}: building (n={len(others)})")
+    snaps = fresh
     if "--no-write" not in sys.argv and snaps:
         new = not os.path.exists(CSV)
         with open(CSV, "a", newline="") as f:

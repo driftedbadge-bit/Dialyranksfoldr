@@ -1102,3 +1102,5 @@ board.py only compares Reels after 24 h, so a read like "Scoot Over 22 v at 1 h"
 
 ### ytmeta.py (2026-12-24)
 `python3 engine/ytmeta.py <NN-name-partK> "<title #shorts>" "<first comment>" [extra,tags]` prints the youtube_upload_video fields (description = first comment, caption body minus ask/hashtag lines, AI-voice note, 3 hashtags incl. #shorts; tags; cat 24; public) and exits 1 if the title is 70+ chars, lacks #shorts, or the first comment is missing. Use it for every upload.
+
+- 2026-12-24 10:29: STALE cache guard. Windsor's Instagram cache (no on-request refresh on our plan) can sit unchanged for 2+ h: Santa Can't Come read 138 v at 1.0 h and again 138 v at 2.0 h, which pace.py filed as a 2-3 h row and called x2.17 FAST. Now a snapshot with the same views as that Reel's previous snapshot 0.75 h+ earlier prints STALE and is not filed, and such rows already in pace.csv are dropped from bucket medians (drop_stale). Read a STALE line as "no new data", never as "stalled".
