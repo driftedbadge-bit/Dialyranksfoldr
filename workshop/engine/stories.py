@@ -2322,13 +2322,13 @@ SLED5 = dict(
              p=dict(seyes=1, push=[0.0, 1.0], hug=[1.0, 0.0], face=[1.0, 0.0], rise=1, fsmile=1, still=1)),
         dict(scene="sledpath", text="She fell into the snow. Dad pulled harder.", cam=[1.5, 1.6, 0.47, 0.35], p=dict(seyes=1, push=[1.0, 0.0])),
         dict(scene="sledpath", say="Still on?", voice="dad", cam=[1.9, 2.0, 0.47, 0.3], p=dict(seyes=1, whisper=[0.0, 0.5])),
-        dict(scene="sledpath", text="Then two grey hands... grabbed the sides of the sled.", cam=[1.25, 1.35, 0.5, 0.88], flash=True, fx=["shake"], sfx=["sting"],
+        dict(scene="sledpath", text="Then two grey hands... came up over the sides.", cam=[1.25, 1.35, 0.5, 0.88], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(seyes=1, whisper=0.5, grip=[0.0, 1.0], still=1, lamp=0.9)),
         dict(scene="sledpath", say="I'm still on, sweetheart.", voice="grandma", cam=[1.45, 1.55, 0.7, 0.92], fx=["red"],
              p=dict(seyes=1, whisper=0.5, grip=1, peek=[0.0, 1.0], still=1, lamp=0.9)),
         dict(scene="sledpath", say="Don't look back. She does this every Christmas.", voice="dad", cam=[1.9, 2.0, 0.47, 0.3], fx=["red"],
              p=dict(seyes=1, whisper=[0.5, 1.0], grip=1, peek=1, still=1, lamp=0.9)),
-        dict(scene="sledpath", text="Do I say sorry... or kick her hands off?", cam=[1.3, 1.34, 0.62, 0.9], keep=SL5_KEEP, fx=["red"],
+        dict(scene="sledpath", text="Do I say sorry... or kick free?", cam=[1.3, 1.34, 0.62, 0.9], keep=SL5_KEEP, fx=["red"],
              p=dict(seyes=1, grip=1, peek=1, whisper=1, still=1, lamp=0.9), hold=0.4),
     ])
 

@@ -30,3 +30,7 @@ Voice DRY: 8 lines, 61 words, est 34.3 s incl. 3 s end card; phonemes checked (p
 Caption captions/73-still-on-part5.txt (detect 82.5 PASS / caption.py READY).
 YouTube title "Don't look back. You pushed her off, but she's holding on #shorts"
 First comment draft (fccheck 93.9 PASS): "Dad still hasn't looked back, and Lily keeps staring at the snow behind us. Weird part? I pushed with both hands at 9:51 and felt her go, but the hand on my left rail has Grandma's knuckles, all knobbly and grey. Say sorry or kick free? Drop one word. Part 6 goes with whatever wins."
+
+## Render (2026-12-25 20:29 run)
+- Vote line fixed: "kick her hands off?" -> "kick free?" (caption vote KICK FREE was never spoken; run.py now STOPS on that outside DRY).
+- Render 1: eyescheck heard "grab" for "grabbed" after the "..." pause -> line 4 reworded "Then two grey hands... came up over the sides." Render 2 = posted file.

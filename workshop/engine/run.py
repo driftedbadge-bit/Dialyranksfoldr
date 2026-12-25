@@ -88,7 +88,8 @@ for S in STORIES:
             for _opt in _m.groups():
                 _ws = [w for w in _re.findall(r"[a-z']+", _opt.lower())]
                 if not all(w in _last for w in _ws):
-                    lint.append("vote option %r from the caption is not in the spoken last line %r" % (_opt, sh_[-1].get("text")))
+                    # 2026-12-25 20:29: STOP outside DRY (P5 prep reached the render step with a caption vote the narrator never says)
+                    (lint if os.environ.get("DRY") else stop).append("vote option %r from the caption is not in the spoken last line %r" % (_opt, sh_[-1].get("text")))
     elif os.environ.get("DRY"): lint.append("no caption yet at captions/%s" % os.path.basename(_cap))
     # 2026-12-19 02:40 UTC: clock lint. Many scenes draw a clock (p=dict(clock="9:40")); when a line SAYS a time, the time on screen
     # in that shot must be the same one, or sharp-eyed viewers comment "the clock says 7:21" instead of voting.
