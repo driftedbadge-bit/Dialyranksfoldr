@@ -1,14 +1,14 @@
-# 73 Still On?, Part 3 — score (2026-12-25 06:29 run, PREPPED; render once backlog <= 2)
-Due Part 3: Part 2 = 488 IG views at 4 h (x3.39 pace; 2x-median bar 277). No vote visible (comment cache 23 h old) -> JUMP OFF.
-Story: you roll off into the snow; the sled keeps going; Dad never looks back and calls the ritual "Still on?"; from your empty seat YOUR voice answers "Still on, Daddy." (FLASH: the grey thing sits up in your seat wearing your blue mittens, head turned all the way round at you); two cold taps on your boot, out here. Vote SCREAM / CHASE IT.
+# 73 Still On?, Part 3 — score (REWRITTEN 2026-12-25 09:29 run for the WAVE BACK vote; JUMP OFF version = SLED3_JUMP)
+Vote: Still On? P2 WAVE BACK 1 / JUMP OFF 0 (@official.korry: "keep the act up and js wave back").
+Story: you wave back with one blue mitten; the grey face smiles too wide and lets go of the sled; the sled gets heavier; FLASH (~55%): two grey arms round your waist from behind; Dad stops, doesn't turn: "Why is the sled heavier?"; Grandma's voice at your ear: "Scoot over, sweetheart." Vote JUMP OFF / TELL DAD.
 
-LIGHT: the sled's oil lantern again, but now it LEAVES: it rides away with the sled, so the foreground (you in the snow) gets darker as `far` grows; rim light on the rider's head from it.
-TEXTURE: noir grain + soft-blurred shapes, snow heap with caked cuffs.
-DEPTH: FG your boots in the snow + the grey hand; MG the sled with the rider (sprite x0.59); BG Dad + sister further up (sprite x0.56), pines, far home window.
-MOTION: eased recede (far on eio_), rider sits up on an ease, head turn snaps late in the flash shot (rturn 0.4->1), Dad's walk cycle, breathing stops (still=1) for the taps.
-EFFECTS: two snow layers (sky + foreground), fog drift, lantern flicker.
-SOUND: amb snowpath crunch grid, boot_tapt on the tap clock, sting on the flash with auto hush, Dad's "Still on?" (dad voice), the answer in the narrator's own voice through the new "mimic" chain (thin + 14/31 ms comb = almost right, hollow).
+LIGHT: the sled's oil lantern in front of you (one source), rim on the grey knuckles.
+TEXTURE: noir grain, soft-blurred shapes.
+DEPTH: FG grey arms + your boots; MG lantern + rope; BG Dad + Lily, pines, home window.
+MOTION: eased mitten wave (0.9 s cycle), arms close on eio_, Dad's walk stops (stop), smile curl, breathing stops.
+EFFECTS: two snow layers, fog drift, lantern flicker.
+SOUND: snowpath crunch grid stops with Dad, sting + auto hush on the flash, dad + grandma voices.
 
-Shots (8): 0 hook (rider's face + hand tapping your boot, card YOU JUMPED. WHO ANSWERED?, zoom 1.9) / 1 wide: you in the snow / 2 sled going away / 3 Dad "Still on?" / 4 FLASH rider sits up + turns (~55%) / 5 "Still on, Daddy." (mimic) / 6 lantern smaller + taps / 7 = hook frame, vote (loop).
-Hook: dont-other 93.8 (alts: "Don't call Dad... your seat just answered him" 88.0, only-knows 76.6, question 46.6). Voice dry-run: 62 words, est 34.6 s, all words as written.
-Stills: 3 rounds (1: rider sat on Dad's boots + one-eyed blob face -> 2: two-eye 3/4 face, sister awake (seyes/smile, continuity with P2) -> 3: Dad and sled as separate sprites with a taut rope between).
+Shots (8): 0 hook (grey arms round you + Dad's full arms, card HIS ARMS ARE FULL. WHO'S HUGGING?) / 1 wave back / 2 face smiles, lets go / 3 sled heavier, Dad stops / 4 FLASH arms / 5 Dad "Why is the sled heavier?" / 6 Grandma "Scoot over, sweetheart." / 7 = hook frame, vote (loop).
+Hook: dont-other 85.6 ("Don't scream. Dad's arms are full, but something's hugging you from behind."; alts 83.0 / 82.3 / 80.0). Voice dry-run 56 words / est 32.6 s, all words as written; LINT clean.
+Stills: 3 rounds (1: hug at y 1620 off the 1600 canvas -> 2: y 1460 -> 3: y 1420, thicker arms).

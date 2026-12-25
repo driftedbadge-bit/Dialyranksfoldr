@@ -2234,7 +2234,8 @@ SLED2 = dict(
 # blue mittens and turns its face back at you); two cold taps on your boot, out here in the snow. Vote SCREAM / CHASE IT.
 # NEW sledpath Part 3 view: off / far / rider / rturn (noir._sprite draws Dad + sled small down the path). Voice kind "mimic".
 SL3_KEEP = (380, 700, 520, 1330)    # the rider's turned face + your boots in the snow
-SLED3 = dict(
+SLED3_JUMP = dict(   # superseded by the WAVE BACK vote (kept for reference, not in STORIES)
+
     slug="73-still-on", part=3, style="noir", title="Still On?, Part 3", series="STILL ON?, PART 3", amb="snowpath", amb_map=True, end=3.0,
     choice=(("SCREAM", "scream"), ("CHASE IT", "chase")), ask_foot="THE WINNER DECIDES PART 4",
     outro="Comment scream, or chase it. Follow for Part 4.",
@@ -2251,6 +2252,30 @@ SLED3 = dict(
              p=dict(seyes=1, smile=1, off=1, far=[0.3, 0.6], rider=1, rturn=1, reach=[0.0, 1.0], tap=1, still=1, lamp=0.9)),
         dict(scene="sledpath", text="Do I scream for Dad... or chase the sled?", cam=[1.9, 1.96, 0.52, 0.6], keep=SL3_KEEP, fx=["red"], sfx=["boot_tapt"],
              p=dict(seyes=1, smile=1, off=1, rider=1, rturn=1, reach=1, tap=1, still=1, lamp=0.9), hold=0.4),
+    ])
+
+# 2026-12-25 09:29 run: the first Part 2 vote is WAVE BACK (@official.korry), so Part 3 follows WAVE BACK (JUMP OFF version kept above as
+# SLED3_JUMP). You wave back with one blue mitten; the grey face smiles too wide and lets go of the rail; the taps stop; a hundred quiet
+# steps; then the sled gets heavier. Dad stops, doesn't turn: "Why is the sled heavier?" FLASH ~58%: two grey arms come round your waist
+# from behind, fingers laced. In Grandma's voice, at your ear: "Scoot over, sweetheart." Vote JUMP OFF / TELL DAD. Last shot = hook (loop).
+# NEW sledpath params mwave / fsmile / hug.
+SL3W_KEEP = (140, 1150, 760, 1600)   # the grey arms laced round your waist + your boots
+SLED3 = dict(
+    slug="73-still-on", part=3, style="noir", title="Still On?, Part 3", series="STILL ON?, PART 3", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("JUMP OFF", "jump"), ("TELL DAD", "tell")), ask_foot="THE WINNER DECIDES PART 4",
+    outro="Comment jump off, or tell Dad. Follow for Part 4.",
+    shots=[
+        dict(scene="sledpath", hook="Don't scream. Dad's arms are full, but something's hugging you from behind.", card="HIS ARMS ARE FULL. WHO'S HUGGING?",
+             cam=[1.35, 1.4, 0.5, 0.72], keep=SL3W_KEEP, p=dict(seyes=1, smile=1, wave=1, face=1, fsmile=1, hug=1, stop=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", text="So I waved back. Just a little.", cam=[1.02, 1.12, 0.55, 0.55], p=dict(seyes=1, smile=1, wave=1, face=1, grab=1, reach=1, mwave=[0.0, 1.0], still=1)),
+        dict(scene="sledpath", text="The grey face smiled... and let go of the sled.", cam=[1.5, 1.6, 0.25, 0.68], p=dict(seyes=1, smile=1, face=1, fsmile=[0.0, 1.0], grab=[1.0, 0.0], reach=[1.0, 0.0], still=1)),
+        dict(scene="sledpath", text="Then the sled got heavier.", cam=[1.6, 1.7, 0.5, 0.62], fx=["shake"], p=dict(seyes=1, smile=1, stop=[0.0, 1.0], still=1)),
+        dict(scene="sledpath", text="Two grey arms... wrapped around my waist.", cam=[1.35, 1.45, 0.5, 0.75], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(seyes=1, smile=1, stop=1, hug=[0.0, 1.0], face=1, fsmile=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", say="Why is the sled heavier?", voice="dad", cam=[1.9, 2.0, 0.45, 0.3], fx=["red"], p=dict(seyes=1, smile=1, stop=1, whisper=[0.0, 0.6], hug=1, face=1, fsmile=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", say="Scoot over, sweetheart.", voice="grandma", cam=[1.5, 1.6, 0.3, 0.68], fx=["red"], p=dict(seyes=1, smile=1, stop=1, whisper=0.6, hug=1, face=1, fsmile=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", text="Do I jump off... or tell Dad?", cam=[1.35, 1.4, 0.5, 0.72], keep=SL3W_KEEP, fx=["red"],
+             p=dict(seyes=1, smile=1, wave=1, face=1, fsmile=1, hug=1, stop=1, whisper=0.6, still=1, lamp=0.9), hold=0.4),
     ])
 
 # 74 Back Row, Part 1 (2026-12-24 00:29 run, fresh Part 1, CHRISTMAS EVE, NEW location: the back pew at a candlelight service).

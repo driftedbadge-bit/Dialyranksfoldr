@@ -10106,6 +10106,8 @@ SCENES["cousinrow"] = sc_cousinrow
 #   head turns a little toward us), stop (Dad stops walking), still (your breathing stops: no FG bob), lamp.
 #   Part 2 (2026-12-24 23:29): seyes (0..1 the sister's eyes open, pupils down-left = past you, behind the sled), smile (her small
 #   smile, needs seyes), wave (0..1 her arm rises over Dad's shoulder and waves on a 0.7 s cycle, white mitten).
+#   Part 3 WAVE BACK (2026-12-25 09:29): mwave (0..1 your right blue mitten leaves the rail and waves, 0.9 s cycle), fsmile (0..1 the
+#   grey face's mouth curls into a too-wide smile), hug (0..1 two grey arms come from behind you, round your waist, fingers laced).
 SL_TAP = (0.30, 0.62)       # seconds inside each 1.2 s cycle
 SL_STEP = 0.55              # Dad's footfall period (global t); sound amb "snowpath" crunches on the same grid
 SL_VP = (470, 560)
@@ -10227,8 +10229,32 @@ def _sl_me(img, P, t, lamp):
             d.ellipse((bx - 56, by - 62, bx + 56, by + 10), fill=(56, 40, 28, 255))                           # toe
             for k in range(3): d.line((bx - 24, by + 18 + 14 * k, bx + 24, by + 18 + 14 * k), fill=(150, 120, 90, 255), width=4)   # laces
         d.rounded_rectangle((60, 1400, 160, 1490), 34, fill=(40, 92, 150, 255))                               # your mittens on the rails
-        d.rounded_rectangle((740, 1400, 840, 1490), 34, fill=(40, 92, 150, 255))
+        if P.get("mwave", 0.0) < 0.02: d.rounded_rectangle((740, 1400, 840, 1490), 34, fill=(40, 92, 150, 255))
     shapes(img, legs, blur=1.6)
+    mw = eio_(P.get("mwave", 0.0))
+    if mw > 0.02:                                                                                            # Part 3 WAVE BACK: your mitten up, a small wave
+        sw_ = (0.5 + 0.5 * math.sin(t * 2 * math.pi / 0.9)) * mw
+        hx, hy = 790 - 60 * mw - 40 * sw_, 1445 - 420 * mw
+        def wav(d):
+            d.line((CW + 60, CH - 40, hx + 30, hy + 60), fill=(14, 20, 40, 255), width=104)
+            d.line((CW + 60, CH - 40, hx + 30, hy + 60), fill=(48, 66, 120, 255), width=90)                    # navy sleeve
+            d.rounded_rectangle((hx - 56, hy - 70, hx + 56, hy + 60), 40, fill=(40, 92, 150, 255))             # YOUR blue mitten
+            d.ellipse((hx - 82, hy - 10, hx - 34, hy + 40), fill=(40, 92, 150, 255))                           # thumb
+        shapes(img, wav, blur=1.4)
+    hg = eio_(P.get("hug", 0.0))
+    if hg > 0.02:                                                                                            # Part 3 WAVE BACK: two grey arms round your waist
+        grey, dk = (118, 122, 128, 255), (20, 22, 26, 255)
+        def hug(d):
+            for s_ in (-1, 1):
+                ex = 450 + s_ * (620 - 560 * hg); ey = 1420 + 80 * (1 - hg)
+                sx = 450 + s_ * 640
+                d.line((sx, CH + 40, ex, ey), fill=dk, width=112); d.line((sx, CH + 40, ex, ey), fill=grey, width=96)
+                for j in range(4):                                                                            # long fingers laced over your belly
+                    fx1 = ex - s_ * (70 + 10 * j); fy1 = ey - 50 + 24 * j
+                    d.line((ex, ey - 30 + 18 * j, fx1, fy1), fill=dk, width=22); d.line((ex, ey - 30 + 18 * j, fx1, fy1), fill=grey, width=14)
+                    d.ellipse((fx1 - 8, fy1 - 8, fx1 + 8, fy1 + 8), fill=(172, 174, 174, 255))
+        shapes(img, hug, blur=1.4)
+        glow(img, 450, 1450, 160, (255, 150, 80), 0.10 * lamp)
     # the lantern hanging from the curl: the one light
     lx, ly = 450 + 6 * math.sin(t * 1.7), 1100
     shapes(img, lambda d: (d.line((450, 1050, lx, ly - 30), fill=(30, 26, 22, 255), width=4),
@@ -10274,7 +10300,9 @@ def _sl_arm(img, P, t, tl, fl):
             d.ellipse((fx - 6, fy - 110, fx + 100, fy - 4), fill=(20, 20, 24, 255))                          # socket
             d.ellipse((fx + 22, fy - 90, fx + 84, fy - 28), fill=(4, 4, 6, 255))                              # eye
             d.ellipse((fx + 56, fy - 62, fx + 66, fy - 52), fill=(225, 222, 210, 255))                        # pinprick on your boots
-            d.line((fx - 10, fy + 170, fx + 60, fy + 160), fill=(24, 24, 28, 255), width=5)                   # thin mouth
+            fs = eio_(P.get("fsmile", 0.0))
+            if fs < 0.05: d.line((fx - 10, fy + 170, fx + 60, fy + 160), fill=(24, 24, 28, 255), width=5)      # thin mouth
+            else: d.arc((fx - 40, fy + 90 - 30 * fs, fx + 110, fy + 175), 10, 150, fill=(24, 24, 28, 255), width=7)  # Part 3: it smiles, too wide
         shapes(img, face, blur=3.5)
         glow(img, fx + 80, fy, 120, (255, 150, 80), 0.08 * fl)
 
