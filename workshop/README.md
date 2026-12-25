@@ -1189,3 +1189,6 @@ Side view of a blizzard field, Mom walking uphill to the right with a swinging l
 
 ## postpack.py: Part-aware "#NN" lines + colon-less drafts (2026-12-25 17:29 run)
 Every Part of a series shares one Reel number (#73 = all Still On? Parts), so postpack's "(#73" match picked up Part 1's RE-RENDERED line and offered Part 1's YouTube title ("...tapped your boot twice") for Part 4. A "#NN" line now only counts for this Part when it names the same Part ("P4" / "Part 4" / "PART 4"; a line naming no Part counts only for Part 1). Lines naming the exact videos/ path are unchanged. The first-comment regex also accepts `first comment "..."` without a colon. Always eyeball TITLE against the hook before posting.
+
+## pace.py PLATEAU vs STALE (2026-12-25 18:29 run)
+A force_refresh 14 d pull printed 9 STALE rows + the "re-pull" TIP, yet every Reel under 12 h had grown (Still On? P3 397 -> 409). The flat rows were 20 h+ Reels that had stopped growing. Now, when any Reel under 12 h grew since its last snapshot, a flat Reel aged 20 h+ prints PLATEAU (real, not filed) and does not count toward the TIP. STALE + TIP still fire when the young Reels are flat too (a truly old cache copy).

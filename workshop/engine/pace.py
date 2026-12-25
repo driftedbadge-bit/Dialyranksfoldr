@@ -138,6 +138,8 @@ def main():
         if not h["pulled_utc"].startswith("log:"):
             peak[h["media_id"]] = max(peak.get(h["media_id"], 0), int(h["views"]))
     fresh, older, stale = [], 0, 0
+    young_grew = any(s["age_h"] < 12 and last.get(s["media_id"]) and s["views"] > int(last[s["media_id"]]["views"])
+                     for s in snaps)
     for s in sorted(snaps, key=lambda s: s["age_h"]):
         p = last.get(s["media_id"])
         # 2026-12-25 15:29: a brand-new Reel read at ~1 h with single-digit views (Head Count P2: 7 v / 1.6 s) was
@@ -152,6 +154,13 @@ def main():
                   f"OLDER cache (an earlier pull already had {peak[s['media_id']]} v) - not filed")
             continue
         if p and int(p["views"]) == s["views"] and s["age_h"] - float(p["age_h"]) >= 0.75:
+            # 2026-12-25 18:29: a force_refresh 14 d pull printed 9 STALE rows and the TIP, but every Reel under
+            # 12 h had grown; the flat ones were 20 h+ Reels that simply stopped growing. If the young Reels in
+            # this pull grew, a flat 20 h+ Reel is a PLATEAU (real), not an old cache copy, and does not trip the TIP.
+            if s["age_h"] >= 20 and young_grew:
+                print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
+                      f"PLATEAU (flat since {float(p['age_h']):.1f} h; young Reels grew, so the pull is fresh) - not filed")
+                continue
             stale += 1
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                   f"STALE cache (same views as at {float(p['age_h']):.1f} h) - not filed")
