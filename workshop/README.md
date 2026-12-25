@@ -1180,3 +1180,6 @@ The hook card is drawn at a fixed band (lines at y 520 and 685). When the imposs
 
 ## board.py uses pace.csv when the pull is an OLDER cache (2026-12-25 13:29 run)
 Windsor sometimes serves an older Instagram cache copy (13:29: 8 Reels read lower than the 12:29 pull). board.py now reads pace.csv and, for any Reel whose pull views are below its best pace.csv snapshot, shows that snapshot's views + avg watch instead (row marked `(pace.csv: pull was older)`, plus a NOTE count), so the leaderboard, top/bottom 3 and the 2x Part 2 rule never step backwards on a stale copy.
+
+## pace.py TOO FRESH + force_refresh tip (2026-12-25 15:29 run)
+A Reel read under 3 h old with fewer than 25 views is not filed (TOO FRESH): Windsor fetched it minutes after posting, so the age is wrong and it skewed the 1-2 h bucket. When a pull looks old (cache_age > 2 h, 3+ STALE or any OLDER rows) pace.py prints a TIP: re-pull `last_3dT` with get_data `force_refresh=true` (15:29: the plain pull was 3 h old, the forced one came back with empty cache_age and newer views on every Reel) and feed THAT file to pace.py and board.py.

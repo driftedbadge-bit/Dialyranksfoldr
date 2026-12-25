@@ -137,15 +137,22 @@ def main():
     for h in hist:
         if not h["pulled_utc"].startswith("log:"):
             peak[h["media_id"]] = max(peak.get(h["media_id"], 0), int(h["views"]))
-    fresh, older = [], 0
+    fresh, older, stale = [], 0, 0
     for s in sorted(snaps, key=lambda s: s["age_h"]):
         p = last.get(s["media_id"])
+        # 2026-12-25 15:29: a brand-new Reel read at ~1 h with single-digit views (Head Count P2: 7 v / 1.6 s) was
+        # fetched by Windsor minutes after posting, not at 1 h; filing it printed x0.05 SLOW and skews the 1-2 h bucket.
+        if s["age_h"] < 3 and s["views"] < 25:
+            print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
+                  "TOO FRESH (fetched minutes after posting, not at this age) - not filed")
+            continue
         if s["views"] < peak.get(s["media_id"], 0):
             older += 1
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                   f"OLDER cache (an earlier pull already had {peak[s['media_id']]} v) - not filed")
             continue
         if p and int(p["views"]) == s["views"] and s["age_h"] - float(p["age_h"]) >= 0.75:
+            stale += 1
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                   f"STALE cache (same views as at {float(p['age_h']):.1f} h) - not filed")
             continue
@@ -164,6 +171,12 @@ def main():
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"{bucket(s['age_h'])}: building (n={len(others)})")
     snaps = fresh
+    ca = ((d.get("cache_age") or {}).get("instagram") if isinstance(d, dict) else None) or 0
+    if stale >= 3 or older or ca > 7200:
+        # 2026-12-25 15:29: the plain last_3dT pull came back 3 h old (12 STALE rows), the same pull with
+        # get_data force_refresh=true came back with an empty cache_age and newer views on every Reel.
+        print(f"TIP: cache looks old (cache_age {ca/3600:.1f} h, {stale} STALE, {older} OLDER): re-pull last_3dT with "
+              "force_refresh=true and run pace.py / board.py on that file.")
     if older:
         print(f"WARNING: {older} Reel(s) read LOWER than an earlier pull: this pull is an OLDER Windsor cache copy. "
               "Log the earlier (higher) numbers, not these.")
