@@ -2068,3 +2068,5 @@
 - ENGINE: sledpath Part 5 params push / grip / peek + snow-spray drag effect (README section).
 - Trend scan (19:40, web: NYE horror story shorts): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek, virlo horror storytelling, secret-of-the-mimic = already used). No new early premise. NYE story due by Dec 30. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/76-last-stall-part1.mp4 at the 20:29 run. 2) videos/78-whiteout-part1.mp4 at the 23:29 run. Run python3 engine/postpack.py <slug>. Next render when backlog < 2: Still On? P5 (ONLY=73-still-on PART=5, prepped; check P4 votes). Next prep: NYE story. Next Story: first run after 04:00 UTC (6 PM HST): newest Reel.
+- 2026-12-25 20:31 UTC | Instagram | REEL | Last Stall Part 1 | videos/76-last-stall-part1.mp4 raw@460761d | media 18002889666104481, is_ai_generated false, thumb_offset 1500 | first comment 18658985836007138
+- 2026-12-25 20:33 UTC | YouTube | UPLOAD | Last Stall Part 1 | TQaeRrY0uDQ public cat 24
