@@ -2338,4 +2338,32 @@ SPIDER2 = dict(
              p=dict(mask=1, shake=1, gap=1, grip=1, pull=[0.6, 0.7], still=1, lamp=0.86), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2]
+# 72 Head Count, Part 2 (2026-12-25 05:29 run, DUE PART 2: Part 1 = 281 IG views at ~21 h = 2.0x the median of the last 10 (138),
+# best young hold 59%). No vote visible (IG comment cache ~22 h stale) -> OPEN MY EYES (the option with a payoff). You open your
+# eyes: the fifth bag hangs open, EMPTY. Grandpa's hands are still folded. Then cousin Emma rolls over, facing you. FLASH: her face
+# is grey, eyes open. Grandpa, eyes shut: "Don't let it see you looking. It picked Emma." She smiles and mouths your name.
+# Vote PULL HER OUT / PLAY DEAD. Hook dont-other 81.1 (dont-asleep-but 92.6 was a 3-in-a-row REPEAT). New cousinrow params
+# eyes / empty / emma / esmile / mouth. Last shot = hook frame (loop).
+CR2_KEEP = (60, 760, 700, 1450)    # Emma's grey face + the empty bag, and your open eyes
+HEADCOUNT2 = dict(
+    slug="72-head-count", part=2, style="noir", title="Head Count, Part 2", series="HEAD COUNT, PART 2", amb="house", amb_map=True, end=3.0,
+    pron={"cousins": "kˈʌzᵊnz"},
+    choice=(("PULL HER OUT", "pull"), ("PLAY DEAD", "dead")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment pull her out, or play dead. Follow for Part 3.",
+    shots=[
+        dict(scene="cousinrow", hook="Don't look at Emma. The extra bag's empty, but her face is grey now.", card="THE BAG'S EMPTY. EMMA'S GREY.",
+             cam=[1.36, 1.4, 0.42, 0.5], keep=CR2_KEEP, sfx=["cloth"], p=dict(eyes=1, empty=1, emma=1, esmile=0.6, still=1, drop=1, lamp=0.85)),
+        dict(scene="cousinrow", text="So I opened my eyes.", cam=[1.7, 1.8, 0.28, 0.72], p=dict(eyes=[0.0, 1.0], still=1, drop=1, lamp=0.85)),
+        dict(scene="cousinrow", text="The fifth bag was empty.", cam=[1.8, 1.95, 0.45, 0.62], sfx=["cloth"], p=dict(eyes=1, empty=[0.2, 1.0], still=1, drop=1, lamp=0.85)),
+        dict(scene="cousinrow", text="Grandpa's hands were still folded.", cam=[2.0, 2.1, 0.22, 0.33], p=dict(eyes=1, empty=1, still=1, drop=1, lamp=0.85)),
+        dict(scene="cousinrow", text="Then Emma rolled over... facing me.", cam=[1.9, 2.0, 0.47, 0.56], sfx=["cloth"], p=dict(eyes=1, empty=1, emma=[0.0, 0.25], still=1, drop=1, lamp=0.85)),
+        dict(scene="cousinrow", text="Her face was grey. Her eyes were open.", cam=[2.1, 2.3, 0.47, 0.54], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(eyes=1, empty=1, emma=[0.25, 1.0], still=1, drop=1, lamp=0.8)),
+        dict(scene="cousinrow", say="Don't let it see you looking. It picked Emma.", voice="grandpa", cam=[1.9, 2.0, 0.22, 0.42], fx=["red"],
+             p=dict(eyes=1, empty=1, emma=1, whisper=[0.0, 1.0], still=1, drop=1, lamp=0.8)),
+        dict(scene="cousinrow", text="Then she smiled... and mouthed my name.", cam=[2.2, 2.35, 0.47, 0.54], fx=["red"], p=dict(eyes=1, empty=1, emma=1, esmile=[0.0, 1.0], mouth=1, still=1, drop=1, lamp=0.8)),
+        dict(scene="cousinrow", text="Do I pull her out... or play dead?", cam=[1.36, 1.4, 0.42, 0.5], keep=CR2_KEEP, fx=["red"], sfx=["cloth"],
+             p=dict(eyes=1, empty=1, emma=1, esmile=1, still=1, drop=1, lamp=0.8), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2]

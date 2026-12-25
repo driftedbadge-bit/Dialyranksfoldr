@@ -9793,6 +9793,8 @@ SCENES["xmasbed"] = sc_xmasbed
 #   cardigan sleeve comes down from above and taps your forehead), face (0..1 the extra bag's hood turns: a grey face looks at you),
 #   whisper (Grandpa's lips move, eyes shut), squeeze (your eyes screw tighter), still (your breathing stops), lamp, drop (0..1 half
 #   the tree lights go out).
+#   Part 2 (2026-12-25 05:29 run): eyes (0..1 YOUR eyes open, looking up the row), empty (0..1 the fifth bag hangs open, empty),
+#   emma (0..1 cousin 3 is grey, eyes open on you), esmile (0..1 her thin smile), mouth (1 = her lips shape your name).
 CR_HEADS = [(655, 790, 30), (575, 885, 38), (482, 995, 48), (372, 1125, 60), (225, 1320, 112)]   # x, y, r: far cousin .. YOU
 CR_GP = (175, 455)          # Grandpa's face centre (recliner, back left)
 CR_TREE = (730, 110, 690)   # tree cx, top y, base y
@@ -9865,7 +9867,9 @@ def _cr_bags(img, P, t, warm, still):
         shapes(img, lambda d, body=body: d.line([body[0], body[3]], fill=(20, 16, 18, 255), width=max(2, int(r * 0.12))), alpha=0.6, blur=1.5)
         add_layer(img, lambda d, body=body: d.line([body[1], body[2]], fill=(255, 190, 130), width=max(2, int(r * 0.14))), 0.30 * warm, blur=2)
         shapes(img, lambda d, hx=hx, hy=hy, r=r: d.ellipse((hx - 1.5 * r, hy - 0.5 * r, hx + 0.6 * r, hy + 0.9 * r), fill=(130, 124, 132, 255)), blur=2)   # pillow
-        if i < 3:
+        if i == 2 and P.get("emma", 0.0) > 0.02:
+            _cr_emma(img, P, t, warm, hx, hy, r, c)
+        elif i < 3:
             skin = (168, 132, 112, 255); hair = [(60, 40, 28, 255), (120, 80, 40, 255), (40, 28, 22, 255)][i]
             shapes(img, lambda d, hx=hx, hy=hy, r=r, hair=hair: d.ellipse((hx - 1.1 * r, hy - 1.05 * r, hx + 1.0 * r, hy + 0.6 * r), fill=hair), blur=1.5)
             shapes(img, lambda d, hx=hx, hy=hy, r=r, skin=skin: d.ellipse((hx - 0.85 * r, hy - 0.8 * r, hx + 0.8 * r, hy + 0.85 * r), fill=skin), blur=1.2)
@@ -9876,7 +9880,51 @@ def _cr_bags(img, P, t, warm, still):
             # the bag's top pulled to the chin
             shapes(img, lambda d, hx=hx, hy=hy, r=r, c=c: d.chord((hx - 1.3 * r, hy + 0.45 * r, hx + 1.7 * r, hy + 1.4 * r), 180, 360, fill=tuple(int(v * 1.15) for v in c) + (255,)), blur=1.5)
         else:
-            _cr_extra(img, P, t, warm, hx, hy, r, c)
+            if P.get("empty", 0.0) > 0.02:
+                _cr_empty(img, P, t, warm, hx, hy, r, c)
+            else:
+                _cr_extra(img, P, t, warm, hx, hy, r, c)
+
+def _cr_emma(img, P, t, warm, hx, hy, r, c):
+    """Part 2 (2026-12-25 05:29 run): cousin Emma (row slot 3) has rolled over to face you. emma (0..1): her skin drains to grey, the
+    face stretches longer, dark sockets come up and the eyes open wide with pin pupils, down-left on you; esmile (0..1) a thin wide
+    smile; mouth (1 = lips shape your name on a 0.34 s syllable clock). Drawn at up to 1.3 r so it reads at phone size.
+    Still round 1 lessons: centre hair strands read as cage bars; a hair chord over a round face clipped it into a grey box."""
+    e = eio_(min(1.0, P.get("emma", 0.0)))
+    R = r * (1.0 + 0.3 * e)
+    sk = tuple(int(a + (b - a) * e) for a, b in zip((168, 132, 112), (124, 126, 130))) + (255,)
+    hair = (40, 28, 22, 255); dk = (14, 14, 18, 255)
+    L = 0.85 + 0.35 * e                                                     # face length (stretches)
+    shapes(img, lambda d: d.ellipse((hx - 1.05 * R, hy - 1.1 * R, hx + 1.0 * R, hy + 0.5 * R), fill=hair), blur=1.5)           # hair mass behind
+    shapes(img, lambda d: [d.line((hx + sx * R, hy - 0.6 * R, hx + sx * 1.05 * R, hy + (0.5 + 0.5 * e) * R), fill=hair, width=max(3, int(R * 0.14)))
+                           for sx in (-0.95, -0.84, 0.82, 0.93)], alpha=0.9, blur=1)                                                  # lank sides
+    shapes(img, lambda d: d.ellipse((hx - 0.72 * R, hy - 0.8 * R, hx + 0.7 * R, hy + L * R), fill=sk), blur=1.2)
+    shapes(img, lambda d: d.chord((hx - 0.78 * R, hy - 0.95 * R, hx + 0.76 * R, hy - 0.45 * R), 180, 360, fill=hair), blur=1.2)   # thin fringe
+    for dx in (-0.3, 0.27):
+        ex, ey = hx + dx * R, hy + 0.02 * R
+        shapes(img, lambda d, ex=ex, ey=ey: d.ellipse((ex - 0.26 * R, ey - 0.22 * R, ex + 0.26 * R, ey + 0.24 * R), fill=(70, 70, 78, 255)), alpha=0.8 * e, blur=2.5)   # sockets
+        shapes(img, lambda d, ex=ex, ey=ey: d.ellipse((ex - 0.19 * R, ey - 0.17 * R * e, ex + 0.19 * R, ey + 0.17 * R * e), fill=(232, 232, 226, 255)), blur=0.5)
+        if e > 0.4:
+            shapes(img, lambda d, ex=ex, ey=ey: d.ellipse((ex - 0.12 * R, ey + 0.02 * R, ex - 0.03 * R, ey + 0.11 * R), fill=dk), blur=0.3)   # pin pupils down-left
+    sm = eio_(P.get("esmile", 0.0)); m = abs(math.sin(t * math.pi / 0.34)) * P.get("mouth", 0.0)
+    my = hy + (0.45 + 0.2 * e) * R
+    if m > 0.05:
+        shapes(img, lambda d: d.ellipse((hx - 0.14 * R, my - 0.03 * R * m, hx + 0.14 * R, my + 0.14 * R * m + 0.03 * R), fill=dk), blur=0.6)
+    else:
+        w = 0.22 + 0.22 * sm
+        shapes(img, lambda d: d.arc((hx - w * R, my - 0.12 * R, hx + w * R, my + (0.06 + 0.16 * sm) * R), 12, 168, fill=dk, width=3), alpha=0.9, blur=0.7)
+    add_layer(img, lambda d: d.arc((hx - 1.05 * R, hy - 1.1 * R, hx + 1.0 * R, hy + 0.5 * R), 280, 40, fill=(255, 190, 130), width=max(2, int(R * 0.12))), 0.45 * warm, blur=2)
+    shapes(img, lambda d: d.chord((hx - 1.3 * r, hy + (L - 0.25) * R, hx + 1.7 * r, hy + (L + 0.75) * R), 180, 360, fill=tuple(int(v * 1.15) for v in c) + (255,)), blur=1.5)
+
+def _cr_empty(img, P, t, warm, hx, hy, r, c):
+    """Part 2: the fifth bag is EMPTY. empty (0..1): the hood falls open into a black mouth, the bag sags flat, the zip hangs open
+    down its side (a pale jagged line)."""
+    e = eio_(min(1.0, P.get("empty", 0.0)))
+    shapes(img, lambda d: d.ellipse((hx - 1.25 * r, hy - (1.05 - 0.35 * e) * r, hx + 1.05 * r, hy + 0.95 * r), fill=tuple(int(v * 1.2) for v in c) + (255,)), blur=1.6)
+    shapes(img, lambda d: d.ellipse((hx - (0.35 + 0.45 * e) * r, hy - (0.3 + 0.25 * e) * r, hx + (0.15 + 0.35 * e) * r, hy + (0.2 + 0.25 * e) * r), fill=(4, 4, 6, 255)), blur=2)
+    zx = [(hx + 0.9 * r + 0.55 * r * k, hy + 0.35 * r + 0.5 * r * k + (0.08 * r if k % 2 else 0)) for k in range(7)]
+    shapes(img, lambda d: d.line(zx, fill=(150, 150, 150, 255), width=3), alpha=0.8 * e, blur=0.6)
+    shapes(img, lambda d: d.polygon([(hx + 0.9 * r, hy + 0.35 * r)] + zx[1:] + [(zx[-1][0] - 0.5 * r, zx[-1][1] + 0.3 * r)], fill=(6, 6, 8, 255)), alpha=0.75 * e, blur=2)
 
 def _cr_extra(img, P, t, warm, hx, hy, r, c):
     """The fifth bag: hood cinched shut to a dark puckered hole, a few grey strands poking out; face (0..1) the hood turns toward
@@ -9910,7 +9958,15 @@ def _cr_me(img, P, t, warm):
     shapes(img, lambda d: d.ellipse((hx - 130, yb - 140, hx + 124, yb + 70), fill=hair), blur=2.5)
     shapes(img, lambda d: d.ellipse((hx - 104, yb - 110, hx + 104, yb + 116), fill=skin), blur=1.6)
     shapes(img, lambda d: d.chord((hx - 116, yb - 134, hx + 116, yb - 6), 180, 360, fill=hair), blur=1.6)
-    shapes(img, lambda d: (_cr_closed_eye(d, hx - 42, yb + 8, 24, sq, ec, 4), _cr_closed_eye(d, hx + 42, yb + 8, 24, sq, ec, 4)), blur=0.8)
+    op = eio_(P.get("eyes", 0.0))
+    if op < 0.05:
+        shapes(img, lambda d: (_cr_closed_eye(d, hx - 42, yb + 8, 24, sq, ec, 4), _cr_closed_eye(d, hx + 42, yb + 8, 24, sq, ec, 4)), blur=0.8)
+    else:
+        # Part 2: your eyes open, wide, pupils up-right toward the row (Emma / the empty bag)
+        for ex in (hx - 42, hx + 42):
+            shapes(img, lambda d, ex=ex: d.ellipse((ex - 24, yb + 8 - 15 * op, ex + 24, yb + 8 + 13 * op), fill=(226, 222, 214, 255)), blur=0.6)
+            shapes(img, lambda d, ex=ex: d.ellipse((ex + 2, yb + 8 - 12 * op, ex + 20, yb + 8 + 6 * op), fill=(40, 26, 20, 255)), blur=0.5)
+            shapes(img, lambda d, ex=ex: d.arc((ex - 25, yb + 8 - 16 * op, ex + 25, yb + 8 + 14 * op), 190, 350, fill=ec, width=4), blur=0.6)
     shapes(img, lambda d: (d.arc((hx - 72, yb - 26 - 6 * sq, hx - 14, yb - 4), 200, 340, fill=ec, width=4), d.arc((hx + 14, yb - 26 - 6 * sq, hx + 72, yb - 4), 200, 340, fill=ec, width=4)), alpha=0.8, blur=0.8)
     shapes(img, lambda d: d.line((hx - 16, yb + 70, hx + 16, yb + 70 - 2 * sq), fill=(110, 56, 54, 255), width=5), blur=0.8)
     shapes(img, lambda d: d.ellipse((hx - 8, yb + 28, hx + 8, yb + 44), fill=(150, 108, 92, 255)), alpha=0.6, blur=2)

@@ -374,7 +374,14 @@ def frame_at(story, P, total, t, fi):
         # LOOP-SAFE (2026-12-17 23:50): in the LAST shot the final beat is always the wide one, so the frame under the vote card
         # matches the hook framing (the loop) without nocut freezing the shot (ODK3 P2: nocut gave a 3.4 s static end shot).
         det = (j % 2 == 1) if not (seg is P[-1] and nb % 2 == 0) else (j % 2 == 0)
-        if det:
+        if det and seg["kind"] == "hook":
+            # CARD-SAFE HOOK BEATS (2026-12-25 05:29 run): the hook card sits over ~0.28-0.47 of the frame for the whole hook shot.
+            # hookframe.py only checks the WIDE framing, and the x1.42 detail beat pushed the impossible thing up under the card
+            # (Head Count P2: "EMMA'S GREY." printed across Emma's grey face at 1.7 s). Hook detail beats now stay close to the
+            # checked framing: a gentle x1.12 push + small sideways shift, still a visible change for the pacing rule.
+            z *= 1.12 + 0.03 * eio(bt / bl)
+            cx += (0.04 if (j // 2) % 2 == 0 else -0.04) * noir.CW
+        elif det:
             z *= (1.42 if early else 1.32) + 0.04 * eio(bt / bl)
             cx += ((0.08 if early else 0.05) if (j // 2) % 2 == 0 else -(0.08 if early else 0.05)) * noir.CW; cy -= 0.02 * noir.CH
         if j > 0 and bt < 0.15: z *= 1 + 0.04 * (1 - bt / 0.15)          # small punch on each beat cut
