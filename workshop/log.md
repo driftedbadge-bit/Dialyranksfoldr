@@ -1909,3 +1909,5 @@
 - ENGINE: pace.py OLDER-cache guard (lower views than an earlier pull = older Windsor copy, not filed, warning) + SIGPIPE; board.py fed the live last_3dT pull as the fresher file. README section.
 - Trend scan (trends.md 04:40): no new early premise.
 - Pending Instagram (backlog 3 rendered): 1) videos/77-five-oclock-part1.mp4 Dec 25 05:31 (Christmas morning). 2) videos/64-spider-fingers-part2.mp4 Dec 25 08:31. 3) videos/76-last-stall-part1.mp4 Dec 25 11:31. Run python3 engine/postpack.py <slug>. After 77 posts, one new Reel may be built for the Dec 25 14:31 slot (candidate: Still On? P3 if votes come, else fresh Part 1 at 28-33 s). Next Story: first run after 18:00 UTC (8 AM HST). YouTube: retry the visibility check after 08:00 UTC.
+- 2026-12-25 05:31 UTC | Instagram | REEL | Five O'Clock Part 1 | videos/77-five-oclock-part1.mp4 raw@96de1a8 | media 18106297496544704, is_ai_generated false, thumb_offset 1500 | first comment 17930324979449563
+- 2026-12-25 05:33 UTC | YouTube | UPLOAD | Five O'Clock Part 1 | MeQ5CtjvCzI public cat 24
