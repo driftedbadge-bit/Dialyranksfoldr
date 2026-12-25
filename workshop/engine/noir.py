@@ -8739,6 +8739,18 @@ def _th_outside(img, P, t, lv):
         for dx_ in (0, 70):                                                                                     # empty driveway: two fresh tyre tracks leaving
             d.line((x0 + 60 + dx_, y1, x0 + 50 + dx_ * 0.8, 950, x0 + 20 + dx_ * 0.6, 896), fill=(60, 64, 78, 255), width=12, joint="curve")
     shapes(out, house, blur=1.2)
+    # 2026-12-25 11:29 (Part 2): car (0..1) = Mom's car pulls back into the driveway: a dark sedan slides up the
+    # tyre tracks with two warm headlight cones sweeping the snow, settles with a small overshoot.
+    car = P.get("car", 0.0)
+    if car > 0.001:
+        e = eio_(min(1.0, car)); ov = 6 * math.sin(min(1.0, car) * math.pi) * (1 - e)
+        cx_, cy_ = x0 + 70 + 30 * (1 - e), y1 + 60 - 120 * e + ov
+        shapes(out, lambda d: (d.rounded_rectangle((cx_ - 70, cy_ - 34, cx_ + 90, cy_ + 30), 14, fill=(18, 20, 28, 255)),
+                               d.rounded_rectangle((cx_ - 40, cy_ - 62, cx_ + 60, cy_ - 26), 10, fill=(24, 26, 36, 255)),
+                               d.rectangle((cx_ - 70, cy_ - 36, cx_ + 90, cy_ - 30), fill=(150, 160, 180, 255))), blur=1.2)   # snow on the roof line
+        for hx_ in (cx_ - 52, cx_ + 72):
+            glow(out, hx_, cy_ - 4, 6, (255, 236, 190), 1.0)
+            add_layer(out, lambda d, hx_=hx_: d.polygon([(hx_, cy_ - 4), (hx_ + 60, cy_ - 140), (hx_ + 150, cy_ - 120)], fill=(255, 220, 160)), 0.22, blur=16)
     glow(out, x0 + 330, 930, 22, (255, 170, 80), 0.55, sy=0.8)
     shapes(out, lambda d: d.rectangle((x0 + 310, 912, x0 + 352, 950), fill=(255, 190, 110, 255)), alpha=0.9, blur=1)
     shapes(out, lambda d: d.line((x0 + 331, 912, x0 + 331, 950), fill=(40, 30, 20, 255), width=3), blur=0.5)
@@ -8901,6 +8913,29 @@ def _th_fore(img, P, t, lv):
         shapes(img, lambda d: (d.line((700, 1220, 640, 1330, hx + 40, hy), fill=(92, 28, 30, 255), width=52, joint="curve"),
                                d.ellipse((hx - 34, hy - 30, hx + 40, hy + 34), fill=(176, 134, 112, 255)),
                                *[d.line((hx - 20 + k * 14, hy - 26, hx - 26 + k * 14, hy - 52 + 30 * g), fill=(176, 134, 112, 255), width=12) for k in range(4)]), blur=1.5)
+    # 2026-12-25 11:29 (Part 2): ghand (0..1) = a long GREY hand creeping in from behind you (bottom-left edge) and closing
+    # on your sleeve while Leo is visibly across the room with the flashlight. Fingers anticipate (spread), then close.
+    gh = eio_(P.get("ghand", 0.0))
+    if gh > 0.01:
+        # big and readable at phone size: wrist from the bottom-left corner, palm lands on your forearm (~330,1440),
+        # four long fingers spread first (anticipation) then curl over the sleeve; pale nails catch the beam spill.
+        hx, hy = -60 + 420 * gh, 1780 - 420 * gh
+        cl_ = 0.55 * max(0.0, (gh - 0.55) / 0.45)    # curls only half way: long fingers stay readable
+        g, gd = (112, 120, 122, 255), (66, 72, 76, 255)
+        def gh_draw(d):
+            d.line((-220, CH + 80, hx - 150, hy + 170, hx - 40, hy + 40), fill=(78, 84, 88, 255), width=96, joint="curve")    # long thin forearm
+            d.ellipse((hx - 100, hy - 70, hx + 100, hy + 80), fill=g)                                                          # palm
+            for k in range(4):
+                bx_, by_ = hx - 60 + k * 42, hy - 50
+                tx_ = bx_ + 110 + k * 14 - 60 * cl_
+                ty_ = by_ - 230 + 170 * cl_ + k * 10
+                mx_, my_ = (bx_ + tx_) / 2 + 30, min(by_, ty_) - 30 + 40 * cl_
+                d.line((bx_, by_, mx_, my_, tx_, ty_), fill=g, width=30, joint="curve")
+                d.ellipse((tx_ - 16, ty_ - 16, tx_ + 16, ty_ + 16), fill=(180, 186, 182, 255))                              # nail tip
+                d.line((mx_ - 10, my_ - 4, mx_ + 10, my_ + 4), fill=gd, width=4)                                            # knuckle crease
+            d.line((hx + 80, hy + 10, hx + 160, hy - 50), fill=g, width=28)                                                 # thumb
+        shapes(img, gh_draw, blur=1.4)
+        add_layer(img, lambda d: d.arc((hx - 100, hy - 70, hx + 100, hy + 80), 200, 320, fill=(200, 215, 255)), 0.35 * lv, blur=5)   # beam rim
     # empty cocoa mug + comic on the floor (FG depth, catches the beam spill)
     shapes(img, lambda d: (d.rounded_rectangle((90, 1440, 170, 1530), 10, fill=(200, 196, 186, 255)), d.arc((150, 1460, 200, 1510), 270, 90, fill=(200, 196, 186, 255), width=10),
                            d.polygon([(600, 1500), (800, 1470), (830, 1560), (620, 1590)], fill=(170, 60, 50, 255))), blur=2.5)

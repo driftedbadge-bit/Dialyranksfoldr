@@ -2417,4 +2417,30 @@ HEADCOUNT2 = dict(
              p=dict(eyes=1, empty=1, emma=1, esmile=1, still=1, drop=1, lamp=0.8), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3]
+# 2026-12-25 11:29 run: Treehouse Bell, Part 2 (PREP, due by the 2x rule: P1 307 v vs bar 295; no votes, so the HIDE branch).
+# You hid with Max under the sleeping bag, flashlight off. The rope goes slack, the bell goes quiet. Headlights: Mom's car is back
+# (visible proof, car in the driveway). Two rings, the real cocoa basket comes up, Max laughs and crawls for it. FLASH ~55%: a long
+# grey hand creeps in from behind YOU and closes on your sleeve, while Max is across the room with the flashlight. At your ear, in
+# Mom's voice: "Shh. Don't ring back." Vote SCREAM FOR MOM / STAY HIDDEN. Last shot = hook frame (loop).
+# NEW treehouse params car (Mom's car + headlights) and ghand (grey hand from behind you).
+TH2_KEEP = (120, 760, 900, 1600)    # the grey hand on your sleeve + Max's flashlight
+TREE2 = dict(
+    slug="67-treehouse-bell", part=2, style="noir", title="Treehouse Bell, Part 2", series="TREEHOUSE BELL, PART 2", amb="treehouse", amb_map=True, end=3.0,
+    choice=(("SCREAM FOR MOM", "scream"), ("STAY HIDDEN", "hide")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment scream for Mom, or stay hidden. Follow for Part 3.",
+    shots=[
+        dict(scene="treehouse", hook="Don't move. Mom's home now, but something's holding your sleeve.", card="MAX IS OVER THERE. WHOSE HAND?",
+             cam=[1.3, 1.36, 0.52, 0.66], keep=TH2_KEEP, p=dict(car=1, basket=1, ghand=1, aim=0.2, still=1, lamp=0.8)),
+        dict(scene="treehouse", text="So we hid. Flashlight off.", cam=[1.5, 1.6, 0.62, 0.62], p=dict(taut=1, climb=1.0, aim=[0.6, 0.0], still=1, lamp=[0.9, 0.35])),
+        dict(scene="treehouse", text="The rope went slack...", cam=[1.6, 1.7, 0.5, 0.45], sfx=["creak"], p=dict(taut=[1.0, 0.0], still=1, lamp=0.35)),
+        dict(scene="treehouse", text="Then headlights. Mom's car.", cam=[1.8, 1.95, 0.4, 0.6], p=dict(car=[0.0, 1.0], still=1, lamp=0.4)),
+        dict(scene="treehouse", text="Two rings. Real cocoa.", cam=[1.55, 1.65, 0.56, 0.5], sfx=["rope_bell2"], p=dict(car=1, ring=1, basket=[0.3, 1.0], aim=[0.0, 0.8], lamp=[0.4, 0.9])),
+        dict(scene="treehouse", text="Max laughed... and crawled for it.", cam=[1.5, 1.6, 0.65, 0.6], p=dict(car=1, basket=1, aim=0.8, lamp=0.9)),
+        dict(scene="treehouse", text="Then a cold hand... grabbed my sleeve.", cam=[1.5, 1.6, 0.36, 0.74], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(car=1, basket=1, ghand=[0.3, 1.0], aim=0.8, still=1, lamp=0.85)),
+        dict(scene="treehouse", say="Hush. Don't ring back.", voice="mom", cam=[1.7, 1.8, 0.35, 0.75], fx=["red"], p=dict(car=1, basket=1, ghand=1, aim=0.8, still=1, lamp=0.8)),
+        dict(scene="treehouse", text="Do I scream for Mom... or stay hidden?", cam=[1.3, 1.36, 0.52, 0.66], keep=TH2_KEEP, fx=["red"],
+             p=dict(car=1, basket=1, ghand=1, aim=0.2, still=1, lamp=0.8), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2]
