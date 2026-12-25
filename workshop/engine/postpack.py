@@ -13,7 +13,25 @@ WS = os.path.dirname(HERE)
 ROOT = os.path.dirname(WS)
 
 
+def resolve(slug):
+    """2026-12-25 08:29: a bare series slug ("64-spider-fingers") used to print MISSING x3 and a
+    useless package. Resolve it to the newest videos/<slug>-partK.mp4 not yet logged as an Instagram REEL."""
+    if os.path.exists(os.path.join(ROOT, "videos", slug + ".mp4")):
+        return slug
+    import glob
+    log = open(os.path.join(WS, "log.md"), encoding="utf-8").read()
+    cands = sorted(glob.glob(os.path.join(ROOT, "videos", slug + "-part*.mp4")),
+                   key=lambda p: int(re.search(r"part(\d+)\.mp4$", p).group(1)) if re.search(r"part(\d+)\.mp4$", p) else 0)
+    for p in cands:
+        s = os.path.basename(p)[:-4]
+        if not re.search(r"\| Instagram \| REEL \|[^\n]*videos/%s\.mp4" % re.escape(s), log):
+            print("RESOLVED", slug, "->", s)
+            return s
+    return slug
+
+
 def main(slug):
+    slug = resolve(slug)
     ok = True
     vid = f"videos/{slug}.mp4"
     cap_p = os.path.join(WS, "captions", slug + ".txt")
