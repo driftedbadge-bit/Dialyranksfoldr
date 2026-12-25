@@ -50,6 +50,9 @@ VOICES = {
     # a little BROTHER (2026-12-17, Door Gap P1: the thing in the hall uses his voice): Kokoro has no boy voice, so af_sky (the
     # youngest-sounding, lightest voice; kids are usually voiced by women) a touch quicker, thin and close (no room), no pitch shift.
     "brother": ("af_sky", 0.95, "highpass=f=140,treble=g=-1:f=7000,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.2:15:0.08"),
+    # MIMIC (2026-12-25, Still On? P3): the thing answers in YOUR voice (the narrator's). Same model voice as the narrator, a touch slower,
+    # thinner (highpass 180) and doubled by a 14 ms comb echo so it sounds almost right but hollow. No pitch shift (user rule).
+    "mimic": (NARRATOR, 0.88, "highpass=f=180,equalizer=f=3000:t=q:w=1.5:g=2,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.55:14|31:0.35|0.15"),
     # quiet breathy double just under the monster voice
     "whisper": ("af_nicole", 0.8, "rubberband=pitch=0.9,highpass=f=1400,aecho=0.6:0.5:60:0.3,volume=0.3"),
 }
@@ -377,7 +380,7 @@ def speak(text, kind="narrator", speed=None):
     text = clean(text)
     key = (text, kind, speed)
     if key not in _cache:
-        own = ("monster", "mom", "dad", "grandma", "grandpa", "sister", "brother")   # kinds with their own voice + pace
+        own = ("monster", "mom", "dad", "grandma", "grandpa", "sister", "brother", "mimic")   # kinds with their own voice + pace
         a = _render(text, kind if kind in own else "narrator", speed if kind not in own else None)
         if kind == "monster":
             b = _render(text, "whisper")

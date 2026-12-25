@@ -10288,7 +10288,90 @@ def _sl_mtap(img, P, tl):
     _cr_limb(img, (sx, sy), ((sx + tx) / 2 + 40, sy + 40), (tx + 50, ty - 50), 110, 80, (34, 52, 44, 255), (16, 22, 20, 255), blur=2)
     shapes(img, lambda d: d.rounded_rectangle((tx - 40, ty - 50, tx + 50, ty + 20), 28, fill=(210, 44, 40, 255)), blur=1.2)
 
+def _sprite(img, fn, s, src, dst):
+    """Draw fn(canvas) at full size, then composite it into img scaled by s so that point src lands on dst. Draws twice (black and
+    white canvases) to recover the coverage mask exactly: m = 1 - (white - black); additive glows stay in the colour (2026-12-25)."""
+    r0 = np.zeros_like(img); r1 = np.ones_like(img)
+    fn(r0); fn(r1)
+    M = np.float32([[s, 0, dst[0] - s * src[0]], [0, s, dst[1] - s * src[1]]])
+    m = np.clip(1 - (r1 - r0).mean(axis=2, keepdims=True), 0, 1)
+    m = cv2.warpAffine(m, M, (CW, CH), flags=cv2.INTER_AREA)[..., None]
+    c = cv2.warpAffine(r0, M, (CW, CH), flags=cv2.INTER_AREA)
+    img[:] = img * (1 - m) + c
+
+def _sl_rider(img, P, t, lamp):
+    """Part 3: the empty sled behind Dad (full-size coords, drawn into the sprite), and the grey thing sitting in your place,
+    wearing your blue mittens on the rails. rturn turns its head back over its shoulder at you (grey face, one eye, thin smile)."""
+    rd = eio_(P.get("rider", 0.0)); rt = eio_(P.get("rturn", 0.0))
+    wood, wood_d = (120, 78, 44, 255), (58, 36, 22, 255)
+    def sled(d):
+        d.polygon([(300, 1290), (350, 1060), (590, 1060), (640, 1290)], fill=(96, 62, 36, 255))
+        for x0, x1 in ((300, 350), (640, 590)):
+            d.line((x0, 1290, x1, 1060), fill=wood_d, width=22); d.line((x0, 1284, x1, 1056), fill=wood, width=12)
+        d.rectangle((300, 1290, 640, 1312), fill=wood_d)                                                     # the back board
+        d.chord((350, 1000, 590, 1110), 180, 360, fill=wood); d.arc((350, 1000, 590, 1110), 180, 360, fill=wood_d, width=10)
+    shapes(img, sled, blur=1.2)
+    lx, ly = 470 + 5 * math.sin(t * 1.7), 1040                                                               # lantern at the curl
+    fl = (0.88 + 0.12 * math.sin(t * 9.0) * math.sin(t * 3.7)) * lamp
+    glow(img, lx, ly, 14, (255, 210, 130), 1.3 * fl); glow(img, lx, ly + 40, 220, (255, 150, 70), 0.22 * fl, sy=0.7)
+    if rd > 0.02:
+        grey, dk, navy = (112, 116, 122, 255), (20, 22, 26, 255), (48, 66, 120, 255)
+        hy = 1010 + 200 * (1 - rd)                                                                            # it sits up
+        def body(d):
+            d.rounded_rectangle((372, hy + 40, 568, 1270), 70, fill=navy)                                     # your navy snowsuit, from behind
+            d.line((380, hy + 120, 330, 1190), fill=navy, width=46); d.line((560, hy + 120, 610, 1190), fill=navy, width=46)
+            for x in (330, 610): d.rounded_rectangle((x - 34, 1170, x + 34, 1236), 26, fill=(40, 92, 150, 255))   # YOUR blue mittens on the rails
+            d.rounded_rectangle((440, hy + 30, 500, hy + 70), 14, fill=grey)                                  # a long grey neck
+            if rt < 0.5:
+                d.ellipse((402, hy - 90, 538, hy + 50), fill=grey)                                            # back of a bald grey head
+            else:                                                                                             # turned over its shoulder
+                d.polygon([(396, hy - 80), (530, hy - 96), (556, hy - 10), (540, hy + 50), (420, hy + 56), (392, hy - 10)], fill=(96, 100, 106, 255))
+                for ex, ew in ((430, 30), (500, 22)):                                                         # two sockets (far one narrower: 3/4 turn)
+                    d.ellipse((ex - ew, hy - 52, ex + ew, hy + 2), fill=(18, 18, 22, 255))
+                    d.ellipse((ex - ew + 9, hy - 42, ex + ew - 9, hy - 6), fill=(4, 4, 6, 255))
+                    d.ellipse((ex - 5, hy - 29, ex + 5, hy - 19), fill=(230, 226, 214, 255))                    # pinpricks: on you
+                d.line((466, hy - 10, 458, hy + 14), fill=(70, 72, 78, 255), width=5)                         # nose ridge
+                d.arc((412, hy + 2, 516, hy + 48), 15, 165, fill=(26, 24, 28, 255), width=6)                  # thin, too-wide smile
+        shapes(img, body, blur=1.3)
+        add_layer(img, lambda d: d.arc((396, hy - 96, 544, hy + 60), 300, 60, fill=(255, 160, 90), width=10), 0.35 * fl, blur=6)   # rim from the lantern
+    return fl
+
+def _sl_off(img, P, t, lamp):
+    """Part 3: you jumped off. Low POV lying in the snow on the path: your boots up from the bottom edge, no sled under you; Dad and
+    the sled shrink away down the path (far 0..1); the lantern goes with them, so the foreground gets darker."""
+    far = eio_(P.get("far", 0.0)); s = 0.56 - 0.22 * far
+    # two sprites: Dad further away, the sled a little closer (bigger, lower), so the rider never sits on Dad's boots
+    ry = 1090 - 170 * far; sr = s * 1.06; dy_ = ry - sr * (1312 - 1000) - s * 60                             # Dad's feet a rope-length up the path
+    _sprite(img, lambda c: _sl_dad(c, P, t, lamp), s, (470, 930), (470, dy_))
+    shapes(img, lambda d: d.line([(470, ry - sr * (1312 - 1010)), (470, dy_ - s * (930 - 776))], fill=(70, 56, 40, 255), width=max(2, int(7 * s))), blur=1.0)   # taut tow rope
+    _sprite(img, lambda c: _sl_rider(c, P, t, lamp), sr, (470, 1312), (470, ry))
+    st = P.get("still", 0.0); br = 4 * math.sin(t * 2 * math.pi / 2.6) * (1 - st)
+    def heap(d):                                                                                              # the snow you landed in
+        d.ellipse((-200, 1260, 1100, 1900), fill=(40, 48, 72, 255))
+        d.ellipse((520, 1220, 1040, 1500), fill=(46, 54, 80, 255))
+    shapes(img, heap, blur=4)
+    def legs(d):
+        for (bx, by), (lx, ly) in (((385, 1215 + br), (250, CH + 60)), ((535, 1215 + br), (650, CH + 60))):
+            d.line((lx, ly, bx, by + 70), fill=(10, 14, 28, 255), width=190); d.line((lx, ly, bx, by + 70), fill=(30, 40, 74, 255), width=176)
+            d.rounded_rectangle((bx - 74, by + 40, bx + 74, by + 110), 30, fill=(120, 110, 92, 255))
+            d.rounded_rectangle((bx - 64, by - 50, bx + 64, by + 70), 40, fill=(24, 18, 14, 255))
+            d.ellipse((bx - 56, by - 62, bx + 56, by + 10), fill=(38, 28, 20, 255))
+            d.ellipse((bx - 70, by + 60, bx + 70, by + 130), fill=(200, 206, 230, 255))                       # snow caked on the cuffs
+        for x in (110, 790): d.ellipse((x - 60, 1440, x + 60, 1500), fill=(150, 160, 190, 255))               # dents where your mittens hit the snow
+    shapes(img, legs, blur=1.8)
+    return 0.55 * lamp * (1 - 0.5 * far)
+
 def sc_sledpath(P, t):
+    C = _sl_static()
+    if P.get("off", 0.0) > 0.5:                                                                               # Part 3 view
+        img = C["s"].copy(); tl = P.get("_tl"); tl = t if tl is None else tl; lamp = P.get("lamp", 1.0)
+        particles(img, t, "snow", 30, (0, 0, CW, 1000), seed=732, col=(200, 210, 240), s=0.30)
+        fl = _sl_off(img, P, t, lamp)
+        _sl_arm(img, P, t, tl, fl)
+        particles(img, t, "snow", 18, (0, 700, CW, CH), seed=734, col=(190, 200, 235), s=0.26)
+        fog(img, t, 0.04, col=(90, 100, 140), speed=5)
+        img *= C["v"]
+        return img
     C = _sl_static()
     img = C["s"].copy()
     tl = P.get("_tl"); tl = t if tl is None else tl
