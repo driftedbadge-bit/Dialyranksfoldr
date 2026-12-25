@@ -304,6 +304,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for k in range(int(total / 3.1)):
                 cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
                 if cl is not None: addo(_bq(cl, "lowpass", 1800), 0.8 + k * 3.1 + rng.uniform(-0.6, 0.6), 0.018)
+        elif kind == "whiteout":  # (2026-12-25 16:29, Reel 78 Whiteout) open blizzard field: a stronger, gustier wind than snowpath
+            # (low body + a gust-swept whistle band 500-1600 Hz, nothing above ~1.8 kHz so it never turns to hiss), wind-blown snow grains
+            # hitting coats (soft 700-1500 Hz patter on gusts), slow coat flap, and boots crunching on recorded CC0 snow footsteps every
+            # 0.55 s (Mom + me), low-passed and quiet under the narration.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.08 * t + 1.6 * np.sin(2 * np.pi * 0.023 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 300) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [500, 1600]) * 0.26 * gust ** 2) * (0.45 + 0.55 * gust) * 0.2
+            o += _bq(rng.standard_normal(n), "bandpass", [700, 1500]) * 0.018 * gust ** 3
+            o += _bq(rng.standard_normal(n), "lowpass", 140) * 0.05 * np.clip(np.sin(2 * np.pi * 2.3 * t), 0, 1) * gust      # coat flap
+            k = 0
+            while k * 0.55 < total:
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-3, -1)), "lowpass", 2200), k * 0.55 + rng.uniform(-0.02, 0.02), 0.09 * (0.85 + 0.3 * rng.random()))
+                k += 1
         elif kind == "snowpath":  # (2026-12-23 23:29, Reel 73 Still On?) a sled pulled through still pine woods at night: soft low wind
             # in the trees (nothing above ~1.4 kHz), the sled runners' low hush on packed snow, and Dad's boots crunching on noir.SL_STEP
             # (0.55 s, the same global clock as the picture's walk bob) using recorded CC0 snow footsteps, quiet, low-passed (he's ahead).
@@ -1065,6 +1078,20 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, tc in enumerate((0.55, 1.76, 2.97)):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: add(_bq(_pitch(cr, -3 - j)[:int(0.45 * SR)], "bandpass", [250, 2200]), at + tc, 0.16 * float(np.exp(-0.55 * tc)))
+        elif name == "rope_tug2":   # 2026-12-25 Reel 78 Whiteout: a rope tied to my belt yanked twice on the picture's clock (noir.WO_TUG
+            # 2.2 s, pulses at 0.25 / 0.60 s shot-local, the same as noir._wo_tug): a short CC0 creak (rope fibres straining, band 250-1800 Hz),
+            # a cloth grab (the belt/snowsuit pulled) and a soft low CC0 impact pitched down (the jerk through my body).
+            c = 0.0
+            while c < max(dur - 0.25, 0.3):
+                for t0 in (0.25, 0.60):
+                    if c + t0 >= dur: break
+                    cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                    if cr is not None: add(_bq(_pitch(cr, -2)[:int(0.22 * SR)], "bandpass", [250, 1800]), at + c + t0 - 0.06, 0.22)
+                    cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                    if cl is not None: add(_bq(cl[:int(0.14 * SR)], "bandpass", [300, 2200]), at + c + t0 - 0.03, 0.24)
+                    im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                    if im is not None: add(_bq(_pitch(im, -4), "lowpass", 1000)[:int(0.14 * SR)], at + c + t0, 0.20)
+                c += 2.2
         elif name == "shoulder_sq":   # 2026-12-24 Reel 74 Back Row: fingers squeezing a wool coat shoulder twice every 1.2 s on the picture's
             # clock (noir.SL_TAP = 0.30 / 0.62 s, shot-local, the same as noir._pw_arm / _pw_mtap): a short CC0 cloth grab (band 300-2200 Hz,
             # 0.16 s) + a soft low CC0 impact pitched down (the press), kept under the narration.

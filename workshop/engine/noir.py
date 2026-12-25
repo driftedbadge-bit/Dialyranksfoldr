@@ -11259,3 +11259,183 @@ def sc_stairtop(P, t):
     return img
 
 SCENES["stairtop"] = sc_stairtop
+
+# ------------------------------------------------------------------ whiteout (2026-12-25 16:29 run, Reel 78 "Whiteout")
+# SIDE VIEW of a blizzard field on the walk up from a drifted-shut road. ONE motivated source: Mom's oil lantern, held out ahead
+# of her (right), swinging on a pendulum; everything else is blue-grey whiteout. Far up the hill (top right) the farmhouse window is
+# a tiny warm dot (the goal, not a light on us). Mom walks uphill to the right with my baby brother bundled on her chest: BOTH
+# hands busy (lantern + bundle). I'm roped to her belt (rope 1, forward). Rope 2 runs from the back of MY belt into the white at
+# the left, where a tall grey shape leans out of the haze holding the other end.
+# Params: walk (0..1 stride/bob + fence posts scrolling), tugf (forward rope double-tug amplitude), mytug (my two tugs back on rope 1),
+#   rope2 (0..1 the back rope exists), tautb (0 slack on the snow .. 1 snapped taut), tugb (back rope double-tug amplitude, jerks me
+#   left), shape (0..1 the grey shape in the haze), lean (0..1 it leans toward us), whisper (Mom's head tips back + breath), lamp.
+# Tugs run on a 2.2 s local clock: two pulses at 0.25 s and 0.60 s (the ritual: "still there?"), so they land on known frames for sfx.
+WO_ME = (360, 1258)                  # my feet (x, ground y)
+WO_MOM = (650, 1229)                 # Mom's feet
+WO_SHAPE = (60, 1300)               # grey shape's feet (in the haze, left)
+WO_TUG = 2.2
+_WO_CACHE = {}
+
+def _wo_ground(x):
+    return 1294 - 0.10 * x
+
+def _wo_tug(tl, amp):
+    if amp <= 0.001: return 0.0
+    ph = tl % WO_TUG
+    return amp * (math.exp(-((ph - 0.25) / 0.06) ** 2) + math.exp(-((ph - 0.60) / 0.06) ** 2))
+
+def _wo_static():
+    if "s" in _WO_CACHE: return _WO_CACHE
+    img = canvas((52, 60, 82), (120, 128, 150))
+    def land(d):
+        d.polygon([(0, _wo_ground(0) - 260), (300, _wo_ground(300) - 330), (620, 560), (900, 470), (900, 900), (0, 1000)], fill=(96, 104, 128, 255))   # far hill
+        d.polygon([(0, _wo_ground(0)), (CW, _wo_ground(CW)), (CW, CH), (0, CH)], fill=(150, 158, 182, 255))                                         # snow field
+        for k in range(9):                                                                                                                   # drift ridges
+            y0 = _wo_ground(0) + 60 + k * 36
+            d.arc((-200 + k * 40, y0 - 30, 1100 - k * 20, y0 + 40), 190, 350, fill=(170, 178, 200, 255), width=3)
+    shapes(img, land, blur=2.0)
+    def house(d):                                                                                                                        # farmhouse far up the hill
+        d.polygon([(760, 520), (800, 488), (842, 520), (842, 560), (760, 560)], fill=(70, 74, 92, 255))
+        d.rectangle((790, 528, 806, 544), fill=(255, 200, 120, 255))
+    shapes(img, house, blur=1.6)
+    glow(img, 798, 536, 14, (255, 190, 110), 0.55)
+    _WO_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _WO_CACHE["v"] = np.clip(1.08 - (((xx - 470) / 820) ** 2 + ((yy - 1000) / 1150) ** 2), 0.30, 1)[..., None]
+    h = np.clip((420 - xx) / 420, 0, 1) ** 1.3                                                                                            # whiteout haze, thickest at the left
+    _WO_CACHE["haze"] = (0.62 * h * np.clip(1 - np.abs(yy - 1150) / 900, 0.35, 1))[..., None]
+    rng = np.random.default_rng(1226)
+    _WO_CACHE["streaks"] = (rng.uniform(0, 1, 160), rng.uniform(0, CH, 160), rng.uniform(0.5, 1.6, 160))
+    return _WO_CACHE
+
+def _wo_blizzard(img, t, near, s=1.0):
+    xs, ys, sp = _WO_CACHE["streaks"]; idx = range(0, 160, 2) if near else range(1, 160, 2)
+    v = 900 if near else 380; ln = 46 if near else 18; w = 3 if near else 2
+    def draw(d):
+        for i in idx:
+            x = (xs[i] * (CW + 300) - t * v * sp[i]) % (CW + 300) - 150; y = ys[i] + 40 * math.sin(t * 1.7 * sp[i] + i)
+            L = ln * sp[i]; c = int(150 + 70 * sp[i] / 1.6)
+            d.line((x, y, x + L, y - L * 0.18), fill=(c, c + 4, min(255, c + 16)), width=w)
+    add_layer(img, draw, (0.55 if near else 0.40) * s, blur=1.4 if near else 1.0)
+
+def _wo_fence(img, t, walk):
+    off = (t * 46 * walk) % 150
+    def fence(d):
+        for k in range(-1, 8):
+            x = k * 150 - off + 40; gy = _wo_ground(x) - 70
+            d.rectangle((x - 5, gy - 110, x + 5, gy + 10), fill=(70, 74, 90, 255))
+            for j in range(4): d.line((x + 10 + j * 30, gy - 70, x + 18 + j * 30, gy + 6), fill=(80, 84, 100, 255), width=4)   # slats, half buried
+        d.line((-20, _wo_ground(-20) - 150, CW + 20, _wo_ground(CW + 20) - 150), fill=(62, 66, 82, 255), width=3)                 # top wire
+    shapes(img, fence, alpha=0.75, blur=2.4)
+
+def _wo_shape(img, P, t, tb):
+    s = eio_(P.get("shape", 0.0))
+    if s < 0.02: return None
+    fx, fy = WO_SHAPE; ln = eio_(P.get("lean", 0.0)); jerk = 10 * tb
+    hx, hy = fx + 40 + 70 * ln + jerk, fy - 560 + 40 * ln
+    hand = (fx + 115 + 30 * ln + jerk, fy - 200 + 10 * ln)
+    grey = (66, 70, 84, 255)
+    def body(d):
+        d.polygon([(fx - 46, fy), (fx - 30, fy - 300), (hx - 34, hy + 70), (hx + 40, hy + 66), (fx + 50, fy - 300), (fx + 44, fy)], fill=grey)
+        d.line((fx - 30, fy, fx - 40, fy + 6), fill=grey, width=18); d.line((fx + 40, fy, fx + 52, fy + 6), fill=grey, width=18)
+        d.ellipse((hx - 34, hy - 44, hx + 34, hy + 44), fill=grey)                                                                          # small head
+        d.line((hx + 20, hy + 80, hand[0] - 20, hand[1] - 130), fill=grey, width=16); d.line((hand[0] - 20, hand[1] - 130, hand[0], hand[1]), fill=grey, width=14)  # long arm, elbow bent
+        for k in range(4): d.line((hand[0], hand[1], hand[0] + 16 + k * 4, hand[1] + 8 + k * 8), fill=grey, width=6)                    # long fingers round the rope
+        d.line((hx - 30, hy + 80, fx - 70, fy - 190), fill=grey, width=14)                                                                 # other arm hanging, too long
+        for sd in (-1, 1): d.ellipse((hx + 10 + sd * 13 - 5, hy - 10, hx + 10 + sd * 13 + 5, hy), fill=(14, 14, 18, 255))                    # two dark eyes
+    shapes(img, body, alpha=s, blur=2.2)
+    return hand
+
+def _wo_rope(d, pts, col=(110, 86, 56, 255), w=7):
+    d.line(pts, fill=col, width=w, joint="curve")
+
+def _wo_mom(img, P, t, lamp):
+    fx, fy = WO_MOM; wk = P.get("walk", 0.0)
+    bob = 7 * abs(math.sin(t * 2 * math.pi / 1.1)) * wk
+    wh = eio_(P.get("whisper", 0.0))
+    top = fy - 470 - bob
+    hx, hy = fx + 6 - 18 * wh, top + 40
+    coat = (28, 30, 40, 255)
+    sw = 0.32 * math.sin(t * 2.5)                                                                                                  # lantern pendulum
+    hand = (fx + 150, fy - 270 - bob)
+    lx, ly = hand[0] + 62 * math.sin(sw), hand[1] + 62 * math.cos(sw)
+    step = math.sin(t * 2 * math.pi / 1.1) * wk
+    def body(d):
+        d.line((fx - 20, fy - 200 - bob, fx - 30 - 30 * step, fy), fill=(20, 20, 28, 255), width=30)                                   # legs
+        d.line((fx + 20, fy - 200 - bob, fx + 30 + 30 * step, fy - 4), fill=(20, 20, 28, 255), width=30)
+        d.polygon([(fx - 70, fy - 150 - bob), (fx - 50, top + 90), (fx + 56, top + 90), (fx + 80, fy - 150 - bob)], fill=coat)           # long coat
+        d.ellipse((hx - 46, hy - 52, hx + 46, hy + 50), fill=coat)                                                                        # hooded head
+        d.ellipse((hx + 14, hy - 26, hx + 50, hy + 30), fill=(150, 110, 96, 255))                                                         # sliver of face (profile)
+        d.line((fx + 30, top + 110, hand[0], hand[1]), fill=coat, width=24)                                                               # lantern arm out ahead
+        d.ellipse((fx - 6, top + 120, fx + 96, top + 220), fill=(92, 120, 150, 255))                                                     # baby bundle (blue blanket) on her chest
+        d.ellipse((fx + 44, top + 116, fx + 90, top + 160), fill=(200, 160, 140, 255))                                                    # baby's little face
+        d.line((fx - 40, top + 120, fx + 70, top + 210), fill=coat, width=22)                                                             # other arm wrapped round the bundle
+        d.line((hand[0], hand[1], lx, ly - 20), fill=(30, 30, 30, 255), width=3)                                                          # lantern bail
+        d.rectangle((lx - 18, ly - 22, lx + 18, ly + 26), fill=(60, 44, 24, 255))
+        d.rectangle((lx - 13, ly - 14, lx + 13, ly + 18), fill=(255, 210, 130, 255))
+    shapes(img, body, blur=1.4)
+    glow(img, lx, ly, 22, (255, 220, 150), 1.1 * lamp)
+    glow(img, lx, ly, 170, (255, 170, 90), 0.40 * lamp)
+    glow(img, lx - 120, ly + 160, 300, (255, 160, 90), 0.12 * lamp, sy=0.5)                                                          # warm pool on the snow
+    add_layer(img, lambda d: d.arc((hx - 46, hy - 52, hx + 46, hy + 50), 300, 60, fill=(255, 180, 110), width=6), 0.6 * lamp, blur=2.5)   # lantern rim on her hood
+    glow(img, hx + 70, hy + 20 - 6 * wh, 26 + 20 * wh, (200, 210, 230), (0.10 + 0.20 * wh) * (0.6 + 0.4 * math.sin(t * 2.2)))      # breath
+    return (fx - 40, fy - 210 - bob)                                                                                                   # her belt (rope 1 end)
+
+def _wo_me(img, P, t, tf, tb, lamp):
+    fx, fy = WO_ME; wk = P.get("walk", 0.0)
+    bob = 5 * abs(math.sin(t * 2 * math.pi / 0.8 + 0.6)) * wk
+    jx = 16 * tf - 22 * tb                                                                                                          # yanked by whichever rope tugs
+    my = eio_(min(1.0, P.get("_mytug", 0.0)))
+    top = fy - 300 - bob
+    cx = fx + jx * 0.6
+    suit = (150, 52, 44, 255)
+    step = math.sin(t * 2 * math.pi / 0.8) * wk
+    belt_f, belt_b = (cx + 34 + jx * 0.4, fy - 140 - bob), (cx - 34 + jx * 0.4, fy - 140 - bob)
+    mit = (cx + 78 + jx * 0.4 - 30 * my, fy - 156 - bob)
+    def body(d):
+        d.line((cx - 14, fy - 110, cx - 20 - 18 * step, fy), fill=(110, 36, 34, 255), width=30)
+        d.line((cx + 14, fy - 110, cx + 20 + 18 * step, fy - 3), fill=(110, 36, 34, 255), width=30)
+        d.rounded_rectangle((cx - 50, top + 90, cx + 54, fy - 90), 40, fill=suit)                                                       # puffy snowsuit
+        d.rectangle((cx - 52, fy - 150 - bob, cx + 56, fy - 132 - bob), fill=(40, 30, 26, 255))                                         # belt
+        d.ellipse((cx - 50, top, cx + 52, top + 104), fill=suit)                                                                           # hood
+        d.ellipse((cx + 4, top + 26, cx + 46, top + 80), fill=(196, 150, 126, 255))                                                     # face peeking out (profile)
+        d.ellipse((cx + 30, top + 42, cx + 38, top + 52), fill=(20, 16, 16, 255))                                                        # eye
+        d.line((cx + 10, top + 120, mit[0], mit[1]), fill=suit, width=22)                                                                  # arm to the rope
+        d.ellipse((mit[0] - 15, mit[1] - 15, mit[0] + 15, mit[1] + 15), fill=(230, 200, 60, 255))                                       # yellow mitten on rope 1
+    shapes(img, body, blur=1.3)
+    add_layer(img, lambda d: d.arc((cx - 50, top, cx + 52, top + 104), 290, 70, fill=(255, 170, 100), width=5), 0.45 * lamp, blur=2.5)
+    glow(img, cx + 70, top + 50, 22, (200, 210, 230), 0.12 * (0.6 + 0.4 * math.sin(t * 2.6 + 1)))                                    # breath
+    return belt_f, belt_b, mit
+
+def sc_whiteout(P, t):
+    C = _wo_static()
+    img = C["s"].copy()
+    tl = P.get("_tl"); tl = t if tl is None else tl; lamp = P.get("lamp", 1.0)
+    tf = _wo_tug(tl, P.get("tugf", 0.0)); tb = _wo_tug(tl, P.get("tugb", 0.0))
+    P = dict(P); P["_mytug"] = _wo_tug(tl - 0.9, P.get("mytug", 0.0)) * 1.2
+    _wo_blizzard(img, t, False)
+    _wo_fence(img, t, P.get("walk", 0.0))
+    hand = _wo_shape(img, P, t, tb)
+    rb = P.get("rope2", 0.0)
+    img[:] = img * (1 - C["haze"]) + np.array((200, 206, 222), np.float32) / 255 * C["haze"]                                           # the whiteout swallows the left
+    mb = _wo_mom(img, P, t, lamp)
+    bf, bb, mit = _wo_me(img, P, t, tf, tb, lamp)
+    sag = 34 * (1 - min(1, tf * 1.5 + P.get("_mytug", 0.0)))                                                                            # rope 1 sags, snaps straight on a tug
+    shapes(img, lambda d: _wo_rope(d, [bf, ((bf[0] + mb[0]) / 2, (bf[1] + mb[1]) / 2 + sag), mb]), blur=1.0)
+    if rb > 0.02:
+        ta = eio_(P.get("tautb", 0.0)); end = hand if hand else (-30, 1150)
+        g0 = _wo_ground(bb[0] - 120) + 6; g1 = _wo_ground(-30) + 8
+        slack = [bb, (bb[0] - 60, g0 - 10), (bb[0] - 160, g0 + 4), (-30, g1)]
+        taut = [bb, (bb[0] + (end[0] - bb[0]) * 0.33, bb[1] + (end[1] - bb[1]) * 0.33 + 6 * (1 - tb)),
+                (bb[0] + (end[0] - bb[0]) * 0.66, bb[1] + (end[1] - bb[1]) * 0.66 + 4 * (1 - tb)), end]
+        pts = [(a[0] + (b[0] - a[0]) * ta, a[1] + (b[1] - a[1]) * ta) for a, b in zip(slack, taut)]
+        shapes(img, lambda d: _wo_rope(d, pts, col=(96, 76, 52, 255), w=8), alpha=rb, blur=1.0)
+        if ta > 0.5:                                                                                                                       # fibres catch the lantern a little
+            add_layer(img, lambda d: d.line(pts[:2], fill=(255, 190, 120), width=2), 0.35 * lamp * ta, blur=1.2)
+    _wo_blizzard(img, t, True)
+    particles(img, t, "snow", 20, (0, 900, CW, CH), seed=781, col=(255, 200, 150), s=0.25 * lamp)
+    fog(img, t, 0.05, col=(170, 180, 210), speed=30)
+    img *= C["v"]
+    return img
+
+SCENES["whiteout"] = sc_whiteout

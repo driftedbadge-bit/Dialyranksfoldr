@@ -38,3 +38,15 @@ Vote: UNTIE IT / TUG BACK.  Length target ~32 s + 3 s end card (<=33 s Reels: 33
 - Sound: `rope_tug` = CC0 cloth/rope creak + mitten squeeze; SCENE_AMB whiteout = wind (check sfx_cc0/SOURCES.md).
 - Voice dry-run lines to watch: "tugs", "tug back", "drifts" (plural -s), "untie".
 - Post slot: Dec 26 (first free slot after Still On? P4 and Last Stall). Caption line 1: "Comment one word: UNTIE IT or TUG BACK. Part 2 follows the winner."
+
+## Built (2026-12-25 16:29 run)
+- Scene `whiteout` in noir.py (side view, ~0.15-0.3 s/frame): params walk, tugf, mytug, rope2, tautb, tugb, shape, lean, whisper, lamp.
+  Tugs on WO_TUG 2.2 s clock (0.25 / 0.60 s shot-local); sfx `rope_tug2` uses the same clock. Amb `whiteout` (gusty wind <1.8 kHz,
+  snow grains, coat flap, CC0 snow footsteps 0.55 s). Story dict WHITEOUT in stories.py (8 shots, 70 words, est 37.3 s; voice dry-run OK).
+- Flash moved to shot 5 ("Then two tugs... from behind me", shape fades in to 0.45) so the peak lands by ~58%; shot 6 reveals the shape.
+- Rewatch detail: rope 2 already lies slack in the snow behind me (rope2 0.6) in shots 2-4.
+- Stills: 2 rounds (shape moved further left into the haze + hand lowered so rope 2 reads as a rope; shape darkened to stay readable
+  through the haze). hookframe card 0.01 / free 0.87 / loop 0.161 OK. Known nit: the shape's feet read a bit boxy.
+- Caption captions/78-whiteout-part1.txt (detect 87.3 PASS / caption.py READY). First-comment draft (fccheck 85.7 PASS):
+  "Theo hasn't made a sound inside Mom's coat. Funny thing is, she counted out loud at 11:52 and the rope behind me tugged on the exact same numbers. Untie it or tug back? Drop one word. Part 2 goes with whatever wins."
+- Render: `ONLY=78-whiteout PART=1 nohup python3 engine/run.py out &` once backlog < 2.

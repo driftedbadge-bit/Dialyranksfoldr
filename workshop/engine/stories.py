@@ -2469,4 +2469,29 @@ TREE2 = dict(
              p=dict(car=1, basket=1, ghand=1, aim=0.2, still=1, lamp=0.8), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4]
+# 78 Whiteout, Part 1 (2026-12-25 16:29 run; Still On? spin-off due Dec 26 by the 2x rule). NEW location: an open blizzard field on
+# the walk up from a drifted-shut road; NEW monster: a tall grey shape in the whiteout holding a second rope; NEW twist: Mom only
+# brought one rope. Mom's ritual: every twenty steps, two tugs on the rope ("still there?"), I tug back. Tonight both her hands are
+# full (lantern + baby brother) and two tugs come from BEHIND. Hook dont-other 88.0. New scene `whiteout`, sfx `rope_tug2`, amb `whiteout`.
+# Rewatch detail: the second rope already lies slack in the snow behind me (rope2 0.6) in shots 2-4.
+WO_KEEP = (230, 880, 720, 1300)    # me + both ropes + Mom's lantern arm
+WHITEOUT = dict(
+    slug="78-whiteout", part=1, style="noir", title="Whiteout", series="WHITEOUT, PART 1", amb="whiteout", amb_map=True, end=3.0,
+    choice=(("UNTIE IT", "untie"), ("TUG BACK", "tug")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment untie it, or tug back. Follow for Part 2.",
+    shots=[
+        dict(scene="whiteout", hook="Don't tug back. Mom's hands are full, but your rope just tugged twice.", card="MOM'S HANDS ARE FULL. WHO TUGGED?", card_y=1500,
+             cam=[1.32, 1.38, 0.36, 0.66], keep=WO_KEEP, sfx=["rope_tug2"], p=dict(walk=0.3, rope2=1, tautb=1, tugb=1, lamp=1.0)),
+        dict(scene="whiteout", text="When snow buries the road, Mom ropes me to her belt.", cam=[1.02, 1.1, 0.5, 0.55], p=dict(walk=1, rope2=0.6)),
+        dict(scene="whiteout", text="Every twenty steps, two tugs. Still there? I tug back.", cam=[1.7, 1.8, 0.5, 0.66], sfx=["rope_tug2"], p=dict(walk=1, tugf=1, mytug=1, rope2=0.6)),
+        dict(scene="whiteout", text="Tonight she's carrying the lantern and my brother.", cam=[1.7, 1.8, 0.72, 0.6], p=dict(walk=1, rope2=0.6)),
+        dict(scene="whiteout", text="Then two tugs... from behind me.", cam=[1.5, 1.6, 0.32, 0.68], flash=True, fx=["shake"], sfx=["rope_tug2", "sting"], p=dict(walk=[1, 0], rope2=1, tautb=[0.0, 1.0], tugb=1, shape=[0.0, 0.45])),
+        dict(scene="whiteout", text="Something tall was holding the other end.", cam=[1.35, 1.45, 0.22, 0.62], fx=["shake"],
+             p=dict(rope2=1, tautb=1, tugb=0.4, shape=[0.45, 1.0], lean=[0.0, 1.0], lamp=0.9)),
+        dict(scene="whiteout", say="Don't tug back. I only brought one rope.", voice="mom", cam=[1.6, 1.7, 0.6, 0.55], fx=["red"],
+             p=dict(rope2=1, tautb=1, shape=1, lean=1, whisper=[0.0, 1.0], lamp=0.9)),
+        dict(scene="whiteout", text="Do I untie it... or tug back?", cam=[1.32, 1.38, 0.36, 0.66], keep=WO_KEEP, fx=["red"], sfx=["rope_tug2"],
+             p=dict(walk=0.3, rope2=1, tautb=1, tugb=1, shape=1, lean=1, lamp=0.9), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT]

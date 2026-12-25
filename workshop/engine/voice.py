@@ -148,7 +148,9 @@ EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾ�
          # 2026-12-18 09:40 UTC seasonal pass: these were spelled out letter by letter (S-A-N-T-A) - Santa's Note #48 / New Year's Eve
          "santa": "sˈæntə", "santas": "sˈæntəz", "lang": "lˈæŋ",
          # 2026-12-25 14:40 UTC: -ted past tenses the guesser had to build (Still On? P4 "wanted")
-         "wanted": "wˈɑntᵻd", "counted": "kˈWntᵻd", "waited": "wˈAɾᵻd", "hunted": "hˈʌntᵻd"}
+         "wanted": "wˈɑntᵻd", "counted": "kˈWntᵻd", "waited": "wˈAɾᵻd", "hunted": "hˈʌntᵻd",
+         # 2026-12-25 16:29 UTC: Whiteout P1, the guesser doubled the i in "buries" (bˈɛɹiiz)
+         "buries": "bˈɛɹiz", "buried": "bˈɛɹid", "carrying": "kˈɛɹiɪŋ", "tugs": "tˈʌɡz", "tugged": "tˈʌɡd", "untie": "ʌntˈI"}
 # FORCE beats the lexicon (EXTRA only fills gaps). 2026-12-16 18:45 UTC: solstice was sˈOlstəs (British "sole"), US says "sol".
 FORCE = {"solstice": "sˈɑlstɪs", "solstices": "sˈɑlstɪsᵻz"}
 
