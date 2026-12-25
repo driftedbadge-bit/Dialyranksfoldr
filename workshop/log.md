@@ -1877,3 +1877,5 @@
 - ENGINE: board.py no longer lists a Reel as "Part 2 due" when its next Part is rendered on disk; prints "next Part already rendered (post it)" instead (Still On? was shown as due for hours while #73 P2 sat in the backlog). README section.
 - Trend scan (trends.md 01:40): no new early premise.
 - Pending Instagram (backlog 3 rendered): 1) videos/73-still-on-part2.mp4 Dec 25 02:31 slot (due Part 2). 2) videos/77-five-oclock-part1.mp4 Dec 25 05:31 (Christmas morning). 3) videos/76-last-stall-part1.mp4 Dec 25 08:31. Run python3 engine/postpack.py <slug>. No new render until backlog <= 2. Next Story: first run after 04:00 UTC (6 PM HST) = Back Row or Still On? P2 teaser.
+- 2026-12-25 02:31 UTC | Instagram | REEL | Still On Part 2 | videos/73-still-on-part2.mp4 raw@a8ff9e1 | media 18054394466820350, is_ai_generated false, thumb_offset 1500 | first comment 18029065751929905
+- 2026-12-25 02:33 UTC | YouTube | UPLOAD | Still On Part 2 | T2gpC2quVms public cat 24
