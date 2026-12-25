@@ -1146,3 +1146,6 @@ Since ~Dec 23 our first comments ask in sentence case ("Jump off or stay on? Dro
 
 ## board.py: rendered next Parts are not "due" (2026-12-25 01:29 run)
 `Part 2 due` only skipped a title whose next Part was already POSTED (youtube_queue.md), so Still On? Part 1 stayed "due" for hours while videos/73-still-on-part2.mp4 sat rendered in the backlog (a double-build risk for a run that skims the line). board.py now checks videos/NN-name-part(K+1).mp4 on disk and prints those separately: `next Part already rendered (post it): Still On? Part 1 -> videos/73-still-on-part2.mp4`.
+
+## board.py / postpack.py series titles (2026-12-25 02:29 run)
+postpack's postlog guess turned "still-on" into "Still On Part 2", while Part 1 is queued as "Still On? Part 1", so board.py would have kept listing Still On? Part 1 as due/"post it" after Part 2 went out (title match was exact). board.py now matches Parts ignoring case and punctuation, and also counts a Part as followed when videos/...-part(K+1).mp4 is a posted queue row. postpack.py now takes the series title from Part K-1's youtube_queue.md row ("Still On? Part 2").

@@ -65,6 +65,15 @@ def main(slug):
         name = re.sub(r"^\d+-", "", slug)
         m2 = re.match(r"(.+)-part(\d+)$", name)
         nice = ("%s Part %s" % (m2.group(1).replace("-", " ").title(), m2.group(2))) if m2 else name
+        # 2026-12-25 02:29: reuse the series title as queued for Part K-1 (keeps "Still On?" punctuation,
+        # so board.py/slot.py see the Parts as one series).
+        if m2 and int(m2.group(2)) > 1:
+            prev = re.compile(r"\|\s*\d+\s*\|\s*(.+?) Part %d \(.*videos/\d+-%s-part%d\.mp4"
+                              % (int(m2.group(2)) - 1, re.escape(m2.group(1)), int(m2.group(2)) - 1))
+            for ql in open(os.path.join(WS, "youtube_queue.md"), encoding="utf-8"):
+                mq = prev.search(ql)
+                if mq:
+                    nice = "%s Part %s" % (mq.group(1), m2.group(2))
         print('AFTER POSTING: python3 engine/postlog.py %s "%s" <ig_media_id> <first_comment_id> %s <yt_id> --when HH:MM'
               % (slug, nice, sha))
     print("POSTPACK OK" if ok and not posted else "POSTPACK NOT READY")

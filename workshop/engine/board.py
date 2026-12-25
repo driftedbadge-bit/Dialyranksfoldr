@@ -140,9 +140,21 @@ def main():
         med = statistics.median([t["views"] for t in last10])
         titles = {v[0] for v in mm.values()}
 
+        # 2026-12-25 02:29: compare titles without punctuation/case ("Still On? Part 1" vs the logged
+        # "Still On Part 2" never matched) and also accept the next Part's videos/ path being posted.
+        norm = lambda x: re.sub(r"[^a-z0-9 ]", "", x.lower()).strip()
+        ntitles = {norm(x) for x in titles}
+        posted_paths = {v[1] for v in mm.values() if v[1]}
+
         def has_next(title):
             m = re.match(r"(.*) Part (\d+)$", title)
-            return bool(m) and f"{m.group(1)} Part {int(m.group(2)) + 1}" in titles
+            if not m:
+                return False
+            if norm(f"{m.group(1)} Part {int(m.group(2)) + 1}") in ntitles:
+                return True
+            vp = paths.get(title) or ""
+            m2 = re.match(r"(videos/.*-part)(\d+)\.mp4$", vp)
+            return bool(m2) and f"{m2.group(1)}{int(m2.group(2)) + 1}.mp4" in posted_paths
         # 2026-12-25 01:29: a next Part that is RENDERED but not yet posted (videos/NN-name-partK+1.mp4 on disk)
         # is not "due" any more - it was listed as due for hours while it sat in the backlog.
         paths = {v[0]: v[1] for v in mm.values()}
