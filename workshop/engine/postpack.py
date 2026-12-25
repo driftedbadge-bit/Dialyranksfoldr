@@ -30,6 +30,16 @@ def resolve(slug):
     return slug
 
 
+def part_ok(line, slug):
+    """A '#NN' line belongs to this Part only if it names this Part (or names no Part at all for Part 1)."""
+    m = re.search(r"-part(\d+)$", slug)
+    k = int(m.group(1)) if m else 1
+    named = [int(x) for x in re.findall(r"\b(?:P|Part |PART )(\d+)\b", line)]
+    if not named:
+        return k == 1
+    return named[0] == k
+
+
 def main(slug):
     slug = resolve(slug)
     ok = True
@@ -48,6 +58,8 @@ def main(slug):
     fc = title = None
     for line in open(os.path.join(WS, "log.md"), encoding="utf-8"):
         own = re.match(r"- (PREPPED|RENDERED|RE-RENDERED|HOLD REVIEWED|FIRST COMMENT|TITLE)\b.*?\(#%s[ ,)]" % num, line)
+        if own and vid not in line and not part_ok(line, slug):
+            own = None  # same Reel number, different Part (e.g. "#73" is shared by every Still On? Part)
         if vid not in line and not own:
             continue
         # on Pending lines several videos share one line: only look at the text after our filename
@@ -55,7 +67,7 @@ def main(slug):
         nxt = re.search(r"\s\d\)\s", seg[len(vid):])
         if nxt:
             seg = seg[:len(vid) + nxt.start()]
-        m = re.findall(r'[Ff]irst comment(?: draft)?(?: \([^)]*\))?(?: unchanged)?:\s*"(.+?)"(?=[;.)]?\s|$)', seg)
+        m = re.findall(r'[Ff]irst comment(?: draft)?(?: \([^)]*\))?(?: unchanged)?:?\s*"(.+?)"(?=[;.)]?\s|$)', seg)
         if m:
             fc = m[-1]
         t = re.findall(r'YouTube title:?\s*"(.+?#shorts)"', seg)
