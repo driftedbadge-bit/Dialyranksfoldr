@@ -18,6 +18,7 @@ written, and such rows already in pace.csv are left out of the bucket medians.
 Young Reels print with their title (from youtube_queue.md) instead of a bare media id.
 ig.json = Windsor Instagram rows with media_id, timestamp, media_views, media_reel_avg_watch_time.
 """
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 import csv, json, os, re, statistics, sys
 from datetime import datetime, timezone
 
@@ -85,13 +86,18 @@ def backfill():
 
 
 def drop_stale(hist):
-    """Leave out rows that repeat the same Reel's previous (non-log) view count 0.75 h+ later."""
-    out, last = [], {}
+    """Leave out rows that repeat the same Reel's previous (non-log) view count 0.75 h+ later, and rows
+    with FEWER views than an earlier row of the same Reel (Windsor served an older cache copy)."""
+    out, last, peak = [], {}, {}
     for h in hist:
         p = last.get(h["media_id"])
         if (p and not h["pulled_utc"].startswith("log:") and int(p["views"]) == int(h["views"])
                 and float(h["age_h"]) - float(p["age_h"]) >= 0.75):
             continue
+        if not h["pulled_utc"].startswith("log:") and int(h["views"]) < peak.get(h["media_id"], 0):
+            continue
+        if not h["pulled_utc"].startswith("log:"):
+            peak[h["media_id"]] = max(peak.get(h["media_id"], 0), int(h["views"]))
         if not h["pulled_utc"].startswith("log:"):
             last[h["media_id"]] = h
         out.append(h)
@@ -127,9 +133,18 @@ def main():
     for h in hist:
         if not h["pulled_utc"].startswith("log:"):
             last[h["media_id"]] = h
-    fresh = []
+    peak = {}
+    for h in hist:
+        if not h["pulled_utc"].startswith("log:"):
+            peak[h["media_id"]] = max(peak.get(h["media_id"], 0), int(h["views"]))
+    fresh, older = [], 0
     for s in sorted(snaps, key=lambda s: s["age_h"]):
         p = last.get(s["media_id"])
+        if s["views"] < peak.get(s["media_id"], 0):
+            older += 1
+            print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
+                  f"OLDER cache (an earlier pull already had {peak[s['media_id']]} v) - not filed")
+            continue
         if p and int(p["views"]) == s["views"] and s["age_h"] - float(p["age_h"]) >= 0.75:
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                   f"STALE cache (same views as at {float(p['age_h']):.1f} h) - not filed")
@@ -149,6 +164,9 @@ def main():
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"{bucket(s['age_h'])}: building (n={len(others)})")
     snaps = fresh
+    if older:
+        print(f"WARNING: {older} Reel(s) read LOWER than an earlier pull: this pull is an OLDER Windsor cache copy. "
+              "Log the earlier (higher) numbers, not these.")
     if "--no-write" not in sys.argv and snaps:
         new = not os.path.exists(CSV)
         with open(CSV, "a", newline="") as f:
