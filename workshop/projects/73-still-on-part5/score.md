@@ -34,3 +34,16 @@ First comment draft (fccheck 93.9 PASS): "Dad still hasn't looked back, and Lily
 ## Render (2026-12-25 20:29 run)
 - Vote line fixed: "kick her hands off?" -> "kick free?" (caption vote KICK FREE was never spoken; run.py now STOPS on that outside DRY).
 - Render 1: eyescheck heard "grab" for "grabbed" after the "..." pause -> line 4 reworded "Then two grey hands... came up over the sides." Render 2 = posted file.
+
+## RE-WRITE: LET HER RIDE branch (2026-12-25 21:29 run)
+P4 vote arrived: LET HER RIDE 1 / PUSH HER OFF 0 (@official.korry, 18:42 UTC). The PUSH render was never posted (story kept as
+SLED5_PUSH, caption saved as caption-push-branch.txt). New SLED5: you let her ride (hug + grey face over your head stay on), her arms
+get colder, Dad: "Still on?", the sled gets heavier and two MORE grey hands come up over the rails (grip, FLASH 40%) + a second face
+peeks over the back corner (peek); Grandma: "I brought company, sweetheart." Dad: "Don't look back. Every one you let on brings one
+more." Vote LOOK BACK / STAY STILL. Hook "Don't look back. You let her ride, but she brought someone." 87.0 STRONG (alts 83.0 / 58.4 /
+43.6); card "SHE'S RIDING. WHOSE HANDS ARE THOSE?". Six cues unchanged (same lantern, snow spray on grip, hush 11.30 -> sting 11.92).
+Stills: hook frame shows the hug, both rail hands and the peeking face at phone size; hookframe card 0.12 / loop 0.105 OK.
+Render 30.1 s (~5 min), compressed 10.0 MB. check_animation: nothing broken, 15 shots avg 2.01 s, -15.8 LUFS peak -1.2.
+sound.report clipping 0, HOT = sting/whoosh only, hush OK; spectrogram speech-shaped, no hiss block.
+Caption detect 89.2 PASS / READY. First comment fccheck 89.5 PASS.
+YouTube title "Don't look back. You let her ride, but she brought someone #shorts"

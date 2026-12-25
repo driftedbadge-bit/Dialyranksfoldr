@@ -2311,7 +2311,7 @@ SLED4 = dict(
 # dragged. Dad, not turning again: "Don't look back. She does this every Christmas." Vote SAY SORRY / KICK FREE. Last shot = hook.
 # NEW sledpath params push / grip / peek.
 SL5_KEEP = (560, 1350, 900, 1600)  # the right grey hand on the rail + the peeking eyes
-SLED5 = dict(
+SLED5_PUSH = dict(
     slug="73-still-on", part=5, style="noir", title="Still On?, Part 5", series="STILL ON?, PART 5", amb="snowpath", amb_map=True, end=3.0,
     choice=(("SAY SORRY", "sorry"), ("KICK FREE", "kick")), ask_foot="THE WINNER DECIDES PART 6",
     outro="Comment say sorry, or kick free. Follow for Part 6.",
@@ -2330,6 +2330,32 @@ SLED5 = dict(
              p=dict(seyes=1, whisper=[0.5, 1.0], grip=1, peek=1, still=1, lamp=0.9)),
         dict(scene="sledpath", text="Do I say sorry... or kick free?", cam=[1.3, 1.34, 0.62, 0.9], keep=SL5_KEEP, fx=["red"],
              p=dict(seyes=1, grip=1, peek=1, whisper=1, still=1, lamp=0.9), hold=0.4),
+    ])
+
+# 2026-12-25 21:29 run: P4 vote came in LET HER RIDE 1 / PUSH HER OFF 0 (@official.korry), so Part 5 is re-written on the RIDE
+# branch (the PUSH render above stays as SLED5_PUSH, never posted). You let her ride; her arms get colder; Dad says "Still on?";
+# the sled gets heavier and two MORE grey hands come up over the rails (grip) + a second face peeks over the back corner (peek), while
+# Grandma still hugs you (hug/face/rise). Grandma: "I brought company, sweetheart." Dad, not turning: "Don't look back. Every one you
+# let on brings one more." Vote LOOK BACK / STAY STILL. Hook 87.0 (alts 83.0 / 58.4 / 43.6). Last shot = hook framing.
+SLED5 = dict(
+    slug="73-still-on", part=5, style="noir", title="Still On?, Part 5", series="STILL ON?, PART 5", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("LOOK BACK", "look"), ("STAY STILL", "still")), ask_foot="THE WINNER DECIDES PART 6",
+    outro="Comment look back, or stay still. Follow for Part 6.",
+    shots=[
+        dict(scene="sledpath", hook="Don't look back. You let her ride, but she brought someone.", card="SHE'S RIDING. WHOSE HANDS ARE THOSE?",
+             cam=[1.3, 1.34, 0.62, 0.9], keep=SL5_KEEP, p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, grip=1, peek=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", text="So I let her ride. I didn't move at all.", cam=[1.02, 1.12, 0.5, 0.6],
+             p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, still=1)),
+        dict(scene="sledpath", text="Her arms got colder. Dad walked faster.", cam=[1.5, 1.6, 0.47, 0.35], p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, still=1)),
+        dict(scene="sledpath", say="Still on?", voice="dad", cam=[1.9, 2.0, 0.47, 0.3], p=dict(seyes=1, hug=1, whisper=[0.0, 0.5])),
+        dict(scene="sledpath", text="Then the sled got heavier... and two more hands came up.", cam=[1.25, 1.35, 0.5, 0.88], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(seyes=1, whisper=0.5, hug=1, face=1, rise=1, fsmile=1, grip=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="sledpath", say="I brought company, sweetheart.", voice="grandma", cam=[1.45, 1.55, 0.7, 0.92], fx=["red"],
+             p=dict(seyes=1, whisper=0.5, hug=1, face=1, rise=1, fsmile=1, grip=1, peek=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="sledpath", say="Don't look back. Every one you let on brings one more.", voice="dad", cam=[1.9, 2.0, 0.47, 0.3], fx=["red"],
+             p=dict(seyes=1, whisper=[0.5, 1.0], hug=1, grip=1, peek=1, still=1, lamp=0.9)),
+        dict(scene="sledpath", text="Do I look back... or stay still?", cam=[1.3, 1.34, 0.62, 0.9], keep=SL5_KEEP, fx=["red"],
+             p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, grip=1, peek=1, whisper=1, still=1, lamp=0.9), hold=0.4),
     ])
 
 # 74 Back Row, Part 1 (2026-12-24 00:29 run, fresh Part 1, CHRISTMAS EVE, NEW location: the back pew at a candlelight service).

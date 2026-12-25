@@ -1199,3 +1199,6 @@ reach up from BEHIND the sled, outside the rails, and curl long fingers over bot
 snow SPRAY kicks up at both bottom corners = something being dragged), peek (the top of a grey face rises over the bottom-right
 corner, pinprick eyes on you). Lesson from the stills: anything at the very bottom edge gets cropped by hook zoom 1.3 - put the
 proof at knee level (y ~1330 in the 900x1600 canvas) or higher, and keep boxes to one side when both corners won't fit.
+
+## postpack.py branch check (2026-12-25 21:29 run)
+Still On? P5 was rendered on the PUSH HER OFF branch, then the P4 vote came in LET HER RIDE and the story + caption were re-written and re-rendered. postpack.py now refuses (NOT READY) when (a) the caption's line 1 lacks one of the story dict's `choice` options (BRANCH MISMATCH) or (b) the caption file was committed 2+ minutes after the video (CAPTION NEWER THAN VIDEO), so a caption for one branch can never go out on a render of the other. Commit caption and video together after a re-render.

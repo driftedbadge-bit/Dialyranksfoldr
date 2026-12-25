@@ -73,6 +73,29 @@ def main(slug):
         t = re.findall(r'YouTube title:?\s*"(.+?#shorts)"', seg)
         if t:
             title = t[-1]
+    # 2026-12-25 21:29: branch check. Still On? P5 was rendered on one vote branch, then the votes came in for the other and
+    # the story + caption were re-written. A posting run must never pair a new caption with the old render: the caption's
+    # vote options must equal the story dict's `choice`, and the video must be committed no earlier than the caption.
+    if caption and sha:
+        try:
+            sys.path.insert(0, HERE)
+            import stories
+            m3 = re.match(r"(.+?)(?:-part(\d+))?$", slug)
+            base, k = m3.group(1), int(m3.group(2) or 1)
+            st = [s for s in stories.STORIES if s.get("slug") == base and int(s.get("part", 1)) == k]
+            if st and st[-1].get("choice"):
+                opts = [c[0].upper() for c in st[-1]["choice"]]
+                line1 = caption.splitlines()[0].upper()
+                miss = [o for o in opts if o not in line1]
+                if miss:
+                    print("BRANCH MISMATCH: caption line 1 lacks", miss, "(story dict choice)"); ok = False
+        except Exception as e:  # a broken import must not block posting; just say so
+            print("branch check skipped:", e)
+        ct = lambda p: int(subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%ct", "--", p],
+                                          capture_output=True, text=True).stdout.strip() or 0)
+        tv, tc = ct(vid), ct("workshop/captions/%s.txt" % slug)
+        if tc and tv and tc > tv + 120:
+            print("CAPTION NEWER THAN VIDEO (caption commit %d s after the video): re-render or confirm the branch" % (tc - tv)); ok = False
     posted = any(("| Instagram | REEL |" in l and vid in l) for l in open(os.path.join(WS, "log.md")))
     print("SLUG", slug, "(ALREADY POSTED ON INSTAGRAM)" if posted else "")
     print("RAW  https://raw.githubusercontent.com/driftedbadge-bit/Dialyranksfoldr/%s/%s" % (sha, vid))
