@@ -85,7 +85,13 @@ def logged_replies():
         txt = open(log, encoding="utf-8").read()
     except OSError:
         return set()
-    return set(re.findall(r"\|\s*REPLY\s*\|.*?comment\s+([\w.-]+)\s*->", txt))
+    ids = set(re.findall(r"\|\s*REPLY\s*\|.*?comment\s+([\w.-]+)\s*->", txt))
+    # 2026-12-25 10:29: hand-typed rows also read "| REPLY | <post> | @user <id> [(thread <id>)] -> <id>";
+    # take every long numeric id before the "->" on REPLY lines (the comment + its thread root).
+    for line in txt.splitlines():
+        if re.search(r"\|\s*REPLY\s*\|", line) and "->" in line:
+            ids.update(re.findall(r"\b(\d{15,})\b", line.split("->")[0]))
+    return ids
 
 
 # Comments that joke about guns, drugs or real violent criminals: count the vote, never reply

@@ -1968,3 +1968,13 @@
 - ENGINE: sledpath WAVE BACK params mwave / fsmile / hug (README section); SLED3_JUMP kept as the alternate branch.
 - Trend scan (09:40, web: winter storm horror POV shorts): same evergreen set (bloody-disgusting viral horror shorts, virlo horror storytelling, hooked.so). No new early premise. comments_to_post: none added.
 - Pending Instagram (backlog 3 rendered): 1) videos/72-head-count-part2.mp4 Dec 25 11:31. 2) videos/73-still-on-part3.mp4 Dec 25 14:31 (WAVE BACK version). 3) videos/76-last-stall-part1.mp4 Dec 25 17:31. Run python3 engine/postpack.py <slug>. No new render until backlog <= 2. Next Story: first run after 18:00 UTC (8 AM HST).
+
+- 2026-12-25 ~10:29 UTC run (00:29 HST Dec 25, in-between run: last Reel Spider Fingers P2 08:31 UTC = ~118 min). No Story (next = first run after 18:00 UTC). YouTube queue clear.
+- YouTube visibility check: 87 videos, all public except Coldest Ever JbZFTc9Eh-U (private on purpose). YT subs 32.
+- Comments: IG nothing new (comment cache ~3 h, newest visitor 08:25); YT all answered (3). No brand/collab inquiries. Votes unchanged: Still On? P2 WAVE BACK 1; Still On? P1 STAY ON 2; Spider Fingers P1 PLAY DEAD 1; Back Row KEEP SINGING 1; Radiator WAKE MOM 1; Three Zips P4 SAY IT 1; Palm Circles P1 LET IT HOLD 1.
+- Stats (live 3-day pull, pace.py +9 snapshots): Still On? P1 1,466 v / 15.5 s / 51% (x9.64); Still On? P2 890 v at 8 h / 14.9 s / 42% (x5.76 FAST); Spider Fingers P1 819 v (x5.39); Head Count P1 335 v / 59% (x2.20); Spider Fingers P2 154 v at 2 h / 30% hold; Back Row 184 / 20%. Top 3 (7 d) Palm Circles P1 1,936; Three Zips P1 1,543; Three Zips P2 1,506. YouTube top: Secret Knock 1,278; Sing Back 1,267; Dad's Bell 1,226. IG followers 12. No milestone.
+- Top 3 vs bottom 3 (7 d): hold 44% vs 29% at the same length. Steer kept: trusted person right there + ritual, face big in frame 1, <=33 s.
+- ORDER CHANGE: Still On? is the hottest series by far (P2 x5.76 at 8 h), so its Part 3 posts next while the series is moving; Head Count P2 moves to the slot after.
+- ENGINE: replies.py logged_replies() now also reads hand-typed REPLY rows ("@user <id> (thread <id>) -> <id>"); before, the 07:3x replies to @official.korry and @alex.ondris13 printed as TODO again (double-reply risk).
+- Trend scan (10:40): no new early premise. comments_to_post: none added.
+- Pending Instagram (backlog 3 rendered): 1) videos/73-still-on-part3.mp4 Dec 25 11:31 (WAVE BACK version). 2) videos/72-head-count-part2.mp4 Dec 25 14:31. 3) videos/76-last-stall-part1.mp4 Dec 25 17:31. Run python3 engine/postpack.py <slug>. No new render until backlog <= 2. Next Story: first run after 18:00 UTC (8 AM HST).
