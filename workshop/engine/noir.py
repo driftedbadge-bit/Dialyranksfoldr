@@ -11486,3 +11486,182 @@ def sc_whiteout(P, t):
     return img
 
 SCENES["whiteout"] = sc_whiteout
+
+
+# ------------------------------------------------------------------ firstfoot (2026-12-25 22:29 run, Reel 79 "First Foot", New Year's Eve)
+# The dark front hall at midnight on New Year's Eve, seen from the bottom stair at kid height. Straight ahead, down the hall: the front
+# door with a tall frosted half-glass; outside, fireworks bloom over the snowy street and Dad stands on the porch as a silhouette in the
+# glass, a lump of coal in his right hand (the Scottish "first foot": he must be the first one in after midnight). ONE motivated source:
+# the firework light through that glass, colour-cycling and pulsing down the hall floor. Near right: the cellar door in the right wall,
+# side-on, with a dark gap under it. FG: a blurred newel post + banister on the left (depth).
+# Params: dad (0..1 Dad's silhouette in the glass), watch (0..1 he lifts his left wrist to read his watch = he's still waiting out
+#   there), knock (1 = the CELLAR door jolts three slow knocks on the FF_KNOCK clock, shot-local; sfx 'slowknock3' uses the same clock),
+#   fingers (0..1 long grey fingers slide out of the gap under the cellar door), coal (0..1 they push a lump of coal out onto the boards),
+#   eyes (0..1 two pinprick eyes low in the gap), fw (firework intensity), lamp.
+FF_GLASS = (342, 560, 558, 880)
+FF_KNOCK = (0.30, 1.00, 1.70)      # three slow knocks inside each 2.6 s cycle
+FF_CYC = 2.6
+FF_CELLAR = [(690, 300), (885, 160), (885, 1560), (690, 1330)]   # cellar door polygon (near edge on the right)
+_FF_CACHE = {}
+
+def _ff_knock(tl):
+    ph = tl % FF_CYC; v = 0.0
+    for c in FF_KNOCK:
+        dt = ph - c
+        if 0 <= dt < 0.25: v = max(v, math.exp(-dt / 0.06))
+    return v
+
+def _ff_fw(t):
+    """Firework light (r, g, b, level): a burst every ~1.1 s with a hue from a fixed table, fast attack, slow decay, + a soft base."""
+    hues = [(255, 120, 90), (120, 200, 255), (255, 210, 110), (200, 120, 255), (120, 255, 170), (255, 150, 200)]
+    col = np.zeros(3, np.float32); lv = 0.0
+    for k in range(int(t / 1.1) - 2, int(t / 1.1) + 1):
+        if k < 0: continue
+        t0 = k * 1.1 + 0.37 * ((k * 7) % 3)
+        dt = t - t0
+        if dt < 0: continue
+        a = (1 - math.exp(-dt / 0.05)) * math.exp(-dt / 0.55)
+        col += np.array(hues[k % len(hues)], np.float32) * a; lv += a
+    return (col / max(lv, 1e-3)), min(1.0, lv)
+
+def _ff_static():
+    if "s" in _FF_CACHE: return _FF_CACHE
+    img = canvas((16, 16, 20), (24, 22, 24))
+    x0, y0, x1, y1 = FF_GLASS
+    def hall(d):
+        d.polygon([(0, 0), (300, 470), (300, 1190), (0, 1600)], fill=(22, 22, 28, 255))                 # left wall
+        d.polygon([(900, 0), (600, 470), (600, 1190), (900, 1600)], fill=(20, 20, 26, 255))             # right wall
+        d.rectangle((300, 470, 600, 1190), fill=(26, 26, 32, 255))                                       # end wall
+        d.polygon([(0, 1600), (300, 1190), (600, 1190), (900, 1600)], fill=(34, 28, 24, 255))           # floorboards
+        for k in range(-6, 7): d.line((450 + k * 25, 1190, 450 + k * 120, 1600), fill=(24, 20, 18, 255), width=3)
+        d.rectangle((322, 520, 578, 1190), fill=(40, 30, 26, 255))                                       # the front door
+        d.rectangle((x0 - 10, y0 - 10, x1 + 10, y1 + 10), fill=(52, 40, 34, 255))                        # glass frame
+        for (a, b) in ((920, 1030), (1060, 1170)): d.rectangle((352, a, 548, b), outline=(30, 22, 20, 255), width=6)
+        d.ellipse((540, 960, 562, 982), fill=(150, 126, 80, 255))                                        # brass knob
+        d.rectangle((330, 1176, 570, 1192), fill=(60, 50, 40, 255))                                      # doormat edge
+        for k in range(4): d.line((90 + k * 50, 500 + k * 40, 90 + k * 50, 860 + k * 50), fill=(30, 30, 38, 255), width=4)  # frame edges
+        d.polygon([(80, 520), (230, 600), (230, 860), (80, 830)], fill=(28, 28, 36, 255))                # a picture frame on the left wall
+        d.polygon(FF_CELLAR, fill=(46, 36, 30, 255))                                                     # the cellar door, side-on
+        d.polygon([(706, 340), (868, 220), (868, 760), (706, 800)], outline=(34, 26, 22, 255), width=8)
+        d.polygon([(706, 870), (868, 840), (868, 1420), (706, 1250)], outline=(34, 26, 22, 255), width=8)
+        d.ellipse((704, 860, 730, 900), fill=(140, 116, 76, 255))                                        # its knob
+    shapes(img, hall, blur=1.2)
+    _FF_CACHE["s"] = img
+    out = canvas((8, 8, 22), (40, 40, 60))
+    def street(d):
+        d.polygon([(0, 800), (CW, 780), (CW, CH), (0, CH)], fill=(140, 146, 170, 255))                   # snowy porch + street
+        for k in range(0, CW, 90): d.rectangle((k + 20, 700, k + 70, 800), fill=(24, 22, 34, 255))        # houses over the road
+        d.rectangle((0, 770, CW, 790), fill=(30, 30, 44, 255))
+    shapes(out, street, blur=3.0)
+    _FF_CACHE["out"] = out
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _FF_CACHE["v"] = np.clip(1 - (((xx - 470) / 760) ** 2 + ((yy - 860) / 1000) ** 2), 0.2, 1)[..., None]
+    return _FF_CACHE
+
+def _ff_dad(out, P, t, fc, fl):
+    a = eio_(P.get("dad", 0.0))
+    if a < 0.02: return
+    w = eio_(P.get("watch", 0.0))
+    cx, top = 452 + 4 * math.sin(t * 0.7), 660
+    dk = (6, 6, 10, 255)
+    hx, hy = cx + 96, top + 30                                                                            # coal hand, held up by his shoulder
+    def sil(d):
+        d.ellipse((cx - 40, top, cx + 40, top + 92), fill=dk)                                             # head
+        d.chord((cx - 46, top - 16, cx + 46, top + 46), 180, 360, fill=dk)                                # winter hat
+        d.ellipse((cx - 12, top - 34, cx + 12, top - 10), fill=dk)                                        # pompom
+        d.rounded_rectangle((cx - 92, top + 92, cx + 92, top + 420), 46, fill=dk)                         # coat shoulders
+        d.line((cx + 80, top + 130, cx + 112, top + 90), fill=dk, width=32)                               # right arm bent up
+        d.line((cx + 112, top + 90, hx, hy + 18), fill=dk, width=28)
+        ex, ey = cx - 20 + 10 * w, top + 250 - 170 * w                                                    # left wrist up to his face
+        d.line((cx - 80, top + 130, cx - 96, top + 230 - 60 * w), fill=dk, width=32)
+        d.line((cx - 96, top + 230 - 60 * w, ex, ey), fill=dk, width=28)
+    shapes(out, sil, alpha=a, blur=2.2)
+    add_layer(out, lambda d: d.arc((cx - 42, top - 2, cx + 42, top + 94), 200, 340, fill=tuple(int(c) for c in fc), width=5), 0.5 * fl * a, blur=2)
+    # the lump of coal held up in his fist, against the bright sky: dark lump + firework glints
+    shapes(out, lambda d: d.polygon([(hx - 24, hy + 4), (hx - 10, hy - 20), (hx + 16, hy - 18), (hx + 26, hy + 4), (hx + 8, hy + 22), (hx - 18, hy + 18)], fill=(2, 2, 4, 255)), alpha=a, blur=1.2)
+    glow(out, hx + 6, hy - 10, 5, fc, 1.0 * fl * a); glow(out, hx - 10, hy - 2, 3, fc, 0.6 * fl * a)
+    if w > 0.3: glow(out, cx - 20 + 10 * w, top + 250 - 170 * w, 4, (200, 230, 255), 0.7 * w * a)        # his watch face catches the light
+
+def _ff_fingers(img, P, t, fc, fl):
+    f = eio_(P.get("fingers", 0.0)); c = eio_(P.get("coal", 0.0))
+    if f < 0.02 and c < 0.02: return
+    grey, dk, nail = (118, 122, 128, 255), (20, 22, 26, 255), (190, 188, 180, 255)
+    def hand(d):
+        for j in range(4):                                                                                # four long knuckled fingers out of the gap
+            u = 0.18 + 0.2 * j
+            bx, by = 690 + (885 - 690) * u, 1334 + (1566 - 1334) * u
+            L = (150 + 30 * (j in (1, 2))) * f
+            pts = [(bx, by)]
+            ang = math.radians(176 + 6 * j)                                                               # pointing left, curling down
+            x, y = bx, by
+            for seg, bend in ((0.45, 0), (0.33, 22), (0.22, 30)):                                          # knuckles curl down to the boards
+                ang += math.radians(bend * f)
+                x += math.cos(ang) * L * seg; y -= math.sin(ang) * L * seg
+                pts.append((x, y))
+            for wdt, col in ((24, dk), (17, grey)):
+                d.line(pts, fill=col, width=wdt, joint="curve")
+            for (kx, ky) in pts[1:3]: d.ellipse((kx - 9, ky - 8, kx + 9, ky + 8), fill=(96, 100, 106, 255))   # knuckles
+            d.ellipse((x - 8, y - 6, x + 8, y + 6), fill=nail)
+    if f > 0.02:
+        shapes(img, lambda d: d.polygon([(700, 1336), (885, 1560), (885, 1600), (690, 1360)], fill=(1, 1, 2, 255)), blur=3)   # the gap widens
+        shapes(img, hand, blur=1.0)
+    if c > 0.02:                                                                                          # the coal, pushed out onto the boards
+        kx, ky = 700 - 150 * c, 1440 + 30 * c
+        shapes(img, lambda d: d.polygon([(kx - 34, ky), (kx - 10, ky - 26), (kx + 26, ky - 18), (kx + 36, ky + 10), (kx + 4, ky + 24), (kx - 26, ky + 18)], fill=(4, 4, 6, 255)), blur=1.2)
+        glow(img, kx + 6, ky - 14, 5, fc, 0.9 * fl); glow(img, kx - 14, ky - 4, 3, fc, 0.6 * fl)
+
+def sc_firstfoot(P, t):
+    C = _ff_static()
+    img = C["s"].copy()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0); fwk = P.get("fw", 1.0)
+    fc, fl = _ff_fw(t); fl = (0.35 + 0.65 * fl) * fwk
+    x0, y0, x1, y1 = FF_GLASS
+    out = C["out"].copy()
+    for k in range(int(t / 1.1) - 2, int(t / 1.1) + 1):                                                   # the bursts themselves, high in the glass
+        if k < 0: continue
+        t0 = k * 1.1 + 0.37 * ((k * 7) % 3); dt = t - t0
+        if dt < 0 or dt > 1.6: continue
+        bx, by = 380 + (k * 53) % 160, 600 + (k * 31) % 90
+        hue = [(255, 120, 90), (120, 200, 255), (255, 210, 110), (200, 120, 255), (120, 255, 170), (255, 150, 200)][k % 6]
+        R = 20 + 70 * (1 - math.exp(-dt / 0.3)); fade = math.exp(-dt / 0.5) * fwk
+        for j in range(12):
+            an = j * math.pi / 6
+            glow(out, bx + R * math.cos(an), by + R * math.sin(an) + 18 * dt * dt, 4, hue, 1.1 * fade)
+        glow(out, bx, by, R * 0.9, hue, 0.25 * fade)
+    glow(out, 450, 680, 220, tuple(int(c) for c in fc), 0.30 * fl)                                          # the sky glow
+    particles(out, t, "snow", 24, (x0 - 30, y0 - 40, x1 + 30, y1 + 20), seed=791, col=(220, 226, 255), s=0.4)
+    _ff_dad(out, P, t, fc, fl)
+    frost = cv2.GaussianBlur(out[y0:y1, x0:x1], (0, 0), 3.0)                                               # frosted glass
+    img[y0:y1, x0:x1] = frost * 0.85 + 0.03
+    shapes(img, lambda d: (d.line(((x0 + x1) / 2, y0, (x0 + x1) / 2, y1), fill=(52, 40, 34, 255), width=10),
+                           d.line((x0, (y0 + y1) / 2, x1, (y0 + y1) / 2), fill=(52, 40, 34, 255), width=10)), blur=0.8)
+    # the firework light spilling down the hall: a pool on the boards and a wash on both walls (the one source)
+    col = tuple(int(c) for c in fc)
+    glow(img, 450, 1230, 200, col, 0.32 * fl * lamp, sy=0.35)
+    glow(img, 450, 1420, 300, col, 0.14 * fl * lamp, sy=0.45)
+    glow(img, 760, 900, 220, col, 0.08 * fl * lamp, sy=2.2)                                                 # catches the cellar door
+    glow(img, 140, 800, 220, col, 0.06 * fl * lamp, sy=2.0)
+    add_layer(img, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 + 120, 1500), (x0 - 120, 1500)], fill=col), 0.05 * fl * lamp, blur=40)
+    # the cellar door jolts on the knock clock + cold dark gap under it
+    kv = _ff_knock(tl) if P.get("knock", 0.0) > 0.5 else 0.0
+    if kv > 0.01:
+        jolt = img[150:1570, 680:900].copy()
+        img[150:1570, 680 + 0:900] = np.roll(jolt, int(-6 * kv), axis=1)
+        glow(img, 790, 860, 80, (255, 255, 255), 0.03 * kv)
+        particles(img, tl * 3, "dust", 10, (700, 1300, 880, 1560), seed=793 + int(tl / FF_CYC * 3), col=(180, 170, 160), s=0.5 * kv)   # dust shaken out of the gap
+    shapes(img, lambda d: d.line((690, 1334, 885, 1566), fill=(2, 2, 3, 255), width=14), blur=1.5)        # the gap under the cellar door
+    e = eio_(P.get("eyes", 0.0))
+    if e > 0.02:
+        for ex in (770, 806): glow(img, ex, 1430 + (ex - 770) * 0.9, 3.5, (240, 236, 226), 1.2 * e)
+    _ff_fingers(img, P, t, fc, fl)
+    particles(img, t, "dust", 16, (320, 900, 600, 1300), seed=792, col=col, s=0.18 * fl)
+    def fg(d):                                                                                              # newel post + banister, blurred FG
+        d.rectangle((0, 900, 70, CH), fill=(40, 28, 20, 255)); d.rectangle((-10, 880, 86, 930), fill=(52, 36, 26, 255))
+        d.polygon([(70, 930), (260, 1240), (260, 1270), (70, 965)], fill=(44, 30, 22, 255))
+    shapes(img, fg, blur=6.0)
+    fog(img, t, 0.025, col=(90, 90, 120), speed=4)
+    img *= C["v"]
+    return img
+
+SCENES["firstfoot"] = sc_firstfoot

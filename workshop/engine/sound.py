@@ -304,6 +304,26 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for k in range(int(total / 3.1)):
                 cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
                 if cl is not None: addo(_bq(cl, "lowpass", 1800), 0.8 + k * 3.1 + rng.uniform(-0.6, 0.6), 0.018)
+        elif kind == "nyehall":  # (2026-12-25 22:29, Reel 79 First Foot) a dark front hall at midnight on New Year's Eve: still house
+            # air (low body < 200 Hz), and fireworks OUTSIDE heard through the door: a muffled boom every ~1.1 s on noir._ff_fw's burst clock
+            # (low thump 60-180 Hz + harmonics 150-700 Hz so phones play it, never sharp), a short crackle cluster after some bursts
+            # (band 1.2-3.5 kHz, quiet), and now and then a far cheer wash (band 300-900 Hz noise swell). Low-passed at 3.5 kHz: no hiss.
+            o += _bq(rng.standard_normal(n), "lowpass", 200) * 0.06
+            k = 0
+            while k * 1.1 < total:
+                t0 = k * 1.1 + 0.37 * ((k * 7) % 3) + 0.06
+                tt, e = env(0.6, 0.004, 7)
+                bm = np.sin(2 * np.pi * (70 + 20 * rng.random()) * tt) * e
+                addo(bm * 0.10, t0, 1.0); addo(_bq(np.tanh(bm * 4) * e, "bandpass", [150, 700]), t0, 0.035)
+                if k % 2 == 0:
+                    for c in range(int(rng.integers(4, 10))):
+                        ct, ce = env(0.02, 0.0005, 200)
+                        addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3500]), t0 + 0.25 + rng.uniform(0, 0.5), 0.05)
+                k += 1
+            for c0 in np.arange(2.5, total, 7.0):
+                L = int(2.5 * SR); sw = np.sin(np.pi * np.arange(L) / L) ** 2
+                addo(_bq(rng.standard_normal(L), "bandpass", [300, 900]) * sw, c0 + rng.uniform(-0.8, 0.8), 0.018)
+            o[:] = _bq(o, "lowpass", 3500)
         elif kind == "whiteout":  # (2026-12-25 16:29, Reel 78 Whiteout) open blizzard field: a stronger, gustier wind than snowpath
             # (low body + a gust-swept whistle band 500-1600 Hz, nothing above ~1.8 kHz so it never turns to hiss), wind-blown snow grains
             # hitting coats (soft 700-1500 Hz patter on gusts), slow coat flap, and boots crunching on recorded CC0 snow footsteps every
@@ -1078,6 +1098,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for j, tc in enumerate((0.55, 1.76, 2.97)):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: add(_bq(_pitch(cr, -3 - j)[:int(0.45 * SR)], "bandpass", [250, 2200]), at + tc, 0.16 * float(np.exp(-0.55 * tc)))
+        elif name == "slowknock3":   # 2026-12-25 Reel 79 First Foot: three slow knocks on a wooden cellar door on the picture's clock
+            # (noir.FF_KNOCK 0.30 / 1.00 / 1.70 s in a 2.6 s cycle, shot-local, same as noir._ff_knock): a recorded CC0 plank impact pitched
+            # down 3 st (a heavy knuckle on a solid door) + a soft low body thump 90 Hz, low-passed so it is felt more than heard sharp.
+            c = 0.0
+            while c < max(dur - 0.3, 0.3):
+                for t0 in (0.30, 1.00, 1.70):
+                    if c + t0 >= dur: break
+                    kn = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                    if kn is not None: add(_bq(_pitch(kn, -3), "lowpass", 2400)[:int(0.3 * SR)], at + c + t0, 0.55)
+                    tt, e = env(0.16, 0.001, 30)
+                    add(np.sin(2 * np.pi * 90 * tt) * e, at + c + t0, 0.35)
+                c += 2.6
         elif name == "rope_tug2":   # 2026-12-25 Reel 78 Whiteout: a rope tied to my belt yanked twice on the picture's clock (noir.WO_TUG
             # 2.2 s, pulses at 0.25 / 0.60 s shot-local, the same as noir._wo_tug): a short CC0 creak (rope fibres straining, band 250-1800 Hz),
             # a cloth grab (the belt/snowsuit pulled) and a soft low CC0 impact pitched down (the jerk through my body).

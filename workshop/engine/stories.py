@@ -2548,4 +2548,23 @@ WHITEOUT = dict(
              p=dict(walk=0.3, rope2=1, tautb=1, tugb=1, shape=1, lean=1, lamp=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5]
+FF_KEEP = (330, 560, 885, 1560)    # the glass with Dad + the cellar door + its gap
+FIRSTFOOT = dict(
+    slug="79-first-foot", part=1, style="noir", title="First Foot", series="FIRST FOOT, PART 1", amb="nyehall", amb_map=True, end=3.0,
+    choice=(("LET IT IN", "letin"), ("KEEP IT SHUT", "shut")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let it in, or keep it shut. Follow for Part 2.",
+    shots=[
+        dict(scene="firstfoot", hook="Don't open it. Dad's out front, but the knock's behind you.", card="DAD'S OUT FRONT. WHO'S KNOCKING?", card_y=1150,
+             cam=[1.32, 1.38, 0.62, 0.62], keep=FF_KEEP, sfx=["slowknock3"], p=dict(dad=1, knock=1, fingers=0.55, fw=1.0)),
+        dict(scene="firstfoot", text="At eleven fifty-nine, Dad steps out with coal.", cam=[1.02, 1.1, 0.5, 0.5], p=dict(dad=[0.0, 1.0], fw=0.6)),
+        dict(scene="firstfoot", text="Midnight: three slow knocks. First one in brings luck.", cam=[1.22, 1.3, 0.5, 0.56], p=dict(dad=1, fw=1.0)),
+        dict(scene="firstfoot", text="Fireworks started. Dad was still checking his watch.", cam=[1.9, 2.0, 0.5, 0.42], p=dict(dad=1, watch=[0.0, 1.0], fw=1.2)),
+        dict(scene="firstfoot", text="Then three slow knocks... from the cellar door.", cam=[1.45, 1.55, 0.78, 0.6], flash=True, fx=["shake"], sfx=["slowknock3", "sting"], p=dict(dad=1, watch=1, knock=1, fw=1.0)),
+        dict(scene="firstfoot", text="Grey fingers slid coal under it.", cam=[1.6, 1.75, 0.72, 0.86], p=dict(dad=1, fingers=[0.0, 1.0], coal=[0.0, 1.0], fw=0.9)),
+        dict(scene="firstfoot", say="Don't open it. Whoever's first in... stays all year.", voice="dad", cam=[1.8, 1.9, 0.5, 0.42], fx=["red"],
+             p=dict(dad=1, watch=0, fingers=1, coal=1, fw=0.8)),
+        dict(scene="firstfoot", text="Do I let it in... or keep it shut?", cam=[1.32, 1.38, 0.62, 0.62], keep=FF_KEEP, fx=["red"], sfx=["slowknock3"],
+             p=dict(dad=1, knock=1, fingers=0.55, coal=1, fw=1.0), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT]
