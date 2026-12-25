@@ -1149,3 +1149,10 @@ Since ~Dec 23 our first comments ask in sentence case ("Jump off or stay on? Dro
 
 ## board.py / postpack.py series titles (2026-12-25 02:29 run)
 postpack's postlog guess turned "still-on" into "Still On Part 2", while Part 1 is queued as "Still On? Part 1", so board.py would have kept listing Still On? Part 1 as due/"post it" after Part 2 went out (title match was exact). board.py now matches Parts ignoring case and punctuation, and also counts a Part as followed when videos/...-part(K+1).mp4 is a posted queue row. postpack.py now takes the series title from Part K-1's youtube_queue.md row ("Still On? Part 2").
+
+## Airbed Part 2 params + "dark things need shapes()" (2026-12-25 03:29 run, Reel 64 Spider Fingers Part 2)
+`airbed` gets Part 2 params: mask (0..1 Grandma's sleep mask slides up onto her curlers, open eyes fade in, pupils turned to you), shake (eased 1.1 s head swing), mouth (silent mouthing on a 0.32 s syllable clock; awake + mouth 0 = lips pressed small), gap (two eyes in the black gap under YOUR bed, blink every 3.7 s, grin above 0.6), grip (four grey fingers hooked over your bed edge), pull (quilt slides toward the gap with small sin^6 tugs, never a constant glide). walk can run backwards ([1.0, 0.0]) for a retreat.
+Lesson: `add_layer` is ADDITIVE light, so anything dark drawn with it (pupils, mouths, creases) disappears and eyes read as glowing blanks. Draw dark detail with `shapes()` (alpha-over); keep `add_layer` for glints, rims and glows.
+
+## eyescheck.py: model-less cache guard (2026-12-25 03:29 run)
+In a fresh container `eyes` + `whisper-cli` can be on PATH while the small.en MODEL is missing: `eyes index` then writes an empty transcript ("no whisper.cpp model found"), eyescheck printed "words 0% heard as written", and that empty index stayed cached under the file's hash, so re-running after setup still said 0%. eyescheck now also checks the model file before skipping eyes_setup.sh, and renames any cached index whose transcript says "no whisper.cpp model" (".nomodel-<time>", never deleted) so it re-indexes. Spider Fingers P2 went from a false 0% to 100% heard.

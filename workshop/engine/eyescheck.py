@@ -64,11 +64,21 @@ def main():
     script = norm(" ".join(voice.clean(l) for l in lines))
 
     import shutil
-    if not (shutil.which("eyes") and shutil.which("whisper-cli")):      # fresh container: set up once (~3-4 min)
+    model = os.path.expanduser("~/.cache/eyes/models/ggml-small.en.bin")
+    # 2026-12-25 03:29: the binaries can exist without the whisper MODEL (fresh container): eyes then indexes with an EMPTY
+    # transcript ("no whisper.cpp model found"), eyescheck reported "words 0% heard", and that empty index stayed cached for the
+    # same file hash, so a re-run after setup still said 0%. Check the model too, and re-index a cached model-less transcript.
+    if not (shutil.which("eyes") and shutil.which("whisper-cli") and os.path.exists(model)):      # fresh container: set up once (~3-4 min)
         print("eyes / whisper-cli missing -> running engine/eyes_setup.sh")
         subprocess.run(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "eyes_setup.sh")], check=False)
-    out = subprocess.run(["eyes", "index", mp4, "--json"], capture_output=True, text=True)
     title = os.path.splitext(os.path.basename(mp4))[0]
+    for old in glob.glob(os.path.expanduser("~/.cache/eyes/%s-*/transcript.json" % title)):
+        try: stale = "no whisper.cpp model" in (json.load(open(old)).get("note") or "")
+        except Exception: stale = False
+        if stale:
+            dd = os.path.dirname(old); os.rename(dd, dd.rstrip("/") + ".nomodel-%d" % int(os.path.getmtime(old)))
+            print("eyescheck: cached index had no transcript (model was missing) -> re-indexing")
+    out = subprocess.run(["eyes", "index", mp4, "--json"], capture_output=True, text=True)
     cands = sorted(glob.glob(os.path.expanduser("~/.cache/eyes/%s-*/" % title)), key=os.path.getmtime)
     if not cands: print("eyes index failed:", out.stderr[-500:]); sys.exit(2)
     d = cands[-1]

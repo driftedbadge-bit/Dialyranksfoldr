@@ -8086,11 +8086,26 @@ def _ab_grandma(img, P, t, lv):
                 c = cols[(i + j) % 4]
                 d.rectangle((x, y, x + 46, y + 46), outline=c + (255,), width=5); d.rectangle((x + 16, y + 16, x + 30, y + 30), fill=c + (255,))
     shapes(img, squares, alpha=0.5, blur=1.5)
+    # Part 2: head shake (eased, slow 1.1 s swing) - everything on the head moves with hx
+    sh = eio_(min(1.0, P.get("shake", 0.0)))
+    if sh > 0: hx = hx + 14 * sh * math.sin(t * 2 * math.pi / 1.1)
+    msk = eio_(min(1.0, P.get("mask", 0.0)))
     # head: grey curlers, face toward us, pink sleep mask, mouth open
     shapes(img, lambda d: d.ellipse((hx - 58, hy - 62, hx + 58, hy + 62), fill=(176, 136, 116, 255)), blur=1.5)
     shapes(img, lambda d: [d.rounded_rectangle((hx - 64 + k * 30, hy - 84 + abs(k - 2) * 8, hx - 36 + k * 30, hy - 50 + abs(k - 2) * 8), 10, fill=(170, 170, 180, 255)) for k in range(5)], blur=1)
-    shapes(img, lambda d: (d.rounded_rectangle((hx - 56, hy - 26, hx + 56, hy + 6), 14, fill=(210, 110, 140, 255)), d.line((hx - 56, hy - 10, hx - 70, hy - 20), fill=(210, 110, 140, 255), width=6)), blur=1.2)
-    shapes(img, lambda d: d.ellipse((hx - 14, hy + 22, hx + 14, hy + 38 + 5 * br), fill=(50, 22, 24, 255)), blur=1.2)
+    if msk > 0.05:   # Part 2: her eyes are open under the lifted mask, wide, pupils turned to YOU (down-right, toward the lens)
+        ea = min(1.0, msk * 1.6)   # shapes() (alpha-over), not add_layer (additive light can't draw dark pupils)
+        shapes(img, lambda d: [d.ellipse((hx + k * 24 - 15, hy - 20, hx + k * 24 + 15, hy - 2), fill=(214, 204, 190, 255)) for k in (-1, 1)], alpha=0.95 * ea, blur=0.8)
+        shapes(img, lambda d: [d.ellipse((hx + k * 24 - 5, hy - 19, hx + k * 24 + 13, hy - 1), fill=(60, 44, 36, 255)) for k in (-1, 1)], alpha=ea, blur=0.5)   # iris
+        shapes(img, lambda d: [d.ellipse((hx + k * 24 + 0, hy - 14, hx + k * 24 + 8, hy - 6), fill=(8, 6, 6, 255)) for k in (-1, 1)], alpha=ea, blur=0.4)      # pupil
+        shapes(img, lambda d: [d.arc((hx + k * 24 - 17, hy - 26, hx + k * 24 + 17, hy - 2), 200, 340, fill=(96, 60, 52, 255), width=3) for k in (-1, 1)], alpha=0.8 * ea, blur=0.6)
+    my = -40 * msk   # the mask slides up onto her curlers
+    shapes(img, lambda d: (d.rounded_rectangle((hx - 56, hy - 26 + my, hx + 56, hy + 6 + my), 14, fill=(210, 110, 140, 255)), d.line((hx - 56, hy - 10 + my, hx - 70, hy - 20 + my), fill=(210, 110, 140, 255), width=6)), blur=1.2)
+    mo = P.get("mouth", 0.0)   # mouthing words: lips open/close on a 0.32 s syllable clock (silent), else the sleep-open mouth
+    if mo > 0: mh = 4 + 14 * mo * abs(math.sin(t * math.pi / 0.32))
+    else: mh = 16 + 5 * br
+    if msk > 0.5 and mo <= 0: mh = 6   # awake and holding her breath: mouth pressed small
+    shapes(img, lambda d: d.ellipse((hx - 14, hy + 22, hx + 14, hy + 22 + mh), fill=(50, 22, 24, 255)), blur=1.2)
     # her hands: BOTH folded on her chest, on top of the blanket = the proof (big, lit, readable at phone size)
     hy2 = top + 8
     # lilac nightgown sleeves come in from her sides, the two hands lie one over the other, fingers across (folded, readable)
@@ -8101,6 +8116,33 @@ def _ab_grandma(img, P, t, lv):
     # nightlight side-light on her face + hands, cool window rim on the far side
     glow(img, hx + 70, hy, 120, (255, 170, 90), 0.14 * lv); glow(img, 410, hy2, 90, (255, 180, 110), 0.12 * lv)
     add_layer(img, lambda d: d.arc((hx - 60, hy - 64, hx + 60, hy + 64), 300, 60, fill=(255, 170, 100), width=6), 0.5 * lv, blur=3)
+
+def _ab_under(img, P, t):
+    """Part 2: two pale eyes in the black gap under YOUR bed (left), blinking once, and a too-wide grin when gap>0.6."""
+    g = min(1.0, P.get("gap", 0.0))
+    if g <= 0.02: return
+    ex, ey = 150 + 6 * math.sin(t * 0.7), 1232
+    blink = 1.0 - (1.0 if (t % 3.7) < 0.12 else 0.0)
+    a = eio_(g)
+    add_layer(img, lambda d: [d.ellipse((ex + k * 58 - 13, ey - 7 * blink, ex + k * 58 + 13, ey + 7 * blink), fill=(226, 230, 214)) for k in (0, 1)], 0.95 * a, blur=1.2)
+    shapes(img, lambda d: [d.ellipse((ex + k * 58 - 3, ey - 5 * blink, ex + k * 58 + 5, ey + 5 * blink), fill=(10, 8, 8, 255)) for k in (0, 1)], alpha=a, blur=0.6)
+    glow(img, ex + 29, ey, 70, (160, 170, 150), 0.10 * a)
+    if g > 0.6:
+        k2 = (g - 0.6) / 0.4
+        add_layer(img, lambda d: d.arc((ex - 30, ey - 6, ex + 88, ey + 40), 20, 160, fill=(200, 200, 186), width=4), 0.8 * k2, blur=1)
+
+def _ab_grip(img, P, t, qd):
+    """Part 2: long grey fingers hooked over YOUR bed edge (left, from the gap), gripping the quilt as it slides."""
+    gr = eio_(min(1.0, P.get("grip", 0.0)))
+    if gr <= 0.02: return
+    skin = (128, 132, 130, 255); nail = (84, 80, 86, 255)
+    for k in range(4):
+        bx = 250 + k * 38; by = 1258 - k * 2 + qd
+        L = (40 + 60 * gr) * (1.0 if k in (1, 2) else 0.82)
+        pts = [(bx - 10, by + 40), (bx - 4, by - 6), (bx + 8, by - L * 0.55), (bx + 22, by - L * 0.35 + 8)]
+        shapes(img, lambda d, pts=pts: d.line(pts, fill=skin, width=15, joint="curve"), blur=1.4)
+        shapes(img, lambda d, pts=pts: d.ellipse((pts[-1][0] - 7, pts[-1][1] - 6, pts[-1][0] + 7, pts[-1][1] + 6), fill=nail), blur=1)
+    add_layer(img, lambda d: d.line((230, 1250 + qd, 400, 1240 + qd), fill=(255, 170, 100), width=4), 0.3 * gr, blur=3)   # nightlight rim on the knuckles
 
 def _ab_arm(img, P, t, lv):
     """Your own arm lying along the bed edge: pale hand at the far (wrist) end, red snowflake pajama sleeve toward the lens."""
@@ -8180,8 +8222,14 @@ def sc_airbed(P, t):
     particles(img, t, "dust", 26, (200, 640, 640, 1000), seed=642, col=(255, 200, 140), s=0.22)
     # foreground: your bed. the edge runs across the frame, quilt beyond it toward the lens, a black gap under the edge at the left
     shapes(img, lambda d: d.polygon([(0, 1200), (CW, 1150), (CW, 1236), (0, 1290)], fill=(4, 3, 6, 255)), blur=5)            # the dark under your bed
-    shapes(img, lambda d: d.polygon([(0, 1262), (CW, 1206), (CW, CH), (0, CH)], fill=(70, 58, 80, 255)), blur=6)              # quilt top
-    shapes(img, lambda d: [d.line((x, 1262 - x * 0.06, x + 260, CH), fill=(52, 42, 60, 255), width=5) for x in range(-200, CW, 150)], alpha=0.5, blur=6)
+    _ab_under(img, P, t)
+    pl = eio_(min(1.0, P.get("pull", 0.0)))
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    jerk = pl * 10 * max(0.0, math.sin(tl * 2 * math.pi / 0.9)) ** 6     # small tugs on top of the slide (never a constant glide)
+    qx, qd = -70 * pl - jerk, 18 * pl + 0.4 * jerk                          # quilt slides left toward the gap, its left edge sags over it
+    shapes(img, lambda d: d.polygon([(0, 1262 + qd), (CW, 1206), (CW, CH), (0, CH)], fill=(70, 58, 80, 255)), blur=6)              # quilt top
+    shapes(img, lambda d: [d.line((x + qx, 1262 - x * 0.06, x + 260 + qx, CH), fill=(52, 42, 60, 255), width=5) for x in range(-200, CW + 150, 150)], alpha=0.5, blur=6)
+    _ab_grip(img, P, t, qd)
     add_layer(img, lambda d: d.line((0, 1262, CW, 1206), fill=(255, 160, 90), width=6), 0.3 * lv, blur=5)                 # nightlight on the quilt edge
     _ab_arm(img, P, t, lv)
     _ab_fingers(img, P, t)

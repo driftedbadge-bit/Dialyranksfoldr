@@ -2310,4 +2310,32 @@ FIVEAM = dict(
         dict(scene="stairtop", text="Do I wake him... or go down?", cam=[1.3, 1.34, 0.5, 0.55], keep=ST_KEEP, fx=["red"], p=dict(sit=1, turn=1, smile=1, hook=1, lamp=0.9), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2]
+# 64 Spider Fingers, Part 2 (2026-12-25 03:29 run, DUE PART 2: Part 1 = 308 IG views at ~10 h, 2.1x median 148, hold 46%).
+# No vote visible yet (comment cache 20 h stale) -> PEEK (the option with a payoff). You peek: Grandma is AWAKE, mask up, staring at
+# you, both hands still folded. The fingers tap your neck twice and walk back down, over the edge, under YOUR bed. Grandma shakes her
+# head. FLASH: your quilt slides toward the gap (grey fingers on the edge, eyes in the dark). Grandma's voice, muffled, from under the
+# bed: "Come see what Santa left you, sweetheart. Down here." Real Grandma mouths: "That's not me." Vote LOOK UNDER / CRAWL TO GRANDMA.
+# Hook dont-other 85.6 (alts dont-other 85.8 "...but her voice isn't." = cryptic; 78.8 "...she's shaking her head").
+# New airbed params: shake / mask / mouth (Grandma), gap (eyes under your bed), pull + grip (quilt dragged toward the gap).
+SF2_KEEP = (100, 860, 560, 1320)   # Grandma's open eyes + folded hands, the gap under your bed (eyes + grey fingers on the edge)
+SPIDER2 = dict(
+    slug="64-spider-fingers", part=2, style="noir", title="Spider Fingers, Part 2", series="SPIDER FINGERS, PART 2", amb="bedroom", amb_map=True, end=3.0,
+    choice=(("LOOK UNDER", "eye"), ("CRAWL TO GRANDMA", "run")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment look under, or crawl to Grandma. Follow for Part 3.",
+    shots=[
+        dict(scene="airbed", hook="Don't look down. Grandma's awake, but her voice is under you.", card="SHE'S AWAKE. WHO'S UNDER YOU?",
+             cam=[1.3, 1.36, 0.36, 0.72], keep=SF2_KEEP, sfx=["cloth"], p=dict(mask=1, shake=1, gap=1, grip=1, pull=[0.3, 0.45], still=1, lamp=0.9)),
+        dict(scene="airbed", text="I peeked. Grandma was awake... staring at me.", cam=[2.1, 2.25, 0.26, 0.56], p=dict(walk=1.0, knuck=1.0, lift=1.0, mask=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="airbed", text="The fingers tapped my neck twice... and crawled under my bed.", cam=[1.4, 1.55, 0.45, 0.82], sfx=["fingerwalk"],
+             p=dict(walk=[1.0, 0.0], knuck=[1.0, 0.3], mask=1, still=1, lamp=0.9)),
+        dict(scene="airbed", text="Grandma shook her head. Slowly.", cam=[2.2, 2.3, 0.26, 0.56], p=dict(mask=1, shake=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="airbed", text="Then my quilt slid... toward the dark.", cam=[1.5, 1.7, 0.3, 0.84], flash=True, fx=["shake"], sfx=["sting", "cloth"],
+             p=dict(mask=1, shake=1, gap=[0.2, 1.0], grip=[0.0, 1.0], pull=[0.0, 0.6], still=1, lamp=0.88)),
+        dict(scene="airbed", say="Come see what Santa left you, sweetheart. Down here.", voice="grandma", muffle=True, cam=[1.25, 1.35, 0.3, 0.8], fx=["red"],
+             p=dict(mask=1, gap=1, grip=1, pull=0.6, still=1, lamp=0.86)),
+        dict(scene="airbed", text="And Grandma mouthed... that's not me.", cam=[2.2, 2.35, 0.26, 0.56], fx=["red"], p=dict(mask=1, mouth=1, gap=1, grip=1, pull=0.6, still=1, lamp=0.86)),
+        dict(scene="airbed", text="Look under the bed... or crawl to Grandma?", cam=[1.3, 1.36, 0.36, 0.72], keep=SF2_KEEP, fx=["red"], sfx=["cloth"],
+             p=dict(mask=1, shake=1, gap=1, grip=1, pull=[0.6, 0.7], still=1, lamp=0.86), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2]
