@@ -10143,6 +10143,8 @@ SCENES["cousinrow"] = sc_cousinrow
 #   smile, needs seyes), wave (0..1 her arm rises over Dad's shoulder and waves on a 0.7 s cycle, white mitten).
 #   Part 3 WAVE BACK (2026-12-25 09:29): mwave (0..1 your right blue mitten leaves the rail and waves, 0.9 s cycle), fsmile (0..1 the
 #   grey face's mouth curls into a too-wide smile), hug (0..1 two grey arms come from behind you, round your waist, fingers laced).
+#   Part 4 TELL DAD (2026-12-25 12:29): dturn (0..1 Dad finally turns round over his shoulder: lantern-lit face, eyes wide and looking
+#   UP over you, mouth falling open, breath fog), rise (0..1 the grey face slides up from your left hip to above your head).
 SL_TAP = (0.30, 0.62)       # seconds inside each 1.2 s cycle
 SL_STEP = 0.55              # Dad's footfall period (global t); sound amb "snowpath" crunches on the same grid
 SL_VP = (470, 560)
@@ -10238,7 +10240,23 @@ def _sl_dad(img, P, t, lamp):
             d.line((cx + s * 100, 520 + bob, cx + s * 120, 690 + bob), fill=coat, width=50)
             d.rounded_rectangle((cx + s * 118 - 34, 672 + bob, cx + s * 118 + 34, 724 + bob), 20, fill=(210, 44, 40, 255))
         d.line((cx - 20, 776 + bob, cx + 20, 776 + bob), fill=(60, 50, 40, 255), width=8)                    # rope knot at his belt
+        dt_ = eio_(P.get("dturn", 0.0))
+        if dt_ > 0.02:                                                                                      # Part 4: Dad turns round over his right shoulder
+            hx = cx + 40 * dt_; hy = 410 + bob
+            d.ellipse((hx - 58, hy - 58, hx + 58, hy + 62), fill=(150, 112, 92, 255))                        # his face, lantern-lit from below
+            d.chord((hx - 62, hy - 70, hx + 62, hy + 10), 180, 360, fill=(120, 40, 34, 255))                  # beanie
+            d.rectangle((hx - 62, hy - 34, hx + 62, hy - 22), fill=(96, 30, 26, 255))                        # beanie cuff
+            ew = 6 + 8 * dt_
+            for ex in (hx - 24, hx + 22):                                                                   # wide eyes, looking UP over you
+                d.ellipse((ex - 14, hy - 2 - ew, ex + 14, hy - 2 + ew), fill=(236, 230, 220, 255))
+                d.ellipse((ex - 6, hy - 2 - ew, ex + 6, hy - 2 - ew + 10), fill=(20, 16, 18, 255))
+            d.line((hx - 36, hy - 24 - 4 * dt_, hx - 12, hy - 28 - 6 * dt_), fill=(60, 40, 30, 255), width=5)  # brows up
+            d.line((hx + 10, hy - 28 - 6 * dt_, hx + 34, hy - 24 - 4 * dt_), fill=(60, 40, 30, 255), width=5)
+            d.ellipse((hx - 12, hy + 26, hx + 12, hy + 30 + 18 * dt_), fill=(50, 26, 26, 255))               # mouth falls open
+            d.chord((hx - 60, hy + 30, hx + 60, hy + 70), 0, 180, fill=(70, 50, 40, 255))                    # stubble jaw shadow
     shapes(img, body, blur=1.6)
+    if P.get("dturn", 0.0) > 0.5:                                                                           # his breath fogs in the cold
+        add_layer(img, lambda d: d.ellipse((cx + 10, 420 + bob, cx + 110, 480 + bob), fill=(220, 225, 235)), 0.10 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 1.8)), blur=14)
     add_layer(img, lambda d: [d.line((cx + s * 120, 700 + bob, cx + s * 120, 724 + bob), fill=(255, 120, 90), width=10) for s in (-1, 1)], 0.25 * lamp, blur=5)
     add_layer(img, lambda d: d.rectangle((cx - 110, 780 + bob, cx + 110, fy), fill=(255, 150, 80)), 0.05 * lamp, blur=18)   # lantern on his legs
     return cx, 776 + bob
@@ -10329,7 +10347,8 @@ def _sl_arm(img, P, t, tl, fl):
                 d.ellipse((hx + 50, hy - 20 + 24 * j, hx + 70, hy + 24 * j), fill=(170, 172, 172, 255))
         shapes(img, grip, blur=1.4)
     if fc > 0.02:                                                                                            # half a grey face at the left edge
-        fx = -150 + 230 * fc; fy = 1150
+        rs = eio_(P.get("rise", 0.0))                                                                       # Part 4: it rises up over your head
+        fx = -150 + 230 * fc + 140 * rs; fy = 1150 - 420 * rs
         def face(d):
             d.polygon([(fx - 160, fy - 260), (fx + 70, fy - 250), (fx + 120, fy - 80), (fx + 96, fy + 150), (fx + 30, fy + 260), (fx - 160, fy + 260)], fill=(84, 88, 92, 255))
             d.ellipse((fx - 6, fy - 110, fx + 100, fy - 4), fill=(20, 20, 24, 255))                          # socket

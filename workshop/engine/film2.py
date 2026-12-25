@@ -145,14 +145,16 @@ def draw_caption(d, page, tl):
         stroke_text(d, (x + wd / 2, CAP_Y), tok, ff, col, sw=9)
         x += wd + space
 
-def draw_hook(d, card, tl):
+def draw_hook(d, card, tl, y0=520):
+    """y0 = top line's y (default 520). 2026-12-25: hook shot key card_y moves the card (e.g. 1240) when the impossible thing sits
+    in the default card band and the camera cannot pan it out (scene edge clamps the cam)."""
     words = card.upper().split(); mid = (len(words) + 1) // 2
     lines = [" ".join(words[:mid]), " ".join(words[mid:])] if len(words) > 3 else [" ".join(words)]
     k = eob(tl / 0.25)
     for j, l in enumerate(lines):
         f = font(ANTON, 150 * (0.85 + 0.15 * k))
         while f.getlength(l) > SAFE_W + 40: f = font(ANTON, f.size - 4)
-        stroke_text(d, (SAFE_X, 520 + j * 165), l, f, WHITE if j == 0 else GOLD, sw=10)
+        stroke_text(d, (SAFE_X, y0 + j * 165), l, f, WHITE if j == 0 else GOLD, sw=10)
 
 def draw_say(d, txt, tl, t):
     a = int(255 * eio(tl / 0.25))
@@ -423,7 +425,7 @@ def frame_at(story, P, total, t, fi):
         if sh["scene"] != "black" or seg["kind"] != "text": draw_part(d, story)
         if sh.get("_stage") and seg["kind"] != "hook": draw_stage(d, sh["_stage"][0], t - sh["_stage"][1])
         if sh.get("rank"): draw_rank(d, sh, tl, story)
-        if seg["kind"] == "hook": draw_hook(d, sh["card"], tl)
+        if seg["kind"] == "hook": draw_hook(d, sh["card"], tl, sh.get("card_y", 520))
         elif seg["kind"] == "say": draw_say(d, sh["say"], tl, t)
         else:
             pages = groups(seg["words"]); page = None
