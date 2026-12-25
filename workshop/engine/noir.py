@@ -10145,6 +10145,10 @@ SCENES["cousinrow"] = sc_cousinrow
 #   grey face's mouth curls into a too-wide smile), hug (0..1 two grey arms come from behind you, round your waist, fingers laced).
 #   Part 4 TELL DAD (2026-12-25 12:29): dturn (0..1 Dad finally turns round over his shoulder: lantern-lit face, eyes wide and looking
 #   UP over you, mouth falling open, breath fog), rise (0..1 the grey face slides up from your left hip to above your head).
+#   Part 5 PUSH HER OFF (2026-12-25 19:29): push (0..1 both your blue mittens leave the rails and shove out to the left, sleeves from
+#   the bottom edge), grip (0..1 two grey hands come up from BEHIND the sled, below the bottom edge, and curl over both rails by your
+#   hips; knuckles flex on a 0.9 s cycle and the snow sprays up at both bottom corners = something dragged behind), peek (0..1 the top
+#   of a grey face rises over the bottom-right corner behind the right rail: brow + two pinprick eyes on you).
 SL_TAP = (0.30, 0.62)       # seconds inside each 1.2 s cycle
 SL_STEP = 0.55              # Dad's footfall period (global t); sound amb "snowpath" crunches on the same grid
 SL_VP = (470, 560)
@@ -10281,8 +10285,8 @@ def _sl_me(img, P, t, lamp):
             d.rounded_rectangle((bx - 64, by - 50, bx + 64, by + 70), 40, fill=(34, 24, 18, 255))             # rubber boot, top view
             d.ellipse((bx - 56, by - 62, bx + 56, by + 10), fill=(56, 40, 28, 255))                           # toe
             for k in range(3): d.line((bx - 24, by + 18 + 14 * k, bx + 24, by + 18 + 14 * k), fill=(150, 120, 90, 255), width=4)   # laces
-        d.rounded_rectangle((60, 1400, 160, 1490), 34, fill=(40, 92, 150, 255))                               # your mittens on the rails
-        if P.get("mwave", 0.0) < 0.02: d.rounded_rectangle((740, 1400, 840, 1490), 34, fill=(40, 92, 150, 255))
+        if P.get("push", 0.0) < 0.02: d.rounded_rectangle((60, 1400, 160, 1490), 34, fill=(40, 92, 150, 255))   # your mittens on the rails
+        if P.get("mwave", 0.0) < 0.02 and P.get("push", 0.0) < 0.02: d.rounded_rectangle((740, 1400, 840, 1490), 34, fill=(40, 92, 150, 255))
     shapes(img, legs, blur=1.6)
     mw = eio_(P.get("mwave", 0.0))
     if mw > 0.02:                                                                                            # Part 3 WAVE BACK: your mitten up, a small wave
@@ -10359,6 +10363,48 @@ def _sl_arm(img, P, t, tl, fl):
             else: d.arc((fx - 40, fy + 90 - 30 * fs, fx + 110, fy + 175), 10, 150, fill=(24, 24, 28, 255), width=7)  # Part 3: it smiles, too wide
         shapes(img, face, blur=3.5)
         glow(img, fx + 80, fy, 120, (255, 150, 80), 0.08 * fl)
+
+def _sl_p5(img, P, t, fl):
+    """Part 5 PUSH HER OFF: your shove (push), the grey hands on the rails from behind (grip) + snow spray, the low peeking face (peek)."""
+    pu = eio_(P.get("push", 0.0)); gp = eio_(P.get("grip", 0.0)); pk = eio_(P.get("peek", 0.0))
+    grey, dk = (116, 120, 126, 255), (20, 22, 26, 255)
+    if gp > 0.02:
+        rng = np.random.default_rng(735)                                                                   # spray kicked up behind the sled
+        for i in range(26):
+            side = -1 if i % 2 else 1; ph = (t * rng.uniform(0.9, 1.6) + rng.uniform(0, 1)) % 1.0
+            x0 = 450 + side * rng.uniform(380, 470); y = CH + 20 - ph * rng.uniform(160, 300) * gp
+            x = x0 + side * ph * rng.uniform(10, 60); r = rng.uniform(2.0, 4.5) * (1 - 0.5 * ph)
+            glow(img, x, y, r, (205, 214, 240), 0.55 * gp * (1 - ph))
+        fx = 3 * math.sin(t * 2 * math.pi / 0.9)                                                           # knuckles flexing
+        def hands(d):
+            for s_, (rx, ry) in ((-1, (214, 1330)), (1, (686, 1330))):                                    # on the rails, level with your knees
+                sx_ = rx + s_ * 58; sy_ = CH + 160 - (CH + 160 - ry) * gp
+                ax = sx_ + s_ * 120                                                                        # the arm reaches up from behind, outside the rail
+                d.line((ax, CH + 60, sx_ + s_ * 10, sy_ + 40), fill=dk, width=96); d.line((ax, CH + 60, sx_ + s_ * 10, sy_ + 40), fill=grey, width=80)
+                d.ellipse((sx_ - 62, sy_ - 34, sx_ + 62, sy_ + 74), fill=grey)                               # back of the hand
+                for j in range(4):                                                                         # long fingers curled over the rail, inward
+                    y0 = sy_ - 24 + 26 * j; x1 = sx_ - s_ * (112 + fx + 8 * j); y1 = y0 - 34 + 6 * j
+                    d.line((sx_ - s_ * 26, y0, x1, y1), fill=dk, width=30); d.line((sx_ - s_ * 26, y0, x1, y1), fill=grey, width=20)
+                    d.ellipse((x1 - 11, y1 - 11, x1 + 11, y1 + 11), fill=(180, 182, 182, 255))
+        shapes(img, hands, blur=1.3)
+        glow(img, 450, 1360, 320, (255, 150, 80), 0.08 * fl, sy=0.4)
+    if pk > 0.02:                                                                                          # the top of a grey face over the bottom-right corner
+        cx, cy = 840, CH + 40 - 210 * pk
+        def face(d):
+            d.ellipse((cx - 130, cy - 120, cx + 150, cy + 220), fill=(86, 90, 96, 255))
+            for ex in (cx - 50, cx + 50):
+                d.ellipse((ex - 34, cy - 40, ex + 34, cy + 20), fill=(18, 18, 22, 255))
+                d.ellipse((ex - 22, cy - 30, ex + 22, cy + 10), fill=(4, 4, 6, 255))
+                d.ellipse((ex - 6, cy - 16, ex + 6, cy - 4), fill=(230, 226, 214, 255))                    # pinpricks: on you
+        shapes(img, face, blur=3.0)
+        glow(img, cx, cy - 20, 110, (255, 150, 80), 0.07 * fl)
+    if pu > 0.02:                                                                                          # your shove, out to the left
+        def arms(d):
+            for k, (bx, by) in enumerate(((260, CH + 40), (640, CH + 40))):
+                hx = bx + (60 + 40 * k - bx) * pu; hy = by + (1260 + 70 * k - by) * pu
+                d.line((bx, by, hx + 30, hy + 30), fill=(14, 20, 40, 255), width=104); d.line((bx, by, hx + 30, hy + 30), fill=(48, 66, 120, 255), width=90)
+                d.rounded_rectangle((hx - 56, hy - 60, hx + 56, hy + 64), 40, fill=(40, 92, 150, 255))   # YOUR blue mittens, palms out
+        shapes(img, arms, blur=1.6 + 2.0 * (pu < 0.98))
 
 def _sl_mtap(img, P, tl):
     m = eio_(P.get("mtap", 0.0))
@@ -10467,6 +10513,7 @@ def sc_sledpath(P, t):
     sw = 10 * math.sin(t * 1.3)                                                                              # the tow rope, sagging
     shapes(img, lambda d: d.line([(450, 1060), ((450 + dx) / 2 + sw, (1060 + dy) / 2 + 40), (dx, dy)], fill=(70, 56, 40, 255), width=7, joint="curve"), blur=1.2)
     _sl_arm(img, P, t, tl, fl)
+    _sl_p5(img, P, t, fl)
     _sl_mtap(img, P, tl)
     particles(img, t, "snow", 22, (0, 900, CW, CH), seed=733, col=(255, 200, 150), s=0.32 * fl)             # flakes lit by the lantern
     fog(img, t, 0.03, col=(90, 100, 140), speed=5)

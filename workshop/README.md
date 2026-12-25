@@ -1192,3 +1192,10 @@ Every Part of a series shares one Reel number (#73 = all Still On? Parts), so po
 
 ## pace.py PLATEAU vs STALE (2026-12-25 18:29 run)
 A force_refresh 14 d pull printed 9 STALE rows + the "re-pull" TIP, yet every Reel under 12 h had grown (Still On? P3 397 -> 409). The flat rows were 20 h+ Reels that had stopped growing. Now, when any Reel under 12 h grew since its last snapshot, a flat Reel aged 20 h+ prints PLATEAU (real, not filed) and does not count toward the TIP. STALE + TIP still fire when the young Reels are flat too (a truly old cache copy).
+
+## sledpath Part 5 params push / grip / peek (2026-12-25 19:29 run, Still On? Part 5 prepped)
+noir._sl_p5: push (your two blue mittens leave the rails and shove left; rail mittens hidden while pushing), grip (two big grey hands
+reach up from BEHIND the sled, outside the rails, and curl long fingers over both rails at knee level; knuckles flex on a 0.9 s cycle;
+snow SPRAY kicks up at both bottom corners = something being dragged), peek (the top of a grey face rises over the bottom-right
+corner, pinprick eyes on you). Lesson from the stills: anything at the very bottom edge gets cropped by hook zoom 1.3 - put the
+proof at knee level (y ~1330 in the 900x1600 canvas) or higher, and keep boxes to one side when both corners won't fit.
