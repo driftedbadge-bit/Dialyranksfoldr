@@ -118,8 +118,12 @@ def main():
     for o in ours:
         if o.get("comment_parent_id") is None:
             m = re.search(r"([A-Z][A-Z' ]+?) or ([A-Z][A-Z' ]+?)[?,.]", o["comment_text"])
+            if not m:
+                # newer first comments ask in sentence case: "... Jump off or stay on? Drop one word."
+                m = re.search(r"(?:^|[.?!]\s+)([A-Za-z][\w']*(?: [\w']+){0,2}) or ([\w']+(?: [\w']+){0,2})\?\s*(?:Drop one word|One word)",
+                              o["comment_text"])
             if m:
-                asks[o["media_id"]] = (m.group(1).strip(), m.group(2).strip())
+                asks[o["media_id"]] = (m.group(1).strip().upper(), m.group(2).strip().upper())
     for media, opts in asks.items():
         counts = {k: 0 for k in opts}
         for r in rows:

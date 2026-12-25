@@ -1140,3 +1140,6 @@ Windsor's `cache_age.instagram` dates the OLDEST cached day, not the newest row:
 
 ## replies.py reads logged replies (2026-12-24 22:29 run)
 Windsor's comment cache lags OUR replies too: the 21:31 reply to @official.korry was not in the 22:29 pull, so replies.py listed that comment as TODO again (a double-reply risk). replies.py now reads log.md `| REPLY |` lines ("comment <id> -> reply <id>") and counts those comment ids as answered. Keep logging every reply in that exact format.
+
+## replies.py counts sentence-case votes (2026-12-25 00:29 run)
+Since ~Dec 23 our first comments ask in sentence case ("Jump off or stay on? Drop one word."), which the ALL-CAPS ask regex missed, so those Reels printed no VOTES line (Still On? P1's STAY ON vote had to be hand-counted). replies.py now also reads the question right before "Drop one word" / "One word" (up to 3 words per side) and upper-cases both options for the tally. First read: Still On? P1 JUMP OFF 0 / STAY ON 1.
