@@ -1177,3 +1177,6 @@ The first Part 2 vote arrived as WAVE BACK after Part 3 had been rendered on the
 
 ## Hook card position: card_y (2026-12-25 12:29 run)
 The hook card is drawn at a fixed band (lines at y 520 and 685). When the impossible thing sits in that band and the camera cannot pan it out (the scene edge clamps cam cy), set `card_y=<y>` on the hook shot (e.g. 1250 puts the card below the subject). film2.draw_hook, hookframe.measure and stills.py all read it; hookframe's "below" number becomes the share of detail off the card band. First use: Still On? P4 (card 0.54 WARN -> 0.06). sledpath gained `dturn` (Dad turns round, eyes up) and `rise` (the grey face rises above your head).
+
+## board.py uses pace.csv when the pull is an OLDER cache (2026-12-25 13:29 run)
+Windsor sometimes serves an older Instagram cache copy (13:29: 8 Reels read lower than the 12:29 pull). board.py now reads pace.csv and, for any Reel whose pull views are below its best pace.csv snapshot, shows that snapshot's views + avg watch instead (row marked `(pace.csv: pull was older)`, plus a NOTE count), so the leaderboard, top/bottom 3 and the 2x Part 2 rule never step backwards on a stale copy.

@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Leaderboard with comparable numbers: HOLD % and REPLAY ratio.
 
@@ -82,6 +83,21 @@ def main():
         except Exception:
             return 999
     mm = media_map()
+    # 2026-12-25 13:29: Windsor sometimes serves an OLDER cache copy (8 Reels read lower than the 12:29 pull).
+    # Use the best snapshot pace.csv already holds (higher views + its avg watch) and mark the row "pace".
+    peak = {}
+    try:
+        import csv as _csv
+        for pr in _csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pace.csv"))):
+            try:
+                pv = int(float(pr["views"]))
+            except Exception:
+                continue
+            if pv > peak.get(pr["media_id"], (0, None))[0]:
+                peak[pr["media_id"]] = (pv, float(pr["avg_s"]) if pr.get("avg_s") else None)
+    except Exception:
+        peak = {}
+    older = 0
     table = []
     for r in ig:
         mid = r.get("media_id")
@@ -92,6 +108,13 @@ def main():
             continue
         v, reach = r.get("media_views") or 0, r.get("media_reach") or 0
         avg = (r.get("media_reel_avg_watch_time") or 0) / 1000.0
+        if mid in peak and peak[mid][0] > v:
+            older += 1
+            v = peak[mid][0]
+            avg = peak[mid][1] or avg
+            frompace = True
+        else:
+            frompace = False
         L = length(path)
         hold = 100.0 * avg / L if (L and avg) else None
         rep = v / reach if reach else None
@@ -104,12 +127,14 @@ def main():
         table.append(dict(title=title[:40], views=v, avg=avg, L=L, hold=hold, rep=rep,
                           likes=r.get("media_like_count") or 0, shares=r.get("media_shares") or 0,
                           yt=yt.get(yid), yid=yid, ts=(r.get("timestamp") or "")[:16],
-                          young=age_h(r.get("timestamp") or "") < 24, glitch=glitch, lag=lag))
+                          young=age_h(r.get("timestamp") or "") < 24, glitch=glitch, lag=lag, pace=frompace))
     table.sort(key=lambda t: -(t["hold"] or 0))
     print(f"{'title':28} {'views':>5} {'avg s':>6} {'len s':>6} {'hold%':>6} {'replay':>6} {'YT':>5}  posted")
     for t in table:
         print(f"{t['title']:28} {t['views']:5d} {t['avg']:6.1f} {t['L'] or 0:6.1f} "
-              f"{(t['hold'] or 0):6.1f} {(f"{t['rep']:6.2f}" if t['rep'] else '   lag' if t['lag'] else '     -')} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}{'  GLITCH (avg>len, left out of medians)' if t['glitch'] else ''}")
+              f"{(t['hold'] or 0):6.1f} {(f"{t['rep']:6.2f}" if t['rep'] else '   lag' if t['lag'] else '     -')} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}{'  (pace.csv: pull was older)' if t.get('pace') else ''}{'  GLITCH (avg>len, left out of medians)' if t['glitch'] else ''}")
+    if older:
+        print(f"NOTE: {older} Reel(s) read lower than pace.csv (OLDER Windsor cache copy): their views/avg come from the best pace.csv snapshot")
     ripe = [t for t in table if not t["young"] and not t["glitch"]]
     holds = [t["hold"] for t in ripe if t["hold"]]
     reps = [t["rep"] for t in ripe if t["rep"]]
