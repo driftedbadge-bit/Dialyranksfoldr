@@ -2006,3 +2006,5 @@
 - ENGINE: board.py now falls back to the best pace.csv snapshot (views + avg watch) for any Reel the pull reads lower, marks those rows, and prints a NOTE count (README section).
 - Trend scan (13:40, web: after-Christmas horror shorts): only evergreen holiday-horror lists; "Christmas gift box fell off the truck" AI image trend seen (not a story fit). No new early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/72-head-count-part2.mp4 Dec 25 14:31. 2) videos/76-last-stall-part1.mp4 Dec 25 17:31. Run python3 engine/postpack.py <slug>. Next render when backlog < 2: Still On? P4 (ONLY=73-still-on PART=4; check P3 votes first: TELL DAD = as prepped, JUMP OFF = rewrite), else Treehouse Bell P2 (ONLY=67-treehouse-bell PART=2). Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-25 14:31 UTC | Instagram | REEL | Head Count Part 2 | videos/72-head-count-part2.mp4 raw@1a9c873 | media 18296505604293391, is_ai_generated false, thumb_offset 1500 | first comment 18101997581444889
+- 2026-12-25 14:33 UTC | YouTube | UPLOAD | Head Count Part 2 | DP3gHoSJO14 public cat 24
