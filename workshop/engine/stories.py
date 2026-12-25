@@ -2567,4 +2567,30 @@ FIRSTFOOT = dict(
              p=dict(dad=1, knock=1, fingers=0.55, coal=1, fw=1.0), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT]
+# 80 Car Wash, Part 1 (2026-12-25 23:29 run). Fresh Part 1 in the winning shape (trusted parent's private ritual + the parent VISIBLE
+# elsewhere in frame 1 + the ritual touch arrives anyway). NEW location: inside the car in a tunnel car wash at night; NEW monster: a
+# long grey hand + forearm pressed flat on the outside of my window through the foam; NEW twist: Dad, watching from the lobby, drops his
+# coffee and mouths "don't". Dad's ritual: when the blue brush comes, he presses his palm to the lobby glass and I match it on my window.
+# Hook dont-away 85.6 (alts 85.6 / 73.6). New scene `carwash`, sfx `glasspress`, amb `carwash`.
+CW_KEEP = (150, 340, 790, 940)     # Dad in the lobby window + the grey hand on my glass
+CARWASH = dict(
+    slug="80-car-wash", part=1, style="noir", title="Car Wash", series="CAR WASH, PART 1", amb="carwash", amb_map=True, end=3.0,
+    choice=(("PRESS BACK", "press"), ("DUCK DOWN", "duck")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment press back, or duck down. Follow for Part 2.",
+    shots=[
+        dict(scene="carwash", hook="Don't press back. Dad's outside, but a hand is on your window.", card="DAD'S OUTSIDE. WHOSE HAND?", card_y=1200,
+             cam=[1.32, 1.38, 0.5, 0.42], keep=CW_KEEP, sfx=["glasspress"], p=dict(hand=1, press=1, spread=0.4, brush=-0.4)),
+        dict(scene="carwash", text="Every car wash, Dad waits in the lobby.", cam=[1.02, 1.1, 0.5, 0.45], p=dict(brush=[1.1, 0.75])),
+        dict(scene="carwash", text="When the brush comes, we both press the glass.", cam=[1.25, 1.35, 0.42, 0.52],
+             p=dict(dadpalm=1, myhand=[0.0, 1.0], brush=[0.1, 0.35])),
+        dict(scene="carwash", text="Tonight he had coffee in one hand, phone in the other.", cam=[1.9, 2.0, 0.34, 0.37], p=dict(brush=[0.0, 0.15])),
+        dict(scene="carwash", text="Then a hand pressed my window... from outside.", cam=[1.5, 1.6, 0.62, 0.42], flash=True, fx=["shake"],
+             sfx=["glasspress", "sting"], p=dict(hand=1, press=1, spread=0.0, brush=-0.4)),
+        dict(scene="carwash", text="Grey fingers spread out, waiting for mine.", cam=[1.6, 1.75, 0.66, 0.36], p=dict(hand=1, spread=[0.0, 1.0], press=0.4, brush=-0.4)),
+        dict(scene="carwash", text="Dad dropped his coffee. He mouthed: don't.", cam=[1.9, 2.0, 0.34, 0.37], fx=["red"],
+             p=dict(hand=1, spread=1, drop=[0.0, 1.0], mouth=[0.0, 1.0], brush=-0.4)),
+        dict(scene="carwash", text="Do I press back... or duck down?", cam=[1.32, 1.38, 0.5, 0.42], keep=CW_KEEP, fx=["red"], sfx=["glasspress"],
+             p=dict(hand=1, press=1, spread=0.4, drop=1, brush=-0.4), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH]

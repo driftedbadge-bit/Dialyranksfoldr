@@ -11665,3 +11665,203 @@ def sc_firstfoot(P, t):
     return img
 
 SCENES["firstfoot"] = sc_firstfoot
+
+
+# ------------------------------------------------------------------ carwash (2026-12-25 23:29 run, Reel 80 "Car Wash")
+# POV from the back seat, facing MY side window, inside a tunnel car wash at night. ONE motivated warm source: the lobby viewing
+# window on the far tunnel wall (left), where Dad stands behind the glass with a coffee in one hand and his phone at his ear (the
+# "he's outside" proof, visible in every frame). Everything else in the tunnel is cold blue from the LED strip along the ceiling.
+# A huge blue brush sweeps across behind the glass; spray streaks; pink-white foam slides down my window. The impossible thing:
+# a long grey hand pressed FLAT on the OUTSIDE of my window, fingers spread, foam smeared away around it.
+# Params: hand (0..1 the grey hand on the glass), spread (0..1 fingers spread wider), drag (0..1 the hand slides down, leaving a
+#   clear streak), press (amplitude of the press pulses on CWH_T: palm flattens + whitens, sfx 'glasspress' at shot-local 0.30 s),
+#   myhand (0..1 my small hand rises to the glass from inside), dadpalm (0..1 Dad's palm flat on the lobby glass), drop (0..1 Dad's
+#   coffee falls), mouth (0..1 Dad mouths 'don't'), brush (0..1 brush position right->left, None = slow auto sweep), foam (0..1),
+#   lobby (lobby light level).
+CWH_T = 2.4                       # press-pulse cycle (shot-local s); pulse at 0.30 s
+CW_WIN = [(96, 290), (836, 300), (860, 1030), (70, 1030)]     # my side window (glass quad)
+CW_LOBBY = (150, 430, 470, 760)   # lobby viewing window on the far wall
+CW_HAND = (600, 640)              # grey palm centre on my glass
+_CW_CACHE = {}
+
+def _cw_press(tl, amp):
+    if amp <= 0.001: return 0.0
+    ph = tl % CWH_T
+    return amp * math.exp(-((ph - 0.30) / 0.07) ** 2) + 0.25 * amp * math.exp(-max(0.0, ph - 0.30) * 2.0) * (ph > 0.30)
+
+def _cw_static():
+    if "s" in _CW_CACHE: return _CW_CACHE
+    tun = canvas((10, 16, 30), (16, 22, 34))
+    def walls(d):
+        d.rectangle((0, 300, CW, 980), fill=(18, 26, 40, 255))                                     # far wall (wet tile)
+        for y in range(330, 980, 46): d.line((0, y, CW, y), fill=(24, 34, 52, 255), width=2)        # tile courses
+        for x in range(0, CW, 64): d.line((x, 300, x, 980), fill=(22, 30, 46, 255), width=2)
+        d.rectangle((0, 980, CW, 1060), fill=(12, 14, 20, 255))                                      # floor channel
+        x0, y0, x1, y1 = CW_LOBBY
+        d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), fill=(40, 42, 50, 255))                    # window frame
+        d.rectangle((x0, y0, x1, y1), fill=(196, 150, 96, 255))                                      # warm lobby behind the glass
+        d.rectangle((x0, y1 - 90, x1, y1), fill=(120, 88, 60, 255))                                  # lobby counter / floor
+        d.rectangle((x1 - 80, y0 + 40, x1 - 30, y0 + 120), fill=(230, 210, 160, 255))                # vending machine glow
+    shapes(tun, walls, blur=1.0)
+    glow(tun, (CW_LOBBY[0] + CW_LOBBY[2]) / 2, (CW_LOBBY[1] + CW_LOBBY[3]) / 2, 260, (255, 170, 90), 0.20, sy=0.8)
+    add_layer(tun, lambda d: d.line((0, 316, CW, 326), fill=(70, 130, 255), width=10), 0.9, blur=6)      # LED strip
+    glow(tun, 450, 320, 520, (60, 110, 230), 0.16, sy=0.25)
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(CW_WIN, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 2.0)[..., None]
+    cab = canvas((8, 8, 12), (5, 5, 8))
+    def cabin(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 290), (0, 280)], fill=(14, 14, 18, 255))                     # headliner
+        d.polygon([(0, 1030), (CW, 1030), (CW, CH), (0, CH)], fill=(12, 12, 16, 255))                 # door panel
+        d.rounded_rectangle((120, 1120, 860, 1220), 30, fill=(18, 18, 24, 255))                      # armrest
+        d.rounded_rectangle((640, 1070, 760, 1104), 14, fill=(30, 30, 36, 255))                      # door handle
+        d.polygon([(0, 260), (70, 290), (60, 1040), (0, 1050)], fill=(10, 10, 14, 255))               # B-pillar edge
+        d.polygon([(CW, 280), (836, 300), (860, 1040), (CW, 1050)], fill=(10, 10, 14, 255))           # C-pillar edge
+    shapes(cab, cabin, blur=0.8)
+    add_layer(cab, lambda d: d.line((70, 1032, 860, 1032), fill=(90, 130, 220), width=4), 0.35, blur=2)    # window-sill rim (LED)
+    _CW_CACHE.update(s=tun, mask=mask, cab=cab)
+    rng = np.random.default_rng(1225)
+    _CW_CACHE["foam"] = (rng.uniform(80, 860, 26), rng.uniform(0, 1, 26), rng.uniform(30, 90, 26), rng.uniform(0.4, 1.0, 26))
+    _CW_CACHE["drops"] = (rng.uniform(90, 850, 40), rng.uniform(0, 1, 40), rng.uniform(0.5, 1.5, 40))
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _CW_CACHE["v"] = np.clip(1.12 - (((xx - 450) / 760) ** 2 + ((yy - 700) / 1050) ** 2), 0.28, 1)[..., None]
+    return _CW_CACHE
+
+def _cw_dad(img, P, t, lob):
+    x0, y0, x1, y1 = CW_LOBBY
+    cx, base = 300, y1 - 10
+    drop = eio_(P.get("drop", 0.0)); palm = eio_(P.get("dadpalm", 0.0)); mo = P.get("mouth", 0.0)
+    sh = (24, 20, 22, 255)
+    hx, hy = cx, y0 + 108
+    def body(d):
+        d.polygon([(cx - 70, base), (cx - 64, y0 + 172), (cx - 36, y0 + 144), (cx + 36, y0 + 144), (cx + 64, y0 + 172), (cx + 70, base)], fill=sh)   # coat + shoulders
+        d.rectangle((cx - 16, hy + 20, cx + 16, y0 + 152), fill=sh)                                            # neck
+        d.ellipse((hx - 40, hy - 48, hx + 40, hy + 44), fill=sh)                                              # head
+        d.line((cx + 50, y0 + 190, hx + 50, hy + 10), fill=sh, width=22)                                       # phone arm up to ear
+        if palm < 0.5:
+            d.line((cx - 50, y0 + 190, cx - 80, y0 + 260), fill=sh, width=22)                                  # cup arm
+            d.line((cx - 80, y0 + 260, cx - 70 + 30 * drop, y0 + 270 - 20 * drop), fill=sh, width=20)
+        else:
+            d.line((cx - 50, y0 + 190, cx - 120, y0 + 150), fill=sh, width=22)                                 # palm flat on the glass
+            d.ellipse((cx - 150, y0 + 110, cx - 100, y0 + 175), fill=(150, 108, 84, 255))
+    shapes(img, body, blur=1.2)
+    glow(img, hx + 46, hy + 2, 12, (150, 200, 255), 0.9 * lob)                                                    # phone screen
+    add_layer(img, lambda d: d.arc((hx - 40, hy - 48, hx + 40, hy + 44), 200, 330, fill=(255, 200, 130), width=4), 0.5 * lob, blur=1.5)
+    if palm < 0.5:                                                                                               # the coffee cup (white, lid)
+        cy = y0 + 250 + drop * (y1 - 70 - (y0 + 250)); rot = drop * 70
+        shapes(img, lambda d: d.polygon([(cx - 100 + rot * 0.3, cy), (cx - 70 + rot * 0.6, cy - rot * 0.2), (cx - 74, cy + 46), (cx - 98, cy + 46)], fill=(235, 230, 220, 255)), blur=1.0)
+        if drop > 0.6:
+            shapes(img, lambda d: d.ellipse((cx - 150, base - 14, cx - 30, base + 6), fill=(90, 56, 30, 255)), alpha=(drop - 0.6) * 2.5, blur=2)
+    if mo > 0.01:                                                                                                # mouth opening ('don't')
+        o = 0.5 + 0.5 * math.sin(t * 7.5)
+        shapes(img, lambda d: d.ellipse((hx - 10, hy + 18, hx + 10, hy + 18 + 14 * mo * o), fill=(60, 30, 26, 255)), blur=0.8)
+
+def _cw_brush(img, t, bx):
+    """The big blue brush: a vertical drum of foam-soaked strands, spinning (strands slide sideways), centre at x = bx."""
+    if bx < -260 or bx > CW + 260: return
+    def strands(d):
+        for k in range(46):
+            ph = (k / 46 + t * 1.6) % 1.0; a = ph * math.pi
+            x = bx + math.cos(a) * 210; w = 4 + 10 * math.sin(a)
+            c = int(60 + 120 * math.sin(a))
+            pts = [(x + 14 * math.sin(y * 0.02 + t * 9 + k), y) for y in range(300, 1040, 40)]
+            d.line(pts, fill=(c // 3, c // 2 + 10, min(255, c + 90)), width=int(w))
+    add_layer(img, lambda d: None, 0)
+    shapes(img, lambda d: d.ellipse((bx - 240, 240, bx + 240, 1100), fill=(12, 22, 56, 255)), alpha=0.45, blur=30)
+    add_layer(img, strands, 0.50, blur=3.0)
+    def suds(d):                                                                                  # white suds caught in the strands
+        for k in range(30):
+            ph = (k / 30 + t * 1.6) % 1.0; x = bx + math.cos(ph * math.pi) * 190; y = 320 + ((k * 137) % 700)
+            r = 8 + (k % 4) * 5; d.ellipse((x - r, y - r, x + r, y + r), fill=(150, 160, 190))
+    add_layer(img, suds, 0.35, blur=3)
+
+def _cw_spray(img, t):
+    rng = np.random.default_rng(55)
+    xs = rng.uniform(0, CW, 50); off = rng.uniform(0, 1, 50); sp = rng.uniform(0.7, 1.4, 50)
+    def draw(d):
+        for x, o, s in zip(xs, off, sp):
+            p = (t * 1.8 * s + o) % 1.0; y = 300 + p * 760
+            d.line((x - 30 * p, y, x - 30 * p - 10, y + 46), fill=(150, 180, 230), width=2)
+    add_layer(img, draw, 0.30, blur=1.2)
+
+def _cw_glass(img, P, t, tl):
+    """On my window: foam clusters sliding down, droplet trails, the grey hand pressed flat outside (with its cleared smear)."""
+    C = _CW_CACHE; fo = P.get("foam", 1.0)
+    fx, fp, fr, fa = C["foam"]
+    hand = eio_(P.get("hand", 0.0)); dr = eio_(P.get("drag", 0.0)); pr = _cw_press(tl, P.get("press", 0.0))
+    hx, hy = CW_HAND[0], CW_HAND[1] + 150 * dr
+    def foam(d):
+        for i, (x, p, r, a) in enumerate(zip(fx, fp, fr, fa)):
+            y = 300 + ((p + t * 0.035 * a) % 1.0) * 740
+            if hand > 0.3 and abs(x - hx) < 170 and hy - 300 < y < 1040: continue                     # the hand + arm wiped it away
+            for k in range(9):                                                                          # a cluster of small bubbles
+                bx = x + math.cos(i * 3.1 + k * 2.4) * r * 0.8 * ((k % 3) / 2 + 0.3); by = y + math.sin(i * 1.7 + k * 2.4) * r * 0.5
+                br = r * (0.18 + 0.10 * ((k * 7 + i) % 4))
+                d.ellipse((bx - br, by - br, bx + br, by + br), fill=(240, 232, 244, int(170 * a)))
+    shapes(img, foam, alpha=0.45 * fo, blur=2.2)
+    dx, dp, ds = C["drops"]
+    def drops(d):
+        for x, p, s in zip(dx, dp, ds):
+            y = 300 + ((p + t * 0.12 * s) % 1.0) * 740
+            d.line((x, y - 50 * s, x, y), fill=(160, 190, 240), width=2)
+            d.ellipse((x - 4, y - 4, x + 4, y + 5), fill=(200, 220, 255))
+    add_layer(img, drops, 0.30, blur=0.9)
+    if hand < 0.02: return
+    sp = 0.75 + 0.35 * eio_(P.get("spread", 0.0))
+    if dr > 0.02:                                                                                                  # clear streak the palm leaves
+        add_layer(img, lambda d: d.rounded_rectangle((hx - 95, CW_HAND[1] - 40, hx + 95, hy + 60), 60, fill=(30, 40, 60)), 0.25 * dr, blur=10)
+    F = []
+    for k in range(4):                                                                                             # four long jointed fingers fanned up
+        a = math.radians(-90 + (k - 1.5) * 15 * sp); L = 62 + 12 * (1.5 - abs(k - 1.5))
+        x, y = hx - 60 + k * 40, hy - 70; pts = [(x, y)]
+        for seg, bend in ((1.0, 0), (0.9, 6 * (k - 1.5)), (0.72, 10 * (k - 1.5))):
+            a += math.radians(bend * 0.4); x += math.cos(a) * L * seg; y += math.sin(a) * L * seg; pts.append((x, y))
+        F.append(pts)
+    def hd(d, col, w0, grow=0):
+        d.polygon([(hx - 88 - grow, hy - 70), (hx + 86 + grow, hy - 78), (hx + 80 + grow, hy + 40), (hx + 52 + grow, hy + 90),
+                   (hx - 50 - grow, hy + 90), (hx - 84 - grow, hy + 30)], fill=col)                                        # palm
+        d.polygon([(hx - 52 - grow, hy + 80), (hx + 54 + grow, hy + 80), (hx + 38 + grow, 1060), (hx - 30 - grow, 1060)], fill=col)   # thin forearm down past the sill
+        for pts in F:
+            for j in range(3):
+                w = int(w0 * (1 - 0.16 * j)) + grow; d.line((pts[j], pts[j + 1]), fill=col, width=w)
+                d.ellipse((pts[j + 1][0] - w / 2 - 1, pts[j + 1][1] - w / 2 - 1, pts[j + 1][0] + w / 2 + 1, pts[j + 1][1] + w / 2 + 1), fill=col)   # knuckle
+        d.line(((hx - 78, hy + 10), (hx - 78 - 50 * sp, hy - 40), (hx - 90 - 70 * sp, hy - 70)), fill=col, width=w0 - 4 + grow, joint="curve")  # thumb
+    shapes(img, lambda d: hd(d, (14, 16, 24, 255), 40, 7), alpha=0.65 * hand, blur=4)                                   # dark wet seal around it
+    shapes(img, lambda d: hd(d, (112 + int(30 * pr), 116 + int(30 * pr), 128 + int(30 * pr), 255), 38), alpha=hand, blur=1.2)   # the grey skin
+    add_layer(img, lambda d: d.ellipse((hx - 60, hy - 60, hx + 60, hy + 50), fill=(200, 210, 240)), (0.05 + 0.12 * pr) * hand, blur=22)  # pressed-flat pale centre
+    add_layer(img, lambda d: [d.line(p_, fill=(170, 190, 240), width=3) for p_ in F], 0.22 * hand, blur=1.5)           # LED highlight on the bones
+    add_layer(img, lambda d: [d.line((x_, hy - 40, x_ + 4, hy + 30), fill=(20, 20, 30), width=3) for x_ in (hx - 30, hx + 6, hx + 40)], 0.0, blur=1)
+    shapes(img, lambda d: [d.line((p_[1][0] - 10, p_[1][1], p_[1][0] + 10, p_[1][1] + 2), fill=(70, 72, 84, 255), width=3) for p_ in F], alpha=0.8 * hand, blur=0.8)  # knuckle creases
+    add_layer(img, lambda d: [d.ellipse((p_[-1][0] - 7, p_[-1][1] - 7, p_[-1][0] + 7, p_[-1][1] + 7), fill=(190, 180, 120)) for p_ in F], 0.45 * hand, blur=0.6)
+
+def _cw_myhand(img, P, t):
+    m = eio_(P.get("myhand", 0.0))
+    if m < 0.02: return
+    hx, hy = 540, 1280 - 480 * m
+    def h(d):
+        d.polygon([(hx - 40, hy + 40), (hx + 40, hy + 40), (hx + 50, CH), (hx - 50, CH)], fill=(60, 40, 90, 255))         # pajama sleeve
+        d.rounded_rectangle((hx - 46, hy - 50, hx + 46, hy + 46), 30, fill=(186, 134, 104, 255))
+        for k in range(4): d.rounded_rectangle((hx - 44 + k * 23, hy - 100 + 8 * abs(k - 1.5), hx - 28 + k * 23, hy - 40), 8, fill=(186, 134, 104, 255))
+        d.rounded_rectangle((hx + 40, hy - 30, hx + 76, hy - 12), 8, fill=(186, 134, 104, 255))
+    shapes(img, h, blur=1.4)
+    add_layer(img, lambda d: d.arc((hx - 46, hy - 100, hx + 46, hy + 46), 200, 340, fill=(90, 140, 230), width=4), 0.4, blur=2)
+
+def sc_carwash(P, t):
+    C = _cw_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lob = P.get("lobby", 1.0) * (0.95 + 0.05 * math.sin(t * 3.1))
+    o = C["s"].copy()
+    _cw_dad(o, P, t, lob)
+    b = P.get("brush")
+    bx = (CW + 240 - ((t * 0.09) % 1.0) * (CW + 480)) if b is None else (CW + 240 - b * (CW + 480))
+    _cw_brush(o, t, bx)
+    _cw_spray(o, t)
+    _cw_glass(o, P, t, tl)
+    img = C["cab"] * (1 - C["mask"]) + o * C["mask"]
+    glow(img, 470, 1032, 380, (80, 120, 230), 0.10, sy=0.2)                                                       # LED spill on the sill
+    _cw_myhand(img, P, t)
+    shapes(img, lambda d: d.ellipse((-80, 1380, 380, 1700), fill=(30, 26, 40, 255)), blur=6)                     # my knee (foreground depth)
+    fog(img, t, 0.03, col=(110, 140, 210), speed=10)
+    img *= C["v"]
+    return img
+
+SCENES["carwash"] = sc_carwash

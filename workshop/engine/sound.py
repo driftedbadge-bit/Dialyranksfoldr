@@ -324,6 +324,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 L = int(2.5 * SR); sw = np.sin(np.pi * np.arange(L) / L) ** 2
                 addo(_bq(rng.standard_normal(L), "bandpass", [300, 900]) * sw, c0 + rng.uniform(-0.8, 0.8), 0.018)
             o[:] = _bq(o, "lowpass", 3500)
+        elif kind == "carwash":  # (2026-12-25 23:29, Reel 80 Car Wash) inside a car in a tunnel car wash: heard THROUGH the glass, so
+            # everything is low-passed: conveyor/drive rumble (< 160 Hz), the spray as band-limited noise 400-2200 Hz pulsing slowly as the
+            # jets pass, the brush drum whirring = 200-1200 Hz noise amplitude-modulated at ~6 Hz (strands slapping) on a slow swell
+            # (it comes and goes), water drumming on the roof (soft CC0 impactSoft taps, low-passed), and a CC0 creak of the car on the
+            # conveyor now and then. Low-passed at 2.8 kHz overall: no hiss block.
+            sw = 0.55 + 0.45 * np.sin(2 * np.pi * t / 9.0)
+            o += _bq(rng.standard_normal(n), "lowpass", 160) * 0.10
+            o += _bq(rng.standard_normal(n), "bandpass", [400, 2200]) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 3.7) ** 2) * 0.035
+            o += _bq(rng.standard_normal(n), "bandpass", [200, 1200]) * sw * (0.6 + 0.4 * np.sin(2 * np.pi * 6.0 * t)) * 0.05
+            at = 0.2
+            while at < total:
+                im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if im is not None: addo(_bq(_pitch(im, rng.uniform(-6, -2)), "lowpass", 1400)[:int(0.15 * SR)], at, 0.018)
+                at += rng.uniform(0.08, 0.25)
+            for k in range(int(total / 5.5)):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -6)[:int(0.5 * SR)], "bandpass", [150, 1200]), 2.0 + k * 5.5 + rng.uniform(-0.7, 0.7), 0.03)
+            o[:] = _bq(o, "lowpass", 2800)
         elif kind == "whiteout":  # (2026-12-25 16:29, Reel 78 Whiteout) open blizzard field: a stronger, gustier wind than snowpath
             # (low body + a gust-swept whistle band 500-1600 Hz, nothing above ~1.8 kHz so it never turns to hiss), wind-blown snow grains
             # hitting coats (soft 700-1500 Hz patter on gusts), slow coat flap, and boots crunching on recorded CC0 snow footsteps every
@@ -1110,6 +1128,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     tt, e = env(0.16, 0.001, 30)
                     add(np.sin(2 * np.pi * 90 * tt) * e, at + c + t0, 0.35)
                 c += 2.6
+        elif name == "glasspress":   # 2026-12-25 Reel 80 Car Wash: a wet palm slapped flat on the outside of the car window on the picture's
+            # clock (noir.CWH_T 2.4 s cycle, press at shot-local 0.30 s, same as noir._cw_press): a soft CC0 impact pitched down (the palm),
+            # a quiet CC0 light-glass impact pitched down and low-passed (the pane flexing, not breaking) and a short squeak of skin on wet
+            # glass (band-passed CC0 creak, pitched up) as it settles.
+            c = 0.0
+            while c < max(dur - 0.3, 0.3):
+                t0 = c + 0.30
+                if t0 >= dur: break
+                im = _cc0("kenney_impactsounds/impactSoft_heavy_*.ogg", rng)
+                if im is not None: add(_bq(_pitch(im, -3), "lowpass", 1600)[:int(0.25 * SR)], at + t0 - 0.01, 0.50)
+                gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                if gl is not None: add(_bq(_pitch(gl, -7), "lowpass", 2500)[:int(0.3 * SR)], at + t0, 0.14)
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: add(_bq(_pitch(cr, 4)[:int(0.18 * SR)], "bandpass", [700, 2600]), at + t0 + 0.12, 0.07)
+                c += 2.4
         elif name == "rope_tug2":   # 2026-12-25 Reel 78 Whiteout: a rope tied to my belt yanked twice on the picture's clock (noir.WO_TUG
             # 2.2 s, pulses at 0.25 / 0.60 s shot-local, the same as noir._wo_tug): a short CC0 creak (rope fibres straining, band 250-1800 Hz),
             # a cloth grab (the belt/snowsuit pulled) and a soft low CC0 impact pitched down (the jerk through my body).
