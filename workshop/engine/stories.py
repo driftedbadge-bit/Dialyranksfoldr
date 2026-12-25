@@ -2351,7 +2351,7 @@ SPIDER2 = dict(
     shots=[
         dict(scene="airbed", hook="Don't look down. Grandma's awake, but her voice is under you.", card="SHE'S AWAKE. WHO'S UNDER YOU?",
              cam=[1.3, 1.36, 0.36, 0.72], keep=SF2_KEEP, sfx=["cloth"], p=dict(mask=1, shake=1, gap=1, grip=1, pull=[0.3, 0.45], still=1, lamp=0.9)),
-        dict(scene="airbed", text="I peeked. Grandma was awake... staring at me.", cam=[2.1, 2.25, 0.26, 0.56], p=dict(walk=1.0, knuck=1.0, lift=1.0, mask=[0.0, 1.0], still=1, lamp=0.9)),
+        dict(scene="airbed", text="I played dead. But through my lashes... Grandma was staring at me.", cam=[2.1, 2.25, 0.26, 0.56], p=dict(walk=1.0, knuck=1.0, lift=1.0, mask=[0.0, 1.0], still=1, lamp=0.9)),
         dict(scene="airbed", text="The fingers tapped my neck twice... and crawled under my bed.", cam=[1.4, 1.55, 0.45, 0.82], sfx=["fingerwalk"],
              p=dict(walk=[1.0, 0.0], knuck=[1.0, 0.3], mask=1, still=1, lamp=0.9)),
         dict(scene="airbed", text="Grandma shook her head. Slowly.", cam=[2.2, 2.3, 0.26, 0.56], p=dict(mask=1, shake=[0.0, 1.0], still=1, lamp=0.9)),

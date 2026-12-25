@@ -88,6 +88,11 @@ def logged_replies():
     return set(re.findall(r"\|\s*REPLY\s*\|.*?comment\s+([\w.-]+)\s*->", txt))
 
 
+# Comments that joke about guns, drugs or real violent criminals: count the vote, never reply
+# (our audience skews young; replying boosts the joke). 2026-12-25: "pull out a drac", "penjamin".
+SAFETY = re.compile(r"\b(drac|draco|glock|switch|strap|blick|penjamin|pen jamin|vape|weed|blunt|perc|lean|free tayk|opps?)\b", re.I)
+
+
 def main():
     rows = load(sys.argv[1] if len(sys.argv) > 1 else "-")
     blind_spot(rows)
@@ -109,6 +114,9 @@ def main():
             todo.append(r)
     todo.sort(key=lambda r: r["comment_timestamp"])
     for r in todo:
+        if SAFETY.search(r["comment_text"]):
+            print(f"SAFETY {r['comment_timestamp']} media {r['media_id']} id {r['comment_id']} @{r['comment_username']}: vote only, reply only if it can ignore the slang: {r['comment_text'][:120]}")
+            continue
         print(f"TODO {r['comment_timestamp']} media {r['media_id']} id {r['comment_id']} @{r['comment_username']}: {r['comment_text'][:120]}")
     if not todo:
         print("REPLIES: all answered")
@@ -130,9 +138,13 @@ def main():
             if r.get("media_id") != media or r.get("comment_username") == OWN:
                 continue
             t = r["comment_text"].upper()
+            hit = False
             for k in opts:
                 if k in t:
-                    counts[k] += 1
+                    counts[k] += 1; hit = True
+            # a bare letter/number answer: "A"/"1" = first option, "B"/"2" = second
+            if not hit and t.strip(" .!") in ("A", "B", "1", "2"):
+                counts[opts[0 if t.strip(" .!") in ("A", "1") else 1]] += 1
         if any(counts.values()):
             print("VOTES", media, " / ".join(f"{k} {v}" for k, v in counts.items()))
 

@@ -1166,3 +1166,8 @@ Windsor sometimes serves an OLDER cached copy of the 14-day Instagram pull than 
 
 ## sledpath Part 3 view + noir._sprite + voice "mimic" (2026-12-25 06:29 run, Still On? Part 3 prepped)
 `noir._sprite(img, fn, s, src, dst)` draws any full-size drawing function at scale s (src point lands on dst). It draws twice, on a black and a white canvas, and recovers the exact coverage mask as 1 - (white - black), so existing scene parts (Dad, the sled) can be reused small in the distance without redrawing them. sledpath Part 3 params: off (you jumped: low POV lying in the snow, boots up from the bottom, no sled under you), far (0..1 Dad + sled shrink down the path; the lantern leaves with them, foreground darkens), rider (the grey thing sits up in your seat wearing your blue mittens), rturn (its head turned all the way round at you: two sockets, pinpricks, too-wide smile). Dad and the sled are two sprites (sled x1.06 closer, a taut rope between) because one sprite sat the rider on Dad's boots. Voice kind "mimic" = the narrator's own voice, slower, thin (highpass 180) and doubled by a 14/31 ms comb: the thing speaking in YOUR voice, almost right, hollow; no pitch shift.
+
+## replies.py safety + letter votes (2026-12-25 07:29 UTC)
+- Comments joking about guns, drugs or real violent criminals ("pull out a drac", "penjamin") print as SAFETY: count the vote, and reply only if the reply can ignore the slang entirely (our audience skews young).
+- Bare "A"/"B"/"1"/"2" answers count as the first/second option in the vote tally.
+- When a Part 2 was rendered before any vote and the first vote picks the other branch, rewrite the branch line and re-render before posting (Spider Fingers P2: PEEK -> PLAY DEAD, ~6 min render).
