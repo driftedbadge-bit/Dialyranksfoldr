@@ -96,3 +96,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 87 | Still On? Part 2 (horror, Instagram 2026-12-25 02:31 UTC, media 18054394466820350) | videos/73-still-on-part2.mp4 | uploaded: T2gpC2quVms (2026-12-25 ~02:33 UTC, public, cat 24) |
 | 88 | Five O'Clock Part 1 (horror, Instagram 2026-12-25 05:31 UTC, media 18106297496544704) | videos/77-five-oclock-part1.mp4 | uploaded: MeQ5CtjvCzI (2026-12-25 ~05:33 UTC, public, cat 24) |
 | 89 | Spider Fingers Part 2 (horror, Instagram 2026-12-25 08:31 UTC, media 18007085877043406) | videos/64-spider-fingers-part2.mp4 | uploaded: ZVXcETiVL-s (2026-12-25 ~08:33 UTC, public, cat 24) |
+| 90 | Still On? Part 3 (horror, Instagram 2026-12-25 11:31 UTC, media 18129144125318038) | videos/73-still-on-part3.mp4 | uploaded: t6HfMi9hYKs (2026-12-25 ~11:33 UTC, public, cat 24) |

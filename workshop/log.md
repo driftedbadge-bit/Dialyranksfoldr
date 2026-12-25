@@ -1978,3 +1978,5 @@
 - ENGINE: replies.py logged_replies() now also reads hand-typed REPLY rows ("@user <id> (thread <id>) -> <id>"); before, the 07:3x replies to @official.korry and @alex.ondris13 printed as TODO again (double-reply risk).
 - Trend scan (10:40): no new early premise. comments_to_post: none added.
 - Pending Instagram (backlog 3 rendered): 1) videos/73-still-on-part3.mp4 Dec 25 11:31 (WAVE BACK version). 2) videos/72-head-count-part2.mp4 Dec 25 14:31. 3) videos/76-last-stall-part1.mp4 Dec 25 17:31. Run python3 engine/postpack.py <slug>. No new render until backlog <= 2. Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-25 11:31 UTC | Instagram | REEL | Still On? Part 3 | videos/73-still-on-part3.mp4 raw@f6a343d | media 18129144125318038, is_ai_generated false, thumb_offset 1500 | first comment 18495426316119664
+- 2026-12-25 11:33 UTC | YouTube | UPLOAD | Still On? Part 3 | t6HfMi9hYKs public cat 24
