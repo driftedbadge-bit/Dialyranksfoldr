@@ -143,9 +143,24 @@ def main():
         def has_next(title):
             m = re.match(r"(.*) Part (\d+)$", title)
             return bool(m) and f"{m.group(1)} Part {int(m.group(2)) + 1}" in titles
-        hot = [t for t in table if t["views"] >= 2 * med and t["ts"] >= last10[0]["ts"] and not has_next(t["title"])]
+        # 2026-12-25 01:29: a next Part that is RENDERED but not yet posted (videos/NN-name-partK+1.mp4 on disk)
+        # is not "due" any more - it was listed as due for hours while it sat in the backlog.
+        paths = {v[0]: v[1] for v in mm.values()}
+
+        def rendered_next(title):
+            vp = paths.get(title) or ""
+            m = re.match(r"(videos/.*-part)(\d+)\.mp4$", vp)
+            if not m:
+                return None
+            nxt = f"{m.group(1)}{int(m.group(2)) + 1}.mp4"
+            return nxt if os.path.exists(os.path.join(REPO, nxt)) else None
+        cand = [t for t in table if t["views"] >= 2 * med and t["ts"] >= last10[0]["ts"] and not has_next(t["title"])]
+        hot = [t for t in cand if not rendered_next(t["title"])]
+        ready = [t for t in cand if rendered_next(t["title"])]
         print(f"median views last 10 (24 h+): {med:.0f} -> 2x = {2*med:.0f}; Part 2 due: "
-              + (", ".join(f"{t['title']} ({t['views']})" for t in hot) or "none"))
+              + (", ".join(f"{t['title']} ({t['views']})" for t in hot) or "none")
+              + ("" if not ready else "; next Part already rendered (post it): "
+                 + ", ".join(f"{t['title']} -> {rendered_next(t['title'])}" for t in ready)))
     # 2026-12-24 17:29: task step 5 wants "what the top 3 share vs the bottom 3" every run. Compare the story
     # Reels of the last 7 days (24 h+) by views, with length, hold and the hook formula of their YouTube title
     # (hookvariety.formula), so the line can be pasted into log.md instead of written by hand.

@@ -1143,3 +1143,6 @@ Windsor's comment cache lags OUR replies too: the 21:31 reply to @official.korry
 
 ## replies.py counts sentence-case votes (2026-12-25 00:29 run)
 Since ~Dec 23 our first comments ask in sentence case ("Jump off or stay on? Drop one word."), which the ALL-CAPS ask regex missed, so those Reels printed no VOTES line (Still On? P1's STAY ON vote had to be hand-counted). replies.py now also reads the question right before "Drop one word" / "One word" (up to 3 words per side) and upper-cases both options for the tally. First read: Still On? P1 JUMP OFF 0 / STAY ON 1.
+
+## board.py: rendered next Parts are not "due" (2026-12-25 01:29 run)
+`Part 2 due` only skipped a title whose next Part was already POSTED (youtube_queue.md), so Still On? Part 1 stayed "due" for hours while videos/73-still-on-part2.mp4 sat rendered in the backlog (a double-build risk for a run that skims the line). board.py now checks videos/NN-name-part(K+1).mp4 on disk and prints those separately: `next Part already rendered (post it): Still On? Part 1 -> videos/73-still-on-part2.mp4`.
