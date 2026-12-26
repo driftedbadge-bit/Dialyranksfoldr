@@ -235,3 +235,9 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 2. Still On? P7 (#73, PREPPED, KEEP QUIET branch, `mimic`): render at 12:29/13:29 once the P6 vote shows -> 14:29 run.
 3. 17:29 / 20:29 slots: one fresh Part 1 in the parent-visible, in-motion shape (top 3 = touch from behind while moving); prep at 10:29/11:29.
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.
+
+### 2026-12-26 12:40 UTC re-plan
+1. Still On? P7 (#73, rendered, KEEP QUIET; TELL HER = ALT=SLED7_TELL if that vote shows first): 14:29 run.
+2. Push Off P1 (#82, rendered: Dad skating backwards with both my hands, pushed from behind, new `rink` scene, hook only-knows 78.6): 17:29 run. Vote FALL DOWN / KEEP SKATING.
+3. 20:29 slot: Still On? P8 if P7's vote shows, else one more fresh Part 1 (parent visible + in motion). Backlog is at 2: next runs improve, don't render.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.

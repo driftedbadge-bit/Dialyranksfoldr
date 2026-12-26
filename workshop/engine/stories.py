@@ -2682,4 +2682,26 @@ THIRTEEN = dict(
              p=dict(floor="13", doors=[0.0, 0.45], fig=1, grey=1, myhand=1, flick=0.7), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7]
+# 82 Push Off, Part 1 (2026-12-26 12:29 run): Dad skates backwards pulling me by both mittens; when I wobble he lets go with one hand
+# and steadies my back. Tonight both his hands stay on mine, and a hand pushes my back anyway. NEW location (town pond rink at night,
+# scene `rink`), NEW monster (a too-tall thing skating behind me, seen as a second shadow + grey fingers over my shoulder).
+RK_KEEP = (40, 1180, 640, 1600)    # Dad's gloves on my mittens + the grey hand on my shoulder
+RINK = dict(
+    slug="82-push-off", part=1, style="noir", title="Push Off", series="PUSH OFF, PART 1", amb="rink", amb_map=True, end=3.0,
+    choice=(("FALL DOWN", "fall"), ("KEEP SKATING", "skate")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment fall down, or keep skating. Follow for Part 2.",
+    shots=[
+        dict(scene="rink", hook="Only Dad steadies your back. He has both your hands, so who's pushing?", card="DAD HAS BOTH YOUR HANDS", card_y=600,
+             cam=[1.3, 1.38, 0.5, 0.8], keep=RK_KEEP, sfx=["shoulder_sq"], p=dict(grey=1, shadow2=1)),
+        dict(scene="rink", text="Every winter, Dad skates backwards and pulls me by both mittens.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(spd=1.0)),
+        dict(scene="rink", text="If I wobble, one hand lets go and steadies my back.", cam=[1.15, 1.25, 0.6, 0.7], p=dict(onehand=[0.0, 1.0])),
+        dict(scene="rink", text="Tonight I wobbled... and both his hands stayed on mine.", cam=[1.45, 1.55, 0.5, 0.8], p=dict(onehand=0)),
+        dict(scene="rink", text="Then something pressed between my shoulders... and pushed.", cam=[1.35, 1.5, 0.32, 0.82], flash=True, fx=["shake"],
+             sfx=["shoulder_sq", "sting"], p=dict(grey=[0.2, 1.0], push=[0.0, 1.0], spd=1.8)),
+        dict(scene="rink", text="Two shadows on the ice. Mine... and a tall one.", cam=[1.35, 1.45, 0.78, 0.6], p=dict(shadow2=[0.3, 1.0], grey=1, spd=1.4)),
+        dict(scene="rink", say="Keep your feet moving. Don't look back.", voice="dad", cam=[1.5, 1.6, 0.5, 0.47], fx=["red"], p=dict(look=1, grey=1, shadow2=1, spd=1.4)),
+        dict(scene="rink", text="Do I fall down... or keep skating?", cam=[1.3, 1.38, 0.5, 0.8], keep=RK_KEEP, fx=["red"],
+             sfx=["shoulder_sq"], p=dict(grey=1, shadow2=1, spd=1.4), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK]

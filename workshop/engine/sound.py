@@ -185,6 +185,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             o += (body * (0.35 + 0.65 * gust) + whistle * gust ** 2) * 0.16
             for i in range(int(total / 9)):
                 tt, e = env(0.5, 0.01, 7); addo(_bq(rng.standard_normal(len(tt)), "lowpass", 300) * e, rng.uniform(2, total - 2), 0.10)
+        elif kind == "rink":   # (2026-12-26 12:29, Reel 82 Push Off) gliding on a frozen town pond at night: the still-pond air of
+            # "ice" (low breeze in the pines, a far ice 'pew' now and then) + skate blades: Dad's backward C-cut strokes every 1.1 s (a
+            # soft long scrape: band-passed noise 350-1600 Hz with a 0.08 s attack and 0.45 s decay, nothing above ~2 kHz so no hiss on
+            # phones) + my own slower glide under them, and a faint low rumble of blades on hard ice (the 'hum' of a frozen lake).
+            o += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1400]) * 0.04) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.13
+            o += _bq(rng.standard_normal(n), "bandpass", [90, 260]) * 0.05
+            for i in range(int(total / 7)):
+                addo(ice_chirp(rng.uniform(0.6, 1.2), rng.uniform(1800, 3000), rng.uniform(120, 240), rng), rng.uniform(1.5, total - 2), rng.uniform(0.010, 0.020))
+            k = 0
+            while k * 1.1 < total:
+                d_ = 0.55; tt = np.arange(int(d_ * SR)) / SR
+                e = np.minimum(1, tt / 0.08) * np.exp(-np.maximum(0, tt - 0.08) / 0.18)
+                sc = _bq(rng.standard_normal(len(tt)), "bandpass", [350, 1600]) * e
+                addo(sc, k * 1.1 + rng.uniform(-0.03, 0.03), 0.10 * (0.8 + 0.4 * rng.random()))
+                if k % 2 == 0:
+                    tt2 = np.arange(int(0.9 * SR)) / SR; e2 = np.sin(np.pi * tt2 / 0.9) ** 2
+                    addo(_bq(rng.standard_normal(len(tt2)), "bandpass", [250, 900]) * e2, k * 1.1 + 0.5, 0.05)
+                k += 1
         elif kind == "ice":    # a frozen pond on a still night: almost silent air, the faintest moving breeze in the pines, and every few
             # seconds the ice itself 'singing' far away (quiet dispersive pew chirps, the sound frozen lakes really make)
             o += (_bq(rng.standard_normal(n), "lowpass", 220) * 0.5 + _bq(rng.standard_normal(n), "bandpass", [500, 1800]) * 0.05) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.04 * t)) * 0.14

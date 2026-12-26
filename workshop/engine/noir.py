@@ -12077,3 +12077,187 @@ def sc_elevator(P, t):
     return img
 
 SCENES["elevator"] = sc_elevator
+
+# ------------------------------------------------------------------ 82 Push Off (2026-12-26 12:29 run): rink
+# A frozen town pond at night, kid height, looking ahead at Dad, who skates BACKWARDS in front of me holding both my mittens (the
+# ritual: when I wobble he lets go with one hand and steadies my back). ONE motivated source: the pond's single lamp post BEHIND me
+# (off-frame, high left): it lights Dad's front warm and throws our shadows ahead of us across the ice, so the impossible thing is
+# readable in frame 1: Dad has both my hands, and there are TWO shadows on the ice in front of me, the second one far too tall, its
+# arm on my shadow's shoulder. Params: grey 0..1 (long grey fingers over MY left shoulder, bottom-left; pulse on SL_TAP like the
+# `shoulder_sq` sfx), shadow2 0..1 (the tall second shadow), onehand 0..1 (an ordinary night: Dad's arm leaves my right mitten and
+# reaches round my side), look 0..1 (Dad's eyes go past me, over my shoulder: whites show), spd (ice scroll speed, 1 = gliding),
+# lamp (level), push (0..1 Dad jolts closer: the shove from behind), dad 0..1.
+RK_HOR = 610
+_RK_CACHE = {}
+
+def _rk_static():
+    if "s" in _RK_CACHE: return _RK_CACHE
+    img = canvas((5, 7, 16), (40, 52, 76))
+    sky = np.linspace(0, 1, RK_HOR, dtype=np.float32)[:, None, None]
+    img[:RK_HOR] = (np.array((5, 7, 16), np.float32) + (np.array((20, 26, 46), np.float32) - np.array((5, 7, 16), np.float32)) * sky) / 255
+    rng = np.random.default_rng(8282)
+    for i in range(70):                                                                                     # a few stars
+        glow(img, rng.uniform(0, CW), rng.uniform(0, 380), rng.uniform(0.8, 1.6), (200, 210, 255), rng.uniform(0.2, 0.5))
+    def trees(d):
+        x = -40
+        while x < CW + 60:
+            h = rng.uniform(90, 200); w = rng.uniform(40, 80)
+            d.polygon([(x - w, RK_HOR + 10), (x, RK_HOR - h), (x + w, RK_HOR + 10)], fill=(6, 8, 12, 255))
+            x += rng.uniform(28, 60)
+        d.rectangle((0, RK_HOR - 30, CW, RK_HOR + 14), fill=(6, 8, 12, 255))
+    shapes(img, trees, blur=1.2)
+    shapes(img, lambda d: d.polygon([(0, RK_HOR + 8), (CW, RK_HOR + 2), (CW, RK_HOR + 34), (0, RK_HOR + 40)], fill=(64, 72, 98, 255)), blur=3)   # far snowbank
+    ice = np.linspace(0, 1, CH - RK_HOR - 30, dtype=np.float32)[:, None, None]
+    img[RK_HOR + 30:] = (np.array((26, 34, 54), np.float32) + (np.array((44, 56, 84), np.float32) - np.array((26, 34, 54), np.float32)) * ice) / 255
+    # frozen-in texture: faint cloudy streaks + air bubbles (static; the moving blade scratches are drawn per frame)
+    n = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 9)
+    img[RK_HOR + 30:] += (n[RK_HOR + 30:, :, None] * 0.018)
+    for i in range(60):
+        y = rng.uniform(RK_HOR + 60, CH); r = 1 + 3 * (y - RK_HOR) / CH
+        glow(img, rng.uniform(0, CW), y, r, (150, 170, 210), 0.10)
+    _RK_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _RK_CACHE["v"] = np.clip(1.18 - (((xx - 450) / 760) ** 2 + ((yy - 820) / 1150) ** 2), 0.28, 1)[..., None]
+    _RK_CACHE["sc"] = [(rng.uniform(0, 1), rng.uniform(-1, 1), rng.uniform(0.3, 1.0), rng.uniform(-0.25, 0.25)) for _ in range(34)]
+    return _RK_CACHE
+
+def _rk_pulse(tl):
+    c = tl % 1.2; return max(math.exp(-((c - tp) / 0.07) ** 2) for tp in SL_TAP)
+
+def _rk_ice(img, P, t, lamp):
+    """Blade scratches streaming toward the camera (we glide forward) + the lamp's warm pool on the ice behind Dad's feet."""
+    C = _RK_CACHE; spd = P.get("spd", 1.0)
+    def sc(d):
+        for ph0, xo, a, ang in C["sc"]:
+            ph = (ph0 + t * 0.22 * spd) % 1.0; z = ph ** 2.2
+            y = RK_HOR + 40 + (CH - RK_HOR) * z; x = 450 + xo * (60 + 620 * z)
+            L = 20 + 260 * z
+            col = int(60 + 60 * a * (0.3 + z))
+            d.line((x - L * 0.5, y - L * ang, x + L * 0.5, y + L * ang), fill=(col, col + 8, col + 26), width=max(1, int(1 + 3 * z)))
+    add_layer(img, sc, 0.45, blur=0.8)
+    glow(img, 470, 1240, 420, (255, 170, 100), 0.13 * lamp, sy=0.45)                                       # the lamp's pool
+    glow(img, 300, 1500, 520, (255, 160, 90), 0.06 * lamp, sy=0.5)
+
+def _rk_shadows(img, P, t):
+    """Our shadows thrown ahead across the ice by the lamp behind us (high left): they fall forward-RIGHT, beside Dad, so both read.
+    Mine (kid-sized, from the bottom edge) and, with shadow2, a second one beside it: much taller and thinner, its long arm resting
+    on my shadow's shoulder. Both sway with the glide."""
+    sw = 10 * math.sin(t * 1.5) - 110; s2 = eio_(P.get("shadow2", 0.0))
+    glow(img, 640, 1180, 300, (255, 175, 110), 0.30 * P.get("lamp", 1.0), sy=1.5)                         # lit ice where they fall
+    def mine(d):
+        d.polygon([(560 - 60, CH), (690 - 60, CH), (720 + sw, 1200), (700 + sw, 1110), (650 + sw, 1110), (630 + sw, 1200)], fill=(4, 6, 12, 255))
+        d.ellipse((640 + sw, 1030, 712 + sw, 1114), fill=(4, 6, 12, 255))
+        d.ellipse((664 + sw, 1008, 690 + sw, 1034), fill=(4, 6, 12, 255))                                     # pompom
+    shapes(img, mine, alpha=0.85, blur=4)
+    if s2 > 0.02:
+        def tall(d):
+            top = 1100 - 470 * s2; x = 830 + sw * 1.3 + 30
+            d.polygon([(640, CH), (730, CH), (x + 10, 1120), (x - 4, top + 80), (x - 40, top + 80), (x - 60, 1120)], fill=(2, 3, 8, 255))
+            d.ellipse((x - 46, top - 4, x + 2, top + 84), fill=(2, 3, 8, 255))                               # small head, too high
+            d.line(((x - 30, top + 130), (x - 110, 980), (712 + sw, 1140)), fill=(2, 3, 8, 255), width=20, joint="curve")   # arm down to my shoulder
+            for k in range(4): d.line((712 + sw, 1140, 680 + sw + k * 9, 1168 + k * 5), fill=(2, 3, 8, 255), width=8)
+        shapes(img, tall, alpha=0.92 * s2, blur=4)
+
+def _rk_dad(img, P, t, tl, lamp):
+    k = P.get("dad", 1.0)
+    if k <= 0: return
+    sw = 14 * math.sin(t * 1.5); pu = P.get("push", 0.0)
+    sc = 1.0 + 0.06 * pu; ox = 450 + sw; oy = 1230
+    X = lambda x: ox + (x - 450) * sc
+    Y = lambda y: oy + (y - 1230) * sc
+    oh = eio_(P.get("onehand", 0.0)); lk = eio_(P.get("look", 0.0))
+    coat, coat_d = (150, 44, 38, 255), (70, 20, 18, 255)
+    def body(d):
+        for (hx, kx, sx) in ((418, 400, 392), (486, 506, 516)):                                          # bent knees, skates
+            d.line((X(hx), Y(990), X(kx + 18), Y(1110), X(sx), Y(1215)), fill=(30, 34, 50, 255), width=int(54 * sc), joint="curve")
+            d.rounded_rectangle((X(sx - 46), Y(1196), X(sx + 40), Y(1228)), 10, fill=(22, 20, 22, 255))
+            d.line((X(sx - 50), Y(1236), X(sx + 46), Y(1236)), fill=(190, 196, 210, 255), width=4)          # blade glint
+        d.polygon([(X(352), Y(700)), (X(548), Y(700)), (X(572), Y(1010)), (X(330), Y(1010))], fill=coat)        # puffy red coat, leaning in
+        for yy in (790, 880, 960): d.line((X(338), Y(yy), X(562), Y(yy)), fill=coat_d, width=4)                 # quilting
+        d.rounded_rectangle((X(392), Y(650), X(508), Y(724)), 24, fill=(36, 70, 58, 255))                       # scarf
+        d.ellipse((X(395), Y(520), X(505), Y(664)), fill=(196, 148, 118, 255))                                  # face
+        d.chord((X(388), Y(470), X(512), Y(600)), 180, 360, fill=(30, 52, 44, 255))                             # knit hat
+        d.rectangle((X(388), Y(530), X(512), Y(556)), fill=(44, 74, 62, 255))                                   # hat cuff
+        d.ellipse((X(436), Y(448), X(464), Y(476)), fill=(200, 196, 180, 255))                                  # pompom
+        ey = Y(590 - 8 * lk)
+        for ex in (428, 472):
+            d.ellipse((X(ex - 12), ey - 7 * sc, X(ex + 12), ey + 7 * sc), fill=(40, 26, 22, 255))
+            if lk > 0.05:                                                                                       # eyes wide, looking past me
+                d.ellipse((X(ex - 11), ey - 8 * lk * sc, X(ex + 11), ey + 8 * lk * sc), fill=(236, 230, 220, int(255 * lk)))
+                d.ellipse((X(ex + 1), ey - 6 * sc, X(ex + 9), ey + 2 * sc), fill=(10, 8, 8, 255))
+        d.line((X(432), Y(630), X(468), Y(630 + 8 * lk)), fill=(110, 60, 50, 255), width=4)                     # mouth (opens a little)
+        # arms: both down-forward to my mittens (left one) / round my side (onehand)
+        d.line((X(372), Y(730), X(338), Y(940), 350, 1290), fill=coat_d, width=int(48 * sc), joint="curve")
+        d.line((X(372), Y(730), X(338), Y(940), 350, 1290), fill=coat, width=int(38 * sc), joint="curve")
+        rx = 552 + (820 - 552) * oh; ry = 1290 + (1560 - 1290) * oh
+        d.line((X(528), Y(730), X(562 + 60 * oh), Y(940), rx, ry), fill=coat_d, width=int(48 * sc), joint="curve")
+        d.line((X(528), Y(730), X(562 + 60 * oh), Y(940), rx, ry), fill=coat, width=int(38 * sc), joint="curve")
+        for (ex, ey_, hx_, hy_) in ((X(338), Y(940), 350, 1290), (X(562 + 60 * oh), Y(940), rx, ry)):   # elbow crease + knit cuff at the glove
+            d.ellipse((ex - 10, ey_ - 6, ex + 10, ey_ + 6), fill=coat_d)
+            cx_ = ex + (hx_ - ex) * 0.86; cy_ = ey_ + (hy_ - ey_) * 0.86
+            d.line((ex + (hx_ - ex) * 0.80, ey_ + (hy_ - ey_) * 0.80, cx_, cy_), fill=(30, 52, 44, 255), width=int(40 * sc))
+            for f in (0.3, 0.55): d.line((ex + (hx_ - ex) * f - 16, ey_ + (hy_ - ey_) * f, ex + (hx_ - ex) * f + 16, ey_ + (hy_ - ey_) * f + 4), fill=coat_d, width=3)   # sleeve quilting
+    shapes(img, body, alpha=k, blur=1.3)
+    shapes(img, lambda d: d.polygon([(X(470), Y(700)), (X(548), Y(700)), (X(572), Y(1010)), (X(470), Y(1010))], fill=(20, 6, 8, 255)), alpha=0.35 * k, blur=14)   # far side of the coat in shade
+    add_layer(img, lambda d: d.line((X(330), Y(1010), X(352), Y(700), X(395), Y(560)), fill=(255, 190, 130), width=6), 0.25 * lamp * k, blur=4)   # warm key on his edge
+    glow(img, X(450), Y(800), 200, (255, 170, 110), 0.10 * lamp * k, sy=1.3)
+    br = (tl * 0.8) % 1.0                                                                                       # breath puffs
+    if br < 0.6:
+        a = math.sin(br / 0.6 * math.pi)
+        glow(img, X(452) + 30 * br, Y(640) - 60 * br, 18 + 50 * br, (200, 210, 230), 0.16 * a * k)
+    return oh
+
+def _rk_me(img, P, t, tl, oh):
+    """My arms from the bottom corners (navy coat), my blue mittens held in Dad's brown gloves; the grey hand over my left shoulder."""
+    sw = 6 * math.sin(t * 1.5)
+    def arms(d):
+        d.line((90, CH + 40, 250, 1460, 350 + sw, 1318), fill=(14, 20, 40, 255), width=110, joint="curve")
+        d.line((90, CH + 40, 250, 1460, 350 + sw, 1318), fill=(34, 46, 86, 255), width=96, joint="curve")
+        d.line((810, CH + 40, 650, 1460, 552 + sw, 1318), fill=(14, 20, 40, 255), width=110, joint="curve")
+        d.line((810, CH + 40, 650, 1460, 552 + sw, 1318), fill=(34, 46, 86, 255), width=96, joint="curve")
+        for mx in (350 + sw, 552 + sw): d.rounded_rectangle((mx - 48, 1262, mx + 48, 1346), 34, fill=(40, 92, 150, 255))   # my mittens
+        d.rounded_rectangle((350 + sw - 54, 1250, 350 + sw + 40, 1318), 30, fill=(78, 52, 34, 255))                       # Dad's glove over my left
+        if oh < 0.5: d.rounded_rectangle((552 + sw - 40, 1250, 552 + sw + 54, 1318), 30, fill=(78, 52, 34, 255))         # and my right
+    shapes(img, arms, blur=1.4)
+    if oh >= 0.5:
+        shapes(img, lambda d: d.rounded_rectangle((790, 1520, 880, 1600), 30, fill=(78, 52, 34, 255)), blur=1.4)          # his glove round my side
+    g = eio_(P.get("grey", 0.0))
+    if g > 0.02:
+        pul = _rk_pulse(tl)
+        grey, dk = (120, 124, 132, 255), (22, 24, 30, 255)
+        def arm(d):                                                                                          # a long grey forearm rising behind my shoulder
+            ax = -90 + 120 * g
+            d.line(((ax - 60, 1120), (ax + 40, 1300), (120, 1440 - 10 * pul)), fill=dk, width=74, joint="curve")
+            d.line(((ax - 60, 1120), (ax + 40, 1300), (120, 1440 - 10 * pul)), fill=grey, width=62, joint="curve")
+        shapes(img, arm, alpha=g, blur=1.6)
+        shapes(img, lambda d: d.ellipse((-200, 1450, 330, 1900), fill=(26, 36, 70, 255)), blur=2)             # my left shoulder (navy puffer)
+        add_layer(img, lambda d: d.arc((-200, 1450, 330, 1900), 200, 330, fill=(255, 190, 130), width=6), 0.18, blur=3)
+        def hand(d):                                                                                         # the hand over the crest, fingers draped down the front
+            cy = 1440 - 12 * pul
+            d.polygon([(10, cy - 40), (120, cy - 84), (250, cy - 60), (290, cy + 10), (250, cy + 40), (30, cy + 46)], fill=grey)   # back of the hand on the crest
+            th = [(250, cy - 20), (320, cy + 30), (330, cy + 110)]                                           # thumb, splayed out
+            d.line(th, fill=dk, width=40, joint="curve"); d.line(th, fill=grey, width=29, joint="curve")
+            for j in range(4):
+                x0 = 40 + j * 58; L = 190 + 34 * (j in (1, 2)) + 14 * pul; sp = (j - 1.5) * 26
+                pts = [(x0, cy + 10), (x0 + 16 + sp * 0.4, cy + L * 0.45), (x0 + 4 + sp, cy + L * 0.8), (x0 - 10 + sp * 1.1, cy + L)]
+                d.line(pts, fill=dk, width=42, joint="curve"); d.line(pts, fill=grey, width=31, joint="curve")
+                for f in (0.22, 0.5): d.line((pts[0][0] + 20 * f - 10, cy + L * f, pts[0][0] + 20 * f + 10, cy + L * f + 4), fill=(72, 74, 82, 255), width=3)   # knuckle creases
+                tx, ty = pts[-1]; d.ellipse((tx - 15, ty - 8, tx + 15, ty + 24), fill=(48, 46, 42, 255))      # long dark nails
+        shapes(img, hand, alpha=g, blur=1.2)
+        add_layer(img, lambda d: d.arc((20, 1370, 270, 1490), 190, 330, fill=(255, 200, 150), width=4), 0.25 * g, blur=2)   # lamp rim on the knuckles
+
+def sc_rink(P, t):
+    C = _rk_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0)
+    img = C["s"].copy()
+    _rk_ice(img, P, t, lamp)
+    _rk_shadows(img, P, t)
+    oh = _rk_dad(img, P, t, tl, lamp) or 0.0
+    _rk_me(img, P, t, tl, oh)
+    particles(img, t, "snow", 34, (0, 0, CW, CH), seed=8283, col=(220, 225, 255), s=0.30)
+    glow(img, -60, 120, 260, (255, 180, 110), 0.10 * lamp)                                                     # spill from the lamp behind me
+    fog(img, t, 0.035, col=(90, 100, 140), speed=6)
+    img *= C["v"] * 0.92
+    return img
+
+SCENES["rink"] = sc_rink

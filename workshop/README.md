@@ -1263,3 +1263,16 @@ First use: Still On? P7 TELL HER branch (SLED7_TELL, hook 81.4, caption detect 8
 
 ## postpack.py: score.md fallback (2026-12-26 11:29 run)
 When log.md has no first-comment / YouTube-title draft on a line naming the video, postpack.py now reads `projects/<slug>/score.md` (`First comment (...): "..."` may span lines; `YouTube title: "... #shorts"`) and says where it took them from. Drafts can live only in score.md now.
+
+## rink scene + rink bed (2026-12-26 12:29 run, Reel 82 Push Off)
+- New noir scene `rink`: a frozen town pond at night from kid height, Dad skating BACKWARDS in front holding both my mittens. The one
+  light (a lamp post) is BEHIND the camera, so it keys Dad's front and throws our shadows forward across the ice: a shadow can carry
+  the reveal (param shadow2 = a second, much taller shadow beside mine, its arm on my shadow's shoulder). Other params: grey (long
+  grey hand over MY left shoulder from behind, fingers draped down the front, pulsing on SL_TAP so `shoulder_sq` lands on it),
+  onehand (Dad's arm eases off my right mitten and round my side), look (Dad's eyes widen and go past me), push (Dad jolts closer),
+  spd (blade scratches streaming toward the camera = we glide; 1.8 on the push), lamp. Breath puffs from Dad at 0.8 Hz, snow, haze.
+- New `rink` ambience bed (SCENE_AMB rink): pond air + Dad's blade C-cuts every 1.1 s (band 350-1600 Hz, 80 ms attack, nothing near
+  the 6-12 kHz hiss zone) + a slower glide under every other stroke + far ice chirps. Spectrogram on Push Off: speech-shaped, no block.
+- Lesson (hook framing): a detail at the canvas' right edge (x > 790) is outside a 1.3x hook camera; keep frame-1 proof inside
+  x 110-790. Shadows need a LIT surface to read: the warm pool where they fall (glow 0.30) is what makes them visible.
+- Lesson (POV arms): long straight sleeves read as red bars when film2's detail beats zoom in; thinner sleeves + elbow crease + cuff.
