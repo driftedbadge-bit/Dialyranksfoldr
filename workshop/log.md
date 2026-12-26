@@ -2239,3 +2239,5 @@
 - ENGINE: run.py setup lint (words between hook and first turn > 18 = LEAKY risk at 3-8 s). README section.
 - Trend scan (13:35, web: NYE horror story shorts, r/nosleep this week): evergreen set only; hotel night-shift rules story = rules format -> skip. No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/73-still-on-part7.mp4 at the 14:29 run (postpack 73-still-on-part7; KEEP QUIET branch, check the P6 vote first). 2) videos/82-push-off-part1.mp4 at the 17:29 run (postpack 82-push-off-part1). Prepped, not rendered: First Foot P1 #79 (render Dec 29-30 for Dec 31), Treehouse Bell P2. Next Story: first run after 18:00 UTC (8 AM HST): newest Reel.
+- 2026-12-26 14:31 UTC | Instagram | REEL | Still On? Part 7 | videos/73-still-on-part7.mp4 raw@728d202 | media 18201047335402924, is_ai_generated false, thumb_offset 1500 | first comment 18182129098455243
+- 2026-12-26 14:32 UTC | YouTube | UPLOAD | Still On? Part 7 | 154R9Y0azxs public cat 24
