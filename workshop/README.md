@@ -1260,3 +1260,6 @@ ONLY=73-still-on PART=7 python3 engine/run.py out`). Prep the losing-side branch
 open, with its own hook (hookscore) and caption file (`captions/<slug>-part<K>-<branch>.txt`); if that branch wins, render with ALT
 and post that caption (copy it to the main caption name, commit caption + video together so postpack's branch check passes).
 First use: Still On? P7 TELL HER branch (SLED7_TELL, hook 81.4, caption detect 88.9 PASS / READY).
+
+## postpack.py: score.md fallback (2026-12-26 11:29 run)
+When log.md has no first-comment / YouTube-title draft on a line naming the video, postpack.py now reads `projects/<slug>/score.md` (`First comment (...): "..."` may span lines; `YouTube title: "... #shorts"`) and says where it took them from. Drafts can live only in score.md now.
