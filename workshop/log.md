@@ -2153,3 +2153,5 @@
 - ENGINE: pace.py REFRESH REFUSED BUT FRESH: when Windsor's plan note comes back but the cache refreshed on its own (new snapshots, 0 OLDER, <3 STALE) it now says "log these numbers" instead of wrongly telling the run to keep older numbers (README section).
 - Trend scan (04:35, web: viral horror story shorts late Dec): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek Shorts horror auteur, virlo horror storytelling, hooked.so horror). No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/80-car-wash-part1.mp4 at the 05:29 run. 2) videos/73-still-on-part6.mp4 at the 08:29 run. Run python3 engine/postpack.py <slug>. Prepped, not rendered: First Foot P1 #79 (render Dec 29-30 for Dec 31), Treehouse Bell P2. Next Story: first run after 18:00 UTC (8 AM HST): newest Reel.
+- 2026-12-26 05:31 UTC | Instagram | REEL | Car Wash Part 1 | videos/80-car-wash-part1.mp4 raw@2cc7040 | media 18396757435226585, is_ai_generated false, thumb_offset 1500 | first comment 18683793199035113
+- 2026-12-26 05:33 UTC | YouTube | UPLOAD | Car Wash Part 1 | s0YppwB3QlE public cat 24
