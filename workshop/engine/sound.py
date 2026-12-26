@@ -342,6 +342,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, -6)[:int(0.5 * SR)], "bandpass", [150, 1200]), 2.0 + k * 5.5 + rng.uniform(-0.7, 0.7), 0.03)
             o[:] = _bq(o, "lowpass", 2800)
+        elif kind == "elevator":  # (2026-12-26 06:29, Reel 81 Thirteen) inside a moving apartment elevator: motor/cable hum (60 Hz + 120 Hz
+            # harmonics, slow wobble), the car's low rumble (< 140 Hz noise), a faint fluorescent buzz (band 180-500 Hz, NOT the 8-12 kHz
+            # ballast whine: that reads as hiss on phones), cable whir band 300-900 Hz, and a CC0 creak of the car on its rails now and then.
+            o += (np.sin(2 * np.pi * 60 * t) + 0.5 * np.sin(2 * np.pi * 120 * t + 0.3 * np.sin(t * 0.7))) * 0.025
+            o += _bq(rng.standard_normal(n), "lowpass", 140) * 0.10
+            o += _bq(rng.standard_normal(n), "bandpass", [180, 500]) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.37 * t)) * 0.012
+            o += _bq(rng.standard_normal(n), "bandpass", [300, 900]) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 6.0) ** 2) * 0.016
+            for k in range(int(total / 6.0)):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -5)[:int(0.5 * SR)], "bandpass", [150, 1200]), 2.5 + k * 6.0 + rng.uniform(-0.8, 0.8), 0.025)
+            o[:] = _bq(o, "lowpass", 2400)
         elif kind == "whiteout":  # (2026-12-25 16:29, Reel 78 Whiteout) open blizzard field: a stronger, gustier wind than snowpath
             # (low body + a gust-swept whistle band 500-1600 Hz, nothing above ~1.8 kHz so it never turns to hiss), wind-blown snow grains
             # hitting coats (soft 700-1500 Hz patter on gusts), slow coat flap, and boots crunching on recorded CC0 snow footsteps every
@@ -1157,6 +1168,26 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
                     if im is not None: add(_bq(_pitch(im, -4), "lowpass", 1000)[:int(0.14 * SR)], at + c + t0, 0.20)
                 c += 2.2
+        elif name == "ding":   # 2026-12-26 Reel 81 Thirteen: the elevator's floor chime at shot-local 0.15 s: a soft two-partial sine bell
+            # (E6 1319 Hz + octave-fifth overtone, 0.9 s decay) with a quiet CC0 bell impact pitched UP and low-passed for the metal attack.
+            # One chime only (not a loop), kept under 3 kHz so it never reads as hiss.
+            tt, e = env(1.0, 0.004, 4.5)
+            bell = (np.sin(2 * np.pi * 1319 * tt) + 0.25 * np.sin(2 * np.pi * 1976 * tt) * np.exp(-tt * 3)) * e
+            add(_bq(bell, "lowpass", 3000), at + 0.15, 0.10)
+            im = _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng)
+            if im is not None: add(_bq(_pitch(im, 7), "lowpass", 2600)[:int(0.4 * SR)], at + 0.15, 0.05)
+        elif name == "squeeze2":   # 2026-12-26 Reel 81 Thirteen: a cold hand squeezing mine twice on the picture's clock (noir._el_hands pulses at
+            # shot-local 0.35 / 0.75 s): a short CC0 cloth grab (coat cuff, band 300-2000 Hz) + a soft low CC0 impact pitched down (the grip),
+            # plus a faint skin creak (band-passed CC0 creak pitched up) on the second one.
+            for k, t0 in enumerate((0.35, 0.75)):
+                if t0 >= dur: break
+                cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                if cl is not None: add(_bq(cl[:int(0.14 * SR)], "bandpass", [300, 2000]), at + t0 - 0.03, 0.24)
+                im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if im is not None: add(_bq(_pitch(im, -5), "lowpass", 900)[:int(0.14 * SR)], at + t0, 0.22)
+                if k == 1:
+                    cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                    if cr is not None: add(_bq(_pitch(cr, 3)[:int(0.2 * SR)], "bandpass", [600, 2200]), at + t0 + 0.05, 0.06)
         elif name == "shoulder_sq":   # 2026-12-24 Reel 74 Back Row: fingers squeezing a wool coat shoulder twice every 1.2 s on the picture's
             # clock (noir.SL_TAP = 0.30 / 0.62 s, shot-local, the same as noir._pw_arm / _pw_mtap): a short CC0 cloth grab (band 300-2200 Hz,
             # 0.16 s) + a soft low CC0 impact pitched down (the press), kept under the narration.

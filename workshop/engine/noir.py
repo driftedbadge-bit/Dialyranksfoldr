@@ -11905,3 +11905,164 @@ def sc_carwash(P, t):
     return img
 
 SCENES["carwash"] = sc_carwash
+
+# ------------------------------------------------------------------ 81 Thirteen (2026-12-26 06:29 run): elevator
+EL_DOOR = (190, 400, 710, 1330)    # the steel doors (seam at x = 450)
+EL_IND = (330, 262, 570, 352)      # floor indicator above the doors
+EL_HAND = (520, 1240)              # where my hand is held (grey hand closes around it)
+_EL_CACHE = {}
+
+def _el_static():
+    if "s" in _EL_CACHE: return _EL_CACHE
+    img = canvas((30, 30, 32), (18, 18, 20))
+    def box(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 180), (0, 180)], fill=(22, 22, 24, 255))                             # ceiling
+        d.polygon([(0, 180), (150, 230), (150, 1400), (0, 1600)], fill=(52, 50, 46, 255))                     # left wall (wood-grain laminate)
+        d.polygon([(CW, 180), (750, 230), (750, 1400), (CW, 1600)], fill=(56, 54, 50, 255))                   # right wall
+        d.rectangle((150, 230, 750, 1400), fill=(66, 66, 70, 255))                                            # front wall around the doors
+        d.polygon([(0, 1600), (150, 1400), (750, 1400), (CW, 1600)], fill=(34, 30, 28, 255))                  # floor (rubber mat)
+        for k in range(9): d.line((150 + k * 75, 1400, -60 + k * 128, 1600), fill=(28, 25, 23, 255), width=3)   # mat ribs
+        x0, y0, x1, y1 = EL_DOOR
+        d.rectangle((x0 - 22, y0 - 22, x1 + 22, y1), fill=(40, 40, 44, 255))                                  # door frame
+        d.rectangle(EL_IND, fill=(10, 8, 8, 255)); d.rectangle((EL_IND[0] - 8, EL_IND[1] - 8, EL_IND[2] + 8, EL_IND[3] + 8), outline=(80, 80, 86, 255), width=6)
+        d.rounded_rectangle((770, 520, 860, 980), 10, fill=(78, 78, 84, 255))                                 # button panel (right wall)
+        for i in range(8):
+            for j in range(2):
+                bx, by = 793 + j * 44, 560 + i * 50; d.ellipse((bx - 13, by - 13, bx + 13, by + 13), fill=(50, 50, 56, 255))
+        for k in range(14): d.line((150, 260 + k * 80, 0, 230 + k * 100), fill=(48, 46, 42, 255), width=2)      # laminate grain L
+        d.line((750, 1100, CW, 1180), fill=(120, 110, 90, 255), width=10)                                     # brass handrail
+    shapes(img, box, blur=1.0)
+    rng = np.random.default_rng(1313)
+    _EL_CACHE["steel"] = np.clip(0.30 + 0.025 * cv2.GaussianBlur(np.repeat(rng.normal(0, 1, (1, CW)).astype(np.float32), CH, 0), (0, 0), 1.2), 0, 1)
+    _EL_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _EL_CACHE["v"] = np.clip(1.15 - (((xx - 450) / 720) ** 2 + ((yy - 640) / 1100) ** 2), 0.25, 1)[..., None]
+    return _EL_CACHE
+
+def _el_digits(img, txt, k):
+    """Amber 7-segment-ish digits in the indicator (txt like '12', '13'), brightness k."""
+    if not txt or k <= 0: return
+    SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
+    x0 = 450 - 34 * len(txt) + 6; y0 = 274; w, h = 52, 66
+    def dr(d):
+        for i, ch in enumerate(txt):
+            X = x0 + i * 68; s = SEG.get(ch, "")
+            P = {"a": (X, y0, X + w, y0), "b": (X + w, y0, X + w, y0 + h / 2), "c": (X + w, y0 + h / 2, X + w, y0 + h), "d": (X, y0 + h, X + w, y0 + h),
+                 "e": (X, y0 + h / 2, X, y0 + h), "f": (X, y0, X, y0 + h / 2), "g": (X, y0 + h / 2, X + w, y0 + h / 2)}
+            for c in s: d.line(P[c], fill=(255, 150, 40), width=9)
+    add_layer(img, dr, 0.9 * k, blur=1.0); add_layer(img, dr, 0.5 * k, blur=6)
+
+def _el_doors(img, P, t):
+    x0, y0, x1, y1 = EL_DOOR; C = _EL_CACHE
+    op = eio_(P.get("doors", 0.0)); gap = op * (x1 - x0) / 2
+    if op > 0.01:   # behind the doors: an unlit hallway, the far end a red EXIT glow, '13' stencilled on the wall, a tall grey shape
+        def hall(d):
+            d.rectangle((450 - gap, y0, 450 + gap, y1), fill=(8, 7, 8, 255))
+            d.polygon([(450 - gap, y1), (450 + gap, y1), (470, 900), (430, 900)], fill=(20, 16, 16, 255))
+        shapes(img, hall)
+        glow(img, 450, 760, 60, (200, 30, 20), 0.35 * op)
+        fg = P.get("fig", 0.0)
+        if fg > 0:
+            shapes(img, lambda d: (d.ellipse((432, 690, 468, 735), fill=(120, 124, 130, 255)), d.polygon([(424, 735), (476, 735), (484, 905), (416, 905)], fill=(95, 98, 104, 255))), alpha=0.8 * fg, blur=2)
+    for side in (-1, 1):   # two brushed-steel panels
+        a = 450 - gap if side < 0 else 450 + gap
+        px0, px1 = (x0, a) if side < 0 else (a, x1)
+        if px1 - px0 < 2: continue
+        st = C["steel"][y0:y1, int(px0):int(px1)]
+        img[y0:y1, int(px0):int(px1)] = st[..., None] * np.array([1.0, 1.0, 1.05], np.float32) * 0.95
+    shapes(img, lambda d: (d.line((450 - gap, y0, 450 - gap, y1), fill=(14, 14, 16, 255), width=4), d.line((450 + gap, y0, 450 + gap, y1), fill=(14, 14, 16, 255), width=4)))
+    add_layer(img, lambda d: d.rectangle((x0, y0, x1, y0 + 260), fill=(70, 70, 80)), 0.10, blur=40)            # ceiling light sheen on the steel
+
+def _el_dad(img, P, t):
+    """Dad at the left, side-on, cropped at the chest (kid-height camera): long wool coat, jeans, boots, a paper grocery bag in each
+    hand (celery out of the near one). The fluorescent panel rims his coat's front edge so he reads against the wall."""
+    k = P.get("dad", 1.0)
+    if k <= 0: return
+    br = math.sin(t * 1.3) * 3                                                                                  # breathing / bag sway
+    bags = P.get("bags", 1)
+    coat = (40, 38, 46, 255); bag = (150, 112, 70, 255)
+    def body(d):
+        d.polygon([(30, 0), (230, 0), (262, 300), (272, 760), (262, 1250), (40, 1262), (20, 700)], fill=coat)     # coat, front edge curving out at the belly
+        d.polygon([(70, 1250), (150, 1250), (160, 1545), (80, 1545)], fill=(28, 34, 52, 255))                    # near leg (jeans)
+        d.polygon([(160, 1245), (240, 1245), (250, 1530), (172, 1532)], fill=(24, 30, 46, 255))                  # far leg
+        d.rounded_rectangle((60, 1530, 190, 1580), 18, fill=(18, 14, 12, 255)); d.rounded_rectangle((165, 1515, 285, 1560), 18, fill=(16, 12, 10, 255))
+        if not bags:   # an ordinary night: his near arm reaches down and across to hold my hand (EL_HAND)
+            d.polygon([(190, 330), (250, 330), (470, 1200), (420, 1230)], fill=(34, 32, 40, 255))
+            return
+        d.polygon([(190, 330), (250, 330), (280, 930), (230, 940)], fill=(34, 32, 40, 255))                      # near arm (sleeve), down to the bag
+        d.polygon([(205 + br, 960), (385 + br, 950), (395 + br, 1300), (195 + br, 1310)], fill=bag)              # near bag
+        d.polygon([(205 + br, 960), (385 + br, 950), (375 + br, 990), (217 + br, 1000)], fill=(120, 88, 54, 255))
+        d.polygon([(0, 990), (80, 985), (90, 1270), (0, 1280)], fill=(126, 94, 58, 255))                          # far bag (other hand), mostly hidden
+        for i, dx in enumerate((265, 295, 325)): d.line((dx + br, 960, dx - 20 + br + i * 10, 820 - i * 18), fill=(70, 110, 50, 255), width=14)   # celery
+        d.rounded_rectangle((232 + br, 925, 284 + br, 975), 16, fill=(170, 128, 100, 255))                       # fist on the near bag's handle
+        for y in (420, 620): d.ellipse((238, y, 252, y + 14), fill=(20, 20, 24, 255))                            # coat buttons
+    shapes(img, body, alpha=k, blur=1.4)
+    add_layer(img, lambda d: d.line(((230, 0), (262, 300), (272, 760), (262, 1250)), fill=(210, 215, 230), width=5), 0.22 * k, blur=3)   # rim light
+
+def _el_hands(img, P, t, tl):
+    """My hand (mitten-less, coat cuff) raised at the bottom; the grey hand closing round it from the empty right side."""
+    m = eio_(P.get("myhand", 0.0)); g = eio_(P.get("grey", 0.0)); sq = P.get("squeeze", 0.0)
+    pul = 0.0
+    if sq > 0:   # two squeezes on the picture's clock: 0.35 s and 0.75 s shot-local
+        for tp in (0.35, 0.75): pul = max(pul, math.exp(-((tl - tp) / 0.08) ** 2))
+        pul *= sq
+    hx, hy = EL_HAND[0] - 10 * pul, EL_HAND[1] + 220 * (1 - m)
+    if m > 0.02:
+        def h(d):
+            d.polygon([(hx - 140, CH), (hx - 30, hy + 30), (hx + 20, hy + 70), (hx - 60, CH)], fill=(40, 60, 110, 255))   # blue coat sleeve
+            d.rounded_rectangle((hx - 50, hy - 40, hx + 40, hy + 50), 30, fill=(196, 146, 116, 255))
+            for k in range(4): d.rounded_rectangle((hx + 20, hy - 36 + k * 22, hx + 72, hy - 18 + k * 22), 9, fill=(196, 146, 116, 255))   # fingers pointing right
+        shapes(img, h, blur=1.3)
+    if m > 0.02 and not P.get("bags", 1):   # Dad's big warm hand wrapped over mine from the left (his sleeve comes down from the coat)
+        def dh(d):
+            d.rounded_rectangle((hx - 70, hy - 62, hx + 46, hy + 40), 34, fill=(176, 132, 104, 255))
+            d.rounded_rectangle((hx - 92, hy - 20, hx - 40, hy + 30), 20, fill=(176, 132, 104, 255))                    # thumb over the back of my hand
+            for k in range(3): d.line((hx - 30 + k * 26, hy - 56, hx - 26 + k * 26, hy + 30), fill=(150, 108, 84, 255), width=3)
+        shapes(img, dh, blur=1.3)
+        add_layer(img, lambda d: d.arc((hx - 70, hy - 62, hx + 46, hy + 40), 200, 330, fill=(220, 225, 240), width=4), 0.18, blur=2)
+    if g > 0.02:
+        ax = CW + 40 - 260 * g; c = (122, 126, 136, 255)
+        def gh(d):
+            d.polygon([(CW + 60, hy - 260), (CW + 60, hy - 160), (ax + 40, hy + 10), (ax, hy - 60)], fill=c)           # long thin forearm from the right edge
+            d.polygon([(ax - 30, hy - 70), (ax + 50, hy - 80), (ax + 60, hy + 30), (ax - 20, hy + 40)], fill=c)          # palm over mine
+            for k in range(4):                                                                                         # four long fingers wrapping round my hand
+                y = hy - 60 + k * 27 + 4 * pul; ex = hx - 40 - 30 * g
+                d.line(((ax - 10, y), (hx + 10, y + 2), (ex, y + 20), (ex - 16, y + 44)), fill=c, width=24, joint="curve")
+                d.ellipse((hx + 10 - 14, y - 12, hx + 10 + 14, y + 14), fill=c)                                          # knuckle
+        shapes(img, lambda d: gh(d), alpha=g, blur=1.2)
+        add_layer(img, lambda d: [d.line((ax - 10, hy - 70 + k * 27, hx + 10, hy - 68 + k * 27), fill=(200, 210, 230), width=3) for k in range(4)], 0.18 * g, blur=1.5)
+        shapes(img, lambda d: [d.line((hx + 4, hy - 66 + k * 27, hx + 16, hy - 50 + k * 27), fill=(70, 72, 80, 255), width=3) for k in range(4)], alpha=0.8 * g, blur=0.8)   # knuckle creases
+        shapes(img, lambda d: [d.ellipse((hx - 66 - 30 * g, hy - 26 + k * 27, hx - 50 - 30 * g, hy - 12 + k * 27), fill=(60, 58, 52, 255)) for k in range(4)], alpha=0.9 * g, blur=0.8)   # dark nails curling under my palm
+        shapes(img, lambda d: d.polygon([(CW + 60, hy - 160), (ax + 40, hy + 10), (ax + 60, hy + 30), (CW + 60, hy - 120)], fill=(70, 72, 82, 255)), alpha=0.7 * g, blur=3)   # underside shadow
+
+def sc_elevator(P, t):
+    """Reel 81 Thirteen: inside an apartment elevator at night, kid height, facing the steel doors. ONE motivated source: the flickering
+    fluorescent panel in the ceiling (top); the amber floor indicator is the second, tiny key. Dad stands side-on in the left foreground
+    with a paper grocery bag in each hand. Params: floor ('12', '13', '14'...), bags 1 (0 = no groceries: Dad's near arm reaches down and holds my hand), skip 0..1 (the indicator blanks/flickers between floors),
+    flick 0..1 (fluorescent flicker strength), dad 0..1, myhand 0..1, grey 0..1 (the grey hand from the empty right side), squeeze 0..1
+    (two squeezes at 0.35/0.75 s shot-local), doors 0..1 (they open), fig 0..1 (tall grey shape down the dark hall)."""
+    C = _el_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    img = C["s"].copy()
+    _el_doors(img, P, t)
+    fl = P.get("flick", 0.3)
+    # flicker = smooth dips lasting several frames (check_animation flagged single-frame strobes from the old square-wave flicker)
+    nz = 0.5 + 0.5 * math.sin(t * 2.3) * math.sin(t * 5.1 + 1.0)
+    dip = min(1.0, max(0.0, (nz - 0.62) / 0.3)) ** 2
+    lv = 1.0 - fl * 0.5 * dip
+    sk = P.get("skip", 0.0)
+    bl = 0.5 + 0.5 * math.sin(tl * 9.0)                                                   # indicator fades out/in (~1.4 Hz), never a 1-frame blink
+    dk = 1.0 if sk <= 0 else 1.0 - sk * (0.85 * bl)
+    _el_digits(img, P.get("floor", "12"), dk)
+    shapes(img, lambda d: d.ellipse((794 - 13, 560 + 6 * 50 - 13, 794 + 13, 560 + 6 * 50 + 13), fill=(255, 170, 60, 255)), blur=1)   # lit button (14)
+    glow(img, 794, 860, 22, (255, 150, 40), 0.35)
+    add_layer(img, lambda d: d.rectangle((260, 40, 640, 150), fill=(230, 240, 255)), 0.85 * lv, blur=6)        # the fluorescent panel
+    glow(img, 450, 120, 380, (200, 220, 255), 0.22 * lv, sy=0.6)
+    glow(img, 450, 700, 600, (150, 170, 200), 0.08 * lv)
+    _el_dad(img, P, t)
+    _el_hands(img, P, t, tl)
+    particles(img, t, "dust", 40, (200, 150, 700, 900), seed=13, col=(220, 230, 255), s=0.25 * lv)
+    img *= (0.82 + 0.18 * lv)
+    img *= C["v"]
+    return img
+
+SCENES["elevator"] = sc_elevator

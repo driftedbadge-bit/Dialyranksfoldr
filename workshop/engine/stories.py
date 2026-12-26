@@ -2620,4 +2620,29 @@ CARWASH = dict(
              p=dict(hand=1, press=1, spread=0.4, drop=1, brush=-0.4), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6]
+# 81 Thirteen, Part 1 (2026-12-26 06:29 run). Fresh Part 1 in the winning shape (trusted parent's private ritual + the parent VISIBLE in
+# frame with BOTH hands busy + the ritual touch arrives anyway). NEW location: an apartment elevator at night (new scene `elevator`);
+# NEW monster: a long grey hand from the empty side of the car; NEW twist: the elevator stops at the floor the building doesn't have.
+# Dad's ritual: he holds my hand every ride up until the floor light skips from 12 to 14. Hook "other" 83.0 (alts dont-other 85.6 /
+# 84.4, only-knows 81.4): breaks the 9-in-10 dont-other run (dont-other = our weakest hold, 28.6 %).
+EL_KEEP = (300, 250, 600, 700)     # the floor indicator + the top of the doors
+THIRTEEN = dict(
+    slug="81-thirteen", part=1, style="noir", title="Thirteen", series="THIRTEEN, PART 1", amb="elevator", amb_map=True, end=3.0,
+    choice=(("LET GO", "letgo"), ("HOLD ON", "hold")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let go, or hold on. Follow for Part 2.",
+    shots=[
+        dict(scene="elevator", hook="Our building has no 13th floor. Your elevator just stopped there.", card="THERE IS NO 13TH FLOOR", card_y=1150,
+             cam=[1.45, 1.55, 0.5, 0.3], keep=EL_KEEP, sfx=["ding"], p=dict(floor="13", flick=0.7, doors=0.0)),
+        dict(scene="elevator", text="The buttons go twelve, fourteen. Dad says we still pass it.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(floor="12", flick=0.2)),
+        dict(scene="elevator", text="So he holds my hand until the light skips.", cam=[1.3, 1.4, 0.42, 0.66], p=dict(floor="12", myhand=1, bags=0, flick=0.2)),
+        dict(scene="elevator", text="Tonight he had a grocery bag in each hand.", cam=[1.25, 1.35, 0.3, 0.68], p=dict(floor="12", myhand=1, flick=0.2)),
+        dict(scene="elevator", text="Twelve... skipped... and a cold hand closed around mine.", cam=[1.5, 1.65, 0.6, 0.74], flash=True, fx=["shake"],
+             sfx=["squeeze2", "sting"], p=dict(floor="12", skip=1, myhand=1, grey=[0.2, 1.0], squeeze=1, flick=0.5)),
+        dict(scene="elevator", text="Then we stopped. The light said thirteen.", cam=[1.5, 1.6, 0.5, 0.25], sfx=["ding"], p=dict(floor="13", grey=1, myhand=1, flick=0.9)),
+        dict(scene="elevator", say="Don't let go first. It hates that.", voice="dad", cam=[1.3, 1.4, 0.45, 0.68], fx=["red"],
+             p=dict(floor="13", grey=1, myhand=1, squeeze=1, flick=0.6)),
+        dict(scene="elevator", text="The doors opened. Do I let go... or hold on?", cam=[1.45, 1.55, 0.5, 0.3], keep=EL_KEEP, fx=["red"], sfx=["door_open"],
+             p=dict(floor="13", doors=[0.0, 0.45], fig=1, grey=1, myhand=1, flick=0.7), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN]

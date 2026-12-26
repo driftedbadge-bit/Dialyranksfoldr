@@ -1227,3 +1227,16 @@ Windsor attaches the "plan does not include data refresh" note to every force_re
 
 ## ytreplies.py: quota = UNCHECKED (2026-12-26 05:29 run)
 When Windsor's daily YouTube read quota is used up, save the error JSON and feed it to ytreplies.py anyway: it prints "YT REPLIES: UNCHECKED" so the log never claims "all answered". Retry reads (visibility check, comments) at the first run after 08:00 UTC. Observed: upload_video still succeeded while reads were blocked, so try a queued upload once.
+
+## elevator scene + `elevator` bed + `ding` / `squeeze2` (2026-12-26 06:29 run, Reel 81 Thirteen)
+`elevator` = inside an apartment elevator at night, kid-height, facing brushed-steel doors. ONE source: the fluorescent ceiling panel
+(`flick` 0..1 = flicker strength); amber 7-segment floor indicator (`floor` = "12" / "13" / any digits, `skip` 0..1 blanks it on the
+skip). Dad side-on in the left foreground: `bags` 1 = a paper grocery bag in each hand (celery), `bags` 0 = his near arm reaches down
+and his warm hand covers mine. `myhand` 0..1 (my raised hand, bottom), `grey` 0..1 (a long grey hand sliding in from the empty right
+side and wrapping my fingers), `squeeze` 0..1 (two eased pulses at 0.35 / 0.75 s shot-local), `doors` 0..1 (panels part on an unlit
+hall with a red EXIT glow), `fig` 0..1 (tall grey shape down the hall). Good hook framing: cam [1.45, 1.55, 0.5, 0.3] = indicator +
+doors. Sound: SCENE_AMB elevator = 60/120 Hz motor hum + rumble + LOW fluorescent buzz (180-500 Hz; never the 8-12 kHz ballast whine,
+it reads as hiss on phones) + cable whir + CC0 rail creaks, low-passed 2.4 kHz. `ding` = one sine chime (1319 Hz + overtone) + CC0
+bell pitched up at shot-local 0.15 s. `squeeze2` = CC0 cloth + soft low impact on the picture's two squeeze pulses.
+Hook lesson: 9 of the last 10 hooks were dont-other (weakest hold, 28.6 %); hookvariety.py lists them, so pick a 75+ alternate from
+another formula when the streak is long even if dont-other scores a little higher (Thirteen: "other" 83.0 over dont-other 85.6).
