@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """YouTube comment to-do list (the YouTube twin of replies.py).
 
-Usage: python3 engine/ytreplies.py <windsor youtube comment pull .json>
+Usage: python3 engine/ytreplies.py <windsor youtube comment pull .json> [action_history.json]
+  (optional 2nd file = Windsor get_action_history connector=youtube; its successful
+   reply_to_comment comment ids count as answered, which catches replies logged by handle)
 Fields expected: comment_id, comment_text, comment_author, comment_published_at, comment_video_id.
 
 A comment counts as answered when its comment_id appears anywhere in log.md
@@ -17,7 +19,41 @@ LOG = os.path.join(HERE, "..", "log.md")
 OWN = {"@dailyranks", "@daily ranks", "daily ranks"}
 
 
-def main(path):
+# vote filler: "Hide bro", "HIDE BROOO", "run lol" all count as the bare option
+FILLER = re.compile(r"^(?:bro+|bruh+|lol+|lmao+|now|pls|please|fr|tho)$", re.I)
+
+
+def answered_by_name(author, published, log):
+    """Before 2026-12-23 YouTube replies were logged by handle, not comment id
+    ("YT: Alica-z3l9w x4 ...", "@RigoMonzon-i9z ... -> replied"). Count a comment as
+    answered when its handle sits on a YouTube reply line of a run dated on/after it."""
+    h = author.lstrip("@").strip()
+    if len(h) < 4:
+        return False
+    day = published[:10]
+    cur = ""  # run date: the last date seen on this or an earlier line (run headers carry it)
+    for line in log.splitlines():
+        m = re.search(r"(20\d\d-\d\d-\d\d)", line)
+        if m:
+            cur = m.group(1)
+        if h in line and re.search(r"YT|YouTube", line) and re.search(r"repl", line, re.I) and cur >= day:
+            return True
+    return False
+
+
+def history_ids(path):
+    """comment ids we already replied to, from a Windsor get_action_history pull (youtube)."""
+    try:
+        import json as _j
+        d = _j.load(open(path))
+    except Exception:
+        return set()
+    return {(e.get("params") or {}).get("comment_id") for e in d.get("result", [])
+            if e.get("action") == "reply_to_comment" and e.get("succeeded")} - {None}
+
+
+def main(path, hist=None):
+    done = history_ids(hist) if hist else set()
     raw = json.load(open(path))
     rows = raw.get("data", raw if isinstance(raw, list) else [])
     log = open(LOG).read() if os.path.exists(LOG) else ""
@@ -28,10 +64,12 @@ def main(path):
         text = (r.get("comment_text") or "").strip()
         if author.lower() in OWN:
             continue
-        words = re.findall(r"[A-Za-z']+", text)
+        words = [w for w in re.findall(r"[A-Za-z']+", text) if not FILLER.match(w)]
         if 1 <= len(words) <= 3:
             votes[r.get("comment_video_id")][" ".join(words).upper()] += 1
-        if cid and cid[:12] in log:
+        if cid and (cid[:12] in log or cid in done):
+            continue
+        if answered_by_name(author, r.get("comment_published_at") or "", log):
             continue
         todo.append(r)
     for r in todo:
@@ -44,6 +82,6 @@ def main(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)
