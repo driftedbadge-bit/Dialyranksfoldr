@@ -1276,3 +1276,6 @@ When log.md has no first-comment / YouTube-title draft on a line naming the vide
 - Lesson (hook framing): a detail at the canvas' right edge (x > 790) is outside a 1.3x hook camera; keep frame-1 proof inside
   x 110-790. Shadows need a LIT surface to read: the warm pool where they fall (glow 0.30) is what makes them visible.
 - Lesson (POV arms): long straight sleeves read as red bars when film2's detail beats zoom in; thinner sleeves + elbow crease + cuff.
+
+## run.py setup lint (2026-12-26 13:29 run)
+DRY now prints `LINT: setup is N words ... aim <= 18` for a Part 1 when the lines between the hook and the first turn (a line starting Tonight / This year / This time / Last night / Then / But, or a flash shot) run over 18 words (~6 s). pace.py's LEAKY Reels (Car Wash, Last Stall) lose people at 3-8 s, which is the backstory. Push Off P1 trimmed 22 -> 16 setup words (77 -> 71 total), 36.7 -> 34.7 s. A heuristic, not a stop: Still On? P1 (a top-3 Reel) had 19.

@@ -120,6 +120,16 @@ for S in STORIES:
         for _t in _said_times(" ".join(sh.get(k) or "" for k in ("hook", "text", "say"))):
             if _t != _clk.lstrip("0") and not (_t.endswith(":00") and _t.split(":")[0] == _clk.split(":")[0].lstrip("0")):
                 lint.append("shot %d says %s but its clock shows %s" % (i, _t, _clk))
+    # 2026-12-26 13:29 UTC: setup lint. pace.py marks fresh Part 1s LEAKY (Car Wash, Last Stall: avg watch <= 0.8x) when the body
+    # loses people at 3-8 s, which is where the backstory lines sit. Count the words between the hook and the first turn
+    # (a line starting Tonight / This year / Last night / Then / But, or a flash shot); over 18 words (~6 s) = LEAKY risk.
+    if int(S.get("part", 1)) == 1:
+        _sw = 0
+        for sh in sh_[1:]:
+            _t = (sh.get("text") or sh.get("say") or "").strip()
+            if sh.get("flash") or _re.match(r"^(tonight|this year|this time|last night|then|but)\b", _t.lower()): break
+            _sw += len(_t.split())
+        if _sw > 18: lint.append("setup is %d words (~%.1f s) before the first turn; LEAKY Reels lose people at 3-8 s, aim <= 18" % (_sw, _sw / 2.9))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

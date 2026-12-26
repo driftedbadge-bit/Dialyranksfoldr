@@ -2693,8 +2693,8 @@ RINK = dict(
     shots=[
         dict(scene="rink", hook="Only Dad steadies your back. He has both your hands, so who's pushing?", card="DAD HAS BOTH YOUR HANDS", card_y=600,
              cam=[1.3, 1.38, 0.5, 0.8], keep=RK_KEEP, sfx=["shoulder_sq"], p=dict(grey=1, shadow2=1)),
-        dict(scene="rink", text="Every winter, Dad skates backwards and pulls me by both mittens.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(spd=1.0)),
-        dict(scene="rink", text="If I wobble, one hand lets go and steadies my back.", cam=[1.15, 1.25, 0.6, 0.7], p=dict(onehand=[0.0, 1.0])),
+        dict(scene="rink", text="Dad skates backwards, pulling me by both mittens.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(spd=1.0)),
+        dict(scene="rink", text="If I wobble, one hand steadies my back.", cam=[1.15, 1.25, 0.6, 0.7], p=dict(onehand=[0.0, 1.0])),
         dict(scene="rink", text="Tonight I wobbled... and both his hands stayed on mine.", cam=[1.45, 1.55, 0.5, 0.8], p=dict(onehand=0)),
         dict(scene="rink", text="Then something pressed between my shoulders... and pushed.", cam=[1.35, 1.5, 0.32, 0.82], flash=True, fx=["shake"],
              sfx=["shoulder_sq", "sting"], p=dict(grey=[0.2, 1.0], push=[0.0, 1.0], spd=1.8)),

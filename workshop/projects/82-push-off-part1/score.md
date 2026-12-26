@@ -25,8 +25,8 @@ Voice DRY: 8 lines, 77 words (est ~37 s + 3 s end).
 
 ## Shots
 1. HOOK: Dad's gloves on both my mittens + grey fingers over my shoulder (+ shadows). shoulder_sq.
-2. "Every winter, Dad skates backwards and pulls me by both mittens." wide.
-3. "If I wobble, one hand lets go and steadies my back." Dad's arm eases round my side.
+2. "Dad skates backwards, pulling me by both mittens." wide. (13:29 trim: setup 22 -> 16 words, 36.7 -> 34.7 s)
+3. "If I wobble, one hand steadies my back." Dad's arm eases round my side.
 4. "Tonight I wobbled... and both his hands stayed on mine." close on the gloves.
 5. "Then something pressed between my shoulders... and pushed." FLASH + shake, grey fingers in, push jolt, faster glide.
 6. "Two shadows on the ice. Mine... and a tall one." camera on the shadows.
