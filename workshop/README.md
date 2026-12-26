@@ -1282,3 +1282,20 @@ DRY now prints `LINT: setup is N words ... aim <= 18` for a Part 1 when the line
 
 ## sledpath Part 8: porch in the off view + door / plight / nodad / rmimic (2026-12-26 15:29 run, Still On? Part 8)
 The off=1 view (you in the snow, sled ahead) now draws `_sl_porch`, so porch/gma/gwave work there too. New params: `door` (0..1 Grandma's front door opens on warm hall light with a spill glow), `plight` (1..0 windows, porch bulb and door spill fade to dark), `nodad` (Dad + tow rope not drawn = he went inside), `rmimic` (0..1 the rider's turned face warms into YOURS: skin, pink cheek, blue hat + pompom, white eyes with brown irises; needs rturn >= 0.5). Hook card lesson: with the off view the sled face sits at y ~0.5, so card_y 900 covers it; use card_y ~1480 (over the boots).
+
+## wheel scene + wheel bed (2026-12-26 17:29 run, Reel 83 Guess Who)
+- New noir scene `wheel`: an open Ferris wheel car stopped at the top of a winter fair, seen from just in front (chairlift's pivot
+  model: the car is an RGBA layer rocked about WL_PIV, with a stop-jolt pendulum when top=1). ONE source = firework bursts high
+  right on noir._ff_fw's burst clock, colour-keying our faces; fair bulbs far below give a warm under-rim. Tall background
+  (CH + WL_EXTRA) is cropped by `rise` (the fair slides down as we climb) and `drop` (camera tilts down past the car's underside
+  to long grey arms rising out of the dark, fingers over the tub's lip). Other params: point (Mom's BOTH mittens up, anticipation
+  dip + overshoot), mhands (Mom's mittens over my eyes = the ritual), grey (grey forearms hook over the seat back from BEHIND and
+  come down to my temples; fingers slide across my eyes one at a time), fw, lamp.
+- WL_FW_PHASE = 0.6 s shifts the burst clock so frame 1 and the 1.5 s thumbnail sit inside a bloom; sound.py's `wheel` bed
+  subtracts the same phase, so booms still land on the flash frames. Reuse this pattern (one clock, shared by picture + bed) for
+  any scene with a periodic light event.
+- New `wheel` ambience bed: gusting open-air wind (< 350 Hz), far fair murmur (250-800 Hz swells), CC0 creaks on the car's rock,
+  firework booms (55-160 Hz thump + 150-700 Hz harmonics for phones) + crackle tails, low-passed at 3.8 kHz.
+- Lessons: forearms that go straight UP over a head read as bunny ears; they must hook over an edge and come back DOWN to the
+  target. Pointing hands need x <= ~730 to stay inside a 1.3x hook crop. Long straight grey limbs from the bottom read as stilts:
+  thinner, darker, a knobbly elbow, fingers gripping something, and fade them into the dark.

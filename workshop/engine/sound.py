@@ -342,6 +342,30 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 L = int(2.5 * SR); sw = np.sin(np.pi * np.arange(L) / L) ** 2
                 addo(_bq(rng.standard_normal(L), "bandpass", [300, 900]) * sw, c0 + rng.uniform(-0.8, 0.8), 0.018)
             o[:] = _bq(o, "lowpass", 3500)
+        elif kind == "wheel":   # (2026-12-26 17:29, Reel 83 Guess Who) an open Ferris wheel car at the top, winter fair below: high
+            # open-air wind (low body < 350 Hz in slow gusts), the fair far below as a muffled crowd/ride murmur (band 250-800 Hz swells),
+            # the car's pin creaking on the picture's rock (kenney CC0 creak, band 200-1400 Hz, ~every 3.5 s), and the fireworks ON
+            # noir._ff_fw's burst clock (the same one that lights our faces): open-air booms (low thump 55-160 Hz + band 150-700 Hz
+            # harmonics so phones play them) + crackle tails (1.2-3.5 kHz, quiet). Low-passed at 3.8 kHz: no hiss block.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 1.3 * np.sin(2 * np.pi * 0.017 * t)), 0, 1)
+            o += _bq(rng.standard_normal(n), "lowpass", 350) * (0.45 + 0.55 * gust) * 0.16
+            o += _bq(rng.standard_normal(n), "bandpass", [250, 800]) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t)) * 0.035
+            for k in range(int(total / 3.5)):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -3)[:int(0.7 * SR)], "bandpass", [200, 1400]), 1.2 + k * 3.5 + rng.uniform(-0.4, 0.4), 0.020)
+            k = 0
+            while k * 1.1 < total:
+                t0 = k * 1.1 + 0.37 * ((k * 7) % 3) + 0.04 - 0.6     # noir.WL_FW_PHASE
+                if t0 < 0: k += 1; continue
+                tt, e = env(0.9, 0.003, 5)
+                bm = np.sin(2 * np.pi * (55 + 25 * rng.random()) * tt) * e
+                addo(bm * 0.13, t0, 1.0); addo(_bq(np.tanh(bm * 4) * e, "bandpass", [150, 700]), t0, 0.045)
+                if k % 2 == 1:
+                    for c in range(int(rng.integers(5, 12))):
+                        ct, ce = env(0.02, 0.0005, 200)
+                        addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3500]), t0 + 0.3 + rng.uniform(0, 0.7), 0.04)
+                k += 1
+            o[:] = _bq(o, "lowpass", 3800)
         elif kind == "carwash":  # (2026-12-25 23:29, Reel 80 Car Wash) inside a car in a tunnel car wash: heard THROUGH the glass, so
             # everything is low-passed: conveyor/drive rumble (< 160 Hz), the spray as band-limited noise 400-2200 Hz pulsing slowly as the
             # jets pass, the brush drum whirring = 200-1200 Hz noise amplitude-modulated at ~6 Hz (strands slapping) on a slow swell

@@ -35,5 +35,5 @@ Voice DRY: 8 lines, 69 words, est 37.0 s incl. end card, nothing spelled out, Fe
 
 First comment draft (fccheck PASS): "Mom's still pointing at the sky and she hasn't noticed a thing. Weird part? The fireworks ended at 9:58 and the cold hands haven't moved, but they smell like her lotion. Say Mom or pull them off? Drop one word. Part 2 goes with whatever wins."
 YouTube title: "Don't guess. Mom's pointing, but someone's covering your eyes #shorts"
-TODO (18:29-20:29 runs): build noir `wheel` scene + `wheel` ambience bed, stills, render when the backlog drops under 2.
+DONE 17:29 run: noir `wheel` scene + `wheel` bed built (README), stills checked (pointing x moved in to stay inside the hook crop; shot 7 drop now animates 0->1 at cam 1.0 so faces stay in frame), rendered.
 directed: yes (score)

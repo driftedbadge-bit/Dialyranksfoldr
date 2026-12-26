@@ -12281,3 +12281,224 @@ def sc_rink(P, t):
     return img
 
 SCENES["rink"] = sc_rink
+
+
+# ------------------------------------------------------------------ wheel (2026-12-26 17:29 run, Reel 83 "Guess Who")
+# A Ferris wheel gondola at a winter fair, seen from just in front of the open car, stopped at the very top. ONE motivated source:
+# firework bursts high to the upper right (colour-cycling key on our faces, on noir._ff_fw's burst clock so sound.py's `wheel` bed
+# booms land on the same frames); the fair's warm bulbs far below give only a faint under-rim. Depth: FG lap bar + tub front, MG
+# me (left, blue puffer + blue hat) and Mom (right, cream knit hat, green coat), BG the lit spokes dropping to the fair grid + town.
+# Params: top (1 = at the top; the stop jolt = damped pendulum from the shot start), rise (0..1 car climbing: the fair slides down),
+# point (0..1 Mom's BOTH mittens rise to point at the fireworks, with an anticipation dip), mhands (0..1 Mom's mittens over my eyes =
+# the ritual), grey (0..1 two long grey hands over my eyes from behind the seat back, fingers sliding in one at a time), fw (firework
+# level), drop (0..1 camera tilts down past the car: its underside + long grey arms rising out of the dark drop), lamp.
+WL_PIV = (450, 20)
+WL_FW_PHASE = 0.6     # sound.py `wheel` subtracts the same phase from its boom times
+_WL_CACHE = {}
+WL_EXTRA = 900          # tall background: rise shift (350) + drop tilt (550)
+
+def _wl_static():
+    if "s" in _WL_CACHE: return _WL_CACHE
+    H = CH + WL_EXTRA
+    y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+    top, bot = np.array((6, 6, 18), np.float32) / 255, np.array((26, 16, 22), np.float32) / 255
+    img = np.broadcast_to(top + (bot - top) * np.clip(y * 1.6, 0, 1), (H, CW, 3)).copy()
+    rng = np.random.default_rng(831)
+    lay = Image.new("RGBA", (CW, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    hz = 1180                                                                                             # town horizon (tall coords)
+    d.rectangle((0, hz, CW, H), fill=(14, 12, 18, 255))
+    for k in range(40):                                                                                   # town rooftops on the horizon
+        x = k * 24; hgt = 20 + (k * 37) % 60
+        d.rectangle((x, hz - hgt, x + 22, hz), fill=(12, 10, 16, 255))
+    hub = (450, H + 260)
+    for j in range(13):                                                                                   # wheel spokes from the hub up
+        an = math.radians(-60 + j * 10)
+        ex, ey = hub[0] + math.sin(an) * 1900, hub[1] - math.cos(an) * 1900
+        d.line((hub[0], hub[1], ex, ey), fill=(40, 36, 44, 255), width=9)
+    d.arc((hub[0] - 1700, hub[1] - 1700, hub[0] + 1700, hub[1] + 1700), 235, 305, fill=(46, 40, 48, 255), width=14)   # the rim
+    for k in range(14):                                                                                   # fair tents far below
+        x = 30 + k * 64; ty = 1700 + (k * 29) % 120
+        d.polygon([(x, ty), (x - 40, ty + 60), (x + 40, ty + 60)], fill=(60, 24, 30, 255) if k % 2 else (28, 40, 60, 255))
+        d.rectangle((x - 36, ty + 60, x + 36, ty + 110), fill=(22, 18, 24, 255))
+    _WL_CACHE["lay"] = lay
+    a = np.asarray(lay, np.float32) / 255
+    a = cv2.GaussianBlur(a, (0, 0), 1.6); m = a[..., 3:4]
+    img = img * (1 - m) + a[..., :3] * m
+    # bulbs: along the spokes + the rim (warm), strings over the fair, town windows
+    def gl(x, yy, r, col, s):
+        x0, x1 = int(max(0, x - 3 * r)), int(min(CW, x + 3 * r)); y0, y1 = int(max(0, yy - 3 * r)), int(min(H, yy + 3 * r))
+        if x1 <= x0 or y1 <= y0: return
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        img[y0:y1, x0:x1] += np.exp(-(((X - x) / r) ** 2 + ((Y - yy) / r) ** 2))[..., None] * (np.array(col, np.float32) / 255 * s)
+    for j in range(13):
+        an = math.radians(-60 + j * 10)
+        for u in np.arange(0.62, 0.99, 0.035):
+            x, yy = hub[0] + math.sin(an) * 1900 * u, hub[1] - math.cos(an) * 1900 * u
+            if 0 <= x < CW and 0 <= yy < H: gl(x, yy, 3.2, (255, 190, 110), 0.9); gl(x, yy, 12, (255, 150, 70), 0.10)
+    for k in range(60):
+        x = rng.uniform(0, CW); yy = rng.uniform(1640, 1900)
+        gl(x, yy, 2.6, [(255, 200, 120), (255, 120, 120), (140, 200, 255)][k % 3], 0.8)
+    for k in range(70):
+        gl(rng.uniform(0, CW), rng.uniform(hz - 70, hz + 200), 1.6, (255, 210, 150), rng.uniform(0.3, 0.7))
+    for k in range(50): gl(rng.uniform(0, CW), rng.uniform(0, 700), rng.uniform(0.8, 1.4), (200, 210, 255), rng.uniform(0.2, 0.5))
+    img += np.clip((np.linspace(0, 1, H, dtype=np.float32)[:, None, None] - 0.62) * 0.35, 0, None) * (np.array((255, 150, 80), np.float32) / 255)  # fair glow haze
+    _WL_CACHE["s"] = img
+    yv, xv = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _WL_CACHE["v"] = np.clip(1.05 - (((xv - 460) / 900) ** 2 + ((yv - 780) / 1150) ** 2), 0.35, 1)[..., None]
+    return _WL_CACHE
+
+def _wl_angle(P, t, tl):
+    a = 0.7 * math.sin(t * 0.9)                                                                           # the car rocks on its pin
+    if P.get("top", 0.0) > 0.5 and P.get("rise", 1.0) >= 0.99 and not P.get("_still"):
+        a += 4.5 * math.exp(-tl * 0.6) * math.sin(tl * 2.3 + 0.2)                                          # stop jolt
+    return a
+
+def _wl_car(P, t, tl, fc, fl):
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    br = math.sin(t * 2 * math.pi / 3.2)
+    red, red_d, steel = (150, 34, 40, 255), (90, 18, 24, 255), (60, 60, 70, 255)
+    pt = eio_(P.get("point", 0.0)); mh = eio_(P.get("mhands", 0.0)); g = eio_(P.get("grey", 0.0))
+    # hanger rods from the pin + canopy bar
+    for x in (180, 720): d.line((450, 20, x, 560), fill=steel, width=12)
+    d.ellipse((424, 0, 476, 46), fill=(70, 70, 80, 255))
+    # seat back (painted metal, chipped, riveted)
+    d.rounded_rectangle((160, 560, 740, 930), 60, fill=red)
+    d.rounded_rectangle((176, 576, 724, 610), 16, fill=(176, 50, 54, 255))                                 # rolled top edge
+    for x in range(200, 720, 64): d.ellipse((x - 5, 590, x + 5, 600), fill=(60, 14, 18, 255))              # rivets
+    for (cx, cy, r) in ((220, 680, 14), (700, 760, 10), (240, 860, 9), (660, 640, 8)): d.ellipse((cx - r, cy - r * 0.7, cx + r, cy + r * 0.7), fill=(70, 66, 70, 255))  # chipped paint
+    # the grey arms from behind the seat back: they hook over the rolled top edge on both sides of my head and come DOWN to my
+    # temples (drawn before me, so my hat and face overlap them); a dark contact shadow where each one bends over the metal
+    if g > 0.02:
+        gr, gd = (122, 126, 134, 255), (24, 26, 32, 255)
+        for side in (-1, 1):
+            ox = 370 + side * 190
+            pts = ((ox, 600), (ox - side * 30, 578), (370 + side * 112, 584), (370 + side * 92, 640), (370 + side * 82, 700))   # lies ALONG the edge, then bends down
+            d.rounded_rectangle((min(ox, 370 + side * 112) - 20, 588, max(ox, 370 + side * 112) + 20, 612), 12, fill=(70, 14, 20, 255))   # contact shadow on the edge
+            d.line(pts, fill=gd, width=50, joint="curve"); d.line(pts, fill=gr, width=39, joint="curve")
+            d.ellipse((370 + side * 112 - 22, 562, 370 + side * 112 + 22, 604), fill=(104, 108, 116, 255))   # knobbly wrist bone where it bends
+            d.line((370 + side * 100 - 10, 650, 370 + side * 100 + 10, 654), fill=(90, 94, 100, 255), width=4)   # crease
+    # me (left)
+    hx, hy = 370, 735 + br * 1.5
+    d.rounded_rectangle((268, 810 + br, 472, 1010), 60, fill=(40, 92, 150, 255))
+    d.line((370, 820, 370, 1000), fill=(28, 68, 116, 255), width=5)
+    d.ellipse((hx - 62, hy - 70, hx + 62, hy + 74), fill=(176, 134, 110, 255))
+    d.chord((hx - 70, hy - 108, hx + 70, hy + 6), 180, 360, fill=(40, 92, 150, 255))                       # blue hat
+    d.ellipse((hx - 22, hy - 140, hx + 22, hy - 96), fill=(220, 222, 230, 255))                             # pompom
+    d.ellipse((hx - 46, hy + 34, hx - 22, hy + 50), fill=(200, 120, 110, 255)); d.ellipse((hx + 22, hy + 34, hx + 46, hy + 50), fill=(200, 120, 110, 255))  # cold cheeks
+    ey = hy + 2
+    if g < 0.5 and mh < 0.5:
+        d.ellipse((hx - 38, ey, hx - 12, ey + 18), fill=(232, 232, 228, 255)); d.ellipse((hx + 12, ey, hx + 38, ey + 18), fill=(232, 232, 228, 255))
+        lk = -4 if pt > 0.3 else 0
+        d.ellipse((hx - 28, ey + 4 + lk, hx - 16, ey + 16 + lk), fill=(60, 40, 24, 255)); d.ellipse((hx + 22, ey + 4 + lk, hx + 34, ey + 16 + lk), fill=(60, 40, 24, 255))
+    mo = 8 if g > 0.5 else 3
+    d.ellipse((hx - 10, hy + 42, hx + 10, hy + 42 + mo * 2), fill=(60, 22, 26, 255))                       # mouth (open when the grey hands close)
+    # Mom (right): green coat, cream knit hat, dark hair; head turned up to the fireworks when pointing
+    mx, my = 592 + 6 * pt - 40 * mh, 712 + br * 2 - 14 * pt + 10 * mh
+    d.rounded_rectangle((492 - 30 * mh, 790 + br * 2, 708, 1010), 64, fill=(46, 84, 70, 255))
+    d.ellipse((mx - 70, my - 40, mx + 76, my + 120), fill=(48, 30, 24, 255))                                # hair behind
+    d.ellipse((mx - 62, my - 72, mx + 62, my + 76), fill=(190, 146, 120, 255))
+    d.chord((mx - 70, my - 112, mx + 70, my + 4), 180, 360, fill=(226, 214, 190, 255))                      # cream knit hat
+    for k in range(-3, 4): d.line((mx + k * 18, my - 100, mx + k * 18, my - 40), fill=(200, 188, 166, 255), width=3)
+    ey = my - 2; up = -7 * pt
+    d.ellipse((mx - 40, ey, mx - 14, ey + 18), fill=(234, 232, 228, 255)); d.ellipse((mx + 12, ey, mx + 38, ey + 18), fill=(234, 232, 228, 255))
+    d.ellipse((mx - 28 + 6 * pt, ey + 4 + up, mx - 16 + 6 * pt, ey + 16 + up), fill=(50, 34, 22, 255)); d.ellipse((mx + 24 + 6 * pt, ey + 4 + up, mx + 36 + 6 * pt, ey + 16 + up), fill=(50, 34, 22, 255))
+    d.arc((mx - 22, my + 30, mx + 22, my + 60), 20, 160, fill=(120, 50, 50, 255), width=5)                  # smile
+    # Mom's arms: rest on the bar / BOTH up pointing / both over my eyes
+    dip = -0.10 * math.sin(math.pi * min(1.0, pt * 1.6)) if 0 < pt < 0.62 else 0.0                       # anticipation dip
+    p2 = max(0.0, min(1.06, pt + dip + 0.06 * math.sin(math.pi * pt)))                                    # overshoot, settle
+    mit = (190, 50, 50, 255)
+    for j, (shx, shy, rx, ry, ux, uy, cx_) in enumerate(((520, 840, 560, 960, 650, 500, 338), (676, 840, 640, 960, 724, 540, 402))):
+        if mh > 0.02:
+            hx2, hy2 = rx + (cx_ - rx) * mh, ry + (hy + 10 - ry) * mh
+        else:
+            hx2, hy2 = rx + (ux - rx) * p2, ry + (uy - ry) * p2
+        elx, ely = (shx + hx2) / 2 + 40 * (1 - mh) * (1 if j else 0.4), (shy + hy2) / 2 + 40
+        d.line((shx, shy, elx, ely, hx2, hy2), fill=(30, 60, 50, 255), width=48, joint="curve")
+        d.line((shx, shy, elx, ely, hx2, hy2), fill=(46, 84, 70, 255), width=38, joint="curve")
+        d.rounded_rectangle((hx2 - 34, hy2 - 30, hx2 + 34, hy2 + 30), 24, fill=mit)
+        if mh < 0.02 and p2 > 0.6: d.rounded_rectangle((hx2 + 14, hy2 - 52, hx2 + 34, hy2 - 16), 9, fill=mit)   # mitten thumb/finger aimed up
+    # the grey hands over my eyes: palms at my temples, long fingers sliding across, one at a time
+    if g > 0.02:
+        gr, gd, nail = (126, 130, 138, 255), (24, 26, 32, 255), (60, 56, 52, 255)
+        for side in (-1, 1):
+            px, py = hx + side * 72, hy - 6
+            d.ellipse((px - 34, py - 40, px + 34, py + 40), fill=gd); d.ellipse((px - 28, py - 34, px + 28, py + 34), fill=gr)
+            for k in range(4):
+                f = max(0.0, min(1.0, g * 4.2 - k * 0.8))
+                if f <= 0: continue
+                fy = py - 20 + k * 15; L = (96 + 14 * (k in (1, 2))) * f
+                tx = px - side * L
+                d.line((px, fy, (px + tx) / 2, fy - 4, tx, fy + 2), fill=gd, width=19, joint="curve")
+                d.line((px, fy, (px + tx) / 2, fy - 4, tx, fy + 2), fill=gr, width=13, joint="curve")
+                d.ellipse((tx - 8, fy - 5, tx + 8, fy + 9), fill=nail)
+    # lap bar + the tub front (FG)
+    d.rounded_rectangle((170, 1000, 730, 1300), 40, fill=red_d)
+    d.rounded_rectangle((186, 1012, 714, 1040), 12, fill=red)
+    for x in range(210, 700, 70): d.ellipse((x - 5, 1022, x + 5, 1032), fill=(50, 12, 16, 255))
+    d.line((150, 975, 750, 975), fill=(30, 30, 38, 255), width=22); d.line((150, 969, 750, 969), fill=(110, 110, 120, 255), width=6)
+    d.rounded_rectangle((300, 948, 356, 998), 18, fill=(40, 92, 150, 255)); d.rounded_rectangle((392, 948, 448, 998), 18, fill=(40, 92, 150, 255))   # my mittens on the bar
+    d.line((180, 1300, 720, 1300), fill=(30, 30, 38, 255), width=10)
+    return lay
+
+def sc_wheel(P, t):
+    C = _wl_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0); fwk = P.get("fw", 1.0)
+    r = max(eio_(P.get("rise", 1.0)), 1.0 if P.get("top", 0) > 0.5 else 0.0)
+    dr = eio_(P.get("drop", 0.0))
+    y0 = int(350 * (1 - r) + 550 * dr)
+    img = C["s"][y0:y0 + CH].copy()
+    tf = t + WL_FW_PHASE                                                                                  # burst clock, shifted so frame 1 + the 1.5 s thumbnail sit in a bloom
+    fc, fl = _ff_fw(tf); fl = (0.25 + 0.75 * fl) * fwk
+    # the bursts, high to the upper right, with falling sparks
+    hues = [(255, 120, 90), (120, 200, 255), (255, 210, 110), (200, 120, 255), (120, 255, 170), (255, 150, 200)]
+    for k in range(int(tf / 1.1) - 2, int(tf / 1.1) + 1):
+        if k < 0 or fwk < 0.02: continue
+        t0 = k * 1.1 + 0.37 * ((k * 7) % 3); dt = tf - t0
+        if dt < 0 or dt > 1.8: continue
+        bx, by = 560 + (k * 53) % 220, 150 + (k * 31) % 200 + 300 * dr
+        hue = hues[k % 6]; R = 30 + 120 * (1 - math.exp(-dt / 0.3)); fade = math.exp(-dt / 0.55) * fwk
+        for j in range(16):
+            an = j * math.pi / 8
+            glow(img, bx + R * math.cos(an), by + R * math.sin(an) + 30 * dt * dt, 4.5, hue, 1.2 * fade)
+            glow(img, bx + R * 0.7 * math.cos(an), by + R * 0.7 * math.sin(an) + 22 * dt * dt, 2.5, hue, 0.6 * fade)
+        glow(img, bx, by, R, hue, 0.18 * fade)
+    glow(img, 760, 200 + 300 * dr, 420, tuple(int(c) for c in fc), 0.16 * fl)                              # the sky wash
+    # the car
+    lay = np.asarray(_wl_car(P, t, tl, fc, fl), np.float32) / 255
+    M = cv2.getRotationMatrix2D(WL_PIV, _wl_angle(P, t, tl), 1.0)
+    M[1, 2] -= 560 * dr
+    lay = cv2.warpAffine(lay, M, (CW, CH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+    lay = cv2.GaussianBlur(lay, (0, 0), 1.2)
+    m = lay[..., 3:4]
+    xr = np.linspace(0, 1, CW, dtype=np.float32)[None, :, None]; yr = np.linspace(0, 1, CH, dtype=np.float32)[:, None, None]
+    key = (np.array(fc, np.float32) / 255) * (0.25 + 0.55 * xr) * (1.1 - 0.5 * yr) * fl * 1.3
+    light = (0.52 + 0.14 * xr) * lamp + key * lamp
+    light = light + np.array((0.10, 0.05, 0.02), np.float32) * yr                                          # fair bulbs: warm from below
+    img[:] = img * (1 - m) + lay[..., :3] * light * m
+    # long grey arms rising out of the drop to the back of the car (the camera tilted down)
+    if dr > 0.05 and P.get("grey", 0) > 0.5:
+        cb = 1300 - 560 * dr
+        def arms(dd):
+            for (bx, kx, tx) in ((120, 40, 250), (560, 690, 520)):
+                ky = (CH + cb) / 2 + 80
+                for w, c in ((40, (16, 18, 22, 255)), (30, (84, 88, 96, 255))):
+                    dd.line((bx, CH + 40, kx, ky, tx, cb + 24), fill=c, width=w, joint="curve")
+                dd.ellipse((kx - 20, ky - 22, kx + 20, ky + 22), fill=(70, 74, 80, 255))                   # knobbly elbow
+                for j in range(4):                                                                         # fingers curled over the tub's bottom lip
+                    fx = tx - 36 + j * 24
+                    dd.line((tx, cb + 24, fx, cb - 6, fx + 4, cb - 26), fill=(16, 18, 22, 255), width=16, joint="curve")
+                    dd.line((tx, cb + 24, fx, cb - 6, fx + 4, cb - 26), fill=(92, 96, 104, 255), width=10, joint="curve")
+        shapes(img, arms, alpha=dr, blur=1.8)
+        yr2 = np.clip((np.arange(CH, dtype=np.float32) - (cb + 200)) / 500, 0, 1)[:, None, None]
+        img *= 1 - 0.55 * yr2 * dr                                                                         # the drop falls into the dark
+    # breath puffs from both of us, snow, haze
+    for (bx_, by_, ph) in ((372, 790 - 560 * dr, 0.0), (594, 770 - 560 * dr, 1.4)):
+        b = (t * 0.6 + ph) % 1.0
+        if b < 0.55: glow(img, bx_ + 40 * b, by_ - 50 * b, 14 + 40 * b, (200, 210, 230), 0.13 * math.sin(b / 0.55 * math.pi))
+    particles(img, t, "snow", 30, (0, 0, CW, CH), seed=832, col=(220, 225, 255), s=0.30)
+    fog(img, t, 0.04, col=(110, 90, 120), speed=5)                                                          # firework smoke drift
+    img *= C["v"]
+    return img
+
+SCENES["wheel"] = sc_wheel
