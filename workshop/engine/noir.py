@@ -12637,7 +12637,9 @@ def _ct_cart(img, P, t, tl):
     shapes(img, rack, blur=1.0)
     gl = eio_(P.get("glint", 0.0))
     if gl > 0.02:
-        for ex in (382, 436): glow(img, ex + sh, 1540, 9, (230, 230, 210), 0.9 * gl); glow(img, ex + sh, 1540, 22, (200, 200, 190), 0.25 * gl)
+        # a faint grey brow/cheek shape catches the lamp under the rack, so the eyes read as a FACE at phone size (r 9 -> 12)
+        add_layer(img, lambda d: d.arc((340 + sh, 1500, 478 + sh, 1600), 200, 340, fill=(120, 124, 128), width=5), 0.55 * gl, blur=2.0)
+        for ex in (382, 436): glow(img, ex + sh, 1540, 12, (235, 235, 215), 1.0 * gl, sy=0.6); glow(img, ex + sh, 1540, 26, (200, 200, 190), 0.28 * gl)
     def seat(d):
         for i in range(12):                                                                                 # seat flap wires (vertical)
             x = 110 + i * 62

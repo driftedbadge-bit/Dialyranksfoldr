@@ -48,3 +48,5 @@ YouTube title: "Only Mom says blast off. Something under the cart said it #short
 - PARTLY DONE 22:29: grey hand lifted 40 px (CT_HAND_TOP 1270); hookframe below 0.22 -> 0.25, still WARN by a hair: try the rack lamp glint next.
 - Animate-check the backwards stream (lines/lamps must move AWAY, eased with Mom's stride) on a 3 s test clip.
 directed: yes (score)
+- DONE 23:29: under-rack eyes now read as a face (r 9 -> 12, flattened, faint grey brow arc in the lamp light). hookframe below stays 0.25 (WARN by a hair; frame 1 clearly shows the grey hand on the boot below the card: accepted).
+- RENDERED 23:29 -> videos/84-blast-off-part1.mp4 (33.4 s, 12.5 MB). check_animation: nothing broken, 19 shots avg 1.76 s, -15.8 LUFS peak -0.7. sound.report: clipping 0, hush 18.68 before the 19.3 sting (58%), HOT = sting/whoosh peaks only; spectrogram speech-shaped, no hiss block. Sheet check-sheet.jpg.
