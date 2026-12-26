@@ -11660,7 +11660,7 @@ def _ff_fingers(img, P, t, fc, fl):
     grey, dk, nail = (118, 122, 128, 255), (20, 22, 26, 255), (190, 188, 180, 255)
     def hand(d):
         for j in range(4):                                                                                # four long knuckled fingers out of the gap
-            u = 0.18 + 0.2 * j
+            u = 0.14 + 0.15 * j                                                                           # 12-26 19:29: tighter, 4th finger off the frame edge
             bx, by = 690 + (885 - 690) * u, 1334 + (1566 - 1334) * u
             L = (190 + 36 * (j in (1, 2))) * f
             pts = [(bx, by)]

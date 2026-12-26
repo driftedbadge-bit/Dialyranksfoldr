@@ -1299,3 +1299,6 @@ The off=1 view (you in the snow, sled ahead) now draws `_sl_porch`, so porch/gma
 - Lessons: forearms that go straight UP over a head read as bunny ears; they must hook over an edge and come back DOWN to the
   target. Pointing hands need x <= ~730 to stay inside a 1.3x hook crop. Long straight grey limbs from the bottom read as stilts:
   thinner, darker, a knobbly elbow, fingers gripping something, and fade them into the dark.
+
+## Camera clamp: a cy tweak that changes nothing (2026-12-26 19:29 run)
+film2's camera never shows past the canvas edge: at zoom z the centre is clamped to [1/(2z), 1-1/(2z)] (1.6x => cy max ~0.69). If moving cam cy leaves a still identical, the crop is already clamped and the clipped thing is drawn off the canvas itself: move or resize it in the noir scene instead (First Foot shot 6: fingers re-spaced in `_ff_fingers`).
