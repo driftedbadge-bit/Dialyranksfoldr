@@ -181,7 +181,13 @@ def main():
                   f"{bucket(s['age_h'])}: building (n={len(others)})")
     snaps = fresh
     ca = ((d.get("cache_age") or {}).get("instagram") if isinstance(d, dict) else None) or 0
-    if stale >= 3 or older or ca > 7200:
+    note = (d.get("note") or "") if isinstance(d, dict) else ""
+    if "does not include data refresh" in note:
+        # 2026-12-26 03:29: force_refresh=true was sent but Windsor answered from cache with a plan note.
+        # Re-pulling again is wasted time; the cache refreshes on its own every few hours.
+        print(f"REFRESH REFUSED: this pull asked for force_refresh but Windsor served its cache ({ca/3600:.1f} h old, "
+              "plan note). Don't re-pull this run; keep the last fresh numbers (pace.csv / board.py back-fill).")
+    elif stale >= 3 or older or ca > 7200:
         # 2026-12-25 15:29: the plain last_3dT pull came back 3 h old (12 STALE rows), the same pull with
         # get_data force_refresh=true came back with an empty cache_age and newer views on every Reel.
         print(f"TIP: cache looks old (cache_age {ca/3600:.1f} h, {stale} STALE, {older} OLDER): re-pull last_3dT with "

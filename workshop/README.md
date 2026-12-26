@@ -1218,3 +1218,6 @@ hand lantern that sways), gwave lifts the lantern arm. Drawn before Dad, so Dad 
 this framing needs card_y ~900 (the path between Dad's boots and the sled lantern).
 voice.py: an unknown contraction (why'd, how'll, where've, ...) is now base word + clitic sound (d / l / v / ɹ / z) with the base's
 primary stress, instead of being spelled out letter by letter; it is listed under GUESSED in the DRY check.
+
+## pace.py: REFRESH REFUSED (2026-12-26 03:29 run)
+force_refresh=true is not always honoured: at 03:29 Windsor served a 2 h cache with the note "Your plan does not include data refresh on request". pace.py now spots that note and prints `REFRESH REFUSED ... Don't re-pull this run` instead of the re-pull TIP, so runs keep the last fresh numbers (board.py already back-fills from pace.csv) rather than burning a second pull.
