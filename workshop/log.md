@@ -2326,3 +2326,5 @@
 - ENGINE: cartlot face soft-knee + breath puff placement + CT_HAND_TOP (above).
 - Trend scan (22:35, web: viral horror story shorts NYE 2027 POV): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror storytelling, hooked.so horror). No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/83-guess-who-part1.mp4 at the 23:29 run (postpack 83-guess-who-part1). 2) videos/67-treehouse-bell-part2.mp4 at the 02:29 run (postpack 67-treehouse-bell-part2). Prepped, not rendered: Blast Off P1 #84 (render after Guess Who posts -> 05:29 slot), First Foot P1 #79 (render Dec 29-30 for Dec 31). Still On? P9 = finale once the P8 vote shows. Next Story: first run after 04:00 UTC (6 PM HST): newest Reel.
+- 2026-12-26 23:30 UTC | Instagram | REEL | Guess Who Part 1 | videos/83-guess-who-part1.mp4 raw@9aa10f8 | media 18122779832276424, is_ai_generated false, thumb_offset 1500 | first comment 17920869045476881
+- 2026-12-26 23:32 UTC | YouTube | UPLOAD | Guess Who Part 1 | RLElcCL6PbM public cat 24
