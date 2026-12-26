@@ -2567,7 +2567,7 @@ HEADCOUNT2 = dict(
 # grey hand creeps in from behind YOU and closes on your sleeve, while Max is across the room with the flashlight. At your ear, in
 # Mom's voice: "Shh. Don't ring back." Vote SCREAM FOR MOM / STAY HIDDEN. Last shot = hook frame (loop).
 # NEW treehouse params car (Mom's car + headlights) and ghand (grey hand from behind you).
-TH2_KEEP = (120, 760, 900, 1600)    # the grey hand on your sleeve + Max's flashlight
+TH2_KEEP = (200, 820, 840, 1540)    # the grey hand on your sleeve + Max's flashlight
 TREE2 = dict(
     slug="67-treehouse-bell", part=2, style="noir", title="Treehouse Bell, Part 2", series="TREEHOUSE BELL, PART 2", amb="treehouse", amb_map=True, end=3.0,
     choice=(("SCREAM FOR MOM", "scream"), ("STAY HIDDEN", "hide")), ask_foot="THE WINNER DECIDES PART 3",
@@ -2575,14 +2575,14 @@ TREE2 = dict(
     shots=[
         dict(scene="treehouse", hook="Don't move. Mom's home now, but something's holding your sleeve.", card="MAX IS OVER THERE. WHOSE HAND?",
              cam=[1.3, 1.36, 0.52, 0.66], keep=TH2_KEEP, p=dict(car=1, basket=1, ghand=1, aim=0.2, still=1, lamp=0.8)),
-        dict(scene="treehouse", text="So we hid. Flashlight off.", cam=[1.5, 1.6, 0.62, 0.62], p=dict(taut=1, climb=1.0, aim=[0.6, 0.0], still=1, lamp=[0.9, 0.35])),
-        dict(scene="treehouse", text="The rope went slack...", cam=[1.6, 1.7, 0.5, 0.45], sfx=["creak"], p=dict(taut=[1.0, 0.0], still=1, lamp=0.35)),
+        dict(scene="treehouse", text="Two rings means Mom's cocoa. Last time, it wasn't her.", cam=[1.05, 1.12, 0.5, 0.55], sfx=["rope_bell2"], p=dict(taut=1, climb=1.0, ring=1, aim=0.6, lamp=0.9)),
+        dict(scene="treehouse", text="We hid. The rope went slack...", cam=[1.6, 1.7, 0.5, 0.45], sfx=["creak"], p=dict(taut=[1.0, 0.0], aim=[0.6, 0.0], still=1, lamp=[0.9, 0.35])),
         dict(scene="treehouse", text="Then headlights. Mom's car.", cam=[1.8, 1.95, 0.4, 0.6], p=dict(car=[0.0, 1.0], still=1, lamp=0.4)),
         dict(scene="treehouse", text="Two rings. Real cocoa.", cam=[1.55, 1.65, 0.56, 0.5], sfx=["rope_bell2"], p=dict(car=1, ring=1, basket=[0.3, 1.0], aim=[0.0, 0.8], lamp=[0.4, 0.9])),
         dict(scene="treehouse", text="Max laughed... and crawled for it.", cam=[1.5, 1.6, 0.65, 0.6], p=dict(car=1, basket=1, aim=0.8, lamp=0.9)),
         dict(scene="treehouse", text="Then a cold hand... grabbed my sleeve.", cam=[1.5, 1.6, 0.36, 0.74], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(car=1, basket=1, ghand=[0.3, 1.0], aim=0.8, still=1, lamp=0.85)),
-        dict(scene="treehouse", say="Hush. Don't ring back.", voice="mom", cam=[1.7, 1.8, 0.35, 0.75], fx=["red"], p=dict(car=1, basket=1, ghand=1, aim=0.8, still=1, lamp=0.8)),
+        dict(scene="treehouse", say="Hush. Don't ring back.", voice="mom", cam=[1.22, 1.28, 0.45, 0.62], fx=["red"], p=dict(car=1, basket=1, ghand=1, aim=0.8, still=1, lamp=0.8)),
         dict(scene="treehouse", text="Do I scream for Mom... or stay hidden?", cam=[1.3, 1.36, 0.52, 0.66], keep=TH2_KEEP, fx=["red"],
              p=dict(car=1, basket=1, ghand=1, aim=0.2, still=1, lamp=0.8), hold=0.4),
     ])
