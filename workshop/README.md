@@ -1279,3 +1279,6 @@ When log.md has no first-comment / YouTube-title draft on a line naming the vide
 
 ## run.py setup lint (2026-12-26 13:29 run)
 DRY now prints `LINT: setup is N words ... aim <= 18` for a Part 1 when the lines between the hook and the first turn (a line starting Tonight / This year / This time / Last night / Then / But, or a flash shot) run over 18 words (~6 s). pace.py's LEAKY Reels (Car Wash, Last Stall) lose people at 3-8 s, which is the backstory. Push Off P1 trimmed 22 -> 16 setup words (77 -> 71 total), 36.7 -> 34.7 s. A heuristic, not a stop: Still On? P1 (a top-3 Reel) had 19.
+
+## sledpath Part 8: porch in the off view + door / plight / nodad / rmimic (2026-12-26 15:29 run, Still On? Part 8)
+The off=1 view (you in the snow, sled ahead) now draws `_sl_porch`, so porch/gma/gwave work there too. New params: `door` (0..1 Grandma's front door opens on warm hall light with a spill glow), `plight` (1..0 windows, porch bulb and door spill fade to dark), `nodad` (Dad + tow rope not drawn = he went inside), `rmimic` (0..1 the rider's turned face warms into YOURS: skin, pink cheek, blue hat + pompom, white eyes with brown irises; needs rturn >= 0.5). Hook card lesson: with the off view the sled face sits at y ~0.5, so card_y 900 covers it; use card_y ~1480 (over the boots).

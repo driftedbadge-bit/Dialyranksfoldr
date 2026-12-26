@@ -10151,6 +10151,9 @@ SCENES["cousinrow"] = sc_cousinrow
 #   of a grey face rises over the bottom-right corner behind the right rail: brow + two pinprick eyes on you).
 #   Part 7 KEEP QUIET (2026-12-26 08:29): mimic (0..1 the risen grey face turns into YOURS: skin warms to pink, a cheek flush, your blue
 #   knit hat + pompom fade on, the black eye becomes a white eye with a brown iris).
+#   Part 8 RUN TO HER (2026-12-26 15:29): the off=1 view now draws the porch (porch/gma/gwave) behind the sled; door (0..1 Grandma's
+#   front door opens on warm hall light), plight (1..0 windows, porch bulb and door spill go dark), nodad (Dad + tow rope gone =
+#   he went inside), rmimic (0..1 the rider's turned grey face becomes YOURS: skin, pink cheek, blue hat + pompom, white eyes).
 SL_TAP = (0.30, 0.62)       # seconds inside each 1.2 s cycle
 SL_STEP = 0.55              # Dad's footfall period (global t); sound amb "snowpath" crunches on the same grid
 SL_VP = (470, 560)
@@ -10464,11 +10467,21 @@ def _sl_rider(img, P, t, lamp):
             if rt < 0.5:
                 d.ellipse((402, hy - 90, 538, hy + 50), fill=grey)                                            # back of a bald grey head
             else:                                                                                             # turned over its shoulder
-                d.polygon([(396, hy - 80), (530, hy - 96), (556, hy - 10), (540, hy + 50), (420, hy + 56), (392, hy - 10)], fill=(96, 100, 106, 255))
+                rm = eio_(P.get("rmimic", 0.0))                                                               # Part 8: it wears YOUR face
+                mx = lambda a, b: tuple(int(a[k] + (b[k] - a[k]) * rm) for k in range(3)) + (255,)
+                d.polygon([(396, hy - 80), (530, hy - 96), (556, hy - 10), (540, hy + 50), (420, hy + 56), (392, hy - 10)], fill=mx((96, 100, 106), (206, 158, 132)))
+                if rm > 0.02:
+                    d.ellipse((410, hy + 4, 456, hy + 40), fill=(226, 128, 120, int(255 * rm)))                # your cold pink cheek
+                    d.chord((380, hy - 170, 560, hy - 20), 180, 360, fill=(40, 92, 150, int(255 * rm)))        # YOUR blue knit hat
+                    d.rectangle((380, hy - 100, 560, hy - 64), fill=(30, 72, 124, int(255 * rm)))
+                    d.ellipse((450, hy - 200, 494, hy - 156), fill=(230, 230, 236, int(255 * rm)))             # pompom
                 for ex, ew in ((430, 30), (500, 22)):                                                         # two sockets (far one narrower: 3/4 turn)
                     d.ellipse((ex - ew, hy - 52, ex + ew, hy + 2), fill=(18, 18, 22, 255))
                     d.ellipse((ex - ew + 9, hy - 42, ex + ew - 9, hy - 6), fill=(4, 4, 6, 255))
                     d.ellipse((ex - 5, hy - 29, ex + 5, hy - 19), fill=(230, 226, 214, 255))                    # pinpricks: on you
+                    if rm > 0.5:                                                                              # Part 8: white eyes, brown irises, like yours
+                        d.ellipse((ex - ew + 6, hy - 46, ex + ew - 6, hy - 2), fill=(236, 232, 226, 255))
+                        d.ellipse((ex - 8, hy - 32, ex + 8, hy - 16), fill=(70, 46, 30, 255))
                 d.line((466, hy - 10, 458, hy + 14), fill=(70, 72, 78, 255), width=5)                         # nose ridge
                 d.arc((412, hy + 2, 516, hy + 48), 15, 165, fill=(26, 24, 28, 255), width=6)                  # thin, too-wide smile
         shapes(img, body, blur=1.3)
@@ -10481,8 +10494,9 @@ def _sl_off(img, P, t, lamp):
     far = eio_(P.get("far", 0.0)); s = 0.56 - 0.22 * far
     # two sprites: Dad further away, the sled a little closer (bigger, lower), so the rider never sits on Dad's boots
     ry = 1090 - 170 * far; sr = s * 1.06; dy_ = ry - sr * (1312 - 1000) - s * 60                             # Dad's feet a rope-length up the path
-    _sprite(img, lambda c: _sl_dad(c, P, t, lamp), s, (470, 930), (470, dy_))
-    shapes(img, lambda d: d.line([(470, ry - sr * (1312 - 1010)), (470, dy_ - s * (930 - 776))], fill=(70, 56, 40, 255), width=max(2, int(7 * s))), blur=1.0)   # taut tow rope
+    if P.get("nodad", 0.0) < 0.5:                                                                            # Part 8: Dad went inside
+        _sprite(img, lambda c: _sl_dad(c, P, t, lamp), s, (470, 930), (470, dy_))
+        shapes(img, lambda d: d.line([(470, ry - sr * (1312 - 1010)), (470, dy_ - s * (930 - 776))], fill=(70, 56, 40, 255), width=max(2, int(7 * s))), blur=1.0)   # taut tow rope
     _sprite(img, lambda c: _sl_rider(c, P, t, lamp), sr, (470, 1312), (470, ry))
     st = P.get("still", 0.0); br = 4 * math.sin(t * 2 * math.pi / 2.6) * (1 - st)
     def heap(d):                                                                                              # the snow you landed in
@@ -10509,6 +10523,8 @@ def _sl_porch(img, P, t):
     if pr <= 0.01: return
     vx, vy = SL_VP; sc = 0.15 + 0.85 * pr
     cx = vx + 10; base = vy + 14 + 150 * pr; w = 520 * sc; h = 300 * sc
+    dr = eio_(P.get("door", 0.0)); pl = P.get("plight", 1.0)                                                  # Part 8: door 0..1 opens, plight 1..0 lights out
+    wc = tuple(int(16 + (c - 16) * pl) for c in (230, 150, 70)) + (255,)
     def cabin(d):
         d.rectangle((cx - w / 2, base - h, cx + w / 2, base), fill=(20, 16, 14, 255))                          # log wall
         for k in range(1, 9): y = base - h * k / 9; d.line((cx - w / 2, y, cx + w / 2, y), fill=(32, 25, 20, 255), width=max(1, int(3 * sc)))
@@ -10516,14 +10532,17 @@ def _sl_porch(img, P, t):
         d.polygon([(cx - w * 0.62, base - h), (cx, base - h - 170 * sc), (cx + w * 0.62, base - h), (cx + w * 0.56, base - h - 14 * sc),
                    (cx, base - h - 150 * sc), (cx - w * 0.56, base - h - 14 * sc)], fill=(170, 180, 210, 255))         # snow on the roof
         for wx in (-0.3, 0.3):                                                                                # warm windows
-            d.rectangle((cx + w * wx - 46 * sc, base - h * 0.72, cx + w * wx + 46 * sc, base - h * 0.38), fill=(230, 150, 70, 255))
+            d.rectangle((cx + w * wx - 46 * sc, base - h * 0.72, cx + w * wx + 46 * sc, base - h * 0.38), fill=wc)
             d.line((cx + w * wx, base - h * 0.72, cx + w * wx, base - h * 0.38), fill=(40, 26, 16, 255), width=max(1, int(5 * sc)))
         d.rectangle((cx + w * 0.02, base - h * 0.62, cx + w * 0.16, base), fill=(60, 34, 18, 255))              # front door
+        if dr > 0.02:                                                                                         # Part 8: door open, warm hall light
+            d.rectangle((cx + w * 0.02, base - h * 0.62, cx + w * (0.02 + 0.14 * dr), base), fill=(255, 196, 120, 255))
         d.rectangle((cx - w * 0.56, base - 10 * sc, cx + w * 0.56, base + 14 * sc), fill=(36, 28, 22, 255))    # porch deck
         d.ellipse((cx - w * 0.7, base + 4 * sc, cx + w * 0.7, base + 60 * sc), fill=(60, 68, 98, 255))         # snow drift in front
     shapes(img, cabin, blur=1.6 + 1.0 * (1 - pr))
-    for wx in (-0.3, 0.3): glow(img, cx + w * wx, base - h * 0.55, 60 * sc, (255, 160, 80), 0.25 * pr)
-    glow(img, cx + w * 0.22, base - h * 0.8, 10 * sc, (255, 210, 140), 0.9 * pr); glow(img, cx + w * 0.22, base - h * 0.8, 90 * sc, (255, 170, 90), 0.22 * pr)  # porch bulb
+    for wx in (-0.3, 0.3): glow(img, cx + w * wx, base - h * 0.55, 60 * sc, (255, 160, 80), 0.25 * pr * pl)
+    glow(img, cx + w * 0.22, base - h * 0.8, 10 * sc, (255, 210, 140), 0.9 * pr * pl); glow(img, cx + w * 0.22, base - h * 0.8, 90 * sc, (255, 170, 90), 0.22 * pr * pl)  # porch bulb
+    if dr > 0.02: glow(img, cx + w * 0.09, base - h * 0.3, 110 * sc, (255, 180, 100), 0.35 * dr * pl, sy=1.6)                # door spill
     g = eio_(P.get("gma", 0.0))
     if g <= 0.01: return
     gx = cx + w * 0.4; gy = base; gh = 230 * sc
@@ -10543,6 +10562,7 @@ def sc_sledpath(P, t):
     C = _sl_static()
     if P.get("off", 0.0) > 0.5:                                                                               # Part 3 view
         img = C["s"].copy(); tl = P.get("_tl"); tl = t if tl is None else tl; lamp = P.get("lamp", 1.0)
+        _sl_porch(img, P, t)                                                                                 # Part 8: Grandma's cabin behind the sled
         particles(img, t, "snow", 30, (0, 0, CW, 1000), seed=732, col=(200, 210, 240), s=0.30)
         fl = _sl_off(img, P, t, lamp)
         _sl_arm(img, P, t, tl, fl)

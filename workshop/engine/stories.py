@@ -2704,4 +2704,32 @@ RINK = dict(
              sfx=["shoulder_sq"], p=dict(grey=1, shadow2=1, spd=1.4), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK]
+# 73 Still On?, Part 8 (2026-12-26 15:29 run, RUN TO HER branch; P7 vote not visible yet in the 15 h IG comment cache, the audience
+# picks the bold-but-safe option, and RUN TO HER is the only option that gets me off the sled). I run to Grandma; she opens her door
+# ... for IT (the rider on my sled wears my face, new rmimic); Dad carries it inside, door shuts, lights out; then two taps on my boot
+# (the Part 1 ritual) from behind. Hook only-knows 93.8. Vote KNOCK / TURN AROUND. New sledpath params: off view + porch, door,
+# plight, nodad, rmimic.
+SL8_KEEP = (300, 560, 700, 1330)    # the rider with your face on the sled + Grandma's open door + your boots in the snow
+_S8 = dict(seyes=1, smile=1, off=1, far=0.45, porch=1, gma=1, gwave=1, still=1, lamp=0.9)
+SLED8 = dict(
+    slug="73-still-on", part=8, style="noir", title="Still On?, Part 8", series="STILL ON?, PART 8", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("KNOCK", "knock"), ("TURN AROUND", "turn")), ask_foot="THE WINNER DECIDES PART 9",
+    outro="Comment knock, or turn around. Follow for Part 9.",
+    shots=[
+        dict(scene="sledpath", hook="Only Grandma knows your face. Tonight she let the wrong one in.", card="SHE LET THE WRONG ONE IN.", card_y=1480,
+             cam=[1.3, 1.34, 0.5, 0.5], keep=SL8_KEEP, p=dict(_S8, door=1, rider=1, rturn=1, rmimic=1)),
+        dict(scene="sledpath", text="So I jumped off and ran to her.", cam=[1.02, 1.1, 0.5, 0.55], p=dict(_S8, far=[0.3, 0.45], still=0, rider=1)),
+        dict(scene="sledpath", text="Grandma saw me... and opened her door.", cam=[1.7, 1.8, 0.56, 0.36], p=dict(_S8, rider=1, door=[0.0, 1.0])),
+        dict(scene="sledpath", text="The thing on my sled turned around... with my face.", cam=[1.8, 1.9, 0.5, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_S8, door=1, rider=1, rturn=[0.4, 1.0], rmimic=[0.0, 1.0])),
+        dict(scene="sledpath", say="Come inside, sweetheart. You're freezing.", voice="grandma", cam=[1.7, 1.8, 0.56, 0.36],
+             p=dict(_S8, door=1, rider=1, rturn=1, rmimic=1)),
+        dict(scene="sledpath", text="Dad carried it in. The door shut.", cam=[1.3, 1.4, 0.5, 0.45],
+             p=dict(_S8, nodad=1, rider=0, door=[1.0, 0.0], plight=[1.0, 0.0], lamp=0.4)),
+        dict(scene="sledpath", text="Then behind me... two taps on my boot.", cam=[1.6, 1.7, 0.52, 0.7], fx=["red"], sfx=["boot_tapt"],
+             p=dict(_S8, nodad=1, rider=0, plight=0, reach=1, tap=1, lamp=0.4)),
+        dict(scene="sledpath", text="Do I knock on her door... or turn around?", cam=[1.3, 1.34, 0.5, 0.5], keep=SL8_KEEP, fx=["red"], sfx=["boot_tapt"],
+             p=dict(_S8, nodad=1, rider=0, plight=0, reach=1, tap=1, lamp=0.4), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8]

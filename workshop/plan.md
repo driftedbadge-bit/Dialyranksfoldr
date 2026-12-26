@@ -241,3 +241,10 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 2. Push Off P1 (#82, rendered: Dad skating backwards with both my hands, pushed from behind, new `rink` scene, hook only-knows 78.6): 17:29 run. Vote FALL DOWN / KEEP SKATING.
 3. 20:29 slot: Still On? P8 if P7's vote shows, else one more fresh Part 1 (parent visible + in motion). Backlog is at 2: next runs improve, don't render.
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.
+
+### 2026-12-26 15:45 UTC re-plan
+1. Push Off P1 (#82, rendered): 17:29 run. Vote FALL DOWN / KEEP SKATING.
+2. Still On? P8 (#73, rendered, RUN TO HER branch; rewrite shots 1-2 if SAY MY NAME clearly wins first): 20:29 run. Vote KNOCK / TURN AROUND.
+3. Backlog is at 2: next runs improve, don't render. 23:29 slot: one fresh Part 1 (parent visible + in motion; NEW place), prep at 18:29-20:29.
+4. Series watch: Still On? P5-P6 decaying (241 -> 177 v); if P7/P8 stay under the median, P9 = the finale.
+5. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.
