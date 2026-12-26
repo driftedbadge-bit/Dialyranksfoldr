@@ -1221,3 +1221,6 @@ primary stress, instead of being spelled out letter by letter; it is listed unde
 
 ## pace.py: REFRESH REFUSED (2026-12-26 03:29 run)
 force_refresh=true is not always honoured: at 03:29 Windsor served a 2 h cache with the note "Your plan does not include data refresh on request". pace.py now spots that note and prints `REFRESH REFUSED ... Don't re-pull this run` instead of the re-pull TIP, so runs keep the last fresh numbers (board.py already back-fills from pace.csv) rather than burning a second pull.
+
+## pace.py: REFRESH REFUSED BUT FRESH (2026-12-26 04:29 run)
+Windsor attaches the "plan does not include data refresh" note to every force_refresh pull, even when its cache had just refreshed by itself. pace.py now checks the rows: if the pull files new snapshots with 0 OLDER and fewer than 3 STALE rows it prints REFRESH REFUSED BUT FRESH ("log these numbers"); only an old copy gets the "keep the last fresh numbers" line.

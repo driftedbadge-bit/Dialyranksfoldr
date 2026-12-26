@@ -182,7 +182,12 @@ def main():
     snaps = fresh
     ca = ((d.get("cache_age") or {}).get("instagram") if isinstance(d, dict) else None) or 0
     note = (d.get("note") or "") if isinstance(d, dict) else ""
-    if "does not include data refresh" in note:
+    if "does not include data refresh" in note and snaps and not older and stale < 3:
+        # 2026-12-26 04:29: the plan note came back, but the cache had just refreshed on its own
+        # (cache_age empty, every young Reel grew, nothing OLDER): the numbers ARE the freshest. Use them.
+        print(f"REFRESH REFUSED BUT FRESH: plan note, yet this cache is newer than pace.csv ({len(snaps)} new snapshots, "
+              f"0 OLDER, {stale} STALE): log these numbers.")
+    elif "does not include data refresh" in note:
         # 2026-12-26 03:29: force_refresh=true was sent but Windsor answered from cache with a plan note.
         # Re-pulling again is wasted time; the cache refreshes on its own every few hours.
         print(f"REFRESH REFUSED: this pull asked for force_refresh but Windsor served its cache ({ca/3600:.1f} h old, "
