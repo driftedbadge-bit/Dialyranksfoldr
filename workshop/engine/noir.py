@@ -12516,6 +12516,7 @@ SCENES["wheel"] = sc_wheel
 # my left boot; squeeze pulse on CT_SQ), glint 0..1 (two pale eyes in the dark under the rack), lamp (level), mom 0..1.
 CT_HOR = 600
 CT_STEP = 0.36                     # Mom's running stride (s); sound.py `cartlot` bed puts a CC0 snow footstep on the same clock
+CT_HAND_TOP = 1270                 # grey hand's top at full rise (was 1310: lifted so the under-card area carries the hand)
 CT_LAMP = 2.2                      # seconds between lamps passing overhead at spd 1
 CT_SQ = (0.25, 0.55)               # squeeze pulses inside each 1.4 s cycle (shot-local)
 _CT_CACHE = {}
@@ -12597,8 +12598,9 @@ def _ct_mom(img, P, t, tl, key, lamp):
         d.polygon([(X(338), Y(700)), (X(562), Y(700)), (X(590), Y(1090)), (X(310), Y(1090))], fill=coat)  # long puffer, leaning in
         for yy in (800, 900, 1000): d.line((X(322), Y(yy), X(578), Y(yy)), fill=coat_d, width=4)
         d.rounded_rectangle((X(386), Y(640), X(514), Y(722)), 26, fill=(170, 60, 70, 255))                   # red scarf
-        d.ellipse((X(392), Y(500), X(508), Y(652)), fill=(206, 160, 130, 255))                               # face
-        d.chord((X(384), Y(452), X(516), Y(584)), 180, 360, fill=(176, 166, 150, 255))                       # oat knit hat
+        fd = 1.0 - 0.24 * max(0.0, key - 0.5) / 0.5                                                          # face/hat dim under a full lamp so the sweep never blows them out
+        d.ellipse((X(392), Y(500), X(508), Y(652)), fill=(int(206 * fd), int(160 * fd), int(130 * fd), 255))   # face
+        d.chord((X(384), Y(452), X(516), Y(584)), 180, 360, fill=(int(176 * fd), int(166 * fd), int(150 * fd), 255))   # oat knit hat
         d.rectangle((X(384), Y(512), X(516), Y(540)), fill=(150, 140, 126, 255))
         ey = Y(578 + 6 * lk)
         for ex in (430, 470):
@@ -12611,16 +12613,17 @@ def _ct_mom(img, P, t, tl, key, lamp):
             d.line((X(sx), Y(740), X(ex_), Y(930), hx, 1100), fill=coat, width=44, joint="curve")
             d.ellipse((X(ex_) - 12, Y(930) - 7, X(ex_) + 12, Y(930) + 7), fill=coat_d)                       # elbow crease
     shapes(img, body, alpha=k, blur=1.3)
-    add_layer(img, lambda d: d.chord((X(384), Y(452), X(516), Y(584)), 180, 360, fill=(255, 170, 90)), 0.12 * key * k, blur=6)   # lamp on her hat
-    glow(img, 450, Y(560), 120, (255, 160, 90), 0.12 * key * k, sy=1.2)                                     # sweep over her face
+    kf = key if key <= 0.6 else 0.6 + 0.4 * (key - 0.6)                                                     # soft-knee the sweep on her face (was blowing out at the yell)
+    add_layer(img, lambda d: d.chord((X(384), Y(452), X(516), Y(584)), 180, 360, fill=(255, 170, 90)), 0.10 * kf * k, blur=6)   # lamp on her hat
+    glow(img, 450, Y(560), 120, (255, 160, 90), 0.10 * kf * k, sy=1.2)                                      # sweep over her face
     glow(img, 450, Y(860), 220, (255, 150, 80), 0.10 * key * k, sy=1.4)
     add_layer(img, lambda d: d.line((X(310), Y(1090), X(338), Y(700), X(392), Y(560)), fill=(150, 170, 220), width=5), 0.16 * lamp * k, blur=4)   # cool rim from the store
     add_layer(img, lambda d: (d.line((X(326), Y(745), X(226), Y(930), 266, 1080), fill=(255, 170, 100), width=5),
                               d.line((X(574), Y(745), X(674), Y(930), 634, 1080), fill=(255, 170, 100), width=5)), (0.10 + 0.25 * key) * k, blur=3)   # lamp rim on her arms
     br = (tl * 0.9) % 1.0
     a = math.sin(min(br, 0.6) / 0.6 * math.pi) if br < 0.6 else 0.0
-    a = max(a, 0.8 * yl)
-    if a > 0: glow(img, 452, Y(612) - 50 * br, 20 + 60 * br + 40 * yl, (210, 215, 235), 0.18 * a * k)
+    a = max(a, 0.6 * yl)
+    if a > 0: glow(img, 452, Y(640 + 30 * yl) - 50 * br, 20 + 60 * br + 30 * yl, (210, 215, 235), 0.15 * a * k)   # breath puff below the mouth (on the yell it was whiting out her face)
 
 def _ct_cart(img, P, t, tl):
     """Foreground: the cart's handle bar with Mom's gloves on it, the fold-down seat wires, my boots through the leg holes, the
@@ -12660,7 +12663,7 @@ def _ct_cart(img, P, t, tl):
         grey, dk = (118, 122, 130, 255), (22, 24, 30, 255)
         bx = 340 + sh - bt
         def hand(d):
-            top = CH + 40 - (CH + 40 - 1310) * g
+            top = CH + 40 - (CH + 40 - CT_HAND_TOP) * g
             d.line(((bx - 150, CH + 40), (bx - 110, 1480), (bx - 56, top + 30)), fill=dk, width=92, joint="curve")   # forearm up through the rack
             d.line(((bx - 150, CH + 40), (bx - 110, 1480), (bx - 56, top + 30)), fill=grey, width=78, joint="curve")
             d.ellipse((bx - 110, top - 20, bx - 10, top + 120), fill=grey)                                  # back of the hand
@@ -12671,7 +12674,7 @@ def _ct_cart(img, P, t, tl):
                 for f in (1, 2): d.line((pts[f][0] - 4, pts[f][1] - 9, pts[f][0] + 4, pts[f][1] + 9), fill=(72, 74, 82, 255), width=3)   # knuckle creases
                 tx, ty = pts[-1]; d.ellipse((tx - 11, ty - 4, tx + 13, ty + 18), fill=(46, 44, 40, 255))     # dark nails
         shapes(img, hand, alpha=g, blur=1.2)
-        tp_ = CH + 40 - (CH + 40 - 1310) * g
+        tp_ = CH + 40 - (CH + 40 - CT_HAND_TOP) * g
         add_layer(img, lambda d: d.arc((bx - 60, tp_ - 20, bx + 80, tp_ + 100), 200, 330, fill=(255, 170, 100), width=4), 0.22 * g, blur=2)   # lamp rim on the knuckles
 
 def sc_cartlot(P, t):

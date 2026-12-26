@@ -44,7 +44,7 @@ First comment (fccheck 85.1 PASS): "Mom's still running and she hasn't looked do
 YouTube title: "Only Mom says blast off. Something under the cart said it #shorts"
 
 ## TODO before render (next in-between runs; render once the backlog drops under 2, i.e. after Guess Who posts at 23:29)
-- Mom's face still glows a bit hot under the lamp sweep at the yell (shot 3); try face 0.9x brightness when key > 0.6.
-- hookframe "below" 0.22: lift the grey hand ~40 px or add the rack's lamp glint so the under-card area carries more detail.
+- DONE 22:29: Mom's face at the yell (shot 3): face/hat dim up to 24% under a full lamp, soft-knee on the face sweep, breath puff moved below the mouth (stills-r3.jpg).
+- PARTLY DONE 22:29: grey hand lifted 40 px (CT_HAND_TOP 1270); hookframe below 0.22 -> 0.25, still WARN by a hair: try the rack lamp glint next.
 - Animate-check the backwards stream (lines/lamps must move AWAY, eased with Mom's stride) on a 3 s test clip.
 directed: yes (score)

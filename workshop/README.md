@@ -1314,3 +1314,6 @@ faint 120 Hz lamp buzz (measured RMS -23 dBFS, nothing above ~6 kHz). Drawing le
 vanish: push the elbows OUT past the silhouette and give them a rim; (2) an additive lamp glow on a cream hat blows out to white at
 phone size: keep hats mid-tone and key glows on faces <= 0.12; (3) with the hook cam at 1.3x/cy 0.62 the card at card_y 330 lands
 on the face; the plain coat between face and hands (card_y ~620) is the free zone in a figure-facing-camera framing.
+
+## Lamp sweep soft-knee + breath puffs (2026-12-26 22:29 run, Reel 84 Blast Off)
+- A warm key glow stacked on a light face plus a white breath-puff glow on a yell reads as a white blob at phone size. In a scene with a moving key: dim the face fill as key rises (cartlot: up to 24%), soft-knee the face glow above key 0.6, and put breath puffs BELOW the mouth, not over it.
