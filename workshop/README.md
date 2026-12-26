@@ -1207,3 +1207,6 @@ Still On? P5 was rendered on the PUSH HER OFF branch, then the P4 vote came in L
 
 ## ytreplies.py: action history + handle-logged replies (2026-12-26 00:29 run)
 Pull YouTube comments with last_30dT. Feed Windsor `get_action_history connector=youtube` (save to file) as the 2nd arg: `python3 engine/ytreplies.py ytc.json hist.json`. Successful reply_to_comment ids count as answered, as do handles named on a YouTube reply line of a run dated on/after the comment (pre-Dec-23 logs used handles, not ids). Vote filler (bro, brooo, lol, now) is dropped from tallies.
+
+## board.py back-fills Reels outside the pull window (2026-12-26 01:29 run)
+The fresh force_refresh pull is last_3dT, so every Reel older than 3 days dropped out and "top 3 (7 d)" quietly became a 3-day list. board.py now adds any youtube_queue Reel (14 d or younger) that the pull missed, using its best pace.csv snapshot (posted time = pulled_utc - age_h), marked `(pace.csv only: outside the pull window)` plus a NOTE count. Reels posted before pace.csv began (2026-12-24 06:31) are still missing: for a full week view, pass a 14dT pull as arg 1 and the fresh 3dT pull as a 3rd arg.

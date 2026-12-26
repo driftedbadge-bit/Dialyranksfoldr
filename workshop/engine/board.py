@@ -128,13 +128,46 @@ def main():
                           likes=r.get("media_like_count") or 0, shares=r.get("media_shares") or 0,
                           yt=yt.get(yid), yid=yid, ts=(r.get("timestamp") or "")[:16],
                           young=age_h(r.get("timestamp") or "") < 24, glitch=glitch, lag=lag, pace=frompace))
+    # 2026-12-26 01:29: a last_3dT pull (the fresh force_refresh one) leaves out every Reel older than 3 days, so the
+    # "top 3 (7 d)" line silently became a 3-day list (Palm Circles P1 1,936 v vanished). Back-fill Reels the pull
+    # missed from pace.csv (best snapshot; posted time = pulled_utc - age_h), marked "(pace.csv only)".
+    seen = {r.get("media_id") for r in ig}
+    backfilled = 0
+    try:
+        import csv as _csv
+        best = {}
+        for pr in _csv.DictReader(open(os.path.join(WS, "pace.csv"))):
+            try:
+                pv = int(float(pr["views"]))
+                posted = _dt.datetime.strptime(pr["pulled_utc"][:16], "%Y-%m-%dT%H:%M") - _dt.timedelta(hours=float(pr["age_h"]))
+            except Exception:
+                continue
+            if pv > best.get(pr["media_id"], (0,))[0]:
+                best[pr["media_id"]] = (pv, float(pr["avg_s"]) if pr.get("avg_s") else 0.0, posted.strftime("%Y-%m-%dT%H:%M"))
+        for mid, (pv, pavg, pts) in best.items():
+            if mid in seen or mid not in mm:
+                continue
+            title, path, yid = mm[mid]
+            if "SHELVED" in title or "ranks" in title.lower() or age_h(pts + ":00") > 14 * 24:
+                continue
+            L = length(path)
+            hold = 100.0 * pavg / L if (L and pavg) else None
+            glitch = bool(hold and hold > 100)
+            table.append(dict(title=title[:40], views=pv, avg=pavg, L=L, hold=None if glitch else hold, rep=None,
+                              likes=0, shares=0, yt=yt.get(yid), yid=yid, ts=pts, young=age_h(pts + ":00") < 24,
+                              glitch=glitch, lag=False, pace=False, paceonly=True))
+            backfilled += 1
+    except Exception as e:
+        print(f"(pace.csv back-fill skipped: {e})")
     table.sort(key=lambda t: -(t["hold"] or 0))
     print(f"{'title':28} {'views':>5} {'avg s':>6} {'len s':>6} {'hold%':>6} {'replay':>6} {'YT':>5}  posted")
     for t in table:
         print(f"{t['title']:28} {t['views']:5d} {t['avg']:6.1f} {t['L'] or 0:6.1f} "
-              f"{(t['hold'] or 0):6.1f} {(f"{t['rep']:6.2f}" if t['rep'] else '   lag' if t['lag'] else '     -')} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}{'  (pace.csv: pull was older)' if t.get('pace') else ''}{'  GLITCH (avg>len, left out of medians)' if t['glitch'] else ''}")
+              f"{(t['hold'] or 0):6.1f} {(f"{t['rep']:6.2f}" if t['rep'] else '   lag' if t['lag'] else '     -')} {str(t['yt'] or '-'):>5}  {t['ts']}{'  young' if t['young'] else ''}{'  (pace.csv: pull was older)' if t.get('pace') else ''}{'  (pace.csv only: outside the pull window)' if t.get('paceonly') else ''}{'  GLITCH (avg>len, left out of medians)' if t['glitch'] else ''}")
     if older:
         print(f"NOTE: {older} Reel(s) read lower than pace.csv (OLDER Windsor cache copy): their views/avg come from the best pace.csv snapshot")
+    if backfilled:
+        print(f"NOTE: {backfilled} Reel(s) older than the pull window filled from pace.csv (best snapshot)")
     ripe = [t for t in table if not t["young"] and not t["glitch"]]
     holds = [t["hold"] for t in ripe if t["hold"]]
     reps = [t["rep"] for t in ripe if t["rep"]]
