@@ -229,3 +229,9 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Still On? P4 (#73, rendered) at the 17:29 run (2x rule: P3 358 v at 4 h, x2.31). 2. Last Stall P1 (#76, rendered) at the 20:29 run.
 3. Whiteout P1 (#78, score written) = the Still On? spin-off for Dec 26: build `whiteout` scene + stills at the next in-between runs, render when backlog < 2.
 4. Treehouse Bell P2 (#67, prepped). 5. New Year's Eve "Pick a Door" story (build Dec 27-29, post Dec 31).
+
+### 2026-12-26 08:40 UTC re-plan
+1. Thirteen P1 (#81, rendered): 11:29 run. Vote LET GO / HOLD ON. Watch with pace.py LEAKY.
+2. Still On? P7 (#73, PREPPED, KEEP QUIET branch, `mimic`): render at 12:29/13:29 once the P6 vote shows -> 14:29 run.
+3. 17:29 / 20:29 slots: one fresh Part 1 in the parent-visible, in-motion shape (top 3 = touch from behind while moving); prep at 10:29/11:29.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.
