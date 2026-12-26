@@ -2297,3 +2297,5 @@
 - ENGINE: firstfoot finger spacing (above). Lesson for README: when a cam cy tweak leaves the still identical, the camera is clamped; fix the drawing, not the camera.
 - Trend scan (19:35, web: NYE horror story shorts POV): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek Shorts horror auteur, virlo horror storytelling, bloody-disgusting NYE horror list). No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/73-still-on-part8.mp4 at the 20:29 run (postpack 73-still-on-part8; RUN TO HER branch, check the P7 vote first). 2) videos/83-guess-who-part1.mp4 at the 23:29 run (postpack 83-guess-who-part1). Prepped, not rendered: First Foot P1 #79 (render Dec 29-30 for Dec 31), Treehouse Bell P2. Next Story: first run after 04:00 UTC (6 PM HST): newest Reel.
+- 2026-12-26 20:31 UTC | Instagram | REEL | Still On? Part 8 | videos/73-still-on-part8.mp4 raw@a85139c | media 18106694861562990, is_ai_generated false, thumb_offset 1500 | first comment 18312251650305234
+- 2026-12-26 20:33 UTC | YouTube | UPLOAD | Still On? Part 8 | 2hiu_amu1NE public cat 24
