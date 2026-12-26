@@ -5,6 +5,13 @@ import numpy as np
 from PIL import Image
 import noir
 from stories import STORIES
+# 2026-12-26 10:29: ALT=<dict name in stories.py> (e.g. ALT=SLED7_TELL) swaps in a prepped vote branch for the story with the
+# same slug + part, for DRY voice checks, stills and renders, without editing STORIES.
+if os.environ.get("ALT"):
+    import stories as _st
+    _alt = getattr(_st, os.environ["ALT"])
+    STORIES = [_alt if (S["slug"], S.get("part", 1)) == (_alt["slug"], _alt.get("part", 1)) else S for S in STORIES]
+    print("ALT: %s swapped in for %s part %s" % (os.environ["ALT"], _alt["slug"], _alt.get("part", 1)))
 slug, out = sys.argv[1], sys.argv[2]; u = float(sys.argv[3]) if len(sys.argv) > 3 else 0.8
 os.makedirs(out, exist_ok=True)
 part = os.environ.get("PART")   # Part 2s share the slug: PART=2 picks the right story

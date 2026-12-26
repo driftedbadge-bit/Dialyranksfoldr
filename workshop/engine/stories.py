@@ -2414,6 +2414,14 @@ SLED7 = dict(
              p=dict(seyes=1, hug=1, face=1, rise=1, mimic=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9), hold=0.4),
     ])
 
+# 2026-12-26 10:29 run: TELL HER branch of Part 7, ready in case the P6 vote flips (not in STORIES). Swap with one line:
+# replace SLED7 by SLED7_TELL in STORIES, and post captions/73-still-on-part7-tellher.txt (rename to 73-still-on-part7.txt).
+# Hook 81.4 ("Don't answer Grandma" no longer true on this branch); shots 2-7 are SLED7's; shot 1 = I shout to Grandma in my own voice (the thing answers the same words a beat later in shot 4).
+SLED7_TELL = dict(SLED7, shots=[dict(SLED7["shots"][0], hook="Grandma, it's me! But the thing hugging you has your face."),
+    dict(scene="sledpath", text="So I yelled it. Grandma, it's me! I'm the real one!", cam=[1.02, 1.12, 0.5, 0.6],
+         p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1)),
+    ] + SLED7["shots"][2:])
+
 # 74 Back Row, Part 1 (2026-12-24 00:29 run, fresh Part 1, CHRISTMAS EVE, NEW location: the back pew at a candlelight service).
 # Mom's ritual: when the lights go out for the last carol, she squeezes my shoulder twice ("I'm here"). Tonight she's holding her
 # candle AND the songbook, BOTH hands IN frame (proof). Two cold squeezes anyway... FLASH: a grey face rises behind the pew back.

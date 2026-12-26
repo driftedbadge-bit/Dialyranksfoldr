@@ -5,6 +5,13 @@ try:
 except Exception:
     pass
 from stories import STORIES
+# 2026-12-26 10:29: ALT=<dict name in stories.py> (e.g. ALT=SLED7_TELL) swaps in a prepped vote branch for the story with the
+# same slug + part, for DRY voice checks, stills and renders, without editing STORIES.
+if os.environ.get("ALT"):
+    import stories as _st
+    _alt = getattr(_st, os.environ["ALT"])
+    STORIES = [_alt if (S["slug"], S.get("part", 1)) == (_alt["slug"], _alt.get("part", 1)) else S for S in STORIES]
+    print("ALT: %s swapped in for %s part %s" % (os.environ["ALT"], _alt["slug"], _alt.get("part", 1)))
 out = sys.argv[1] if len(sys.argv) > 1 else "out"; os.makedirs(out, exist_ok=True)
 only = os.environ.get("ONLY"); part = os.environ.get("PART")
 # 2026-12-18 06:40: an ONLY slug with no match used to exit 0 silently (looked like a clean DRY); fail loudly instead

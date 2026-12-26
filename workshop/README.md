@@ -1252,3 +1252,11 @@ question), so a quoted "Which one of you...?" in a caption makes it REVIEW; quot
 
 ## pace.py ignores 0-view snapshots (2026-12-26 09:29 run)
 Windsor reports 0 views for a Reel whose insights haven't arrived yet. Those rows made the 0-1 h bucket median 0, so a healthy 1 h Reel (Still On? P6, 131 v) printed "x0.00 SLOW". Bucket medians now skip 0-view snapshots.
+
+## ALT=<branch dict> for prepped vote branches (2026-12-26 10:29 run)
+run.py and stills.py read `ALT=<name of a dict in stories.py>` and swap it in for the STORIES entry with the same slug + part, so a
+second vote branch can be voice-checked, stilled and rendered without editing STORIES (e.g. `ALT=SLED7_TELL DRY=1 SHOW_VOICE=1
+ONLY=73-still-on PART=7 python3 engine/run.py out`). Prep the losing-side branch next to the main one when a series vote is still
+open, with its own hook (hookscore) and caption file (`captions/<slug>-part<K>-<branch>.txt`); if that branch wins, render with ALT
+and post that caption (copy it to the main caption name, commit caption + video together so postpack's branch check passes).
+First use: Still On? P7 TELL HER branch (SLED7_TELL, hook 81.4, caption detect 88.9 PASS / READY).
