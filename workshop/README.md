@@ -1302,3 +1302,15 @@ The off=1 view (you in the snow, sled ahead) now draws `_sl_porch`, so porch/gma
 
 ## Camera clamp: a cy tweak that changes nothing (2026-12-26 19:29 run)
 film2's camera never shows past the canvas edge: at zoom z the centre is clamped to [1/(2z), 1-1/(2z)] (1.6x => cy max ~0.69). If moving cam cy leaves a still identical, the crop is already clamped and the clipped thing is drawn off the canvas itself: move or resize it in the noir scene instead (First Foot shot 6: fingers re-spaced in `_ff_fingers`).
+
+## cartlot scene + cartlot bed (2026-12-26 21:29 run, Reel 84 Blast Off)
+`cartlot` = a snowy supermarket parking lot at night from the kid seat of a shopping cart, facing BACKWARDS at Mom who runs pushing it.
+Because we roll backwards, parking lines and lamp posts stream AWAY toward the horizon (the reverse of `rink`). Params: spd (0 stopped,
+1 running), yell 0..1 (mouth opens, big breath), look 0..1 (smiling eyes down at me), grey 0..1 (long grey arm up through the bottom
+rack, fingers round my left boot, squeeze on CT_SQ), glint 0..1 (two pale eyes under the rack), lamp, mom. Clocks: CT_STEP 0.36 s
+(stride bob + boot swing + the bed's CC0 snow footsteps), CT_LAMP 2.2 s (overhead lamp sweep = Mom's key light + arm rim).
+Bed `cartlot`: lot wind < 1.2 kHz, wheel rumble with wobble, quiet basket-rattle ticks 700-2200 Hz, CC0 snow footsteps on CT_STEP,
+faint 120 Hz lamp buzz (measured RMS -23 dBFS, nothing above ~6 kHz). Drawing lessons: (1) arms drawn inside a same-coloured torso
+vanish: push the elbows OUT past the silhouette and give them a rim; (2) an additive lamp glow on a cream hat blows out to white at
+phone size: keep hats mid-tone and key glows on faces <= 0.12; (3) with the hook cam at 1.3x/cy 0.62 the card at card_y 330 lands
+on the face; the plain coat between face and hands (card_y ~620) is the free zone in a figure-facing-camera framing.

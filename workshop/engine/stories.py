@@ -2756,4 +2756,29 @@ WHEEL = dict(
              p=dict(top=1, point=1, grey=1, fw=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL]
+# 84 Blast Off, Part 1 (prepped 2026-12-26 21:29 run; new scene `cartlot`). Mom's ritual: after shopping she races our cart across
+# the snowy lot and yells "blast off" at the last lamp. Tonight, before she can, something under the cart says it in her voice,
+# then a grey hand comes up through the bottom rack round my ankle while Mom keeps running. NEW location (supermarket parking lot
+# from the cart's kid seat), NEW monster (the thing riding the bottom rack), parent VISIBLE and in motion (top-3 shape).
+# Hook only-knows 84.2 (dont-other would be the 3rd in a row after Guess Who + Treehouse Bell P2). Vote KICK / TELL MOM.
+CT_KEEP = (230, 480, 680, 1560)    # Mom's face + both gloves on the handle + the grey hand on my boot
+CARTLOT = dict(
+    slug="84-blast-off", part=1, style="noir", title="Blast Off", series="BLAST OFF, PART 1", amb="cartlot", amb_map=True, end=3.0,
+    choice=(("KICK", "kick"), ("TELL MOM", "tell")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment kick, or tell Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="cartlot", hook="Only your mom says blast off. Something under your cart said it first.", card="MOM DIDN'T SAY IT.",
+             card_y=620, cam=[1.3, 1.36, 0.5, 0.62], keep=CT_KEEP, p=dict(spd=1.0, grey=1, glint=1)),
+        dict(scene="cartlot", text="After shopping, Mom races our cart to the car.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(spd=1.0)),
+        dict(scene="cartlot", text="At the last lamp, she yells... blast off.", cam=[1.45, 1.55, 0.5, 0.36], p=dict(spd=1.0, yell=[0.0, 1.0], look=1)),
+        dict(scene="cartlot", text="Tonight she took a breath... and something under me said it first.", cam=[1.15, 1.25, 0.5, 0.55],
+             p=dict(spd=1.0, glint=[0.0, 1.0])),
+        dict(scene="cartlot", say="Blast off.", voice="mom", cam=[1.7, 1.8, 0.45, 0.9], fx=["red"], p=dict(spd=1.0, glint=1)),
+        dict(scene="cartlot", text="Then... a cold hand closed around my ankle.", cam=[1.45, 1.6, 0.4, 0.85], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(spd=1.0, glint=1, grey=[0.0, 1.0])),
+        dict(scene="cartlot", text="Mom's still running. She thinks I'm laughing.", cam=[1.08, 1.16, 0.5, 0.58], p=dict(spd=1.0, grey=1, look=1)),
+        dict(scene="cartlot", text="Do I kick it off... or tell Mom?", cam=[1.3, 1.36, 0.5, 0.62], keep=CT_KEEP, fx=["red"],
+             p=dict(spd=1.0, grey=1, glint=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT]

@@ -12504,3 +12504,186 @@ def sc_wheel(P, t):
     return img
 
 SCENES["wheel"] = sc_wheel
+
+
+# ------------------------------------------------------------------ cartlot (2026-12-26 21:29 run, Reel 84 "Blast Off")
+# A supermarket parking lot on a snowy night, from the kid seat of a shopping cart facing backwards at Mom, who runs pushing it
+# (the ritual: after shopping she races the cart to the car and yells "blast off" at the last lamp). ONE motivated source type:
+# the lot's sodium lamps; each one we pass sweeps a warm orange top light over Mom (CT_LAMP clock), the rest of the lot recedes
+# into blue dark behind her toward the far lit store front. Because we roll BACKWARDS the ground lines and lamp posts stream AWAY
+# from camera (toward the horizon). Params: spd (0 = stopped, 1 = running), yell 0..1 (Mom's mouth open, big breath puff),
+# look 0..1 (Mom looks down at me, smiling), grey 0..1 (a long grey hand rising from under the cart's bottom rack, wrapped round
+# my left boot; squeeze pulse on CT_SQ), glint 0..1 (two pale eyes in the dark under the rack), lamp (level), mom 0..1.
+CT_HOR = 600
+CT_STEP = 0.36                     # Mom's running stride (s); sound.py `cartlot` bed puts a CC0 snow footstep on the same clock
+CT_LAMP = 2.2                      # seconds between lamps passing overhead at spd 1
+CT_SQ = (0.25, 0.55)               # squeeze pulses inside each 1.4 s cycle (shot-local)
+_CT_CACHE = {}
+
+def _ct_static():
+    if "s" in _CT_CACHE: return _CT_CACHE
+    rng = np.random.default_rng(8484)
+    img = canvas((4, 6, 14), (30, 34, 52))
+    sky = np.linspace(0, 1, CT_HOR, dtype=np.float32)[:, None, None]
+    img[:CT_HOR] = (np.array((4, 6, 14), np.float32) + (np.array((34, 30, 44), np.float32) - np.array((4, 6, 14), np.float32)) * sky) / 255
+    glow(img, 450, CT_HOR - 40, 380, (255, 150, 80), 0.10, sy=0.25)                                         # town glow on low cloud
+    def store(d):                                                                                           # far store front (no sign text)
+        d.rectangle((190, CT_HOR - 120, 720, CT_HOR + 6), fill=(18, 20, 28, 255))
+        d.rectangle((190, CT_HOR - 132, 720, CT_HOR - 118), fill=(28, 30, 40, 255))
+        for i in range(9): d.rectangle((214 + i * 56, CT_HOR - 64, 252 + i * 56, CT_HOR - 4), fill=(210, 220, 200, 255))
+        d.rectangle((400, CT_HOR - 112, 520, CT_HOR - 88), fill=(200, 60, 50, 255))                         # plain red sign panel
+    shapes(img, store, blur=1.4)
+    glow(img, 455, CT_HOR - 30, 170, (230, 240, 220), 0.12, sy=0.35)
+    def cars(d):                                                                                            # parked cars, dark humps
+        for (x, w) in ((70, 150), (250, 130), (640, 140), (810, 160)):
+            d.rounded_rectangle((x - w / 2, CT_HOR - 26, x + w / 2, CT_HOR + 14), 16, fill=(10, 11, 16, 255))
+            d.rounded_rectangle((x - w / 3, CT_HOR - 50, x + w / 3, CT_HOR - 20), 14, fill=(10, 11, 16, 255))
+    shapes(img, cars, blur=1.2)
+    g = np.linspace(0, 1, CH - CT_HOR - 10, dtype=np.float32)[:, None, None]                               # snowy asphalt
+    img[CT_HOR + 10:] = (np.array((40, 42, 56), np.float32) + (np.array((70, 72, 90), np.float32) - np.array((40, 42, 56), np.float32)) * g) / 255
+    n = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 6)
+    img[CT_HOR + 10:] += n[CT_HOR + 10:, :, None] * 0.025
+    _CT_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _CT_CACHE["v"] = np.clip(1.2 - (((xx - 450) / 720) ** 2 + ((yy - 760) / 1100) ** 2), 0.3, 1)[..., None]
+    return _CT_CACHE
+
+def _ct_phase(P, tl):
+    return tl * P.get("spd", 1.0)
+
+def _ct_ground(img, P, t, tl, lamp):
+    """Parking lines + lamp posts streaming AWAY toward the horizon (we roll backwards). Returns the overhead-lamp key level."""
+    ph = _ct_phase(P, tl)
+    def lines(d):
+        for k in range(8):                                                                                  # cross lines between bays
+            u = 1.0 - ((k / 8 + ph * 0.18) % 1.0); z = u ** 2.4
+            y = CT_HOR + 14 + (CH - CT_HOR) * z; L = 60 + 820 * z
+            for sgn in (-1, 1):
+                x0 = 450 + sgn * (90 + 560 * z)
+                d.line((x0, y, x0 + sgn * L * 0.6, y + 6 * z), fill=(150, 150, 140), width=max(1, int(1 + 7 * z)))
+        d.line((450 - 70, CH, 450 - 4, CT_HOR + 14), fill=(120, 116, 80), width=6)                       # centre lane line
+        d.line((450 + 70, CH, 450 + 4, CT_HOR + 14), fill=(120, 116, 80), width=6)
+    add_layer(img, lines, 0.42, blur=1.2)
+    key = 0.0
+    for k in range(4):                                                                                      # lamp posts, both sides
+        u = 1.0 - ((k / 4 + ph / (CT_LAMP * 4)) % 1.0); z = u ** 2.4
+        key = max(key, math.exp(-((u - 1.0) / 0.10) ** 2))                                                  # the one just behind us
+        for sgn in (-1, 1) if k % 2 == 0 else (1, -1):
+            if (k + (sgn > 0)) % 2: continue
+            xb = 450 + sgn * (120 + 780 * z); yb = CT_HOR + 10 + (CH - CT_HOR) * z * 0.55; h = 40 + 1500 * z
+            if yb - h < -200 and z > 0.9: continue
+            shapes(img, lambda d, xb=xb, yb=yb, h=h, z=z: (d.line((xb, yb, xb, yb - h), fill=(14, 15, 20, 255), width=max(2, int(3 + 14 * z))),
+                                                                d.line((xb, yb - h, xb - 0.06 * h * (1 if xb > 450 else -1), yb - h), fill=(14, 15, 20, 255), width=max(2, int(2 + 10 * z)))),
+                   blur=1.0)
+            hx = xb - 0.06 * h * (1 if xb > 450 else -1)
+            glow(img, hx, yb - h + 6, 6 + 40 * z, (255, 170, 80), 0.9 * lamp)
+            glow(img, hx, yb - h + 6, 30 + 160 * z, (255, 150, 70), 0.10 * lamp)
+            glow(img, xb, yb + 4, 20 + 260 * z, (255, 160, 80), 0.07 * lamp, sy=0.3)                       # pool on the snow
+    return key * lamp
+
+def _ct_mom(img, P, t, tl, key, lamp):
+    k = P.get("mom", 1.0)
+    if k <= 0: return
+    spd = P.get("spd", 1.0); ph = (tl / CT_STEP) % 2.0
+    bob = 12 * abs(math.sin(math.pi * tl / CT_STEP)) * spd
+    yl = eio_(P.get("yell", 0.0)); lk = eio_(P.get("look", 0.0))
+    oy = -bob; X = lambda x: x; Y = lambda y: y + oy
+    coat, coat_d = (52, 96, 132, 255), (24, 46, 66, 255)
+    def body(d):
+        for j, sx in enumerate((372, 528)):                                                                  # running legs (alternate)
+            s = math.sin(math.pi * (ph + j)) * spd
+            d.line((X(sx), Y(1050), X(sx + 40 * s), Y(1300), X(sx - 30 * s), Y(1560 - 40 * max(0, s))), fill=(26, 26, 34, 255), width=70, joint="curve")
+            d.rounded_rectangle((X(sx - 30 * s) - 48, Y(1540 - 40 * max(0, s)), X(sx - 30 * s) + 50, Y(1600 - 40 * max(0, s))), 18, fill=(60, 40, 30, 255))
+        d.polygon([(X(338), Y(700)), (X(562), Y(700)), (X(590), Y(1090)), (X(310), Y(1090))], fill=coat)  # long puffer, leaning in
+        for yy in (800, 900, 1000): d.line((X(322), Y(yy), X(578), Y(yy)), fill=coat_d, width=4)
+        d.rounded_rectangle((X(386), Y(640), X(514), Y(722)), 26, fill=(170, 60, 70, 255))                   # red scarf
+        d.ellipse((X(392), Y(500), X(508), Y(652)), fill=(206, 160, 130, 255))                               # face
+        d.chord((X(384), Y(452), X(516), Y(584)), 180, 360, fill=(176, 166, 150, 255))                       # oat knit hat
+        d.rectangle((X(384), Y(512), X(516), Y(540)), fill=(150, 140, 126, 255))
+        ey = Y(578 + 6 * lk)
+        for ex in (430, 470):
+            if lk > 0.5: d.arc((X(ex - 12), ey - 8, X(ex + 12), ey + 8), 200, 340, fill=(40, 26, 22, 255), width=4)   # smiling eyes, looking down at me
+            else: d.ellipse((X(ex - 10), ey - 6, X(ex + 10), ey + 6), fill=(40, 26, 22, 255))
+        if yl > 0.05: d.ellipse((X(432), Y(606), X(468), Y(612 + 34 * yl)), fill=(70, 24, 28, 255))           # mouth open (yelling)
+        else: d.line((X(434), Y(618), X(450), Y(622), X(466), Y(618)), fill=(120, 60, 56, 255), width=4)      # mouth shut, a small smile
+        for (sx, ex_, hx) in ((350, 250, 290), (550, 650, 610)):                                             # arms, elbows out, to the handle
+            d.line((X(sx), Y(740), X(ex_), Y(930), hx, 1100), fill=coat_d, width=56, joint="curve")
+            d.line((X(sx), Y(740), X(ex_), Y(930), hx, 1100), fill=coat, width=44, joint="curve")
+            d.ellipse((X(ex_) - 12, Y(930) - 7, X(ex_) + 12, Y(930) + 7), fill=coat_d)                       # elbow crease
+    shapes(img, body, alpha=k, blur=1.3)
+    add_layer(img, lambda d: d.chord((X(384), Y(452), X(516), Y(584)), 180, 360, fill=(255, 170, 90)), 0.12 * key * k, blur=6)   # lamp on her hat
+    glow(img, 450, Y(560), 120, (255, 160, 90), 0.12 * key * k, sy=1.2)                                     # sweep over her face
+    glow(img, 450, Y(860), 220, (255, 150, 80), 0.10 * key * k, sy=1.4)
+    add_layer(img, lambda d: d.line((X(310), Y(1090), X(338), Y(700), X(392), Y(560)), fill=(150, 170, 220), width=5), 0.16 * lamp * k, blur=4)   # cool rim from the store
+    add_layer(img, lambda d: (d.line((X(326), Y(745), X(226), Y(930), 266, 1080), fill=(255, 170, 100), width=5),
+                              d.line((X(574), Y(745), X(674), Y(930), 634, 1080), fill=(255, 170, 100), width=5)), (0.10 + 0.25 * key) * k, blur=3)   # lamp rim on her arms
+    br = (tl * 0.9) % 1.0
+    a = math.sin(min(br, 0.6) / 0.6 * math.pi) if br < 0.6 else 0.0
+    a = max(a, 0.8 * yl)
+    if a > 0: glow(img, 452, Y(612) - 50 * br, 20 + 60 * br + 40 * yl, (210, 215, 235), 0.18 * a * k)
+
+def _ct_cart(img, P, t, tl):
+    """Foreground: the cart's handle bar with Mom's gloves on it, the fold-down seat wires, my boots through the leg holes, the
+    bottom rack in the dark below, and (grey) the hand coming up through it round my left ankle; (glint) eyes under the rack."""
+    sh = 3 * math.sin(tl * 2 * math.pi / CT_STEP) * P.get("spd", 1.0)                                       # rattle
+    def rack(d):
+        d.rectangle((0, 1440, CW, CH), fill=(6, 7, 10, 255))                                                # dark under the cart
+        for i in range(-2, 20):                                                                             # bottom rack wires
+            d.line((i * 56 + sh, 1460, i * 56 - 40 + sh, CH), fill=(90, 94, 104, 255), width=4)
+        d.line((0, 1462 + sh, CW, 1462 + sh), fill=(110, 114, 124, 255), width=8)
+    shapes(img, rack, blur=1.0)
+    gl = eio_(P.get("glint", 0.0))
+    if gl > 0.02:
+        for ex in (382, 436): glow(img, ex + sh, 1540, 9, (230, 230, 210), 0.9 * gl); glow(img, ex + sh, 1540, 22, (200, 200, 190), 0.25 * gl)
+    def seat(d):
+        for i in range(12):                                                                                 # seat flap wires (vertical)
+            x = 110 + i * 62
+            d.line((x + sh, 1110, x + sh, 1300), fill=(120, 124, 136, 255), width=5)
+        for y in (1180, 1250): d.line((90 + sh, y, 820 + sh, y), fill=(120, 124, 136, 255), width=5)
+        d.rounded_rectangle((40 + sh, 1080, 860 + sh, 1136), 22, fill=(170, 34, 40, 255))                  # red plastic handle
+        d.line((70 + sh, 1092, 830 + sh, 1092), fill=(230, 90, 90, 255), width=4)                           # handle highlight
+        for hx in (290, 610):                                                                               # Mom's gloves on it
+            d.rounded_rectangle((hx - 58 + sh, 1060, hx + 58 + sh, 1146), 30, fill=(46, 40, 44, 255))
+            for f in range(4): d.line((hx - 40 + f * 26 + sh, 1070, hx - 40 + f * 26 + sh, 1138), fill=(30, 26, 30, 255), width=3)
+    shapes(img, seat, blur=1.1)
+    bt = 10 * math.sin(tl * 2 * math.pi / (CT_STEP * 2))
+    def boots(d):                                                                                           # my legs through the leg holes
+        for j, bx in enumerate((340, 560)):
+            o = bt if j else -bt
+            d.line((bx + sh, 1140, bx + 4 + sh, 1320 + o), fill=(40, 52, 96, 255), width=66)
+            d.rounded_rectangle((bx - 44 + sh, 1300 + o, bx + 52 + sh, 1420 + o), 22, fill=(150, 40, 46, 255))   # red rain boots
+            d.ellipse((bx - 40 + sh, 1390 + o, bx + 70 + sh, 1440 + o), fill=(110, 28, 34, 255))
+    shapes(img, boots, blur=1.2)
+    g = eio_(P.get("grey", 0.0))
+    if g > 0.02:
+        tlp = tl % 1.4; pul = max(math.exp(-((tlp - tp) / 0.07) ** 2) for tp in CT_SQ)
+        grey, dk = (118, 122, 130, 255), (22, 24, 30, 255)
+        bx = 340 + sh - bt
+        def hand(d):
+            top = CH + 40 - (CH + 40 - 1310) * g
+            d.line(((bx - 150, CH + 40), (bx - 110, 1480), (bx - 56, top + 30)), fill=dk, width=92, joint="curve")   # forearm up through the rack
+            d.line(((bx - 150, CH + 40), (bx - 110, 1480), (bx - 56, top + 30)), fill=grey, width=78, joint="curve")
+            d.ellipse((bx - 110, top - 20, bx - 10, top + 120), fill=grey)                                  # back of the hand
+            for j in range(4):                                                                              # long fingers wrapping round the boot
+                y = top - 20 + j * 34 + 4 * pul
+                pts = [(bx - 60, y), (bx + 10, y - 14 - 5 * pul), (bx + 66, y + 4), (bx + 84 - 8 * pul, y + 40)]
+                d.line(pts, fill=dk, width=38, joint="curve"); d.line(pts, fill=grey, width=28, joint="curve")
+                for f in (1, 2): d.line((pts[f][0] - 4, pts[f][1] - 9, pts[f][0] + 4, pts[f][1] + 9), fill=(72, 74, 82, 255), width=3)   # knuckle creases
+                tx, ty = pts[-1]; d.ellipse((tx - 11, ty - 4, tx + 13, ty + 18), fill=(46, 44, 40, 255))     # dark nails
+        shapes(img, hand, alpha=g, blur=1.2)
+        tp_ = CH + 40 - (CH + 40 - 1310) * g
+        add_layer(img, lambda d: d.arc((bx - 60, tp_ - 20, bx + 80, tp_ + 100), 200, 330, fill=(255, 170, 100), width=4), 0.22 * g, blur=2)   # lamp rim on the knuckles
+
+def sc_cartlot(P, t):
+    C = _ct_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0)
+    img = C["s"].copy()
+    key = _ct_ground(img, P, t, tl, lamp)
+    _ct_mom(img, P, t, tl, key, lamp)
+    _ct_cart(img, P, t, tl)
+    particles(img, t, "snow", 50, (0, 0, CW, CH), seed=8485, col=(255, 220, 190), s=0.32)
+    fog(img, t, 0.04, col=(120, 100, 110), speed=6)
+    img *= C["v"] * 0.95
+    return img
+
+SCENES["cartlot"] = sc_cartlot

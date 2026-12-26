@@ -185,6 +185,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             o += (body * (0.35 + 0.65 * gust) + whistle * gust ** 2) * 0.16
             for i in range(int(total / 9)):
                 tt, e = env(0.5, 0.01, 7); addo(_bq(rng.standard_normal(len(tt)), "lowpass", 300) * e, rng.uniform(2, total - 2), 0.10)
+        elif kind == "cartlot":   # (2026-12-26 21:29, Reel 84 Blast Off) racing a shopping cart across a snowy parking lot at night:
+            # low wind across the open lot (nothing above ~1.2 kHz), the cart's wheels rumbling on packed snow (low-passed noise with a
+            # slow wobble), the wire basket rattling (short 700-2200 Hz ticks, quiet, never broadband), Mom's running boots on recorded
+            # CC0 snow footsteps on noir.CT_STEP (0.36 s, the same clock as her stride bob), and a far car-park sodium-lamp buzz (120 Hz).
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 1.3 * np.sin(2 * np.pi * 0.02 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 260) * 0.7 + _bq(rng.standard_normal(n), "bandpass", [450, 1200]) * 0.10 * gust ** 2) * (0.5 + 0.5 * gust) * 0.15
+            wob = 0.75 + 0.25 * np.sin(2 * np.pi * 2.6 * t) * np.sin(2 * np.pi * 0.31 * t)
+            o += _bq(rng.standard_normal(n), "lowpass", 320) * 0.10 * wob                                       # wheel rumble
+            o += np.sin(2 * np.pi * 120 * t) * 0.004 + np.sin(2 * np.pi * 240 * t) * 0.002                     # far lamp buzz
+            for i in range(int(total * 9)):                                                                   # basket rattle ticks
+                tt = np.arange(int(0.03 * SR)) / SR; e = np.exp(-tt / 0.006)
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [700, 2200]) * e, rng.uniform(0, total - 0.05), rng.uniform(0.006, 0.016))
+            k = 0
+            while k * 0.36 < total:
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-2, 0)), "lowpass", 2400), k * 0.36 + rng.uniform(-0.015, 0.015), 0.10 * (0.85 + 0.3 * rng.random()))
+                k += 1
         elif kind == "rink":   # (2026-12-26 12:29, Reel 82 Push Off) gliding on a frozen town pond at night: the still-pond air of
             # "ice" (low breeze in the pines, a far ice 'pew' now and then) + skate blades: Dad's backward C-cut strokes every 1.1 s (a
             # soft long scrape: band-passed noise 350-1600 Hz with a 0.08 s attack and 0.45 s decay, nothing above ~2 kHz so no hiss on
