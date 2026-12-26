@@ -1249,3 +1249,6 @@ New sledpath param `mimic` (0..1): the risen grey face (needs face + rise) turns
 your blue knit hat + cuff ribs + white pompom fade on, the black eye becomes a white eye with a brown iris. Use it with the `mimic`
 voice (your own voice, hollow) for "it's become you" beats. Lint note: caption.py counts "which one" as a second ask (answer a
 question), so a quoted "Which one of you...?" in a caption makes it REVIEW; quote it as "Which of you...?".
+
+## pace.py ignores 0-view snapshots (2026-12-26 09:29 run)
+Windsor reports 0 views for a Reel whose insights haven't arrived yet. Those rows made the 0-1 h bucket median 0, so a healthy 1 h Reel (Still On? P6, 131 v) printed "x0.00 SLOW". Bucket medians now skip 0-view snapshots.

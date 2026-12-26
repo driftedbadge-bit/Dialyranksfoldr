@@ -168,7 +168,10 @@ def main():
         fresh.append(s)
         others = {}
         for h in hist:
-            if h["media_id"] != s["media_id"] and bucket(float(h["age_h"])) == bucket(s["age_h"]):
+            # 2026-12-26 09:29: 0-view snapshots are Windsor fetch lag (insights not in yet), not a real
+            # pace; they made the 0-1 h median 0 and printed Still On? P6 (131 v at 1 h) as "x0.00 SLOW".
+            if h["media_id"] != s["media_id"] and bucket(float(h["age_h"])) == bucket(s["age_h"]) \
+                    and int(h["views"]) > 0:
                 others.setdefault(h["media_id"], int(h["views"]))  # first snapshot per Reel per bucket
         if len(others) >= 3:
             med = statistics.median(others.values())
