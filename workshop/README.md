@@ -1224,3 +1224,6 @@ force_refresh=true is not always honoured: at 03:29 Windsor served a 2 h cache w
 
 ## pace.py: REFRESH REFUSED BUT FRESH (2026-12-26 04:29 run)
 Windsor attaches the "plan does not include data refresh" note to every force_refresh pull, even when its cache had just refreshed by itself. pace.py now checks the rows: if the pull files new snapshots with 0 OLDER and fewer than 3 STALE rows it prints REFRESH REFUSED BUT FRESH ("log these numbers"); only an old copy gets the "keep the last fresh numbers" line.
+
+## ytreplies.py: quota = UNCHECKED (2026-12-26 05:29 run)
+When Windsor's daily YouTube read quota is used up, save the error JSON and feed it to ytreplies.py anyway: it prints "YT REPLIES: UNCHECKED" so the log never claims "all answered". Retry reads (visibility check, comments) at the first run after 08:00 UTC. Observed: upload_video still succeeded while reads were blocked, so try a queued upload once.

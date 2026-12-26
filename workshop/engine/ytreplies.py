@@ -55,6 +55,15 @@ def history_ids(path):
 def main(path, hist=None):
     done = history_ids(hist) if hist else set()
     raw = json.load(open(path))
+    err = raw.get("error", "") if isinstance(raw, dict) else ""
+    if err:
+        if re.search(r"quota", err, re.I):
+            print("YT QUOTA: Windsor's daily YouTube read quota is used up (resets midnight Pacific = 08:00 UTC).")
+            print("YT REPLIES: UNCHECKED this run (do NOT log 'all answered'). Retry the first run after 08:00 UTC.")
+            print("NOTE: on 2026-12-26 05:29 upload_video still went through while reads were quota-blocked; try the upload once.")
+        else:
+            print("YT REPLIES: UNCHECKED, pull failed:", err[:200])
+        return
     rows = raw.get("data", raw if isinstance(raw, list) else [])
     log = open(LOG).read() if os.path.exists(LOG) else ""
     todo, votes = [], defaultdict(lambda: defaultdict(int))
