@@ -248,3 +248,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 3. Backlog is at 2: next runs improve, don't render. 23:29 slot: one fresh Part 1 (parent visible + in motion; NEW place), prep at 18:29-20:29.
 4. Series watch: Still On? P5-P6 decaying (241 -> 177 v); if P7/P8 stay under the median, P9 = the finale.
 5. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.
+
+### 2026-12-26 16:40 UTC re-plan
+1. Push Off P1 (#82, rendered): 17:29 run. 2. Still On? P8 (#73, rendered, RUN TO HER): 20:29 run.
+3. Guess Who P1 (#83, PREPPED: Ferris wheel, Mom's "guess who" ritual, hook dont-other 85.6): build `wheel` scene + bed + stills at 18:29/19:29, render once Push Off posts (backlog < 2) -> 23:29 run.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Treehouse Bell P2 prepped.

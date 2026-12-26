@@ -2732,4 +2732,29 @@ SLED8 = dict(
              p=dict(_S8, nodad=1, rider=0, plight=0, reach=1, tap=1, lamp=0.4), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8]
+# 83 Guess Who, Part 1 (PREPPED 2026-12-26 16:29 run; scene `wheel` + `wheel` bed NOT BUILT YET: DRY voice checks only until
+# they exist). Mom's ritual at the winter fair: at the top of the Ferris wheel she covers my eyes and whispers "guess who".
+# Tonight we stop at the top, Mom points at the fireworks with BOTH hands... and cold hands cover my eyes from behind, where our
+# open seat has nothing but the drop. NEW location (Ferris wheel gondola at a winter fair), NEW monster (long grey hands from
+# below the seat back, a voice that copies Mom's whisper), parent VISIBLE and in motion (top-3 shape). Vote SAY MOM / PULL THEM OFF.
+WH_KEEP = (330, 660, 770, 1120)    # Mom pointing with both hands + the grey hands over my eyes
+WHEEL = dict(
+    slug="83-guess-who", part=1, style="noir", title="Guess Who", series="GUESS WHO, PART 1", amb="wheel", amb_map=True, end=3.0,
+    choice=(("SAY MOM", "mom"), ("PULL THEM OFF", "pull")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment say mom, or pull them off. Follow for Part 2.",
+    shots=[
+        dict(scene="wheel", hook="Don't guess. Mom's pointing at the fireworks, but someone's covering your eyes.", card="MOM'S POINTING. WHOSE HANDS?",
+             card_y=1480, cam=[1.3, 1.38, 0.5, 0.45], keep=WH_KEEP, p=dict(top=1, point=1, grey=1, fw=1)),
+        dict(scene="wheel", text="Mom and I always ride the Ferris wheel.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(rise=[0.0, 0.6], fw=0)),
+        dict(scene="wheel", text="At the top, she covers my eyes... guess who.", cam=[1.5, 1.6, 0.42, 0.42], p=dict(top=1, mhands=1)),
+        dict(scene="wheel", text="Tonight we stopped at the top... and Mom pointed at the fireworks.", cam=[1.05, 1.12, 0.45, 0.4], p=dict(top=1, point=[0.0, 1.0], fw=1)),
+        dict(scene="wheel", text="Then... cold hands closed over my eyes.", cam=[1.3, 1.42, 0.55, 0.42], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(top=1, point=1, fw=1, grey=[0.0, 1.0])),
+        dict(scene="wheel", say="Guess who.", voice="mom", cam=[1.6, 1.7, 0.6, 0.4], fx=["red"], p=dict(top=1, point=1, fw=1, grey=1)),
+        dict(scene="wheel", text="Mom's still pointing. And behind our seat... there's only the drop.", cam=[1.1, 1.2, 0.5, 0.6],
+             p=dict(top=1, point=1, fw=1, grey=1, drop=1)),
+        dict(scene="wheel", text="Do I say Mom... or pull them off?", cam=[1.3, 1.38, 0.5, 0.45], keep=WH_KEEP, fx=["red"],
+             p=dict(top=1, point=1, grey=1, fw=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL]

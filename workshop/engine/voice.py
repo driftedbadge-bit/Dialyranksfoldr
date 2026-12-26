@@ -144,7 +144,7 @@ def clean(text):
     return re.sub(r"\s+", " ", t).strip()
 
 # names and words the dictionaries miss
-EXTRA = {"jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks",
+EXTRA = {"ferris": "fˈɛɹɪs", "firework": "fˈIəɹwˌɜɹk", "fireworks": "fˈIəɹwˌɜɹks", "jay": "ʤˈA", "kiddo": "kˈɪdO", "tv": "tˌivˈi", "voted": "vˈOɾᵻd", "opens": "ˈOpənz", "honks": "hˈɑŋks", "snoring": "snˈɔɹɪŋ", "puts": "pˈʊts", "opened": "ˈOpənd", "unlocks": "ʌnlˈɑks",
          # 2026-12-18 09:40 UTC seasonal pass: these were spelled out letter by letter (S-A-N-T-A) - Santa's Note #48 / New Year's Eve
          "santa": "sˈæntə", "santas": "sˈæntəz", "lang": "lˈæŋ",
          # 2026-12-25 14:40 UTC: -ted past tenses the guesser had to build (Still On? P4 "wanted")
