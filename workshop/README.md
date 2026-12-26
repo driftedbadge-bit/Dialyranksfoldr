@@ -1240,3 +1240,6 @@ it reads as hiss on phones) + cable whir + CC0 rail creaks, low-passed 2.4 kHz. 
 bell pitched up at shot-local 0.15 s. `squeeze2` = CC0 cloth + soft low impact on the picture's two squeeze pulses.
 Hook lesson: 9 of the last 10 hooks were dont-other (weakest hold, 28.6 %); hookvariety.py lists them, so pick a 75+ alternate from
 another formula when the streak is long even if dont-other scores a little higher (Thirteen: "other" 83.0 over dont-other 85.6).
+
+## pace.py LEAKY / HOLDS (2026-12-26 07:29 run)
+pace.py now also compares a young Reel's average watch with the median first-snapshot average watch of other Reels in the same age bucket: `LEAKY` (avg <= 0.8x median: frame 1 / hook sells, the body loses people; look at 3-8 s of that Reel before reusing its opening) or `HOLDS` (>= 1.3x). First read: Car Wash P1 x2.39 FAST but LEAKY (8.9 s vs 11.2 s), Last Stall P1 LEAKY, Still On? P4 FAST HOLDS (24.9 s vs 12.3 s). Both LEAKY Reels are fresh Part 1s in new locations; series Parts hold.

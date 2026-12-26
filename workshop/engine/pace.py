@@ -174,6 +174,20 @@ def main():
             med = statistics.median(others.values())
             ratio = s["views"] / med if med else 0
             tag = "FAST" if ratio >= 1.5 else "SLOW" if ratio <= 0.6 else "normal"
+            # 2026-12-26 07:29: Car Wash P1 read x2.39 FAST at 2 h but only 8.9 s average watch. Reach without
+            # hold means frame 1 / the hook sells and the body leaks; Instagram stops pushing within hours.
+            # Compare the average watch with the same bucket's first snapshots and say so.
+            avgs = {}
+            for h in hist:
+                if h["media_id"] != s["media_id"] and bucket(float(h["age_h"])) == bucket(s["age_h"]) \
+                        and float(h.get("avg_s") or 0) > 0:
+                    avgs.setdefault(h["media_id"], float(h["avg_s"]))
+            if len(avgs) >= 3 and s["avg_s"] > 0:
+                mavg = statistics.median(avgs.values())
+                if s["avg_s"] <= 0.8 * mavg:
+                    tag += f" LEAKY (avg {s['avg_s']:.1f} s vs {mavg:.1f} s: hook sells, body loses them; watch 3-8 s)"
+                elif s["avg_s"] >= 1.3 * mavg:
+                    tag += f" HOLDS (avg {s['avg_s']:.1f} s vs {mavg:.1f} s)"
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"vs median {med:.0f} at {bucket(s['age_h'])} (n={len(others)})  x{ratio:.2f} {tag}")
         else:
