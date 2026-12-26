@@ -1210,3 +1210,11 @@ Pull YouTube comments with last_30dT. Feed Windsor `get_action_history connector
 
 ## board.py back-fills Reels outside the pull window (2026-12-26 01:29 run)
 The fresh force_refresh pull is last_3dT, so every Reel older than 3 days dropped out and "top 3 (7 d)" quietly became a 3-day list. board.py now adds any youtube_queue Reel (14 d or younger) that the pull missed, using its best pace.csv snapshot (posted time = pulled_utc - age_h), marked `(pace.csv only: outside the pull window)` plus a NOTE count. Reels posted before pace.csv began (2026-12-24 06:31) are still missing: for a full week view, pass a 14dT pull as arg 1 and the fresh 3dT pull as a 3rd arg.
+
+## sledpath porch / gma / gwave + voice contraction fallback (2026-12-26 02:29 run, Still On? Part 6 prepped)
+noir._sl_porch: porch (0..1, eased) grows the far home glow at the vanishing point into a log cabin (snowy roof, two warm windows,
+door, porch bulb, drift) behind Dad; gma (0..1) = the real Grandma on the porch steps right of Dad (white hair, nightgown, shawl,
+hand lantern that sways), gwave lifts the lantern arm. Drawn before Dad, so Dad + Lily stay the nearest silhouette. Hook card over
+this framing needs card_y ~900 (the path between Dad's boots and the sled lantern).
+voice.py: an unknown contraction (why'd, how'll, where've, ...) is now base word + clitic sound (d / l / v / ɹ / z) with the base's
+primary stress, instead of being spelled out letter by letter; it is listed under GUESSED in the DRY check.

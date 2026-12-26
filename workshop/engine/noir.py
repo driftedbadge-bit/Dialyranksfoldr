@@ -10489,6 +10489,45 @@ def _sl_off(img, P, t, lamp):
     shapes(img, legs, blur=1.8)
     return 0.55 * lamp * (1 - 0.5 * far)
 
+def _sl_porch(img, P, t):
+    """Part 6 (2026-12-26 02:29 run): porch (0..1) = the far home glow at the vanishing point grows into a log cabin front with a lit
+    porch, snow on the roof, two warm windows; gma (0..1) = a pale figure in a nightgown + shawl standing on the porch steps right of
+    Dad, holding a small lantern that sways (the REAL Grandma: we walked in a circle back to her house). gwave (0..1) lifts her
+    lantern arm. Drawn behind Dad, so Dad + Lily stay the nearest silhouette."""
+    pr = eio_(P.get("porch", 0.0))
+    if pr <= 0.01: return
+    vx, vy = SL_VP; sc = 0.15 + 0.85 * pr
+    cx = vx + 10; base = vy + 14 + 150 * pr; w = 520 * sc; h = 300 * sc
+    def cabin(d):
+        d.rectangle((cx - w / 2, base - h, cx + w / 2, base), fill=(20, 16, 14, 255))                          # log wall
+        for k in range(1, 9): y = base - h * k / 9; d.line((cx - w / 2, y, cx + w / 2, y), fill=(32, 25, 20, 255), width=max(1, int(3 * sc)))
+        d.polygon([(cx - w * 0.62, base - h), (cx, base - h - 170 * sc), (cx + w * 0.62, base - h)], fill=(14, 12, 12, 255))   # roof
+        d.polygon([(cx - w * 0.62, base - h), (cx, base - h - 170 * sc), (cx + w * 0.62, base - h), (cx + w * 0.56, base - h - 14 * sc),
+                   (cx, base - h - 150 * sc), (cx - w * 0.56, base - h - 14 * sc)], fill=(170, 180, 210, 255))         # snow on the roof
+        for wx in (-0.3, 0.3):                                                                                # warm windows
+            d.rectangle((cx + w * wx - 46 * sc, base - h * 0.72, cx + w * wx + 46 * sc, base - h * 0.38), fill=(230, 150, 70, 255))
+            d.line((cx + w * wx, base - h * 0.72, cx + w * wx, base - h * 0.38), fill=(40, 26, 16, 255), width=max(1, int(5 * sc)))
+        d.rectangle((cx + w * 0.02, base - h * 0.62, cx + w * 0.16, base), fill=(60, 34, 18, 255))              # front door
+        d.rectangle((cx - w * 0.56, base - 10 * sc, cx + w * 0.56, base + 14 * sc), fill=(36, 28, 22, 255))    # porch deck
+        d.ellipse((cx - w * 0.7, base + 4 * sc, cx + w * 0.7, base + 60 * sc), fill=(60, 68, 98, 255))         # snow drift in front
+    shapes(img, cabin, blur=1.6 + 1.0 * (1 - pr))
+    for wx in (-0.3, 0.3): glow(img, cx + w * wx, base - h * 0.55, 60 * sc, (255, 160, 80), 0.25 * pr)
+    glow(img, cx + w * 0.22, base - h * 0.8, 10 * sc, (255, 210, 140), 0.9 * pr); glow(img, cx + w * 0.22, base - h * 0.8, 90 * sc, (255, 170, 90), 0.22 * pr)  # porch bulb
+    g = eio_(P.get("gma", 0.0))
+    if g <= 0.01: return
+    gx = cx + w * 0.4; gy = base; gh = 230 * sc
+    wave = eio_(P.get("gwave", 0.0)); sway = 6 * sc * math.sin(t * 2.1)
+    lx = gx + 34 * sc + sway; ly = gy - gh * (0.48 + 0.32 * wave)
+    def gran(d):
+        d.polygon([(gx - 34 * sc, gy), (gx - 22 * sc, gy - gh * 0.62), (gx + 22 * sc, gy - gh * 0.62), (gx + 36 * sc, gy)], fill=(196, 190, 200, int(255 * g)))   # nightgown
+        d.polygon([(gx - 30 * sc, gy - gh * 0.58), (gx, gy - gh * 0.8), (gx + 30 * sc, gy - gh * 0.58), (gx, gy - gh * 0.44)], fill=(90, 50, 60, int(255 * g)))     # shawl
+        d.ellipse((gx - 17 * sc, gy - gh * 0.96, gx + 17 * sc, gy - gh * 0.8), fill=(210, 170, 150, int(255 * g)))                                                  # face
+        d.ellipse((gx - 19 * sc, gy - gh * 1.0, gx + 19 * sc, gy - gh * 0.9), fill=(210, 210, 220, int(255 * g)))                                                   # white hair
+        d.line((gx + 20 * sc, gy - gh * 0.62, lx, ly - 8 * sc), fill=(150, 140, 150, int(255 * g)), width=max(2, int(9 * sc)))                                     # lantern arm
+        d.rectangle((lx - 9 * sc, ly, lx + 9 * sc, ly + 22 * sc), fill=(255, 200, 120, int(255 * g)))
+    shapes(img, gran, blur=1.2)
+    glow(img, lx, ly + 11 * sc, 14 * sc, (255, 200, 120), 0.8 * g); glow(img, lx, ly + 11 * sc, 120 * sc, (255, 160, 80), 0.2 * g)
+
 def sc_sledpath(P, t):
     C = _sl_static()
     if P.get("off", 0.0) > 0.5:                                                                               # Part 3 view
@@ -10504,6 +10543,7 @@ def sc_sledpath(P, t):
     img = C["s"].copy()
     tl = P.get("_tl"); tl = t if tl is None else tl
     lamp = P.get("lamp", 1.0)
+    _sl_porch(img, P, t)
     particles(img, t, "snow", 30, (0, 0, CW, 1000), seed=732, col=(200, 210, 240), s=0.30)
     if P.get("mtap", 0.0) < 0.5:
         dx, dy = _sl_dad(img, P, t, lamp)

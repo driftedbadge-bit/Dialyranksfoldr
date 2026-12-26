@@ -332,6 +332,12 @@ def phonemize(text):
         _PREV2[0] = words[i - 2] if i > 1 and toks[i - 2][0].isalpha() and prev else ""
         p = None if tok.lower() in PRON else _function(tok, prev, nxt)
         if p is None: p = _word(tok, prev, nxt)
+        if p is None:  # 2026-12-26: generic contractions ("why'd", "how'll", "where've"): base word + the clitic sound
+            m = re.fullmatch(r"([A-Za-z]+)'(d|ll|ve|re|s)", tok)
+            if m:
+                b = _word(m.group(1), prev, nxt)
+                if b and "ˈ" not in b: b = b.replace("ˌ", "ˈ", 1)   # a contraction carries the word's own stress
+                if b: p = b + {"d": "d", "ll": "l", "ve": "v", "re": "ɹ", "s": "z"}[m.group(2).lower()]; _guess(tok.lower(), p, "contraction")
         if p is None:  # spell it out letter by letter as a last resort, and remember it so run.py can refuse to render
             p = " ".join(_entry(_lex.get(c.upper(), "")) or "" for c in tok)
             print("voice: no pronunciation for", repr(tok), flush=True); MISSING.append(tok)
