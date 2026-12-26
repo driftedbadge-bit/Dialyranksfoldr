@@ -11649,8 +11649,9 @@ def _ff_dad(out, P, t, fc, fl):
     shapes(out, sil, alpha=a, blur=2.2)
     add_layer(out, lambda d: d.arc((cx - 42, top - 2, cx + 42, top + 94), 200, 340, fill=tuple(int(c) for c in fc), width=5), 0.5 * fl * a, blur=2)
     # the lump of coal held up in his fist, against the bright sky: dark lump + firework glints
-    shapes(out, lambda d: d.polygon([(hx - 24, hy + 4), (hx - 10, hy - 20), (hx + 16, hy - 18), (hx + 26, hy + 4), (hx + 8, hy + 22), (hx - 18, hy + 18)], fill=(2, 2, 4, 255)), alpha=a, blur=1.2)
-    glow(out, hx + 6, hy - 10, 5, fc, 1.0 * fl * a); glow(out, hx - 10, hy - 2, 3, fc, 0.6 * fl * a)
+    K = 1.6                                                                                                # 12-26 18:29: coal 1.6x (was a speck at phone size)
+    shapes(out, lambda d: d.polygon([(hx - 24 * K, hy + 4 * K), (hx - 10 * K, hy - 20 * K), (hx + 16 * K, hy - 18 * K), (hx + 26 * K, hy + 4 * K), (hx + 8 * K, hy + 22 * K), (hx - 18 * K, hy + 18 * K)], fill=(2, 2, 4, 255)), alpha=a, blur=1.2)
+    glow(out, hx + 8, hy - 16, 7, fc, 1.3 * fl * a); glow(out, hx - 14, hy - 3, 4, fc, 0.8 * fl * a); glow(out, hx + 20, hy + 8, 3, fc, 0.6 * fl * a)
     if w > 0.3: glow(out, cx - 20 + 10 * w, top + 250 - 170 * w, 4, (200, 230, 255), 0.7 * w * a)        # his watch face catches the light
 
 def _ff_fingers(img, P, t, fc, fl):
@@ -11661,7 +11662,7 @@ def _ff_fingers(img, P, t, fc, fl):
         for j in range(4):                                                                                # four long knuckled fingers out of the gap
             u = 0.18 + 0.2 * j
             bx, by = 690 + (885 - 690) * u, 1334 + (1566 - 1334) * u
-            L = (150 + 30 * (j in (1, 2))) * f
+            L = (190 + 36 * (j in (1, 2))) * f
             pts = [(bx, by)]
             ang = math.radians(176 + 6 * j)                                                               # pointing left, curling down
             x, y = bx, by
@@ -11669,10 +11670,10 @@ def _ff_fingers(img, P, t, fc, fl):
                 ang += math.radians(bend * f)
                 x += math.cos(ang) * L * seg; y -= math.sin(ang) * L * seg
                 pts.append((x, y))
-            for wdt, col in ((24, dk), (17, grey)):
+            for wdt, col in ((32, dk), (23, grey)):                                                        # 12-26 18:29: thicker, reads at phone size
                 d.line(pts, fill=col, width=wdt, joint="curve")
-            for (kx, ky) in pts[1:3]: d.ellipse((kx - 9, ky - 8, kx + 9, ky + 8), fill=(96, 100, 106, 255))   # knuckles
-            d.ellipse((x - 8, y - 6, x + 8, y + 6), fill=nail)
+            for (kx, ky) in pts[1:3]: d.ellipse((kx - 12, ky - 10, kx + 12, ky + 10), fill=(104, 108, 114, 255))   # knuckles
+            d.ellipse((x - 10, y - 8, x + 10, y + 8), fill=nail)
     if f > 0.02:
         shapes(img, lambda d: d.polygon([(700, 1336), (885, 1560), (885, 1600), (690, 1360)], fill=(1, 1, 2, 255)), blur=3)   # the gap widens
         shapes(img, hand, blur=1.0)
@@ -11698,20 +11699,21 @@ def sc_firstfoot(P, t):
         R = 20 + 70 * (1 - math.exp(-dt / 0.3)); fade = math.exp(-dt / 0.5) * fwk
         for j in range(12):
             an = j * math.pi / 6
-            glow(out, bx + R * math.cos(an), by + R * math.sin(an) + 18 * dt * dt, 4, hue, 1.1 * fade)
-        glow(out, bx, by, R * 0.9, hue, 0.25 * fade)
+            glow(out, bx + R * math.cos(an), by + R * math.sin(an) + 18 * dt * dt, 6, hue, 1.5 * fade)   # 12-29 run: 4/1.1 vanished in the frost
+        glow(out, bx, by, R * 0.9, hue, 0.38 * fade)
     glow(out, 450, 680, 220, tuple(int(c) for c in fc), 0.30 * fl)                                          # the sky glow
     particles(out, t, "snow", 24, (x0 - 30, y0 - 40, x1 + 30, y1 + 20), seed=791, col=(220, 226, 255), s=0.4)
     _ff_dad(out, P, t, fc, fl)
-    frost = cv2.GaussianBlur(out[y0:y1, x0:x1], (0, 0), 3.0)                                               # frosted glass
+    frost = cv2.GaussianBlur(out[y0:y1, x0:x1], (0, 0), 2.0)                                               # frosted glass
     img[y0:y1, x0:x1] = frost * 0.85 + 0.03
     shapes(img, lambda d: (d.line(((x0 + x1) / 2, y0, (x0 + x1) / 2, y1), fill=(52, 40, 34, 255), width=10),
                            d.line((x0, (y0 + y1) / 2, x1, (y0 + y1) / 2), fill=(52, 40, 34, 255), width=10)), blur=0.8)
     # the firework light spilling down the hall: a pool on the boards and a wash on both walls (the one source)
     col = tuple(int(c) for c in fc)
-    glow(img, 450, 1230, 200, col, 0.32 * fl * lamp, sy=0.35)
-    glow(img, 450, 1420, 300, col, 0.14 * fl * lamp, sy=0.45)
-    glow(img, 760, 900, 220, col, 0.08 * fl * lamp, sy=2.2)                                                 # catches the cellar door
+    glow(img, 450, 1230, 220, col, 0.48 * fl * lamp, sy=0.35)                                               # 12-26 18:29: pool brighter (stills read near-black at phone size)
+    glow(img, 450, 1420, 320, col, 0.22 * fl * lamp, sy=0.45)
+    glow(img, 760, 900, 220, col, 0.16 * fl * lamp, sy=2.2)
+    shapes(img, lambda d: d.line((690, 300, 690, 1330), fill=tuple(int(min(255, 60 + 0.5 * c)) for c in col) + (255,), width=5), alpha=0.55 * fl * lamp, blur=2.5)   # rim light on the cellar door's near edge                                                 # catches the cellar door
     glow(img, 140, 800, 220, col, 0.06 * fl * lamp, sy=2.0)
     add_layer(img, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 + 120, 1500), (x0 - 120, 1500)], fill=col), 0.05 * fl * lamp, blur=40)
     # the cellar door jolts on the knock clock + cold dark gap under it
