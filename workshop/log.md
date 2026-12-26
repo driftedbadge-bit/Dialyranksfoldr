@@ -2210,3 +2210,5 @@
 - ENGINE: run.py + stills.py `ALT=<dict>` branch swap (README section).
 - Trend scan (10:40, web: viral horror story shorts December): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek Shorts horror auteur, virlo horror storytelling). No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 1): 1) videos/81-thirteen-part1.mp4 at the 11:29 run (postpack 81-thirteen-part1). Prepped, not rendered: Still On? P7 #73 (KEEP QUIET = SLED7, TELL HER = ALT=SLED7_TELL; render after the P6 vote, for 14:29), First Foot P1 #79 (render Dec 29-30 for Dec 31), Treehouse Bell P2. Next Story: first run after 18:00 UTC (8 AM HST): newest Reel.
+- 2026-12-26 11:33 UTC | Instagram | REEL | Thirteen Part 1 | videos/81-thirteen-part1.mp4 raw@715834c | media 18124455637999173, is_ai_generated false, thumb_offset 1500 | first comment 18103799021671586
+- 2026-12-26 11:35 UTC | YouTube | UPLOAD | Thirteen Part 1 | y2wXzC17u_s public cat 24

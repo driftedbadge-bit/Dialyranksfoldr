@@ -73,6 +73,22 @@ def main(slug):
         t = re.findall(r'YouTube title:?\s*"(.+?#shorts)"', seg)
         if t:
             title = t[-1]
+    # 2026-12-26 11:29: fall back to projects/<slug>/score.md (Thirteen P1's drafts lived only there, the log line
+    # said "First comment in projects/.../score.md", and postpack printed MISSING x2). Multi-line quotes are joined.
+    if not fc or not title:
+        sp = os.path.join(WS, "projects", slug, "score.md")
+        if os.path.exists(sp):
+            txt = open(sp, encoding="utf-8").read()
+            if not fc:
+                m = re.findall(r'[Ff]irst comment[^"\n]*?:?\s*"(.+?)"\s*(?:\n|$)', txt, re.S)
+                if m:
+                    fc = re.sub(r"\s*\n\s*", " ", m[-1]).strip()
+                    print("FIRST COMMENT from", os.path.relpath(sp, WS))
+            if not title:
+                t = re.findall(r'YouTube title:?\s*"(.+?#shorts)"', txt)
+                if t:
+                    title = t[-1]
+                    print("TITLE from", os.path.relpath(sp, WS))
     # 2026-12-25 21:29: branch check. Still On? P5 was rendered on one vote branch, then the votes came in for the other and
     # the story + caption were re-written. A posting run must never pair a new caption with the old render: the caption's
     # vote options must equal the story dict's `choice`, and the video must be committed no earlier than the caption.
