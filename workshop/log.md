@@ -2123,3 +2123,5 @@
 - ENGINE: board.py back-fills Reels older than the pull window from pace.csv (top/bottom 3 on a last_3dT pull is now a real week view; README section).
 - Trend scan (01:35, web: viral horror story shorts Dec 2026): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek Shorts horror auteur, virlo horror storytelling). No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/73-still-on-part5.mp4 (LET HER RIDE) at the 02:29 run. 2) videos/80-car-wash-part1.mp4 at the 05:29 run. Prepped, not rendered: First Foot P1 #79 (render Dec 29-30 for Dec 31), Treehouse Bell P2. Next Story: first run after 04:00 UTC (6 PM HST): newest Reel.
+- 2026-12-26 02:31 UTC | Instagram | REEL | Still On? Part 5 | videos/73-still-on-part5.mp4 raw@9587149 | media 17885268069555037, is_ai_generated false, thumb_offset 1500 | first comment 18112624007209405
+- 2026-12-26 02:33 UTC | YouTube | UPLOAD | Still On? Part 5 | RlRquRIKy4w public cat 24
