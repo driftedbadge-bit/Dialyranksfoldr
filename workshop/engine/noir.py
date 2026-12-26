@@ -10149,6 +10149,8 @@ SCENES["cousinrow"] = sc_cousinrow
 #   the bottom edge), grip (0..1 two grey hands come up from BEHIND the sled, below the bottom edge, and curl over both rails by your
 #   hips; knuckles flex on a 0.9 s cycle and the snow sprays up at both bottom corners = something dragged behind), peek (0..1 the top
 #   of a grey face rises over the bottom-right corner behind the right rail: brow + two pinprick eyes on you).
+#   Part 7 KEEP QUIET (2026-12-26 08:29): mimic (0..1 the risen grey face turns into YOURS: skin warms to pink, a cheek flush, your blue
+#   knit hat + pompom fade on, the black eye becomes a white eye with a brown iris).
 SL_TAP = (0.30, 0.62)       # seconds inside each 1.2 s cycle
 SL_STEP = 0.55              # Dad's footfall period (global t); sound amb "snowpath" crunches on the same grid
 SL_VP = (470, 560)
@@ -10353,11 +10355,20 @@ def _sl_arm(img, P, t, tl, fl):
     if fc > 0.02:                                                                                            # half a grey face at the left edge
         rs = eio_(P.get("rise", 0.0))                                                                       # Part 4: it rises up over your head
         fx = -150 + 230 * fc + 140 * rs; fy = 1150 - 420 * rs
+        mm = eio_(P.get("mimic", 0.0))                                                                       # Part 7: it becomes YOU
+        mix = lambda a, b: tuple(int(a[k] + (b[k] - a[k]) * mm) for k in range(3)) + (255,)
         def face(d):
-            d.polygon([(fx - 160, fy - 260), (fx + 70, fy - 250), (fx + 120, fy - 80), (fx + 96, fy + 150), (fx + 30, fy + 260), (fx - 160, fy + 260)], fill=(84, 88, 92, 255))
-            d.ellipse((fx - 6, fy - 110, fx + 100, fy - 4), fill=(20, 20, 24, 255))                          # socket
-            d.ellipse((fx + 22, fy - 90, fx + 84, fy - 28), fill=(4, 4, 6, 255))                              # eye
-            d.ellipse((fx + 56, fy - 62, fx + 66, fy - 52), fill=(225, 222, 210, 255))                        # pinprick on your boots
+            d.polygon([(fx - 160, fy - 260), (fx + 70, fy - 250), (fx + 120, fy - 80), (fx + 96, fy + 150), (fx + 30, fy + 260), (fx - 160, fy + 260)], fill=mix((84, 88, 92), (206, 158, 132)))
+            if mm > 0.02:
+                d.ellipse((fx - 20, fy + 30, fx + 80, fy + 110), fill=mix((84, 88, 92), (226, 128, 120)))      # your cold pink cheek
+                d.chord((fx - 190, fy - 420, fx + 150, fy - 120), 180, 360, fill=(40, 92, 150, int(255 * mm)))  # YOUR blue knit hat
+                d.rectangle((fx - 190, fy - 290, fx + 150, fy - 220), fill=(30, 72, 124, int(255 * mm)))        # hat cuff
+                for k in range(6): d.line((fx - 170 + 54 * k, fy - 290, fx - 170 + 54 * k, fy - 220), fill=(24, 58, 104, int(255 * mm)), width=6)
+                d.ellipse((fx - 50, fy - 480, fx + 30, fy - 400), fill=(230, 230, 236, int(255 * mm)))          # pompom
+            d.ellipse((fx - 6, fy - 110, fx + 100, fy - 4), fill=mix((20, 20, 24), (150, 110, 96)))            # socket
+            d.ellipse((fx + 22, fy - 90, fx + 84, fy - 28), fill=mix((4, 4, 6), (236, 232, 226)))              # eye (white when it's you)
+            if mm > 0.02: d.ellipse((fx + 40, fy - 76, fx + 72, fy - 42), fill=(70, 46, 30, int(255 * mm)))     # brown iris, like yours
+            d.ellipse((fx + 56, fy - 62, fx + 66, fy - 52), fill=mix((225, 222, 210), (8, 8, 10)))             # pinprick on your boots
             fs = eio_(P.get("fsmile", 0.0))
             if fs < 0.05: d.line((fx - 10, fy + 170, fx + 60, fy + 160), fill=(24, 24, 28, 255), width=5)      # thin mouth
             else: d.arc((fx - 40, fy + 90 - 30 * fs, fx + 110, fy + 175), 10, 150, fill=(24, 24, 28, 255), width=7)  # Part 3: it smiles, too wide

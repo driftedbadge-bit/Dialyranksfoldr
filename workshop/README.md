@@ -1243,3 +1243,9 @@ another formula when the streak is long even if dont-other scores a little highe
 
 ## pace.py LEAKY / HOLDS (2026-12-26 07:29 run)
 pace.py now also compares a young Reel's average watch with the median first-snapshot average watch of other Reels in the same age bucket: `LEAKY` (avg <= 0.8x median: frame 1 / hook sells, the body loses people; look at 3-8 s of that Reel before reusing its opening) or `HOLDS` (>= 1.3x). First read: Car Wash P1 x2.39 FAST but LEAKY (8.9 s vs 11.2 s), Last Stall P1 LEAKY, Still On? P4 FAST HOLDS (24.9 s vs 12.3 s). Both LEAKY Reels are fresh Part 1s in new locations; series Parts hold.
+
+## sledpath `mimic` (2026-12-26 08:29 run, Still On? Part 7 prepped)
+New sledpath param `mimic` (0..1): the risen grey face (needs face + rise) turns into YOURS: skin warms grey -> pink, a cheek flush,
+your blue knit hat + cuff ribs + white pompom fade on, the black eye becomes a white eye with a brown iris. Use it with the `mimic`
+voice (your own voice, hollow) for "it's become you" beats. Lint note: caption.py counts "which one" as a second ask (answer a
+question), so a quoted "Which one of you...?" in a caption makes it REVIEW; quote it as "Which of you...?".

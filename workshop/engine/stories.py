@@ -2385,6 +2385,35 @@ SLED6 = dict(
              p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9), hold=0.4),
     ])
 
+# 2026-12-26 08:29 run: Part 7 PREP, KEEP QUIET branch (P6 posted 08:31, no votes yet; the audience has picked the play-along option
+# every time). If TELL HER wins: rewrite shots 1-2 ("Grandma, it's not me on the sled!" in the narrator's voice; she lifts the lantern
+# anyway) and keep the mimic reveal + "Which one of you is mine?". You keep quiet; Grandma lifts her lantern and squints at the sled;
+# FLASH: the grey face beside you isn't grey anymore: your hat, your cheeks, your face (NEW sledpath param mimic); Grandma: "Which one
+# of you is mine?"; it whispers in YOUR voice (mimic): "Don't say anything. She'll pick me." Vote RUN TO HER / SAY MY NAME.
+SL7_KEEP = (90, 320, 760, 1350)    # the mimic face (your hat) at left + Grandma's lantern up on the porch + the arms on your waist
+SLED7 = dict(
+    slug="73-still-on", part=7, style="noir", title="Still On?, Part 7", series="STILL ON?, PART 7", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("RUN TO HER", "run"), ("SAY MY NAME", "name")), ask_foot="THE WINNER DECIDES PART 8",
+    outro="Comment run to her, or say my name. Follow for Part 8.",
+    shots=[
+        dict(scene="sledpath", hook="Don't answer Grandma. The thing hugging you has your face.", card="IT HAS YOUR FACE NOW.", card_y=900,
+             cam=[1.3, 1.32, 0.4, 0.45], keep=SL7_KEEP, p=dict(seyes=1, hug=1, face=1, rise=1, mimic=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9)),
+        dict(scene="sledpath", text="So I kept quiet. Not one word.", cam=[1.02, 1.12, 0.5, 0.6],
+             p=dict(seyes=1, hug=1, face=1, rise=1, fsmile=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1)),
+        dict(scene="sledpath", text="Grandma lifted her lantern higher... and squinted at the sled.", cam=[1.6, 1.72, 0.62, 0.3],
+             p=dict(seyes=1, hug=1, grip=1, still=1, porch=1, gma=1, gwave=[0.4, 1.0], stop=1)),
+        dict(scene="sledpath", text="The grey face next to mine... wasn't grey anymore.", cam=[1.45, 1.55, 0.3, 0.42], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(seyes=1, hug=1, face=1, rise=1, mimic=[0.0, 1.0], grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9)),
+        dict(scene="sledpath", text="It had my hat. My cheeks. My face.", cam=[1.7, 1.8, 0.25, 0.4],
+             p=dict(seyes=1, hug=1, face=1, rise=1, mimic=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9)),
+        dict(scene="sledpath", say="Which one of you is mine?", voice="grandma", cam=[1.75, 1.85, 0.62, 0.3],
+             p=dict(seyes=1, hug=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1)),
+        dict(scene="sledpath", say="Don't say anything. She'll pick me.", voice="mimic", cam=[1.45, 1.55, 0.3, 0.5], fx=["red"],
+             p=dict(seyes=1, whisper=0.5, hug=1, face=1, rise=1, mimic=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9)),
+        dict(scene="sledpath", text="Do I run to her... or say my name?", cam=[1.3, 1.32, 0.4, 0.45], keep=SL7_KEEP, fx=["red"],
+             p=dict(seyes=1, hug=1, face=1, rise=1, mimic=1, grip=1, still=1, porch=1, gma=1, gwave=1, stop=1, lamp=0.9), hold=0.4),
+    ])
+
 # 74 Back Row, Part 1 (2026-12-24 00:29 run, fresh Part 1, CHRISTMAS EVE, NEW location: the back pew at a candlelight service).
 # Mom's ritual: when the lights go out for the last carol, she squeezes my shoulder twice ("I'm here"). Tonight she's holding her
 # candle AND the songbook, BOTH hands IN frame (proof). Two cold squeezes anyway... FLASH: a grey face rises behind the pew back.
@@ -2645,4 +2674,4 @@ THIRTEEN = dict(
              p=dict(floor="13", doors=[0.0, 0.45], fig=1, grey=1, myhand=1, flick=0.7), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN]
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7]
