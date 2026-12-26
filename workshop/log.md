@@ -2182,3 +2182,5 @@
 - ENGINE: pace.py LEAKY / HOLDS tag (average watch vs the same age bucket's median; README section).
 - Trend scan (07:35, web: NYE horror story shorts): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek Shorts horror auteur, horrorfuel New Fears Eve). No new early premise. NYE = First Foot P1 (prepped). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/73-still-on-part6.mp4 at the 08:29 run (postpack 73-still-on-part6). 2) videos/81-thirteen-part1.mp4 at the 11:29 run (postpack 81-thirteen-part1). Prepped, not rendered: First Foot P1 #79 (render Dec 29-30 for Dec 31), Treehouse Bell P2. Next Story: first run after 18:00 UTC (8 AM HST): newest Reel.
+- 2026-12-26 08:31 UTC | Instagram | REEL | Still On? Part 6 | videos/73-still-on-part6.mp4 raw@0cee3b7 | media 18396826381228927, is_ai_generated false, thumb_offset 1500 | first comment 18023043938967813
+- 2026-12-26 08:33 UTC | YouTube | UPLOAD | Still On? Part 6 | Maf3mEm-vfQ public cat 24
