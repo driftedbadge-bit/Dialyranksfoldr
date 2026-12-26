@@ -30,7 +30,12 @@ def main(argv):
     yt = argv[5] if len(argv) > 5 else None
     now = dt.datetime.now(dt.timezone.utc)
     if when:
-        h, m = map(int, when.split(":")); now = now.replace(hour=h, minute=m)
+        h, m = map(int, when.split(":")); real = now; now = now.replace(hour=h, minute=m)
+        # 2026-12-26 14:29 run: a guessed --when 14:36 was logged 4 min in the FUTURE (post was 14:31),
+        # which would shift the 170-minute cadence check. A --when ahead of the clock is refused for now.
+        if now > real + dt.timedelta(minutes=1):
+            print(f"WARNING --when {when} is in the future (now {real.strftime('%H:%M')} UTC): logging the current time instead")
+            now = real
     stamp = now.strftime("%Y-%m-%d %H:%M UTC")
     path = f"videos/{slug}.mp4"
     problems = []
