@@ -35,6 +35,6 @@ YouTube title: "Don't count past twelve. Dad's away, but his voice said 13 #shor
 ## TODO
 - DONE 19:29: noir.sc_footbridge (+ view "watch"), story dict LAMPS (stories.py, not in STORIES yet), stills r1 -> r2 (hook card moved
   to the bottom: card 0.03 / below 0.54 / loop 0.071 OK; shot 5 now passes 11 -> 12).
-- Next: lift the shadows' contrast a little (they read dim on a phone), animcheck shots 0/5/6, append LAMPS to STORIES, render after
+- DONE 20:29: shadows r3 darker, LAMPS in STORIES, watch-shot keep box, rendered r2 -> videos/90-thirteen-lamps-part1.mp4 (35.5 s, 13.3 MB).
   Dryer Six posts (backlog < 2) for the Dec 28 05:31 slot.
 directed: yes (score)

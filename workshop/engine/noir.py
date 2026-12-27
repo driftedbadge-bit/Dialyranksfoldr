@@ -14007,7 +14007,7 @@ def _fb_walk(img, P, t, tl):
     def sh(d, a=1.0):
         d.polygon([(380, CH), (520, CH), (470, 1090 + bob), (430, 1090 + bob)], fill=(6, 6, 12, 255))
         d.ellipse((418, 1040 + bob, 482, 1100 + bob), fill=(6, 6, 12, 255))
-    shapes(img, sh, alpha=0.55, blur=6)
+    shapes(img, sh, alpha=0.74, blur=5)                                                                              # r3: 0.55 read dim at phone size
     s2 = eio_(P.get("shadow2", 0.0))
     if s2 > 0.01:
         def sh2(d):
@@ -14016,7 +14016,7 @@ def _fb_walk(img, P, t, tl):
             d.ellipse((440 + ox - 30, 800 + bob, 512 + ox - 30, 874 + bob), fill=(4, 4, 8, 255))
             for s_ in (-1, 1):                                                                                      # long arms hanging past the knees
                 d.line((476 + ox - 30 + s_ * 40, 900 + bob, 476 + ox - 30 + s_ * 70, 1250 + bob), fill=(4, 4, 8, 255), width=22)
-        shapes(img, sh2, alpha=0.62 * s2, blur=5)
+        shapes(img, sh2, alpha=0.84 * s2, blur=4)
     glow(img, 450, CH + 120, 520, (255, 150, 70), 0.20 * fl, sy=0.6)                                               # the lamp behind me
     for k, z in _fb_lamps(P, tl):
         fade = math.exp(-z / 38.0) * fl

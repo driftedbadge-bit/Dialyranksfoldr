@@ -2998,7 +2998,7 @@ LAMPS = dict(
     shots=[
         dict(scene="footbridge", hook="Don't count past twelve. Dad's away, but his voice said thirteen.", card="THE BRIDGE HAS TWELVE LAMPS.",
              card_y=1300, cam=[1.3, 1.36, 0.68, 0.41], keep=FB_KEEP, p=dict(_FB, near=13, z1=4.6, walk=0.35, shadow2=1)),
-        dict(scene="footbridge", text="Every night, Dad and I walk the footbridge home.", cam=[1.0, 1.08, 0.5, 0.5],
+        dict(scene="footbridge", text="Every night, Dad walks me home over the footbridge.", cam=[1.0, 1.08, 0.5, 0.5],
              sfx=["steps_snow"], p=dict(_FB, near=8, z1=5.0, dad=1, home=1)),
         dict(scene="footbridge", text="He counts the lamps. Twelve... then home.", cam=[1.5, 1.62, 0.72, 0.44],
              p=dict(_FB, near=12, z1=6.5, dad=1, home=1)),
@@ -3006,9 +3006,9 @@ LAMPS = dict(
         dict(scene="footbridge", text="Ten. Eleven. Twelve...", cam=[1.6, 1.7, 0.74, 0.45], p=dict(_FB, near=11, z1=6.5, walk=1.6)),
         dict(scene="footbridge", text="and Dad's voice behind me said... thirteen.", cam=[1.25, 1.35, 0.6, 0.6], flash=True, fx=["shake"],
              sfx=["sting"], p=dict(_FB, near=13, z1=5.0, walk=0.3, shadow2=[0.0, 1.0])),
-        dict(scene="footbridge", text="My watch jumped from 9:40 to 3:12.", cam=[1.15, 1.22, 0.52, 0.55], p=dict(_FB, view="watch", near=13, z1=5.0, walk=0.2, jump=[0.0, 1.0], clock="9:40", clock2="3:12", shadow2=1)),
+        dict(scene="footbridge", text="My watch jumped. 9:40... 3:12.", cam=[1.15, 1.22, 0.52, 0.55], keep=(240, 700, 690, 1120), p=dict(_FB, view="watch", near=13, z1=5.0, walk=0.2, jump=[0.0, 1.0], clock="9:40", clock2="3:12", shadow2=1)),
         dict(scene="footbridge", text="And the lamps... never stopped.", cam=[1.0, 1.1, 0.5, 0.45], p=dict(_FB, near=21, z1=5.0, walk=1.2, shadow2=1, flick=0.5)),
         dict(scene="footbridge", text="Do I keep counting... or turn around?", cam=[1.3, 1.36, 0.68, 0.41], keep=FB_KEEP, fx=["red"],
              p=dict(_FB, near=13, z1=4.6, walk=0.35, shadow2=1), hold=0.4),
     ])
-# Not in STORIES yet: prepped 19:29 (scene built, stills next). Append once stills pass; render after Dryer Six posts (backlog < 2).
+STORIES.append(LAMPS)   # moved into STORIES 2026-12-27 20:29 (Dryer Six posted, backlog 1); shadows r3 darker

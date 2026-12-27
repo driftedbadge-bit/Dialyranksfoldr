@@ -1445,3 +1445,9 @@ and the top 3 run 30 s vs 35 s for the bottom 3. It names the longest spoken lin
   affected only if no AM/PM followed; DRY now reads them right.
 - run.py names lint: recorded footsteps dispatch on name.startswith("steps"), which the name/tuple patterns missed, so DRY warned that
   steps_snow etc. "play nothing". The lint now adds every quoted steps_* name from sound.py.
+
+## footbridge shadows r3 (2026-12-27 20:29 run, Reel 90 Thirteen Lamps)
+The two lamp-cast shadows on the footbridge deck (mine alpha 0.55 / the tall second one 0.62) read as faint smudges at phone size in
+the r2 stills, and the second shadow IS the monster. r3: mine 0.74 (blur 5), the second 0.84 * shadow2 (blur 4). Hookframe still OK
+(card 0.06 / below 0.53 / loop 0.071). Rule of thumb for any "only its shadow is seen" monster: the shadow needs ~0.8 alpha on a
+mid-tone surface, or it disappears under grain + the hush grade.
