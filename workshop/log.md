@@ -2502,3 +2502,5 @@
 - ENGINE: noir `_sm_cap_check` (pattern tile pasted through a shape mask, reusable for patterned cloth) (README section).
 - Trend scan (16:40, web: NYE horror story shorts 2026): evergreen set only (shortoftheweek horror auteur, bloody-disgusting viral horror shorts + NYE horror lists). No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/87-twenty-strokes-part1.mp4 at the 17:29 run (postpack 87-twenty-strokes-part1). 2) videos/88-dryer-six-part1.mp4 at the 20:29 run (postpack 88-dryer-six-part1). Prepped, not rendered: Hold Tight P1 #89 (in STORIES, render Dec 28), First Foot P1 #79 (render Dec 29-30 for Dec 31). Next Story: first run after 18:00 UTC (8 AM HST): newest Reel.
+- 2026-12-27 17:31 UTC | Instagram | REEL | Twenty Strokes Part 1 | videos/87-twenty-strokes-part1.mp4 raw@870bb76 | media 18364237168171745, is_ai_generated false, thumb_offset 1500 | first comment 18148456171612816
+- 2026-12-27 17:33 UTC | YouTube | UPLOAD | Twenty Strokes Part 1 | jmYi04Cosgs public cat 24
