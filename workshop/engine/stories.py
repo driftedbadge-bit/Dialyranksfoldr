@@ -2958,8 +2958,8 @@ STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PA
 # location (Grandpa's snowmobile across the frozen lake), NEW monster (a thing that rides behind me and does Grandpa's voice), NEW twist
 # (the voice I trust comes from BEHIND me, so the man I'm holding isn't Grandpa). Ritual: at every pressure crack Grandpa yells "hold
 # tight" and I squeeze twice. Hook dont-other 85.6 (alts 85.6 / 79.4 only-knows / 37.8). Vote LET GO / HOLD TIGHT.
-# Not in STORIES yet: run with ALT=SNOWMO once noir.sc_snowmobile + sound `snowmobile` exist.
-SM_KEEP = (120, 420, 820, 1300)    # Grandpa's face + me over his shoulder + the grey arm over mine
+# In STORIES since the 16:29 run (appended right after this dict).
+SM_KEEP = (110, 420, 770, 1300)    # (660 wide so the 1.36 hook zoom fits) Grandpa's face + me over his shoulder + the grey arm over mine
 SNOWMO = dict(
     slug="89-hold-tight", part=1, style="noir", title="Hold Tight", series="HOLD TIGHT, PART 1", amb="snowmobile", amb_map=True, end=3.0,
     choice=(("LET GO", "go"), ("HOLD TIGHT", "hold")), ask_foot="THE WINNER DECIDES PART 2",
@@ -2980,3 +2980,4 @@ SNOWMO = dict(
         dict(scene="snowmobile", text="Do I let go... or hold tight?", cam=[1.3, 1.36, 0.44, 0.42], keep=SM_KEEP, fx=["red"], sfx=["squeeze2"],
              p=dict(speed=1, grey=1, peek=1, sq=1, fake=1), hold=0.4),
     ])
+STORIES.append(SNOWMO)   # moved into STORIES 2026-12-27 16:29 (scene + bed built 15:29); render Dec 28

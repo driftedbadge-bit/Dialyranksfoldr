@@ -13807,6 +13807,21 @@ def _sm_grey_arm(img, P, t, tl, b):
     shapes(img, arm, alpha=g, blur=1.3)
     add_layer(img, lambda d: d.line(((150 + ox, 748 + oy + bb), (215 + ox, 676 + oy + bb), (300 + ox, 676 + oy + bb)), fill=(255, 220, 180), width=4, joint="curve"), 0.22 * g, blur=3)
 
+def _sm_cap_check(d, box, r):
+    """Buffalo check on Grandpa's cap: big blocks (two dark stripe sets crossing = darkest), clipped to the cap's chord with a mask
+    so the edge stays clean. (15:29 thin lines read like a grate at hook zoom; 16:29 small filled squares read like a pixel mosaic.)"""
+    from PIL import Image as _I, ImageDraw as _D
+    x0, y0, x1, y1 = [int(round(v)) for v in box]
+    W, H = x1 - x0 + 2, int((y1 - y0) / 2) + 2
+    m = _I.new("L", (W, H), 0); _D.Draw(m).chord((0, 0, x1 - x0, y1 - y0), 180, 360, fill=255)
+    cap = _I.new("RGBA", (W, H), (0, 0, 0, 0)); dc = _D.Draw(cap)
+    cs = max(8, int(r * 0.42)); off = (W // 2) % (2 * cs)                                                         # centred: a stripe on the crown
+    for i in range(-1, W // cs + 2):                                                                             # vertical dark stripes
+        if i % 2 == 0: dc.rectangle((off + i * cs - cs // 2, 0, off + i * cs + cs // 2, H), fill=(70, 10, 14, 120))
+    for j in range(0, H // cs + 2):                                                                              # horizontal dark stripes
+        if j % 2 == 1: dc.rectangle((0, H - j * cs - cs, W, H - j * cs), fill=(70, 10, 14, 120))
+    d._image.paste(cap, (x0, y0), _I.composite(cap, _I.new("RGBA", (W, H), (0, 0, 0, 0)), m))
+
 def _sm_grandpa(img, P, t, tl, b, lamp):
     x, y, r = SM_GP; y += b
     fk = eio_(P.get("fake", 0.0))
@@ -13827,10 +13842,7 @@ def _sm_grandpa(img, P, t, tl, b, lamp):
         for s in (-1, 1):                                                                                            # ear flaps
             d.rounded_rectangle((x + s * r * 0.82 - 26, y - r * 0.5, x + s * r * 0.82 + 26, y + r * 0.55), 18, fill=(150, 30, 30, 255))
         d.chord((x - r - 8, y - r * 1.42, x + r + 8, y - r * 0.2), 180, 360, fill=(160, 32, 32, 255))                # red-check cap
-        for k in range(-3, 4):                                                                                       # buffalo check, low contrast
-            d.line((x + k * r * 0.28, y - r * 1.3, x + k * r * 0.28, y - r * 0.3), fill=(96, 20, 22, 255), width=int(r * 0.1))
-        for yy_ in (0.62, 0.95):
-            d.line((x - r - 6, y - r * yy_, x + r + 6, y - r * yy_), fill=(96, 20, 22, 255), width=int(r * 0.1))
+        _sm_cap_check(d, (x - r - 8, y - r * 1.42, x + r + 8, y - r * 0.2), r)                                     # buffalo check, clipped
         d.rounded_rectangle((x - r * 0.9, y - r * 0.32, x + r * 0.9, y - r * 0.16), 6, fill=(100, 20, 20, 255))     # brim
         bc = tuple(int(a + (bb_ - a) * fk) for a, bb_ in zip((224, 222, 214), (150, 156, 156))) + (255,)
         d.chord((x - r * 0.88, y + r * 0.05, x + r * 0.88, y + r * 1.35), 0, 180, fill=bc)                            # white beard

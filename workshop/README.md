@@ -1416,3 +1416,10 @@ sound `snowmobile` bed: two-stroke ~95 Hz via 190-600 Hz harmonics (LP 700), 12 
 band, quiet spray band, CC0 impactSoft_heavy -6 st thunk on the crack clock. 12 s test: peak -11.3 / RMS -23.2 dBFS, phone RMS -28.4,
 clipping 0, spectrogram fades above ~2 kHz (no hiss block). SCENE_AMB snowmobile -> snowmobile (laundromat entry added too).
 Known next fix: the plaid cap still reads a little like a grate at hook zoom; try filled check blocks.
+
+## snowmobile cap check + SM_KEEP (2026-12-27 16:29 run, Reel 89 Hold Tight)
+`_sm_cap_check(d, chord_box, r)`: Grandpa's buffalo-check cap = big translucent dark stripe sets (vertical + horizontal, cell r*0.42,
+crossing = darkest) drawn on a small RGBA tile and pasted through a chord mask (`d._image.paste`), so the pattern never spills past the
+cap edge. Tried first: thin lines (read like a grate at hook zoom) and small filled squares tested inside the ellipse (read like a
+pixel-mosaic censor blur). Reuse the mask-paste trick for any patterned cloth on a curved shape. SM_KEEP narrowed to 660 px wide: a
+keep box wider than CW/zoom (900/1.36 = 662) triggers KEEP WARN and caps the hook zoom below the 1.3+ rule.

@@ -42,5 +42,6 @@ YouTube title: "Don't let go. Grandpa's driving, but his voice is behind you #sh
 - DONE 15:29: noir.sc_snowmobile + SCENE_AMB + sound bed `snowmobile`; stills r1 -> r2 (cams retuned to the real head positions:
   hook/loop cx 0.44 so the grey face is in frame, mittens cy 0.6, ear shot cx 0.28, Grandpa push cy 0.38; beard bounce 0.14 -> 0.08);
   hookframe card 0.10 / below 0.86 / loop 0.102 OK; animcheck shots 0/2/4 swing 1%, max step 0.0014 OK.
-- Next: plaid cap as filled check blocks (reads a bit like a grate); then move SNOWMO into STORIES. Render the day after (Dec 28) per the 2x spin-off rule.
+- DONE 16:29: cap = big buffalo-check stripes clipped to the cap chord (_sm_cap_check; small squares read like a pixel mosaic, dropped); SM_KEEP 660 wide so the 1.36 hook zoom fits (KEEP WARN gone); SNOWMO appended to STORIES. Voice DRY 9 lines / 63 words, est 35.0 s, nothing spelled out. Stills r3 + hookframe card 0.11 / below 0.85 / loop 0.105 OK.
+- Next: render Dec 28 (first in-between run after Twenty Strokes posts, when the backlog drops to 1) per the 2x spin-off rule.
 directed: yes (score)
