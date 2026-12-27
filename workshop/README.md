@@ -1400,3 +1400,6 @@ and title draft (log.md, then score.md) in order and keeps the LAST first commen
 ("Comment one word: ANSWER IT or KICK IT"), printing `BRANCH PICK` when that changes the pick; the title is the YouTube title written
 closest to it (ties go to the one just before). No draft naming both options = `BRANCH MISMATCH`, NOT READY. Write each branch's title
 line directly above its first-comment line in score.md.
+Also (same run): ffmpeg's `alimiter` has `level=true` by default = automatic make-up gain, so "-1 dB + alimiter" on Dryer Six raised the
+true peak (-0.5 -> -0.3 dBFS, -15.3 -> -14.8 LUFS). For a peak trim always write `volume=-1.5dB,alimiter=limit=0.79:level=disabled`
+(Dryer Six: -16.4 LUFS / true peak -2.1 dBFS).
