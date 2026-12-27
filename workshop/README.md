@@ -1339,3 +1339,6 @@ touching them: land it on the right shoulder. Bed `nightbus` + sfx `breath_back`
 prints the brightness curve stats and flags STROBE (frame step > 0.03 on a non-flash shot) or PULSE (swing > 25% of the mean), and saves a
 contact sheet (every 6th frame). Use it on the lamp/flicker/motion shots of every new scene after the stills pass and before run.py.
 First use: Hold Your Breath #86 shots 2/4/5/6 swing 13-14%, max step <0.01 -> OK.
+
+## run.py resolves a unique ONLY match (2026-12-27 05:29 run)
+`ONLY=hold-your-breath` (no Reel number) used to STOP with "Did you mean: ONLY=86-hold-your-breath PART=1". When exactly one slug + part matches (PART narrows it), run.py now prints `ONLY resolved: ...` and carries on; two or more matches (e.g. every Still On? Part) still STOP and list them.
