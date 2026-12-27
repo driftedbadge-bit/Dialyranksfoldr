@@ -11,12 +11,13 @@ counts as answered when we posted in that thread after it.
 It also tallies one-word votes per media_id against our first-comment ask
 ("WORD A or WORD B?") so the vote line in log.md is quick to update.
 
-Usage: python3 engine/replies.py comments.json [our_username]
+Usage: python3 engine/replies.py comments.json [more.json ...] [our_username]
+  (pass the last_7dT AND last_3dT pulls: the 3-day cache is usually much fresher)
 """
 import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 import json, re, sys
 
-OWN = sys.argv[2] if len(sys.argv) > 2 else "sumin_1232"
+OWN = "sumin_1232"
 
 
 CACHE_AGE = None
@@ -99,8 +100,32 @@ def logged_replies():
 SAFETY = re.compile(r"\b(drac|draco|glock|switch|strap|blick|penjamin|pen jamin|vape|weed|blunt|perc|lean|free tayk|opps?)\b", re.I)
 
 
+def load_many(paths):
+    """Several comment pulls (e.g. last_7dT + last_3dT): merge by comment_id.
+    Windsor caches each date range separately, so the 3-day pull is often ~20 h
+    fresher than the 7-day one (2026-12-27 22:29: 7dT 22 h old, 3dT 2 h old).
+    The freshest cache_age is the one reported."""
+    global CACHE_AGE
+    merged, ages = {}, []
+    for p in paths:
+        CACHE_AGE = None
+        for r in load(p):
+            merged[r.get("comment_id")] = r
+        if CACHE_AGE:
+            ages.append(CACHE_AGE)
+    CACHE_AGE = min(ages) if ages else None
+    if len(paths) > 1:
+        print(f"merged {len(paths)} pulls: {len(merged)} comments, cache ages " + ", ".join(f"{a/3600:.1f} h" for a in ages))
+    return list(merged.values())
+
+
 def main():
-    rows = load(sys.argv[1] if len(sys.argv) > 1 else "-")
+    args = [a for a in sys.argv[1:] if a.endswith(".json") or a == "-"]
+    global OWN
+    extra = [a for a in sys.argv[1:] if a not in args]
+    if extra:
+        OWN = extra[0]
+    rows = load_many(args or ["-"])
     blind_spot(rows)
     ours = [r for r in rows if r.get("comment_username") == OWN]
     logged = logged_replies()

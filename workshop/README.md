@@ -1454,3 +1454,6 @@ mid-tone surface, or it disappears under grain + the hush grade.
 
 ## ytreplies.py PRE-HISTORY (2026-12-27 21:29 run)
 Windsor's action history holds only the newest 100 actions (now back to ~Dec 11 21:32). A comment older than that window whose author has another comment within 2 h that IS answered prints `PRE-HISTORY ... likely answered under an old handle` instead of TODO (first case: @Youtubee-r8u = the old Shrek-q7x, "Turn" on Lullaby P2, answered 2026-12-11 21:3x). Read log.md for that day, then log `YT reply <id>` so it never comes back; never reply twice.
+
+## replies.py merges several comment pulls (2026-12-27 22:29 run)
+Windsor caches each date range separately: this run the last_7dT comment pull was 22 h old but the last_3dT pull was 2 h old (force_refresh is refused on our plan; the shorter range is simply fresher). `python3 engine/replies.py igc7d.json igc3d.json` merges them by comment_id and reports the freshest cache age. Pull BOTH every run (7dT for older threads, 3dT for the new Reels). Username override is now any non-.json argument.
