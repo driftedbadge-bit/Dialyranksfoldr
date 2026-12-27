@@ -2952,3 +2952,31 @@ LAUNDRO = dict(
     ])
 
 STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS, ROWBOAT, LAUNDRO]
+
+# 89 Hold Tight, Part 1 (2026-12-27 13:29 run; PREPPED, scene `snowmobile` TODO). Spin-off of Still On? (P8 crossed the 2x line at
+# 469 v): same shape (a trusted grown-up's back to me, me riding behind at night in snow, something extra riding with us) but a NEW
+# location (Grandpa's snowmobile across the frozen lake), NEW monster (a thing that rides behind me and does Grandpa's voice), NEW twist
+# (the voice I trust comes from BEHIND me, so the man I'm holding isn't Grandpa). Ritual: at every pressure crack Grandpa yells "hold
+# tight" and I squeeze twice. Hook dont-other 85.6 (alts 85.6 / 79.4 only-knows / 37.8). Vote LET GO / HOLD TIGHT.
+# Not in STORIES yet: run with ALT=SNOWMO once noir.sc_snowmobile + sound `snowmobile` exist.
+SM_KEEP = (220, 420, 820, 1300)    # Grandpa's face + me over his shoulder + the grey arm over mine
+SNOWMO = dict(
+    slug="89-hold-tight", part=1, style="noir", title="Hold Tight", series="HOLD TIGHT, PART 1", amb="snowmobile", amb_map=True, end=3.0,
+    choice=(("LET GO", "go"), ("HOLD TIGHT", "hold")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let go, or hold tight. Follow for Part 2.",
+    shots=[
+        dict(scene="snowmobile", hook="Don't let go. Grandpa's driving, but his voice is behind you.", card="HIS VOICE IS BEHIND ME.",
+             card_y=1300, cam=[1.3, 1.36, 0.5, 0.42], keep=SM_KEEP, sfx=["squeeze2"], p=dict(grey=1, peek=1, sq=1, speed=1)),
+        dict(scene="snowmobile", text="Grandpa drives us home over the ice.", cam=[1.0, 1.08, 0.5, 0.45], p=dict(speed=1)),
+        dict(scene="snowmobile", text="At every crack he yells hold tight... and I squeeze twice.", cam=[1.6, 1.7, 0.4, 0.42], sfx=["squeeze2"],
+             p=dict(speed=1, shout=[0.0, 1.0], sq=1)),
+        dict(scene="snowmobile", text="Tonight, I squeezed...", cam=[2.0, 2.1, 0.36, 0.55], sfx=["squeeze2"], p=dict(speed=1, sq=1)),
+        dict(scene="snowmobile", text="and two arms squeezed me back. From behind.", cam=[1.8, 1.95, 0.32, 0.45], sfx=["shoulder_sq"],
+             p=dict(speed=1, sq=1, grey=[0.0, 1.0])),
+        dict(scene="snowmobile", text="Then, right in my ear... hold tight.", cam=[2.3, 2.5, 0.3, 0.4], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(speed=1, grey=1, peek=[0.0, 1.0])),
+        dict(scene="snowmobile", text="It was Grandpa's voice.", cam=[2.9, 3.0, 0.36, 0.33], p=dict(speed=1, grey=1, peek=1)),
+        dict(scene="snowmobile", text="So who am I holding?", cam=[2.2, 2.35, 0.55, 0.36], p=dict(speed=1, grey=1, peek=1, fake=[0.0, 1.0])),
+        dict(scene="snowmobile", text="Do I let go... or hold tight?", cam=[1.3, 1.36, 0.5, 0.42], keep=SM_KEEP, fx=["red"], sfx=["squeeze2"],
+             p=dict(speed=1, grey=1, peek=1, sq=1, fake=1), hold=0.4),
+    ])

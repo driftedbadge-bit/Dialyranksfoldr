@@ -1385,3 +1385,10 @@ slows, clothes slump, its lamp dies) / mknock (Mom knuckles six: the ritual) / f
 shapes() clipped to a circle, for anything INSIDE a round window (portholes, washers, clocks) - reuse it. Sound: `laundromat` bed and
 `dryer_knock2` sfx on the same clock (see sound.py comments; 12 s test clean). Stills r1 lesson: a pale towel/pile under the tube
 blows out to a white slab after film2's bloom: keep cloth under the tube at <= ~180 grey.
+
+## Laundromat hand r3 + cloth towel (2026-12-27 13:29 run)
+noir laundromat: Mom's towel is now a cloth (top edge sags between her hands, hem bows + swings on the fold clock, fold shadows, near
+corner flips up on the lift) instead of a flat slab. The grey hand in dryer six is drawn with a new local `finger(p0, ang, L, w0, w1,
+bend)` helper: one smooth tapered shape (6 sub-segments with round joints, slight curl, knuckle creases, pale pad + dark nail cap), so
+it reads as long thin fingers instead of a glove or robot segments, and every tip stays inside the glass. A breath-fog patch swells and
+fades on the glass above the fingers (2.4 s clock). Reuse the finger pattern for any grey hand that must read at phone size.
