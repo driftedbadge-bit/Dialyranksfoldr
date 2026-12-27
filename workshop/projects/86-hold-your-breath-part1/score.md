@@ -47,5 +47,5 @@ YouTube title: "Don't breathe in the tunnel. Something behind you still is #shor
 - DONE 03:29: fingers taper (3 segments, wide at the knuckle, thin at the tip) + moved onto MY shoulder (r3: they sat on Mom's coat).
 - DONE 03:29: fog patch stronger + a brighter condensation edge ring; reads at phone size in stills-r4.jpg.
 - DONE 03:29: knees + rounded shoulders + window-side arm shadow; Mom's eyes in shot 7 point left at the window (stills-r4.jpg).
-- animate-check a 3 s test clip: lamp sweep never strobes (0.5 s period, smooth gaussian), cheeks ease in.
+- DONE 04:29: animate-check (engine/animcheck.py, 3 s @30 fps) shots 2,4,5,6: swing 13-14%, max frame step <0.01 = sweep, no strobe/pulse; cheeks ease in over the shot; fingers slide over the seat and curl smoothly. READY TO RENDER.
 directed: yes (score)

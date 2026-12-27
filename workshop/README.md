@@ -1333,3 +1333,9 @@ to the rear window. Params tun/puff/mepuff/meyes/eyes/mlook/fog/grey/peek/empty 
 only read when the bulges stick out PAST the face outline with a darker rim + blush + a shine; (2) a breath-fog patch reads as a lamp
 unless it is grey, has droplets/drips and a brighter edge ring; (3) a hand drawn on top of the person it is NOT touching reads as
 touching them: land it on the right shoulder. Bed `nightbus` + sfx `breath_back` share noir.NB_LAMP / NB_BREATH with the picture.
+
+## animcheck.py: 3 s motion test before the full render (2026-12-27 04:29 run)
+`[PART=n] python3 engine/animcheck.py <slug> <shot> <outdir> [secs]` renders 3 s of one shot at 30 fps straight from noir.render (~15 s),
+prints the brightness curve stats and flags STROBE (frame step > 0.03 on a non-flash shot) or PULSE (swing > 25% of the mean), and saves a
+contact sheet (every 6th frame). Use it on the lamp/flicker/motion shots of every new scene after the stills pass and before run.py.
+First use: Hold Your Breath #86 shots 2/4/5/6 swing 13-14%, max step <0.01 -> OK.
