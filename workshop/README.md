@@ -1428,3 +1428,6 @@ keep box wider than CW/zoom (900/1.36 = 662) triggers KEEP WARN and caps the hoo
 run.py now adds an advisory LINT line when the estimated length (narration + end card) is over 33 s (LEN_MAX env overrides):
 board.py's 24 h+ buckets (n=63) show <=33 s Reels at ~254 views / 38% hold vs ~193 v / 32% at 34-40 s and ~155 v / 31% over 40 s,
 and the top 3 run 30 s vs 35 s for the bottom 3. It names the longest spoken line so the trim is obvious. Not a STOP.
+
+## postlog.py --story (2026-12-27 18:29 run)
+`python3 engine/postlog.py --story <NN-name-partK or stories/...-teaser> "<Title Part K>" <story_media_id> <raw_sha> [--when HH:MM] [--dry]` writes the Story log line in one format slot.py parses ("full N.N s Reel, no teaser needed" from ffprobe, or "teaser" for stories/ files). Refuses a story media id already logged and any second STORY line within 6 h, so two overlapping runs can't both post/log the same Story slot. Run `python3 engine/slot.py` first: it says whether the Story window is still open.

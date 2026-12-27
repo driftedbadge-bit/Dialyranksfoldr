@@ -9,6 +9,12 @@ Appends to workshop/log.md:
 and to workshop/youtube_queue.md a numbered row (next number after the last row), marked uploaded when yt_id given,
 otherwise "queued". Refuses (exit 1) when the media id or the video path is already in log.md, or the video file is missing,
 so overlapping runs can't double-log a post.
+
+Stories (2026-12-27 18:29 run):
+    python3 engine/postlog.py --story <NN-name-partK|stories/NN-...-teaser> "<Title Part K>" <story_media_id> <raw_sha> [--when HH:MM] [--dry]
+writes one uniform line slot.py parses:
+  - YYYY-MM-DD HH:MM UTC | Instagram | STORY | <Title> (full N.N s Reel|teaser) | <path> raw@<sha7> | story media <id>
+Refuses when the story media id is logged, or a STORY line is already logged in the last 6 h (the other run got this slot).
 """
 import datetime as dt, os, re, sys
 
@@ -18,7 +24,58 @@ QUEUE = os.path.join(HERE, "youtube_queue.md")
 VIDEOS = os.path.join(os.path.dirname(HERE), "videos")
 
 
+def story(argv, dry, when):
+    if len(argv) < 4:
+        print(__doc__); return 2
+    slug, title, media, sha = argv[:4]
+    now = dt.datetime.now(dt.timezone.utc)
+    if when:
+        h, m = map(int, when.split(":")); t = now.replace(hour=h, minute=m)
+        now = t if t <= now + dt.timedelta(minutes=1) else now
+    rel = slug if slug.startswith(("videos/", "stories/")) else f"videos/{slug}"
+    rel = rel if rel.endswith(".mp4") else rel + ".mp4"
+    full = os.path.join(os.path.dirname(HERE), rel)
+    problems = []
+    if not os.path.exists(full):
+        problems.append(f"missing file {rel}")
+    if not re.fullmatch(r"\d{15,20}", media):
+        problems.append("story media id should be a long number")
+    log = open(LOG, encoding="utf-8").read()
+    if f"media {media}" in log:
+        problems.append(f"media {media} already in log.md")
+    for m in re.finditer(r"^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC \| Instagram \| STORY", log, re.M):
+        t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+        if dt.timedelta(0) <= now - t < dt.timedelta(hours=6):
+            problems.append(f"a STORY is already logged at {m.group(1)} UTC (same slot)")
+    if problems:
+        print("POSTLOG REFUSED:\n  " + "\n  ".join(problems)); return 1
+    kind = "teaser"
+    if rel.startswith("videos/"):
+        try:
+            import subprocess
+            d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", full],
+                                     capture_output=True, text=True).stdout.strip())
+            kind = f"full {d:.1f} s Reel, no teaser needed"
+        except Exception:
+            kind = "full Reel"
+    line = f"- {now.strftime('%Y-%m-%d %H:%M UTC')} | Instagram | STORY | {title} ({kind}) | {rel} raw@{sha[:7]} | story media {media}"
+    print(line)
+    if dry:
+        print("(dry run, nothing written)"); return 0
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(("" if log.endswith("\n") else "\n") + line + "\n")
+    print("POSTLOG OK")
+    return 0
+
+
 def main(argv):
+    if "--story" in argv:
+        argv = [a for a in argv if a != "--story"]
+        dry = "--dry" in argv; argv = [a for a in argv if a != "--dry"]
+        when = None
+        if "--when" in argv:
+            i = argv.index("--when"); when = argv[i + 1]; del argv[i:i + 2]
+        return story(argv, dry, when)
     dry = "--dry" in argv
     argv = [a for a in argv if a != "--dry"]
     when = None
