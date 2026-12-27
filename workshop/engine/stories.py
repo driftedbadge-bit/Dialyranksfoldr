@@ -2863,4 +2863,36 @@ ROWBOAT = dict(
              p=dict(row=0, up=1, spd=1, stare=1, wet=1), hold=0.4),
     ])
 
+# 73 Still On?, Part 9 PREP (2026-12-27 07:29 run, TURN AROUND branch; P8 = x1.57 FAST HOLDS, hold 58% at 11 h, best young Reel, but its
+# KNOCK / TURN AROUND vote isn't visible yet: Windsor's IG comment cache is 21 h old). I turn around from Grandma's dark door: REAL Dad
+# is standing on the path with my sleeping sister, both mittens under her knees (so who did "Dad" carry in?). "Get on. That house
+# hasn't been Grandma's for years." I sit; he taps my boot twice, the real ritual. FLASH ~55%: two more taps from behind, and the
+# face rising beside me is mine (mimic). It whispers "Still on?" in my voice. Vote ANSWER IT / KICK IT. Hook dont-other 85.8 (alts
+# 81.4 / 76.6 / 52.2). porch=0: we face away from the cabin now. Not in STORIES until it's due (render ONLY=73-still-on PART=9 after
+# swapping it in for nothing: add SLED9 to STORIES). KNOCK branch TODO next run as SLED9_KNOCK.
+SL9_KEEP = (90, 300, 760, 1350)    # Dad's turned face + sister + the mimic face rising at left + your boots
+_S9 = dict(stop=1, still=1, lamp=0.9)
+SLED9 = dict(
+    slug="73-still-on", part=9, style="noir", title="Still On?, Part 9", series="STILL ON?, PART 9", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("ANSWER IT", "answer"), ("KICK IT", "kick")), ask_foot="THE WINNER DECIDES THE ENDING",
+    outro="Comment answer it, or kick it. Follow for the ending.",
+    shots=[
+        dict(scene="sledpath", hook="Don't knock. Dad never went inside, so who did he carry in?", card="DAD NEVER WENT INSIDE.", card_y=1480,
+             cam=[1.3, 1.34, 0.45, 0.45], keep=SL9_KEEP, p=dict(_S9, dturn=1, face=1, rise=1, mimic=1, grip=1)),
+        dict(scene="sledpath", text="Two taps on my boot... so I turned around.", cam=[1.02, 1.12, 0.5, 0.55], sfx=["boot_tapt"], p=dict(_S9, reach=1, tap=1)),
+        dict(scene="sledpath", text="Dad was right there. My sister asleep on his back.", cam=[2.0, 2.1, 0.5, 0.3], p=dict(_S9)),
+        dict(scene="sledpath", say="Get on. That isn't Grandma's house anymore.", voice="dad", cam=[1.9, 2.0, 0.5, 0.3],
+             p=dict(_S9, dturn=[0.0, 1.0], whisper=1)),
+        dict(scene="sledpath", text="I sat down. He tapped my boot twice... Still on?", cam=[1.45, 1.55, 0.55, 0.68], sfx=["boot_tapt"],
+             p=dict(_S9, mtap=[0.0, 1.0])),
+        dict(scene="sledpath", text="Then two more taps... from behind me.", cam=[1.45, 1.55, 0.3, 0.45], flash=True, fx=["shake"], sfx=["boot_tapt", "sting"],
+             p=dict(_S9, reach=1, tap=1, grab=1, face=[0.0, 1.0], rise=[0.3, 1.0], mimic=1)),
+        dict(scene="sledpath", say="Still on?", voice="mimic", cam=[1.7, 1.8, 0.25, 0.4], fx=["red"],
+             p=dict(_S9, grab=1, face=1, rise=1, mimic=1)),
+        dict(scene="sledpath", text="Dad stared right over my head.", cam=[1.55, 1.65, 0.36, 0.34],
+             p=dict(_S9, dturn=[0.2, 1.0], face=1, rise=1, mimic=1, grip=1)),
+        dict(scene="sledpath", text="Do I answer it... or kick it off?", cam=[1.3, 1.34, 0.45, 0.45], keep=SL9_KEEP, fx=["red"], sfx=["boot_tapt"],
+             p=dict(_S9, dturn=1, face=1, rise=1, mimic=1, grip=1), hold=0.4),
+    ])
+
 STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS, ROWBOAT]

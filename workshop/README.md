@@ -1352,3 +1352,8 @@ Lessons r1: (1) oar blades that reach past the frame edge vanish at hook zoom 1.
 inside x 150-750; (2) a beanie band at eye height reads as a blindfold: keep hat bands >= 0.4 r above the eye line.
 Sound: bed `lake` (open-water air, wobbled hull gurgle, laps, one far two-note call, CC0 creaks, LP 3 kHz); sfx `oar_stroke` (plunge +
 CC0 oarlock creak + exit splash on RB_STROKE) and `oar_drips` (plips on the picture's drip clock; voicing all 6 drips = ~8/s = rain, so 4 are voiced).
+
+## ALT adds a prepped next Part (2026-12-27 07:29 run, Still On? Part 9 prepped)
+run.py, stills.py and (new) animcheck.py read `ALT=<dict>`: if STORIES has that slug + part it is swapped as before, otherwise the dict is
+ADDED, so a next Part can be voice-checked, stilled, motion-checked and rendered before it goes into STORIES (e.g. `ALT=SLED9
+ONLY=73-still-on PART=9`). Before, ALT on a part not in STORIES did nothing and ONLY then stopped with "no match".

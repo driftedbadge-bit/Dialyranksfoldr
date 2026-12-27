@@ -16,6 +16,10 @@ from stories import STORIES
 slug, shot, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 secs = float(sys.argv[4]) if len(sys.argv) > 4 else 3.0
 part = os.environ.get("PART")
+if os.environ.get("ALT"):    # 2026-12-27 07:29: same ALT=<dict> as run.py / stills.py (swap or add a prepped branch / next Part)
+    import stories as _st
+    _alt = getattr(_st, os.environ["ALT"])
+    STORIES = [S0 for S0 in STORIES if (S0["slug"], S0.get("part", 1)) != (_alt["slug"], _alt.get("part", 1))] + [_alt]
 S = [s for s in STORIES if s["slug"] == slug and (not part or str(s.get("part", 1)) == part)][0]
 sh = S["shots"][shot]; os.makedirs(out, exist_ok=True)
 n = int(secs * 30); means = []; thumbs = []

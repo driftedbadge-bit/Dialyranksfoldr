@@ -10,8 +10,14 @@ from stories import STORIES
 if os.environ.get("ALT"):
     import stories as _st
     _alt = getattr(_st, os.environ["ALT"])
-    STORIES = [_alt if (S["slug"], S.get("part", 1)) == (_alt["slug"], _alt.get("part", 1)) else S for S in STORIES]
-    print("ALT: %s swapped in for %s part %s" % (os.environ["ALT"], _alt["slug"], _alt.get("part", 1)))
+    _key = (_alt["slug"], _alt.get("part", 1))
+    # 2026-12-27 07:29: a prepped next Part that is not in STORIES yet (e.g. ALT=SLED9) is ADDED instead of silently doing nothing
+    if any((S["slug"], S.get("part", 1)) == _key for S in STORIES):
+        STORIES = [_alt if (S["slug"], S.get("part", 1)) == _key else S for S in STORIES]
+        print("ALT: %s swapped in for %s part %s" % (os.environ["ALT"], _key[0], _key[1]))
+    else:
+        STORIES = list(STORIES) + [_alt]
+        print("ALT: %s added as %s part %s (not in STORIES yet)" % (os.environ["ALT"], _key[0], _key[1]))
 slug, out = sys.argv[1], sys.argv[2]; u = float(sys.argv[3]) if len(sys.argv) > 3 else 0.8
 os.makedirs(out, exist_ok=True)
 part = os.environ.get("PART")   # Part 2s share the slug: PART=2 picks the right story
