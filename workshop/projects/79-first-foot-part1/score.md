@@ -44,3 +44,6 @@ Vote: LET IT IN / KEEP IT SHUT.  68 words, est 36.6 s incl. 3 s end card (<=33 s
 - Next: stills round 2 at phone size (overall brightness; the coal in Dad's hand is small), AUDIO check after first render.
 - 12-26 19:29 stills round 3: shot 6 cy could not fix the edge (cam clamps at the canvas bottom, 1.6x => max cy ~0.69); fingers re-spaced in noir `_ff_fingers` (u 0.14+0.15j), all 4 tips + nails now in frame (stills-r3.jpg).
   Render: `ONLY=79-first-foot PART=1 nohup python3 engine/run.py out &` (Dec 29-30, when backlog < 2).
+- 12-27 10:29 setup trim (run.py setup lint said 25 words before the first turn = LEAKY risk): shots 2-4 now "Dad stepped outside with coal." /
+  "Midnight: three slow knocks. First in brings luck." / "Fireworks. Dad checked his watch." = 18 words; voice DRY 8 lines / 61 words, est 34.3 s
+  (was 36.6 s; now near the <=33 s bucket). Framing unchanged; re-check stills timing at render. First comment still fits.

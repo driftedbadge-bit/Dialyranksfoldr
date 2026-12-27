@@ -2620,9 +2620,9 @@ FIRSTFOOT = dict(
     shots=[
         dict(scene="firstfoot", hook="Don't open it. Dad's out front, but the knock's behind you.", card="DAD'S OUT FRONT. WHO'S KNOCKING?", card_y=1150,
              cam=[1.32, 1.38, 0.62, 0.62], keep=FF_KEEP, sfx=["slowknock3"], p=dict(dad=1, knock=1, fingers=0.55, fw=1.0)),
-        dict(scene="firstfoot", text="At eleven fifty-nine, Dad steps out with coal.", cam=[1.02, 1.1, 0.5, 0.5], p=dict(dad=[0.0, 1.0], fw=0.6)),
-        dict(scene="firstfoot", text="Midnight: three slow knocks. First one in brings luck.", cam=[1.22, 1.3, 0.5, 0.56], p=dict(dad=1, fw=1.0)),
-        dict(scene="firstfoot", text="Fireworks started. Dad was still checking his watch.", cam=[1.9, 2.0, 0.5, 0.42], p=dict(dad=1, watch=[0.0, 1.0], fw=1.2)),
+        dict(scene="firstfoot", text="Dad stepped outside with coal.", cam=[1.02, 1.1, 0.5, 0.5], p=dict(dad=[0.0, 1.0], fw=0.6)),
+        dict(scene="firstfoot", text="Midnight: three slow knocks. First in brings luck.", cam=[1.22, 1.3, 0.5, 0.56], p=dict(dad=1, fw=1.0)),
+        dict(scene="firstfoot", text="Fireworks. Dad checked his watch.", cam=[1.9, 2.0, 0.5, 0.42], p=dict(dad=1, watch=[0.0, 1.0], fw=1.2)),
         dict(scene="firstfoot", text="Then three slow knocks... from the cellar door.", cam=[1.45, 1.55, 0.78, 0.6], flash=True, fx=["shake"], sfx=["slowknock3", "sting"], p=dict(dad=1, watch=1, knock=1, fw=1.0)),
         dict(scene="firstfoot", text="Grey fingers slid coal under it.", cam=[1.6, 1.75, 0.72, 0.86], p=dict(dad=1, fingers=[0.0, 1.0], coal=[0.0, 1.0], fw=0.9)),
         dict(scene="firstfoot", say="Don't open it. Whoever's first in... stays all year.", voice="dad", cam=[1.8, 1.9, 0.5, 0.42], fx=["red"],

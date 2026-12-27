@@ -138,12 +138,14 @@ for S in STORIES:
     # loses people at 3-8 s, which is where the backstory lines sit. Count the words between the hook and the first turn
     # (a line starting Tonight / This year / Last night / Then / But, or a flash shot); over 18 words (~6 s) = LEAKY risk.
     if int(S.get("part", 1)) == 1:
-        _sw = 0
-        for sh in sh_[1:]:
+        _sw, _per = 0, []
+        for _k, sh in enumerate(sh_[1:], 1):
             _t = (sh.get("text") or sh.get("say") or "").strip()
             if sh.get("flash") or _re.match(r"^(tonight|this year|this time|last night|then|but)\b", _t.lower()): break
-            _sw += len(_t.split())
-        if _sw > 18: lint.append("setup is %d words (~%.1f s) before the first turn; LEAKY Reels lose people at 3-8 s, aim <= 18" % (_sw, _sw / 2.9))
+            _sw += len(_t.split()); _per.append("shot %d=%d" % (_k, len(_t.split())))
+        # 2026-12-27 10:29: name the words per setup shot, so the fix (trim the longest line) is obvious; SETUP=1 prints it always
+        if _sw > 18: lint.append("setup is %d words (~%.1f s) before the first turn (%s); LEAKY Reels lose people at 3-8 s, aim <= 18" % (_sw, _sw / 2.9, ", ".join(_per)))
+        elif os.environ.get("SETUP"): print("  setup %d words (%s) OK" % (_sw, ", ".join(_per)))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

@@ -1370,3 +1370,7 @@ and roof snow drops on the SL_KNOCK clock 0.15/0.40/0.95/1.20 s, shot-local). Th
 true scale) so the face reads under a 2.4x+ camera; doorway centre is cam x 0.585, y ~0.39 with porch=1.
 sound `door_knock22`: knuckles on a wooden front door, two then two on SL_KNOCK: CC0 impactWood_heavy pitched -2 st, LP 3 kHz, 95 Hz body,
 70 ms porch slap-back. Test: peak -5.1 / RMS -18 dBFS, nothing above ~4 kHz. Reusable for any "secret knock on a door" beat.
+
+## run.py setup lint names the words per shot; SETUP=1 (2026-12-27 10:29 run)
+The setup lint now prints the words per setup shot (e.g. "shot 1=5, shot 2=8, shot 3=5") so the longest line is the obvious trim.
+`DRY=1 SETUP=1 ONLY=<slug> python3 engine/run.py out` prints the count even when it passes. First Foot P1 trimmed 25 -> 18 words with it.
