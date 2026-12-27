@@ -42,7 +42,7 @@ hookframe r1: card 0.31 / below 0.67 / loop 0.083 OK.
 
 Caption: captions/85-whistle-back-part1.txt (detect 78.4 PASS / caption.py READY).
 First comment (fccheck 83.8 PASS): "Grandpa's scarf is still up over his mouth and he hasn't turned back around. Weird part? We passed the second fence at 7:46 and the whistling skipped the high note, the exact way Grandpa always does. Jump off or whistle back? Drop one word. Part 2 goes with whatever wins."
-YouTube title: "Only Grandpa whistles that song. Something behind you just did #shorts"
+YouTube title: "Only Grandpa whistles that song. Something behind you did #shorts"
 
 ## TODO before render (render once the backlog drops under 2, i.e. after Treehouse Bell P2 posts at 02:29)
 - DONE 01:29: `haywagon` bed + `grandpa_tune` (shot 3) / `grandpa_tune_back` (shot 5) sfx built, SCENE_AMB wired; test mix 12 s: tune -22 dB RMS / phone -26, back -23 / -28, bed -25, clip 0, spectrogram clean (nothing above ~5 kHz after the rustle band fix).
