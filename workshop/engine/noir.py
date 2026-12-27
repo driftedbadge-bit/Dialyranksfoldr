@@ -13923,3 +13923,169 @@ def sc_snowmobile(P, t):
     return img
 
 SCENES["snowmobile"] = sc_snowmobile
+
+# ------------------------------------------------------------------ footbridge (2026-12-27 19:29 run, Reel 90 "Thirteen Lamps")
+# Walking home over the long wooden footbridge across the frozen river after sledding, POV at eye height. Our ritual: Dad counts the
+# lamps out loud, twelve, then home. Tonight he's away, I count alone, and his voice behind me says "thirteen"; my watch jumps
+# 9:40 -> 3:12 and the lamps never end (MISSING TIME, trends.md 2026-12-27 14:40).
+# ONE motivated source: the sodium lamps (all one kind, warm orange pools on the snow), plus the lamp I just passed BEHIND me, which
+# throws my long shadow forward up the deck (and, at the peak, a second, taller shadow right beside mine). River + sky stay cold blue.
+# Params: walk 0..1 (pace; deck/lamps stream toward camera, eased bob), near (index of the nearest lamp ahead), z1 (its distance in
+# metres at shot start), plates 0..1 (green number plates on the right posts), home 0..1 (warm windows at the far end; 0 = the bridge
+# never ends), dad 0..1 (Dad walking ahead pulling the sled, back to us), shadow2 0..1 (the second shadow), flick 0..1 (lamps flicker),
+# view "walk" | "watch" (my wrist, the LCD watch: clock -> clock2 at jump 0..1, Indiglo backlight).
+FB_VX, FB_VY, FB_F, FB_HC, FB_D = 450, 700, 1125.0, 1.6, 6.0
+_FB_CACHE = {}
+
+def _fb_static():
+    if "s" in _FB_CACHE: return _FB_CACHE
+    rng = np.random.default_rng(9090)
+    img = canvas((3, 5, 14), (20, 26, 46))
+    for i in range(70):
+        glow(img, rng.uniform(0, CW), rng.uniform(0, FB_VY - 160), rng.uniform(0.8, 1.4), (210, 220, 255), rng.uniform(0.1, 0.35))
+    def banks(d):                                                                                                   # pine banks both sides of the river
+        for x in range(-20, CW + 40, 26):
+            h = 40 + 30 * math.sin(x * 0.043) + 16 * math.sin(x * 0.19)
+            d.polygon([(x - 20, FB_VY + 30), (x, FB_VY - h), (x + 20, FB_VY + 30)], fill=(6, 8, 15, 255))
+    shapes(img, banks, blur=1.2)
+    g = np.linspace(0, 1, CH - FB_VY, dtype=np.float32)[:, None, None]                                              # frozen river below the rails
+    img[FB_VY:] = (np.array((24, 30, 50), np.float32) + (np.array((8, 10, 18), np.float32) - np.array((24, 30, 50), np.float32)) * g) / 255
+    for k in range(40):                                                                                             # ice cracks / snow streaks on the river
+        y = FB_VY + 20 + (CH - FB_VY) * (k / 40) ** 1.8; x = rng.uniform(-100, CW)
+        add_layer(img, lambda d, x=x, y=y, k=k: d.line((x, y, x + 60 + 6 * k, y + rng.uniform(-4, 4)), fill=(80, 92, 130), width=1 + k // 12), 0.25, blur=1.5)
+    _FB_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _FB_CACHE["v"] = np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 900) / 1000) ** 2), 0.3, 1)[..., None]
+    return _FB_CACHE
+
+def _fb_y(z, h=0.0):
+    """Screen y of a point h metres above the deck at distance z."""
+    return FB_VY + FB_F * (FB_HC - h) / z
+
+def _fb_x(z, side):
+    return FB_VX + side * FB_F * 1.5 / z
+
+def _fb_lamps(P, tl):
+    """[(index, z)] of the lamps in view, far to near; z = distance in metres from my eyes."""
+    walk = P.get("walk", 1.0); near = int(P.get("near", 12)); z1 = P.get("z1", 4.0)
+    run = walk * 1.25 * tl
+    out = []
+    for k in range(near - 2, near + 16):
+        z = z1 + (k - near) * FB_D - run
+        if 1.4 < z < 110: out.append((k, z))
+    return out[::-1]
+
+def _fb_walk(img, P, t, tl):
+    walk = P.get("walk", 1.0); run = walk * 1.25 * tl
+    bob = 7 * math.sin(2 * math.pi * tl / 0.62) * walk
+    fl = 1.0 - P.get("flick", 0.0) * (0.5 + 0.5 * math.sin(t * 37) * math.sin(t * 13.3)) * 0.6
+    hm = P.get("home", 1.0)
+    if hm > 0:                                                                                                      # home at the far end
+        for dx, dy in ((-14, -8), (10, -10), (-2, -22)):
+            glow(img, FB_VX + dx, FB_VY + dy, 3.5, (255, 200, 120), 0.9 * hm)
+        glow(img, FB_VX, FB_VY - 10, 30, (255, 160, 80), 0.12 * hm)
+    def deck(d):                                                                                                    # deck + planks + rails
+        zs = 1.4
+        d.polygon([(_fb_x(zs, -1), _fb_y(zs) + bob), (FB_VX - 2, FB_VY + bob), (FB_VX + 2, FB_VY + bob), (_fb_x(zs, 1), _fb_y(zs) + bob)], fill=(44, 46, 60, 255))
+        k0 = int(run / 0.45)
+        for k in range(k0, k0 + 200):
+            z = k * 0.45 - run + 0.0001
+            if z < 1.4: continue
+            if z > 90: break
+            y = _fb_y(z) + bob; w = max(1, int(5 / z * 2))
+            d.line((_fb_x(z, -1), y, _fb_x(z, 1), y), fill=(30, 30, 40, 255), width=w)
+        for s in (-1, 1):                                                                                           # rails + balusters
+            d.line((_fb_x(1.4, s), _fb_y(1.4, 1.1) + bob, FB_VX, FB_VY + bob), fill=(34, 28, 26, 255), width=26)
+            d.line((_fb_x(1.4, s), _fb_y(1.4, 0.0) + bob, FB_VX, FB_VY + bob), fill=(30, 24, 22, 255), width=18)
+            for k in range(int(run / 1.5), int(run / 1.5) + 60):
+                z = k * 1.5 - run + 0.0001
+                if z < 1.4: continue
+                d.line((_fb_x(z, s), _fb_y(z, 1.1) + bob, _fb_x(z, s), _fb_y(z) + bob), fill=(28, 24, 22, 255), width=max(2, int(60 / z)))
+    shapes(img, deck, blur=0.8)
+    add_layer(img, lambda d: [d.line((_fb_x(1.4, s), _fb_y(1.4, 1.1) + bob - 10, FB_VX, FB_VY + bob), fill=(200, 210, 240), width=6) for s in (-1, 1)], 0.18, blur=2)   # snow on the rail tops
+    # my shadow (lamp behind me) + the second, taller one
+    def sh(d, a=1.0):
+        d.polygon([(380, CH), (520, CH), (470, 1090 + bob), (430, 1090 + bob)], fill=(6, 6, 12, 255))
+        d.ellipse((418, 1040 + bob, 482, 1100 + bob), fill=(6, 6, 12, 255))
+    shapes(img, sh, alpha=0.55, blur=6)
+    s2 = eio_(P.get("shadow2", 0.0))
+    if s2 > 0.01:
+        def sh2(d):
+            ox = 150
+            d.polygon([(380 + ox, CH), (540 + ox, CH), (500 + ox - 30, 860 + bob), (452 + ox - 30, 860 + bob)], fill=(4, 4, 8, 255))
+            d.ellipse((440 + ox - 30, 800 + bob, 512 + ox - 30, 874 + bob), fill=(4, 4, 8, 255))
+            for s_ in (-1, 1):                                                                                      # long arms hanging past the knees
+                d.line((476 + ox - 30 + s_ * 40, 900 + bob, 476 + ox - 30 + s_ * 70, 1250 + bob), fill=(4, 4, 8, 255), width=22)
+        shapes(img, sh2, alpha=0.62 * s2, blur=5)
+    glow(img, 450, CH + 120, 520, (255, 150, 70), 0.20 * fl, sy=0.6)                                               # the lamp behind me
+    for k, z in _fb_lamps(P, tl):
+        fade = math.exp(-z / 38.0) * fl
+        for s in (-1, 1):
+            x = _fb_x(z, s) + s * 30 / z * 4; yb = _fb_y(z) + bob; yt = _fb_y(z, 3.3) + bob
+            w = max(2, int(110 / z))
+            shapes(img, lambda d, x=x, yb=yb, yt=yt, w=w, s=s, z=z: (d.line((x, yb, x, yt), fill=(20, 18, 20, 255), width=w),
+                   d.line((x, yt, x - s * 90 / z * 3, yt), fill=(20, 18, 20, 255), width=max(2, w // 2))), blur=0.7)
+            hx = x - s * 90 / z * 3; hy = yt + 30 / z * 3
+            shapes(img, lambda d, hx=hx, hy=hy, z=z: d.ellipse((hx - 60 / z, hy - 40 / z, hx + 60 / z, hy + 70 / z), fill=(255, 214, 150, 255)), alpha=min(1.0, 1.4 * fade + 0.2), blur=0.6)   # the globe
+            glow(img, hx, hy, max(1.5, 40 / z), (255, 210, 140), 1.3 * fade)
+            glow(img, hx, hy, max(4, 320 / z), (255, 150, 60), 0.22 * fade)
+            glow(img, hx, _fb_y(z) + bob, max(6, 1100 / z), (255, 140, 60), 0.16 * fade, sy=0.22)                  # pool on the snow
+            if s > 0 and P.get("plates", 1.0) > 0 and z < 30 and k >= 1:                                           # enamel number plate
+                pw = 0.5 * FB_F / z; ph = 0.34 * FB_F / z; py = _fb_y(z, 1.55) + bob; px = x - s * w * 0.5 - pw
+                fs = max(6, int(ph * 0.78))
+                try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", fs)
+                except Exception: f = None
+                al = P.get("plates", 1.0) * min(1.0, (30 - z) / 8)
+                shapes(img, lambda d, px=px, py=py, pw=pw, x=x: d.line((px + pw, py, x, py), fill=(20, 18, 20, 255), width=max(2, int(pw * 0.08))), alpha=al, blur=0.6)   # bracket to the post
+                shapes(img, lambda d, px=px, py=py, pw=pw, ph=ph, f=f, k=k: (
+                    d.rounded_rectangle((px, py - ph / 2, px + pw, py + ph / 2), max(2, int(ph * 0.12)), fill=(22, 70, 52, 255), outline=(220, 226, 210, 255), width=max(1, int(ph * 0.06))),
+                    d.text((px + pw / 2, py + ph * 0.03), str(k), fill=(236, 240, 226, 255), font=f, anchor="mm")), alpha=al, blur=0.5)
+                glow(img, px + pw / 2, py, pw * 0.6, (255, 160, 80), 0.08 * fade * al)
+    dd = eio_(P.get("dad", 0.0))
+    if dd > 0.01:                                                                                                   # Dad ahead, back to us, towing the sled
+        z = 5.0; cyc = 2 * math.pi * tl / 0.62
+        fx = FB_VX + 40; fy = _fb_y(z) + bob; hy = _fb_y(z, 1.75) + bob; sc = FB_F / z
+        def dad(d):
+            for s_ in (-1, 1):
+                st = 0.12 * sc * math.sin(cyc + (0 if s_ < 0 else math.pi))
+                d.line((fx + s_ * 0.12 * sc, fy - 0.85 * sc, fx + s_ * 0.13 * sc, fy - 0.05 * sc + min(0, st) * 0.3), fill=(22, 22, 32, 255), width=int(0.15 * sc))
+            d.rounded_rectangle((fx - 0.28 * sc, hy + 0.2 * sc, fx + 0.28 * sc, fy - 0.75 * sc), int(0.12 * sc), fill=(40, 52, 44, 255))
+            d.ellipse((fx - 0.12 * sc, hy - 0.02 * sc, fx + 0.12 * sc, hy + 0.24 * sc), fill=(30, 26, 26, 255))
+            d.chord((fx - 0.13 * sc, hy - 0.08 * sc, fx + 0.13 * sc, hy + 0.16 * sc), 180, 360, fill=(150, 30, 36, 255))   # red beanie
+            zs = 3.9; sy0 = _fb_y(zs) + bob; ss = FB_F / zs; sx = FB_VX + 0.45 * ss                                   # sled 1.1 m behind him
+            d.line((fx + 0.26 * sc, hy + 0.55 * sc, sx, sy0 - 0.12 * ss), fill=(60, 50, 40, 255), width=3)          # tow rope
+            d.polygon([(sx - 0.25 * ss, sy0 - 0.14 * ss), (sx + 0.25 * ss, sy0 - 0.14 * ss), (sx + 0.3 * ss, sy0), (sx - 0.3 * ss, sy0)], fill=(130, 32, 32, 255))
+        shapes(img, dad, alpha=dd, blur=1.0)
+        add_layer(img, lambda d: d.arc((fx - 0.28 * sc, hy + 0.2 * sc, fx + 0.28 * sc, fy - 0.75 * sc), 200, 340, fill=(255, 160, 80), width=4), 0.3 * dd, blur=3)
+    particles(img, t, "snow", 70, (0, 0, CW, CH), seed=90, col=(230, 226, 220), s=0.5)
+    fog(img, t, 0.07, col=(120, 110, 120), speed=8)
+
+def _fb_watch(img, P, t, tl):
+    """My left wrist raised into frame: black digital watch, green Indiglo face (the light source), clock -> clock2 at jump."""
+    img *= 0.35
+    img[:] = cv2.GaussianBlur(img, (0, 0), 9)
+    jp = P.get("jump", 0.0)
+    flick = 1.0 if jp < 0.45 or jp > 0.6 else (0.3 + 0.7 * ((int(t * 30) % 2)))
+    txt = P.get("clock", "9:40") if jp < 0.5 else P.get("clock2", "3:12")
+    shapes(img, lambda d: (d.polygon([(-40, 1500), (200, 1000), (760, 880), (980, 1060), (980, 1700), (-40, 1700)], fill=(52, 66, 110, 255)),
+                           d.rounded_rectangle((330, 520, 600, 1320), 60, fill=(16, 16, 20, 255))), blur=1.5)   # sleeve + strap
+    shapes(img, lambda d: (d.rounded_rectangle((240, 700, 690, 1120), 70, fill=(26, 26, 30, 255)),
+                           d.rounded_rectangle((280, 760, 650, 1060), 30, fill=(70, 120, 90, 255))), blur=1.0)
+    try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 150)
+    except Exception: f = None
+    shapes(img, lambda d: d.text((465, 912), txt, fill=(12, 26, 18, 255), font=f, anchor="mm"), alpha=flick, blur=0.6)
+    shapes(img, lambda d: d.text((465, 1020), "AM" if jp >= 0.5 else "PM", fill=(12, 26, 18, 255), font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 40), anchor="mm"), alpha=flick, blur=0.5)
+    glow(img, 465, 910, 220, (120, 255, 190), 0.16 * flick, sy=0.8)                                                 # Indiglo spill on the sleeve
+    add_layer(img, lambda d: d.rounded_rectangle((240, 700, 690, 1120), 70, outline=(180, 200, 220), width=4), 0.25, blur=2)
+    particles(img, t, "snow", 30, (0, 0, CW, CH), seed=91, col=(230, 226, 220), s=0.5)
+
+def sc_footbridge(P, t):
+    """Reel 90 Thirteen Lamps: walking home over the footbridge counting lamps (see block comment above)."""
+    C = _fb_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    img = C["s"].copy()
+    _fb_walk(img, P, t, tl)
+    if P.get("view", "walk") == "watch": _fb_watch(img, P, t, tl)
+    img *= C["v"] * 0.95
+    return img
+
+SCENES["footbridge"] = sc_footbridge

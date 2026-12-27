@@ -2981,3 +2981,34 @@ SNOWMO = dict(
              p=dict(speed=1, grey=1, peek=1, sq=1, fake=1), hold=0.4),
     ])
 STORIES.append(SNOWMO)   # moved into STORIES 2026-12-27 16:29 (scene + bed built 15:29); render Dec 28
+
+# 90 Thirteen Lamps, Part 1 (2026-12-27 19:29 run). Fresh Part 1, MISSING TIME premise (trends.md 2026-12-27 14:40, first seen on a
+# viral corn-maze story; moved to winter + a family ritual). Ritual: walking home from sledding over the footbridge, Dad counts the
+# lamps out loud: twelve, then home. Tonight Dad's away; I count alone and Dad's voice right behind me says "thirteen" (a second,
+# taller shadow beside mine), my watch jumps 9:40 PM -> 3:12 AM, and the lamps never end. NEW location + scene `footbridge`, NEW
+# monster (a thing behind you that counts in Dad's voice), NEW twist (missing time / the bridge doesn't end). Not a text twist.
+# Hook formula dont-away (best hold 38.2%; breaks the 2x dont-other streak): hookscore 92.6 STRONG (alts 85.6 / 84.4 / 61.2 / 50.6).
+# Vote KEEP COUNTING / TURN AROUND.
+_FB = dict(walk=1.0, home=0.0, plates=1.0)
+FB_KEEP = (520, 560, 900, 1500)    # the nearest number plate + the two shadows
+LAMPS = dict(
+    slug="90-thirteen-lamps", part=1, style="noir", title="Thirteen Lamps", series="THIRTEEN LAMPS, PART 1", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("KEEP COUNTING", "count"), ("TURN AROUND", "turn")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment keep counting, or turn around. Follow for Part 2.",
+    shots=[
+        dict(scene="footbridge", hook="Don't count past twelve. Dad's away, but his voice said thirteen.", card="THE BRIDGE HAS TWELVE LAMPS.",
+             card_y=1300, cam=[1.3, 1.36, 0.68, 0.41], keep=FB_KEEP, p=dict(_FB, near=13, z1=4.6, walk=0.35, shadow2=1)),
+        dict(scene="footbridge", text="Every night, Dad and I walk the footbridge home.", cam=[1.0, 1.08, 0.5, 0.5],
+             sfx=["steps_snow"], p=dict(_FB, near=8, z1=5.0, dad=1, home=1)),
+        dict(scene="footbridge", text="He counts the lamps. Twelve... then home.", cam=[1.5, 1.62, 0.72, 0.44],
+             p=dict(_FB, near=12, z1=6.5, dad=1, home=1)),
+        dict(scene="footbridge", text="Tonight he's away. I count alone.", cam=[1.1, 1.18, 0.5, 0.52], sfx=["steps_snow"], p=dict(_FB, near=9, z1=5.0)),
+        dict(scene="footbridge", text="Ten. Eleven. Twelve...", cam=[1.6, 1.7, 0.74, 0.45], p=dict(_FB, near=11, z1=6.5, walk=1.6)),
+        dict(scene="footbridge", text="and Dad's voice behind me said... thirteen.", cam=[1.25, 1.35, 0.6, 0.6], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_FB, near=13, z1=5.0, walk=0.3, shadow2=[0.0, 1.0])),
+        dict(scene="footbridge", text="My watch jumped from 9:40 to 3:12.", cam=[1.15, 1.22, 0.52, 0.55], p=dict(_FB, view="watch", near=13, z1=5.0, walk=0.2, jump=[0.0, 1.0], clock="9:40", clock2="3:12", shadow2=1)),
+        dict(scene="footbridge", text="And the lamps... never stopped.", cam=[1.0, 1.1, 0.5, 0.45], p=dict(_FB, near=21, z1=5.0, walk=1.2, shadow2=1, flick=0.5)),
+        dict(scene="footbridge", text="Do I keep counting... or turn around?", cam=[1.3, 1.36, 0.68, 0.41], keep=FB_KEEP, fx=["red"],
+             p=dict(_FB, near=13, z1=4.6, walk=0.35, shadow2=1), hold=0.4),
+    ])
+# Not in STORIES yet: prepped 19:29 (scene built, stills next). Append once stills pass; render after Dryer Six posts (backlog < 2).

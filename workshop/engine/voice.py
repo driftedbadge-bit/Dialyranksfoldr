@@ -118,7 +118,9 @@ def _clock(m):
     return re.sub(r"\s+", " ", words + (" " + " ".join(ap.replace(".", "").upper()) if ap else "")).strip()
 
 def _numbers(t):
-    t = re.sub(r"\b(\d{1,2}):(\d{2})\s*(AM|PM|am|pm|a\.m\.|p\.m\.)?", _clock, t)
+    # 2026-12-27 19:29: the optional "\s*" used to swallow the space after a bare time ("9:40 to 3:12" -> "nine fortyto three twelve");
+    # the space is now only taken together with an AM/PM suffix (\b after am/pm so "9:40 amazing" stays a bare time).
+    t = re.sub(r"\b(\d{1,2}):(\d{2})(?:\s*(AM|PM|am|pm|a\.m\.|p\.m\.)(?![A-Za-z]))?", _clock, t)
     t = re.sub(r"\b(\d{1,2})\s*(AM|PM|am|pm)\b", lambda m: _num(m.group(1)) + " " + " ".join(m.group(2).upper()), t)
     t = re.sub(r"\$(\d[\d,]*)(?:\.(\d\d))?", lambda m: _num(m.group(1).replace(",", "")) + " dollars" + (" and " + _num(m.group(2)) + " cents" if m.group(2) and int(m.group(2)) else ""), t)
     t = re.sub(r"(\d+(?:\.\d+)?)\s*%", lambda m: m.group(1) + " percent", t)

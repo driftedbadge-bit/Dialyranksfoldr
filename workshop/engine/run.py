@@ -92,6 +92,9 @@ for S in STORIES:
         _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sound.py")).read()
         _sfx = set(_re.findall(r'name == "([a-z0-9_]+)"', _src))
         for _tup in _re.findall(r'name in \(([^)]*)\)', _src): _sfx |= set(_re.findall(r'"([a-z0-9_]+)"', _tup))
+        # 2026-12-27 19:29: the recorded footsteps dispatch on name.startswith("steps") (steps_snow, steps_slow...), which the two
+        # patterns above miss, so DRY flagged real effects as 'plays nothing'. Count every quoted steps_* name in sound.py.
+        if 'name.startswith("steps")' in _src: _sfx |= set(_re.findall(r'"(steps(?:_[a-z]+)?)"', _src))
         _seen = set()
         for i, sh in enumerate(sh_):
             if sh.get("scene") not in _noir.SCENES and sh.get("scene") not in _seen:

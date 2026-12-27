@@ -278,3 +278,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Still On? P9 (#73, rendered, TURN AROUND; KNOCK branch prepped): 14:29 run. 2. Twenty Strokes P1 (#87, rendered): 17:29 run.
 3. Dryer Six P1 (#88, PREPPED: Mom's knock-for-luck at the laundromat, dryer six knocks back + a grey hand in my pajamas; new `laundromat` scene + bed + dryer_knock2; hook dont-other 94.8; hearcheck 100%): polish stills at 13:29, render after Still On? P9 posts -> 20:29 run. Vote KNOCK BACK / GRAB MOM.
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story. Hold Your Breath P1 opened x1.20 at 1 h: watch for a Part 2.
+
+### 2026-12-27 19:40 UTC re-plan
+1. Dryer Six P1 (#88, rendered): 20:29 run. 2. Hold Tight P1 (#89, rendered): 23:29 run.
+3. Thirteen Lamps P1 (#90, PREPPED: footbridge lamp count, missing time, new `footbridge` scene, hook dont-away 92.6): shadow contrast + animcheck at 20:29-21:29, render after Dryer Six posts -> 02:29 run. Vote KEEP COUNTING / TURN AROUND.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story. Car Wash P1 at 81% of 2x: Part 2 if it crosses.

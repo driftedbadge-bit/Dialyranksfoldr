@@ -1431,3 +1431,17 @@ and the top 3 run 30 s vs 35 s for the bottom 3. It names the longest spoken lin
 
 ## postlog.py --story (2026-12-27 18:29 run)
 `python3 engine/postlog.py --story <NN-name-partK or stories/...-teaser> "<Title Part K>" <story_media_id> <raw_sha> [--when HH:MM] [--dry]` writes the Story log line in one format slot.py parses ("full N.N s Reel, no teaser needed" from ffprobe, or "teaser" for stories/ files). Refuses a story media id already logged and any second STORY line within 6 h, so two overlapping runs can't both post/log the same Story slot. Run `python3 engine/slot.py` first: it says whether the Story window is still open.
+
+## footbridge scene + clock voice fix + steps lint (2026-12-27 19:29 run, Reel 90 Thirteen Lamps)
+- New noir scene `footbridge`: POV walking a long wooden footbridge over a frozen river at night. Deck seams, balusters and sodium
+  lamps (both sides) are projected from metres (FB_F 1125 px, eye 1.6 m, lamps every 6 m) and stream toward camera at walking pace with
+  a 0.62 s step bob. Params: walk, near (index of the nearest lamp ahead), z1 (its distance, m), plates (green enamel plates with the
+  lamp's NUMBER on the right posts, readable when near), home (warm windows at the far end; 0 = endless), dad (Dad ahead, back to us,
+  towing a sled), shadow2 (a second, taller shadow beside mine from the lamp behind me), flick, view="watch" (LCD wrist watch, clock ->
+  clock2 at jump with a glitch flicker, Indiglo spill). ~0.1-0.3 s/frame (sky/banks/river cached). SCENE_AMB footbridge -> snowpath.
+  Reusable for any "count the X" / missing-time / endless-path story (change the plates).
+- voice.py `_numbers`: the clock regex's optional `\s*` ate the space after a bare time, so "9:40 to 3:12" became "nine fortyto three
+  twelve" (run.py STOPPED on "fortyto"). The space is now part of the optional AM/PM group. Any older story with "H:MM word" was
+  affected only if no AM/PM followed; DRY now reads them right.
+- run.py names lint: recorded footsteps dispatch on name.startswith("steps"), which the name/tuple patterns missed, so DRY warned that
+  steps_snow etc. "play nothing". The lint now adds every quoted steps_* name from sound.py.
