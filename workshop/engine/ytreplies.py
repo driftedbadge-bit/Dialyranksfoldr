@@ -52,8 +52,18 @@ def history_ids(path):
             if e.get("action") == "reply_to_comment" and e.get("succeeded")} - {None}
 
 
+def history_oldest(path):
+    """executed_at of the oldest entry in the action-history pull (it holds only the newest 100)."""
+    try:
+        d = json.load(open(path))
+        return min(e.get("executed_at") or "9" for e in d.get("result", [])) or None
+    except Exception:
+        return None
+
+
 def main(path, hist=None):
     done = history_ids(hist) if hist else set()
+    oldest = history_oldest(hist) if hist else None
     raw = json.load(open(path))
     err = raw.get("error", "") if isinstance(raw, dict) else ""
     if err:
@@ -81,6 +91,30 @@ def main(path, hist=None):
         if answered_by_name(author, r.get("comment_published_at") or "", log):
             continue
         todo.append(r)
+    # Renamed handles (2026-12-27 21:29): @Youtubee-r8u's Dec 11 "Turn" came back as TODO because
+    # the reply was logged under the old handle (Shrek-q7x) and the action history (newest 100 only)
+    # no longer reaches Dec 11. A comment older than the history window whose author has ANOTHER
+    # comment within 2 h that IS answered was almost surely answered in the same pass -> PRE-HISTORY.
+    answered = [r for r in rows if r not in todo]
+    def _t(r):
+        from datetime import datetime
+        try:
+            return datetime.fromisoformat((r.get("comment_published_at") or "").replace("Z", "+00:00"))
+        except Exception:
+            return None
+    keep = []
+    for r in todo:
+        pub = r.get("comment_published_at") or ""
+        sib = [a for a in answered if a.get("comment_author") == r.get("comment_author")
+               and _t(a) and _t(r) and abs((_t(a) - _t(r)).total_seconds()) <= 7200]
+        if oldest and pub < oldest and sib:
+            print("PRE-HISTORY", pub, r.get("comment_video_id"), r.get("comment_id"), r.get("comment_author"),
+                  "| older than the action history; same author's", sib[0].get("comment_id"),
+                  "is answered -> likely answered under an old handle. Check log.md for the text, then log",
+                  "'YT reply", r.get("comment_id") + "' (no second reply).")
+        else:
+            keep.append(r)
+    todo = keep
     for r in todo:
         print("TODO", r.get("comment_published_at"), r.get("comment_video_id"),
               r.get("comment_id"), r.get("comment_author"), "|", (r.get("comment_text") or "")[:120])

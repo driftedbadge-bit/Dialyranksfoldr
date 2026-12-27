@@ -1451,3 +1451,6 @@ The two lamp-cast shadows on the footbridge deck (mine alpha 0.55 / the tall sec
 the r2 stills, and the second shadow IS the monster. r3: mine 0.74 (blur 5), the second 0.84 * shadow2 (blur 4). Hookframe still OK
 (card 0.06 / below 0.53 / loop 0.071). Rule of thumb for any "only its shadow is seen" monster: the shadow needs ~0.8 alpha on a
 mid-tone surface, or it disappears under grain + the hush grade.
+
+## ytreplies.py PRE-HISTORY (2026-12-27 21:29 run)
+Windsor's action history holds only the newest 100 actions (now back to ~Dec 11 21:32). A comment older than that window whose author has another comment within 2 h that IS answered prints `PRE-HISTORY ... likely answered under an old handle` instead of TODO (first case: @Youtubee-r8u = the old Shrek-q7x, "Turn" on Lullaby P2, answered 2026-12-11 21:3x). Read log.md for that day, then log `YT reply <id>` so it never comes back; never reply twice.
