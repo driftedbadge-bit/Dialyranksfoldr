@@ -202,6 +202,29 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-2, 0)), "lowpass", 2400), k * 0.36 + rng.uniform(-0.015, 0.015), 0.10 * (0.85 + 0.3 * rng.random()))
                 k += 1
+        elif kind == "nightbus":   # (2026-12-27 03:29, Reel 86 Hold Your Breath) the last city bus through a long river tunnel at night:
+            # a smooth diesel hum (28 Hz firing heard through 84-336 Hz harmonics so phones play it), the tunnel's enclosed roar (low noise
+            # 60-450 Hz, steady, slow swell), a soft air "whum" each time a tunnel lamp passes (noir.NB_LAMP 0.5 s: 250-800 Hz puff, very
+            # quiet, under the voice), window rattle ticks now and then (CC0 metal click pitched down, low-passed) and seat creaks.
+            # Nothing above ~2.5 kHz in the bed: no hiss block (measure with sound.report + spectrogram).
+            sw = 0.75 + 0.25 * np.sin(2 * np.pi * 0.07 * t)
+            o += _bq(rng.standard_normal(n), "bandpass", [60, 450]) * sw * 0.11 + _bq(rng.standard_normal(n), "lowpass", 120) * 0.10
+            fire = 28.0 * (1 + 0.01 * np.sin(2 * np.pi * 0.3 * t))
+            ph = 2 * np.pi * np.cumsum(fire) / SR
+            eng = sum(np.sin(ph * h) * g for h, g in ((3, 0.5), (4, 0.35), (6, 0.3), (8, 0.18), (12, 0.1)))
+            o += _bq(eng, "lowpass", 400) * 0.022
+            NB_LAMP = 0.5                                                                                     # = noir.NB_LAMP
+            k = 0
+            while k * NB_LAMP < total:
+                tt = np.arange(int(0.32 * SR)) / SR; e = np.sin(np.pi * tt / 0.32) ** 2
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [250, 800], 4) * e, k * NB_LAMP + 0.09, 0.022)   # lamp passes at ph 0.5 -> whum peaks with the sweep
+                k += 1
+            for i in range(int(total / 2.5)):
+                mc = _cc0("kenney_rpgaudio/metalClick*.ogg", rng)
+                if mc is not None: addo(_bq(_pitch(mc, rng.uniform(-9, -6)), "lowpass", 1800, 4)[:int(0.12 * SR)], rng.uniform(0.5, total - 0.5), 0.035)
+            for i in range(int(total / 9)):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -6)[:int(0.4 * SR)], "lowpass", 1400, 4), rng.uniform(1.0, total - 1.0), 0.03)
         elif kind == "haywagon":   # (2026-12-27 01:29, Reel 85 Whistle Back) riding in the hay wagon behind Grandpa's tractor across a
             # snowy field at night: an old diesel putter (14 Hz firing pulses heard through 70-420 Hz harmonics so phones play it, nothing
             # above ~500 Hz), the wagon's wooden bed creaking on noir.HW_BUMP (0.9 s, CC0 wood impacts + CC0 creaks pitched down), tyre
@@ -1273,6 +1296,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 sig = np.sin(phs) + 0.12 * _bq(rng.standard_normal(len(tt)), "bandpass", [f * 0.85, f * 1.15])
                 if back: sig = _bq(sig, "lowpass", 2200)
                 add(sig * e, at + k, 0.07 if back else 0.09); k += d_ + 0.05
+        elif name == "breath_back":   # 2026-12-27 Reel 86 Hold Your Breath: slow breathing from the EMPTY seat right behind my head, on
+            # noir.NB_BREATH (2.2 s, the window fog swells on each out-breath): inhale = 0.8 s swell of noise band 400-1400 Hz, exhale =
+            # 1.1 s longer, lower 180-900 Hz with a faint wet rasp (amplitude-modulated 30 Hz) - close, dry, low-passed at 2.4 kHz so it
+            # reads as a mouth, not hiss. Starts at 0.4 s; its out-breaths land where the fog blooms.
+            k = 0.4 - 0.6
+            while k + 2.2 <= dur + 0.6:
+                ti = np.arange(int(0.8 * SR)) / SR; ei = np.sin(np.pi * ti / 0.8) ** 1.5
+                if k >= 0: add(_bq(_bq(rng.standard_normal(len(ti)), "bandpass", [400, 1400], 4), "lowpass", 2400) * ei, at + k, 0.05)
+                te = np.arange(int(1.1 * SR)) / SR; ee = np.minimum(1, te / 0.12) * np.exp(-np.maximum(0, te - 0.12) / 0.4)
+                ras = 1 + 0.35 * np.sin(2 * np.pi * 30 * te)
+                if k + 0.6 >= 0: add(_bq(_bq(rng.standard_normal(len(te)), "bandpass", [180, 900], 4), "lowpass", 2400) * ee * ras, at + max(0, k + 0.6), 0.075)
+                k += 2.2
         elif name == "ding":   # 2026-12-26 Reel 81 Thirteen: the elevator's floor chime at shot-local 0.15 s: a soft two-partial sine bell
             # (E6 1319 Hz + octave-fifth overtone, 0.9 s decay) with a quiet CC0 bell impact pitched UP and low-passed for the metal attack.
             # One chime only (not a loop), kept under 3 kHz so it never reads as hiss.

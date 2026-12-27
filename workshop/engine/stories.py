@@ -2806,4 +2806,32 @@ HAYWAGON = dict(
              p=dict(spd=1.0, scarf=1, grey=1, look=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON]
+# 86 Hold Your Breath, Part 1 (prepped 2026-12-27 03:29 run; NEW scene `nightbus`). Mom's ritual: on the last bus home we both hold
+# our breath through the tunnel till the orange lights end. Tonight the bus is empty behind us, we're both holding... and something
+# behind my head is breathing: the window by my ear fogs up, then grey fingers curl over our seat back. Mom opens her eyes and stares
+# at the window, not at me. NEW location (night bus in a tunnel, looking back at our row), NEW monster (the breather in the empty
+# seat behind), NEW proof (puffed cheeks = visible breath-holding while the window fogs). Parent VISIBLE, in motion, both of us
+# still. Hook dont-other 87.0 (run of 1; breaks the only-knows run of 2). Vote BREATHE / KEEP HOLDING.
+NB_KEEP = (120, 470, 780, 1010)    # both faces (puffed cheeks) + the fingers on the seat top + the fogged window by my head
+NIGHTBUS = dict(
+    slug="86-hold-your-breath", part=1, style="noir", title="Hold Your Breath", series="HOLD YOUR BREATH, PART 1", amb="nightbus", amb_map=True, end=3.0,
+    choice=(("BREATHE", "breathe"), ("KEEP HOLDING", "hold")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment breathe, or keep holding. Follow for Part 2.",
+    shots=[
+        dict(scene="nightbus", hook="Don't breathe in the tunnel. Something behind you still is.", card="MOM IS HOLDING HER BREATH.",
+             card_y=300, cam=[1.3, 1.36, 0.47, 0.5], keep=NB_KEEP, p=dict(tun=1, puff=1, mepuff=1, fog=1, grey=1, eyes=1)),
+        dict(scene="nightbus", text="Mom and I take the last bus home.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(tun=0, puff=0, mepuff=0, meyes=1)),
+        dict(scene="nightbus", text="In tunnels, we hold our breath... till the lights end.", cam=[1.3, 1.4, 0.5, 0.42],
+             p=dict(tun=1, puff=[0.0, 1.0], mepuff=[0.0, 1.0])),
+        dict(scene="nightbus", text="Tonight, nobody else got on.", cam=[1.2, 1.3, 0.6, 0.42], p=dict(tun=1, puff=1, mepuff=1, empty=1)),
+        dict(scene="nightbus", text="Halfway through... I heard breathing. Slow. Right behind my head.", cam=[1.6, 1.75, 0.22, 0.46],
+             p=dict(tun=1, puff=1, mepuff=1, fog=[0.0, 1.0]), sfx=["breath_back"]),
+        dict(scene="nightbus", text="Then... cold fingers curled over my seat.", cam=[1.5, 1.65, 0.42, 0.55], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(tun=1, puff=1, mepuff=1, fog=1, grey=[0.0, 1.0])),
+        dict(scene="nightbus", text="Mom opened her eyes. She's staring at the window... not at me.", cam=[1.6, 1.7, 0.66, 0.4],
+             p=dict(tun=1, puff=1, mepuff=1, fog=1, grey=1, eyes=1)),
+        dict(scene="nightbus", text="Do I breathe... or keep holding?", cam=[1.3, 1.36, 0.47, 0.5], keep=NB_KEEP, fx=["red"],
+             p=dict(tun=1, puff=1, mepuff=1, fog=1, grey=1, eyes=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS]

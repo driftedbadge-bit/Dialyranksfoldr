@@ -263,3 +263,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Treehouse Bell P2 (#67, rendered): 02:29 run. 2. Blast Off P1 (#84, rendered): 05:29 run.
 3. Whistle Back P1 (#85, PREPPED: Grandpa's tractor-ride whistle, new `haywagon` scene, hook only-knows 80.0): build the sound bed + `grandpa_tune` at 01:29, render after Treehouse Bell P2 posts -> 08:29 run (unless the Still On? P8 vote shows: then P9 finale takes 08:29 and #85 goes 11:29).
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: NYE grapes or suitcase-lap story (trends.md).
+
+### 2026-12-27 03:40 UTC re-plan
+1. Blast Off P1 (#84, rendered): 05:29 run. 2. Whistle Back P1 (#85, rendered): 08:29 run.
+3. Hold Your Breath P1 (#86, PREPPED: last bus through the tunnel, new `nightbus` scene + bed + breath_back, hook dont-other 87.0): render after Blast Off posts -> 11:29 run. Vote BREATHE / KEEP HOLDING.
+4. Still On? P9 finale when the P8 vote shows. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.

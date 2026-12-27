@@ -12922,3 +12922,222 @@ def sc_haywagon(P, t):
     return img
 
 SCENES["haywagon"] = sc_haywagon
+
+# ------------------------------------------------------------------ nightbus (2026-12-27 03:29 run, Reel 86 "Hold Your Breath")
+# The last bus home, from the seat in front looking BACK at our row: me at the window (left), Mom on the aisle (right), the empty
+# bus receding behind us to the rear window. Our ritual: in the tunnel we both hold our breath till the lights end.
+# ONE motivated source: the tunnel's sodium lamps passing the windows (an orange sweep every NB_LAMP s that runs across the window
+# and our faces, front to back); the bus's own ceiling strip is dimmed to a faint cool line. Outside the tunnel (tun 0) the sweep is
+# a slower, cooler street light.
+# Params: tun 0..1 (in the tunnel), puff 0..1 (Mom's cheeks puffed, lips pressed), mepuff 0..1 (mine), meyes 0 closed .. 1 open
+# looking at my window, fog 0..1 (a breath bloom on the window behind my head that swells/fades on NB_BREATH; nobody is there),
+# grey 0..1 (four long grey fingers curling over our seat back by my neck), peek 0..1 (a grey brow + two pale eyes rising over the
+# row behind, between our heads), empty 0..1 (the rear rows lit a touch more so their emptiness reads).
+NB_LAMP = 0.5                      # tunnel lamp period (s); sound.py `nightbus` bed puts a soft whoosh on the same clock
+NB_BREATH = 2.2                    # slow breathing clock for the window fog (s); sfx `breath_back` uses the same rhythm
+NB_VP = (560, 640)                 # vanishing point (rear window)
+NB_SEAT = 850                      # top of our seat back
+_NB_CACHE = {}
+
+def _nb_static():
+    if "s" in _NB_CACHE: return _NB_CACHE
+    img = canvas((14, 14, 18), (10, 10, 13))
+    vx, vy = NB_VP
+    def box(d):
+        d.polygon([(0, 0), (CW, 0), (vx + 70, vy - 110), (vx - 90, vy - 110)], fill=(26, 26, 30, 255))            # ceiling
+        d.polygon([(0, 0), (vx - 90, vy - 110), (vx - 90, vy + 130), (0, 1600)], fill=(34, 34, 40, 255))         # left wall (windows side)
+        d.polygon([(CW, 0), (vx + 70, vy - 110), (vx + 70, vy + 130), (CW, 1600)], fill=(30, 30, 36, 255))       # right wall
+        d.polygon([(0, 1600), (vx - 90, vy + 130), (vx + 70, vy + 130), (CW, 1600)], fill=(22, 20, 22, 255))     # floor
+        d.rectangle((vx - 90, vy - 110, vx + 70, vy + 130), fill=(18, 18, 22, 255))                                # back wall
+        d.rectangle((vx - 66, vy - 86, vx + 46, vy + 20), fill=(8, 7, 8, 255))                                     # rear window
+        for i in range(6):                                                                                         # grab poles receding
+            f = 0.25 + i * 0.13; x = vx + 70 + (CW - 40 - vx - 70) * (1 - f) ** 1.8
+            d.line((x, (vy - 110) * (1 - (1 - f) ** 1.8), x, vy + 130 + (1600 - vy - 130) * (1 - f) ** 1.8), fill=(96, 92, 70, 255), width=max(2, int(14 * (1 - f) ** 1.5)))
+        for i in range(5):                                                                                         # rear seat backs (right side) receding
+            f = (i + 1) / 6.0; s = (1 - f) ** 1.6
+            x0 = vx + 70 + (CW - vx - 70) * s * 0.15; x1 = vx + 70 + (CW - vx - 70) * s * 0.9
+            y0 = vy + 20 + (NB_SEAT - vy) * s * 0.9; y1 = y0 + 200 * s + 30
+            d.rounded_rectangle((x0, y0, x1, y1), int(20 * s) + 3, fill=(36, 44, 74, 255))
+        for i in range(5):                                                                                         # left rows behind ours
+            f = (i + 1) / 6.0; s = (1 - f) ** 1.6
+            x0 = vx - 90 - (vx - 90) * s * 0.9; x1 = vx - 90 - (vx - 90) * s * 0.15
+            y0 = vy + 20 + (NB_SEAT - vy) * s * 0.9; y1 = y0 + 200 * s + 30
+            d.rounded_rectangle((x0, y0, x1, y1), int(20 * s) + 3, fill=(36, 44, 74, 255))
+        for i in range(7):                                                                                         # window pillars on the left wall
+            f = i / 7.0; s = (1 - f) ** 1.7; x = (vx - 90) * (1 - s)
+            d.line((x, (vy - 110) * (1 - s) + 330 * s, x, vy + 20 + (880 - vy) * s), fill=(22, 22, 26, 255), width=max(2, int(26 * s)))
+        d.line((0, 330, vx - 90, vy - 100), fill=(48, 48, 56, 255), width=6)                                       # window top rail
+        d.line((0, 890, vx - 90, vy + 30), fill=(48, 48, 56, 255), width=8)                                        # window sill
+        d.line((0, 120, vx - 80, vy - 112), fill=(60, 64, 80, 255), width=10)                                      # ceiling light strip (dimmed)
+        d.rounded_rectangle((-40, NB_SEAT, CW + 40, 1700), 60, fill=(40, 50, 86, 255))                              # OUR seat back (behind us)
+        d.rounded_rectangle((-40, NB_SEAT - 20, CW + 40, NB_SEAT + 40), 30, fill=(48, 58, 96, 255))                # its rolled top
+    shapes(img, box, blur=1.0)
+    rng = np.random.default_rng(8686)                                                                              # seat fabric speckle (bus moquette)
+    sp = rng.random((CH, CW)).astype(np.float32)
+    m = (sp > 0.985).astype(np.float32); m[:NB_SEAT] = 0
+    img += cv2.GaussianBlur(m, (0, 0), 1.0)[..., None] * np.array([0.10, 0.08, 0.02], np.float32)
+    _NB_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _NB_CACHE["v"] = np.clip(1.2 - (((xx - 470) / 700) ** 2 + ((yy - 760) / 1000) ** 2), 0.3, 1)[..., None]
+    return _NB_CACHE
+
+def _nb_key(t, tun):
+    """Lamp sweep level 0..1 and its x position across the near window (0 = front edge .. 1 = past our heads)."""
+    per = NB_LAMP if tun > 0.5 else 1.9
+    ph = (t / per) % 1.0
+    k = math.exp(-((ph - 0.5) / 0.2) ** 2)
+    return k, ph
+
+def _nb_window(img, P, t, key, ph, tun):
+    """Near window behind my head (x 0..200): tunnel wall tiles streaming backwards, the lamp streak passing; the far windows get
+    smaller streaks with a delay so the light visibly travels down the bus."""
+    vx, vy = NB_VP
+    col = (255, 150, 60) if tun > 0.5 else (170, 190, 230)
+    def win(d):
+        d.polygon([(0, 340), (200, 410), (200, 860), (0, 880)], fill=(12, 10, 10, 255) if tun > 0.5 else (14, 18, 30, 255))
+        if tun > 0.5:
+            off = (t * 900) % 120
+            for i in range(-1, 4):                                                                                 # tile seams streaming toward the rear (right)
+                x = i * 60 + off * 0.5
+                if 0 <= x <= 200: d.line((x, 345 + x * 0.35, x, 870 - x * 0.05), fill=(30, 26, 22, 255), width=3)
+    shapes(img, win, blur=1.0)
+    x = -60 + 320 * ph
+    add_layer(img, lambda d: d.polygon([(x - 40, 350), (x + 40, 360), (x + 40, 860), (x - 40, 870)], fill=col), 0.55 * key, blur=24)
+    for i in range(1, 5):                                                                                          # the same lamp down the far windows, later + smaller
+        f = i / 6.0; s = (1 - f) ** 1.7
+        k2, _ = _nb_key(t - 0.06 * i, tun)
+        cx = (vx - 90) * (1 - s) + 40 * s
+        glow(img, cx, vy - 30 + (600 - vy) * s, 30 + 50 * s, col, 0.25 * k2 * (0.5 + s))
+    glow(img, vx - 10, vy - 30, 40, col, 0.15 + 0.1 * key)                                                        # tunnel mouth glow in the rear window
+    add_layer(img, lambda d: d.line((0, 120, vx - 80, vy - 112), fill=(170, 190, 230)), 0.10, blur=6)              # the bus's own dim strip
+
+def _nb_face(d, cx, cy, r, skin, puff, eyes_open, look, shade):
+    """Round face; puffed cheeks bulge PAST the face outline (so they read at phone size) with blush + a shine, lips pressed to a knot."""
+    sk = tuple(int(c * shade) for c in skin) + (255,)
+    dk = tuple(int(c * shade * 0.78) for c in skin) + (255,)
+    if puff > 0.05:
+        b = r * (0.36 + 0.16 * puff)
+        for sx in (-1, 1):
+            bx, by = cx + sx * r * (0.55 + 0.17 * puff), cy + r * 0.28
+            d.ellipse((bx - b - 4, by - b * 0.95 - 4, bx + b + 4, by + b * 0.95 + 4), fill=dk)                    # outline so the bulge reads
+    d.ellipse((cx - r, cy - r * 1.1, cx + r, cy + r * 1.1), fill=sk)
+    if puff > 0.05:
+        for sx in (-1, 1):
+            bx, by = cx + sx * r * (0.55 + 0.17 * puff), cy + r * 0.28
+            d.ellipse((bx - b, by - b * 0.95, bx + b, by + b * 0.95), fill=sk)
+            d.ellipse((bx - b * 0.6, by - b * 0.35, bx + b * 0.6, by + b * 0.5), fill=(min(255, int(sk[0] * 1.08)), int(sk[1] * 0.82), int(sk[2] * 0.8), 255))   # blush
+            d.ellipse((bx - sx * b * 0.15 - b * 0.22, by - b * 0.55, bx - sx * b * 0.15 + b * 0.18, by - b * 0.25), fill=(min(255, sk[0] + 40), min(255, sk[1] + 40), min(255, sk[2] + 40), 255))   # shine
+        d.ellipse((cx - r * 0.11, cy + r * 0.5, cx + r * 0.11, cy + r * 0.66), fill=(120, 50, 54, 255))           # pressed lips
+        d.line((cx - r * 0.08, cy + r * 0.58, cx + r * 0.08, cy + r * 0.58), fill=(70, 30, 32, 255), width=max(2, int(r * 0.04)))
+    else:
+        d.line((cx - r * 0.2, cy + r * 0.55, cx, cy + r * 0.6, cx + r * 0.2, cy + r * 0.55), fill=(110, 56, 52, 255), width=max(3, int(r * 0.05)))
+    ey = cy - r * 0.12
+    for sx in (-1, 1):
+        ex = cx + sx * r * 0.38
+        if eyes_open > 0.5:
+            d.ellipse((ex - r * 0.18, ey - r * 0.15, ex + r * 0.18, ey + r * 0.15), fill=(235, 230, 220, 255))      # whites (wide)
+            px = ex - look * r * 0.09
+            d.ellipse((px - r * 0.085, ey - r * 0.1, px + r * 0.085, ey + r * 0.1), fill=(30, 22, 20, 255))
+        else:
+            d.arc((ex - r * 0.17, ey - r * 0.12, ex + r * 0.17, ey + r * 0.12), 10, 170, fill=(50, 32, 28, 255), width=max(3, int(r * 0.06)))
+        lift = 0.06 if eyes_open > 0.5 else 0.0                                                                   # worried brows: inner ends up
+        d.line((ex - sx * r * 0.2, ey - r * (0.32 + lift + 0.06), ex + sx * r * 0.18, ey - r * 0.3), fill=(60, 40, 34, 255), width=max(3, int(r * 0.07)))
+
+def _nb_people(img, P, t, key, tun):
+    bob = 3 * math.sin(t * 7.0) + 2 * math.sin(t * 2.3)                                                            # bus jiggle
+    puff = eio_(P.get("puff", 0.0)); mp = eio_(P.get("mepuff", puff)); me_eyes = P.get("meyes", 1.0)
+    shade = (0.86 - 0.2 * max(0.0, key - 0.55) / 0.45) if tun > 0.5 else 0.86                                    # soft knee: the sweep never whites out faces
+    def body(d, x0, x1, top, fill, dark, y, jeans=(40, 46, 70, 255)):
+        w = x1 - x0
+        for kx in (x0 + w * 0.06, x0 + w * 0.52):                                                                # knees toward camera (we're sitting): breaks the pillar
+            d.rounded_rectangle((kx - 10, 1330 + y, kx + w * 0.46, 1700), int(w * 0.18), fill=jeans)
+            d.arc((kx, 1340 + y, kx + w * 0.4, 1460 + y), 200, 340, fill=tuple(min(255, c + 30) for c in jeans[:3]) + (255,), width=4)
+        d.rounded_rectangle((x0, top + y, x1, 1380 + y), int(w * 0.3), fill=fill)                                 # rounded shoulders, coat ends at the lap
+        d.polygon([(x0 + w * 0.04, top + 140 + y), (x0 + w * 0.2, top + 130 + y), (x0 + w * 0.24, 1340 + y), (x0 + w * 0.06, 1340 + y)], fill=dark[:3] + (120,))   # arm in shadow (window side)
+        d.line((x0 + w * 0.18, top + 120 + y, x0 + w * 0.22, 1600), fill=dark, width=5)                         # arm seams
+        d.line((x1 - w * 0.18, top + 120 + y, x1 - w * 0.22, 1600), fill=dark, width=5)
+        d.rounded_rectangle((x0 + w * 0.12, 1260 + y, x0 + w * 0.42, 1340 + y), 30, fill=dark)                  # sleeve ends on the lap
+        d.rounded_rectangle((x0 + w * 0.58, 1260 + y, x0 + w * 0.88, 1340 + y), 30, fill=dark)
+    def mom(d):
+        y = bob
+        body(d, 460, 810, 755, (78, 44, 56, 255), (52, 28, 38, 255), y)                                          # plum coat
+        d.rounded_rectangle((548, 1290 + y, 628, 1350 + y), 24, fill=(int(190 * shade), int(150 * shade), int(122 * shade), 255))   # her hands on her lap
+        d.rounded_rectangle((640, 1290 + y, 720, 1350 + y), 24, fill=(int(190 * shade), int(150 * shade), int(122 * shade), 255))
+        d.ellipse((520, 480 + y, 740, 720 + y), fill=(40, 28, 24, 255))                                            # hair behind
+        d.rounded_rectangle((548, 715 + y, 712, 795 + y), 30, fill=(196, 172, 110, 255))                           # mustard scarf
+        for k in range(5): d.line((560 + k * 34, 722 + y, 560 + k * 34, 788 + y), fill=(170, 146, 90, 255), width=3)
+        _nb_face(d, 630, 620 + y, 90, (210, 166, 136), puff, P.get("eyes", 0.0), P.get("mlook", 1.0), shade)
+        d.chord((534, 504 + y, 726, 640 + y), 180, 360, fill=(40, 28, 24, 255))                                   # fringe
+    def me(d):
+        y = bob * 1.2
+        body(d, 100, 400, 870, (36, 70, 120, 255), (24, 48, 88, 255), y, jeans=(52, 52, 60, 255))                                         # blue puffer
+        for yy in (1000, 1110, 1220): d.line((150, yy + y, 350, yy + y), fill=(26, 52, 92, 255), width=4)
+        _nb_face(d, 250, 790 + y, 82, (222, 178, 146), mp, me_eyes, P.get("look", 1.0), shade)
+        d.chord((160, 660 + y, 340, 830 + y), 180, 360, fill=(170, 40, 46, 255))                                  # red beanie
+        d.rectangle((160, 730 + y, 340, 760 + y), fill=(140, 30, 36, 255))
+        for k in range(6): d.line((170 + k * 32, 732 + y, 170 + k * 32, 758 + y), fill=(120, 24, 30, 255), width=3)
+        d.ellipse((232, 630 + y, 268, 666 + y), fill=(220, 220, 220, 255))                                         # pompom
+    shapes(img, mom, blur=1.3)
+    shapes(img, me, blur=1.3)
+    col = (255, 160, 80) if tun > 0.5 else (170, 190, 235)
+    kf = key if key <= 0.6 else 0.6 + 0.4 * (key - 0.6)
+    glow(img, 250, 800 + bob, 140, col, 0.16 * kf, sy=1.2)                                                         # sweep across my face first ...
+    glow(img, 630, 630 + bob, 150, col, 0.12 * kf, sy=1.2)                                                         # ... then Mom's
+    add_layer(img, lambda d: d.arc((168, 700 + bob, 332, 880 + bob), 120, 240, fill=col), 0.35 * kf, blur=3)      # rim on my left cheek (window side)
+    add_layer(img, lambda d: d.arc((538, 518 + bob, 722, 722 + bob), 120, 240, fill=col), 0.28 * kf, blur=3)
+    add_layer(img, lambda d: (d.arc((120, 880 + bob, 260, 1100 + bob), 180, 270, fill=col), d.arc((480, 760 + bob, 640, 980 + bob), 180, 270, fill=col)), 0.3 * kf, blur=3)   # shoulder rims
+
+def _nb_ghost(img, P, t, key, tun):
+    g = eio_(P.get("grey", 0.0)); pk = eio_(P.get("peek", 0.0)); fg = P.get("fog", 0.0)
+    if fg > 0:   # breath bloom on the window behind my head: a grey condensation patch that swells on the out-breath, then fades
+        ph = (t / NB_BREATH) % 1.0
+        a = math.sin(min(ph, 0.45) / 0.45 * math.pi) if ph < 0.45 else max(0.0, 1 - (ph - 0.45) / 0.55) * 0.35
+        a = 0.4 + 0.6 * a
+        add_layer(img, lambda d: d.ellipse((20, 570, 190, 800), fill=(130, 136, 146)), 0.55 * fg * a, blur=16)
+        add_layer(img, lambda d: d.ellipse((50, 620, 170, 750), fill=(160, 166, 176)), 0.30 * fg * a, blur=8)
+        add_layer(img, lambda d: d.ellipse((24, 576, 186, 794), outline=(170, 176, 188), width=6), 0.35 * fg * a, blur=6)   # brighter condensation edge: reads at phone size
+        shapes(img, lambda d: [d.line((x, 740, x + 2, 740 + L), fill=(150, 156, 168, 255), width=3) for x, L in ((78, 60), (112, 90), (140, 46))], alpha=0.45 * fg, blur=1)   # drips
+        rng = np.random.default_rng(86)
+        pts = rng.random((60, 2)) * np.array([130, 170]) + np.array([40, 600])
+        shapes(img, lambda d: [d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(200, 206, 216, 255)) for x, y in pts], alpha=0.6 * fg * a, blur=0.6)   # droplets
+    if pk > 0.02:   # over the row behind, between our heads: grey brow + two pale eyes
+        y = 800 - 150 * pk
+        shapes(img, lambda d: d.ellipse((384, y, 486, y + 220), fill=(104, 108, 116, 255)), alpha=0.9 * pk, blur=2)   # long grey head
+        add_layer(img, lambda d: d.arc((384, y, 486, y + 220), 200, 340, fill=(200, 205, 220)), 0.25 * pk, blur=2)
+        for ex in (414, 456): glow(img, ex, y + 70, 9, (235, 235, 220), 0.9 * pk, sy=0.7); glow(img, ex, y + 70, 22, (200, 200, 190), 0.22 * pk)
+    if g > 0.02:    # a long grey hand over the seat top: the back of the hand rises behind the rolled top, four long fingers curl
+        c = (126, 130, 140, 255); cd = (78, 80, 90, 255); dx = 80 * (1 - g) - 110; top = NB_SEAT + 10   # r3: lands on MY shoulder by my neck, not Mom's     # down toward my neck (r2: bigger, reads at phone size)
+        def gh(d):
+            d.polygon([(470 + dx, top - 20), (560 + dx, top - 40), (548 + dx, top + 10), (452 + dx, top + 14)], fill=cd)   # back of the hand (in shadow)
+            for k in range(4):
+                x = 402 + k * 34 + dx; yk = top - 30 + k * 8
+                pts = [(x + 70, yk - 10), (x + 26, yk), (x - 6, yk + 34), (x - 22, yk + 70 + 50 * g)]
+                for j, (wo, wi) in enumerate(((34, 26), (28, 20), (22, 14))):                                    # tapered: wide at the knuckle, thin at the tip
+                    seg = pts[j:j + 2]
+                    d.line(seg, fill=cd, width=wo); d.line(seg, fill=c, width=wi)
+                    d.ellipse((seg[1][0] - wi / 2, seg[1][1] - wi / 2, seg[1][0] + wi / 2, seg[1][1] + wi / 2), fill=c)   # joint
+                d.ellipse((x + 14, yk - 14, x + 40, yk + 12), fill=c)                                            # knuckle
+                d.line((x + 18, yk - 4, x + 34, yk + 4), fill=cd, width=3)                                       # crease
+                d.ellipse((x - 32, yk + 62 + 50 * g, x - 12, yk + 84 + 50 * g), fill=(56, 54, 50, 255))           # dark nail
+        shapes(img, gh, alpha=g, blur=1.1)
+        rc = (255, 170, 100) if tun > 0.5 else (200, 210, 235)
+        add_layer(img, lambda d: [d.line((442 + k * 34 + dx, top - 46 + k * 8, 408 + k * 34 + dx, top - 26 + k * 8), fill=rc, width=4) for k in range(4)], 0.35 * (0.4 + key) * g, blur=1.5)   # lamp catching the knuckles
+
+def sc_nightbus(P, t):
+    """Reel 86 Hold Your Breath: the last bus home through the tunnel, looking back at our row (see block comment above)."""
+    C = _nb_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    tun = P.get("tun", 1.0)
+    key, ph = _nb_key(t, tun)
+    img = C["s"].copy()
+    _nb_window(img, P, t, key, ph, tun)
+    if P.get("empty", 0.0) > 0: glow(img, NB_VP[0], NB_VP[1] + 80, 220, (120, 130, 160), 0.06 * P["empty"], sy=0.8)
+    _nb_ghost(img, dict(P, grey=0, peek=P.get("peek", 0)), t, key, tun) if P.get("peek", 0) else None
+    _nb_people(img, P, t, key, tun)
+    _nb_ghost(img, dict(P, peek=0), t, key, tun)
+    col = (255, 150, 70) if tun > 0.5 else (150, 170, 220)
+    glow(img, 300, 700, 520, col, 0.06 * key)                                                                     # the sweep washing the whole row
+    particles(img, t, "dust", 36, (0, 300, 900, 1200), seed=86, col=(255, 190, 130) if tun > 0.5 else (200, 210, 255), s=0.2 + 0.25 * key)
+    img *= C["v"]
+    return img
+
+SCENES["nightbus"] = sc_nightbus

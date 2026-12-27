@@ -1326,3 +1326,10 @@ on the face; the plain coat between face and hands (card_y ~620) is the free zon
 - `haywagon` bed: 14 Hz diesel firing (phones hear it through 70-294 Hz harmonics gated by the firing pulse + a 90-400 Hz exhaust chuff), CC0 wood knocks (-5 st, LP 1.2 kHz order 4) on every HW_BUMP (0.9 s) + a CC0 creak every 3rd bump, CC0 snow footsteps pitched -3..-6 st every 0.22 s as tyre crunch, hay rustle 0.9-2.2 kHz order 4, low wind. 12 s test: bed -25 dB RMS, nothing above ~5 kHz.
 - `grandpa_tune` / `grandpa_tune_back`: an original whistled 6-note phrase (G6 A6 B6 D7-flat B6 G6 region, 1.5-2.4 kHz) with vibrato + scoop; the high note is 35 cents flat on purpose. `_back` = from behind: starts 0.35 s, 10% slower, LP 2.2 kHz, a bit quieter. Use the pair whenever a copy of a familiar sound is the scare (same tune, same mistake, wrong place).
 - Lesson: periodic band-passed noise with an order-2 filter leaks faint stripes to 7 kHz on the spectrogram; use order 4 for anything repeating every second.
+
+## nightbus scene + nightbus bed + breath_back (2026-12-27 03:29 run, Reel 86 Hold Your Breath)
+Scene `nightbus`: camera on the seat in front, looking BACK at our row (me at the window, Mom on the aisle), the empty bus receding
+to the rear window. Params tun/puff/mepuff/meyes/eyes/mlook/fog/grey/peek/empty (see the block comment). Lessons: (1) puffed cheeks
+only read when the bulges stick out PAST the face outline with a darker rim + blush + a shine; (2) a breath-fog patch reads as a lamp
+unless it is grey, has droplets/drips and a brighter edge ring; (3) a hand drawn on top of the person it is NOT touching reads as
+touching them: land it on the right shoulder. Bed `nightbus` + sfx `breath_back` share noir.NB_LAMP / NB_BREATH with the picture.
