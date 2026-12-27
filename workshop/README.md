@@ -1374,3 +1374,6 @@ sound `door_knock22`: knuckles on a wooden front door, two then two on SL_KNOCK:
 ## run.py setup lint names the words per shot; SETUP=1 (2026-12-27 10:29 run)
 The setup lint now prints the words per setup shot (e.g. "shot 1=5, shot 2=8, shot 3=5") so the longest line is the obvious trim.
 `DRY=1 SETUP=1 ONLY=<slug> python3 engine/run.py out` prints the count even when it passes. First Foot P1 trimmed 25 -> 18 words with it.
+
+## board.py "close to 2x" line (2026-12-27 11:29 run)
+After the "Part 2 due" line, board.py now prints `close to 2x (prep the next Part, re-check next run)` for Reels at 75-99% of the 2x-median line that have no posted next Part, tagged `[next Part rendered]` when videos/...-partK+1.mp4 is already on disk. First read: Still On? P8 409 v (90% of 452) [P9 rendered], Car Wash P1 368 v (81%). Use it to prep a Part 2 script/stills before the Reel crosses the line instead of after.

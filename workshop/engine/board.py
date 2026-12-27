@@ -231,6 +231,14 @@ def main():
               + (", ".join(f"{t['title']} ({t['views']})" for t in hot) or "none")
               + ("" if not ready else "; next Part already rendered (post it): "
                  + ", ".join(f"{t['title']} -> {rendered_next(t['title'])}" for t in ready)))
+        # 2026-12-27 11:29: name the Reels CLOSE to the 2x line (75%+) so a run can prep their next Part
+        # before they cross it (Still On? P8 sat at 361 -> 397 -> 409 v under a 452 line for three runs).
+        close = [t for t in table if 1.5 * med <= t["views"] < 2 * med and t["ts"] >= last10[0]["ts"]
+                 and not has_next(t["title"])]
+        if close:
+            print("close to 2x (prep the next Part, re-check next run): "
+                  + ", ".join(f"{t['title']} {t['views']} v ({t['views'] / (2 * med):.0%} of {2 * med:.0f})"
+                              + (" [next Part rendered]" if rendered_next(t["title"]) else "") for t in close))
     # 2026-12-24 17:29: task step 5 wants "what the top 3 share vs the bottom 3" every run. Compare the story
     # Reels of the last 7 days (24 h+) by views, with length, hold and the hook formula of their YouTube title
     # (hookvariety.formula), so the line can be pasted into log.md instead of written by hand.
