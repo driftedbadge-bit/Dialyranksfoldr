@@ -12692,3 +12692,232 @@ def sc_cartlot(P, t):
     return img
 
 SCENES["cartlot"] = sc_cartlot
+
+class XDraw:
+    """2026-12-27: drawing proxy that scales + moves everything drawn through it about a pivot (coordinates, widths, radii), so a
+    figure written at one size can be placed smaller/farther without rewriting its numbers: shapes(img, lambda d: fn(XDraw(d, k, px, py)))."""
+    def __init__(self, d, k=1.0, px=450, py=800, dx=0, dy=0):
+        self.d, self.k, self.px, self.py, self.dx, self.dy = d, k, px, py, dx, dy
+    def P(self, x, y): return (self.px + (x - self.px) * self.k + self.dx, self.py + (y - self.py) * self.k + self.dy)
+    def _pts(self, xy):
+        if len(xy) and isinstance(xy[0], (tuple, list)): return [self.P(*q) for q in xy]
+        return [c for i in range(0, len(xy), 2) for c in self.P(xy[i], xy[i + 1])]
+    def _box(self, b): (x0, y0), (x1, y1) = self.P(b[0], b[1]), self.P(b[2], b[3]); return (x0, y0, x1, y1)
+    def _w(self, kw):
+        if "width" in kw: kw["width"] = max(1, int(round(kw["width"] * self.k)))
+        return kw
+    def line(self, xy, **kw): self.d.line(self._pts(xy), **self._w(kw))
+    def polygon(self, xy, **kw): self.d.polygon(self._pts(xy), **self._w(kw))
+    def ellipse(self, b, **kw): self.d.ellipse(self._box(b), **self._w(kw))
+    def rectangle(self, b, **kw): self.d.rectangle(self._box(b), **self._w(kw))
+    def rounded_rectangle(self, b, r=0, **kw): self.d.rounded_rectangle(self._box(b), max(0, r * self.k), **self._w(kw))
+    def chord(self, b, a0, a1, **kw): self.d.chord(self._box(b), a0, a1, **self._w(kw))
+    def arc(self, b, a0, a1, **kw): self.d.arc(self._box(b), a0, a1, **self._w(kw))
+
+# ------------------------------------------------------------------ haywagon (2026-12-27 00:29 run, Reel 85 "Whistle Back")
+# Grandpa's tractor pulling the hay wagon home across a snowy field at night, from my seat in the hay facing forward at his back.
+# ONE motivated source: the oil lantern hung on the tractor's rear left fender (warm, swaying with the bumps); it lights Grandpa's
+# plaid coat, the near tyre and the front of the wagon; everything else is blue snow-light, with the far barn window (home, "two
+# fences away") a tiny warm point on the horizon. We move FORWARD, so fence posts on both sides stream TOWARD camera and out.
+# Params: spd (0 stopped .. 1 rolling), look 0..1 (Grandpa looks back over his left shoulder), scarf 0..1 (scarf pulled up over his
+# mouth), whistle 0..1 (puckered lips + breath, only readable with the scarf down), wave 0..1 (his right hand raised, waving),
+# hay 0..1 (loose straws lifting off the wagon floor and drifting past, as if something behind me sat up), grey 0..1 (a long grey
+# hand coming over my left shoulder from behind and resting on my coat; slow squeeze on HW_SQ), lamp (level).
+HW_HOR = 700
+HW_BUMP = 0.9                      # field-bump clock (s); sound.py `haywagon` bed puts the wagon creak on the same clock
+HW_POST = 1.6                      # seconds between fence posts passing at spd 1
+HW_SQ = (0.4,)                     # squeeze pulse inside each 1.6 s cycle (shot-local)
+_HW_CACHE = {}
+
+def _hw_static():
+    if "s" in _HW_CACHE: return _HW_CACHE
+    rng = np.random.default_rng(8585)
+    img = canvas((3, 5, 14), (26, 32, 54))
+    sky = np.linspace(0, 1, HW_HOR, dtype=np.float32)[:, None, None]
+    img[:HW_HOR] = (np.array((3, 5, 14), np.float32) + (np.array((30, 34, 58), np.float32) - np.array((3, 5, 14), np.float32)) * sky) / 255
+    for i in range(70):                                                                                     # faint stars
+        glow(img, rng.uniform(0, CW), rng.uniform(0, HW_HOR - 120), rng.uniform(0.8, 1.6), (210, 220, 255), rng.uniform(0.15, 0.45))
+    def far(d):                                                                                             # tree line + barn on the horizon
+        for x in range(-20, CW + 40, 34):
+            h = 30 + 26 * math.sin(x * 0.07) + 14 * math.sin(x * 0.19)
+            d.polygon([(x - 26, HW_HOR + 4), (x, HW_HOR - h), (x + 26, HW_HOR + 4)], fill=(8, 10, 18, 255))
+        d.polygon([(600, HW_HOR + 4), (600, HW_HOR - 44), (640, HW_HOR - 70), (680, HW_HOR - 44), (680, HW_HOR + 4)], fill=(10, 10, 16, 255))
+    shapes(img, far, blur=1.2)
+    glow(img, 640, HW_HOR - 30, 4, (255, 200, 120), 1.0); glow(img, 640, HW_HOR - 30, 28, (255, 170, 90), 0.12)   # barn window = home
+    g = np.linspace(0, 1, CH - HW_HOR, dtype=np.float32)[:, None, None]                                     # snowy field
+    img[HW_HOR:] = (np.array((44, 52, 78), np.float32) + (np.array((86, 96, 128), np.float32) - np.array((44, 52, 78), np.float32)) * g) / 255
+    n = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 5)
+    img[HW_HOR:] += n[HW_HOR:, :, None] * 0.02
+    _HW_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _HW_CACHE["v"] = np.clip(1.22 - (((xx - 450) / 700) ** 2 + ((yy - 820) / 1050) ** 2), 0.3, 1)[..., None]
+    return _HW_CACHE
+
+def _hw_bump(P, tl):
+    return 7 * math.sin(2 * math.pi * tl / HW_BUMP) * P.get("spd", 1.0) + 3 * math.sin(2 * math.pi * tl / (HW_BUMP * 2.7))
+
+def _hw_field(img, P, t, tl):
+    """Wheel ruts converging to the barn + fence posts on both sides streaming toward camera (we roll forward)."""
+    ph = tl * P.get("spd", 1.0)
+    def ruts(d):
+        for sx in (-1, 1):
+            d.line((450 + sx * 360, CH, 640 + sx * 8, HW_HOR + 4), fill=(56, 62, 88), width=16)
+    add_layer(img, ruts, 0.18, blur=3)
+    def posts(d):
+        for k in range(5):
+            u = (k / 5 + ph / (HW_POST * 5)) % 1.0; z = u ** 2.6                                           # 0 = far, 1 = at camera
+            for sgn in (-1, 1):
+                x = 640 + sgn * (40 + 900 * z) - 190 * z; y = HW_HOR + 6 + (CH - HW_HOR) * z * 0.45; h = 12 + 520 * z
+                w = max(2, int(2 + 26 * z))
+                d.line((x, y, x, y - h), fill=(14, 14, 20, 255), width=w)
+                if k < 4:                                                                                   # wire to the next post (sagging)
+                    u2 = ((k + 1) / 5 + ph / (HW_POST * 5)) % 1.0
+                    if u2 > u:
+                        z2 = u2 ** 2.6; x2 = 640 + sgn * (40 + 900 * z2) - 190 * z2; y2 = HW_HOR + 6 + (CH - HW_HOR) * z2 * 0.45; h2 = 12 + 520 * z2
+                        d.line((x, y - h * 0.8, (x + x2) / 2, (y - h * 0.8 + y2 - h2 * 0.8) / 2 + 6 * z2, x2, y2 - h2 * 0.8), fill=(30, 30, 40, 255), width=max(1, int(1 + 3 * z)))
+    shapes(img, posts, blur=1.1)
+
+HW_K, HW_PY = 0.7, 1060
+HW_SHX = 110                       # my shoulder + the grey hand moved in from the left edge (r2: cut off at hook zoom)           # tractor + Grandpa drawn at full size, scaled 0.7 about y 1060 (sits on the field, head above the horizon)
+
+def _hw_tractor(img, P, t, tl, b, lamp):
+    """Tractor from behind: two big rear tyres, the seat, Grandpa (red plaid coat, cap), the lantern on the left fender."""
+    _shapes = globals()['shapes']
+    def shapes(img_, fn, alpha=1.0, blur=0): _shapes(img_, lambda d: fn(XDraw(d, HW_K, 450, HW_PY)), alpha=alpha, blur=blur)
+    _glow = globals()['glow']
+    def glow(img_, x, y, r, col, s_=1.0, sy=1.0):
+        X_, Y_ = 450 + (x - 450) * HW_K, HW_PY + (y - HW_PY) * HW_K; _glow(img_, X_, Y_, r * HW_K, col, s_, sy)
+    _add = globals()['add_layer']
+    def add_layer(img_, fn, s_=1.0, blur=0): _add(img_, lambda d: fn(XDraw(d, HW_K, 450, HW_PY)), s_, blur)
+    lk = eio_(P.get("look", 0.0)); sc = eio_(P.get("scarf", 0.0)); wh = P.get("whistle", 0.0); wv = eio_(P.get("wave", 0.0))
+    Y = lambda y: y + b * 0.6
+    rot = tl * P.get("spd", 1.0) * 2.2
+    def tyres(d):
+        for cx in (200, 700):
+            d.ellipse((cx - 190, Y(720), cx + 190, Y(1100)), fill=(12, 12, 16, 255))
+            for j in range(9):                                                                              # turning tread lugs
+                a = rot + j * 2 * math.pi / 9; s = math.sin(a)
+                if math.cos(a) < 0: continue
+                d.line((cx - 180 * math.cos(a) * 0 + (170 if cx < 450 else -170) * 0, Y(910 + 180 * s) - 4, cx + (176 if cx > 450 else -176) * math.cos(a), Y(910 + 180 * s) + 4), fill=(30, 30, 38, 255), width=12)
+            d.ellipse((cx - 60, Y(850), cx + 60, Y(970)), fill=(96, 22, 24, 255))                           # red hub
+        d.rectangle((300, Y(840), 600, Y(1000)), fill=(62, 16, 18, 255))                                   # red body between the tyres
+        d.rectangle((420, Y(1000), 480, Y(1140)), fill=(40, 34, 30, 255))                                   # drawbar to the wagon
+        for cx in (200, 700): d.chord((cx - 200, Y(722), cx + 200, Y(900)), 180, 360, fill=(84, 20, 22, 255))    # fenders (in shadow: only the lantern side warms)
+    shapes(img, tyres, blur=1.2)
+    gx, hy = 450, Y(520)                                                                                    # Grandpa
+    plaid, plaid_d = (112, 34, 34, 255), (56, 16, 18, 255)    # r2: darker, the lantern was pushing it to orange
+    def gpa(d):
+        d.rounded_rectangle((330, Y(800), 570, Y(860)), 20, fill=(30, 26, 24, 255))                         # seat
+        d.polygon([(340, Y(600)), (560, Y(600)), (590, Y(840)), (310, Y(840))], fill=plaid)                 # back in a plaid coat
+        for xx in range(320, 590, 46): d.line((xx, Y(600), xx + 8, Y(840)), fill=plaid_d, width=6)
+        for yy in range(630, 840, 52): d.line((316, Y(yy), 584, Y(yy)), fill=plaid_d, width=6)
+        ax = 600 - 20 * wv
+        if wv > 0.05:                                                                                       # right arm up, waving
+            sw = 26 * math.sin(2 * math.pi * tl / 0.7) * wv
+            d.line((540, Y(640), 620, Y(560 - 60 * wv), 640 + sw, Y(430 - 90 * wv)), fill=plaid_d, width=50, joint="curve")
+            d.line((540, Y(640), 620, Y(560 - 60 * wv), 640 + sw, Y(430 - 90 * wv)), fill=plaid, width=40, joint="curve")
+            d.ellipse((610 + sw, Y(380 - 90 * wv), 676 + sw, Y(450 - 90 * wv)), fill=(196, 150, 120, 255))   # bare hand
+        else:
+            d.line((550, Y(640), 600, Y(760), 520, Y(800)), fill=plaid, width=40, joint="curve")            # arm to the wheel
+        d.line((350, Y(640), 300, Y(760), 380, Y(800)), fill=plaid, width=40, joint="curve")
+        # head: from behind (look 0) to three-quarter over his left shoulder (look 1)
+        hx = gx - 30 * lk
+        d.ellipse((hx - 72, hy - 80, hx + 72, hy + 84), fill=(int(70 + 136 * lk), int(56 + 104 * lk), int(50 + 80 * lk), 255))   # face shows as he turns
+        d.ellipse((hx - 78, hy - 30, hx + 78, hy + 40), outline=(220, 220, 214, 255), width=0)
+        d.chord((hx - 84, hy - 110, hx + 84, hy + 6), 180, 360, fill=(40, 70, 50, 255))                    # green cap
+        if lk > 0.3: d.rectangle((hx - 84 - 40 * lk, hy - 30, hx + 84 - 40 * lk, hy - 14), fill=(30, 54, 38, 255))   # cap brim (hidden from behind)
+        if lk > 0.3:
+            ey = hy + 4
+            for ex in (hx - 40, hx - 4):
+                d.line((ex - 12, ey - 14, ex + 12, ey - 16), fill=(230, 230, 224, 255), width=6)            # white bushy brows
+                d.ellipse((ex - 8, ey - 6, ex + 8, ey + 6), fill=(30, 22, 20, 255))
+            d.chord((hx - 70, hy + 10, hx + 50, hy + 96), 0, 180, fill=(226, 226, 220, 255))                 # white beard
+            if sc < 0.5:
+                if wh > 0.05: d.ellipse((hx - 30, hy + 36, hx - 10, hy + 58), fill=(70, 30, 30, 255))       # puckered lips (whistling)
+                else: d.line((hx - 40, hy + 46, hx - 20, hy + 50, hx, hy + 46), fill=(110, 60, 56, 255), width=4)
+        sy = hy + 130 - 100 * sc                                                                            # green-wool scarf rising
+        d.rounded_rectangle((hx - 92, sy - 6, hx + 72, sy + 64), 24, fill=(46, 96, 64, 255))
+        for k in range(4): d.line((hx - 80 + k * 40, sy, hx - 80 + k * 40, sy + 60), fill=(34, 74, 48, 255), width=4)   # knit ribs
+    shapes(img, gpa, blur=1.3)
+    sw = 14 * math.sin(2 * math.pi * tl / HW_BUMP + 0.8)                                                    # lantern on the left fender
+    lx, ly = 120 + sw, Y(690)
+    shapes(img, lambda d: (d.line((140, Y(620), lx, ly - 40), fill=(20, 20, 20, 255), width=4),
+                           d.rounded_rectangle((lx - 22, ly - 40, lx + 22, ly + 30), 8, fill=(60, 50, 30, 255)),
+                           d.rectangle((lx - 14, ly - 30, lx + 14, ly + 20), fill=(255, 200, 120, 255))), blur=1.0)
+    glow(img, lx, ly - 5, 16, (255, 210, 130), 0.9 * lamp)
+    glow(img, lx, ly, 210, (255, 160, 80), 0.16 * lamp)
+    glow(img, 360, Y(700), 260, (255, 150, 80), 0.06 * lamp, sy=1.3)                                        # warm light across his back
+    add_layer(img, lambda d: d.line((340, Y(600), 310, Y(840)), fill=(255, 170, 100), width=8), 0.35 * lamp, blur=4)   # lantern rim on his coat
+    if lk > 0.3:
+        glow(img, gx - 60, hy + 10, 90, (255, 170, 100), 0.10 * lamp * lk)                                  # lantern on his turned face
+    br = (tl * 0.8) % 1.0                                                                                   # breath: through the scarf it fogs, whistling it streams
+    a = math.sin(min(br, 0.6) / 0.6 * math.pi) if br < 0.6 else 0.0
+    if a > 0: glow(img, gx - 20 - 60 * lk, hy + 50 - 60 * br, 22 + 50 * br, (210, 215, 235), (0.10 + 0.06 * wh) * a)
+
+def _hw_wagon(img, P, t, tl, b, lamp):
+    """Foreground: the wagon's front rail with my red mittens on it, hay on the floor, my left shoulder bottom-left; (hay) straws
+    lifting and drifting past; (grey) the long grey hand over my left shoulder from behind."""
+    def front(d):
+        d.rectangle((0, 1150 + b, CW, 1600), fill=(30, 26, 20, 255))                                        # wagon floor (dark)
+        for y in (1150, 1194): d.rectangle((0, y + b, CW, y + 36 + b), fill=(96, 70, 44, 255))              # front rail planks
+        for y in (1150, 1194): d.line((0, y + 4 + b, CW, y + 4 + b), fill=(130, 98, 62, 255), width=3)
+        for x in (60, 840): d.rectangle((x - 16, 1080 + b, x + 16, 1240 + b), fill=(80, 58, 36, 255))         # stakes
+    shapes(img, front, blur=1.0)
+    rng = np.random.default_rng(858)
+    def hay(d):                                                                                             # hay heaped on the floor
+        for i in range(160):
+            x = rng.uniform(-40, CW + 40); y = rng.uniform(1250, CH + 20); a = rng.uniform(-0.9, 0.9); L = rng.uniform(40, 110)
+            c = int(rng.uniform(150, 215))
+            d.line((x, y + b, x + L * math.cos(a), y + b - L * math.sin(a)), fill=(c, int(c * 0.82), int(c * 0.45), 255), width=3)
+    shapes(img, hay, blur=0.9)
+    glow(img, 300, 1260 + b, 300, (255, 160, 80), 0.10 * lamp, sy=0.6)                                    # lantern spill on the hay
+    def mitts(d):
+        for mx in (300, 600):
+            d.rounded_rectangle((mx - 50, 1120 + b, mx + 50, 1200 + b), 26, fill=(170, 36, 40, 255))
+            d.ellipse((mx - 66 + (0 if mx > 450 else 100), 1130 + b, mx - 30 + (0 if mx > 450 else 100), 1172 + b), fill=(150, 30, 36, 255))   # thumbs
+    shapes(img, mitts, blur=1.1)
+    def shoulder(d):                                                                                        # my left shoulder (blue coat)
+        d = XDraw(d, 1.0, dx=HW_SHX)
+        d.ellipse((-260, 1330 + b, 330, 1880 + b), fill=(36, 56, 104, 255))
+        d.arc((-260, 1330 + b, 330, 1880 + b), 200, 330, fill=(60, 84, 140, 255), width=6)
+    shapes(img, shoulder, blur=1.2)
+    hy_ = eio_(P.get("hay", 0.0))
+    if hy_ > 0.02:                                                                                          # straws lifting and drifting forward
+        for i in range(26):
+            u = ((i * 0.137 + tl * 0.35) % 1.0)
+            x = 80 + (i * 97) % 760 + 40 * math.sin(i + tl); y = 1580 - 900 * u * hy_
+            a = i * 0.7 + tl * 2
+            add_layer(img, lambda d, x=x, y=y, a=a: d.line((x, y, x + 34 * math.cos(a), y + 34 * math.sin(a)), fill=(255, 210, 120), width=3), 0.45 * hy_ * (1 - u), blur=0.8)
+    g = eio_(P.get("grey", 0.0))
+    if g > 0.02:
+        tlp = tl % 1.6; pul = max(math.exp(-((tlp - tp) / 0.10) ** 2) for tp in HW_SQ)
+        grey, dk = (118, 122, 130, 255), (22, 24, 30, 255)
+        def hand(d):
+            d = XDraw(d, 1.0, dx=HW_SHX)
+            ox = -240 * (1 - g)                                                                             # slides in over the shoulder
+            d.line(((-120 + ox, 1620 + b), (60 + ox, 1360 + b), (200 + ox, 1330 + b)), fill=dk, width=96, joint="curve")   # forearm over my shoulder
+            d.line(((-120 + ox, 1620 + b), (60 + ox, 1360 + b), (200 + ox, 1330 + b)), fill=grey, width=82, joint="curve")
+            d.ellipse((170 + ox, 1290 + b, 290 + ox, 1400 + b), fill=grey)                                  # back of the hand
+            for j in range(4):                                                                              # long fingers draped down my coat
+                x = 210 + ox + j * 30; y = 1350 + b + 6 * pul
+                pts = [(x, y), (x + 40, y + 30 + 4 * pul), (x + 52, y + 110 + 8 * pul), (x + 40, y + 170 + 6 * pul)]
+                d.line(pts, fill=dk, width=34, joint="curve"); d.line(pts, fill=grey, width=24, joint="curve")
+                d.line((pts[1][0] - 9, pts[1][1] + 2, pts[1][0] + 9, pts[1][1] - 2), fill=(72, 74, 82, 255), width=3)   # knuckle crease
+                tx, ty = pts[-1]; d.ellipse((tx - 11, ty - 6, tx + 11, ty + 16), fill=(46, 44, 40, 255))     # dark nails
+        shapes(img, hand, alpha=g, blur=1.2)
+        add_layer(img, lambda d: d.arc((140 + HW_SHX - 240 * (1 - g), 1280 + b, 320 + HW_SHX - 240 * (1 - g), 1420 + b), 200, 330, fill=(255, 170, 100), width=4), 0.30 * g * lamp, blur=2)   # lantern rim on the knuckles
+
+def sc_haywagon(P, t):
+    C = _hw_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0)
+    img = C["s"].copy()
+    b = _hw_bump(P, tl)
+    _hw_field(img, P, t, tl)
+    _hw_tractor(img, P, t, tl, b, lamp)
+    _hw_wagon(img, P, t, tl, b, lamp)
+    particles(img, t, "snow", 46, (0, 0, CW, CH), seed=8586, col=(230, 225, 235), s=0.30)
+    fog(img, t, 0.04, col=(110, 120, 150), speed=8)
+    img *= C["v"] * 0.95
+    return img
+
+SCENES["haywagon"] = sc_haywagon

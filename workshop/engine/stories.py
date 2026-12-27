@@ -2781,4 +2781,29 @@ CARTLOT = dict(
              p=dict(spd=1.0, grey=1, glint=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT]
+# 85 Whistle Back, Part 1 (prepped 2026-12-27 00:29 run; NEW scene `haywagon` still to build). Grandpa's ritual: every Sunday
+# night he drives us home across the snowy field on the tractor, me in the hay wagon behind, and he whistles the whole way so I
+# know he's there. Tonight he pulls his scarf over his mouth against the cold... and the whistling doesn't stop: it comes from the
+# hay behind me. Then the hay leans on my back. NEW location (hay wagon behind a tractor, field at night), NEW monster (the thing
+# in the hay), parent VISIBLE and in motion (top-3 shape). Hook only-knows 80.0 (run of 2 after Blast Off: soft cap). Vote
+# JUMP OFF / WHISTLE BACK.
+HW_KEEP = (230, 560, 760, 1420)    # Grandpa's scarfed face on the tractor seat + my shoulder + the grey hand in the hay
+HAYWAGON = dict(
+    slug="85-whistle-back", part=1, style="noir", title="Whistle Back", series="WHISTLE BACK, PART 1", amb="haywagon", amb_map=True, end=3.0,
+    choice=(("JUMP OFF", "jump"), ("WHISTLE BACK", "whistle")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment jump off, or whistle back. Follow for Part 2.",
+    shots=[
+        dict(scene="haywagon", hook="Only your grandpa whistles that song. Something behind you just did.", card="HIS MOUTH IS COVERED.",
+             card_y=345, cam=[1.3, 1.36, 0.5, 0.55], keep=HW_KEEP, p=dict(spd=1.0, scarf=1, grey=1, look=1)),
+        dict(scene="haywagon", text="Every Sunday, Grandpa drives us home.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(spd=1.0)),
+        dict(scene="haywagon", text="He whistles the whole way... so I know he's there.", cam=[1.5, 1.6, 0.47, 0.43], p=dict(spd=1.0, whistle=1, look=1)),
+        dict(scene="haywagon", text="Tonight it got cold. He pulled his scarf over his mouth.", cam=[1.5, 1.6, 0.47, 0.43], p=dict(spd=1.0, look=1, scarf=[0.0, 1.0])),
+        dict(scene="haywagon", text="The whistling... didn't stop.", cam=[1.15, 1.25, 0.5, 0.6], p=dict(spd=1.0, scarf=1, hay=[0.0, 1.0]), sfx=["whistle"]),
+        dict(scene="haywagon", text="Then... the hay behind me leaned on my back.", cam=[1.45, 1.6, 0.5, 0.8], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(spd=1.0, scarf=1, hay=1, grey=[0.0, 1.0])),
+        dict(scene="haywagon", text="Grandpa waved. He thinks it was me.", cam=[1.08, 1.16, 0.5, 0.5], p=dict(spd=1.0, scarf=1, grey=1, wave=1, look=1)),
+        dict(scene="haywagon", text="Do I jump off... or whistle back?", cam=[1.3, 1.36, 0.5, 0.55], keep=HW_KEEP, fx=["red"],
+             p=dict(spd=1.0, scarf=1, grey=1, look=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON]

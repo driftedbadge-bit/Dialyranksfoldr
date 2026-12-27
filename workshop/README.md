@@ -1317,3 +1317,7 @@ on the face; the plain coat between face and hands (card_y ~620) is the free zon
 
 ## Lamp sweep soft-knee + breath puffs (2026-12-26 22:29 run, Reel 84 Blast Off)
 - A warm key glow stacked on a light face plus a white breath-puff glow on a yell reads as a white blob at phone size. In a scene with a moving key: dim the face fill as key rises (cartlot: up to 24%), soft-knee the face glow above key 0.6, and put breath puffs BELOW the mouth, not over it.
+
+## XDraw + haywagon scene (2026-12-27 00:29 run, Reel 85 Whistle Back)
+`XDraw(d, k, px, py, dx, dy)` in noir.py wraps a PIL ImageDraw and scales/moves everything drawn through it about (px, py), widths and corner radii included (line, polygon, ellipse, rectangle, rounded_rectangle, chord, arc). Use it when a figure drawn at full size is too big for the frame: `shapes(img, lambda d: fn(XDraw(d, 0.7, 450, 1060)))` instead of rewriting coordinates. In a scene function you can shadow shapes/glow/add_layer locally (take the originals with globals()[...] - a plain `_shapes = shapes` before a local `def shapes` raises UnboundLocalError).
+`haywagon` = tractor + hay wagon in a snowy field at night, POV seated in the hay facing Grandpa's back. Params spd, look, scarf, whistle, wave, hay, grey, lamp; clocks HW_BUMP (0.9 s bumps), HW_POST (fence posts toward camera), HW_SQ. Lesson r1: big flat saturated reds (tractor body/fenders) swallow the frame at phone size: keep vehicle bodies in shadow tones and let the one lantern warm only its side.
