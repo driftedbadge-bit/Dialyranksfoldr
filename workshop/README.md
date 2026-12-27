@@ -1457,3 +1457,6 @@ Windsor's action history holds only the newest 100 actions (now back to ~Dec 11 
 
 ## replies.py merges several comment pulls (2026-12-27 22:29 run)
 Windsor caches each date range separately: this run the last_7dT comment pull was 22 h old but the last_3dT pull was 2 h old (force_refresh is refused on our plan; the shorter range is simply fresher). `python3 engine/replies.py igc7d.json igc3d.json` merges them by comment_id and reports the freshest cache age. Pull BOTH every run (7dT for older threads, 3dT for the new Reels). Username override is now any non-.json argument.
+
+## replies.py takes Windsor's saved .txt pulls (2026-12-27 23:29 run)
+Windsor's `_save_result_to_file` writes `toolu_*.txt`, and replies.py treated every non-.json argument as a username override, so it read stdin and crashed (JSONDecodeError). Any argument that is an existing file is now a pull; only a non-file argument is a username. board.py/pace.py already took any path.

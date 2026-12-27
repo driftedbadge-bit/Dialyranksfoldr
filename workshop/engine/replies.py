@@ -120,7 +120,9 @@ def load_many(paths):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a.endswith(".json") or a == "-"]
+    import os
+    # any existing file is a pull (Windsor's _save_result_to_file writes .txt), anything else is a username
+    args = [a for a in sys.argv[1:] if a.endswith(".json") or a == "-" or os.path.isfile(a)]
     global OWN
     extra = [a for a in sys.argv[1:] if a not in args]
     if extra:
