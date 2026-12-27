@@ -1357,3 +1357,6 @@ CC0 oarlock creak + exit splash on RB_STROKE) and `oar_drips` (plips on the pict
 run.py, stills.py and (new) animcheck.py read `ALT=<dict>`: if STORIES has that slug + part it is swapped as before, otherwise the dict is
 ADDED, so a next Part can be voice-checked, stilled, motion-checked and rendered before it goes into STORIES (e.g. `ALT=SLED9
 ONLY=73-still-on PART=9`). Before, ALT on a part not in STORIES did nothing and ONLY then stopped with "no match".
+
+## postpack.py prints IGPARAMS (2026-12-27 08:29 run)
+Windsor's instagram create_video_post rejects any key it doesn't know (`media_type: Extra inputs are not permitted` cost a call this run). postpack.py now prints `IGPARAMS create_video_post` (video_url at the video's commit, caption, share_to_feed true, thumb_offset 1500, is_ai_generated false) and `IGCOMMENT create_comment` (media_id placeholder + first comment) as JSON: pass them straight to execute_action, then fill the media id into the comment.

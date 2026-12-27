@@ -143,6 +143,14 @@ def main(slug):
                 mq = prev.search(ql)
                 if mq:
                     nice = "%s Part %s" % (mq.group(1), m2.group(2))
+        # 2026-12-27 08:29 run: Windsor's create_video_post rejects extra keys (media_type -> "Extra inputs are
+        # not permitted"), so print the exact accepted params + the first-comment params to pass straight through.
+        import json as _json
+        print("IGPARAMS create_video_post ---\n%s\n---" % _json.dumps(dict(
+            video_url="https://raw.githubusercontent.com/driftedbadge-bit/Dialyranksfoldr/%s/%s" % (sha, vid),
+            caption=caption, share_to_feed=True, thumb_offset=1500, is_ai_generated=False), ensure_ascii=False, indent=1))
+        print("IGCOMMENT create_comment ---\n%s\n---" % _json.dumps(dict(media_id="<ig_media_id>", message=fc),
+                                                                  ensure_ascii=False, indent=1))
         print('AFTER POSTING: python3 engine/postlog.py %s "%s" <ig_media_id> <first_comment_id> %s <yt_id> --when HH:MM'
               % (slug, nice, sha))
     print("POSTPACK OK" if ok and not posted else "POSTPACK NOT READY")
