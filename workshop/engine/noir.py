@@ -13141,3 +13141,251 @@ def sc_nightbus(P, t):
     return img
 
 SCENES["nightbus"] = sc_nightbus
+
+# ------------------------------------------------------------------ rowboat (2026-12-27 06:29 run, Reel 87 "Twenty Strokes")
+# Dad rowing us home across the lake at night, from my seat in the stern looking FORWARD at him. A rower faces backwards, so Dad
+# faces ME and sees what is behind me; the boat travels toward his back (the bow), where home's dock light is a tiny warm point on
+# the far shore. Our ritual: he counts every stroke out loud, twenty to our dock.
+# ONE motivated source: the oil lantern on the bottom boards between his boots (warm up-light on his face, the thwart and the oar
+# shafts); everything else is cool moonlight (moon high right, its reflection streak broken by ripples). Ripples stream TOWARD camera.
+# Params: row 0..1 (rowing strokes on RB_STROKE; 0 = oars held still), up 0..1 (blades lifted high out of the water, dripping),
+# spd 0..1 (how fast the water streams past: stays 1 when the oars are up = the impossible part), count 0..1 (mouth opens on each
+# stroke), stare 0..1 (eyes wide fixed just over my left shoulder, brows up, colour drains), lean -1..1 (extra lean), wet 0..1 (a
+# long grey wet hand rising over my left shoulder from behind, dripping; slow squeeze on RB_SQ), lamp (lantern level).
+RB_HOR = 600
+RB_STROKE = 1.6                    # stroke clock (s); sound.py `lake` bed puts the oarlock creak + blade splash on the same clock
+RB_SQ = (0.5,)                     # squeeze pulse inside each 1.6 s cycle (shot-local)
+RB_DOCK = (575, RB_HOR - 6)        # home's dock light on the far shore (right of Dad's head)
+_RB_CACHE = {}
+
+def _rb_static():
+    if "s" in _RB_CACHE: return _RB_CACHE
+    rng = np.random.default_rng(8787)
+    img = canvas((4, 6, 16), (24, 30, 52))
+    sky = np.linspace(0, 1, RB_HOR, dtype=np.float32)[:, None, None]
+    img[:RB_HOR] = (np.array((4, 6, 16), np.float32) + (np.array((28, 34, 58), np.float32) - np.array((4, 6, 16), np.float32)) * sky) / 255
+    for i in range(60):
+        glow(img, rng.uniform(0, CW), rng.uniform(0, RB_HOR - 140), rng.uniform(0.8, 1.5), (210, 220, 255), rng.uniform(0.12, 0.4))
+    glow(img, 720, 210, 34, (235, 238, 255), 1.0); glow(img, 720, 210, 120, (150, 170, 230), 0.14)                 # moon + halo
+    def shore(d):                                                                                                    # far pine shore
+        for x in range(-20, CW + 40, 30):
+            h = 26 + 22 * math.sin(x * 0.05) + 12 * math.sin(x * 0.21)
+            d.polygon([(x - 22, RB_HOR + 2), (x, RB_HOR - h), (x + 22, RB_HOR + 2)], fill=(7, 9, 16, 255))
+        d.rectangle((548, RB_HOR - 4, 602, RB_HOR + 2), fill=(30, 24, 20, 255))                                      # the dock
+    shapes(img, shore, blur=1.1)
+    g = np.linspace(0, 1, CH - RB_HOR, dtype=np.float32)[:, None, None]                                             # black lake
+    img[RB_HOR:] = (np.array((14, 18, 32), np.float32) + (np.array((6, 8, 14), np.float32) - np.array((14, 18, 32), np.float32)) * g) / 255
+    _RB_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _RB_CACHE["v"] = np.clip(1.22 - (((xx - 450) / 720) ** 2 + ((yy - 860) / 1050) ** 2), 0.3, 1)[..., None]
+    return _RB_CACHE
+
+def _rb_phase(P, tl):
+    """Stroke phase 0..1 and the handle drive (0 catch .. 1 finish), eased; 0 when not rowing."""
+    ph = (tl / RB_STROKE) % 1.0
+    dr = eio_(ph / 0.45) if ph < 0.45 else 1 - eio_((ph - 0.45) / 0.55)
+    return ph, dr * P.get("row", 1.0)
+
+def _rb_water(img, P, t, tl):
+    """Moon streak + ripples streaming toward camera (perspective z = u^2.3); wake lines along the hull."""
+    ph = tl * P.get("spd", 1.0)
+    def rip(d):
+        for k in range(26):
+            u = (k / 26 + ph / 6.0) % 1.0; z = u ** 2.3
+            y = RB_HOR + 6 + (CH - RB_HOR) * z * 0.8
+            for j in range(5):
+                x = (j * 233 + k * 97) % (CW + 200) - 100
+                L = 20 + 160 * z
+                d.line((x - L / 2, y, x + L / 2, y), fill=(60, 70, 104), width=max(1, int(1 + 4 * z)))
+    add_layer(img, rip, 0.32, blur=1.2)
+    def streak(d):                                                                                                   # broken moon reflection
+        for k in range(30):
+            u = (k / 30 + ph / 5.0) % 1.0; z = u ** 1.7
+            y = RB_HOR + 8 + (CH - RB_HOR) * z * 0.6
+            w = 14 + 120 * z * (0.6 + 0.4 * math.sin(k * 2.3 + tl * 3))
+            d.line((720 - w / 2 + 20 * math.sin(k + tl), y, 720 + w / 2, y), fill=(170, 186, 230), width=max(1, int(2 + 5 * z)))
+    add_layer(img, streak, 0.5, blur=1.5)
+    sp = P.get("spd", 1.0)
+    if sp > 0.05:                                                                                                    # foam sliding past both sides of the hull = we're moving
+        def foam(d):
+            for k in range(9):
+                u = (k / 9 + tl * sp / 2.2) % 1.0; y = 920 + 700 * u ** 1.6
+                for s_ in (-1, 1):
+                    x = (RB_GL(y) if s_ < 0 else RB_GR(y)) + s_ * (12 + 30 * u)
+                    L = 30 + 120 * u
+                    d.line((x, y, x + s_ * 18 * u, y + L), fill=(200, 210, 235), width=max(3, int(3 + 8 * u)))
+        add_layer(img, foam, 0.75 * sp, blur=1.4)
+
+RB_GL = lambda y: -60 + 420 * (1500 - y) / 600          # left gunwale x at height y (stern bottom-left -> bow behind Dad)
+RB_GR = lambda y: 960 - 420 * (1500 - y) / 600
+
+def _rb_boat(img, P, t, tl, b):
+    def hull(d):
+        d.polygon([(RB_GL(1640), 1640 + b), (RB_GL(900), 900 + b), (450, 880 + b), (RB_GR(900), 900 + b), (RB_GR(1640), 1640 + b)], fill=(40, 28, 20, 255))   # inside
+        for k in range(1, 7):                                                                                        # floor planks / ribs
+            y = 900 + (1640 - 900) * (k / 7) ** 1.4
+            d.line((RB_GL(y) + 20, y + b, RB_GR(y) - 20, y + b), fill=(30, 20, 14, 255), width=max(2, int(2 + 8 * k / 7)))
+        for s in (-1, 1):                                                                                            # gunwale rails (lighter wood)
+            f = RB_GL if s < 0 else RB_GR
+            d.line(((f(1640), 1640 + b), (f(900), 900 + b), (450, 880 + b)), fill=(92, 66, 44, 255), width=18, joint="curve")
+            d.line(((f(1640) + 6 * s * -1, 1640 + b), (f(900), 904 + b)), fill=(128, 96, 64, 255), width=4)
+        d.rounded_rectangle((RB_GL(1140) - 10, 1120 + b, RB_GR(1140) + 10, 1160 + b), 8, fill=(84, 60, 40, 255))      # Dad's thwart
+        d.line((RB_GL(1140), 1122 + b, RB_GR(1140), 1122 + b), fill=(130, 98, 66, 255), width=3)
+        for s in (-1, 1):                                                                                            # oarlocks
+            x = RB_GL(1080) if s < 0 else RB_GR(1080)
+            d.rounded_rectangle((x - 12, 1060 + b, x + 12, 1090 + b), 5, fill=(60, 60, 66, 255))
+    shapes(img, hull, blur=1.1)
+
+def _rb_oars(img, P, t, tl, b, lamp, front):
+    """Oars: handles near Dad's hands, through the oarlocks, out to the blades. front=False draws the outboard parts (behind the
+    gunwale), front=True the inboard shafts + handles (over Dad's lap)."""
+    ph, dr = _rb_phase(P, tl); up = eio_(P.get("up", 0.0))
+    hy = 1040 + 40 * dr + 110 * up + b                                                                               # handle height (pressed down to his lap when blades are up)
+    hx_in = 70 - 30 * dr                                                                                             # handle spread from centre
+    pts = {}
+    for s in (-1, 1):
+        lx = RB_GL(1080) if s < 0 else RB_GR(1080); ly = 1072 + b
+        sweep = (dr - 0.5) * 90 * P.get("row", 1.0)                                                                   # blade swings fore/aft
+        dip = 1.0 if (ph < 0.45 and P.get("row", 1.0) > 0.5) else 0.0
+        bx = lx + s * (205 - 110 * up); by = ly + 60 + 20 * dip * (1 - up) - sweep * 0.4 - 330 * up   # r2: up-blades pulled inward so the hook zoom keeps them
+        pts[s] = ((450 + s * hx_in, hy), (lx, ly), (bx, by + sweep * 0.2))
+    if not front:
+        def outb(d):
+            for s, (h, l, bl) in pts.items():
+                d.line((l, bl), fill=(110, 84, 56, 255), width=14)
+                ang = math.atan2(bl[1] - l[1], bl[0] - l[0])
+                cx, cy = bl; ca, sa = math.cos(ang), math.sin(ang)
+                d.polygon([(cx - 70 * ca - 26 * sa, cy - 70 * sa + 26 * ca), (cx + 30 * ca - 30 * sa, cy + 30 * sa + 30 * ca),
+                           (cx + 30 * ca + 30 * sa, cy + 30 * sa - 30 * ca), (cx - 70 * ca + 26 * sa, cy - 70 * sa - 26 * ca)], fill=(124, 94, 60, 255))
+        shapes(img, outb, blur=1.2)
+        for s, (h, l, bl) in pts.items():                                                                            # drips + rings under lifted blades
+            if up > 0.3:
+                for k in range(3):
+                    u = ((tl * 1.3 + k * 0.33 + (0.2 if s > 0 else 0)) % 1.0)
+                    x = bl[0] + 30 * s + (k - 1) * 14; y0 = bl[1] + 24; y1 = 1180 + b
+                    glow(img, x, y0 + (y1 - y0) * u * u, 3.2, (190, 205, 240), 0.9 * up)
+                    if u > 0.85: add_layer(img, lambda d, x=x, y1=y1, u=u: d.ellipse((x - 40 * (u - 0.85) * 6, y1 - 6, x + 40 * (u - 0.85) * 6, y1 + 6), outline=(120, 140, 190), width=2), 0.5 * up * (1 - (u - 0.85) / 0.15), blur=1)
+            elif P.get("row", 1.0) > 0.5 and 0.42 < ph < 0.62:                                                       # splash as the blade leaves the water
+                a = 1 - abs(ph - 0.52) / 0.1
+                glow(img, bl[0], bl[1] + 10, 36, (170, 190, 235), 0.22 * a, sy=0.5)
+    else:
+        def inb(d):
+            for s, (h, l, bl) in pts.items():
+                d.line((h, l), fill=(116, 88, 58, 255), width=16)
+                d.rounded_rectangle((h[0] - 22, h[1] - 16, h[0] + 22, h[1] + 16), 10, fill=(66, 48, 34, 255))        # worn grips
+        shapes(img, inb, blur=1.1)
+        add_layer(img, lambda d: [d.line((pts[s][0], pts[s][1]), fill=(255, 170, 100), width=4) for s in pts], 0.25 * lamp, blur=2)   # lantern on the shafts
+    return pts
+
+def _rb_dad(img, P, t, tl, b, lamp, pts):
+    ph, dr = _rb_phase(P, tl); st = eio_(P.get("stare", 0.0)); up = eio_(P.get("up", 0.0))
+    ln = (0.5 - dr) * 2 * P.get("row", 1.0) * 0.5 + P.get("lean", 0.0) * 0.3                                          # leans toward me at the catch
+    hx, hy = 450, 720 + b + 34 * ln; r = 84 * (1 + 0.05 * ln)
+    pale = 1 - 0.25 * st
+    sk = (int(190 * pale), int(146 * pale), int(120 * pale), 255)
+    coat, coat_d = (58, 72, 60, 255), (36, 46, 38, 255)                                                            # waxed green coat
+    def body(d):
+        d.rounded_rectangle((330, 850 + b + 30 * ln, 570, 1150 + b), 70, fill=coat)                                  # torso
+        for kx in (360, 460):                                                                                        # knees toward me
+            d.rounded_rectangle((kx, 1120 + b, kx + 90, 1330 + b), 34, fill=(44, 44, 56, 255))
+        d.rounded_rectangle((350, 1300 + b, 450, 1350 + b), 20, fill=(28, 24, 22, 255))                              # boots
+        d.rounded_rectangle((450, 1300 + b, 550, 1350 + b), 20, fill=(28, 24, 22, 255))
+        for s in (-1, 1):                                                                                            # arms to the handles
+            h = pts[s][0]; sh = (450 + s * 100, 900 + b + 30 * ln)
+            el = ((sh[0] + h[0]) / 2 + s * 40, (sh[1] + h[1]) / 2 + 30)
+            d.line((sh, el, h), fill=coat_d, width=50, joint="curve"); d.line((sh, el, h), fill=coat, width=40, joint="curve")
+            d.ellipse((h[0] - 26, h[1] - 24, h[0] + 26, h[1] + 24), fill=(140, 36, 34, 255))                         # red work gloves on the grips
+        d.ellipse((hx - r - 6, hy - r * 1.1 - 6, hx + r + 6, hy + r * 1.1 + 6), fill=(30, 24, 22, 255))
+        d.ellipse((hx - r, hy - r * 1.1, hx + r, hy + r * 1.1), fill=sk)
+        d.chord((hx - r - 6, hy - r * 1.4, hx + r + 6, hy - r * 0.2), 180, 360, fill=(150, 120, 60, 255))           # mustard beanie (r1: sat on the eyes)
+        d.rectangle((hx - r - 6, hy - r * 0.6, hx + r + 6, hy - r * 0.4), fill=(124, 98, 48, 255))
+        for k in range(7): d.line((hx - r + k * r / 3, hy - r * 0.58, hx - r + k * r / 3, hy - r * 0.42), fill=(104, 82, 40, 255), width=3)
+        d.chord((hx - r * 0.75, hy + r * 0.2, hx + r * 0.75, hy + r * 1.08), 0, 180, fill=(70, 50, 40, 255))           # stubble beard
+        ey = hy - r * 0.02
+        for s in (-1, 1):
+            ex = hx + s * r * 0.38; wo = 0.16 + 0.07 * st
+            d.ellipse((ex - r * 0.19, ey - r * wo, ex + r * 0.19, ey + r * wo), fill=(232, 228, 218, 255))
+            px, py = ex - r * 0.1 * st, ey - r * 0.05 * st                                                           # stare: just over my left shoulder
+            d.ellipse((px - r * 0.085, py - r * 0.095, px + r * 0.085, py + r * 0.095), fill=(26, 20, 18, 255))
+            bl = 0.1 + 0.14 * st
+            d.line((ex - s * r * 0.22, ey - r * (0.26 + bl + 0.06 * st), ex + s * r * 0.2, ey - r * (0.24 + bl * 0.6)), fill=(60, 42, 34, 255), width=max(4, int(r * 0.08)))
+        mo = P.get("count", 0.0) * (math.sin(math.pi * min(1, ph / 0.35)) if ph < 0.35 else 0.0)
+        if st > 0.5: mo = max(mo, 0.35)
+        my = hy + r * 0.55
+        if mo > 0.08: d.ellipse((hx - r * 0.16, my - r * 0.06, hx + r * 0.16, my + r * (0.06 + 0.22 * mo)), fill=(50, 22, 22, 255))
+        else: d.line((hx - r * 0.2, my, hx + r * 0.2, my), fill=(96, 50, 46, 255), width=max(3, int(r * 0.05)))
+    shapes(img, body, blur=1.3)
+    kf = lamp * (1 - 0.15 * st)
+    glow(img, hx, hy + r * 0.7, 110, (255, 160, 80), 0.13 * kf, sy=0.9)                                              # lantern up-light under the chin
+    add_layer(img, lambda d: d.arc((hx - r, hy - r * 1.1, hx + r, hy + r * 1.1), 20, 160, fill=(255, 170, 100)), 0.35 * kf, blur=3)   # rim along the jaw
+    add_layer(img, lambda d: d.arc((330, 850 + b, 570, 1150 + b), 20, 160, fill=(255, 160, 90)), 0.18 * kf, blur=4)
+    add_layer(img, lambda d: d.arc((hx - r, hy - r * 1.1, hx + r, hy + r * 1.1), 280, 340, fill=(160, 180, 230)), 0.30, blur=3)   # moon rim, top right
+    br = (tl * 0.7) % 1.0                                                                                             # breath puffs below the mouth
+    a = math.sin(min(br, 0.5) / 0.5 * math.pi) if br < 0.5 else 0.0
+    if a > 0: glow(img, hx + 30 + 60 * br, hy + r * 0.85 + 20 * br, 16 + 34 * br, (200, 208, 232), 0.08 * a)
+
+def _rb_lantern(img, P, t, tl, b, lamp):
+    sw = 6 * math.sin(2 * math.pi * tl / RB_STROKE)
+    lx, ly = 450 + sw, 1390 + b
+    shapes(img, lambda d: (d.rounded_rectangle((lx - 30, ly - 60, lx + 30, ly + 30), 10, fill=(56, 46, 28, 255)),
+                           d.rectangle((lx - 20, ly - 48, lx + 20, ly + 18), fill=(255, 196, 120, 255)),
+                           d.arc((lx - 24, ly - 100, lx + 24, ly - 40), 180, 360, fill=(40, 34, 24, 255), width=5)), blur=1.0)
+    fl = 0.9 + 0.1 * math.sin(t * 13) * math.sin(t * 5.3)
+    glow(img, lx, ly - 15, 18, (255, 215, 140), 0.9 * lamp * fl)
+    glow(img, lx, ly - 15, 230, (255, 150, 70), 0.15 * lamp * fl)
+    glow(img, lx, ly + 40, 300, (255, 140, 70), 0.06 * lamp * fl, sy=0.5)                                            # spill on the bottom boards
+
+def _rb_me(img, P, t, tl, b, lamp):
+    """Foreground: my knees + red mittens on the stern seat edge; (wet) a long grey wet hand over my left shoulder from behind."""
+    def me(d):
+        for kx in (170, 600):
+            d.rounded_rectangle((kx, 1470 + b, kx + 160, 1700), 60, fill=(30, 40, 72, 255))                           # knees (navy snow pants)
+            d.arc((kx, 1470 + b, kx + 160, 1600 + b), 200, 340, fill=(56, 70, 110, 255), width=5)
+        for mx in (110, 790):
+            d.rounded_rectangle((mx - 46, 1500 + b, mx + 46, 1580 + b), 26, fill=(168, 34, 40, 255))                 # mittens gripping the gunwales
+    shapes(img, me, blur=1.2)
+    add_layer(img, lambda d: [d.arc((kx, 1470 + b, kx + 160, 1600 + b), 230, 310, fill=(255, 160, 90)) for kx in (170, 600)], 0.25 * lamp, blur=3)
+    g = eio_(P.get("wet", 0.0))
+    if g > 0.02:
+        tlp = tl % 1.6; pul = max(math.exp(-((tlp - tp) / 0.10) ** 2) for tp in RB_SQ)
+        grey, dk, sh = (100, 112, 112, 255), (20, 26, 28, 255), (170, 190, 200, 255)
+        ox = -260 * (1 - g); oy = 120 * (1 - g)
+        def hand(d):
+            arm = ((-140 + ox, 1720 + b + oy), (40 + ox, 1430 + b + oy), (190 + ox, 1380 + b + oy))
+            d.line(arm, fill=dk, width=96, joint="curve"); d.line(arm, fill=grey, width=80, joint="curve")
+            d.ellipse((160 + ox, 1340 + b + oy, 290 + ox, 1450 + b + oy), fill=grey)
+            for j in range(4):                                                                                        # long fingers over my shoulder
+                x = 200 + ox + j * 30; y = 1400 + b + oy + 6 * pul
+                fp = [(x, y), (x + 46, y + 26 + 4 * pul), (x + 60, y + 104 + 8 * pul), (x + 48, y + 160 + 6 * pul)]
+                d.line(fp, fill=dk, width=32, joint="curve"); d.line(fp, fill=grey, width=22, joint="curve")
+                tx, ty = fp[-1]; d.ellipse((tx - 10, ty - 6, tx + 10, ty + 14), fill=(40, 44, 40, 255))
+            d.line(((-100 + ox, 1690 + b + oy), (50 + ox, 1440 + b + oy), (180 + ox, 1394 + b + oy)), fill=sh, width=5, joint="curve")   # wet sheen
+        shapes(img, hand, alpha=g, blur=1.2)
+        for k in range(4):                                                                                           # drips off the fingertips
+            u = (tl * 1.1 + k * 0.27) % 1.0
+            x = 250 + ox + k * 30 + 2; y = 1580 + b + oy + 140 * u * u
+            glow(img, x, y, 3.0, (180, 200, 220), 0.8 * g * (1 - u))
+        add_layer(img, lambda d: d.arc((150 + ox, 1330 + b + oy, 300 + ox, 1460 + b + oy), 200, 320, fill=(160, 185, 230)), 0.35 * g, blur=2)   # moon on the knuckles
+
+def sc_rowboat(P, t):
+    """Reel 87 Twenty Strokes: Dad rowing us home across the lake (see block comment above)."""
+    C = _rb_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0)
+    img = C["s"].copy()
+    _rb_water(img, P, t, tl)
+    dk = P.get("dock", 1.0)
+    glow(img, *RB_DOCK, 4, (255, 200, 120), dk); glow(img, *RB_DOCK, 26, (255, 170, 90), 0.12 * dk)                # home, still far
+    add_layer(img, lambda d: d.line((RB_DOCK[0] - 3, RB_DOCK[1] + 12, RB_DOCK[0] + 3, RB_DOCK[1] + 120), fill=(255, 170, 90), width=4), 0.25 * dk, blur=3)
+    b = 4 * math.sin(2 * math.pi * tl / RB_STROKE) * P.get("row", 1.0) + 3 * math.sin(tl * 1.3)                     # boat surge + slow roll
+    pts = _rb_oars(img, P, t, tl, b, lamp, front=False)
+    _rb_boat(img, P, t, tl, b)
+    _rb_dad(img, P, t, tl, b, lamp, pts)
+    _rb_oars(img, P, t, tl, b, lamp, front=True)
+    _rb_lantern(img, P, t, tl, b, lamp)
+    _rb_me(img, P, t, tl, b, lamp)
+    fog(img, t, 0.06, col=(110, 124, 160), speed=10)
+    particles(img, t, "dust", 30, (0, 500, 900, 1500), seed=87, col=(200, 210, 240), s=0.22)
+    img *= C["v"] * 0.95
+    return img
+
+SCENES["rowboat"] = sc_rowboat

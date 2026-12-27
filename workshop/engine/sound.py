@@ -342,6 +342,33 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             roar = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [120, 450]) * 0.40
             vent = _bq(rng.standard_normal(n), "bandpass", [600, 1500]) * 0.035
             o += _bq((roar * 0.11 + vent) * sw_, "lowpass", 2500)
+        elif kind == "lake":  # (2026-12-27 06:29, Reel 87 Twenty Strokes) OUT on a still lake at night in a small rowboat (scene `rowboat`):
+            # low open-water air (lowpass 220 Hz + a faint 300-700 Hz breeze on a slow swell), the hull sliding through water = a steady
+            # gurgle (band 180-900 Hz order 4, amplitude-wobbled at 3-5 Hz so it bubbles, never a flat hiss), small laps on the planks every
+            # ~1.3-2.4 s (soft slap 150-800 Hz + short trickle 800-2000 Hz), a far loon-like two-note call once (sine glide 600->900 Hz,
+            # very quiet) and a wood creak now and then. Low-passed at 3 kHz overall: no hiss block. The strokes themselves are sfx
+            # `oar_stroke` (only while Dad rows), drips are `oar_drips` (oars up).
+            sw = 0.7 + 0.3 * np.sin(2 * np.pi * 0.06 * t + 1.0)
+            o += _bq(rng.standard_normal(n), "lowpass", 220) * 0.09 + _bq(rng.standard_normal(n), "bandpass", [300, 700], 4) * 0.025 * sw
+            wob = 0.6 + 0.25 * np.sin(2 * np.pi * 3.3 * t) + 0.15 * np.sin(2 * np.pi * 4.9 * t + 0.7)
+            o += _bq(rng.standard_normal(n), "bandpass", [180, 900], 4) * wob * 0.045
+            at = 0.3
+            while at < total:
+                d_ = rng.uniform(0.25, 0.5); tt = np.arange(int(d_ * SR)) / SR
+                e = np.minimum(1, tt / 0.025) * np.exp(-tt * rng.uniform(6, 10))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [150, 800], 4) * e, at, 0.07 * rng.uniform(0.6, 1.0))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [800, 2000], 4) * e * np.exp(-tt * 8), at + 0.04, 0.012)
+                at += rng.uniform(1.3, 2.4)
+            if total > 6:
+                tl_ = np.arange(int(1.6 * SR)) / SR; at = rng.uniform(3.0, min(8.0, total - 2))
+                for j, (f0, f1) in enumerate(((600, 900), (900, 760))):
+                    fr = f0 + (f1 - f0) * np.minimum(1, tl_ / 0.5); ph_ = 2 * np.pi * np.cumsum(fr) / SR
+                    e = np.minimum(1, tl_ / 0.12) * np.minimum(1, np.maximum(0, 1.6 - tl_) / 0.5)
+                    addo(np.sin(ph_) * e, at + j * 1.5, 0.010)
+            for k in range(int(total / 7.0) + 1):
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -5)[:int(0.45 * SR)], "lowpass", 1600, 4), k * 7.0 + rng.uniform(2.0, 5.0), 0.05)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "harbor":  # (2026-12-23 11:29, Reel 66 Hull Knock) INSIDE a small wooden boat at anchor (scene `hullbunk`):
             # water lapping on the hull = band-passed 150-900 Hz noise bursts on an irregular ~1.6 s swell (each lap = a soft slap +
             # a short trickle), a low hull resonance 70-160 Hz that swells with the roll (noir rock period 5.0 s), a rope/wood creak
@@ -1308,6 +1335,32 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 ras = 1 + 0.35 * np.sin(2 * np.pi * 30 * te)
                 if k + 0.6 >= 0: add(_bq(_bq(rng.standard_normal(len(te)), "bandpass", [180, 900], 4), "lowpass", 2400) * ee * ras, at + max(0, k + 0.6), 0.075)
                 k += 2.2
+        elif name == "oar_stroke":   # 2026-12-27 Reel 87 Twenty Strokes: Dad's rowing on noir.RB_STROKE (1.6 s, shot-local): blade catch at
+            # phase 0 (soft low plunge: band 120-600 Hz, 0.12 s), the oarlock creak mid-drive at 0.25 (CC0 creak pitched down, LP 1.6 kHz),
+            # the blade leaving the water at 0.5 (wet splash: band 300-1500 Hz + 1.5-2.6 kHz trickle, 0.35 s) - lands on the picture's splash.
+            k = 0
+            while k * 1.6 < dur:
+                t0 = k * 1.6
+                tt, e = env(0.14, 0.008, 18)
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", [120, 600], 4) * e, at + t0 + 0.02, 0.12)
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None and t0 + 0.4 < dur: add(_bq(_pitch(cr, -3)[:int(0.3 * SR)], "lowpass", 1600, 4), at + t0 + 0.4, 0.09)
+                if t0 + 0.8 < dur:
+                    tt, e = env(0.35, 0.01, 9)
+                    add(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1500], 4) * e, at + t0 + 0.8, 0.10)
+                    add(_bq(rng.standard_normal(len(tt)), "bandpass", [1500, 2600], 4) * e * np.exp(-tt * 10), at + t0 + 0.85, 0.025)
+                k += 1
+        elif name == "oar_drips":   # 2026-12-27 Reel 87 Twenty Strokes: water dripping off the lifted blades into the lake, on the
+            # picture's drip clock (noir._rb_oars: 3 drips per blade, u = tl*1.3 + k*0.33 (+0.2 right blade), a drop lands when u wraps):
+            # only 2 of the 3 drips per blade are voiced (all 6 = ~8 plips/s = rain, measured r1); each drop = a tiny pitched "plip" (sine gliding 900->1700 Hz in 25 ms) + a short 600-1800 Hz ring, quiet, under 3 kHz.
+            hits = sorted((n_ - off) / 1.3 for off in [k * 0.33 + s_ for k in (0, 2) for s_ in (0.0, 0.2)] for n_ in range(1, int(dur * 1.3) + 3) if 0 <= (n_ - off) / 1.3 < dur)
+            for i, h in enumerate(hits):
+                tt = np.arange(int(0.09 * SR)) / SR
+                fr = 900 + 800 * np.minimum(1, tt / 0.025); ph_ = 2 * np.pi * np.cumsum(fr) / SR
+                e = np.minimum(1, tt / 0.002) * np.exp(-tt * 45)
+                add(np.sin(ph_) * e, at + h, 0.045 * rng.uniform(0.6, 1.0))
+                tt, e = env(0.12, 0.003, 30)
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", [600, 1800], 4) * e, at + h + 0.005, 0.02)
         elif name == "ding":   # 2026-12-26 Reel 81 Thirteen: the elevator's floor chime at shot-local 0.15 s: a soft two-partial sine bell
             # (E6 1319 Hz + octave-fifth overtone, 0.9 s decay) with a quiet CC0 bell impact pitched UP and low-passed for the metal attack.
             # One chime only (not a loop), kept under 3 kHz so it never reads as hiss.

@@ -2834,4 +2834,33 @@ NIGHTBUS = dict(
              p=dict(tun=1, puff=1, mepuff=1, fog=1, grey=1, eyes=1), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS]
+# 2026-12-27 06:29 run: Reel 87 "Twenty Strokes" (fresh Part 1, top-3 shape: parent VISIBLE, in motion, touch from behind). Dad rows us
+# home across the lake from Grandma's; a rower faces backwards, so he faces ME and sees what's behind me. Our ritual: he counts every
+# stroke out loud, twenty to our dock. Tonight at nineteen he stops counting and lifts the oars out of the water... but the boat keeps
+# moving, faster. Something wet touches the back of my neck; Dad stares over my shoulder and won't say what he sees.
+# NEW location (rowboat on a night lake, new scene `rowboat`), NEW monster (the thing in the water pushing the boat), NEW proof (oars up
+# and dripping while foam slides past the hull). Hook "other" 77.8 (run of 1, breaks dont-other/only-knows; other holds 33.6% vs
+# dont-other 28.6%). Vote TURN AROUND / GRAB THE OARS.
+RB_KEEP = (150, 380, 750, 1500)    # Dad's staring face + the lifted dripping blades + the wet hand at my shoulder
+ROWBOAT = dict(
+    slug="87-twenty-strokes", part=1, style="noir", title="Twenty Strokes", series="TWENTY STROKES, PART 1", amb="lake", amb_map=True, end=3.0,
+    choice=(("TURN AROUND", "turn"), ("GRAB THE OARS", "oars")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment turn around, or grab the oars. Follow for Part 2.",
+    shots=[
+        dict(scene="rowboat", hook="Dad stopped rowing. Your boat didn't.", card="DAD'S OARS ARE UP.",
+             card_y=250, cam=[1.3, 1.36, 0.5, 0.56], keep=RB_KEEP, p=dict(row=0, up=1, spd=1, stare=1, wet=1)),
+        dict(scene="rowboat", text="Dad rows us home across the lake.", cam=[1.0, 1.08, 0.5, 0.5], sfx=["oar_stroke"], p=dict(row=1, spd=0.6, count=0)),
+        dict(scene="rowboat", text="He counts every stroke out loud... Twenty to our dock.", cam=[1.35, 1.45, 0.5, 0.45], sfx=["oar_stroke"],
+             p=dict(row=1, spd=0.6, count=1)),
+        dict(scene="rowboat", text="Tonight, at nineteen... he stopped counting.", cam=[1.6, 1.75, 0.5, 0.42], p=dict(row=[1.0, 0.0], spd=0.6, count=0, stare=[0.0, 0.6])),
+        dict(scene="rowboat", text="He lifted the oars out of the water.", cam=[1.15, 1.25, 0.5, 0.48], sfx=["oar_drips"], p=dict(row=0, up=[0.0, 1.0], spd=0.6, stare=0.6)),
+        dict(scene="rowboat", text="But we kept moving. Faster.", cam=[1.25, 1.4, 0.5, 0.62], sfx=["oar_drips"], p=dict(row=0, up=1, spd=[0.6, 1.4], stare=0.8)),
+        dict(scene="rowboat", text="Then... something wet touched the back of my neck.", cam=[1.35, 1.5, 0.38, 0.68], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(row=0, up=1, spd=1.4, stare=1, wet=[0.0, 1.0])),
+        dict(scene="rowboat", text="Dad's staring past my shoulder... and won't say what he sees.", cam=[1.7, 1.8, 0.5, 0.42],
+             p=dict(row=0, up=1, spd=1.4, stare=1, wet=1)),
+        dict(scene="rowboat", text="Do I turn around... or grab the oars?", cam=[1.3, 1.36, 0.5, 0.56], keep=RB_KEEP, fx=["red"],
+             p=dict(row=0, up=1, spd=1, stare=1, wet=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS, ROWBOAT]
