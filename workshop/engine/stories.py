@@ -2794,7 +2794,7 @@ HAYWAGON = dict(
     outro="Comment jump off, or whistle back. Follow for Part 2.",
     shots=[
         dict(scene="haywagon", hook="Only your grandpa whistles that song. Something behind you just did.", card="HIS MOUTH IS COVERED.",
-             card_y=345, cam=[1.3, 1.36, 0.5, 0.55], keep=HW_KEEP, p=dict(spd=1.0, scarf=1, grey=1, look=1)),
+             card_y=365, cam=[1.3, 1.36, 0.5, 0.55], keep=HW_KEEP, p=dict(spd=1.0, scarf=1, grey=1, look=1)),
         dict(scene="haywagon", text="Every Sunday, Grandpa drives us home.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(spd=1.0)),
         dict(scene="haywagon", text="He whistles the whole way... so I know he's there.", cam=[1.5, 1.6, 0.47, 0.43], p=dict(spd=1.0, whistle=1, look=1), sfx=["grandpa_tune"]),
         dict(scene="haywagon", text="Tonight it got cold. He pulled his scarf over his mouth.", cam=[1.8, 1.9, 0.47, 0.4], p=dict(spd=1.0, look=1, scarf=[0.0, 1.0])),

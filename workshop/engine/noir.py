@@ -12798,7 +12798,8 @@ def _hw_tractor(img, P, t, tl, b, lamp):
             for j in range(9):                                                                              # turning tread lugs
                 a = rot + j * 2 * math.pi / 9; s = math.sin(a)
                 if math.cos(a) < 0: continue
-                d.line((cx - 180 * math.cos(a) * 0 + (170 if cx < 450 else -170) * 0, Y(910 + 180 * s) - 4, cx + (176 if cx > 450 else -176) * math.cos(a), Y(910 + 180 * s) + 4), fill=(30, 30, 38, 255), width=12)
+                d.line((cx - 180 * math.cos(a) * 0 + (170 if cx < 450 else -170) * 0, Y(910 + 180 * s) - 4, cx + (176 if cx > 450 else -176) * math.cos(a), Y(910 + 180 * s) + 4), fill=(52, 50, 60, 255), width=15)   # r6: lugs lifted (were 30,30,38 = lost at phone size)
+            d.arc((cx - 186, Y(724), cx + 186, Y(1096)), 150 if cx < 450 else 300, 240 if cx < 450 else 30, fill=(70, 62, 58, 255), width=5)  # rim catch-light, lantern side
             d.ellipse((cx - 60, Y(850), cx + 60, Y(970)), fill=(96, 22, 24, 255))                           # red hub
         d.rectangle((300, Y(840), 600, Y(1000)), fill=(62, 16, 18, 255))                                   # red body between the tyres
         d.rectangle((420, Y(1000), 480, Y(1140)), fill=(40, 34, 30, 255))                                   # drawbar to the wagon

@@ -47,6 +47,6 @@ YouTube title: "Only Grandpa whistles that song. Something behind you just did #
 ## TODO before render (render once the backlog drops under 2, i.e. after Treehouse Bell P2 posts at 02:29)
 - DONE 01:29: `haywagon` bed + `grandpa_tune` (shot 3) / `grandpa_tune_back` (shot 5) sfx built, SCENE_AMB wired; test mix 12 s: tune -22 dB RMS / phone -26, back -23 / -28, bed -25, clip 0, spectrogram clean (nothing above ~5 kHz after the rustle band fix).
 - DONE 01:29: shot 3 face dimmer fill + softer lantern glow + breath puff moved below/left of the mouth (stills-r5.jpg). Shot 4 reframed closer (cam 1.8/1.9) after the same-camera lint.
-- Tyre lugs barely visible; card clips the series tag by a few px (try card_y 360 or tag left).
-- Animate-check the forward stream (posts must swell toward camera, eased with the bumps) on a 3 s test clip.
+- DONE 02:29: tyre lugs lifted (52,50,60 w15) + rim catch-light on the lantern side; card_y 345 -> 365 (tag no longer clipped).
+- DONE 02:29 (rendered, sheet OK): animate-check the forward stream (posts must swell toward camera, eased with the bumps) on a 3 s test clip.
 directed: yes (score)
