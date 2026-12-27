@@ -202,6 +202,36 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-2, 0)), "lowpass", 2400), k * 0.36 + rng.uniform(-0.015, 0.015), 0.10 * (0.85 + 0.3 * rng.random()))
                 k += 1
+        elif kind == "haywagon":   # (2026-12-27 01:29, Reel 85 Whistle Back) riding in the hay wagon behind Grandpa's tractor across a
+            # snowy field at night: an old diesel putter (14 Hz firing pulses heard through 70-420 Hz harmonics so phones play it, nothing
+            # above ~500 Hz), the wagon's wooden bed creaking on noir.HW_BUMP (0.9 s, CC0 wood impacts + CC0 creaks pitched down), tyre
+            # crunch on packed snow (CC0 snow footsteps, fast and quiet, low-passed), hay rustle on bumps (1-3 kHz, very quiet) and a low
+            # open-field wind. Low-passed overall so no hiss block (measure with sound.report + spectrogram).
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 1.2 * np.sin(2 * np.pi * 0.02 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 250) * 0.6 + _bq(rng.standard_normal(n), "bandpass", [400, 900]) * 0.06 * gust ** 2) * (0.5 + 0.5 * gust) * 0.14
+            fire = 14.0 * (1 + 0.015 * np.sin(2 * np.pi * 0.4 * t))
+            ph = 2 * np.pi * np.cumsum(fire) / SR
+            pulse = np.clip(np.sin(ph), 0, 1) ** 6                                                            # one bang per firing
+            eng = sum(np.sin(ph * h) * g for h, g in ((5, 0.5), (7, 0.4), (10, 0.3), (14, 0.2), (21, 0.12)))  # 70-294 Hz
+            o += _bq(eng * (0.35 + 0.65 * pulse), "lowpass", 480) * 0.028
+            o += _bq(rng.standard_normal(n), "bandpass", [90, 400]) * pulse * 0.05                            # exhaust chuff
+            HW_BUMP = 0.9                                                                                     # = noir.HW_BUMP
+            k = 0
+            while k * HW_BUMP < total:
+                at = k * HW_BUMP + HW_BUMP * 0.25                                                             # bump peak (sin max)
+                im = _cc0("kenney_impactsounds/impactWood_light_*.ogg", rng)
+                if im is not None: addo(_bq(_pitch(im, -5), "lowpass", 1200, 4)[:int(0.18 * SR)], at, 0.07 * (0.8 + 0.4 * rng.random()))
+                if k % 3 == 1:
+                    cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                    if cr is not None: addo(_bq(_pitch(cr, -4)[:int(0.5 * SR)], "lowpass", 1600, 4), at + 0.05, 0.06)
+                tt = np.arange(int(0.25 * SR)) / SR; e = np.sin(np.pi * tt / 0.25) ** 2
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2200], 4) * e, at + 0.03, 0.014)     # hay rustle
+                k += 1
+            k = 0
+            while k * 0.22 < total:                                                                           # tyre crunch
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-6, -3)), "lowpass", 1500, 4)[:int(0.2 * SR)], k * 0.22 + rng.uniform(-0.02, 0.02), 0.035)
+                k += 1
         elif kind == "rink":   # (2026-12-26 12:29, Reel 82 Push Off) gliding on a frozen town pond at night: the still-pond air of
             # "ice" (low breeze in the pines, a far ice 'pew' now and then) + skate blades: Dad's backward C-cut strokes every 1.1 s (a
             # soft long scrape: band-passed noise 350-1600 Hz with a 0.08 s attack and 0.45 s decay, nothing above ~2 kHz so no hiss on
@@ -1227,6 +1257,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     im = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
                     if im is not None: add(_bq(_pitch(im, -4), "lowpass", 1000)[:int(0.14 * SR)], at + c + t0, 0.20)
                 c += 2.2
+        elif name in ("grandpa_tune", "grandpa_tune_back"):   # 2026-12-27 Reel 85 Whistle Back: Grandpa's whistled song, an ORIGINAL
+            # 6-note phrase (G5 A5 B5 D6 B5 G5) with the high D slightly flat (-35 cents, "the part he always messes up"), breathy, with a
+            # little vibrato and pitch scoop into each note. _back = the same tune from the hay BEHIND me: quieter, darker (LP 2.2 kHz),
+            # drier, a touch slower and starting late, and it gets the flat note exactly the same (that's the horror).
+            notes = [(784.0, 0.26), (880.0, 0.26), (987.8, 0.3), (1174.7 * 2 ** (-35 / 1200), 0.5), (987.8, 0.26), (784.0, 0.6)]
+            back = name.endswith("back"); k = 0.35 if back else 0.15; sl = 1.1 if back else 1.0
+            for f, d_ in notes:
+                f *= 2.0; d_ *= sl                                                                            # whistles sit 1.5-2.4 kHz
+                if at + k > at + dur: break
+                tt = np.arange(int(d_ * SR)) / SR
+                fr = f * (1 + 0.007 * np.sin(2 * np.pi * 5.5 * tt)) * (1 - 0.03 * np.exp(-tt * 25))
+                phs = 2 * np.pi * np.cumsum(fr) / SR
+                e = np.minimum(1, tt / 0.035) * np.minimum(1, np.maximum(0, d_ - tt) / 0.07)
+                sig = np.sin(phs) + 0.12 * _bq(rng.standard_normal(len(tt)), "bandpass", [f * 0.85, f * 1.15])
+                if back: sig = _bq(sig, "lowpass", 2200)
+                add(sig * e, at + k, 0.07 if back else 0.09); k += d_ + 0.05
         elif name == "ding":   # 2026-12-26 Reel 81 Thirteen: the elevator's floor chime at shot-local 0.15 s: a soft two-partial sine bell
             # (E6 1319 Hz + octave-fifth overtone, 0.9 s decay) with a quiet CC0 bell impact pitched UP and low-passed for the metal attack.
             # One chime only (not a loop), kept under 3 kHz so it never reads as hiss.

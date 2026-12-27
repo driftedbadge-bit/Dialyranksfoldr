@@ -26,7 +26,7 @@ hookframe r1: card 0.31 / below 0.67 / loop 0.083 OK.
   shoulder and squeezes on HW_SQ.
 - EFFECTS: falling snow, breath (fogs through the scarf, streams when whistling), straws lifting in the lantern light (hay),
   red grade on the ask, flash + shake on the lean.
-- SOUND (TODO): new `haywagon` bed (slow diesel putter under 200 Hz, wagon creak on HW_BUMP, wheel crunch on snow, low wind) +
+- SOUND (DONE 01:29 Dec 27): new `haywagon` bed (slow diesel putter under 200 Hz, wagon creak on HW_BUMP, wheel crunch on snow, low wind) +
   new sfx `grandpa_tune` (whistled original 6-note phrase with the high note slightly flat = "the part he always messes up"); the
   whistle in shot 5 comes from BEHIND (quieter, drier, darker LP) than shot 3's. Sting on the flash, hush before "Then...".
 
@@ -45,8 +45,8 @@ First comment (fccheck 83.8 PASS): "Grandpa's scarf is still up over his mouth a
 YouTube title: "Only Grandpa whistles that song. Something behind you just did #shorts"
 
 ## TODO before render (render once the backlog drops under 2, i.e. after Treehouse Bell P2 posts at 02:29)
-- Sound: build the `haywagon` bed + `grandpa_tune` sfx, measure (sound.report, spectrogram), wire SCENE_AMB.
-- Shot 3 face reads near-white when whistling (lantern face glow + look): soft-knee like cartlot.
+- DONE 01:29: `haywagon` bed + `grandpa_tune` (shot 3) / `grandpa_tune_back` (shot 5) sfx built, SCENE_AMB wired; test mix 12 s: tune -22 dB RMS / phone -26, back -23 / -28, bed -25, clip 0, spectrogram clean (nothing above ~5 kHz after the rustle band fix).
+- DONE 01:29: shot 3 face dimmer fill + softer lantern glow + breath puff moved below/left of the mouth (stills-r5.jpg). Shot 4 reframed closer (cam 1.8/1.9) after the same-camera lint.
 - Tyre lugs barely visible; card clips the series tag by a few px (try card_y 360 or tag left).
 - Animate-check the forward stream (posts must swell toward camera, eased with the bumps) on a 3 s test clip.
 directed: yes (score)

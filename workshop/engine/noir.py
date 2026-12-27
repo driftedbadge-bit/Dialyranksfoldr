@@ -12822,7 +12822,7 @@ def _hw_tractor(img, P, t, tl, b, lamp):
         d.line((350, Y(640), 300, Y(760), 380, Y(800)), fill=plaid, width=40, joint="curve")
         # head: from behind (look 0) to three-quarter over his left shoulder (look 1)
         hx = gx - 30 * lk
-        d.ellipse((hx - 72, hy - 80, hx + 72, hy + 84), fill=(int(70 + 136 * lk), int(56 + 104 * lk), int(50 + 80 * lk), 255))   # face shows as he turns
+        d.ellipse((hx - 72, hy - 80, hx + 72, hy + 84), fill=(int(70 + 112 * lk), int(56 + 86 * lk), int(50 + 66 * lk), 255))   # face shows as he turns (r5: dimmer, read white-hot at phone size)
         d.ellipse((hx - 78, hy - 30, hx + 78, hy + 40), outline=(220, 220, 214, 255), width=0)
         d.chord((hx - 84, hy - 110, hx + 84, hy + 6), 180, 360, fill=(40, 70, 50, 255))                    # green cap
         if lk > 0.3: d.rectangle((hx - 84 - 40 * lk, hy - 30, hx + 84 - 40 * lk, hy - 14), fill=(30, 54, 38, 255))   # cap brim (hidden from behind)
@@ -12849,10 +12849,10 @@ def _hw_tractor(img, P, t, tl, b, lamp):
     glow(img, 360, Y(700), 260, (255, 150, 80), 0.06 * lamp, sy=1.3)                                        # warm light across his back
     add_layer(img, lambda d: d.line((340, Y(600), 310, Y(840)), fill=(255, 170, 100), width=8), 0.35 * lamp, blur=4)   # lantern rim on his coat
     if lk > 0.3:
-        glow(img, gx - 60, hy + 10, 90, (255, 170, 100), 0.10 * lamp * lk)                                  # lantern on his turned face
+        glow(img, gx - 60, hy + 10, 90, (255, 170, 100), 0.07 * lamp * lk * (1 - 0.3 * wh))                 # lantern on his turned face (soft)
     br = (tl * 0.8) % 1.0                                                                                   # breath: through the scarf it fogs, whistling it streams
     a = math.sin(min(br, 0.6) / 0.6 * math.pi) if br < 0.6 else 0.0
-    if a > 0: glow(img, gx - 20 - 60 * lk, hy + 50 - 60 * br, 22 + 50 * br, (210, 215, 235), (0.10 + 0.06 * wh) * a)
+    if a > 0: glow(img, gx - 30 - 90 * lk - 40 * br, hy + 70 - 20 * br, 18 + 40 * br, (210, 215, 235), (0.09 + 0.03 * wh) * a)   # r5: puff drifts out BELOW/left of the mouth, not over the face
 
 def _hw_wagon(img, P, t, tl, b, lamp):
     """Foreground: the wagon's front rail with my red mittens on it, hay on the floor, my left shoulder bottom-left; (hay) straws
