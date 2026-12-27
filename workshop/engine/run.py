@@ -18,6 +18,14 @@ only = os.environ.get("ONLY"); part = os.environ.get("PART")
 if only and not any(S["slug"] == only and (not part or str(S.get("part", 1)) == part) for S in STORIES):
     # 2026-12-19 08:40: list slug + PART once each (it printed "54-three-zips" x4 with no part numbers)
     near = sorted({"ONLY=%s PART=%s" % (S["slug"], S.get("part", 1)) for S in STORIES if only.split("-part")[0].lstrip("0123456789-") in S["slug"]})
+    # 2026-12-27 05:29: ONLY=hold-your-breath (no number) stopped with one obvious match; resolve a single unambiguous match
+    # (slug + part) instead of stopping. Two or more matches still STOP and list them.
+    _key = only.split("-part")[0].lstrip("0123456789-")
+    _cand = sorted({(S["slug"], str(S.get("part", 1))) for S in STORIES if _key in S["slug"] and (not part or str(S.get("part", 1)) == part)})
+    if len(_cand) == 1:
+        only, part = _cand[0]
+        print("ONLY resolved: ONLY=%s PART=%s" % (only, part))
+if only and not any(S["slug"] == only and (not part or str(S.get("part", 1)) == part) for S in STORIES):
     print("STOP: no story matches ONLY=%s%s. Did you mean: %s" % (only, " PART=" + part if part else "", ", ".join(near) or "(none)")); sys.exit(3)
 for S in STORIES:
     if only and S["slug"] != only: continue
