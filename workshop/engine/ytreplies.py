@@ -11,6 +11,7 @@ A comment counts as answered when its comment_id appears anywhere in log.md
 are skipped. Prints TODO lines oldest first, or "YT REPLIES: all answered",
 plus a one-word vote tally per video (short comments of 1-3 words).
 """
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 import json, os, re, sys
 from collections import defaultdict
 
