@@ -1392,3 +1392,11 @@ corner flips up on the lift) instead of a flat slab. The grey hand in dryer six 
 bend)` helper: one smooth tapered shape (6 sub-segments with round joints, slight curl, knuckle creases, pale pad + dark nail cap), so
 it reads as long thin fingers instead of a glove or robot segments, and every tip stays inside the glass. A breath-fog patch swells and
 fades on the glass above the fingers (2.4 s clock). Reuse the finger pattern for any grey hand that must read at phone size.
+
+## postpack.py: branch-aware first comment + title (2026-12-27 14:29 run)
+Still On? P9 had drafts for two vote branches in score.md (TURN AROUND, rendered; KNOCK, written later). "Last mention wins" printed the
+KNOCK first comment + YouTube title for the TURN AROUND render (caught by hand before posting). postpack.py now collects every first-comment
+and title draft (log.md, then score.md) in order and keeps the LAST first comment that names BOTH vote options of the caption's line 1
+("Comment one word: ANSWER IT or KICK IT"), printing `BRANCH PICK` when that changes the pick; the title is the YouTube title written
+closest to it (ties go to the one just before). No draft naming both options = `BRANCH MISMATCH`, NOT READY. Write each branch's title
+line directly above its first-comment line in score.md.

@@ -56,6 +56,7 @@ def main(slug):
         print("MISSING caption", cap_p); ok = False
     num = slug.split("-")[0]
     fc = title = None
+    events = []  # (kind, text) in file order: log.md first, then score.md; used for the branch-aware pick below
     for line in open(os.path.join(WS, "log.md"), encoding="utf-8"):
         own = re.match(r"- (PREPPED|RENDERED|RE-RENDERED|HOLD REVIEWED|FIRST COMMENT|TITLE)\b.*?\(#%s[ ,)]" % num, line)
         if own and vid not in line and not part_ok(line, slug):
@@ -73,6 +74,9 @@ def main(slug):
         t = re.findall(r'YouTube title:?\s*"(.+?#shorts)"', seg)
         if t:
             title = t[-1]
+        for mm in sorted([(x.start(), "fc", x.group(1)) for x in re.finditer(r'[Ff]irst comment(?: draft)?(?: \([^)]*\))?(?: unchanged)?:?\s*"(.+?)"(?=[;.)]?\s|$)', seg)]
+                         + [(x.start(), "title", x.group(1)) for x in re.finditer(r'YouTube title:?\s*"(.+?#shorts)"', seg)]):
+            events.append(mm[1:])
     # 2026-12-26 11:29: fall back to projects/<slug>/score.md (Thirteen P1's drafts lived only there, the log line
     # said "First comment in projects/.../score.md", and postpack printed MISSING x2). Multi-line quotes are joined.
     if not fc or not title:
@@ -89,6 +93,32 @@ def main(slug):
                 if t:
                     title = t[-1]
                     print("TITLE from", os.path.relpath(sp, WS))
+    # 2026-12-27 14:29: branch-aware pick. Still On? P9 had drafts for two vote branches (TURN AROUND render, KNOCK
+    # alternative written later); "last mention wins" printed the KNOCK first comment + title for the TURN AROUND render.
+    # Now the first comment must name BOTH vote options of the caption's line 1 ("ANSWER IT or KICK IT"); the last such
+    # draft wins, and the title is the YouTube title written closest to it.
+    sp2 = os.path.join(WS, "projects", slug, "score.md")
+    if os.path.exists(sp2):
+        txt2 = open(sp2, encoding="utf-8").read()
+        for x in sorted([(y.start(), "fc", re.sub(r"\s*\n\s*", " ", y.group(1)).strip())
+                         for y in re.finditer(r'[Ff]irst comment[^"\n]*?:?\s*"(.+?)"\s*(?:\n|$)', txt2, re.S)]
+                        + [(y.start(), "title", y.group(1)) for y in re.finditer(r'YouTube title:?\s*"(.+?#shorts)"', txt2)]):
+            events.append(x[1:])
+    if caption:
+        mo = re.search(r"(?i)comment one word:?\s*(.+?)\s+or\s+(.+?)[.!?\n]", caption)
+        if mo:
+            opts = [o.strip().lower() for o in mo.groups()]
+            hits = [i for i, (k, v) in enumerate(events) if k == "fc" and all(o in v.lower() for o in opts)]
+            if hits:
+                i = hits[-1]
+                if events[i][1] != fc:
+                    print("BRANCH PICK: first comment re-chosen to match the caption vote", opts)
+                fc = events[i][1]
+                tis = [j for j, (k, v) in enumerate(events) if k == "title"]
+                if tis:
+                    title = events[min(tis, key=lambda j: (abs(j - i), j > i))][1]
+            elif fc:
+                print("BRANCH MISMATCH: no first-comment draft names both caption options", opts); ok = False
     # 2026-12-25 21:29: branch check. Still On? P5 was rendered on one vote branch, then the votes came in for the other and
     # the story + caption were re-written. A posting run must never pair a new caption with the old render: the caption's
     # vote options must equal the story dict's `choice`, and the video must be committed no earlier than the caption.
