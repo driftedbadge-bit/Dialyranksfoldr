@@ -2922,4 +2922,33 @@ SLED9_KNOCK = dict(
              p=dict(_S9K, door=1, plight=1, dfig=1, dsmile=0.6), hold=0.4),
     ])
 
-STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS, ROWBOAT]
+# 88 Dryer Six, Part 1 (2026-12-27 12:29 run; fresh Part 1 for the 20:29 slot). Mom's private ritual: every Sunday night at the
+# 24-hour laundromat we knock twice on our dryer's glass, for luck. Tonight dryer six knocks back, twice, from inside; Mom keeps
+# folding, eyes down. The drum stops... and a grey hand presses flat on the glass, wearing MY striped pajamas from our load.
+# NEW location (laundromat, new scene `laundromat`), NEW monster (the thing in the dryer wearing my clothes), NEW proof (a palm
+# pressed on the round window of a stopped drum). Parent visible + in motion (folding). Hook dont-other 94.8 (alts 84.4 dont-other,
+# 62.6 only-knows, 50.6 other). Vote KNOCK BACK / GRAB MOM.
+LD_KEEP = (300, 520, 880, 1000)    # Mom folding + dryer six with the hand on its glass
+_LD = dict(fold=1, spin=1)
+LAUNDRO = dict(
+    slug="88-dryer-six", part=1, style="noir", title="Dryer Six", series="DRYER SIX, PART 1", amb="laundromat", amb_map=True, end=3.0,
+    choice=(("KNOCK BACK", "knock"), ("GRAB MOM", "mom")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment knock back, or grab Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="laundromat", hook="Don't knock back. Mom's folding, but dryer six is knocking.", card="DRYER SIX IS KNOCKING.",
+             card_y=1300, cam=[1.3, 1.36, 0.62, 0.5], keep=LD_KEEP, sfx=["dryer_knock2"], p=dict(_LD, knock=1, hand=1, stop=1)),
+        dict(scene="laundromat", text="Every Sunday, Mom and I do laundry.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(_LD)),
+        dict(scene="laundromat", text="We knock twice on our dryer... for luck.", cam=[1.7, 1.8, 0.74, 0.5], sfx=["dryer_knock2"],
+             p=dict(_LD, fold=0, mknock=1)),
+        dict(scene="laundromat", text="Then two knocks came back... from inside.", cam=[2.0, 2.15, 0.83, 0.49], sfx=["dryer_knock2"],
+             p=dict(_LD, knock=1)),
+        dict(scene="laundromat", text="Then the drum stopped...", cam=[1.9, 2.0, 0.83, 0.49], p=dict(_LD, stop=[0.0, 1.0])),
+        dict(scene="laundromat", text="and a hand pressed flat against the glass.", cam=[2.2, 2.4, 0.83, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_LD, stop=1, hand=[0.0, 1.0], flick=1)),
+        dict(scene="laundromat", text="It was wearing my pajamas.", cam=[2.6, 2.75, 0.83, 0.52], p=dict(_LD, stop=1, hand=1, flick=0.4)),
+        dict(scene="laundromat", text="Mom kept folding... She never looked up.", cam=[1.8, 1.9, 0.45, 0.42], p=dict(_LD, stop=1, hand=1, flick=0.3)),
+        dict(scene="laundromat", text="Do I knock back... or grab Mom?", cam=[1.3, 1.36, 0.62, 0.5], keep=LD_KEEP, fx=["red"], sfx=["dryer_knock2"],
+             p=dict(_LD, knock=1, hand=1, stop=1), hold=0.4),
+    ])
+
+STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS, ROWBOAT, LAUNDRO]

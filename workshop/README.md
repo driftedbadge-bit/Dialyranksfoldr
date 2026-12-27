@@ -1377,3 +1377,11 @@ The setup lint now prints the words per setup shot (e.g. "shot 1=5, shot 2=8, sh
 
 ## board.py "close to 2x" line (2026-12-27 11:29 run)
 After the "Part 2 due" line, board.py now prints `close to 2x (prep the next Part, re-check next run)` for Reels at 75-99% of the 2x-median line that have no posted next Part, tagged `[next Part rendered]` when videos/...-partK+1.mp4 is already on disk. First read: Still On? P8 409 v (90% of 452) [P9 rendered], Car Wash P1 368 v (81%). Use it to prep a Part 2 script/stills before the Reel crosses the line instead of after.
+
+## laundromat scene + laundromat bed + dryer_knock2 (2026-12-27 12:29 run, Reel 88 Dryer Six)
+New noir scene `laundromat` (Mom folding at a table, dryer wall 1-6 behind her, six bottom-right never occluded). Params fold / spin /
+knock (door jolt on LD_KNOCK 0.20/0.46 of each 1.6 s) / hand (grey palm on six's glass in my striped pajama sleeve) / stop (six's drum
+slows, clothes slump, its lamp dies) / mknock (Mom knuckles six: the ritual) / flick (tube flicker) / mom. New helper `_ld_clip()` =
+shapes() clipped to a circle, for anything INSIDE a round window (portholes, washers, clocks) - reuse it. Sound: `laundromat` bed and
+`dryer_knock2` sfx on the same clock (see sound.py comments; 12 s test clean). Stills r1 lesson: a pale towel/pile under the tube
+blows out to a white slab after film2's bloom: keep cloth under the tube at <= ~180 grey.

@@ -202,6 +202,26 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-2, 0)), "lowpass", 2400), k * 0.36 + rng.uniform(-0.015, 0.015), 0.10 * (0.85 + 0.3 * rng.random()))
                 k += 1
+        elif kind == "laundromat":   # (2026-12-27 12:29, Reel 88 Dryer Six) a 24-hour laundromat late at night (scene `laundromat`): a
+            # wall of dryers = low drum roar (lowpass 180 Hz + 90-400 Hz band, slow swell), the TUMBLE = soft cloth thuds on each drum's
+            # turn (lowpass 220 Hz bursts every 0.55-0.9 s, uneven like real loads), a zipper/button tick against the steel now and then
+            # (CC0 light glass impact pitched down 7 st, low-passed 2.2 kHz, very quiet), and the fluorescent tube's 120 Hz hum heard
+            # through its 240/360 Hz harmonics (phones), wavering. Low-passed at 3 kHz overall: no hiss block.
+            sw = 0.8 + 0.2 * np.sin(2 * np.pi * 0.05 * t + 0.4)
+            o += _bq(rng.standard_normal(n), "lowpass", 180) * 0.10 * sw + _bq(rng.standard_normal(n), "bandpass", [90, 400]) * 0.035 * sw
+            at = 0.2
+            while at < total:
+                tt, e = env(0.16, 0.012, 22)
+                addo(_bq(rng.standard_normal(len(tt)), "lowpass", 220) * e, at, 0.10 * rng.uniform(0.5, 1.0))
+                at += rng.uniform(0.55, 0.9)
+            at = rng.uniform(0.8, 2.0)
+            while at < total:
+                gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                if gl is not None: addo(_bq(_pitch(gl, -7)[:int(0.25 * SR)], "lowpass", 2200), at, 0.035)
+                at += rng.uniform(1.8, 3.6)
+            hum = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((120, 0.4), (240, 0.5), (360, 0.25)))
+            o += hum * (0.8 + 0.2 * np.sin(2 * np.pi * 0.23 * t)) * 0.010
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "nightbus":   # (2026-12-27 03:29, Reel 86 Hold Your Breath) the last city bus through a long river tunnel at night:
             # a smooth diesel hum (28 Hz firing heard through 84-336 Hz harmonics so phones play it), the tunnel's enclosed roar (low noise
             # 60-450 Hz, steady, slow swell), a soft air "whum" each time a tunnel lamp passes (noir.NB_LAMP 0.5 s: 250-800 Hz puff, very
@@ -1404,6 +1424,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     if im is not None: add(_bq(_pitch(im, 4), "lowpass", 2400), at + c + t0 - 0.02, 0.40)
                     tt, e = env(0.07, 0.001, 70); add(np.sin(2 * np.pi * 180 * tt) * e, at + c + t0 - 0.02, 0.10)
                 c += 1.2
+        elif name == "dryer_knock2":   # 2026-12-27 12:29 run, Reel 88 Dryer Six: two knuckle knocks on a dryer's round glass door,
+            # repeating on noir.LD_KNOCK (0.20 / 0.46 s in each 1.6 s cycle, the picture's door jolt): a recorded CC0 medium wood impact
+            # pitched down 3 st and low-passed 2.4 kHz (knuckle), a 150 Hz hollow steel-drum body that rings ~0.25 s (the drum behind
+            # the glass), and a tiny glass rattle (CC0 light glass, LP 3 kHz, -16 dB). One cycle per 1.6 s of the shot.
+            c0 = 0.0
+            while c0 < max(dur, 0.5):
+                for j, k0 in enumerate((0.20, 0.46)):
+                    t0 = c0 + k0
+                    if t0 >= max(dur, 0.5): break
+                    im = _cc0("kenney_impactsounds/impactWood_medium_*.ogg", rng)
+                    g = 0.46 if j == 0 else 0.40
+                    if im is not None: add(_bq(_pitch(im, -3), "lowpass", 2400), at + t0, g)
+                    tt, e = env(0.28, 0.002, 14); add(np.sin(2 * np.pi * 150 * tt) * e + 0.4 * np.sin(2 * np.pi * 233 * tt) * e, at + t0, 0.16)
+                    gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                    if gl is not None: add(_bq(gl[:int(0.15 * SR)], "lowpass", 3000), at + t0 + 0.01, 0.07)
+                c0 += 1.6
         elif name == "door_knock22":   # 2026-12-27 09:29 run, Still On? P9 KNOCK: my knuckles on Grandma's wooden front door, two,
             # then two, on noir.SL_KNOCK (0.15 / 0.40 / 0.95 / 1.20 s shot-local): recorded CC0 heavy wood impacts pitched down 2 st (a solid
             # door, not a box), low-passed 3 kHz, a 95 Hz body thump, and a quiet 70 ms porch slap-back (LP 1.8 kHz) so it sounds outdoors.

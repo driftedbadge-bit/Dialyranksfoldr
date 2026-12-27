@@ -13446,3 +13446,180 @@ def sc_rowboat(P, t):
     return img
 
 SCENES["rowboat"] = sc_rowboat
+
+# ------------------------------------------------------------------ laundromat (2026-12-27 12:29 run, Reel 88 "Dryer Six")
+# A 24-hour laundromat late on a Sunday night, from my seat on the plastic bench. Across the folding table Mom folds towels, eyes
+# down on her work; behind her the wall of round front-loading dryers, two rows of three, numbered 1-6. Our ritual: I pick a dryer
+# and we knock twice on its glass, for luck. Tonight dryer SIX (bottom right, never behind Mom) knocks back from inside.
+# ONE motivated source: the long fluorescent tube on the ceiling (cool white-green, buzzing, flickers on the reveal); the dryer
+# windows are warm practicals (the drum lamp lighting the tumbling clothes). Params: fold 0..1 (Mom folding on LD_FOLD), spin 0..1
+# (dryer six's drum turning; the others always turn), knock 0..1 (dryer six's door jolts on the LD_KNOCK clock = knocks from inside),
+# hand 0..1 (a grey palm presses flat on dryer six's glass from inside, fingers splayed, in a sleeve of MY striped pajamas),
+# mknock 0..1 (Mom's hand knuckles dryer six twice: the ritual), mom 0/1, flick 0..1 (tube flicker), lamp (tube level).
+LD_FOLD = 2.2                       # Mom's fold cycle (s)
+LD_KNOCK_T = 1.6                    # knock cycle (shot-local s); two knocks at LD_KNOCK; sound "dryer_knock2" uses the same clock
+LD_KNOCK = (0.20, 0.46)
+LD_COLS, LD_ROWS, LD_R = (150, 450, 750), (470, 790), 100
+LD_SIX = (750, 790)
+_LD_CACHE = {}
+
+def _ld_static():
+    if "s" in _LD_CACHE: return _LD_CACHE
+    img = canvas((22, 30, 30), (12, 16, 18))
+    def wall(d):
+        for y in range(160, 1040, 46): d.line((0, y, CW, y), fill=(30, 40, 40, 255), width=2)            # tile grout
+        for x in range(0, CW, 46): d.line((x, 160, x, 260), fill=(30, 40, 40, 255), width=2)
+        d.rectangle((0, 0, CW, 60), fill=(14, 18, 20, 255))                                                # ceiling edge
+        d.rectangle((180, 100, 720, 150), fill=(50, 56, 58, 255))                                          # tube fixture
+        for k, (c, r) in enumerate([(c, r) for r in LD_ROWS for c in LD_COLS]):
+            d.rounded_rectangle((c - 138, r - 160, c + 138, r + 150), 14, fill=(150, 154, 146, 255))      # dryer front (enamel)
+            d.rectangle((c - 138, r - 160, c + 138, r - 118), fill=(122, 126, 120, 255))                   # control strip
+            d.ellipse((c - LD_R - 20, r - LD_R - 20, c + LD_R + 20, r + LD_R + 20), fill=(120, 124, 120, 255))   # door ring
+            d.rounded_rectangle((c + 70, r - 150, c + 120, r - 128), 4, fill=(40, 40, 40, 255))           # coin slot
+        d.rectangle((0, 950, CW, 1040), fill=(26, 28, 28, 255))                                            # base / floor behind the table
+    shapes(img, wall, blur=1.0)
+    try: fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+    except Exception: fnt = None
+    def nums(d):
+        for k, (c, r) in enumerate([(c, r) for r in LD_ROWS for c in LD_COLS]):
+            d.rounded_rectangle((c - 120, r - 154, c - 78, r - 122), 6, fill=(240, 236, 220, 255))
+            d.text((c - 99, r - 138), str(k + 1), fill=(30, 30, 30, 255), font=fnt, anchor="mm")
+    shapes(img, nums, blur=0.6)
+    _LD_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _LD_CACHE["v"] = np.clip(1.15 - (((xx - 450) / 620) ** 2 + ((yy - 700) / 900) ** 2), 0.22, 1)[..., None]
+    return _LD_CACHE
+
+def _ld_clip(img, fn, cx, cy, r, alpha=1.0, blur=0):
+    """shapes() clipped to the circle (cx, cy, r): for things INSIDE a dryer window."""
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); fn(ImageDraw.Draw(lay))
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    a = np.asarray(lay, np.float32) / 255
+    x0, y0, x1, y1 = int(max(0, cx - r - 8)), int(max(0, cy - r - 8)), int(min(CW, cx + r + 8)), int(min(CH, cy + r + 8))
+    a = a[y0:y1, x0:x1]
+    if blur: a = cv2.GaussianBlur(a, (0, 0), blur)
+    mm = np.asarray(m, np.float32)[y0:y1, x0:x1, None] / 255
+    k = a[..., 3:4] * mm * alpha
+    sub = img[y0:y1, x0:x1]; sub[:] = sub * (1 - k) + a[..., :3] * k
+
+def _ld_kick(tl):
+    """Door jolt 0..1 on the knock clock (sharp attack, fast decay)."""
+    ph = tl % LD_KNOCK_T
+    return max((math.exp(-(ph - k) / 0.06) if ph >= k else 0.0) for k in LD_KNOCK)
+
+def _ld_dryers(img, P, t, tl, lamp):
+    kn = P.get("knock", 0.0) * _ld_kick(tl); hd = eio_(P.get("hand", 0.0)); stop = eio_(P.get("stop", 0.0))
+    cols = [(150, 60, 60), (60, 90, 150), (200, 180, 120), (90, 120, 80), (170, 120, 160)]
+    for k, (c, r) in enumerate([(c, r) for r in LD_ROWS for c in LD_COLS]):
+        six = (c, r) == LD_SIX
+        dx = (4 * kn) if six else 0.0; dy = (-2 * kn) if six else 0.0
+        cx, cy = c + dx, r + dy
+        on = 1.0 if (k % 2 == 0 or six) else 0.0                                                         # some dryers idle (dark)
+        sp = (P.get("spin", 1.0) * (1 - stop)) if six else 1.0
+        def drum(d, cx=cx, cy=cy, on=on):
+            d.ellipse((cx - LD_R, cy - LD_R, cx + LD_R, cy + LD_R), fill=(int(20 + 30 * on), int(16 + 20 * on), int(12 + 10 * on), 255))
+        shapes(img, drum, blur=1.0)
+        if on:
+            glow(img, cx, cy - 20, 80, (255, 170, 90), 0.30 * (1 + 0.6 * kn) * ((1 - 0.75 * stop) if six else 1.0))                            # drum lamp
+            ang0 = tl * 2.6 * sp + k * 1.3
+            def clothes(d, cx=cx, cy=cy, ang0=ang0, six=six):
+                for i in range(5):
+                    a = ang0 + i * 1.257
+                    rr = 52 if not six else 52 * (1 - stop) + 10 * stop
+                    x = cx + rr * math.cos(a); y = cy + 30 + rr * 0.8 * math.sin(a) + (40 * stop if six else 0)
+                    if six and stop > 0: x = cx - 60 + i * 30; y = cy + 50 + 10 * math.sin(i)            # slumped at the bottom
+                    col = cols[(i + k) % 5]
+                    d.ellipse((x - 30, y - 18, x + 30, y + 18), fill=col + (255,))
+            _ld_clip(img, clothes, cx, cy, LD_R, 0.9, blur=2.0)
+        if six and hd > 0.02:
+            pr = 0.7 + 0.3 * eio_(min(1, P.get("hand", 0.0) * 1.5))                                      # presses flatter
+            def hand(d, cx=cx, cy=cy):
+                for j in range(6):                                                                     # MY striped pajama sleeve
+                    yb = cy + 40 + j * 12
+                    d.polygon([(cx - 70 + j * 4, yb), (cx + 10 + j * 2, yb - 8), (cx + 16 + j * 2, yb + 4), (cx - 66 + j * 4, yb + 12)],
+                              fill=((70, 110, 190, 255) if j % 2 == 0 else (225, 228, 238, 255)))
+                g, dk = (112, 120, 122, 255), (44, 48, 52, 255)
+                d.ellipse((cx - 38 * pr - 6, cy - 6, cx + 38 * pr + 6, cy + 74), fill=dk)
+                d.ellipse((cx - 38 * pr, cy, cx + 38 * pr, cy + 68), fill=g)                                 # palm flat on the glass
+                for f_, (fx, fy, L) in enumerate(((-30, 4, 70), (-10, -2, 86), (10, -2, 90), (30, 4, 76))):
+                    a = math.radians(-100 + f_ * 14)
+                    x0, y0 = cx + fx * pr, cy + fy + 4; x1, y1 = x0 + L * math.cos(a) * 0.5, y0 + L * math.sin(a)
+                    d.line((x0, y0, x1, y1), fill=dk, width=24); d.line((x0, y0, x1, y1), fill=g, width=18)
+                    d.ellipse((x1 - 10, y1 - 10, x1 + 10, y1 + 10), fill=(160, 166, 166, 255))          # pressed (pale) fingertips
+                d.line((cx + 36 * pr, cy + 40, cx + 74, cy + 6), fill=dk, width=24); d.line((cx + 36 * pr, cy + 40, cx + 74, cy + 6), fill=g, width=18)   # thumb
+            _ld_clip(img, hand, cx, cy, LD_R, hd, blur=1.2)
+            glow(img, cx, cy + 20, 60, (200, 210, 220), 0.10 * hd)
+        add_layer(img, lambda d, cx=cx, cy=cy: d.arc((cx - LD_R + 12, cy - LD_R + 12, cx + LD_R - 12, cy + LD_R - 12), 200, 250, fill=(230, 240, 235)), 0.55 * lamp, blur=2)   # tube reflection on the glass
+        if six and kn > 0.05:
+            add_layer(img, lambda d, cx=cx, cy=cy: d.ellipse((cx - LD_R - 22, cy - LD_R - 22, cx + LD_R + 22, cy + LD_R + 22), outline=(255, 220, 180), width=3), 0.25 * kn, blur=3)
+
+def _ld_mom(img, P, t, tl, lamp):
+    if P.get("mom", 1.0) < 0.5: return
+    fo = P.get("fold", 1.0); ph = (tl / LD_FOLD) % 1.0
+    lift = eio_(ph / 0.45) if ph < 0.45 else 1 - eio_((ph - 0.45) / 0.55)                               # towel up, then down + together
+    lift *= fo; tog = (eio_((ph - 0.45) / 0.55) if ph >= 0.45 else 0.0) * fo
+    hx, hy, r = 400, 600 + 6 * math.sin(tl * 1.1), 66
+    sk, card, card_d = (196, 152, 128, 255), (110, 40, 52, 255), (74, 26, 36, 255)
+    mk = eio_(P.get("mknock", 0.0))
+    L = (300 + 40 * tog - 30 * lift, 930 - 150 * lift + 50 * tog); R = (500 - 40 * tog + 30 * lift, 930 - 150 * lift + 50 * tog)
+    if mk > 0: R = (R[0] + (640 - R[0]) * mk + 10 * _ld_kick(tl + 0.0) * 0, R[1] + (790 - R[1]) * mk)
+    def body(d):
+        d.rounded_rectangle((300, 680, 500, 1060), 60, fill=card)                                        # cardigan
+        d.line((400, 690, 400, 1060), fill=card_d, width=4)
+        for s, hnd in ((-1, L), (1, R)):
+            sh = (400 + s * 82, 720)
+            el = ((sh[0] + hnd[0]) / 2 + s * 34, (sh[1] + hnd[1]) / 2 + 26)
+            d.line((sh, el, hnd), fill=card_d, width=46, joint="curve"); d.line((sh, el, hnd), fill=card, width=38, joint="curve")
+            d.ellipse((hnd[0] - 20, hnd[1] - 18, hnd[0] + 20, hnd[1] + 18), fill=sk)
+        if mk < 0.5:                                                                                      # the towel between her hands
+            hang = 110 * (1 - tog) * (0.4 + 0.6 * lift)
+            d.polygon([L, R, (R[0] + 6, R[1] + hang), (L[0] - 6, L[1] + hang)], fill=(176, 168, 152, 255))
+            d.line((L[0] - 6, L[1] + hang - 12, R[0] + 6, R[1] + hang - 12), fill=(200, 120, 110, 255), width=6)   # towel stripe
+        d.ellipse((hx - r - 4, hy - r * 1.12 - 4, hx + r + 4, hy + r * 1.12 + 4), fill=(46, 30, 24, 255))  # hair
+        d.ellipse((hx - 40, hy - r * 1.12 - 58, hx + 40, hy - r * 1.12 + 16), fill=(46, 30, 24, 255))     # bun
+        d.ellipse((hx - r + 8, hy - r * 1.0 + 20, hx + r - 8, hy + r * 1.12), fill=sk)
+        d.chord((hx - r, hy - r * 1.12, hx + r, hy - r * 0.1), 180, 360, fill=(46, 30, 24, 255))           # fringe
+        ey = hy + 6
+        for s in (-1, 1):                                                                                 # eyes DOWN on the towel
+            ex = hx + s * 24
+            d.chord((ex - 13, ey - 8, ex + 13, ey + 10), 0, 180, fill=(40, 30, 28, 255))
+            d.line((ex - 15, ey - 2, ex + 15, ey - 2), fill=(120, 80, 70, 255), width=3)
+        d.arc((hx - 14, hy + 30, hx + 14, hy + 44), 20, 160, fill=(130, 60, 60, 255), width=4)            # soft small smile
+    shapes(img, body, blur=1.2)
+    add_layer(img, lambda d: d.arc((hx - r - 4, hy - r * 1.12 - 4, hx + r + 4, hy + r * 1.12 + 4), 200, 340, fill=(220, 240, 230)), 0.35 * lamp, blur=3)   # tube rim on her hair
+    add_layer(img, lambda d: d.arc((300, 680, 500, 1060), 200, 340, fill=(200, 225, 215)), 0.18 * lamp, blur=4)
+
+def _ld_table(img, P, t, tl, lamp):
+    def tab(d):
+        d.polygon([(40, 1040), (860, 1040), (900, 1130), (0, 1130)], fill=(150, 150, 140, 255))          # laminate top
+        d.rectangle((0, 1130, CW, 1190), fill=(70, 70, 66, 255))                                          # front edge
+        for k in range(4): d.rounded_rectangle((590, 1000 - k * 22, 760, 1026 - k * 22), 6, fill=((170, 166, 154, 255) if k % 2 == 0 else (110, 126, 150, 255)))   # folded pile
+        d.rectangle((0, 1190, CW, CH), fill=(16, 18, 18, 255))                                            # under the table (dark)
+        d.rounded_rectangle((20, 1340, 330, 1640), 30, fill=(70, 120, 160, 255))                          # laundry basket
+        for x in range(50, 320, 34): d.line((x, 1370, x, 1600), fill=(46, 84, 116, 255), width=10)
+        d.ellipse((40, 1290, 310, 1400), fill=(200, 196, 186, 255))                                       # clothes heaped in it
+        for kx in (520, 700):
+            d.rounded_rectangle((kx, 1420, kx + 150, 1650), 60, fill=(84, 86, 92, 255))                   # my knees (grey hoodie / sweats)
+    shapes(img, tab, blur=1.2)
+    add_layer(img, lambda d: d.line((60, 1046, 840, 1046), fill=(230, 245, 235), width=6), 0.25 * lamp, blur=4)
+    add_layer(img, lambda d: [d.arc((kx, 1420, kx + 150, 1560), 220, 320, fill=(220, 235, 230)) for kx in (520, 700)], 0.18 * lamp, blur=3)
+
+def sc_laundromat(P, t):
+    """Reel 88 Dryer Six: Mom folding at the laundromat, the dryer wall behind her (see block comment above)."""
+    C = _ld_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    fl = P.get("flick", 0.0)
+    flk = 1.0 - fl * (0.55 if (math.sin(t * 37) * math.sin(t * 11.3) > 0.35) else 0.0)
+    lamp = P.get("lamp", 1.0) * flk
+    img = C["s"].copy()
+    img *= (0.55 + 0.45 * lamp) * 0.85
+    add_layer(img, lambda d: d.rectangle((196, 112, 704, 138), fill=(235, 255, 245)), 0.9 * lamp, blur=2)   # the tube
+    glow(img, 450, 130, 260, (190, 230, 215), 0.22 * lamp, sy=0.35); glow(img, 450, 300, 520, (150, 190, 180), 0.08 * lamp, sy=0.8)
+    _ld_dryers(img, P, t, tl, lamp)
+    _ld_mom(img, P, t, tl, lamp)
+    _ld_table(img, P, t, tl, lamp)
+    particles(img, t, "dust", 40, (0, 160, 900, 1300), seed=88, col=(230, 235, 220), s=0.25)        # lint in the air
+    fog(img, t, 0.04, col=(150, 170, 160), speed=6)
+    img *= C["v"] * 0.95
+    return img
+
+SCENES["laundromat"] = sc_laundromat

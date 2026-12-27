@@ -273,3 +273,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Whistle Back P1 (#85, rendered): 08:29 run. 2. Hold Your Breath P1 (#86, rendered): 11:29 run.
 3. Twenty Strokes P1 (#87, PREPPED: Dad rows us home across the lake counting strokes, stops at nineteen, oars up but the boat keeps moving; new `rowboat` scene + `lake` bed + oar sfx; hook "other" 77.8): render after Whistle Back posts -> 14:29 run. Vote TURN AROUND / GRAB THE OARS.
 4. Still On? P9 finale when the P8 vote shows. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.
+
+### 2026-12-27 12:40 UTC re-plan
+1. Still On? P9 (#73, rendered, TURN AROUND; KNOCK branch prepped): 14:29 run. 2. Twenty Strokes P1 (#87, rendered): 17:29 run.
+3. Dryer Six P1 (#88, PREPPED: Mom's knock-for-luck at the laundromat, dryer six knocks back + a grey hand in my pajamas; new `laundromat` scene + bed + dryer_knock2; hook dont-other 94.8; hearcheck 100%): polish stills at 13:29, render after Still On? P9 posts -> 20:29 run. Vote KNOCK BACK / GRAB MOM.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story. Hold Your Breath P1 opened x1.20 at 1 h: watch for a Part 2.
