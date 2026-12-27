@@ -1423,3 +1423,8 @@ crossing = darkest) drawn on a small RGBA tile and pasted through a chord mask (
 cap edge. Tried first: thin lines (read like a grate at hook zoom) and small filled squares tested inside the ellipse (read like a
 pixel-mosaic censor blur). Reuse the mask-paste trick for any patterned cloth on a curved shape. SM_KEEP narrowed to 660 px wide: a
 keep box wider than CW/zoom (900/1.36 = 662) triggers KEEP WARN and caps the hook zoom below the 1.3+ rule.
+
+## run.py length note (2026-12-27 17:29 run)
+run.py now adds an advisory LINT line when the estimated length (narration + end card) is over 33 s (LEN_MAX env overrides):
+board.py's 24 h+ buckets (n=63) show <=33 s Reels at ~254 views / 38% hold vs ~193 v / 32% at 34-40 s and ~155 v / 31% over 40 s,
+and the top 3 run 30 s vs 35 s for the bottom 3. It names the longest spoken line so the trim is obvious. Not a STOP.

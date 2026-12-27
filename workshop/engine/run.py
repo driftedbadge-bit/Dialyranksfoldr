@@ -146,6 +146,14 @@ for S in STORIES:
         # 2026-12-27 10:29: name the words per setup shot, so the fix (trim the longest line) is obvious; SETUP=1 prints it always
         if _sw > 18: lint.append("setup is %d words (~%.1f s) before the first turn (%s); LEAKY Reels lose people at 3-8 s, aim <= 18" % (_sw, _sw / 2.9, ", ".join(_per)))
         elif os.environ.get("SETUP"): print("  setup %d words (%s) OK" % (_sw, ", ".join(_per)))
+    # 2026-12-27 17:29 UTC: length note. board.py (24 h+, n=63): <=33 s Reels average 254 views / 38% hold vs 193 v / 32% at
+    # 34-40 s and 155 v / 31% over 40 s; the top 3 run 30 s vs 35 s for the bottom 3. Advisory only (the task allows 35-45 s
+    # of narration); name the longest spoken line so the trim is obvious. LEN_MAX overrides the 33 s line.
+    _lmax = float(os.environ.get("LEN_MAX", "33"))
+    if est > _lmax:
+        _ln = max(((len((sh.get("text") or sh.get("say") or sh.get("hook") or "").split()), _k) for _k, sh in enumerate(sh_)), default=(0, 0))
+        lint.append("est %.1f s > %.0f s: <=33 s Reels hold ~38%% vs ~32%% at 34-40 s (board.py); longest line = shot %d (%d words)"
+                    % (est, _lmax, _ln[1], _ln[0]))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
