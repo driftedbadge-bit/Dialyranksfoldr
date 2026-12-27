@@ -13541,14 +13541,35 @@ def _ld_dryers(img, P, t, tl, lamp):
                 g, dk = (112, 120, 122, 255), (44, 48, 52, 255)
                 d.ellipse((cx - 38 * pr - 6, cy - 6, cx + 38 * pr + 6, cy + 74), fill=dk)
                 d.ellipse((cx - 38 * pr, cy, cx + 38 * pr, cy + 68), fill=g)                                 # palm flat on the glass
-                for f_, (fx, fy, L) in enumerate(((-30, 4, 70), (-10, -2, 86), (10, -2, 90), (30, 4, 76))):
-                    a = math.radians(-100 + f_ * 14)
-                    x0, y0 = cx + fx * pr, cy + fy + 4; x1, y1 = x0 + L * math.cos(a) * 0.5, y0 + L * math.sin(a)
-                    d.line((x0, y0, x1, y1), fill=dk, width=24); d.line((x0, y0, x1, y1), fill=g, width=18)
-                    d.ellipse((x1 - 10, y1 - 10, x1 + 10, y1 + 10), fill=(160, 166, 166, 255))          # pressed (pale) fingertips
-                d.line((cx + 36 * pr, cy + 40, cx + 74, cy + 6), fill=dk, width=24); d.line((cx + 36 * pr, cy + 40, cx + 74, cy + 6), fill=g, width=18)   # thumb
+                def finger(p0, ang, L, w0, w1, bend):
+                    # r3: one smooth tapered shape (outline polygon + round joints), slight curl; no hard segment breaks
+                    pts = [p0]; a_ = ang
+                    for j in range(6):
+                        a_ += bend; px, py = pts[-1]; pts.append((px + L / 6 * math.cos(a_) * 0.62, py + L / 6 * math.sin(a_)))
+                    for j in range(6):
+                        w = w0 + (w1 - w0) * j / 5
+                        d.line((pts[j], pts[j + 1]), fill=dk, width=int(w + 6)); 
+                        d.ellipse((pts[j + 1][0] - (w + 6) / 2, pts[j + 1][1] - (w + 6) / 2, pts[j + 1][0] + (w + 6) / 2, pts[j + 1][1] + (w + 6) / 2), fill=dk)
+                    for j in range(6):
+                        w = w0 + (w1 - w0) * j / 5
+                        d.line((pts[j], pts[j + 1]), fill=g, width=int(w))
+                        d.ellipse((pts[j + 1][0] - w / 2, pts[j + 1][1] - w / 2, pts[j + 1][0] + w / 2, pts[j + 1][1] + w / 2), fill=g)
+                    for j in (2, 4):                                                                        # knuckle creases
+                        x_, y_ = pts[j]; d.arc((x_ - 7, y_ - 3, x_ + 7, y_ + 5), 200, 340, fill=dk, width=2)
+                    x1, y1 = pts[-1]
+                    d.ellipse((x1 - w1 / 2 + 1, y1 - w1 / 2 - 1, x1 + w1 / 2 - 1, y1 + w1 / 2 - 1), fill=(166, 172, 172, 255))   # pressed (pale) pad
+                    d.chord((x1 - w1 / 2 + 2, y1 - w1 / 2 - 2, x1 + w1 / 2 - 2, y1 + 2), 180, 360, fill=(50, 48, 42, 255))   # dark nail cap
+                for f_, (fx, fy, L) in enumerate(((-30, 4, 78), (-10, -2, 92), (10, -2, 96), (30, 4, 82))):
+                    finger((cx + fx * pr, cy + fy + 6), math.radians(-102 + f_ * 13), L, 17, 10, math.radians(1.2 * (1 if f_ > 1 else -1)))
+                finger((cx + 34 * pr, cy + 40), math.radians(-36), 62, 18, 12, math.radians(-3))         # thumb
             _ld_clip(img, hand, cx, cy, LD_R, hd, blur=1.2)
             glow(img, cx, cy + 20, 60, (200, 210, 220), 0.10 * hd)
+            # r2 (13:29 run): a breath-fog patch on the glass where its mouth would be (above the fingertips), swelling + fading on a
+            # slow 2.4 s clock: something alive inside, and it matches the first comment ("the glass keeps fogging").
+            bph = (tl / 2.4) % 1.0; ba = (math.sin(bph / 0.4 * math.pi) if bph < 0.4 else max(0.0, 1 - (bph - 0.4) / 0.6) * 0.3)
+            fa = hd * (0.35 + 0.65 * ba)
+            _ld_clip(img, lambda d, cx=cx, cy=cy: d.ellipse((cx - 80, cy - 130, cx + 80, cy - 30), fill=(176, 184, 190, 255)), cx, cy, LD_R, 0.75 * fa, blur=12)
+            _ld_clip(img, lambda d, cx=cx, cy=cy: d.ellipse((cx - 58, cy - 120, cx + 58, cy - 38), outline=(205, 212, 220, 255), width=4), cx, cy, LD_R, 0.40 * fa, blur=4)
         add_layer(img, lambda d, cx=cx, cy=cy: d.arc((cx - LD_R + 12, cy - LD_R + 12, cx + LD_R - 12, cy + LD_R - 12), 200, 250, fill=(230, 240, 235)), 0.55 * lamp, blur=2)   # tube reflection on the glass
         if six and kn > 0.05:
             add_layer(img, lambda d, cx=cx, cy=cy: d.ellipse((cx - LD_R - 22, cy - LD_R - 22, cx + LD_R + 22, cy + LD_R + 22), outline=(255, 220, 180), width=3), 0.25 * kn, blur=3)
@@ -13573,8 +13594,22 @@ def _ld_mom(img, P, t, tl, lamp):
             d.ellipse((hnd[0] - 20, hnd[1] - 18, hnd[0] + 20, hnd[1] + 18), fill=sk)
         if mk < 0.5:                                                                                      # the towel between her hands
             hang = 110 * (1 - tog) * (0.4 + 0.6 * lift)
-            d.polygon([L, R, (R[0] + 6, R[1] + hang), (L[0] - 6, L[1] + hang)], fill=(176, 168, 152, 255))
-            d.line((L[0] - 6, L[1] + hang - 12, R[0] + 6, R[1] + hang - 12), fill=(200, 120, 110, 255), width=6)   # towel stripe
+            # r2 (13:29 run): a cloth, not a slab: the top edge sags between her hands, the hem bows and swings a little on the fold
+            # clock, and the near corner flips up as she lifts (so it reads as a towel at phone size).
+            sag = 26 * (1 - tog) + 10; sw = 10 * math.sin(tl * 2.4)
+            N = 9; top = []; bot = []
+            for i in range(N + 1):
+                u = i / N; x = L[0] + (R[0] - L[0]) * u; y = L[1] + (R[1] - L[1]) * u
+                top.append((x, y + sag * 4 * u * (1 - u)))
+                bot.append((x - 6 + 12 * u + sw * 4 * u * (1 - u), y + hang + (sag + 14) * 4 * u * (1 - u)))
+            d.polygon(top + bot[::-1], fill=(176, 168, 152, 255))
+            for i in range(1, N, 2):                                                                      # soft vertical fold shadows
+                d.line((top[i], bot[i]), fill=(150, 142, 128, 255), width=5)
+            st = [(bx, by - 14) for bx, by in bot]
+            d.line(st, fill=(200, 120, 110, 255), width=6, joint="curve")                                  # towel stripe follows the hem
+            fl = 0.4 + 0.6 * lift                                                                         # near corner flips up
+            cx_, cy_ = bot[0]
+            d.polygon([(cx_, cy_), (cx_ + 34, cy_ - 4), (cx_ + 16 - 6 * fl, cy_ - 30 * fl)], fill=(206, 198, 182, 255))
         d.ellipse((hx - r - 4, hy - r * 1.12 - 4, hx + r + 4, hy + r * 1.12 + 4), fill=(46, 30, 24, 255))  # hair
         d.ellipse((hx - 40, hy - r * 1.12 - 58, hx + 40, hy - r * 1.12 + 16), fill=(46, 30, 24, 255))     # bun
         d.ellipse((hx - r + 8, hy - r * 1.0 + 20, hx + r - 8, hy + r * 1.12), fill=sk)
