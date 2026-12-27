@@ -1403,3 +1403,16 @@ line directly above its first-comment line in score.md.
 Also (same run): ffmpeg's `alimiter` has `level=true` by default = automatic make-up gain, so "-1 dB + alimiter" on Dryer Six raised the
 true peak (-0.5 -> -0.3 dBFS, -15.3 -> -14.8 LUFS). For a peak trim always write `volume=-1.5dB,alimiter=limit=0.79:level=disabled`
 (Dryer Six: -16.4 LUFS / true peak -2.1 dBFS).
+
+## snowmobile scene + snowmobile bed (2026-12-27 15:29 run, Reel 89 Hold Tight)
+noir `snowmobile` (sc_snowmobile): hood-mounted camera looking BACK at Grandpa driving (red buffalo-check cap with ear flaps, canvas
+coat, white beard, leather gloves on the bars) and me over his right shoulder (blue beanie, red mittens locked round his waist, navy
+sleeves at his flanks). Lake streaks + the pressure crack stream AWAY from camera toward the treeline; the crack passes under us on
+SM_CRACK 2.4 s (shot-local 0.10 s) = bump + Grandpa's shout; my squeeze at 0.35 / 0.75 s = sound `squeeze2`; the grey arm squeezes on
+0.30 / 0.62 every 1.2 s = `shoulder_sq`. Params speed, shout, sq, grey (thin grey body behind me + forearm over my shoulder with curled
+fingers + a second arm low), peek (grey face rises behind my head, pinprick eyes, mouth at my ear, breath puffs), fake (Grandpa's skin
+greys, dark sockets with pinpricks, too-wide smile), lamp (headlight bounce = warm uplight on both faces). Render ~0.15 s/frame.
+sound `snowmobile` bed: two-stroke ~95 Hz via 190-600 Hz harmonics (LP 700), 12 Hz track clatter on a 150-500 Hz band, low wind + gust
+band, quiet spray band, CC0 impactSoft_heavy -6 st thunk on the crack clock. 12 s test: peak -11.3 / RMS -23.2 dBFS, phone RMS -28.4,
+clipping 0, spectrogram fades above ~2 kHz (no hiss block). SCENE_AMB snowmobile -> snowmobile (laundromat entry added too).
+Known next fix: the plaid cap still reads a little like a grate at hook zoom; try filled check blocks.

@@ -2959,24 +2959,24 @@ STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PA
 # (the voice I trust comes from BEHIND me, so the man I'm holding isn't Grandpa). Ritual: at every pressure crack Grandpa yells "hold
 # tight" and I squeeze twice. Hook dont-other 85.6 (alts 85.6 / 79.4 only-knows / 37.8). Vote LET GO / HOLD TIGHT.
 # Not in STORIES yet: run with ALT=SNOWMO once noir.sc_snowmobile + sound `snowmobile` exist.
-SM_KEEP = (220, 420, 820, 1300)    # Grandpa's face + me over his shoulder + the grey arm over mine
+SM_KEEP = (120, 420, 820, 1300)    # Grandpa's face + me over his shoulder + the grey arm over mine
 SNOWMO = dict(
     slug="89-hold-tight", part=1, style="noir", title="Hold Tight", series="HOLD TIGHT, PART 1", amb="snowmobile", amb_map=True, end=3.0,
     choice=(("LET GO", "go"), ("HOLD TIGHT", "hold")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment let go, or hold tight. Follow for Part 2.",
     shots=[
         dict(scene="snowmobile", hook="Don't let go. Grandpa's driving, but his voice is behind you.", card="HIS VOICE IS BEHIND ME.",
-             card_y=1300, cam=[1.3, 1.36, 0.5, 0.42], keep=SM_KEEP, sfx=["squeeze2"], p=dict(grey=1, peek=1, sq=1, speed=1)),
+             card_y=1300, cam=[1.3, 1.36, 0.44, 0.42], keep=SM_KEEP, sfx=["squeeze2"], p=dict(grey=1, peek=1, sq=1, speed=1)),
         dict(scene="snowmobile", text="Grandpa drives us home over the ice.", cam=[1.0, 1.08, 0.5, 0.45], p=dict(speed=1)),
         dict(scene="snowmobile", text="At every crack he yells hold tight... and I squeeze twice.", cam=[1.6, 1.7, 0.4, 0.42], sfx=["squeeze2"],
              p=dict(speed=1, shout=[0.0, 1.0], sq=1)),
-        dict(scene="snowmobile", text="Tonight, I squeezed...", cam=[2.0, 2.1, 0.36, 0.55], sfx=["squeeze2"], p=dict(speed=1, sq=1)),
+        dict(scene="snowmobile", text="Tonight, I squeezed...", cam=[2.0, 2.1, 0.36, 0.6], sfx=["squeeze2"], p=dict(speed=1, sq=1)),
         dict(scene="snowmobile", text="and two arms squeezed me back. From behind.", cam=[1.8, 1.95, 0.32, 0.45], sfx=["shoulder_sq"],
              p=dict(speed=1, sq=1, grey=[0.0, 1.0])),
         dict(scene="snowmobile", text="Then, right in my ear... hold tight.", cam=[2.3, 2.5, 0.3, 0.4], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(speed=1, grey=1, peek=[0.0, 1.0])),
-        dict(scene="snowmobile", text="It was Grandpa's voice.", cam=[2.9, 3.0, 0.36, 0.33], p=dict(speed=1, grey=1, peek=1)),
-        dict(scene="snowmobile", text="So who am I holding?", cam=[2.2, 2.35, 0.55, 0.36], p=dict(speed=1, grey=1, peek=1, fake=[0.0, 1.0])),
-        dict(scene="snowmobile", text="Do I let go... or hold tight?", cam=[1.3, 1.36, 0.5, 0.42], keep=SM_KEEP, fx=["red"], sfx=["squeeze2"],
+        dict(scene="snowmobile", text="It was Grandpa's voice.", cam=[2.7, 2.8, 0.28, 0.36], p=dict(speed=1, grey=1, peek=1)),
+        dict(scene="snowmobile", text="So who am I holding?", cam=[2.2, 2.35, 0.52, 0.38], p=dict(speed=1, grey=1, peek=1, fake=[0.0, 1.0])),
+        dict(scene="snowmobile", text="Do I let go... or hold tight?", cam=[1.3, 1.36, 0.44, 0.42], keep=SM_KEEP, fx=["red"], sfx=["squeeze2"],
              p=dict(speed=1, grey=1, peek=1, sq=1, fake=1), hold=0.4),
     ])

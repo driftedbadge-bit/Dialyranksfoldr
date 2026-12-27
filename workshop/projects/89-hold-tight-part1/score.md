@@ -39,6 +39,8 @@ First comment (fccheck 84.5 PASS): "Weird part? Four cracks since, and every tim
 YouTube title: "Don't let go. Grandpa's driving, but his voice is behind you #shorts"
 
 ## TODO
-- Build noir.sc_snowmobile (params speed, shout, sq, grey, peek, fake) + SCENE_AMB "snowmobile" + sound bed `snowmobile`.
-- Stills -> hookframe -> animcheck; then move SNOWMO into STORIES. Render the day after (Dec 28) per the 2x spin-off rule.
+- DONE 15:29: noir.sc_snowmobile + SCENE_AMB + sound bed `snowmobile`; stills r1 -> r2 (cams retuned to the real head positions:
+  hook/loop cx 0.44 so the grey face is in frame, mittens cy 0.6, ear shot cx 0.28, Grandpa push cy 0.38; beard bounce 0.14 -> 0.08);
+  hookframe card 0.10 / below 0.86 / loop 0.102 OK; animcheck shots 0/2/4 swing 1%, max step 0.0014 OK.
+- Next: plaid cap as filled check blocks (reads a bit like a grate); then move SNOWMO into STORIES. Render the day after (Dec 28) per the 2x spin-off rule.
 directed: yes (score)

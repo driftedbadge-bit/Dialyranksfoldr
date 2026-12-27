@@ -13658,3 +13658,256 @@ def sc_laundromat(P, t):
     return img
 
 SCENES["laundromat"] = sc_laundromat
+
+# ------------------------------------------------------------------ snowmobile (2026-12-27 15:29 run, Reel 89 "Hold Tight")
+# Grandpa's snowmobile crossing the frozen lake home at night, seen from a camera on the hood looking BACK at the riders: Grandpa
+# (centre, red-check cap with ear flaps, canvas coat, white beard) driving toward camera, me riding behind him, my head over his RIGHT
+# shoulder (screen-left), my red mittens locked around his waist. The lake streams AWAY from camera to a black treeline under stars.
+# Our ritual: at every pressure crack he yells hold tight and I squeeze his coat twice.
+# ONE motivated source: the headlight's bounce off the ice ahead of the sled (behind camera) = warm-white uplight on both faces from
+# below-front; the rest is cold moonless blue. Small red tail-light spill on the spray behind us.
+# Params: speed 0..1 (ice streaks / spray / engine jitter), shout 0..1 (Grandpa's mouth open on the crack clock), sq 0..1 (my mittens
+# squeeze twice at shot-local 0.35 / 0.75 s = sound `squeeze2`), grey 0..1 (a long grey arm slides in around me from behind and
+# squeezes on 0.30 / 0.62 s every 1.2 s = sound `shoulder_sq`), peek 0..1 (a grey face rises behind my head, mouth at my ear),
+# fake 0..1 (Grandpa's face turns wrong: grey skin, pinprick eyes, too-wide smile; his head never moves), lamp (bounce level).
+SM_HOR = 735
+SM_CRACK = 2.4                       # crack clock (shot-local s); the crack passes under us at SM_CRACK_AT, bump + shout
+SM_CRACK_AT = 0.10
+SM_GP = (470, 600, 100)               # Grandpa's head centre x, y, radius
+SM_ME = (292, 592, 66)               # my head (over his right shoulder = screen-left)
+SM_KID = (190, 548, 66)              # the grey face behind me
+_SM_CACHE = {}
+
+def _sm_static():
+    if "s" in _SM_CACHE: return _SM_CACHE
+    rng = np.random.default_rng(8989)
+    img = canvas((3, 5, 14), (20, 26, 46))
+    sky = np.linspace(0, 1, SM_HOR, dtype=np.float32)[:, None, None]
+    img[:SM_HOR] = (np.array((3, 5, 14), np.float32) + (np.array((24, 32, 58), np.float32) - np.array((3, 5, 14), np.float32)) * sky) / 255
+    for i in range(90):
+        glow(img, rng.uniform(0, CW), rng.uniform(0, SM_HOR - 120), rng.uniform(0.7, 1.5), (210, 220, 255), rng.uniform(0.12, 0.45))
+    def trees(d):                                                                                                    # far black treeline
+        for x in range(-20, CW + 40, 26):
+            h = 30 + 26 * math.sin(x * 0.043) + 14 * math.sin(x * 0.19 + 1)
+            d.polygon([(x - 18, SM_HOR + 2), (x, SM_HOR - h), (x + 18, SM_HOR + 2)], fill=(5, 7, 13, 255))
+    shapes(img, trees, blur=1.0)
+    g = np.linspace(0, 1, CH - SM_HOR, dtype=np.float32)[:, None, None]                                             # snow-dusted ice
+    img[SM_HOR:] = (np.array((30, 38, 60), np.float32) + (np.array((62, 74, 104), np.float32) - np.array((30, 38, 60), np.float32)) * g) / 255
+    _SM_CACHE["s"] = img
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _SM_CACHE["v"] = np.clip(1.25 - (((xx - 440) / 700) ** 2 + ((yy - 760) / 1000) ** 2), 0.28, 1)[..., None]
+    return _SM_CACHE
+
+def _sm_bump(tl):
+    c = (tl - SM_CRACK_AT) % SM_CRACK
+    return -14 * math.exp(-(c / 0.07) ** 2) + 6 * math.exp(-((c - 0.16) / 0.08) ** 2)
+
+def _sm_ice(img, P, t, tl):
+    """Snow streaks + the pressure crack streaming AWAY from camera toward the horizon (z: 1 near .. 0 far)."""
+    sp = P.get("speed", 1.0)
+    def streaks(d):
+        for k in range(34):
+            u = (k / 34 + tl * sp / 1.6) % 1.0; z = (1 - u) ** 2.4
+            y = SM_HOR + 4 + (CH - SM_HOR) * z
+            for j in range(4):
+                x0 = (j * 251 + k * 113) % (CW + 300) - 150
+                x = 450 + (x0 - 450) * (0.25 + 0.75 * z)
+                L = 6 + 90 * z
+                d.line((x, y, x + 0.3 * (x - 450) * z * 0.2, y + L), fill=(120, 136, 176), width=max(1, int(1 + 5 * z)))
+    add_layer(img, streaks, 0.12, blur=1.6)
+    c = (tl - SM_CRACK_AT) % SM_CRACK                                                                                # the crack: born under us, recedes
+    u = min(1.0, c / (SM_CRACK * 0.8)); z = (1 - u) ** 2.4
+    y = SM_HOR + 6 + (CH - SM_HOR) * z * 0.9
+    if u < 0.98:
+        def crack(d):
+            pts = []; n = 14
+            for i in range(n + 1):
+                x = -40 + (CW + 80) * i / n
+                pts.append((450 + (x - 450) * (0.3 + 0.7 * z), y + (10 + 30 * z) * math.sin(i * 2.7 + 1.3) * (0.4 + 0.6 * z)))
+            d.line(pts, fill=(8, 12, 22, 255), width=max(2, int(2 + 7 * z)), joint="curve")
+            for i in range(2, n, 4):                                                                                  # side branches
+                x, yy = pts[i]; d.line((x, yy, x + 30 * z + 8, yy - 20 * z - 4), fill=(8, 12, 22, 255), width=max(1, int(1 + 4 * z)))
+        shapes(img, crack, alpha=0.85, blur=1.0 + 1.5 * z)
+        add_layer(img, lambda d: d.line((0, y - 3 - 6 * z, CW, y - 3 - 6 * z), fill=(150, 170, 220)), 0.10 * (1 - u), blur=4)   # glint along the edge
+
+def _sm_spray(img, P, t, tl):
+    """Snow roost thrown up behind the track on both sides of us, red tail-light spill on it."""
+    sp = P.get("speed", 1.0)
+    if sp < 0.05: return
+    rng = np.random.default_rng(31)
+    for i in range(46):
+        s_ = -1 if i % 2 else 1
+        ph = (rng.random() + tl * rng.uniform(0.9, 1.5) * sp) % 1.0
+        x = 450 + s_ * (240 + 260 * ph + rng.uniform(-30, 30)); y = 1060 - 330 * ph + 140 * ph * ph + rng.uniform(-20, 20)
+        glow(img, x, y, 3 + 9 * ph, (190, 200, 228), 0.5 * (1 - ph) * sp)
+    for s_ in (-1, 1):
+        glow(img, 450 + s_ * 300, 1000, 120, (255, 40, 30), 0.05 * sp, sy=0.6)
+        glow(img, 450 + s_ * 330, 940, 260, (150, 165, 200), 0.05 * sp, sy=0.5)
+
+def _sm_face(d, x, y, r, sk, col_eye, look=0.0, wide=0.0):
+    for s in (-1, 1):
+        ex = x + s * r * 0.36; ey = y - r * 0.05; wo = 0.15 + 0.07 * wide
+        d.ellipse((ex - r * 0.18, ey - r * wo, ex + r * 0.18, ey + r * wo), fill=(232, 228, 220, 255))
+        px = ex + look * r * 0.08
+        d.ellipse((px - r * 0.08, ey - r * 0.09, px + r * 0.08, ey + r * 0.09), fill=col_eye)
+
+def _sm_me(img, P, t, tl, b, lamp):
+    x, y, r = SM_ME; y += b * 0.8
+    jit = 1.5 * math.sin(tl * 61) * P.get("speed", 1.0)
+    def me(d):
+        d.rounded_rectangle((x - 95, y + 40, x + 70, y + 260), 50, fill=(34, 52, 96, 255))                          # my navy jacket (mostly behind him)
+        d.ellipse((x - r, y - r * 1.05 + jit, x + r, y + r * 1.05 + jit), fill=(200, 158, 134, 255))
+        d.chord((x - r - 6, y - r * 1.45 + jit, x + r + 6, y - r * 0.05 + jit), 180, 360, fill=(70, 120, 170, 255))     # blue knit beanie
+        d.rectangle((x - r - 6, y - r * 0.5 + jit, x + r + 6, y - r * 0.25 + jit), fill=(52, 96, 140, 255))
+        d.ellipse((x - 20, y - r * 1.55 + jit, x + 20, y - r * 1.15 + jit), fill=(220, 226, 236, 255))                 # pompom
+        _sm_face(d, x, y + jit, r, None, (24, 20, 20, 255), look=0.6 + 0.4 * eio_(P.get("peek", 0.0)) * -2, wide=0.4 + 0.6 * eio_(P.get("grey", 0.0)))
+        d.ellipse((x - r * 0.12, y + r * 0.42 + jit, x + r * 0.12, y + r * 0.62 + jit), fill=(80, 36, 36, 255))       # small open mouth
+    shapes(img, me, blur=1.3)
+    glow(img, x + 10, y + r * 0.9, 70, (255, 226, 190), 0.12 * lamp, sy=0.8)                                           # bounce on my chin
+    add_layer(img, lambda d: d.arc((x - r, y - r * 1.05, x + r, y + r * 1.05), 30, 150, fill=(255, 220, 180)), 0.32 * lamp, blur=3)
+
+def _sm_grey_face(img, P, t, tl, b):
+    pk = eio_(P.get("peek", 0.0))
+    if pk < 0.02: return
+    x, y, r = SM_KID; y += 150 * (1 - pk) + b * 0.8
+    sk, dk = (118, 126, 128, 255), (18, 22, 26, 255)
+    def gf(d):
+        d.ellipse((x - r * 0.95, y - r * 1.2, x + r * 0.95, y + r * 1.15), fill=sk)                                   # long narrow head
+        for s in (-1, 1):
+            ex = x + s * r * 0.34; ey = y - r * 0.12
+            d.ellipse((ex - r * 0.2, ey - r * 0.16, ex + r * 0.2, ey + r * 0.16), fill=dk)                            # dark sockets
+        d.arc((x - r * 0.15, y + r * 0.15, x + r * 0.95, y + r * 0.75), 10, 120, fill=dk, width=6)                    # mouth at my ear
+    shapes(img, gf, alpha=pk, blur=1.6)
+    for s in (-1, 1): glow(img, x + s * r * 0.34 + 4, y - r * 0.12, 3.2, (235, 240, 245), 0.95 * pk)                   # pale pinprick eyes
+    br = (tl * 0.9) % 1.0                                                                                             # its breath fogging past my cheek
+    if br < 0.5: glow(img, x + r * 0.9 + 40 * br, y + r * 0.4, 14 + 26 * br, (196, 206, 230), 0.10 * pk * math.sin(br / 0.5 * math.pi))
+
+def _sm_grey_arm(img, P, t, tl, b):
+    g = eio_(P.get("grey", 0.0))
+    if g < 0.02: return
+    c = tl % 1.2; pul = max(math.exp(-((c - tp) / 0.07) ** 2) for tp in (0.30, 0.62))
+    grey, dk = (108, 118, 120, 255), (20, 24, 28, 255)
+    ox = -230 * (1 - g); oy = 40 * (1 - g); bb = b * 0.8
+    def arm(d):
+        d.rounded_rectangle((96 + ox, 650 + oy + bb, 226 + ox, 940 + bb), 54, fill=(40, 44, 48, 255))              # its thin body pressed behind me
+        a = ((150 + ox, 760 + oy + bb), (215 + ox, 690 + oy + bb), (300 + ox, 690 + oy + bb + 4 * pul))                 # forearm across my chest
+        d.line(a, fill=dk, width=74, joint="curve"); d.line(a, fill=grey, width=60, joint="curve")
+        hx, hy = 330 + ox, 702 + oy + bb + 4 * pul
+        d.ellipse((hx - 42, hy - 32, hx + 42, hy + 34), fill=grey)
+        for j in range(4):                                                                                            # long fingers curled over my shoulder
+            x0 = hx + 18 + j * 6; y0 = hy - 24 + j * 16
+            fp = [(x0, y0)]
+            for k in range(1, 6):
+                ang = -0.2 + k * (0.32 + 0.08 * pul)
+                px, py = fp[-1]; fp.append((px + 22 * math.cos(ang), py + 22 * math.sin(ang)))
+            d.line(fp, fill=dk, width=22, joint="curve"); d.line(fp, fill=grey, width=15, joint="curve")
+            tx, ty = fp[-1]; d.ellipse((tx - 7, ty - 7, tx + 7, ty + 7), fill=(44, 48, 46, 255))
+        a2 = ((150 + ox, 960 + bb), (230 + ox, 925 + bb), (300 + ox, 905 + bb))                                  # the second arm low, around my waist
+        d.line(a2, fill=dk, width=62, joint="curve"); d.line(a2, fill=grey, width=50, joint="curve")
+    shapes(img, arm, alpha=g, blur=1.3)
+    add_layer(img, lambda d: d.line(((150 + ox, 748 + oy + bb), (215 + ox, 676 + oy + bb), (300 + ox, 676 + oy + bb)), fill=(255, 220, 180), width=4, joint="curve"), 0.22 * g, blur=3)
+
+def _sm_grandpa(img, P, t, tl, b, lamp):
+    x, y, r = SM_GP; y += b
+    fk = eio_(P.get("fake", 0.0))
+    c = (tl - SM_CRACK_AT) % SM_CRACK
+    sh = P.get("shout", 0.0) * (math.exp(-((c - 0.18) / 0.16) ** 2))
+    if fk > 0.5: sh = 0.0
+    sk = tuple(int(a + (bb_ - a) * fk) for a, bb_ in zip((196, 150, 124), (118, 126, 128))) + (255,)
+    coat, coat_d = (150, 118, 74, 255), (98, 74, 44, 255)                                                          # canvas coat
+    sq = P.get("sq", 0.0) * max(math.exp(-((tl - tp) / 0.08) ** 2) for tp in (0.35, 0.75))
+    def body(d):
+        d.rounded_rectangle((300, 720 + b, 640, 1240 + b), 90, fill=coat)                                            # torso + shoulders
+        d.polygon([(400, 700 + b), (540, 700 + b), (510, 790 + b), (430, 790 + b)], fill=(120, 60, 40, 255))          # corduroy collar
+        for s, gx in ((-1, 245), (1, 695)):                                                                           # arms out to the bars
+            sh_ = (470 + s * 150, 790 + b); el = (470 + s * 205, 960 + b); gp = (gx, 1125)
+            d.line((sh_, el, gp), fill=coat_d, width=74, joint="curve"); d.line((sh_, el, gp), fill=coat, width=62, joint="curve")
+        d.ellipse((x - r - 6, y - r * 1.1 - 6, x + r + 6, y + r * 1.1 + 6), fill=(30, 24, 22, 255))
+        d.ellipse((x - r, y - r * 1.1, x + r, y + r * 1.1), fill=sk)
+        for s in (-1, 1):                                                                                            # ear flaps
+            d.rounded_rectangle((x + s * r * 0.82 - 26, y - r * 0.5, x + s * r * 0.82 + 26, y + r * 0.55), 18, fill=(150, 30, 30, 255))
+        d.chord((x - r - 8, y - r * 1.42, x + r + 8, y - r * 0.2), 180, 360, fill=(160, 32, 32, 255))                # red-check cap
+        for k in range(-3, 4):                                                                                       # buffalo check, low contrast
+            d.line((x + k * r * 0.28, y - r * 1.3, x + k * r * 0.28, y - r * 0.3), fill=(96, 20, 22, 255), width=int(r * 0.1))
+        for yy_ in (0.62, 0.95):
+            d.line((x - r - 6, y - r * yy_, x + r + 6, y - r * yy_), fill=(96, 20, 22, 255), width=int(r * 0.1))
+        d.rounded_rectangle((x - r * 0.9, y - r * 0.32, x + r * 0.9, y - r * 0.16), 6, fill=(100, 20, 20, 255))     # brim
+        bc = tuple(int(a + (bb_ - a) * fk) for a, bb_ in zip((224, 222, 214), (150, 156, 156))) + (255,)
+        d.chord((x - r * 0.88, y + r * 0.05, x + r * 0.88, y + r * 1.35), 0, 180, fill=bc)                            # white beard
+        d.ellipse((x - r * 0.5, y + r * 0.22, x + r * 0.5, y + r * 0.5), fill=bc)                                    # moustache
+        if fk < 0.5:
+            _sm_face(d, x, y, r, None, (26, 20, 18, 255), look=0.0, wide=0.2 * sh)
+            for s in (-1, 1):                                                                                        # bushy brows
+                d.line((x + s * r * 0.15, y - r * 0.3 - 6 * sh, x + s * r * 0.58, y - r * 0.26 - 2 * sh), fill=(214, 210, 200, 255), width=int(r * 0.13))
+            if sh > 0.08:
+                d.ellipse((x - r * 0.2, y + r * 0.45, x + r * 0.2, y + r * (0.55 + 0.4 * sh)), fill=(60, 22, 22, 255))
+            else:
+                d.line((x - r * 0.2, y + r * 0.52, x + r * 0.2, y + r * 0.52), fill=(110, 60, 56, 255), width=5)
+        else:
+            for s in (-1, 1):
+                ex = x + s * r * 0.36; ey = y - r * 0.05
+                d.ellipse((ex - r * 0.21, ey - r * 0.17, ex + r * 0.21, ey + r * 0.17), fill=(18, 22, 26, 255))      # dark sockets
+            d.arc((x - r * 0.72, y + r * 0.05, x + r * 0.72, y + r * 0.85), 15, 165, fill=(18, 22, 26, 255), width=9)   # too-wide smile
+    shapes(img, body, blur=1.3)
+    if fk > 0.5:
+        for s in (-1, 1): glow(img, x + s * r * 0.36, y - r * 0.05, 3.4, (235, 240, 245), (fk - 0.5) * 2)
+    def mitts(d):                                                                                                    # my red mittens locked round his waist
+        for s, mx in ((-1, 312), (1, 628)):
+            d.line(((mx + s * 36, 990 + b), (mx + s * 74, 984 + b)), fill=(30, 46, 86, 255), width=54)   # my navy sleeves
+        for s, mx in ((-1, 312), (1, 628)):
+            mx2 = mx - s * 10 * sq
+            d.rounded_rectangle((mx2 - 44, 950 + b - 6 * sq, mx2 + 44, 1030 + b + 6 * sq), 28, fill=(172, 34, 40, 255))
+            d.line((mx2 - 30, 975 + b, mx2 + 30, 975 + b), fill=(130, 24, 30, 255), width=4)
+        for s in (-1, 1):                                                                                            # coat bunched under the grip
+            d.arc((470 + s * 150 - 50, 940 + b, 470 + s * 150 + 50, 1040 + b), 200, 340, fill=(110, 84, 50, 255), width=5)
+    shapes(img, mitts, blur=1.2)
+    kf = lamp * (1 - 0.4 * fk)
+    glow(img, x, y + r * 0.9, 130, (255, 228, 190), 0.08 * kf, sy=0.9)                                              # headlight bounce up under the chin
+    add_layer(img, lambda d: d.arc((x - r, y - r * 1.1, x + r, y + r * 1.1), 25, 155, fill=(255, 226, 190)), 0.38 * kf, blur=3)
+    add_layer(img, lambda d: d.arc((300, 720 + b, 640, 1240 + b), 20, 160, fill=(255, 220, 180)), 0.16 * kf, blur=5)
+    br = (tl * 0.8 + 0.3) % 1.0
+    if br < 0.5: glow(img, x - 20 - 50 * br, y + r * 1.0 + 10 * br, 18 + 34 * br, (200, 208, 232), 0.09 * math.sin(br / 0.5 * math.pi))
+
+def _sm_sled(img, P, t, tl, lamp):
+    """Foreground on the hood: handlebars + Grandpa's leather gloves, gauge glow, windshield edge, the red cowl (all soft)."""
+    def fg(d):
+        d.polygon([(150, 1600), (210, 1150), (690, 1150), (750, 1600)], fill=(26, 26, 30, 255))                     # seat + tank under his lap
+        for kx in (300, 560):                                                                                        # his knees either side of the tank
+            d.rounded_rectangle((kx - 30, 1140, kx + 110, 1300), 50, fill=(52, 44, 34, 255))
+        d.line(((150, 1120), (300, 1105), (640, 1105), (790, 1120)), fill=(30, 30, 34, 255), width=26, joint="curve")   # bars
+        for gx in (245, 695):
+            d.rounded_rectangle((gx - 52, 1088, gx + 52, 1160), 30, fill=(70, 46, 30, 255))                          # brown leather gloves
+        d.polygon([(40, 1600), (110, 1380), (450, 1335), (790, 1380), (860, 1600)], fill=(78, 14, 18, 255))          # red cowl
+        d.line(((110, 1380), (450, 1335), (790, 1380)), fill=(150, 50, 50, 255), width=6, joint="curve")
+    shapes(img, fg, blur=3.0)
+    add_layer(img, lambda d: d.line(((120, 1190), (450, 1150), (780, 1190)), fill=(170, 190, 230), width=5, joint="curve"), 0.25, blur=2)   # windshield edge
+    glow(img, 450, 1300, 20, (120, 255, 190), 0.55 * lamp); glow(img, 450, 1300, 80, (90, 220, 170), 0.10 * lamp)   # gauge
+    glow(img, 450, 1560, 380, (255, 226, 180), 0.10 * lamp, sy=0.4)                                                  # headlight spill below frame
+
+def sc_snowmobile(P, t):
+    """Reel 89 Hold Tight: Grandpa's snowmobile across the frozen lake (see block comment above)."""
+    C = _sm_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    lamp = P.get("lamp", 1.0); sp = P.get("speed", 1.0)
+    img = C["s"].copy()
+    _sm_ice(img, P, t, tl)
+    _sm_spray(img, P, t, tl)
+    b = _sm_bump(tl) + 2.2 * math.sin(tl * 47) * sp + 4 * math.sin(tl * 1.1)                                          # crack bump + engine jitter + sway
+    _sm_grey_face(img, P, t, tl, b)
+    _sm_me(img, P, t, tl, b, lamp)
+    _sm_grey_arm(img, P, t, tl, b)
+    _sm_grandpa(img, P, t, tl, b, lamp)
+    _sm_sled(img, P, t, tl, lamp)
+    def flakes(d):                                                                                                    # flakes rushing past the camera
+        rng = np.random.default_rng(89)
+        for i in range(40):
+            ph = (rng.random() + tl * rng.uniform(0.8, 1.6) * (0.3 + sp)) % 1.0
+            x0 = rng.uniform(0, CW); y0 = rng.uniform(0, CH)
+            x = 450 + (x0 - 450) * (1 + 1.4 * ph); y = 700 + (y0 - 700) * (1 + 1.4 * ph)
+            L = 4 + 26 * ph
+            d.line((x, y, x + (x - 450) * 0.02 * L / 10, y + (y - 700) * 0.02 * L / 10), fill=(210, 218, 240), width=max(1, int(1 + 3 * ph)))
+    add_layer(img, flakes, 0.45, blur=1.0)
+    fog(img, t, 0.05, col=(110, 124, 160), speed=14)
+    img *= C["v"] * 0.95
+    return img
+
+SCENES["snowmobile"] = sc_snowmobile

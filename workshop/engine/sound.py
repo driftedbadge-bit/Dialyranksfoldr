@@ -202,6 +202,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-2, 0)), "lowpass", 2400), k * 0.36 + rng.uniform(-0.015, 0.015), 0.10 * (0.85 + 0.3 * rng.random()))
                 k += 1
+        elif kind == "snowmobile":   # (2026-12-27 15:29, Reel 89 Hold Tight) riding Grandpa's snowmobile across a frozen lake at night
+            # (scene `snowmobile`): a two-stroke engine (~95 Hz firing heard through its 190-600 Hz harmonics so phones play it, low-passed
+            # at 700 Hz, revs swaying slowly), the track clatter (12 Hz amplitude flutter on a 150-500 Hz band), low wind past the helmetless
+            # riders (lowpass 300 + a gust band 400-1100 Hz), snow spray hush (800-1800 Hz, very quiet), and a soft ice "thunk" on the
+            # crack clock (noir.SM_CRACK 2.4 s, CC0 soft impact pitched down 6 st). Nothing above ~1.8 kHz: no hiss block.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 1.1 * np.sin(2 * np.pi * 0.021 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 300) * 0.7 + _bq(rng.standard_normal(n), "bandpass", [400, 1100]) * 0.10 * gust ** 2) * (0.5 + 0.5 * gust) * 0.15
+            rev = 95.0 * (1 + 0.04 * np.sin(2 * np.pi * 0.17 * t) + 0.015 * np.sin(2 * np.pi * 0.9 * t))
+            ph = 2 * np.pi * np.cumsum(rev) / SR
+            eng = sum(np.sin(ph * h) * g for h, g in ((2, 0.5), (3, 0.4), (4, 0.3), (5, 0.2), (6, 0.12)))
+            o += _bq(eng * (0.8 + 0.2 * np.sin(ph)), "lowpass", 700) * 0.020
+            clat = 0.6 + 0.4 * np.clip(np.sin(2 * np.pi * 12 * t), 0, 1) ** 3
+            o += _bq(rng.standard_normal(n), "bandpass", [150, 500]) * clat * 0.05
+            o += _bq(rng.standard_normal(n), "bandpass", [800, 1800], 2) * 0.008 * (0.6 + 0.4 * gust)
+            k = 0
+            while k * 2.4 + 0.10 < total:                                                                     # = noir.SM_CRACK / SM_CRACK_AT
+                im = _cc0("kenney_impactsounds/impactSoft_heavy_*.ogg", rng)
+                if im is not None: addo(_bq(_pitch(im, -6), "lowpass", 800, 4)[:int(0.3 * SR)], k * 2.4 + 0.10, 0.08)
+                k += 1
         elif kind == "laundromat":   # (2026-12-27 12:29, Reel 88 Dryer Six) a 24-hour laundromat late at night (scene `laundromat`): a
             # wall of dryers = low drum roar (lowpass 180 Hz + 90-400 Hz band, slow swell), the TUMBLE = soft cloth thuds on each drum's
             # turn (lowpass 220 Hz bursts every 0.55-0.9 s, uneven like real loads), a zipper/button tick against the steel now and then
