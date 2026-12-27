@@ -2869,7 +2869,7 @@ ROWBOAT = dict(
 # hasn't been Grandma's for years." I sit; he taps my boot twice, the real ritual. FLASH ~55%: two more taps from behind, and the
 # face rising beside me is mine (mimic). It whispers "Still on?" in my voice. Vote ANSWER IT / KICK IT. Hook dont-other 85.8 (alts
 # 81.4 / 76.6 / 52.2). porch=0: we face away from the cabin now. Not in STORIES until it's due (render ONLY=73-still-on PART=9 after
-# swapping it in for nothing: add SLED9 to STORIES). KNOCK branch TODO next run as SLED9_KNOCK.
+# swapping it in for nothing: add SLED9 to STORIES). KNOCK branch = SLED9_KNOCK (below, prepped 09:29 run).
 SL9_KEEP = (90, 300, 760, 1350)    # Dad's turned face + sister + the mimic face rising at left + your boots
 _S9 = dict(stop=1, still=1, lamp=0.9)
 SLED9 = dict(
@@ -2893,6 +2893,33 @@ SLED9 = dict(
              p=dict(_S9, dturn=[0.2, 1.0], face=1, rise=1, mimic=1, grip=1)),
         dict(scene="sledpath", text="Do I answer it... or kick it off?", cam=[1.3, 1.34, 0.45, 0.45], keep=SL9_KEEP, fx=["red"], sfx=["boot_tapt"],
              p=dict(_S9, dturn=1, face=1, rise=1, mimic=1, grip=1), hold=0.4),
+    ])
+
+# 73 Still On?, Part 9 KNOCK branch PREP (2026-12-27 09:29 run; render with ALT=SLED9_KNOCK only if the P8 vote comes in KNOCK).
+# P8 ended at Grandma's dark door after Dad carried the thing with my face inside. I knock two, then two (Grandma's knock); the porch
+# light comes back on, small footsteps, the door opens... and the one answering is ME: my blue hat, my face, my smile (dfig, new).
+# It says "Who's there?" in my voice; Grandma calls from inside "Sweetheart? Who's at the door?"; it holds the door open for me.
+# Vote SHOUT / GO INSIDE (finale). Last shot = hook framing (loop). New: noir dfig/dsmile/dknock + sound door_knock22.
+SL9K_KEEP = (440, 500, 640, 760)    # the open door + the thing with my face in it
+_S9K = dict(seyes=1, smile=1, off=1, far=0.45, porch=1, nodad=1, rider=0, still=1, lamp=0.4)
+SLED9_KNOCK = dict(
+    slug="73-still-on", part=9, style="noir", title="Still On?, Part 9", series="STILL ON?, PART 9", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("SHOUT", "shout"), ("GO INSIDE", "inside")), ask_foot="THE WINNER DECIDES THE ENDING",
+    outro="Comment shout, or go inside. Follow for the ending.",
+    shots=[
+        dict(scene="sledpath", hook="Don't knock. You're outside, but you just opened her door.", card="YOU JUST OPENED HER DOOR.", card_y=1480,
+             cam=[2.6, 2.7, 0.585, 0.40], keep=SL9K_KEEP, p=dict(_S9K, door=1, plight=1, dfig=1, dsmile=0.6)),
+        dict(scene="sledpath", text="So I knocked. Two, then two... like Grandma taught me.", cam=[1.9, 2.0, 0.585, 0.42], sfx=["door_knock22"],
+             p=dict(_S9K, door=0, plight=0, dknock=1)),
+        dict(scene="sledpath", text="The porch light came back on.", cam=[1.5, 1.6, 0.56, 0.40], p=dict(_S9K, door=0, plight=[0.0, 1.0])),
+        dict(scene="sledpath", text="Small footsteps... then the door opened.", cam=[2.1, 2.3, 0.585, 0.41], p=dict(_S9K, plight=1, door=[0.0, 1.0], dfig=1)),
+        dict(scene="sledpath", text="It had my hat... my face... my smile.", cam=[3.0, 3.2, 0.585, 0.38], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_S9K, plight=1, door=1, dfig=1, dsmile=[0.0, 1.0])),
+        dict(scene="sledpath", say="Who's there?", voice="mimic", cam=[2.8, 2.9, 0.585, 0.38], fx=["red"], p=dict(_S9K, plight=1, door=1, dfig=1, dsmile=1)),
+        dict(scene="sledpath", say="Sweetheart? Who's at the door?", voice="grandma", cam=[1.8, 1.9, 0.56, 0.40], p=dict(_S9K, plight=1, door=1, dfig=1, dsmile=1)),
+        dict(scene="sledpath", text="It smiled wider... and held the door open for me.", cam=[2.3, 2.4, 0.585, 0.40], p=dict(_S9K, plight=1, door=1, dfig=1, dsmile=1)),
+        dict(scene="sledpath", text="Do I shout for Grandma... or go inside?", cam=[2.6, 2.7, 0.585, 0.40], keep=SL9K_KEEP, fx=["red"],
+             p=dict(_S9K, door=1, plight=1, dfig=1, dsmile=0.6), hold=0.4),
     ])
 
 STORIES = [KITCHEN, SLEEPOVER, KNOCK, GIFT, PRINTS, ALERT, KNOCK2, TAP, CODE, PAGE13, MIRROR, HONKS, CAROL, PORCH, HONKS2, WHISTLE, COLD, SLEEP2, HOT, WALKIE, SKY, LULLABY, GAMES, BELL, CANDLE, ICE, LULL2, PHOTO, BELL2, PICKLE, RINGS, LULL3, PHOTO2, ODK1, ODK1P2, PICKLE2, ODK1P3, ODK2, ODK3, RINGS2, PICKLE3, HEART, STAIRS, ADVENT, DRIVE, MUSICBOX, TOOTH, BUNK, DOORGAP, SOLSTICE, ODK4, PLOW, SANTA, FLAG, LOCKUP, AIDS, ODK4P2, ANGELS, SQUEEZE, ZIPS, LOG, SQUEEZE2, FORT, ZIPS2, TRAIN, ZIPS3, ZIPS4, HAIR, RAD, ROCK, POCKET, HAIR2, PALM, PALM2, LASTLINE, SPIDER, SNUG, HULL, TREE, SKY, LIFT, SCOOT, XMASEVE, HEADCOUNT, SLED, BACKROW, GBELLS, LASTSTALL, FIVEAM, SLED2, SPIDER2, HEADCOUNT2, SLED3, TREE2, SLED4, WHITEOUT, SLED5, FIRSTFOOT, CARWASH, SLED6, THIRTEEN, SLED7, RINK, SLED8, WHEEL, CARTLOT, HAYWAGON, NIGHTBUS, ROWBOAT]

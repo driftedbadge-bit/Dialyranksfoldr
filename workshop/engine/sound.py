@@ -1404,6 +1404,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     if im is not None: add(_bq(_pitch(im, 4), "lowpass", 2400), at + c + t0 - 0.02, 0.40)
                     tt, e = env(0.07, 0.001, 70); add(np.sin(2 * np.pi * 180 * tt) * e, at + c + t0 - 0.02, 0.10)
                 c += 1.2
+        elif name == "door_knock22":   # 2026-12-27 09:29 run, Still On? P9 KNOCK: my knuckles on Grandma's wooden front door, two,
+            # then two, on noir.SL_KNOCK (0.15 / 0.40 / 0.95 / 1.20 s shot-local): recorded CC0 heavy wood impacts pitched down 2 st (a solid
+            # door, not a box), low-passed 3 kHz, a 95 Hz body thump, and a quiet 70 ms porch slap-back (LP 1.8 kHz) so it sounds outdoors.
+            for j, t0 in enumerate((0.15, 0.40, 0.95, 1.20)):
+                if t0 >= max(dur, 1.3): break
+                im = _cc0("kenney_impactsounds/impactWood_heavy_*.ogg", rng)
+                g = 0.50 if j % 2 == 0 else 0.42
+                if im is not None:
+                    k = _bq(_pitch(im, -2), "lowpass", 3000)
+                    add(k, at + t0, g); add(_bq(k, "lowpass", 1800), at + t0 + 0.07, g * 0.18)
+                tt, e = env(0.12, 0.001, 40); add(np.sin(2 * np.pi * 95 * tt) * e, at + t0, 0.22)
         elif name == "knee_tap2":   # 2026-12-23 Reel 69: two taps on a padded ski-pants knee at noir.CL_TAP (0.02 / 0.34 s): soft
             # recorded CC0 cloth-muffled impacts (impactSoft_medium, pitched up a little, low-passed) + a nylon swish on each
             for j, t0 in enumerate((0.0, 0.32)):

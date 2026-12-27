@@ -10514,6 +10514,62 @@ def _sl_off(img, P, t, lamp):
     shapes(img, legs, blur=1.8)
     return 0.55 * lamp * (1 - 0.5 * far)
 
+SL_KNOCK = (0.15, 0.40, 0.95, 1.20)   # Part 9 KNOCK: two, then two (shot-local s); sound "door_knock22" uses the same clock
+
+def _sl_knockv(tl):
+    v = 0.0
+    for c in SL_KNOCK:
+        dt = tl - c
+        if 0 <= dt < 0.18: v = max(v, math.exp(-(dt / 0.05) ** 2))
+    return v
+
+def _sl_dfig(img, P, t, cx, base, w, h, sc, dr, pl):
+    """Part 9 KNOCK (2026-12-27 09:29 run): dknock (1 = the shut door jolts and drops roof snow on the SL_KNOCK clock: my knocks);
+    dfig (0..1 the thing from the sled stands in the open doorway, backlit by the hall: navy snowsuit, YOUR blue hat + pompom, your
+    face lit by the porch bulb, white eyes / brown irises, a thin too-wide smile; dsmile 0..1 widens it). Drawn a little larger than
+    true scale (child ~0.8 of the door) so the face still reads at phone size under a 2.4x+ camera."""
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    kn = _sl_knockv(tl) if P.get("dknock", 0.0) > 0.5 else 0.0
+    x0, x1 = cx + w * 0.02, cx + w * 0.16; yt = base - h * 0.62
+    if kn > 0.02:
+        jx = 2.2 * sc * kn
+        add_layer(img, lambda d: d.rectangle((x0 + jx, yt, x1 + jx, base), outline=(150, 100, 60), width=max(1, int(2 * sc))), 0.5 * kn, blur=1)
+        for k in range(5):                                                                                    # roof snow shaken loose
+            sx = cx + w * (0.0 + 0.04 * k); sy = base - h - 4 * sc + 38 * sc * min(1.0, (tl % 0.6) * 2.4)
+            glow(img, sx, sy + 7 * k * sc, 3 * sc, (220, 226, 245), 0.7 * kn)
+    f = eio_(P.get("dfig", 0.0))
+    if f <= 0.01 or dr < 0.3: return
+    fh = (base - yt) * 0.8; fx = (x0 + x1) / 2 + 4 * sc; fw = (x1 - x0) * 0.72
+    hy = base - fh * 0.78; hr = fw * 0.34; a = int(255 * f)
+    sm = eio_(P.get("dsmile", 0.0)); br = 0.55 + 0.45 * pl
+    tilt = 0.18 * hr * (0.4 + 0.6 * sm)                                                                        # head leans, more as it smiles
+    hx = fx + tilt
+    def fig(d):
+        d.polygon([(fx - fw * 0.5, hy + hr * 1.05), (fx + fw * 0.5, hy + hr * 1.05), (fx + fw * 0.46, base), (fx - fw * 0.46, base)],
+                  fill=(14, 18, 34, a))                                                                         # snowsuit, backlit
+        d.ellipse((fx - fw * 0.56, hy + hr * 0.85, fx - fw * 0.2, hy + hr * 1.5), fill=(14, 18, 34, a))          # shoulders
+        d.ellipse((fx + fw * 0.2, hy + hr * 0.85, fx + fw * 0.56, hy + hr * 1.5), fill=(14, 18, 34, a))
+        d.line((fx - fw * 0.44, hy + hr * 1.2, fx - fw * 0.5, base - fh * 0.3), fill=(14, 18, 34, a), width=max(3, int(fw * 0.18)))  # arm hangs
+        d.ellipse((fx - fw * 0.6, base - fh * 0.34, fx - fw * 0.38, base - fh * 0.24), fill=(40, 92, 150, a))  # YOUR blue mitten
+        # the tell: grey fingers far too long, curled out round the right door frame onto the logs (whose hand is that?)
+        ex = x1 - hr * 0.25; ey = hy + hr * 0.2
+        for k in range(4):
+            yy = ey + k * hr * 0.42; L = hr * (1.15 + 0.15 * (k in (1, 2)))
+            d.line((ex, yy, ex + L * 0.75, yy - hr * 0.06, ex + L, yy + hr * 0.22), fill=(150, 152, 162, a), width=max(3, int(hr * 0.26)), joint="curve")
+            d.ellipse((ex + L - hr * 0.14, yy + hr * 0.12, ex + L + hr * 0.12, yy + hr * 0.36), fill=(184, 186, 196, a))   # nail-pale tips
+        d.ellipse((hx - hr, hy - hr, hx + hr, hy + hr), fill=(int(186 * br), int(148 * br), int(132 * br), a))     # YOUR face, porch-lit, a bit grey
+        d.ellipse((hx - hr * 0.95, hy + hr * 0.1, hx - hr * 0.45, hy + hr * 0.5), fill=(226, 120, 112, int(a * 0.7)))   # cold pink cheek
+        d.chord((hx - hr * 1.12, hy - hr * 1.55, hx + hr * 1.12, hy + hr * 0.2), 180, 360, fill=(40, 92, 150, a))      # YOUR blue knit hat
+        d.rectangle((hx - hr * 1.12, hy - hr * 0.72, hx + hr * 1.12, hy - hr * 0.38), fill=(30, 72, 124, a))
+        d.ellipse((hx - hr * 0.3, hy - hr * 1.95, hx + hr * 0.3, hy - hr * 1.35), fill=(230, 230, 236, a))           # pompom
+        for ex_ in (-0.42, 0.42):                                                                             # too-wide eyes, pinprick pupils
+            d.ellipse((hx + hr * (ex_ - 0.27), hy - hr * 0.3, hx + hr * (ex_ + 0.27), hy + hr * 0.18), fill=(240, 238, 232, a))
+            d.ellipse((hx + hr * (ex_ - 0.07), hy - hr * 0.13, hx + hr * (ex_ + 0.07), hy + hr * 0.01), fill=(20, 14, 10, a))
+        sw = 0.55 + 0.42 * sm                                                                                 # thin smile, cheek to cheek
+        d.arc((hx - hr * sw, hy - hr * 0.05, hx + hr * sw, hy + hr * (0.6 + 0.12 * sm)), 12, 168, fill=(26, 20, 24, a), width=max(2, int(hr * 0.12)))
+    shapes(img, fig, blur=0.8)
+    add_layer(img, lambda d: d.arc((hx - hr * 1.15, hy - hr * 1.6, hx + hr * 1.15, hy + hr * 1.2), 200, 340, fill=(255, 190, 110), width=max(2, int(4 * sc))), 0.5 * f * dr, blur=3)   # hall rim light
+
 def _sl_porch(img, P, t):
     """Part 6 (2026-12-26 02:29 run): porch (0..1) = the far home glow at the vanishing point grows into a log cabin front with a lit
     porch, snow on the roof, two warm windows; gma (0..1) = a pale figure in a nightgown + shawl standing on the porch steps right of
@@ -10543,6 +10599,7 @@ def _sl_porch(img, P, t):
     for wx in (-0.3, 0.3): glow(img, cx + w * wx, base - h * 0.55, 60 * sc, (255, 160, 80), 0.25 * pr * pl)
     glow(img, cx + w * 0.22, base - h * 0.8, 10 * sc, (255, 210, 140), 0.9 * pr * pl); glow(img, cx + w * 0.22, base - h * 0.8, 90 * sc, (255, 170, 90), 0.22 * pr * pl)  # porch bulb
     if dr > 0.02: glow(img, cx + w * 0.09, base - h * 0.3, 110 * sc, (255, 180, 100), 0.35 * dr * pl, sy=1.6)                # door spill
+    _sl_dfig(img, P, t, cx, base, w, h, sc, dr, pl)
     g = eio_(P.get("gma", 0.0))
     if g <= 0.01: return
     gx = cx + w * 0.4; gy = base; gh = 230 * sc

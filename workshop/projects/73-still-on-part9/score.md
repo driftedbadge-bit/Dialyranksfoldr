@@ -32,3 +32,24 @@ Caption captions/73-still-on-part9.txt (detect 76.1 PASS / caption.py READY).
 YouTube title "Don't knock. Dad never went inside, so who did he carry in? #shorts"
 First comment draft (fccheck 94.5 PASS): "Real Dad's still got both red mittens under my sister's knees, and it's 10:31. Weird part? The kid on the sled with my blue hat taps my boot twice every 40 seconds, like it's counting Dad's steps for him. Answer it or kick it? Drop one word. The ending goes with whatever wins."
 animcheck shots 3 + 5 OK (swing 3% / 23%, max step <0.002: dturn eases, the mimic face slides in smoothly). READY TO RENDER (TURN AROUND).
+
+## KNOCK branch (SLED9_KNOCK, prepped 2026-12-27 09:29 run; render only if the P8 vote comes in KNOCK)
+Directed: yes (self-approved against review.md, unattended). Render: `ALT=SLED9_KNOCK ONLY=73-still-on PART=9 nohup python3 engine/run.py out &`,
+then copy captions/73-still-on-part9-knock.txt over captions/73-still-on-part9.txt and commit caption + video together.
+Story: I knock two, then two (Grandma's knock); the porch bulb comes back on; small footsteps; the door opens on ME: my blue hat, my
+face, a smile too wide, pinprick pupils, and grey fingers far too long curled round the door frame (not its hands). It says "Who's
+there?" in my voice; Grandma calls from inside "Sweetheart? Who's at the door?"; it holds the door open for me. Vote SHOUT / GO INSIDE.
+Hook dont-other 87.0 "Don't knock. You're outside, but you just opened her door." (alts 85.6 x2, 84.4 only-knows, 80.0, 38.4).
+Card "YOU JUST OPENED HER DOOR." card_y 1480; hookframe card 0.05 / below 0.74 / loop 0.106 OK (knock-hookframe.jpg).
+Six cues: LIGHT porch bulb + hall spill behind the figure (rim light on its hat); TEXTURE film2 grain, log wall; DEPTH sled FG, porch
+MG, warm hall BG; MOTION door eases open, porch light fades up, head tilts + smile widens (dsmile) on the flash; EFFECTS snow, roof
+snow shaken loose on each knock; SOUND door_knock22 (CC0 wood, two then two on SL_KNOCK), hush + sting on the flash, mimic + grandma voices.
+Shots: 0 hook (zoom 2.6 on the doorway) | 1 knock (door shut, dark) | 2 porch light on | 3 footsteps, door opens | 4 FLASH my hat, my
+face, my smile | 5 mimic "Who's there?" | 6 grandma "Sweetheart? Who's at the door?" | 7 smiled wider, held the door | 8 vote = hook framing.
+Voice DRY 9 lines / 66 words / est 36.0 s, nothing spelled out ("footsteps" guessed fˈʊtstˌɛps = correct).
+Stills r1 figure read as a cute peg doll -> r2 shoulders, arm + blue mitten, wide eyes / pinprick pupils, cheek-to-cheek smile, head
+tilt -> r3 fingers thicker, curled OUT over the right frame onto the logs. animcheck shots 1/3/4 OK (no strobe; door + smile ease).
+Sound test door_knock22: peak -5.1 / RMS -18.0 dBFS, clean spectrogram (nothing above ~4 kHz).
+Caption captions/73-still-on-part9-knock.txt (detect 81.6 PASS, caption.py READY).
+YouTube title "Don't knock. You're outside, but you just opened her door #shorts"
+First comment draft (fccheck 80.0 PASS): "It's still holding the door, and it hasn't blinked since 10:27. Weird part? Grandma just called my name again from the kitchen, but the grey fingers on the frame moved closer to its own shoulder. Shout or go inside? Drop one word. The ending goes with whatever wins."

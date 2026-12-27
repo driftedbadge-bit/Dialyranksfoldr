@@ -1360,3 +1360,13 @@ ONLY=73-still-on PART=9`). Before, ALT on a part not in STORIES did nothing and 
 
 ## postpack.py prints IGPARAMS (2026-12-27 08:29 run)
 Windsor's instagram create_video_post rejects any key it doesn't know (`media_type: Extra inputs are not permitted` cost a call this run). postpack.py now prints `IGPARAMS create_video_post` (video_url at the video's commit, caption, share_to_feed true, thumb_offset 1500, is_ai_generated false) and `IGCOMMENT create_comment` (media_id placeholder + first comment) as JSON: pass them straight to execute_action, then fill the media id into the comment.
+
+## sledpath dfig / dsmile / dknock + sound door_knock22 (2026-12-27 09:29 run, Still On? Part 9 KNOCK branch)
+noir `_sl_dfig` (drawn inside `_sl_porch` after the door spill, off=1 view, needs door >= 0.3): dfig (0..1 the thing with YOUR face
+stands in Grandma's open doorway, backlit: snowsuit with shoulders, a hanging arm + your blue mitten, your blue hat + pompom, porch-lit
+face, too-wide eyes with pinprick pupils, thin cheek-to-cheek smile, hall rim light; plus grey fingers far too long curled round the
+right door frame onto the logs = "not its hands"), dsmile (0..1 the smile widens + the head tilts), dknock (1 = the shut door jolts
+and roof snow drops on the SL_KNOCK clock 0.15/0.40/0.95/1.20 s, shot-local). The figure is drawn ~0.8 of door height (bigger than
+true scale) so the face reads under a 2.4x+ camera; doorway centre is cam x 0.585, y ~0.39 with porch=1.
+sound `door_knock22`: knuckles on a wooden front door, two then two on SL_KNOCK: CC0 impactWood_heavy pitched -2 st, LP 3 kHz, 95 Hz body,
+70 ms porch slap-back. Test: peak -5.1 / RMS -18 dBFS, nothing above ~4 kHz. Reusable for any "secret knock on a door" beat.
