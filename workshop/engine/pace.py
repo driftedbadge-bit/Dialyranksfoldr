@@ -144,7 +144,10 @@ def main():
         if not h["pulled_utc"].startswith("log:"):
             peak[h["media_id"]] = max(peak.get(h["media_id"], 0), int(h["views"]))
     fresh, older, stale = [], 0, 0
-    young_grew = any(s["age_h"] < 12 and last.get(s["media_id"]) and s["views"] > int(last[s["media_id"]]["views"])
+    # 2026-12-28 05:29: any Reel reading HIGHER than its last filed snapshot proves the pull is fresh (it was
+    # "< 12 h only"; at 05:29 the only young Reels were 0-3 h old, so 18-24 h Reels that grew didn't count and ten
+    # flat 21-45 h Reels printed STALE + a "cache looks old" TIP next to cache_age 0.0 h).
+    young_grew = any(last.get(s["media_id"]) and s["views"] > int(last[s["media_id"]]["views"])
                      for s in snaps)
     for s in sorted(snaps, key=lambda s: s["age_h"]):
         p = last.get(s["media_id"])

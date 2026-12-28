@@ -1496,3 +1496,6 @@ flashes), gate (barrier up), snore (Dad's breath), look (Mom turns to the mirror
 cam [1.6, 1.66, 0.5, 0.33] + card_y 1560. Bed `tollidle` (SCENE_AMB tollbooth): idle engine 50-200 Hz with lope, heater fan
 300-1100 Hz, 120 Hz sodium buzz, one passing truck; low-passed 2.5 kHz. hookvariety.py: dont-asleep-but now allows up to 24
 chars between "asleep" and ", but" ("Mom's asleep beside you, but").
+
+## pace.py: any Reel that grew proves a fresh pull (2026-12-28 05:29 run)
+`young_grew` only counted Reels under 12 h. Right after a new post the only under-12 h Reels are 0-3 h old (often TOO FRESH / not yet snapshotted), so ten flat 21-45 h Reels printed STALE and a "cache looks old" TIP next to cache_age 0.0 h, although 18-24 h Reels in the same pull had grown. Any Reel that reads higher than its last filed snapshot now counts; the flat old ones print PLATEAU and no TIP.
