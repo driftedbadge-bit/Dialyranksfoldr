@@ -2662,3 +2662,5 @@
 - ENGINE: new noir scene `drivethru` (car / mirror / floor views) + sound bed `drivethru` + sfx `speaker` (README section).
 - Trend scan (10:40, web: viral horror story reels NYE): evergreen only (bloody-disgusting viral shorts; mimic-voice premises still common = fits Drive-Thru). No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/93-wave-back-part1.mp4 at the 11:29 run (postpack 93-wave-back-part1). 2) videos/91-marco-part2.mp4 at 14:29 only if Marco P1 >= 437 v; else render Drive-Thru P1 #94 at 11:29-13:29 (after Wave Back posts) for 14:29. Blink Back P2 premise if it keeps FAST. First Foot P1 #79 (Dec 31). Next Story: first run after 18:00 UTC. Monday audit/plan/profile + DM test: first run after 16:00 UTC.
+- 2026-12-28 11:31 UTC | Instagram | REEL | Wave Back Part 1 | videos/93-wave-back-part1.mp4 raw@fd206cd | media 17952570753364530, is_ai_generated false, thumb_offset 1500 | first comment 17950541559380840
+- 2026-12-28 11:33 UTC | YouTube | UPLOAD | Wave Back Part 1 | DxLlaD9mRBc public cat 24
