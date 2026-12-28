@@ -39,3 +39,21 @@ Not visible through the API: profile photo, highlights, pinned posts, category. 
 7. Profile photo: a dark simple icon, e.g. the grinning mask face from the videos, readable at 40 px.
 
 Expected after fixes 1-4: about 62/100. The rest needs highlights, a photo, and time.
+
+# Profile check (ig-profile) - Mon 2026-12-28
+Seen through Windsor today: handle @sumin_1232, name "brian", bio "Helping entertain others", no website, 14 followers, following 3, 117 posts. Nothing has changed since 2026-12-09.
+Evidence it matters now: ~12,600 Reel views and 171 likes last week, but followers stayed in the teens. Viewers who tap through to the profile see nothing about scary stories or Part 2s, so they don't follow (audits/2026-12-28.md finding 5).
+Score: about 30/100, unchanged (same table as Dec 9).
+
+## Exact fixes for the user to apply in the Instagram app (Edit profile)
+1. Name field: Daily Ranks | Scary Stories
+2. Bio:
+   Scary stories where you pick what happens next.
+   Comment your vote. The winner becomes Part 2.
+   New story every few hours.
+3. Link: the Daily Ranks YouTube channel (same stories, binge-able).
+4. Pin these 3 Reels (Reel > ... > Pin to your profile):
+   - Still On? Part 1 (1,515 views, best of the month) https://www.instagram.com/reel/DhVbBCghJTY/
+   - Still On? Part 2 (shows the vote decides the next part, 1,336 views) https://www.instagram.com/reel/DhWtUvFAjLf/
+   - Spider Fingers Part 1 (1,024 views, the most-shared Reel this week) https://www.instagram.com/reel/DhVvuuph8ps/
+5. Optional: profile photo = a dark, simple face icon readable at 40 px; handle change to match "Daily Ranks" only if the user wants it (old links break).

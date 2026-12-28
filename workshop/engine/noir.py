@@ -15235,8 +15235,15 @@ def _ln_grandpa(img, P, t, b):
         d.polygon([(gx - 40, gy + 140), (gx + 40, gy + 140), (gx + 10, gy + 420), (gx - 10, gy + 420)], fill=(200, 196, 186, 255))   # shirt
         for k in range(5): d.ellipse((gx - 30, gy + 190 + 60 * k, gx - 18, gy + 202 + 60 * k), fill=(60, 40, 26, 255))   # buttons
         d.ellipse((gx - 95, gy - 115, gx + 95, gy + 120), fill=(190, 148, 122, 255))                # face
-        d.chord((gx - 102, gy - 130, gx + 102, gy + 10), 180, 360, fill=(226, 226, 222, 255))      # white hair
-        d.ellipse((gx - 112, gy - 40, gx - 82, gy + 20), fill=(226, 226, 222, 255)); d.ellipse((gx + 82, gy - 40, gx + 112, gy + 20), fill=(226, 226, 222, 255))
+        # r3 hair: receding white hair = bare crown + wispy tufts + fuller side puffs (r2 solid chord read as a cap)
+        wh = (226, 226, 222, 255)
+        for k, (ox, ln) in enumerate(((-30, 46), (-6, 54), (20, 42))):                              # three soft comb-over strands on the crown
+            d.arc((gx + ox - ln, gy - 128, gx + ox + ln, gy - 70), 190, 330, fill=wh, width=6)
+        for sx in (-1, 1):                                                                          # side puffs over the ears
+            d.ellipse((gx + sx * 96 - 26, gy - 74, gx + sx * 96 + 24, gy + 24), fill=wh)
+            d.ellipse((gx + sx * 80 - 20, gy - 100, gx + sx * 80 + 20, gy - 50), fill=wh)
+            d.ellipse((gx + sx * 104 - 16, gy - 20, gx + sx * 104 + 16, gy + 34), fill=wh)
+        d.arc((gx - 60, gy - 104, gx + 60, gy - 40), 200, 340, fill=(160, 122, 100, 255), width=4)   # forehead line (bald crown reads as skin)
         ex = -26 * lk                                                                               # eyes slide toward the lane (left)
         for sx in (-36, 36):
             d.ellipse((gx + sx - 16, gy - 12, gx + sx + 16, gy + 10), fill=(236, 234, 228, 255))
@@ -15244,7 +15251,7 @@ def _ln_grandpa(img, P, t, b):
             d.line((gx + sx - 22, gy - 30 - 6 * lk, gx + sx + 22, gy - 34 - 6 * lk), fill=(220, 220, 216, 255), width=8)   # white brows lift
         d.line((gx - 40, gy + 66, gx + 40, gy + 66), fill=(120, 60, 56, 255), width=7)              # mouth
     shapes(img, body, blur=1.2)
-    add_layer(img, lambda d: d.chord((gx - 102, gy - 130, gx + 102, gy + 10), 180, 360, fill=(255, 220, 170)), 0.35 * b, blur=6)   # hair rim from the strip
+    add_layer(img, lambda d: d.arc((gx - 104, gy - 130, gx + 104, gy + 110), 190, 350, fill=(255, 220, 170), width=14), 0.35 * b, blur=6)   # rim light on the crown from the strip
     if hd < 0.5:                                                                                    # his bowling shoes in his left hand
         def shoes(d):
             sx, sy = gx + 120, gy + 560

@@ -305,3 +305,21 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 ### 2026-12-28 14:40 UTC re-plan
 1. Goodnight Notes P1 (#95, rendered): 17:29 run. 2. Strike P1 (#96, PREMISE: Grandpa's last-frame bowling ritual, ball returns with grey fingers in the holes, hook dont-other 84.4, vote ROLL IT BACK / RUN): build `lanes` scene + story dict + stills at 15:29-17:29, render after Goodnight Notes posts -> 20:29.
 3. Marco P2 (#91 part 2, rendered) only if Marco P1 crosses 437 v. Monday 16:29 run: ig-audit + ig-plan + ig-profile + DM test. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31.
+
+# Plan (ig-plan) - Mon 2026-12-28 to Sun 2027-01-03 (from audits/2026-12-28.md; stories only)
+Evidence: the Still On? serial (parent visible + moving, a new impossible thing every part) made 4 of the week's top 5 at 3-7x the median. 15 fresh Part 1s since Dec 26 sat at a ~170 v median. The resolving finale was the worst Reel of the week. Followers barely move = profile problem (user ask).
+Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes 2 of the 8 daily slots (about every 12 h, so each part has its vote window). The other 6 slots are fresh Part 1s in the Marco/Car Wash shape (a trusted parent visible and in motion, something copies their voice or body, vehicle/water/outdoor-at-night places). No still-room object premises. A serial part never resolves: each part ends on a NEW impossible thing + a binary vote. A serial stops when two parts in a row land under the median (then the next part is a cliffhanger handoff, not a finale).
+
+## Serial for this week: Marco (hotel pool; Marco P1 302 v / 10.1 s = best fresh Part 1 in 3 days, vote SAY POLO 1)
+- Marco P2 (#91 part 2, rendered 29.6 s, vote LEFT / RIGHT) = 20:29 UTC today. This overrides the 2x-only Part 2 rule on the audit's evidence (serial parts beat fresh Part 1s ~6x last week).
+- Marco P3: write from P2's vote at ~08:00-10:00 UTC Dec 29, post ~Dec 29 08:29-11:29. P4 ~Dec 29 20:29. Each part: a new place in the lodge (sauna, hot tub, ice machine hall, frozen outdoor pool), the copy gets closer to Dad.
+
+## Slots
+- Mon 12-28 17:29 Goodnight Notes P1 (#95, rendered). 20:29 Marco P2 (#91 p2, rendered). 23:29 Strike P1 (#96, scored + caption; render 17:29-20:29 runs).
+- Tue 12-29: 6 fresh Part 1s + Marco P3. Fresh premises to build (parent in motion, copy shape): (1) Dad's ski-lift chair count at night: the empty chair behind you counts with him; (2) Grandpa's train-crossing wave: the conductor waves back with Grandpa's face while Grandpa sits beside you; (3) Sister's ice-rink "crack the whip", the end of the chain holds an extra hand.
+- Wed 12-30: 6 fresh + Marco P4. Render First Foot P1 (#79, NYE: the first person over the doorstep after midnight brings luck; Dad goes out at 11:59 and knocks at 12:00... while he's still in the hall).
+- Thu 12-31 NYE: First Foot P1 at the slot nearest midnight US Eastern (05:29 UTC Jan 1 is too late; use 02:29 or 23:29 UTC Dec 31). Countdown-shaped story (not a countdown list): "Ten... nine..." told by a parent whose voice comes from two places.
+- Fri 1-1: New Year's Day: grapes / suitcase-lap ritual story (12 grapes at midnight, a 13th was in your hand). Sat-Sun: serial continues or a new serial from whichever fresh Part 1 of Tue-Fri crosses 2x.
+## Stories: twice a day (first run after 18:00 UTC and after 04:00 UTC), newest Reel or a teaser ending on "Vote on the Reel".
+## Engagement (ig-comment, by hand for the user): comments_to_post.md, up to 3 a day on rising horror-story Reels/Shorts.
+## Profile: re-sent the Dec 9 fixes (name field, bio, link, 3 pins) to the user; see profile.md 2026-12-28.

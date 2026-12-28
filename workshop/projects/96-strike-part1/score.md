@@ -59,3 +59,7 @@ Stills r1 -> r2: ball + fingers moved/enlarged (LN_BALL 360,1135, r 130), Grandp
 Fingers r1 read as robot claws (straight segments rising up); r2 = fingers leave the holes and hug the sphere (spider-grip), dark outline + taper + nails + sheen: reads as fingers at phone size.
 Nits to fix before render: Grandpa's white hair reads a bit like a cap (add tufts); card_y could go to 1530.
 First comment (draft, write final at post time): "Grandpa hasn't moved. He's still holding his shoes, staring at lane nine, and the fingers in his ball just tapped twice. Roll it back or run? One word. Part 2 goes with the winner."
+
+## 2026-12-28 16:29 run
+- Stills r3: Grandpa's hair redrawn as a balding crown (bare scalp + three thin comb-over strands + fuller side puffs over the ears) instead of the solid white chord that read as a cap; strip rim light moved to an arc on the crown. Hookframe OK (card 0.05, loop 0.093). A radial-wisp try (r3a) read as a spiky crown and was dropped.
+- Caption written: captions/96-strike-part1.txt (detect 89.3 PASS, caption READY, capcheck MATCHES). Render after Goodnight Notes posts (17:29), for 20:29.
