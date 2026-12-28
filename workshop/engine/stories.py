@@ -3228,7 +3228,7 @@ SHADOW = dict(
              p=dict(_GD, dad=[0.0, 1.0], warm=1)),
         dict(scene="garage", text="and makes a shadow dog on the garage door.", cam=[1.0, 1.1, 0.5, 0.5],
              p=dict(_GD, view="door", dog=[0.0, 1.0], mouth=[0.0, 0.5], warm=1)),
-        dict(scene="garage", text="Tonight, Dad's on the night shift.", cam=[1.0, 1.12, 0.5, 0.5], p=dict(_GD, view="door")),
+        dict(scene="garage", text="Tonight, Dad's on the night shift.", cam=[1.45, 1.28, 0.5, 0.62], p=dict(_GD, view="door")),
         dict(scene="garage", text="Mom pulled in. Nobody stepped into the lights...", cam=[1.0, 1.25, 0.5, 0.36], p=dict(_GD)),
         dict(scene="garage", text="but the dog was already there.", cam=[1.15, 1.3, 0.5, 0.5], flash=True, fx=["shake"], sfx=["sting"],
              p=dict(_GD, view="door", dog=[0.0, 1.0])),

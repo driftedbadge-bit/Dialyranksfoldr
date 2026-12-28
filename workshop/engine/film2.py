@@ -387,7 +387,9 @@ def frame_at(story, P, total, t, fi):
             z *= (1.42 if early else 1.32) + 0.04 * eio(bt / bl)
             cx += ((0.08 if early else 0.05) if (j // 2) % 2 == 0 else -(0.08 if early else 0.05)) * noir.CW; cy -= 0.02 * noir.CH
         if j > 0 and bt < 0.15: z *= 1 + 0.04 * (1 - bt / 0.15)          # small punch on each beat cut
-        if j > 0 and bt < 0.06: beatdip = bt / 0.06                     # same quick dip as a real shot change
+        # 2026-12-28 20:40: the 0.06 s beat dip was ~1 frame at 30 fps and bottomed at 35%, so check_animation flagged a
+        # single dark frame mid-shot (Shadow Dog P1 f358 on "NIGHT"). Now 0.12 s, eased, floor 55%: reads as a cut, never a blink.
+        if j > 0 and bt < 0.12: beatdip = (bt / 0.12) ** 0.8
     cx += math.sin(t * 0.7) * 6; cy += math.cos(t * 0.5) * 5            # handheld drift
     fx = sh.get("fx", [])
     if "shake" in fx and t < total:
@@ -417,7 +419,7 @@ def frame_at(story, P, total, t, fi):
     # 2026-12-19 08:50: the 0.07 s dip started at pure black and lasted ~1 frame at 30 fps, so check_animation saw a
     # single dark frame ("flash") on shot changes. Now a 0.12 s eased dip that bottoms at 30%: reads as a cut, never a blink.
     if t < total and tl < 0.12 and seg is not P[0]: fr = fr * (0.3 + 0.7 * (tl / 0.12) ** 0.8)  # quick dip between shots
-    if beatdip is not None and t < total: fr = fr * (0.35 + 0.65 * beatdip)  # softer dip on auto-cut beats
+    if beatdip is not None and t < total: fr = fr * (0.55 + 0.45 * beatdip)  # softer dip on auto-cut beats
     fr = finish(fr, fi, fx if t < total else [], tl, t)
     out = Image.fromarray((np.clip(fr, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(out, "RGBA")
