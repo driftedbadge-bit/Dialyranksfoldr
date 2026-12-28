@@ -549,6 +549,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                         addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3500]), t0 + 0.3 + rng.uniform(0, 0.7), 0.04)
                 k += 1
             o[:] = _bq(o, "lowpass", 3800)
+        elif kind == "drivethru":  # (2026-12-28 10:29, Reel 94 Drive-Thru) back seat of our car at a burger drive-thru speaker on a
+            # snowy night (scene `drivethru`): the same idling engine as `tollidle` (50-200 Hz harmonics with a slow lope), the heater
+            # fan a little softer, the menu board's ballast buzz (120 Hz + 240 Hz, louder than the toll lamps: it is right outside the
+            # window), and the car ahead creeping forward once (a low 60-300 Hz swell, 2.5 s). Low-passed at 2.5 kHz: no hiss block.
+            # The speaker's voice crackle is the `speaker` sfx on its shots.
+            lope = 0.85 + 0.15 * np.sin(2 * np.pi * 0.9 * t) * np.sin(2 * np.pi * 0.23 * t + 0.4)
+            eng = sum(np.sin(2 * np.pi * f * t + 0.2 * np.sin(2 * np.pi * 0.5 * t)) * g for f, g in ((50, 0.4), (75, 0.5), (100, 0.45), (150, 0.3), (200, 0.15)))
+            o += eng * 0.026 * lope + _bq(rng.standard_normal(n), "lowpass", 160) * 0.05
+            fan = _bq(rng.standard_normal(n), "bandpass", [300, 1100], 4) * (0.8 + 0.2 * np.sin(2 * np.pi * 3.1 * t))
+            o += fan * 0.016 + (np.sin(2 * np.pi * 120 * t) + 0.5 * np.sin(2 * np.pi * 240 * t)) * 0.006 * (0.9 + 0.1 * np.sin(2 * np.pi * 0.3 * t))
+            at = rng.uniform(4.0, 9.0)
+            if at < total:
+                tt = np.arange(int(2.5 * SR)) / SR
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [60, 300], 2) * np.sin(np.pi * tt / 2.5) ** 2, at, 0.08)
+            o[:] = _bq(o, "lowpass", 2500)
         elif kind == "tollidle":  # (2026-12-28 04:29, Reel 93 Wave Back) back seat of our car, stopped at a highway toll booth on a
             # snowy night (scene `tollbooth`): the engine IDLING (~750 rpm: phones play its 75/100/150/200 Hz harmonics, with a slow
             # lope so it breathes, not a flat tone), the heater fan (band 300-1100 Hz, steady but amplitude-wobbled so it is air, not hiss),
@@ -1002,6 +1017,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     k_at = at + k; lvl = 0.22
                 add(x_, k_at, lvl)
                 k += 0.5; j += 1
+        elif name == "speaker":  # 2026-12-28 Reel 94: a drive-thru speaker keying on: a dull relay click, then ~1.1 s of crackle in
+            # the speaker's narrow band (300-3000 Hz, gated in syllable-sized bursts so it reads as a voice line opening, not broadband
+            # hiss), then a soft click off. Sits UNDER the narration.
+            tt, e = env(0.03, 0.0005, 140); add(_bq(np.diff(rng.standard_normal(len(tt)), prepend=0), "bandpass", [300, 3000]) * e, at, 0.35)
+            tt = np.arange(int(1.1 * SR)) / SR
+            h = _bq(rng.standard_normal(len(tt)), "bandpass", [300, 3000], 2)
+            gate = 0.35 + 0.65 * (np.sin(2 * np.pi * 4.2 * tt) * np.sin(2 * np.pi * 1.3 * tt + 0.5) > 0.1)
+            crackle = (rng.random(len(tt)) > 0.998) * rng.standard_normal(len(tt)) * 3
+            add(_bq(h * gate + crackle, "lowpass", 3000) * np.minimum(1, tt / 0.03) * np.minimum(1, (1.1 - tt) / 0.1), at + 0.04, 0.14)
+            tt, e = env(0.03, 0.0005, 140); add(_bq(np.diff(rng.standard_normal(len(tt)), prepend=0), "bandpass", [300, 3000]) * e, at + 1.18, 0.25)
         elif name == "static":  # a kid's walkie-talkie keying up: squelch click, a burst of band-limited hiss, then a roger beep
             tt, e = env(0.03, 0.0005, 120); add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e, at, 0.5)
             tt = np.arange(int(0.9 * SR)) / SR

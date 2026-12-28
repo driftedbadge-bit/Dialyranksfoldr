@@ -14679,3 +14679,206 @@ def sc_tollbooth(P, t):
     return img
 
 SCENES["tollbooth"] = sc_tollbooth
+
+# ------------------------------------------------------------------ drivethru (2026-12-28 10:29 run, Reel 94 "Drive-Thru")
+# Back seat of our car (behind the passenger seat), stopped at a burger drive-thru on a snowy night, looking forward-left past Mom.
+# ONE motivated source: the back-lit menu board outside Mom's window (cold white, a red strip on top), falling in from the left and
+# rimming the left edge of Mom's face; the speaker post under it has a red LED, the only accent. Mom sits in the driver seat in
+# profile, facing the speaker (left). Params: board (menu light level, default 1), flick (0..1 board stutter), speak (0..1: LED
+# blinks per syllable + sound rings out of the grille), mouth (0 shut/pressed, 1 whispering open), lean (0..1 her head out toward the
+# window: the warm Friday memory), point (0..1 her arm pointing at the board), throat (0..1 her hand at her throat), scarf (0..1 scarf
+# up over her chin), wide (0..1 her eye widening), warm (0..1 warm memory grade), moon (0..1 the moon-cookie tile on the board lit up).
+# view "mirror" = a close-up of the rear-view mirror: Mom's eyes in it (wide), scarf over her mouth. view "floor" = low angle at the
+# dark gap under the front passenger seat (my feet's side): `fingers` 0..1 = two long pale fingertips curl out over the floor mat.
+DT_WIN = [(20, 300), (470, 330), (470, 960), (20, 980)]    # driver-side window glass (left half)
+DT_BOARD = (40, 330, 420, 600)                            # menu board in the window
+DT_GRILLE = (130, 690, 300, 830)                          # speaker grille
+DT_LED = (215, 668)
+DT_MOM = (600, 690)                                       # Mom's head centre
+_DT_CACHE = {}
+
+def _dt_static():
+    if "o" in _DT_CACHE: return _DT_CACHE
+    o = canvas((6, 8, 18), (26, 30, 46))
+    def world(d):
+        d.rectangle((0, 820, CW, CH), fill=(44, 48, 64, 255))                                   # snowy lane
+        d.rectangle((0, 300, CW, 360), fill=(14, 14, 20, 255))                                  # building eave behind the board
+        bx0, by0, bx1, by1 = DT_BOARD
+        d.rectangle((bx0 - 14, by0 - 14, bx1 + 14, by1 + 14), fill=(22, 22, 28, 255))           # board frame
+        d.rectangle((bx0 + 150, by1 + 14, bx0 + 230, 960), fill=(20, 20, 26, 255))              # board post
+        gx0, gy0, gx1, gy1 = DT_GRILLE
+        d.rectangle((gx0 + 60, gy1, gx0 + 110, 1000), fill=(28, 28, 34, 255))                  # speaker post
+        d.rounded_rectangle((gx0 - 12, gy0 - 40, gx1 + 12, gy1 + 12), 18, fill=(40, 40, 48, 255))   # speaker housing
+    shapes(o, world, blur=1.0)
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(DT_WIN, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 3.0)[..., None]
+    cab = canvas((8, 8, 12), (12, 12, 16))
+    def inside(d):
+        d.rectangle((0, 0, CW, 300), fill=(14, 14, 18, 255))                                    # headliner
+        d.polygon([(470, 330), (880, 300), (900, 860), (470, 900)], fill=(10, 12, 18, 255))     # windshield (dark lot beyond)
+        d.rectangle((0, 960, CW, 1060), fill=(18, 18, 22, 255))                                 # door sill + dash line
+        d.polygon([(0, 1000), (470, 980), (470, 1600), (0, 1600)], fill=(20, 20, 26, 255))      # driver door panel
+        d.polygon([(470, 880), (860, 900), (900, 1600), (440, 1600)], fill=(24, 24, 30, 255))   # driver seat back (Mom)
+        d.rounded_rectangle((640, 640, 800, 800), 36, fill=(28, 28, 34, 255))                   # headrest
+        d.rectangle((300, 300, 330, 980), fill=(10, 10, 14, 255))                               # B-pillar between window panes
+    shapes(cab, inside, blur=1.5)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _DT_CACHE.update(o=o, mask=mask, cab=cab)
+    _DT_CACHE["v"] = np.clip(1.18 - (((xx - 380) / 760) ** 2 + ((yy - 720) / 1000) ** 2), 0.22, 1)[..., None]
+    return _DT_CACHE
+
+def _dt_level(P, t):
+    b = P.get("board", 1.0)
+    f = P.get("flick", 0.0)
+    if f > 0 and (math.sin(t * 23.0) * math.sin(t * 7.3)) > 0.55: b *= 1 - 0.75 * f
+    return b
+
+def _dt_outside(o, P, t, tl, b):
+    bx0, by0, bx1, by1 = DT_BOARD
+    def board(d):
+        d.rectangle((bx0, by0, bx1, by1), fill=(214, 222, 236, 255))
+        d.rectangle((bx0, by0, bx1, by0 + 44), fill=(190, 40, 34, 255))                         # red strip
+        for r in range(4):                                                                       # menu rows: tile + price bar
+            y = by0 + 70 + r * 52
+            for c in range(2):
+                x = bx0 + 20 + c * 190
+                d.rectangle((x, y, x + 36, y + 36), fill=(150, 110, 70, 255))
+                d.rectangle((x + 48, y + 10, x + 150, y + 22), fill=(60, 64, 80, 255))
+    shapes(o, board, alpha=min(1.0, 0.30 + 0.55 * b), blur=0.8)
+    mn = P.get("moon", 0.0)
+    if mn > 0.01:                                                                                # the moon-cookie tile (crescent), lit gold
+        def moon(d):
+            x, y = bx0 + 210, by0 + 70 + 3 * 52
+            d.rectangle((x - 4, y - 4, x + 40, y + 40), fill=(250, 200, 90, 255)); d.ellipse((x + 4, y + 4, x + 32, y + 32), fill=(255, 244, 200, 255))
+            d.ellipse((x + 12, y, x + 38, y + 28), fill=(250, 200, 90, 255))
+        shapes(o, moon, alpha=mn, blur=0.6)
+    glow(o, (bx0 + bx1) / 2, (by0 + by1) / 2, 260, (200, 214, 255), 0.14 * b, sy=0.6)
+    add_layer(o, lambda d: d.polygon([(bx0, by1), (bx1, by1), (bx1 + 120, 1000), (bx0 - 60, 1000)], fill=(160, 170, 200)), 0.08 * b, blur=26)   # board light on the snow
+    gx0, gy0, gx1, gy1 = DT_GRILLE
+    def grille(d):
+        d.rounded_rectangle((gx0, gy0, gx1, gy1), 10, fill=(18, 18, 22, 255))
+        for y in range(gy0 + 12, gy1 - 6, 14): d.line((gx0 + 12, y, gx1 - 12, y), fill=(52, 54, 62, 255), width=5)
+    shapes(o, grille, blur=0.8)
+    sp = P.get("speak", 0.0)
+    on = 0.25
+    if sp > 0.01:
+        syl = 0.5 + 0.5 * math.sin(tl * 15.0) * math.sin(tl * 4.1 + 0.6)
+        on = 0.25 + 0.75 * sp * (1.0 if syl > 0.35 else 0.15)
+        cx, cy = (gx0 + gx1) / 2, (gy0 + gy1) / 2
+        for k in range(3):                                                                     # sound rings out of the grille (eased, fading)
+            ph = (tl * 0.9 + k / 3) % 1.0; r = 90 + 160 * eio_(ph)
+            add_layer(o, lambda d, r=r: d.arc((cx - r, cy - r, cx + r, cy + r), 200, 340, fill=(255, 90, 70), width=6), 0.55 * sp * (1 - ph), blur=2.0)
+    lx, ly = DT_LED
+    shapes(o, lambda d: d.ellipse((lx - 10, ly - 10, lx + 10, ly + 10), fill=(255, 40, 30, 255)), alpha=0.4 + 0.6 * on, blur=0.6)
+    glow(o, lx, ly, 34, (255, 40, 30), 0.9 * on)
+    particles(o, t, "snow", 70, (0, 300, 480, 980), seed=94, col=(220, 228, 255), s=0.5)
+    ex = (t * 30) % 300                                                                         # exhaust drifting past the board
+    add_layer(o, lambda d: d.ellipse((380 - ex, 860 - ex * 0.3, 560 - ex, 960 - ex * 0.3), fill=(120, 124, 140)), 0.10, blur=30)
+
+def _dt_mom(img, P, t, b):
+    ln = eio_(P.get("lean", 0.0)); pt = eio_(P.get("point", 0.0)); th = eio_(P.get("throat", 0.0)); sc = P.get("scarf", 0.0)
+    wd = eio_(P.get("wide", 0.0)); mo = P.get("mouth", 0.0)
+    fx, fy = DT_MOM[0] - 110 * ln, DT_MOM[1] + 10 * ln + 2 * math.sin(t * 1.1)
+    def body(d):
+        d.polygon([(fx - 70, fy + 120), (fx + 170, fy + 110), (fx + 230, fy + 330), (fx - 120, fy + 330)], fill=(34, 52, 70, 255))   # blue coat
+        d.ellipse((fx - 80, fy - 100, fx + 90, fy + 100), fill=(44, 30, 24, 255))                   # hair (back/right side of her head)
+        d.ellipse((fx - 92, fy - 80, fx + 20, fy + 92), fill=(176, 132, 108, 255))                  # face (profile, toward the window)
+        d.polygon([(fx - 90, fy - 10), (fx - 118, fy + 22), (fx - 88, fy + 32)], fill=(176, 132, 108, 255))   # nose
+        d.chord((fx - 70, fy - 104, fx + 96, fy + 10), 180, 360, fill=(40, 26, 20, 255))            # hair over the brow
+        d.ellipse((fx + 10, fy - 6, fx + 40, fy + 40), fill=(160, 116, 94, 255))                    # ear
+        ey = fy - 10
+        if wd > 0.05: d.ellipse((fx - 74, ey - 6 - 8 * wd, fx - 46, ey + 6 + 8 * wd), fill=(236, 236, 232, 255))
+        d.ellipse((fx - 72, ey - 5 - 2 * wd, fx - 62, ey + 5 + 2 * wd), fill=(30, 20, 18, 255))    # eye looking left
+        d.line((fx - 80, ey - 22 - 8 * wd, fx - 48, ey - 26 - 10 * wd), fill=(50, 32, 26, 255), width=5)   # brow lifts as she widens
+        my = fy + 52
+        if mo > 0.1: d.ellipse((fx - 92, my - 4 - 8 * mo, fx - 70, my + 4 + 8 * mo), fill=(80, 36, 34, 255))
+        else: d.line((fx - 96, my, fx - 64, my + 3), fill=(96, 40, 40, 255), width=8)               # lips pressed shut (reads at phone size)
+    shapes(img, body, blur=1.2)
+    add_layer(img, lambda d: d.arc((fx - 92, fy - 80, fx + 20, fy + 92), 110, 250, fill=(190, 204, 255), width=8), 0.55 * b, blur=3)   # board-light rim
+    if sc > 0.01:
+        shapes(img, lambda d: (d.rounded_rectangle((fx - 100, fy + 70, fx + 70, fy + 130), 22, fill=(150, 40, 46, 255)),
+                               d.polygon([(fx - 98, fy + 34 + 30 * (1 - sc)), (fx - 40, fy + 30 + 30 * (1 - sc)), (fx - 30, fy + 90), (fx - 100, fy + 90)], fill=(150, 40, 46, 255))),
+               alpha=min(1, sc * 1.5), blur=1.2)
+    if th > 0.01:                                                                                    # her hand rising to her throat
+        hx, hy = fx - 30, fy + 300 - 190 * th
+        shapes(img, lambda d: (d.line((fx + 40, fy + 320, hx + 10, hy + 20), fill=(34, 52, 70, 255), width=34), d.ellipse((hx - 34, hy - 22, hx + 30, hy + 30), fill=(176, 132, 108, 255))), blur=1.2)
+    if pt > 0.01:                                                                                    # her arm pointing at the board
+        ax, ay = fx - 40 - 300 * pt, fy + 200 - 260 * pt
+        shapes(img, lambda d: (d.line((fx + 20, fy + 210, ax, ay), fill=(34, 52, 70, 255), width=36), d.ellipse((ax - 24, ay - 22, ax + 20, ay + 20), fill=(176, 132, 108, 255)),
+                               d.line((ax - 10, ay - 4, ax - 46, ay - 30), fill=(176, 132, 108, 255), width=10)), blur=1.2)
+
+def _dt_mirror(P, t, b):
+    img = canvas((6, 6, 10), (10, 10, 14))
+    wd = eio_(P.get("wide", 0.0))
+    shapes(img, lambda d: (d.rectangle((430, 300, 470, 520), fill=(18, 18, 22, 255)), d.rounded_rectangle((40, 500, 860, 960), 90, fill=(24, 24, 28, 255))), blur=1.0)
+    def face(d):
+        d.rounded_rectangle((70, 530, 830, 930), 70, fill=(14, 14, 20, 255))
+        d.ellipse((150, 480, 750, 1200), fill=(150, 112, 92, 255))                                   # her face in the glass
+        d.chord((130, 440, 770, 760), 180, 360, fill=(40, 26, 20, 255))                              # hair
+        for ex in (330, 570):
+            d.ellipse((ex - 62, 700 - 26 - 26 * wd, ex + 62, 700 + 26 + 26 * wd), fill=(232, 232, 226, 255))
+            d.ellipse((ex - 22 + 14, 700 - 22, ex + 22 + 14, 700 + 22), fill=(30, 20, 18, 255))    # looking off to the left (the speaker)
+            d.line((ex - 70, 640 - 30 * wd, ex + 60, 636 - 34 * wd), fill=(50, 32, 26, 255), width=12)
+        d.rectangle((150, 850, 750, 930), fill=(150, 40, 46, 255))                                   # scarf over her mouth
+    lay = canvas((0, 0, 0), (0, 0, 0)); shapes(lay, face, blur=1.4)
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).rounded_rectangle((70, 530, 830, 930), 70, fill=255)
+    mk = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 2.0)[..., None]
+    img = img * (1 - mk) + lay * mk
+    add_layer(img, lambda d: d.rectangle((70, 530, 300, 930), fill=(160, 176, 230)), 0.10 * b, blur=40)   # board light from the left
+    add_layer(img, lambda d: d.line((120, 560, 360, 560), fill=(255, 255, 255)), 0.14, blur=4)            # glass sheen
+    glow(img, 60, 820, 90, (255, 40, 30), 0.25 * (0.6 + 0.4 * math.sin(t * 9)))                        # the speaker's red LED at the glass edge
+    return img
+
+def _dt_floor(P, t, b):
+    img = canvas((6, 6, 10), (16, 16, 22))
+    fg = P.get("fingers", 0.0)
+    def base(d):
+        d.rectangle((0, 0, CW, 640), fill=(24, 24, 30, 255))                                         # seat front edge (fabric)
+        for x in range(0, CW, 46): d.line((x, 0, x + 20, 640), fill=(28, 28, 36, 255), width=3)
+        d.rectangle((0, 640, CW, 700), fill=(12, 12, 16, 255))                                       # seat rail
+        d.rectangle((0, 700, CW, 900), fill=(2, 2, 4, 255))                                          # THE GAP under the seat
+        d.polygon([(0, 900), (CW, 900), (CW, CH), (0, CH)], fill=(30, 30, 36, 255))                  # floor mat
+        for y in range(940, CH, 40): d.line((0, y, CW, y), fill=(26, 26, 32, 255), width=4)
+        d.rounded_rectangle((600, 1150, 820, 1520), 90, fill=(40, 46, 70, 255)); d.rounded_rectangle((600, 1430, 820, 1520), 40, fill=(190, 190, 196, 255))   # my sneaker (white sole)
+        for y in range(1220, 1380, 40): d.line((660, y, 760, y + 10), fill=(200, 200, 210, 255), width=5)   # laces
+    shapes(img, base, blur=1.2)
+    add_layer(img, lambda d: d.polygon([(0, 880), (520, 900), (380, CH), (0, CH)], fill=(150, 160, 200)), 0.09 * b, blur=40)   # board light slanting in
+    if fg > 0.01:
+        shapes(img, lambda d: d.ellipse((330, 740, 600, 860), fill=(70, 74, 72, 255)), alpha=0.5 * min(1, fg * 2), blur=6)   # the back of a hand in the dark
+        for k, (x0, ln, ph) in enumerate(((360, 230, 0.0), (440, 280, 0.08), (520, 250, 0.16))):
+            a = eio_(min(1.0, max(0.0, fg * 1.3 - ph)))
+            ov = 1.0 + 0.12 * math.sin(math.pi * a) if a < 1 else 1.0                               # overshoot then settle
+            L = ln * a * ov
+            def finger(d, x0=x0, L=L, a=a):
+                c = 0.4 + 0.6 * a                                                                    # it curls more as it reaches
+                pts = [(x0, 790), (x0 + 6, 800 + L * 0.45), (x0 + 22 * c, 800 + L * 0.8), (x0 + 50 * c, 800 + L * 0.95), (x0 + 70 * c, 800 + L * 0.9)]
+                d.line(pts, fill=(168, 176, 168, 255), width=38, joint="curve")
+                for q in (1, 2): d.arc((pts[q][0] - 20, pts[q][1] - 6, pts[q][0] + 20, pts[q][1] + 6), 0, 180, fill=(110, 116, 110, 255), width=3)   # knuckle creases
+                ex, ey = pts[-1]; d.ellipse((ex - 16, ey - 16, ex + 18, ey + 18), fill=(186, 192, 184, 255))
+                d.ellipse((ex + 2, ey - 6, ex + 20, ey + 12), fill=(60, 62, 58, 255))               # long dark nail tip
+            shapes(img, finger, blur=1.2)
+        add_layer(img, lambda d: d.rectangle((330, 790, 620, 1120), fill=(120, 130, 160)), 0.07 * fg, blur=30)
+        if fg > 0.6:
+            for gx in (640, 680): glow(img, gx, 760, 5, (230, 230, 210), 0.9 * (fg - 0.6) / 0.4)    # two eye-glints deeper in the gap
+    return img
+
+def sc_drivethru(P, t):
+    C = _dt_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    b = _dt_level(P, t)
+    v = P.get("view", "car")
+    if v == "mirror": img = _dt_mirror(P, t, b)
+    elif v == "floor": img = _dt_floor(P, t, b)
+    else:
+        o = C["o"].copy()
+        _dt_outside(o, P, t, tl, b)
+        img = C["cab"] * (1 - C["mask"]) + o * C["mask"]
+        glow(img, 160, 980, 380, (180, 196, 255), 0.10 * b, sy=0.6)                                   # board spill on the door panel
+        _dt_mom(img, P, t, b)
+    fog(img, t, 0.03, col=(120, 130, 190), speed=8)
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.22, 0.06, -0.12], np.float32) * w)
+    img *= C["v"]
+    return img
+
+SCENES["drivethru"] = sc_drivethru

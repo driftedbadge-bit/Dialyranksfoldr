@@ -3120,3 +3120,31 @@ MARCO2 = dict(
              p=dict(_HP2, call=1, tcall=1), hold=0.4),
     ])
 STORIES.append(MARCO2)   # added 2026-12-28 08:29 (backlog 1 after Blink Back posted); candidate for the 14:29 slot if Marco P1 confirms 2x
+
+# ------------------------------------------------------------------ Reel 94 Drive-Thru (2026-12-28 10:29 run): fresh Part 1, new location
+# (the back seat of our car at a burger drive-thru speaker on a snowy night), family ritual (every Friday Mom orders, then whispers our
+# secret extra: one moon cookie), tonight her throat is too sore to talk, she points, and the speaker says the secret order in her voice
+# while her lips stay shut; then "Make it two. One for the one under your seat." Parent visible in frame 1 (her shut mouth = the proof).
+# Scene `drivethru` + bed `drivethru` + sfx `speaker`. Hook formula only-knows (Secret Knock shape): hookscore 85.6. Vote LOOK DOWN / DRIVE AWAY.
+_DT = dict(board=1.0)
+DT_KEEP = (120, 560, 700, 860)     # the speaker (LED + rings) + Mom's shut mouth
+DRIVETHRU = dict(
+    slug="94-drive-thru", part=1, style="noir", title="Drive-Thru", series="DRIVE-THRU, PART 1", amb="drivethru", amb_map=True, end=3.0,
+    choice=(("LOOK DOWN", "look"), ("DRIVE AWAY", "drive")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment look down, or drive away. Follow for Part 2.",
+    shots=[
+        dict(scene="drivethru", hook="Only your mom knows our secret order. The speaker just said it.", card="ONLY MOM KNOWS OUR ORDER",
+             card_y=1300, cam=[1.35, 1.42, 0.42, 0.45], keep=DT_KEEP, sfx=["speaker"], p=dict(_DT, speak=1, throat=1, wide=0.6)),
+        dict(scene="drivethru", text="Every Friday, Mom orders, then whispers our secret... one moon cookie.", cam=[1.3, 1.42, 0.35, 0.42],
+             p=dict(_DT, warm=1, lean=[0.0, 1.0], mouth=1, moon=[0.0, 1.0])),
+        dict(scene="drivethru", text="Tonight she lost her voice. She just points.", cam=[1.2, 1.3, 0.5, 0.45],
+             p=dict(_DT, scarf=0.6, point=[0.0, 1.0])),
+        dict(scene="drivethru", text="The speaker crackled... and one moon cookie. In her voice.", cam=[1.7, 1.85, 0.24, 0.46], flash=True,
+             sfx=["sting", "speaker"], p=dict(_DT, scarf=0.6, point=1, speak=1, moon=1)),
+        dict(scene="drivethru", text="Her mouth never moved.", cam=[1.8, 1.92, 0.6, 0.45], p=dict(_DT, wide=[0.0, 1.0])),
+        dict(scene="drivethru", text="It whispered... one for the one under your seat.", cam=[1.1, 1.2, 0.5, 0.55], fx=["shake"],
+             sfx=["speaker"], p=dict(_DT, view="floor", fingers=[0.0, 1.0])),
+        dict(scene="drivethru", text="Do I look down... or drive away?", cam=[1.35, 1.42, 0.42, 0.45], keep=DT_KEEP, fx=["red"],
+             p=dict(_DT, speak=0.4, throat=1, wide=1, flick=0.3), hold=0.4),
+    ])
+STORIES.append(DRIVETHRU)   # added 2026-12-28 10:29 (prepped: scene + stills); render after Wave Back posts (11:29+), for 14:29 if Marco P2 is not due

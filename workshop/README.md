@@ -1520,3 +1520,14 @@ zoom 1.6+ leaves the swimmers at the bottom edge (r1 "BOTH CALLING MARCO" showed
 
 ## pace.py SLOWING (2026-12-28 09:29 run)
 At 09:29 three 7-19 h Reels flat for only ~1 h (overnight in Hawaii) printed STALE and the "cache looks old" TIP while Marco (4 h) and Blink Back (1 h) grew in the same pull; the force_refresh last_3dT re-pull the TIP asked for came back identical with the plan note. A Reel 6 h+ old that is flat for under 2 h in a pull where others grew now prints `SLOWING (... re-check next run)`: not filed, not counted toward the TIP. The TIP now says to try force_refresh once and keep the numbers if it answers with the plan note.
+
+## drivethru scene + drivethru bed + speaker sfx (2026-12-28 10:29 run, Reel 94 Drive-Thru)
+`drivethru` = back seat of our car at a burger drive-thru speaker on a snowy night, looking forward-left past Mom (driver seat, profile
+facing the window). ONE source: the back-lit menu board in her window (DT_BOARD), rim-lighting the left of her face; the speaker post's
+red LED (DT_LED) is the only accent. Params: board, flick, speak (LED blinks per syllable on the shot clock + eased red sound rings out
+of the grille), mouth (0 = lips pressed, 8 px so it reads at phone size), lean, point, throat, scarf, wide, warm (memory grade), moon (the
+crescent "moon cookie" tile lights gold). view "mirror" = rear-view-mirror close-up of her eyes over a scarf; view "floor" = the dark
+gap under the front seat, `fingers` 0..1 = three grey fingers curl out over the mat with overshoot, eye-glints from 0.6.
+Bed `drivethru` (SCENE_AMB drivethru): tollidle's idle engine + softer fan + 120/240 Hz menu-board ballast + the car ahead creeping once; LP 2.5 kHz.
+New sfx `speaker`: relay click, 1.1 s of 300-3000 Hz crackle gated in syllable-sized bursts, click off (UNDER the narration).
+Lesson: write "drive-through" in narration text (the series badge can keep "DRIVE-THRU"); thin 24 px fingers read as sticks at phone size, 38 px + a curl reads as a hand.
