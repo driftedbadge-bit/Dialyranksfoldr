@@ -1558,3 +1558,10 @@ Fingers lesson: fingers drawn as straight segments rising out of holes read as a
 Bed `alley` (SCENE_AMB lanes): hall air < 220 Hz + 250-900 Hz wash, 120/240/360 Hz ballast, neon buzz gated on the picture's stutter, one far
 pinsetter churn; LP 2.4 kHz. Sfx `ballroll` (receding 40-260 Hz roll + saturated 140-500 Hz copy, seam ticks slowing, NO crash) and
 `return_clunk` (belt rumble swell 1.4 s + CC0 kenney impactSoft_heavy -4 st + metalClick -5 st on the rails).
+
+## garage scene + driveway bed (2026-12-28 18:29 run, Reel 97 Shadow Dog)
+`garage` = back seat of our car in the driveway, one source = our headlights on the white garage door, light snow. Params: lights, flick,
+dad (memory: Dad in the beams, back to us, hands up, his own shadow on the door), dog (hand-shadow dog: ears, snout, lit eye-gap, forearm
+running down toward the car), mouth, blink, turn (snout foreshortens toward us), reach (Mom's hand to the light switch), warm. view "door"
+= close on the door panels with the dog at 2.1x. Reuses the tollbooth car cabin (`_tb_static()["cab"]`). Bed `driveway` = idling engine
++ heater + snow gusts, low-passed 2.4 kHz. voice.py EXTRA: makes/takes/wakes/bakes (were GUESSED via the suffix path).

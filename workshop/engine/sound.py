@@ -579,6 +579,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt = np.arange(int(2.5 * SR)) / SR
                 addo(_bq(rng.standard_normal(len(tt)), "bandpass", [60, 300], 2) * np.sin(np.pi * tt / 2.5) ** 2, at, 0.08)
             o[:] = _bq(o, "lowpass", 2500)
+        elif kind == "driveway":  # (2026-12-28 18:29, Reel 97 Shadow Dog) back seat of our car, parked in the driveway with the
+            # engine IDLING and the headlights on the garage door, light snow: the tollidle engine (75/100/150/200 Hz harmonics with a
+            # slow lope) + heater fan, no sodium buzz, and soft snow wind outside the glass (band 200-900 Hz, slow gusts every ~5 s).
+            # Low-passed at 2.4 kHz overall: no hiss block.
+            lope = 0.85 + 0.15 * np.sin(2 * np.pi * 0.9 * t) * np.sin(2 * np.pi * 0.23 * t + 0.4)
+            eng = sum(np.sin(2 * np.pi * f * t + 0.2 * np.sin(2 * np.pi * 0.5 * t)) * g for f, g in ((50, 0.4), (75, 0.5), (100, 0.45), (150, 0.3), (200, 0.15)))
+            o += eng * 0.026 * lope + _bq(rng.standard_normal(n), "lowpass", 160) * 0.05
+            o += _bq(rng.standard_normal(n), "bandpass", [300, 1100], 4) * (0.8 + 0.2 * np.sin(2 * np.pi * 3.1 * t)) * 0.016
+            gust = 0.35 + 0.65 * np.sin(np.pi * ((t / 5.2) % 1.0)) ** 4
+            o += _bq(rng.standard_normal(n), "bandpass", [200, 900], 2) * gust * 0.03
+            o[:] = _bq(o, "lowpass", 2400)
         elif kind == "tollidle":  # (2026-12-28 04:29, Reel 93 Wave Back) back seat of our car, stopped at a highway toll booth on a
             # snowy night (scene `tollbooth`): the engine IDLING (~750 rpm: phones play its 75/100/150/200 Hz harmonics, with a slow
             # lope so it breathes, not a flat tone), the heater fan (band 300-1100 Hz, steady but amplitude-wobbled so it is air, not hiss),

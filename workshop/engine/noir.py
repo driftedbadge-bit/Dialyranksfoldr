@@ -15333,3 +15333,152 @@ def sc_lanes(P, t):
     return img
 
 SCENES["lanes"] = sc_lanes
+
+# ------------------------------------------------------------------ garage (2026-12-28 18:29 run, Reel 97 "Shadow Dog")
+# Back seat of our car, pulled into the driveway at night, light snow. ONE motivated source: OUR HEADLIGHTS, two warm-white pools
+# thrown on the white garage door straight ahead; everything else is cold blue dark (house eaves, porch light off). Mom drives
+# (left, back of her head, red scarf); the passenger seat is empty (Dad's on the night shift). Params: lights (headlight level,
+# default 1), flick (0..1 the headlights stutter), dad (0..1 memory: Dad steps into the beams, back to us, hands up making the dog),
+# dog (0..1 the hand-shadow dog on the door: ears, snout, the lit eye-gap between the fingers, the forearm shadow running down to
+# the bottom of the door toward our car), mouth (0..1 the lower jaw opens), blink (0..1 the eye-gap light blinks out), turn
+# (0..1 the dog's head turns from profile toward the car: the snout shortens), reach (0..1 Mom's hand goes to the light switch
+# left of the wheel), warm (memory grade). view "door" = close on the garage door panels: the dog big, same params.
+GD_WS = [(80, 250), (820, 250), (890, 840), (10, 840)]     # windshield quad (same car as tollbooth)
+GD_DOOR = (170, 360, 730, 800)                             # garage door rect (car view)
+GD_DOG = (470, 545)                                        # dog head centre on the door (car view)
+_GD_CACHE = {}
+
+def _gd_static():
+    if "o" in _GD_CACHE: return _GD_CACHE
+    o = canvas((5, 7, 16), (22, 26, 40))
+    def world(d):
+        d.polygon([(40, 330), (450, 150), (860, 330)], fill=(14, 16, 26, 255))                           # roof gable over the garage
+        d.rectangle((100, 330, 800, 820), fill=(30, 32, 44, 255))                                          # house wall
+        x0, y0, x1, y1 = GD_DOOR
+        d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1), fill=(20, 20, 28, 255))                               # door frame
+        d.rectangle((x0, y0, x1, y1), fill=(92, 94, 104, 255))                                             # the white door (unlit = grey-blue)
+        for k in range(1, 4): d.line((x0, y0 + k * (y1 - y0) / 4, x1, y0 + k * (y1 - y0) / 4), fill=(70, 72, 84, 255), width=4)   # panel seams
+        for k in range(1, 4): d.line((x0 + k * (x1 - x0) / 4, y0, x0 + k * (x1 - x0) / 4, y1), fill=(80, 82, 94, 255), width=2)
+        d.rectangle((790, 520, 812, 560), fill=(40, 38, 34, 255))                                          # porch light (off)
+        d.polygon([(0, 800), (CW, 800), (CW, 900), (0, 900)], fill=(150, 156, 176, 255))                    # snowy driveway
+    shapes(o, world, blur=1.0)
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(GD_WS, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 3.0)[..., None]
+    _GD_CACHE.update(o=o, mask=mask, cab=_tb_static()["cab"])
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _GD_CACHE["v"] = np.clip(1.18 - (((xx - 450) / 760) ** 2 + ((yy - 640) / 1000) ** 2), 0.22, 1)[..., None]
+    _GD_CACHE["vd"] = np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 760) / 900) ** 2), 0.25, 1)[..., None]
+    return _GD_CACHE
+
+def _gd_level(P, t):
+    b = P.get("lights", 1.0); f = P.get("flick", 0.0)
+    if f > 0 and (math.sin(t * 17.0) * math.sin(t * 5.3 + 0.7)) > 0.55: b *= 1 - 0.75 * f
+    return b
+
+def _gd_dog(img, P, t, cx, cy, s, b):
+    """Hand-shadow dog in profile facing right: two raised ear fingers, the snout = four fingers, the lower jaw = thumb (opens with
+    `mouth`), the eye = a gap between the fingers where the light shows through, the wrist + forearm running down-left off the door.
+    Drawn as soft dark shadow ONLY where the headlights fall (alpha scales with b). `turn` foreshortens the snout toward us."""
+    dg = eio_(P.get("dog", 0.0))
+    if dg <= 0.01: return
+    mo = eio_(P.get("mouth", 0.0)); tn = eio_(P.get("turn", 0.0)); br = 3 * math.sin(t * 2.1)   # it breathes: tiny rise/fall
+    L = (1.0 - 0.55 * tn) * s                                                                     # snout length (shortens as it turns)
+    jaw = math.radians(4 + 30 * mo)
+    def dog(d):
+        cy2 = cy + br
+        d.ellipse((cx - 95 * s, cy2 - 80 * s, cx + 70 * s, cy2 + 75 * s), fill=(8, 8, 12, 255))                    # head (palm)
+        d.polygon([(cx - 70 * s, cy2 - 50 * s), (cx - 40 * s, cy2 - 175 * s), (cx - 10 * s, cy2 - 60 * s)], fill=(8, 8, 12, 255))   # ear 1
+        d.polygon([(cx - 20 * s, cy2 - 55 * s), (cx + 15 * s, cy2 - 160 * s), (cx + 35 * s, cy2 - 45 * s)], fill=(8, 8, 12, 255))   # ear 2
+        d.polygon([(cx + 20 * s, cy2 - 40 * s), (cx + 20 * s + 170 * L, cy2 - 18 * s), (cx + 20 * s + 175 * L, cy2 + 8 * s), (cx + 20 * s, cy2 + 20 * s)], fill=(8, 8, 12, 255))   # snout (fingers)
+        jx, jy = cx + 10 * s, cy2 + 30 * s                                                                          # lower jaw = thumb, hinged at the cheek
+        ex_, ey_ = jx + 160 * L * math.cos(jaw), jy + 160 * L * math.sin(jaw)
+        d.polygon([(jx, jy - 14 * s), (ex_, ey_ - 6 * s), (ex_, ey_ + 14 * s), (jx, jy + 30 * s)], fill=(8, 8, 12, 255))
+        d.polygon([(cx - 90 * s, cy2 + 10 * s), (cx - 10 * s, cy2 + 60 * s), (cx - 160 * s, CH), (cx - 330 * s, CH)], fill=(8, 8, 12, 255))   # wrist + forearm down toward the car
+    shapes(img, dog, alpha=min(0.92, 0.92 * b) * dg, blur=3.0 * s)
+    bl = 0.0 if (P.get("blink", 0.0) > 0.5 or (t % 3.4) < 0.10) else 1.0
+    ex, ey = cx + 35 * s, cy + br - 22 * s                                                         # the lit eye-gap between the fingers
+    shapes(img, lambda d: d.ellipse((ex - 11 * s, ey - 5 * s * bl - 0.5, ex + 11 * s, ey + 5 * s * bl + 0.5), fill=(255, 238, 205, 255)), alpha=dg * b * bl, blur=1.0)
+    glow(img, ex, ey, 10 * s, (255, 230, 190), 0.35 * dg * b * bl)
+
+def _gd_dad(img, P, t, b):
+    a = eio_(P.get("dad", 0.0))
+    if a <= 0.01: return
+    def dad(d):                                                                                   # back to us, between the car and the door
+        x, y = 450, 650
+        d.polygon([(x - 95, y + 70), (x + 95, y + 70), (x + 130, 840), (x - 130, 840)], fill=(10, 10, 14, 255))    # parka
+        d.ellipse((x - 46, y - 30, x + 46, y + 66), fill=(10, 10, 14, 255))                      # head
+        d.chord((x - 52, y - 42, x + 52, y + 34), 180, 360, fill=(70, 40, 30, 255))              # his brown work beanie
+        for sx in (-1, 1):                                                                        # arms raised past his head, hands together
+            d.line((x + sx * 85, y + 90, x + sx * 70, y - 20), fill=(10, 10, 14, 255), width=26)
+            d.line((x + sx * 70, y - 20, x + sx * 18, y - 95), fill=(10, 10, 14, 255), width=22)
+        d.ellipse((x - 30, y - 125, x + 30, y - 75), fill=(10, 10, 14, 255))                      # his hands, making the dog
+    shapes(img, dad, alpha=a, blur=1.2)
+    add_layer(img, lambda d: d.arc((398, 608, 502, 714), 200, 340, fill=(255, 236, 200), width=6), 0.5 * a * b, blur=3)   # headlight rim on his beanie
+
+def _gd_door_light(o, b, x0, y0, x1, y1, pools, k=0.5):
+    for px, py, r in pools:                                                                       # two headlight pools on the door (r2: 0.72 -> 0.5, stills clipped white)
+        glow(o, px, py, r, (255, 236, 200), k * b, sy=0.62)
+    add_layer(o, lambda d: d.rectangle((x0, y0, x1, y1), fill=(255, 236, 200)), 0.07 * b, blur=20)
+
+def _gd_people(img, P, t, b):
+    rc = eio_(P.get("reach", 0.0)); mx, my = 220, 820
+    def mom(d):
+        d.polygon([(70, 1000), (110, 880), (330, 880), (360, 1000)], fill=(34, 34, 44, 255))                         # her coat
+        d.polygon([(110, 880), (330, 880), (300, 930), (140, 930)], fill=(150, 30, 34, 255))                         # red scarf
+        d.ellipse((mx - 66, my - 80, mx + 66, my + 70), fill=(40, 26, 20, 255))                                       # back of her head
+        d.ellipse((mx - 30, my - 108, mx + 40, my - 54), fill=(46, 30, 24, 255))                                      # bun
+        if rc > 0.01:                                                                                                 # her hand to the light switch
+            hx, hy = 330 - 250 * rc, 960 - 40 * rc
+            d.line((300, 900, hx, hy), fill=(34, 34, 44, 255), width=28); d.ellipse((hx - 18, hy - 16, hx + 18, hy + 16), fill=(150, 108, 88, 255))
+    shapes(img, mom, blur=1.2)
+    add_layer(img, lambda d: d.arc((mx - 66, my - 80, mx + 66, my + 70), 250, 330, fill=(255, 236, 200), width=6), 0.35 * b, blur=3)   # spill from the door
+    shapes(img, lambda d: d.rounded_rectangle((60, 940, 100, 975), 6, fill=(60, 140, 90, 255)), alpha=0.8 * b, blur=0.8)   # green headlight tell-tale on the dash
+
+def _gd_car(P, t, tl, b):
+    C = _gd_static()
+    o = C["o"].copy()
+    x0, y0, x1, y1 = GD_DOOR
+    _gd_door_light(o, b, x0, y0, x1, y1, ((330, 650, 170), (600, 650, 170)))
+    add_layer(o, lambda d: d.polygon([(250, 900), (650, 900), (760, 620), (140, 620)], fill=(255, 236, 200)), 0.06 * b, blur=30)   # beams in the air
+    da = eio_(P.get("dad", 0.0))
+    if da > 0.01:                                                                                 # Dad's own shadow thrown big on the door
+        def dsh(d):
+            d.polygon([(330, 800), (570, 800), (540, 640), (360, 640)], fill=(8, 8, 12, 255))
+            d.ellipse((400, 560, 500, 660), fill=(8, 8, 12, 255))
+            d.line((380, 650, 440, 470), fill=(8, 8, 12, 255), width=34); d.line((520, 650, 470, 470), fill=(8, 8, 12, 255), width=34)
+        shapes(o, dsh, alpha=0.8 * da * b, blur=3.0)
+    _gd_dad(o, P, t, b)
+    _gd_dog(o, P, t, GD_DOG[0], GD_DOG[1], 0.95, b)
+    particles(o, t, "snow", 70, (60, 250, 840, 840), seed=97, col=(255, 240, 215), s=0.45 + 0.35 * b)   # snow lit in the beams
+    img = C["cab"] * (1 - C["mask"]) + o * C["mask"]
+    glow(img, 450, 880, 380, (255, 236, 200), 0.08 * b, sy=0.5)                                       # door bounce on the dash
+    _gd_people(img, P, t, b)
+    fog(img, t, 0.03, col=(130, 140, 190), speed=8)
+    img *= C["v"]
+    return img
+
+def _gd_door(P, t, tl, b):
+    C = _gd_static()
+    img = canvas((40, 42, 52), (70, 72, 84))
+    def panels(d):
+        for k in range(1, 5): d.line((0, 180 + k * 300, CW, 180 + k * 300), fill=(48, 50, 62, 255), width=10)   # panel seams
+        for k in range(1, 3): d.line((k * 300, 0, k * 300, CH), fill=(56, 58, 70, 255), width=5)
+        for k in range(5):
+            for j in range(3): d.rectangle((j * 300 + 40, 180 + k * 300 + 40, j * 300 + 260, 180 + k * 300 + 250), outline=(60, 62, 74, 255), width=3)   # embossed panels
+    shapes(img, panels, blur=1.5)
+    _gd_door_light(img, b, 0, 0, CW, CH, ((230, 1000, 420), (700, 1000, 420)), k=0.42)
+    _gd_dog(img, P, t, 420, 760, 2.1, b)
+    particles(img, t, "snow", 50, (0, 0, CW, CH), seed=971, col=(255, 240, 215), s=0.5 * b)
+    fog(img, t, 0.03, col=(130, 140, 190), speed=6)
+    img *= C["vd"]
+    return img
+
+def sc_garage(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    b = _gd_level(P, t)
+    img = _gd_door(P, t, tl, b) if P.get("view") == "door" else _gd_car(P, t, tl, b)
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.20, 0.06, -0.12], np.float32) * w)
+    return img
+
+SCENES["garage"] = sc_garage

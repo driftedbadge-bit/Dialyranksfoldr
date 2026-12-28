@@ -3209,3 +3209,36 @@ STRIKE = dict(
              p=dict(_LN, fingers=1, flex=1, look=1, eyes=0.7, flick=0.3), hold=0.4),
     ])
 STORIES.append(STRIKE)   # added 2026-12-28 15:29 (prepped: scene + sfx + stills); render after Goodnight Notes posts at 17:29, for 20:29
+
+
+# 97 Shadow Dog Part 1 (2026-12-28 18:29 run; fresh Part 1 for the Dec 29 02:29 slot). Winning shape: a private family ritual
+# something else knows. Every night Mom pulls in, Dad steps into our headlights and makes a shadow dog on the garage door. Tonight
+# Dad's on the night shift... and the dog is already on the door, with nobody in the light. NEW noir scene `garage` (one source =
+# our headlights), bed `driveway`. Hook formula dont-away (best hold 38.2 %), hookscore 84.4. Vote LIGHTS OFF / KEEP THEM ON.
+_GD = dict(lights=1.0)
+GD_KEEP = (150, 360, 780, 900)    # garage door dog + Mom's head
+SHADOW = dict(
+    slug="97-shadow-dog", part=1, style="noir", title="Shadow Dog", series="SHADOW DOG, PART 1", amb="driveway", amb_map=True, end=3.0,
+    choice=(("LIGHTS OFF", "off"), ("KEEP THEM ON", "on")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment lights off, or keep them on. Follow for Part 2.",
+    shots=[
+        dict(scene="garage", hook="Don't kill the headlights. Dad's at work, but his shadow's home.", card="NOBODY'S MAKING THAT SHADOW",
+             card_y=1480, cam=[1.32, 1.38, 0.52, 0.38], keep=GD_KEEP, p=dict(_GD, dog=1, mouth=0.15)),
+        dict(scene="garage", text="When Mom pulls in, Dad steps into our headlights...", cam=[1.15, 1.28, 0.5, 0.4], sfx=["steps"],
+             p=dict(_GD, dad=[0.0, 1.0], warm=1)),
+        dict(scene="garage", text="and makes a shadow dog on the garage door.", cam=[1.0, 1.1, 0.5, 0.5],
+             p=dict(_GD, view="door", dog=[0.0, 1.0], mouth=[0.0, 0.5], warm=1)),
+        dict(scene="garage", text="Tonight, Dad's on the night shift.", cam=[1.0, 1.12, 0.5, 0.5], p=dict(_GD, view="door")),
+        dict(scene="garage", text="Mom pulled in. Nobody stepped into the lights...", cam=[1.0, 1.25, 0.5, 0.36], p=dict(_GD)),
+        dict(scene="garage", text="but the dog was already there.", cam=[1.15, 1.3, 0.5, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_GD, view="door", dog=[0.0, 1.0])),
+        dict(scene="garage", text="Then its mouth opened...", cam=[1.3, 1.45, 0.55, 0.45], sfx=["growl"],
+             p=dict(_GD, view="door", dog=1, mouth=[0.0, 1.0])),
+        dict(scene="garage", say="Welcome home.", voice="mimic", cam=[1.95, 2.05, 0.6, 0.44], fx=["red"],
+             p=dict(_GD, view="door", dog=1, mouth=[1.0, 0.2], turn=[0.0, 0.6])),
+        dict(scene="garage", text="Mom reached for the lights.", cam=[1.3, 1.4, 0.3, 0.55], sfx=["click"],
+             p=dict(_GD, dog=1, turn=0.6, reach=[0.0, 1.0])),
+        dict(scene="garage", text="Lights off... or keep them on?", cam=[1.32, 1.38, 0.52, 0.38], keep=GD_KEEP, fx=["red"],
+             p=dict(_GD, dog=1, turn=0.6, reach=1, flick=0.3), hold=0.4),
+    ])
+STORIES.append(SHADOW)   # added 2026-12-28 18:29 (prepped: scene + bed + story; stills next); render after Marco P2 posts (20:29+), for Dec 29 02:29
