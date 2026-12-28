@@ -3192,7 +3192,7 @@ STRIKE = dict(
     shots=[
         dict(scene="lanes", hook="Don't roll it. Grandpa's right here, but fingers are in his ball.", card="THOSE AREN'T GRANDPA'S FINGERS",
              card_y=1480, cam=[1.32, 1.37, 0.52, 0.58], keep=LN_KEEP, p=dict(_LN, fingers=1, flex=1, look=0.3)),
-        dict(scene="lanes", text="Every Sunday after closing, Grandpa blows on his ball... and I roll it.",
+        dict(scene="lanes", text="Sundays after closing, Grandpa blows on his ball... I roll it.",
              cam=[1.3, 1.42, 0.62, 0.42], p=dict(_LN, held=1, warm=1)),
         dict(scene="lanes", text="Tonight, lane nine was dark past the foul line.", cam=[1.0, 1.12, 0.5, 0.5], sfx=["ballroll"],
              p=dict(_LN, view="lane", roll=[0.0, 1.0])),
