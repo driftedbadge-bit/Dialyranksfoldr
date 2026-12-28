@@ -1474,3 +1474,16 @@ New sfx `swim`: 4 soft strokes 0.55 s apart, band 300-1800 Hz, LP 2.8 kHz. Use i
 
 ## pace.py re-run guard (2026-12-28 01:29 run)
 Running pace.py twice in one run (it had no `--dry`; that flag was silently ignored) filed every young Reel twice at the same age, and the second run compared against the rows it had just written, so every PLATEAU read STALE and printed a false "cache looks old" TIP. Now rows filed less than 30 min ago are treated as this run's own: they are left out of the "earlier pull" comparisons, a Reel already filed in that window is not filed again (`RE-RUN: n Reel(s) already filed`), and `--dry` works like `--no-write`. Re-running pace.py in the same run is now safe and prints the same reads.
+
+## yardtent scene + yardtent bed (2026-12-28 03:29 run, Reel 92 Blink Back)
+`yardtent` = POV lying in a dome tent in our own snowy backyard at night, looking out the open door arch at the house. ONE warm
+source: the kitchen window (YT_KW), whose light falls in a trapezoid over the snow and rims Mom's cheek. Params: kitchen (level),
+blinks (0/2/3 off-on blinks, 0.25 s each, every 0.5 s from `bt`, default 0.35 s shot-local), who + wave (a too-tall black
+silhouette in the window, long arm waving), door (back door swings out, two pale eye-glints in the dark gap from door 0.35),
+prints (fresh footprints toward the tent), mom / snore (Mom asleep in a red mummy bag, bottom left, breath puffs), torch / beam /
+myblinks (my mitten + flashlight bottom right), flap (wind in the nylon). Reusable for any "a signal from the house" / camp-out story.
+Bed `yardtent` (SCENE_AMB yardtent): still air + far furnace hum, nylon flutter in gusts, Mom's slow breathing, snow sliding off the fly; LP 3 kHz.
+Lessons: (1) stills.py renders every shot at `_tl` = 1.0 s, so a timed event (blink, flicker) that is "off" at 1.0 s makes the still
+look broken: check the still time before redrawing. (2) Draw the window glow BEFORE a silhouette, or the additive glow turns the
+black figure orange and it stops reading at phone size. (3) Timed events inside one story shot can split across film2's auto-cut
+sub-shots; use `bt` to put the blink on the spoken word.

@@ -403,6 +403,31 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(np.sin(ph_) * e, at + dl, g)
                 at += rng.uniform(3.0, 5.0)
             o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "yardtent":  # (2026-12-28 03:29, Reel 92 Blink Back) INSIDE a dome tent in a snowy backyard at night (scene
+            # `yardtent`): still winter air outside (lowpass 180 Hz), the nylon breathing in slow gusts (a 400-1600 Hz flutter,
+            # amplitude-modulated at 7-11 Hz only while a gust swells, ~every 5-8 s: that's the tent fabric, not hiss), Mom's slow
+            # sleeping breath close by (a soft 250-900 Hz in-out every ~5 s, phone-audible but under the voice), a far furnace hum
+            # from the house (60/120 Hz, very quiet) and a snow clump sliding off the flysheet now and then (short 200-700 Hz thump).
+            # Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 180) * 0.08 + np.sin(2 * np.pi * 120 * t) * 0.003 + np.sin(2 * np.pi * 60 * t) * 0.004
+            at = rng.uniform(0.5, 2.0)
+            while at < total:
+                d_ = rng.uniform(1.4, 2.4); tt = np.arange(int(d_ * SR)) / SR
+                e = np.sin(np.pi * tt / d_) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * rng.uniform(7, 11) * tt))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [400, 1600], 4) * e, at, 0.030 * rng.uniform(0.7, 1.0))
+                at += rng.uniform(5.0, 8.0)
+            at = 0.8
+            while at < total:
+                for dl, d_, g in ((0.0, 1.5, 0.022), (1.9, 2.0, 0.016)):          # in, then the longer out
+                    tt = np.arange(int(d_ * SR)) / SR
+                    addo(_bq(rng.standard_normal(len(tt)), "bandpass", [250, 900], 2) * np.sin(np.pi * tt / d_) ** 2, at + dl, g)
+                at += rng.uniform(4.6, 5.4)
+            at = rng.uniform(3.0, 6.0)
+            while at < total:
+                tt = np.arange(int(0.25 * SR)) / SR
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [200, 700], 2) * np.minimum(1, tt / 0.01) * np.exp(-tt * 14), at, 0.05)
+                at += rng.uniform(7.0, 11.0)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "lake":  # (2026-12-27 06:29, Reel 87 Twenty Strokes) OUT on a still lake at night in a small rowboat (scene `rowboat`):
             # low open-water air (lowpass 220 Hz + a faint 300-700 Hz breeze on a slow swell), the hull sliding through water = a steady
             # gurgle (band 180-900 Hz order 4, amplitude-wobbled at 3-5 Hz so it bubbles, never a flat hiss), small laps on the planks every

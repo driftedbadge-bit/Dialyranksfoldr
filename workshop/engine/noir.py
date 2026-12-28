@@ -14358,3 +14358,167 @@ def sc_hotelpool(P, t):
     return img
 
 SCENES["hotelpool"] = sc_hotelpool
+
+# ------------------------------------------------------------------ yardtent (2026-12-28 03:29 run, Reel 92 "Blink Back")
+# POV lying in a dome tent in our own snowy backyard at night, looking out through the open door arch at the house. ONE motivated
+# warm source: the kitchen window across the yard (its light falls in a long trapezoid over the snow and faintly into the tent,
+# warming Mom's sleeping face). Everything else is cold blue snow-light. Foreground: Mom asleep in her red sleeping bag (bottom
+# left, breath puffs, the bag rises with each breath), my hand with a flashlight (bottom right).
+# Params: kitchen (0..1 kitchen light level), blinks (0/2/3: light blinks off-on at shot-local 0.35/0.85/1.35 s, 0.25 s each),
+#   who (0..1 a too-tall silhouette in the kitchen window), wave (0..1 its long arm waving), door (0..1 back door opening, a
+#   darker shape with two pale eye-glints in the gap), prints (0..1 fresh footprints from the back door toward the tent),
+#   mom (0..1 Mom in frame), snore (0..1 breathing depth), torch (0..1 my hand + flashlight rises in), beam (0..1 flashlight on),
+#   myblinks (blinks of MY flashlight, same timing as blinks), flap (wind in the tent walls).
+YT_KW = (248, 560, 418, 688)      # kitchen window
+YT_BD = (548, 596, 632, 832)      # back door
+YT_FACE = (262, 1118)             # Mom's face centre
+_YT_CACHE = {}
+
+def _yt_arch():
+    pts = []
+    for k in range(41):
+        a = math.pi * k / 40
+        pts.append((450 + 352 * math.cos(a), 1150 - 820 * (math.sin(a) ** 0.72)))
+    return pts
+
+def _yt_static():
+    if "o" in _YT_CACHE: return _YT_CACHE
+    o = canvas((5, 8, 20), (22, 28, 50))
+    def world(d):
+        d.polygon([(0, 790)] + [(x, 742 + 18 * math.sin(x * 0.05) + 26 * ((x * 37) % 7) / 7) for x in range(0, CW + 30, 30)] + [(CW, 790)], fill=(10, 14, 22, 255))   # tree line
+        d.rectangle((0, 784, CW, CH), fill=(64, 74, 102, 255))                                     # snow field
+        x0, y0, x1, y1 = 170, 470, 730, 836
+        d.rectangle((x0, y0, x1, y1), fill=(24, 24, 34, 255))                                      # house back wall (siding)
+        for y in range(y0 + 14, y1, 22): d.line((x0, y, x1, y), fill=(30, 30, 42, 255), width=2)
+        d.polygon([(x0 - 40, y0 + 4), (450, 366), (x1 + 40, y0 + 4)], fill=(18, 18, 26, 255))      # roof
+        d.polygon([(x0 - 40, y0 + 4), (450, 366), (x1 + 40, y0 + 4), (x1 + 20, y0 - 10), (450, 384), (x0 - 20, y0 - 10)], fill=(150, 160, 190, 255))  # snow on the roof edge
+        d.rectangle((640, 380, 672, 430), fill=(20, 20, 28, 255))                                  # chimney
+        kx0, ky0, kx1, ky1 = YT_KW
+        d.rectangle((kx0 - 12, ky0 - 12, kx1 + 12, ky1 + 16), fill=(40, 40, 52, 255))              # window frame + sill
+        bx0, by0, bx1, by1 = YT_BD
+        d.rectangle((bx0 - 10, by0 - 10, bx1 + 10, by1), fill=(40, 40, 52, 255))                   # door frame
+        d.rectangle((bx0 - 30, by1, bx1 + 30, by1 + 18), fill=(46, 48, 62, 255))                   # step
+        for x in range(0, CW, 58):                                                                 # low fence across the yard
+            d.rectangle((x, 800, x + 10, 852), fill=(20, 22, 30, 255))
+        d.line((0, 812, CW, 812), fill=(20, 22, 30, 255), width=6); d.line((0, 838, CW, 838), fill=(20, 22, 30, 255), width=6)
+        d.ellipse((90, 860, 250, 940), fill=(150, 160, 192, 255)); d.ellipse((115, 800, 225, 880), fill=(150, 160, 192, 255))   # snowman (Dad and I)
+        d.ellipse((140, 760, 200, 816), fill=(150, 160, 192, 255))
+    shapes(o, world, blur=1.0)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    o *= np.where(yy > 790, 0.75 + 0.45 * ((yy - 790) / 810), 1.0)[..., None]                      # snow brightens toward us
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(_yt_arch(), fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 2.5)[..., None]
+    tent = canvas((10, 12, 26), (6, 7, 14))
+    def walls(d):
+        for k, x in enumerate((60, 840)):                                                          # pole sleeves curving up
+            d.arc((x - 900, -300, x + 900, 2600), 160 if k == 0 else 0, 200 if k == 0 else 20, fill=(18, 22, 40, 255), width=14)
+        d.line([(0, 260), (450, 120), (CW, 260)], fill=(14, 18, 34, 255), width=10)                # ridge seam
+        d.rectangle((0, 1150, CW, CH), fill=(12, 12, 20, 255))                                     # tent floor
+    shapes(tent, walls, blur=3)
+    add_layer(tent, lambda d: d.line(_yt_arch(), fill=(60, 70, 110), width=6), 0.35, blur=2)        # zipper track catching the light
+    def flap(d):
+        d.rounded_rectangle((200, 300, 700, 352), 26, fill=(26, 30, 52, 255))                      # door flap rolled up at the top
+        for x in range(220, 690, 34): d.line((x, 304, x + 10, 348), fill=(16, 18, 34, 255), width=3)
+        d.line((300, 352, 300, 400), fill=(20, 22, 36, 255), width=4); d.line((600, 352, 600, 400), fill=(20, 22, 36, 255), width=4)   # ties
+    _YT_CACHE.update(o=o, mask=mask, tent=tent, flap=flap)
+    _YT_CACHE["v"] = np.clip(1.16 - (((xx - 450) / 720) ** 2 + ((yy - 820) / 980) ** 2), 0.22, 1)[..., None]
+    return _YT_CACHE
+
+def _yt_blink(tl, n, t0=0.35):
+    for k in range(int(n)):
+        if t0 + 0.5 * k <= tl < t0 + 0.25 + 0.5 * k: return 0.06
+    return 1.0
+
+def _yt_outside(o, P, t, tl):
+    k = P.get("kitchen", 1.0) * _yt_blink(tl, P.get("blinks", 0), P.get("bt", 0.35))
+    kx0, ky0, kx1, ky1 = YT_KW
+    shapes(o, lambda d: d.rectangle(YT_KW, fill=(255, 196, 112, 255)), alpha=0.92 * k, blur=0.8)    # lit kitchen window
+    def mull(d):
+        d.line(((kx0 + kx1) / 2, ky0, (kx0 + kx1) / 2, ky1), fill=(40, 30, 24, 255), width=7); d.line((kx0, (ky0 + ky1) / 2, kx1, (ky0 + ky1) / 2), fill=(40, 30, 24, 255), width=7)
+    glow(o, (kx0 + kx1) / 2, (ky0 + ky1) / 2, 120, (255, 170, 80), 0.32 * k)    # glow BEFORE the silhouette so it stays black
+    who = eio_(P.get("who", 0.0)); wv = P.get("wave", 0.0)
+    if who > 0.01 and k > 0.2:                                   # the too-tall silhouette, shoulders below the sill, head near the top
+        cx = 330; a = math.radians(-60 + 38 * math.sin(t * 5.2)) if wv > 0.01 else math.radians(70)
+        def fig(d):
+            d.polygon([(cx - 52, ky1), (cx - 44, ky0 + 74), (cx + 44, ky0 + 74), (cx + 52, ky1)], fill=(12, 8, 8, 255))
+            d.ellipse((cx - 26, ky0 + 6, cx + 26, ky0 + 74), fill=(12, 8, 8, 255))                                # head, too high
+            ax, ay = cx + 40, ky0 + 84; L = 96 * (0.4 + 0.6 * wv)
+            ex, ey = ax + math.cos(a) * L * 0.55, ay + math.sin(a) * L * 0.55
+            d.line((ax, ay, ex, ey), fill=(12, 8, 8, 255), width=12)
+            d.line((ex, ey, ex + math.cos(a - 0.5) * L * 0.6, ey + math.sin(a - 0.5) * L * 0.6), fill=(12, 8, 8, 255), width=10)   # long forearm
+        shapes(o, fig, alpha=who * min(1.0, k * 1.2), blur=1.0)
+    shapes(o, mull, alpha=0.9, blur=0.6)
+    add_layer(o, lambda d: d.polygon([(kx0 - 10, 836), (kx1 + 10, 836), (kx1 + 190, 1150), (kx0 - 120, 1150)], fill=(255, 176, 96)), 0.13 * k, blur=22)  # spill on the snow
+    dr = eio_(P.get("door", 0.0)); bx0, by0, bx1, by1 = YT_BD
+    def door(d):
+        gap = dr * (bx1 - bx0)
+        d.rectangle((bx0, by0, bx0 + gap, by1), fill=(3, 3, 6, 255))                                                  # dark gap (no light inside)
+        d.polygon([(bx0 + gap, by0), (bx1 + 18 * dr, by0 - 8 * dr), (bx1 + 18 * dr, by1 + 8 * dr), (bx0 + gap, by1)], fill=(52, 50, 64, 255))   # door slab swinging out
+        d.rectangle((bx0 + gap + 14, by0 + 20, bx0 + gap + max(16, (bx1 - bx0 - gap) - 10), by0 + 90), fill=(30, 34, 50, 255))  # door pane
+    shapes(o, door, blur=0.8)
+    if dr > 0.35:
+        e = min(1.0, (dr - 0.35) * 2.2) * (0.55 + 0.45 * (math.sin(t * 0.9) > -0.9))
+        for ex in (bx0 + 18, bx0 + 34): glow(o, ex, by0 + 46, 3.2, (220, 230, 255), 0.9 * e)
+    pr = P.get("prints", 0.0)
+    if pr > 0.01:
+        def prints(d):
+            for j in range(int(14 * pr)):
+                f = j / 14; x = 590 - 140 * f + (14 if j % 2 else -14); y = 850 + f ** 1.4 * 330; w = 8 + 16 * f
+                d.ellipse((x - w, y - w * 0.4, x + w, y + w * 0.4), fill=(30, 36, 58, 255))
+        shapes(o, prints, alpha=0.8, blur=1.2)
+    particles(o, t, "snow", 70, (60, 300, 840, 1160), seed=28, col=(220, 228, 255), s=0.55)
+    return k
+
+def _yt_mom(img, P, t, k):
+    m = eio_(P.get("mom", 1.0))
+    if m < 0.02: return
+    br = P.get("snore", 0.6) * (0.5 + 0.5 * math.sin(t * 1.25))
+    fx, fy = YT_FACE
+    def bag(d):
+        d.polygon([(-60, 1600), (-60, 1180), (110, 1080 - 6 * br), (300, 1060 - 8 * br), (430, 1130), (520, 1260), (560, 1600)], fill=(84, 22, 26, 255))   # red mummy bag
+        for j in range(5): d.arc((-200 + 60 * j, 1180 + 50 * j, 520 + 30 * j, 1700), 200, 300, fill=(60, 14, 18, 255), width=5)      # quilting
+        d.ellipse((fx - 96, fy - 98, fx + 96, fy + 92), fill=(70, 18, 22, 255))                                      # hood
+    shapes(img, bag, alpha=m, blur=1.4)
+    def face(d):
+        d.ellipse((fx - 62, fy - 70, fx + 62, fy + 66), fill=(176, 126, 98, 255))
+        d.chord((fx - 66, fy - 76, fx + 66, fy + 40), 180, 360, fill=(48, 30, 22, 255))                              # hair under the hood
+        for ex in (fx - 26, fx + 26): d.arc((ex - 16, fy - 6, ex + 16, fy + 14), 20, 160, fill=(70, 40, 32, 255), width=4)   # closed eyes
+        d.ellipse((fx - 9, fy + 32, fx + 9, fy + 40 + 6 * br), fill=(80, 40, 36, 255))                              # mouth open, asleep
+    shapes(img, face, alpha=m, blur=1.0)
+    add_layer(img, lambda d: d.arc((fx - 62, fy - 70, fx + 62, fy + 66), 250, 360, fill=(255, 170, 90), width=6), 0.35 * k * m, blur=3)   # kitchen light on her cheek
+    ph = (t * 1.25 / (2 * math.pi)) % 1.0                                                                            # breath puff each exhale
+    if ph > 0.55: glow(img, fx + 40 + 120 * (ph - 0.55), fy + 20 - 60 * (ph - 0.55), 30 + 60 * (ph - 0.55), (150, 160, 200), 0.10 * (1 - ph) * 2.2 * m)
+
+def _yt_torch(img, P, t, tl):
+    tr = eio_(P.get("torch", 0.0))
+    if tr < 0.02: return
+    on = P.get("beam", 0.0) * _yt_blink(tl, P.get("myblinks", 0))
+    hx, hy = 700, 1600 - 330 * tr
+    if on > 0.05:
+        add_layer(img, lambda d: d.polygon([(hx - 40, hy - 70), (hx + 10, hy - 90), (520, 700), (300, 660)], fill=(220, 225, 200)), 0.10 * on, blur=26)
+        glow(img, hx - 18, hy - 84, 22, (255, 250, 220), 0.9 * on)
+    def h(d):
+        d.polygon([(hx - 30, hy + 10), (hx + 50, hy - 4), (hx + 120, CH), (hx - 20, CH)], fill=(40, 48, 80, 255))      # jacket sleeve
+        d.polygon([(hx - 60, hy - 60), (hx - 6, hy - 100), (hx + 36, hy - 30), (hx - 20, hy + 6)], fill=(30, 30, 34, 255))   # flashlight body
+        d.ellipse((hx - 72, hy - 112, hx - 2, hy - 54), fill=(60, 60, 66, 255) if on < 0.05 else (240, 236, 210, 255))   # lens
+        d.rounded_rectangle((hx - 34, hy - 54, hx + 46, hy + 24), 24, fill=(70, 30, 30, 255))                       # mitten
+    shapes(img, h, alpha=tr, blur=1.2)
+
+def sc_yardtent(P, t):
+    C = _yt_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    o = C["o"].copy()
+    k = _yt_outside(o, P, t, tl)
+    img = C["tent"] * (1 - C["mask"]) + o * C["mask"]
+    shapes(img, C["flap"], blur=1.5)
+    fl = P.get("flap", 0.5)
+    add_layer(img, lambda d: [d.line((x + 30 * math.sin(t * 1.3 + x * 0.01), 0, x - 20 * math.sin(t * 1.1 + x * 0.02), 1150), fill=(30, 36, 60), width=40)
+                              for x in (40, 120, 790, 870)], 0.10 * fl, blur=24)                                     # wind breathing in the nylon
+    glow(img, 360, 1150, 300, (255, 160, 80), 0.07 * k, sy=0.5)                                                      # kitchen light reaching the tent floor
+    _yt_mom(img, P, t, k)
+    _yt_torch(img, P, t, tl)
+    fog(img, t, 0.035, col=(110, 130, 200), speed=8)
+    img *= C["v"]
+    return img
+
+SCENES["yardtent"] = sc_yardtent

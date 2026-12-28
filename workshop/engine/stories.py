@@ -3039,3 +3039,29 @@ MARCO = dict(
              p=dict(_HP, dz=0.62, dx=410, it=1, away=1, swim=0.6), hold=0.4),
     ])
 STORIES.append(MARCO)   # added 2026-12-28 00:29 (backlog 1 after Hold Tight posted); render for the 05:29 slot
+
+# ------------------------------------------------------------------ Reel 92 Blink Back (2026-12-28 03:29 run): fresh Part 1, new location
+# (a dome tent in our own snowy backyard), family ritual (at bedtime Mom blinks the kitchen light twice, I blink my flashlight back),
+# tonight Mom camps out with us and is asleep beside me when the kitchen light blinks twice, a too-tall shape in the window waves,
+# the back door opens. Parent visible in every frame (asleep = the proof). Scene `yardtent` + bed `yardtent`.
+# Hook formula dont-asleep-but (36.4% hold, n=14): hookscore 85.6 STRONG (alts 84.2 / 81.4 / 81.4 / 37.8). Vote BLINK BACK / WAKE MOM.
+_YT = dict(kitchen=1.0, mom=1.0, snore=0.6)
+YT_KEEP = (200, 540, 700, 1190)    # the kitchen window (light + silhouette) + Mom's sleeping face
+BLINK = dict(
+    slug="92-blink-back", part=1, style="noir", title="Blink Back", series="BLINK BACK, PART 1", amb="yardtent", amb_map=True, end=3.0,
+    choice=(("BLINK BACK", "blink"), ("WAKE MOM", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment blink back, or wake Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="yardtent", hook="Don't blink back. Mom's asleep beside you, but her light just blinked.", card="MOM'S ASLEEP. HER LIGHT BLINKED.",
+             card_y=1300, cam=[1.3, 1.36, 0.5, 0.63], keep=YT_KEEP, p=dict(_YT, who=1, wave=1)),
+        dict(scene="yardtent", text="At bedtime, Mom blinks the kitchen light. I blink back.", cam=[1.0, 1.1, 0.5, 0.5],
+             sfx=["click"], p=dict(_YT, mom=0, blinks=2, torch=[0.3, 1.0], beam=1, myblinks=2)),
+        dict(scene="yardtent", text="Tonight, she camped out with us.", cam=[1.5, 1.62, 0.3, 0.68], sfx=["snore"], p=dict(_YT, kitchen=0.0)),
+        dict(scene="yardtent", text="And the kitchen light... blinked twice.", cam=[1.35, 1.48, 0.38, 0.42], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_YT, blinks=2, bt=1.3)),
+        dict(scene="yardtent", text="Something in the window waved.", cam=[1.6, 1.72, 0.37, 0.4], p=dict(_YT, who=[0.0, 1.0], wave=1)),
+        dict(scene="yardtent", text="The back door is opening.", cam=[1.4, 1.5, 0.62, 0.45], p=dict(_YT, who=1, door=[0.0, 0.8], prints=[0.0, 0.5])),
+        dict(scene="yardtent", text="Do I blink back... or wake Mom?", cam=[1.3, 1.36, 0.5, 0.63], keep=YT_KEEP, fx=["red"],
+             p=dict(_YT, who=1, wave=1, door=0.8, prints=0.5, torch=1, beam=0), hold=0.4),
+    ])
+STORIES.append(BLINK)   # added 2026-12-28 03:29 (backlog 1 after Thirteen Lamps posted); render for the 08:31 slot
