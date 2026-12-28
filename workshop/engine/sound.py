@@ -549,6 +549,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                         addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3500]), t0 + 0.3 + rng.uniform(0, 0.7), 0.04)
                 k += 1
             o[:] = _bq(o, "lowpass", 3800)
+        elif kind == "alley":  # (2026-12-28 15:29, Reel 96 Strike) an empty bowling alley after closing (scene `lanes`): big hall
+            # air (low wash < 220 Hz + a soft 250-900 Hz hall band), the strip light's ballast hum (120/240/360 Hz, phones play 240+),
+            # the neon sign's faint buzz that stutters with the picture (gated 180-500 Hz band), a far pinsetter machine ticking over
+            # once (a dull 80-400 Hz mechanical churn, 2 s). Low-passed 2.4 kHz overall: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 220) * 0.07
+            o += _bq(rng.standard_normal(n), "bandpass", [250, 900], 2) * 0.012 * (0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * t))
+            o += (np.sin(2 * np.pi * 120 * t) + 0.6 * np.sin(2 * np.pi * 240 * t) + 0.3 * np.sin(2 * np.pi * 360 * t)) * 0.006
+            gate = (np.sin(t * 13.0) * np.sin(t * 3.7) < 0.7).astype(float)
+            o += _bq(rng.standard_normal(n), "bandpass", [180, 500], 4) * 0.010 * lp(gate, int(0.02 * SR))
+            at = rng.uniform(5.0, 10.0)
+            if at < total:
+                tt = np.arange(int(2.0 * SR)) / SR
+                ch = _bq(rng.standard_normal(len(tt)), "bandpass", [80, 400], 2) * (0.6 + 0.4 * (np.sin(2 * np.pi * 6 * tt) > 0)) * np.sin(np.pi * tt / 2.0) ** 2
+                addo(ch, at, 0.06)
+            o[:] = _bq(o, "lowpass", 2400)
         elif kind == "drivethru":  # (2026-12-28 10:29, Reel 94 Drive-Thru) back seat of our car at a burger drive-thru speaker on a
             # snowy night (scene `drivethru`): the same idling engine as `tollidle` (50-200 Hz harmonics with a slow lope), the heater
             # fan a little softer, the menu board's ballast buzz (120 Hz + 240 Hz, louder than the toll lamps: it is right outside the
@@ -1044,6 +1059,30 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(_bq(v, "lowpass", 1400), at + 0.1, 0.20)
             ring = sum(np.sin(2 * np.pi * k * 246.9 * np.sqrt(1 + 0.0004 * k * k) * tt) * (0.5 ** k) for k in range(1, 6))
             add(_bq(ring * np.sin(np.pi * np.minimum(1, tt / 1.8)) ** 2, "lowpass", 2500), at + 0.3, 0.05)
+        elif name == "ballroll":  # 2026-12-28 Reel 96 Strike: a bowling ball rolling AWAY down a wooden lane into the dark: a low
+            # rolling rumble (40-260 Hz noise + a 70 Hz body with harmonics phones can play via a saturated 140-500 Hz copy) whose
+            # level and brightness fall as the ball slows and recedes (2.6 s), with the faint thump of the board seams ticking slower
+            # and slower. It never ends in a crash: it just fades into the hall (the story's silence).
+            d_ = 2.6; tt = np.arange(int(d_ * SR)) / SR; fall = np.exp(-tt * 1.1)
+            r_ = _bq(rng.standard_normal(len(tt)), "bandpass", [40, 260], 2) * fall
+            body = np.sin(2 * np.pi * np.cumsum(70 * (0.8 + 0.2 * fall)) / SR) * fall
+            add(r_ + 0.5 * body, at + 0.05, 0.45); add(_bq(np.tanh((r_ + body) * 4), "bandpass", [140, 500]) * fall, at + 0.05, 0.20)
+            k = 0.08; gap = 0.09
+            while k < d_ - 0.2:
+                tk, ek = env(0.03, 0.001, 120); add(_bq(rng.standard_normal(len(tk)), "bandpass", [150, 900]) * ek * np.exp(-k * 1.3), at + k, 0.10)
+                k += gap; gap *= 1.22
+        elif name == "return_clunk":  # 2026-12-28 Reel 96: the ball return waking up: the machine's belt rumble swelling from under
+            # the floor (60-300 Hz, 1.4 s, rising), then the ball knocking up through the rubber flap and dropping onto the rack rails:
+            # a heavy CC0 impact (kenney impactSoft_heavy, pitched down 4 st) + a short metal rail ring (CC0 metalClick pitched down).
+            tt = np.arange(int(1.4 * SR)) / SR
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [60, 300], 2) * (tt / 1.4) ** 1.5, at, 0.40)
+            add(_bq(np.tanh(_bq(rng.standard_normal(len(tt)), "lowpass", 200) * 6), "bandpass", [140, 600]) * (tt / 1.4) ** 2, at, 0.10)
+            im = _cc0("kenney_impactsounds/impactSoft_heavy_*.ogg", rng)
+            if im is not None: add(_pitch(im, -4), at + 1.35, 0.55)
+            else:
+                tk, ek = env(0.25, 0.001, 18); add(np.sin(2 * np.pi * (60 + 80 * np.exp(-tk * 30)) * tk) * ek, at + 1.35, 0.6)
+            mc = _cc0("kenney_rpgaudio/metalClick*.ogg", rng)
+            if mc is not None: add(_bq(_pitch(mc, -5), "lowpass", 4000), at + 1.45, 0.25)
         elif name == "speaker":  # 2026-12-28 Reel 94: a drive-thru speaker keying on: a dull relay click, then ~1.1 s of crackle in
             # the speaker's narrow band (300-3000 Hz, gated in syllable-sized bursts so it reads as a voice line opening, not broadband
             # hiss), then a soft click off. Sits UNDER the narration.

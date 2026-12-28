@@ -15103,3 +15103,226 @@ def sc_piano(P, t):
     return img
 
 SCENES["piano"] = sc_piano
+
+# ------------------------------------------------------------------ lanes (2026-12-28 15:29 run, Reel 96 "Strike")
+# A small-town bowling alley after close, lane nine. ONE source: the warm sodium strip light over the approach (top of frame);
+# past the foul line everything falls to black. Default view "approach" = low POV beside the ball return: the red ball on the
+# return rack in the foreground (LN_BALL), Grandpa standing right of frame (white hair, brown cardigan, his bowling shoes in
+# hand), lane nine running away to a black pin end, a buzzing neon sign on the far wall. Params: light (strip level), flick
+# (0..1 strip stutter), fingers (0..1 three long grey fingers hooked into the ball's holes, curling over the top with overshoot),
+# flex (0..1 the fingers flex once on the shot clock), held (0..1 the memory: Grandpa holds the ball up to his lips and blows),
+# look (0..1 Grandpa's head turns to the dark lane), warm (warm memory grade), eyes (0..1 two pale eyes low in the black pin end).
+# view "lane" = standing at the foul line looking down lane nine: `roll` 0..1 the ball rolls away into the dark (eased, slowing,
+# shrinking), the lane light ends at LN_DARK; `eyes` as above. view "return" = close on the ball-return hood: `rise` 0..1 the ball
+# pushes up through the rubber flap with overshoot + settle, `fingers`/`flex` as above, `rumble` 0..1 shakes the hood.
+LN_BALL = (360, 1135)              # ball centre on the return rack (approach view)
+LN_R = 130
+LN_GP = (655, 640)                 # Grandpa's head centre
+LN_VP = (430, 520)                 # lane vanishing point (black pin end)
+LN_KEEP = (170, 560, 820, 1330)    # ball + fingers + Grandpa's face
+_LN_CACHE = {}
+
+def _ln_level(P, t):
+    b = P.get("light", 1.0); f = P.get("flick", 0.0)
+    if f > 0 and (math.sin(t * 19.0) * math.sin(t * 6.1 + 0.4)) > 0.6: b *= 1 - 0.7 * f
+    return b
+
+def _ln_static():
+    if "o" in _LN_CACHE: return _LN_CACHE
+    o = canvas((4, 4, 8), (14, 10, 10))
+    vx, vy = LN_VP
+    def world(d):
+        d.rectangle((0, 0, CW, 420), fill=(10, 9, 12, 255))                                         # far wall + ceiling dark
+        d.polygon([(vx - 70, vy), (vx + 70, vy), (CW + 200, 1250), (-260, 1250)], fill=(112, 78, 44, 255))   # lane nine (maple)
+        d.polygon([(vx - 70, vy), (vx - 90, vy), (-420, 1250), (-260, 1250)], fill=(18, 16, 18, 255))  # left gutter
+        d.polygon([(vx + 70, vy), (vx + 90, vy), (CW + 360, 1250), (CW + 200, 1250)], fill=(18, 16, 18, 255))  # right gutter
+        for k in range(1, 8):                                                                       # board seams converging
+            f = k / 8.0
+            d.line((vx - 70 + 140 * f, vy, -260 + (CW + 460) * f, 1250), fill=(96, 64, 36, 255), width=2)
+        for k in range(5):                                                                          # aiming arrows
+            ax = vx - 40 + 20 * k; d.polygon([(ax, 840), (ax - 12, 870), (ax + 12, 870)], fill=(60, 34, 22, 255))
+        d.line((-200, 1060, CW + 200, 1060), fill=(30, 20, 14, 255), width=6)                       # foul line
+        d.rectangle((0, 1250, CW, CH), fill=(40, 22, 36, 255))                                      # approach carpet
+        for y in range(1270, CH, 44):
+            for x in range((y // 44) % 2 * 40, CW, 80): d.ellipse((x, y, x + 18, y + 18), fill=(70, 40, 58, 255))   # carpet stars
+    shapes(o, world, blur=1.0)
+    # past ~70% of the way down the lane the light dies: black pin end
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    dark = np.clip((yy - 600) / 420.0, 0, 1)                                                      # lit only near the foul line
+    _LN_CACHE["dk"] = np.where(yy > 380, 0.03 + 0.97 * dark ** 1.5, 1.0).astype(np.float32)[..., None]
+    _LN_CACHE.update(o=o)
+    _LN_CACHE["v"] = np.clip(1.2 - (((xx - 450) / 720) ** 2 + ((yy - 820) / 1050) ** 2), 0.2, 1)[..., None]
+    return _LN_CACHE
+
+def _ln_light(img, P, t, b):
+    shapes(img, lambda d: d.rectangle((60, 120, 840, 150), fill=(255, 214, 150, 255)), alpha=0.25 + 0.75 * b, blur=1.5)   # strip tube
+    glow(img, 450, 140, 420, (255, 190, 110), 0.32 * b, sy=0.25)
+    add_layer(img, lambda d: d.polygon([(60, 150), (840, 150), (CW + 200, 1250), (-200, 1250)], fill=(255, 196, 120)), 0.10 * b, blur=40)
+    for k in range(5):                                                                             # streaky polish highlights
+        x = 300 + 70 * k
+        add_layer(img, lambda d, x=x: d.line((x, 1250, 430 + (x - 430) * 0.4, 760), fill=(255, 220, 170), width=10), 0.07 * b, blur=8)
+    img *= _ln_static()["dk"]                                                                        # past the foul line it falls to black
+    nf = 1.0 if math.sin(t * 13.0) * math.sin(t * 3.7) < 0.7 else 0.25                           # neon STARLITE stutter
+    def neon(d):
+        try: fn = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 64)
+        except Exception: fn = None
+        d.text((450, 275), "STARLITE", fill=(255, 70, 160, 255), font=fn, anchor="mm")
+    add_layer(img, neon, 0.75 * nf, blur=1.2); glow(img, 450, 275, 250, (255, 70, 160), 0.10 * nf, sy=0.3)
+    particles(img, t, "dust", 45, (100, 160, 800, 1100), seed=96, col=(255, 210, 160), s=0.35 * b)
+
+def _ln_fingers(img, cx, cy, r, fg, fx, tl):
+    """Three long grey fingers coming OUT of the ball's holes and hooking over its surface like a grip from inside:
+    each finger leaves its hole, rises, then bends and hugs the sphere (radius ~1.1 r) away from the top. fg grows them with
+    overshoot; fx flexes them once (the curl tightens) around shot-local 0.4-1.2 s."""
+    if fg <= 0.01: return
+    flex = 0.0
+    if fx > 0: flex = fx * max(0.0, math.sin(math.pi * min(1.0, max(0.0, (tl - 0.4) / 0.8))))
+    holes = [(cx - 0.30 * r, cy - 0.38 * r, -1), (cx + 0.02 * r, cy - 0.50 * r, -1), (cx + 0.30 * r, cy - 0.30 * r, 1)]
+    w = max(12, int(r * 0.21))
+    for k, (hx, hy, sg) in enumerate(holes):
+        a = eio_(min(1.0, max(0.0, fg * 1.3 - 0.12 * k)))
+        if a <= 0.01: continue
+        ov = 1.0 + 0.14 * math.sin(math.pi * a) if a < 1 else 1.0
+        th = math.atan2(hy - cy, hx - cx)
+        sweep = (0.75 if k == 1 else 1.05) * a * ov                                                    # radians the finger wraps
+        pts = [(hx, hy)]
+        n = 7
+        for i in range(1, n + 1):
+            f = i / n
+            rr = r * (1.0 + 0.20 * math.sin(math.pi * min(1, f * 1.4)) - 0.10 * flex * f)            # lifts off the surface, curls back in at the tip
+            ang = th + sg * sweep * f * (1 + 0.25 * flex)
+            pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+        def finger(d, pts=pts):
+            for j in range(len(pts) - 1):                                                              # dark outline pass, then skin, tapering
+                wj = int(w * (1.0 - 0.35 * j / len(pts)))
+                d.line((pts[j], pts[j + 1]), fill=(46, 50, 48, 255), width=wj + 8)
+            for j in range(len(pts) - 1):
+                wj = int(w * (1.0 - 0.35 * j / len(pts)))
+                d.line((pts[j], pts[j + 1]), fill=(150, 158, 150, 255), width=wj)
+                d.ellipse((pts[j][0] - wj / 2, pts[j][1] - wj / 2, pts[j][0] + wj / 2, pts[j][1] + wj / 2), fill=(150, 158, 150, 255))
+            for q in (2, 4):                                                                           # knuckle creases
+                x, y = pts[q]; d.arc((x - w * 0.4, y - 6, x + w * 0.4, y + 6), 0, 180, fill=(92, 98, 92, 255), width=3)
+            ex, ey = pts[-1]; px, py = pts[-2]
+            ux, uy = ex - px, ey - py; m = math.hypot(ux, uy) or 1; ux, uy = ux / m, uy / m
+            d.ellipse((ex - w * 0.28 + ux * 4, ey - w * 0.28 + uy * 4, ex + w * 0.28 + ux * 4, ey + w * 0.28 + uy * 4), fill=(40, 40, 36, 255))   # long dark nail
+        shapes(img, finger, blur=1.0)
+        add_layer(img, lambda d, pts=pts: d.line(pts[1:5], fill=(230, 220, 200), width=max(3, w // 6)), 0.30, blur=2)   # strip-light sheen along the top
+
+def _ln_ball(img, cx, cy, r, b, fg=0.0, fx=0.0, tl=0.0, holes=True):
+    def ball(d):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(150, 22, 26, 255))
+        d.ellipse((cx - 0.8 * r, cy - 0.2 * r, cx + 0.9 * r, cy + r), fill=(110, 14, 20, 255))    # shaded underside
+        if holes:
+            for hx, hy, hr in ((cx - 0.30 * r, cy - 0.38 * r, 0.12), (cx + 0.02 * r, cy - 0.50 * r, 0.12), (cx + 0.30 * r, cy - 0.30 * r, 0.14)):
+                d.ellipse((hx - hr * r, hy - hr * r * 0.8, hx + hr * r, hy + hr * r * 0.8), fill=(14, 4, 6, 255))
+    shapes(img, ball, blur=1.0)
+    add_layer(img, lambda d: d.ellipse((cx - 0.55 * r, cy - 0.85 * r, cx - 0.05 * r, cy - 0.55 * r), fill=(255, 220, 190)), 0.45 * b, blur=6)   # strip-light specular
+    _ln_fingers(img, cx, cy, r, fg, fx, tl)
+
+def _ln_return(img, P, t, b, scale=1.0, ox=0.0, oy=0.0):
+    def ret(d):
+        s = scale
+        d.rounded_rectangle((ox + 40 * s, oy + 1260 * s, ox + 560 * s, oy + 1380 * s), 30, fill=(48, 50, 60, 255))   # rack rails body
+        d.line((ox + 60 * s, oy + 1300 * s, ox + 540 * s, oy + 1300 * s), fill=(120, 124, 136, 255), width=int(10 * s))
+        d.rectangle((ox + 140 * s, oy + 1380 * s, ox + 460 * s, oy + 1600 * s), fill=(30, 30, 38, 255))             # return pedestal
+    shapes(img, ret, blur=1.0)
+
+def _ln_grandpa(img, P, t, b):
+    lk = eio_(P.get("look", 0.0)); hd = eio_(P.get("held", 0.0))
+    gx, gy = LN_GP[0], LN_GP[1] + 3 * math.sin(t * 1.3)
+    def body(d):
+        d.polygon([(gx - 150, gy + 140), (gx + 150, gy + 140), (gx + 220, CH), (gx - 210, CH)], fill=(92, 62, 40, 255))   # cardigan
+        d.polygon([(gx - 40, gy + 140), (gx + 40, gy + 140), (gx + 10, gy + 420), (gx - 10, gy + 420)], fill=(200, 196, 186, 255))   # shirt
+        for k in range(5): d.ellipse((gx - 30, gy + 190 + 60 * k, gx - 18, gy + 202 + 60 * k), fill=(60, 40, 26, 255))   # buttons
+        d.ellipse((gx - 95, gy - 115, gx + 95, gy + 120), fill=(190, 148, 122, 255))                # face
+        d.chord((gx - 102, gy - 130, gx + 102, gy + 10), 180, 360, fill=(226, 226, 222, 255))      # white hair
+        d.ellipse((gx - 112, gy - 40, gx - 82, gy + 20), fill=(226, 226, 222, 255)); d.ellipse((gx + 82, gy - 40, gx + 112, gy + 20), fill=(226, 226, 222, 255))
+        ex = -26 * lk                                                                               # eyes slide toward the lane (left)
+        for sx in (-36, 36):
+            d.ellipse((gx + sx - 16, gy - 12, gx + sx + 16, gy + 10), fill=(236, 234, 228, 255))
+            d.ellipse((gx + sx - 8 + ex * 0.4, gy - 8, gx + sx + 8 + ex * 0.4, gy + 8), fill=(30, 22, 18, 255))
+            d.line((gx + sx - 22, gy - 30 - 6 * lk, gx + sx + 22, gy - 34 - 6 * lk), fill=(220, 220, 216, 255), width=8)   # white brows lift
+        d.line((gx - 40, gy + 66, gx + 40, gy + 66), fill=(120, 60, 56, 255), width=7)              # mouth
+    shapes(img, body, blur=1.2)
+    add_layer(img, lambda d: d.chord((gx - 102, gy - 130, gx + 102, gy + 10), 180, 360, fill=(255, 220, 170)), 0.35 * b, blur=6)   # hair rim from the strip
+    if hd < 0.5:                                                                                    # his bowling shoes in his left hand
+        def shoes(d):
+            sx, sy = gx + 120, gy + 560
+            d.line((gx + 150, gy + 200, sx + 20, sy - 20), fill=(92, 62, 40, 255), width=50)
+            d.ellipse((sx - 10, sy - 40, sx + 50, sy + 20), fill=(190, 148, 122, 255))           # hand
+            for j, c in enumerate(((170, 44, 40, 255), (210, 206, 196, 255))):                  # two-tone rental shoes hanging by the heels
+                x = sx - 40 + 70 * j
+                d.rounded_rectangle((x, sy, x + 60, sy + 120), 20, fill=c)
+                d.ellipse((x - 10, sy + 90, x + 80, sy + 170), fill=c)                              # toe box
+                d.line((x - 6, sy + 166, x + 76, sy + 166), fill=(40, 30, 26, 255), width=8)       # sole
+        shapes(img, shoes, alpha=1 - 2 * hd, blur=1.0)
+    if hd > 0.01:                                                                                   # memory: ball raised to his lips, blowing
+        bx, by = gx - 60, gy + 120 - 30 * hd
+        shapes(img, lambda d: (d.line((gx - 150, gy + 260, bx - 60, by + 40), fill=(92, 62, 40, 255), width=48), d.line((gx + 120, gy + 260, bx + 70, by + 40), fill=(92, 62, 40, 255), width=48)), alpha=hd, blur=1.0)
+        _ln_ball(img, bx, by, 92, b)
+        bl = 0.5 + 0.5 * math.sin(t * 5.0)
+        add_layer(img, lambda d: d.arc((bx - 40, by - 140, bx + 60, by - 60), 200, 330, fill=(255, 240, 220), width=4), 0.35 * hd * bl, blur=3)   # breath puff
+
+def _ln_eyes(img, P, t, x, y, s=1.0):
+    e = P.get("eyes", 0.0)
+    if e <= 0.01: return
+    bl = 0.0 if (t % 3.1) < 0.12 else 1.0
+    for dx in (-22 * s, 22 * s):
+        shapes(img, lambda d, dx=dx: d.ellipse((x + dx - 9 * s, y - 5 * s * bl, x + dx + 9 * s, y + 5 * s * bl), fill=(210, 214, 196, 255)), alpha=e, blur=0.6)
+        glow(img, x + dx, y, 14 * s, (210, 220, 190), 0.6 * e)
+
+def _ln_view_lane(P, t, tl, b):
+    img = _ln_static()["o"].copy()
+    _ln_light(img, P, t, b)
+    rl = P.get("roll", None)
+    if rl is not None:
+        a = 1 - (1 - min(1.0, max(0.0, rl))) ** 2.2                                               # fast off the hand, slowing into the dark
+        y = 1500 - (1500 - LN_VP[1] - 30) * a; s = 1.0 - 0.9 * a
+        x = 470 - 40 * a + 6 * math.sin(tl * 9) * (1 - a)
+        img2 = img.copy(); _ln_ball(img2, x, y, LN_R * s, b * (1 - a) + 0.05, holes=True)
+        fade = max(0.0, 1 - max(0.0, (a - 0.55) / 0.45))                                          # swallowed by the black
+        img = img * (1 - fade) + img2 * fade
+    _ln_eyes(img, P, t, LN_VP[0], LN_VP[1] + 6, 1.0)
+    return img
+
+def _ln_view_return(P, t, tl, b):
+    img = canvas((6, 5, 8), (20, 16, 18))
+    rm = P.get("rumble", 0.0); sh = 3 * rm * math.sin(t * 47)
+    rs = P.get("rise", 1.0); a = eio_(min(1.0, max(0.0, rs)))
+    ov = 1.0 + 0.10 * math.sin(math.pi * a) if a < 1 else 1.0
+    def hood(d):
+        d.rounded_rectangle((60 + sh, 420, 840 + sh, 1160), 220, fill=(40, 42, 54, 255))           # the return hood
+        d.rounded_rectangle((150 + sh, 560, 750 + sh, 1100), 160, fill=(6, 6, 10, 255))            # its dark mouth
+        d.rectangle((0, 1160, CW, CH), fill=(34, 36, 46, 255))                                      # rack below
+        d.line((0, 1240, CW, 1240), fill=(110, 114, 126, 255), width=14); d.line((0, 1340, CW, 1340), fill=(110, 114, 126, 255), width=14)
+    shapes(img, hood, blur=1.0)
+    add_layer(img, lambda d: d.arc((60, 420, 840, 1160), 200, 340, fill=(255, 210, 150), width=10), 0.4 * b, blur=6)   # strip-light rim
+    cy = 1300 - 380 * a * ov
+    _ln_ball(img, 450 + sh, cy, 250, b, P.get("fingers", 0.0), P.get("flex", 0.0), tl)
+    for k in range(6):                                                                             # rubber flap strips over the mouth, pushed aside
+        x = 190 + 90 * k; push = (1 if x > 450 else -1) * 60 * a * (1 - abs(x - 450) / 400)
+        shapes(img, lambda d, x=x, push=push: d.line((x + sh, 600, x + push + sh, 1000), fill=(22, 22, 28, 255), width=72), alpha=0.85 * (1 - 0.6 * a), blur=1.0)
+    return img
+
+def sc_lanes(P, t):
+    C = _ln_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    b = _ln_level(P, t)
+    v = P.get("view", "approach")
+    if v == "lane": img = _ln_view_lane(P, t, tl, b)
+    elif v == "return": img = _ln_view_return(P, t, tl, b)
+    else:
+        img = C["o"].copy()
+        _ln_light(img, P, t, b)
+        _ln_eyes(img, P, t, LN_VP[0], LN_VP[1] + 6, 0.8)
+        _ln_grandpa(img, P, t, b)
+        _ln_return(img, P, t, b)
+        if P.get("held", 0.0) < 0.5:
+            _ln_ball(img, LN_BALL[0], LN_BALL[1], LN_R, b, P.get("fingers", 0.0), P.get("flex", 0.0), tl)
+        fog(img, t, 0.04, col=(200, 150, 110), speed=6)                                             # snack-bar heater haze
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.20, 0.06, -0.12], np.float32) * w)
+    img *= C["v"]
+    return img
+
+SCENES["lanes"] = sc_lanes

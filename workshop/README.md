@@ -1545,3 +1545,16 @@ late vibrato, low-passed 1.4 kHz) + sympathetic string ring.
 
 ### postpack hook/title check (2026-12-28 14:29 run)
 `python3 engine/postpack.py <slug>` now looks up the rendered story dict (stories.py, slug + part) and compares its spoken hook with the YouTube title it found. If fewer than 95% of words match in either direction it prints `TITLE != RENDERED HOOK` and a `SUGGESTED TITLE` built from the hook. Use the suggested title when the hook was trimmed at render time (score.md often keeps the pre-trim title).
+
+## lanes scene + alley bed + ballroll / return_clunk sfx (2026-12-28 15:29 run, Reel 96 Strike)
+`lanes` = the STARLITE bowling alley after closing, lane nine. ONE source: the warm strip light over the approach; `_LN_CACHE["dk"]` darkens the
+lane AFTER the lights are added (lit only near the foul line, black at the pin end; multiplying before the light layers left the far lane lit).
+Default view "approach": red ball on the return rack (LN_BALL, r 130) + Grandpa (LN_GP; cardigan, white hair, rental shoes in hand), neon
+"STARLITE" text sign (DejaVu Sans Bold, stutters). Params light, flick, fingers, flex, held (memory: ball at his lips + breath puff), look, warm,
+eyes (two pale eyes low in the black pin end). view "lane": `roll` 0..1 = ball rolls away fast-then-slowing, shrinking, swallowed by the black.
+view "return": `rise` 0..1 ball pushes up through the rubber flap strips with overshoot, `rumble` shakes the hood.
+Fingers lesson: fingers drawn as straight segments rising out of holes read as a robot claw; fingers that leave the hole and HUG the sphere
+(points on a radius ~1.0-1.2 r sweeping away from the top, dark outline pass + taper + nail + sheen) read as a hand gripping from inside.
+Bed `alley` (SCENE_AMB lanes): hall air < 220 Hz + 250-900 Hz wash, 120/240/360 Hz ballast, neon buzz gated on the picture's stutter, one far
+pinsetter churn; LP 2.4 kHz. Sfx `ballroll` (receding 40-260 Hz roll + saturated 140-500 Hz copy, seam ticks slowing, NO crash) and
+`return_clunk` (belt rumble swell 1.4 s + CC0 kenney impactSoft_heavy -4 st + metalClick -5 st on the rails).

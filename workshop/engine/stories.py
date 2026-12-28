@@ -3176,3 +3176,36 @@ GOODNIGHT = dict(
              p=dict(_PN, lid=0.5, fingers=0.6, glint=1, lamp=0.8), hold=0.4),
     ])
 STORIES.append(GOODNIGHT)   # added 2026-12-28 12:29 (prepped: scene + sfx + stills); render 13:29-16:29 after Drive-Thru posts at 14:29, for 17:29
+
+# ------------------------------------------------------------------ Reel 96 Strike (2026-12-28 15:29 run): fresh Part 1, new location
+# (the STARLITE, a small-town bowling alley after closing, lane nine). Family ritual: every Sunday after closing Grandpa blows on his
+# red ball for luck and I roll our last frame. Tonight the lane is dark past the foul line: the ball rolls into the black, no pins,
+# no crash; the return rumbles and his ball comes back with three grey fingers hooked out of its holes, while Grandpa stands right
+# beside me holding his shoes (the proof, in frame 1); then lane nine says "your turn" in his voice. Scene `lanes` + bed `alley` +
+# sfx `ballroll` / `return_clunk`. Hook formula dont-other (hookscore 84.4, fingers visible in frame 1). Vote ROLL IT BACK / RUN.
+_LN = dict(light=1.0)
+LN_KEEP = (170, 560, 820, 1330)    # ball + fingers + Grandpa's face (= noir.LN_KEEP)
+STRIKE = dict(
+    slug="96-strike", part=1, style="noir", title="Strike", series="STRIKE, PART 1", amb="alley", amb_map=True, end=3.0,
+    choice=(("ROLL IT BACK", "roll"), ("RUN", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment roll it back, or run. Follow for Part 2.",
+    shots=[
+        dict(scene="lanes", hook="Don't roll it. Grandpa's right here, but fingers are in his ball.", card="THOSE AREN'T GRANDPA'S FINGERS",
+             card_y=1480, cam=[1.32, 1.37, 0.52, 0.58], keep=LN_KEEP, p=dict(_LN, fingers=1, flex=1, look=0.3)),
+        dict(scene="lanes", text="Every Sunday after closing, Grandpa blows on his ball... and I roll it.",
+             cam=[1.3, 1.42, 0.62, 0.42], p=dict(_LN, held=1, warm=1)),
+        dict(scene="lanes", text="Tonight, lane nine was dark past the foul line.", cam=[1.0, 1.12, 0.5, 0.5], sfx=["ballroll"],
+             p=dict(_LN, view="lane", roll=[0.0, 1.0])),
+        dict(scene="lanes", text="No pins. No crash.", cam=[1.25, 1.4, 0.48, 0.36], p=dict(_LN, view="lane", flick=0.2)),
+        dict(scene="lanes", text="Then his ball came back...", cam=[1.0, 1.1, 0.5, 0.55], sfx=["return_clunk"],
+             p=dict(_LN, view="return", rise=[0.0, 1.0], rumble=[1.0, 0.0])),
+        dict(scene="lanes", text="with three grey fingers in it.", cam=[1.25, 1.4, 0.5, 0.5], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_LN, view="return", fingers=[0.0, 1.0], flex=1)),
+        dict(scene="lanes", text="Grandpa was right beside me.", cam=[1.5, 1.62, 0.74, 0.45],
+             p=dict(_LN, fingers=1, look=[0.0, 1.0])),
+        dict(scene="lanes", text="And lane nine said, in his voice... your turn.", cam=[1.6, 1.9, 0.48, 0.34], fx=["shake"],
+             p=dict(_LN, view="lane", eyes=[0.0, 1.0])),
+        dict(scene="lanes", text="Roll it back... or run?", cam=[1.32, 1.37, 0.52, 0.58], keep=LN_KEEP, fx=["red"],
+             p=dict(_LN, fingers=1, flex=1, look=1, eyes=0.7, flick=0.3), hold=0.4),
+    ])
+STORIES.append(STRIKE)   # added 2026-12-28 15:29 (prepped: scene + sfx + stills); render after Goodnight Notes posts at 17:29, for 20:29
