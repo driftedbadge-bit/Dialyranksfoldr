@@ -3133,7 +3133,7 @@ DRIVETHRU = dict(
     choice=(("LOOK DOWN", "look"), ("DRIVE AWAY", "drive")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment look down, or drive away. Follow for Part 2.",
     shots=[
-        dict(scene="drivethru", hook="Only your mom knows our secret order. The speaker just said it.", card="ONLY MOM KNOWS OUR ORDER",
+        dict(scene="drivethru", hook="Only Mom knows our secret order. The speaker just said it.", card="ONLY MOM KNOWS OUR ORDER",
              card_y=1300, cam=[1.35, 1.42, 0.42, 0.45], keep=DT_KEEP, sfx=["speaker"], p=dict(_DT, speak=1, throat=1, wide=0.6)),
         dict(scene="drivethru", text="Every Friday, Mom orders, then whispers our secret... one moon cookie.", cam=[1.3, 1.42, 0.35, 0.42],
              p=dict(_DT, warm=1, lean=[0.0, 1.0], mouth=1, moon=[0.0, 1.0])),

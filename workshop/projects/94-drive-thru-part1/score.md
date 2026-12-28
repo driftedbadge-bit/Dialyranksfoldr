@@ -23,3 +23,7 @@ To check after render: sound.report on the `speaker` sfx (must not paint a hiss 
 
 Caption line 1: "Comment one word: LOOK DOWN or DRIVE AWAY. Part 2 follows the winner."
 YouTube title: "Only your mom knows our secret order. The speaker said it #shorts"
+
+First comment (fccheck 78.2 PASS, 11:29 run): "Mom still hasn't said a word. Not one. Ray handed our bag through the window, two moon cookies in it, and asked who the second one was for while he stared at the floor behind my seat. Look down or drive away? Drop one word, Part 2 follows whatever wins."
+YouTube title: "Only Mom knows our secret order. The speaker just said it #shorts"
+Hook trimmed at 11:29 ("your mom" -> "Mom", 61 -> 60 words, est 34.0 s).

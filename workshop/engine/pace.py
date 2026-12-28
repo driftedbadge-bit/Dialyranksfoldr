@@ -287,7 +287,10 @@ def main():
         # get_data force_refresh=true came back with an empty cache_age and newer views on every Reel.
         print(f"TIP: cache looks old (cache_age {ca/3600:.1f} h, {stale} STALE, {older} OLDER): re-pull last_3dT with "
               "force_refresh=true once and run pace.py / board.py on that file (if it answers with the plan note, "
-              "keep these numbers: our plan refuses refresh).")
+              "keep these numbers: our plan refuses refresh). If refresh is refused, pull the SAME fields with "
+              "date_preset last_2dT instead: it is a separate cache entry and came back fresh (empty cache_age, every "
+              "young Reel grew) at the 2026-12-28 11:29 run when last_3dT was 4 h old. It covers the last ~48 h, "
+              "which is every Reel pace.py still files.")
     if older:
         print(f"WARNING: {older} Reel(s) read LOWER than an earlier pull: this pull is an OLDER Windsor cache copy. "
               "Log the earlier (higher) numbers, not these.")

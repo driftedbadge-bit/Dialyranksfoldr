@@ -1531,3 +1531,6 @@ gap under the front seat, `fingers` 0..1 = three grey fingers curl out over the 
 Bed `drivethru` (SCENE_AMB drivethru): tollidle's idle engine + softer fan + 120/240 Hz menu-board ballast + the car ahead creeping once; LP 2.5 kHz.
 New sfx `speaker`: relay click, 1.1 s of 300-3000 Hz crackle gated in syllable-sized bursts, click off (UNDER the narration).
 Lesson: write "drive-through" in narration text (the series badge can keep "DRIVE-THRU"); thin 24 px fingers read as sticks at phone size, 38 px + a curl reads as a hand.
+
+## pace.py: last_2dT fallback for a stale cache (2026-12-28 11:29 run)
+Windsor keeps one cache entry per date_preset. At 11:29 the last_3dT pull was 4 h old (11 STALE, 3 OLDER) and force_refresh answered with the plan note, but the same fields with `date_preset: last_2dT` came back fresh (empty cache_age, Marco 289 -> 291, Blink Back 171 -> 189). pace.py's stale-cache TIP now says to do that. last_2dT covers every Reel pace.py still files (< ~48 h); use 14dT only for the leaderboard.
