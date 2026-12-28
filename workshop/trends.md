@@ -418,3 +418,5 @@
 - 2026-12-28 08:40 UTC scan (web: viral horror story shorts format trending Dec 2026): evergreen set only (bloody-disgusting viral shorts, virlo horror storytelling, hooked.so). No accelerating early premise; Part-2-of-a-FAST-Part-1 stays the play (Marco P2 built).
 
 - 2026-12-28 09:40 UTC scan (web: drive-thru horror short viral / trending horror shorts late Dec faceless): evergreen only (shortsfast horror formats, bloody-disgusting viral shorts, gen.pro Dec niches). Drive-thru results are non-horror news clips, so a drive-thru story premise is uncrowded. No accelerating early premise.
+
+- 2026-12-28 14:40 UTC scan (web: viral scary story shorts NYE 2027 POV): evergreen set only (bloody-disgusting viral horror shorts, shortoftheweek horror auteur, virlo horror storytelling, fluxnote horror shorts ideas). No accelerating early premise. Reel 96 Strike = own premise (bowling alley after close). Sources: https://bloody-disgusting.com/editorials/3967345/5-viral-horror-shorts-that-could-become-the-next-iron-lung-or-backrooms/ https://virlo.ai/agents/horror-storytelling-gn4j9q

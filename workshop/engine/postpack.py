@@ -30,6 +30,21 @@ def resolve(slug):
     return slug
 
 
+def rendered_hook(slug):
+    """The spoken hook of the story dict that renders videos/<slug>.mp4 (stories.py slug + part), or None."""
+    m = re.match(r"(.+)-part(\d+)$", slug)
+    if not m:
+        return None
+    sys.path.insert(0, HERE)
+    import stories
+    for s in stories.STORIES:
+        if s.get("slug") == m.group(1) and int(s.get("part", 1)) == int(m.group(2)):
+            for sh in s.get("shots", []):
+                if sh.get("hook"):
+                    return sh["hook"]
+    return None
+
+
 def part_ok(line, slug):
     """A '#NN' line belongs to this Part only if it names this Part (or names no Part at all for Part 1)."""
     m = re.search(r"-part(\d+)$", slug)
@@ -153,6 +168,21 @@ def main(slug):
         ok = False
     if title and (len(title) >= 70 or "#shorts" not in title):
         print("BAD TITLE (70+ chars or no #shorts)"); ok = False
+    # 2026-12-28 14:29 run: Drive-Thru's hook was trimmed at render ("your mom" -> "Mom", "said" -> "just said"), but
+    # score.md still held the pre-trim YouTube title, so postpack printed a title the Reel never says. Compare the
+    # title with the rendered hook (stories.py, matched by slug + part) and print a SUGGESTED title from the hook.
+    try:
+        hk = rendered_hook(slug)
+        if hk and title:
+            norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("#shorts", "")).split()
+            a, b = norm(hk), norm(title)
+            same = min(sum(1 for w in b if w in a) / max(1, len(b)), sum(1 for w in a if w in b) / max(1, len(a)))
+            if same < 0.95:
+                sug = hk.rstrip(".") + " #shorts"
+                print("TITLE != RENDERED HOOK (%.0f%% words match): hook says %r" % (same * 100, hk))
+                print("SUGGESTED TITLE", sug if len(sug) < 70 else "(hook too long, trim by hand)")
+    except Exception as e:  # never block a post over the check itself
+        print("hook check skipped:", e)
     if title and fc and ok:
         # 2026-12-24 20:29 run: one tool gives the whole package (YouTube fields via ytmeta + the postlog line),
         # so posting runs never hand-type the YouTube description or the log rows.

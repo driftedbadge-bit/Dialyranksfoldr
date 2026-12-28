@@ -1542,3 +1542,6 @@ slot + warm glow), ring (sound rings from each sunk key), lid, fingers, glint, b
 fingers curling over the lip). New sfx: `piano3` = code-made piano notes from 8 inharmonic string partials (f_n = n f sqrt(1 + 0.0004 n^2), 2-string beat, hammer
 thump; reusable for any piano/music-box-free key sound, notes E4 G4 C5 on the PN_NOTE_T frames) and `hum4` = a muffled nasal hum (formant-filtered harmonics on B3,
 late vibrato, low-passed 1.4 kHz) + sympathetic string ring.
+
+### postpack hook/title check (2026-12-28 14:29 run)
+`python3 engine/postpack.py <slug>` now looks up the rendered story dict (stories.py, slug + part) and compares its spoken hook with the YouTube title it found. If fewer than 95% of words match in either direction it prints `TITLE != RENDERED HOOK` and a `SUGGESTED TITLE` built from the hook. Use the suggested title when the hook was trimmed at render time (score.md often keeps the pre-trim title).

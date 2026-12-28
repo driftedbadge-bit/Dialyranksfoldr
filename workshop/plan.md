@@ -301,3 +301,7 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 ### 2026-12-28 09:40 UTC re-plan
 1. Wave Back P1 (#93, rendered): 11:29 run. 2. 14:29 slot: Marco P2 (#91 part 2, rendered) only if Marco P1 crosses 437 v (projection fell to ~383, low 333 at 4 h = unlikely); else Drive-Thru P1 (#94, PREMISE: Mom's secret drive-thru order "one moon cookie", the speaker says it in her voice while her mouth is shut, then "one for the one under your seat"; hook only-knows 85.6; vote LOOK DOWN / DRIVE AWAY; projects/94-drive-thru-part1/premise.md). Build scene `drivethru` + story dict + DRY voice + stills at 10:29-12:29, render after Wave Back posts.
 3. Monday 16:29 run: ig-audit + ig-plan + ig-profile + DM test. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31.
+
+### 2026-12-28 14:40 UTC re-plan
+1. Goodnight Notes P1 (#95, rendered): 17:29 run. 2. Strike P1 (#96, PREMISE: Grandpa's last-frame bowling ritual, ball returns with grey fingers in the holes, hook dont-other 84.4, vote ROLL IT BACK / RUN): build `lanes` scene + story dict + stills at 15:29-17:29, render after Goodnight Notes posts -> 20:29.
+3. Marco P2 (#91 part 2, rendered) only if Marco P1 crosses 437 v. Monday 16:29 run: ig-audit + ig-plan + ig-profile + DM test. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31.
