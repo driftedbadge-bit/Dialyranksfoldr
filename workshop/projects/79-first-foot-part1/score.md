@@ -40,7 +40,7 @@ Vote: LET IT IN / KEEP IT SHUT.  68 words, est 36.6 s incl. 3 s end card (<=33 s
   moved from 330 (covered Dad, card 0.47 WARN) to 1150.
 - Caption captions/79-first-foot-part1.txt: detect 83.4 PASS / caption.py READY.
 - First-comment draft (fccheck 81.8 PASS): "Dad's still frozen at the glass, coal up by his shoulder. Weird part? Nobody's been in that cellar since the pipes burst in November, and at 12:00 sharp it knocked three times, slow, exactly like Dad does. Let it in or keep it shut? Drop one word. Part 2 goes with whatever wins."
-- YouTube title draft: "Don't open it. Dad's out front, but the knock's behind you #shorts"
+- YouTube title draft: "Don't open the door. Dad's away, but he just knocked #shorts" (12-28 02:29 trim to <=33 s, dont-away hook 85.8)
 - Next: stills round 2 at phone size (overall brightness; the coal in Dad's hand is small), AUDIO check after first render.
 - 12-26 19:29 stills round 3: shot 6 cy could not fix the edge (cam clamps at the canvas bottom, 1.6x => max cy ~0.69); fingers re-spaced in noir `_ff_fingers` (u 0.14+0.15j), all 4 tips + nails now in frame (stills-r3.jpg).
   Render: `ONLY=79-first-foot PART=1 nohup python3 engine/run.py out &` (Dec 29-30, when backlog < 2).
