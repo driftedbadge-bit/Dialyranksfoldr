@@ -14882,3 +14882,224 @@ def sc_drivethru(P, t):
     return img
 
 SCENES["drivethru"] = sc_drivethru
+
+
+# ------------------------------------------------------------------ piano (2026-12-28 12:29 run, Reel 95 "Goodnight Notes")
+# Our living room at 2 AM, seen from the couch where I fell asleep next to Mom. ONE motivated source: the little brass lamp left on
+# top of the old upright piano across the room (warm, slightly green-gold shade), pooling on the keys and the piano top and reaching
+# just far enough to rim Mom's cheek in the foreground. Depth: Mom asleep on the couch back cushion, big, lower right (fg) / rug and
+# coffee table edge (mid) / the piano, its lamp and a dark window with weak moonlight behind (bg). Params: lamp (level), play (0..1
+# the warm memory: Mom sitting at the bench playing, couch empty), keys3 (1 = the three goodnight keys sink by themselves at shot-
+# local 0.10 / 0.70 / 1.30 s, lining up with sfx 'piano3' at shot start), lid (0..1 the piano's top lid lifting from the front
+# edge), fingers (0..1 long grey fingers curl over the lid's front edge), glint (0..1 two eye-glints in the gap), breathe (Mom's
+# breath), warm (warm memory grade), ring (0..1 faint sound rings out of the piano when a note sounds).
+# view "keys" = close on the keyboard under the lamp, the same three keys sinking. view "lid" = close on the lid gap: strings
+# glinting in the dark, eye-glints, grey fingers curling over the edge.
+PN_BODY = (70, 600, 610, 1190)          # upright piano body
+PN_KEYY = (900, 970)                    # keybed top / bottom
+PN_KEYS_X = (110, 570)                  # white-key span
+PN_LAMP = (190, 520)
+PN_MOM = (700, 1180)                    # Mom's head (asleep on the back cushion)
+PN_NOTE_T = (0.10, 0.70, 1.30)          # shot-local times of the three goodnight notes (= sfx piano3)
+PN_KEYIDX = (7, 9, 11)                  # which white keys (of 18)
+_PN_CACHE = {}
+
+def _pn_static():
+    if "room" in _PN_CACHE: return _PN_CACHE
+    room = canvas((14, 12, 14), (20, 16, 16))
+    def walls(d):
+        d.rectangle((0, 0, CW, 1210), fill=(26, 22, 24, 255))                                       # wallpaper wall
+        for x in range(0, CW, 60): d.line((x, 0, x, 1210), fill=(30, 25, 27, 255), width=10)       # faint wallpaper stripes
+        d.rectangle((640, 260, 860, 640), fill=(10, 14, 26, 255))                                   # dark window
+        d.rectangle((744, 260, 756, 640), fill=(20, 18, 20, 255)); d.rectangle((640, 444, 860, 456), fill=(20, 18, 20, 255))
+        d.rectangle((0, 1210, CW, CH), fill=(34, 24, 20, 255))                                      # floorboards
+        d.polygon([(40, 1280), (860, 1280), (900, 1460), (0, 1460)], fill=(58, 30, 30, 255))        # rug
+        x0, y0, x1, y1 = PN_BODY
+        d.rectangle((x0, y0, x1, y1), fill=(30, 16, 12, 255))                                       # piano case (dark walnut)
+        d.rectangle((x0 - 14, y0 - 22, x1 + 14, y0 + 8), fill=(40, 22, 16, 255))                    # top
+        d.rectangle((x0 + 40, y0 + 70, x1 - 40, y0 + 270), fill=(24, 12, 10, 255))                  # upper panel
+        d.rectangle((x0 + 120, y0 + 150, x1 - 120, y0 + 240), fill=(212, 200, 176, 255))            # sheet music on the desk
+        for k in range(4): d.line((x0 + 140, y0 + 165 + k * 18, x1 - 140, y0 + 165 + k * 18), fill=(90, 80, 70, 255), width=2)
+        d.rectangle((x0 + 20, PN_KEYY[1], x1 - 20, PN_KEYY[1] + 26), fill=(22, 12, 10, 255))        # key slip
+        d.rectangle((x0 + 30, 1010, x1 - 30, 1190), fill=(26, 14, 11, 255))                         # lower panel
+        d.rectangle((x0 + 20, 1190, x0 + 50, 1230), fill=(30, 16, 12, 255)); d.rectangle((x1 - 50, 1190, x1 - 20, 1230), fill=(30, 16, 12, 255))
+        d.rectangle((150, 1080, 520, 1120), fill=(36, 20, 14, 255))                                 # bench seat
+        d.rectangle((170, 1120, 190, 1240), fill=(30, 16, 12, 255)); d.rectangle((480, 1120, 500, 1240), fill=(30, 16, 12, 255))
+        lx, ly = PN_LAMP
+        d.rectangle((lx - 8, ly + 20, lx + 8, ly + 80), fill=(120, 96, 50, 255))                    # brass lamp stem
+        d.ellipse((lx - 40, ly + 70, lx + 40, ly + 88), fill=(110, 88, 46, 255))
+        d.polygon([(lx - 70, ly + 24), (lx + 70, ly + 24), (lx + 44, ly - 40), (lx - 44, ly - 40)], fill=(150, 120, 40, 255))   # shade
+    shapes(room, walls, blur=1.2)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _PN_CACHE.update(room=room)
+    _PN_CACHE["v"] = np.clip(1.15 - (((xx - 330) / 820) ** 2 + ((yy - 820) / 1050) ** 2), 0.20, 1)[..., None]
+    return _PN_CACHE
+
+def _pn_press(P, tl, i):
+    if P.get("keys3", 0.0) < 0.5: return 0.0
+    return eio_((tl - PN_NOTE_T[i]) / 0.07)
+
+def _pn_keys(img, P, tl, lv):
+    x0, x1 = PN_KEYS_X; y0, y1 = PN_KEYY; n = 18; w = (x1 - x0) / n
+    down = {PN_KEYIDX[i]: _pn_press(P, tl, i) for i in range(3)}
+    def keys(d):
+        d.rectangle((x0 - 4, y0 - 6, x1 + 4, y1 + 4), fill=(16, 10, 8, 255))
+        for k in range(n):
+            dn = down.get(k, 0.0); kx = x0 + k * w
+            c = int(222 - 110 * dn)
+            d.rectangle((kx + 1, y0 + 6 * dn, kx + w - 2, y1 - 2 + 3 * dn), fill=(c, c - 6, c - 22, 255))
+        for k in range(n - 1):
+            if k % 7 in (2, 6): continue
+            bx = x0 + (k + 1) * w - w * 0.3
+            d.rectangle((bx, y0, bx + w * 0.6, y0 + (y1 - y0) * 0.6), fill=(12, 10, 10, 255))
+    shapes(img, keys, blur=0.8)
+    for i, k in enumerate(PN_KEYIDX):                                                         # the sunk keys throw a shadow line
+        dn = down.get(k, 0.0)
+        if dn > 0.05:
+            kx = x0 + k * w
+            shapes(img, lambda d, kx=kx: d.rectangle((kx + 1, y0 - 1, kx + w - 2, y0 + 10), fill=(10, 6, 6, 255)), alpha=dn, blur=0.6)   # the dark slot a sunk key leaves
+            glow(img, kx + w / 2, (y0 + y1) / 2, 22, (255, 200, 130), 0.45 * dn * lv, sy=1.6)
+
+def _pn_lid(img, P, t, lv, scale=1.0, ox=0.0, oy=0.0):
+    """The top lid lifting from its front edge; gap shows strings, eye-glints and grey fingers. Drawn in scene coords * scale."""
+    ld = eio_(P.get("lid", 0.0)); fg = P.get("fingers", 0.0); gl = P.get("glint", 0.0)
+    x0, y0, x1, _ = PN_BODY
+    S = lambda x, y: (ox + x * scale, oy + y * scale)
+    gap = 70 * ld
+    if gap > 1:
+        def hole(d):
+            d.polygon([S(x0 - 10, y0 - 18), S(x1 + 10, y0 - 18), S(x1 + 10, y0 - 18 - gap), S(x0 - 10, y0 - 18 - gap)], fill=(2, 2, 3, 255))
+        shapes(img, hole, blur=1.0)
+        for k in range(14):                                                                       # strings glinting in the dark
+            sx = x0 + 30 + k * 36
+            add_layer(img, lambda d, sx=sx: d.line((S(sx, y0 - 18 - gap * 0.9), S(sx + 6, y0 - 22)), fill=(220, 180, 110), width=max(1, int(2 * scale))), 0.22 * lv * ld, blur=0.8)
+        if gl > 0.01:
+            for gx in (330, 372):
+                cx, cy = S(gx, y0 - 18 - gap * 0.55); glow(img, cx, cy, 4 * scale, (236, 236, 214), 0.95 * gl)
+    def slab(d):                                                                                  # the lid itself, raised at the front
+        d.polygon([S(x0 - 16, y0 - 22 - gap), S(x1 + 16, y0 - 22 - gap), S(x1 + 16, y0 - 46 - gap * 1.05), S(x0 - 16, y0 - 46 - gap * 1.05)], fill=(44, 24, 18, 255))
+    shapes(img, slab, blur=1.0)
+    if fg > 0.01:                                                                                 # grey fingers reaching out of the gap and curling down over the front edge
+        mid = y0 - 18 - gap * 0.5
+        shapes(img, lambda d: d.ellipse((*S(275, mid - 16), *S(440, mid + 20)), fill=(44, 46, 44, 255)), alpha=0.7 * min(1, fg * 2), blur=3 * scale)   # back of a hand in the dark
+        for k, (fx, ln, ph) in enumerate(((290, 46, 0.0), (330, 56, 0.1), (370, 52, 0.2), (410, 40, 0.3))):
+            a = eio_(min(1.0, max(0.0, fg * 1.4 - ph)))
+            ov = 1.0 + 0.15 * math.sin(math.pi * a) if a < 1 else 1.0
+            L = ln * a * ov
+            def finger(d, fx=fx, L=L, a=a):
+                pts = [S(fx, mid), S(fx + 10 * a, y0 - 24), S(fx + 16 * a, y0 - 14), S(fx + 14 * a, y0 - 14 + L)]   # out, over the lip, down
+                d.line(pts, fill=(150, 158, 152, 255), width=max(2, int(16 * scale)), joint="curve")
+                kx, ky = pts[2]; d.arc((kx - 9 * scale, ky - 4 * scale, kx + 9 * scale, ky + 4 * scale), 180, 360, fill=(100, 106, 100, 255), width=max(1, int(2 * scale)))   # knuckle
+                ex, ey = pts[-1]; r = 8 * scale
+                d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=(168, 174, 166, 255))
+                d.ellipse((ex - r * 0.6, ey, ex + r * 0.7, ey + r * 1.2), fill=(54, 56, 52, 255))       # dark nail
+            if a > 0.01: shapes(img, finger, blur=1.0)
+
+def _pn_lamp(img, P, t, lv):
+    lx, ly = PN_LAMP
+    flick = 1.0 - 0.06 * max(0.0, math.sin(t * 17.0) * math.sin(t * 5.3))
+    lv = lv * flick
+    glow(img, lx, ly + 30, 60, (255, 214, 130), 0.55 * lv, sy=0.7)
+    glow(img, lx + 120, ly + 260, 330, (255, 190, 110), 0.20 * lv, sy=1.1)                     # pool down the piano front
+    add_layer(img, lambda d: d.polygon([(lx - 60, ly + 30), (lx + 60, ly + 30), (lx + 330, PN_KEYY[0] + 40), (lx - 140, PN_KEYY[0] + 40)], fill=(255, 196, 120)), 0.10 * lv, blur=30)
+    shapes(img, lambda d: d.polygon([(lx - 70, ly + 24), (lx + 70, ly + 24), (lx + 44, ly - 40), (lx - 44, ly - 40)], fill=(255, 220, 130, 255)), alpha=0.45 * lv, blur=2)
+    glow(img, 750, 450, 140, (90, 110, 170), 0.05)                                               # weak moonlight in the window
+    particles(img, t, "dust", n=36, box=(60, 380, 600, 900), seed=95, col=(255, 210, 150), s=0.32 * lv)
+
+def _pn_mom_asleep(img, P, t, lv):
+    br = P.get("breathe", 1.0) * math.sin(t * 1.25)
+    fx, fy = PN_MOM[0], PN_MOM[1] + 6 * br
+    def couch(d):
+        d.rounded_rectangle((420, 1040, 940, 1320), 60, fill=(40, 44, 58, 255))                     # couch back cushion (fg)
+        d.rounded_rectangle((360, 1300, 960, 1640), 50, fill=(48, 52, 66, 255))                     # seat / arm
+    shapes(img, couch, blur=2.0)
+    def mom(d):
+        d.polygon([(fx - 200, fy + 120), (fx + 220, fy + 100), (fx + 300, CH), (fx - 260, CH)], fill=(120, 40, 50, 255))   # red blanket over her
+        for k in range(5): d.line((fx - 220 + k * 40, fy + 180 + k * 60, fx + 240, fy + 150 + k * 70), fill=(104, 32, 42, 255), width=8)   # folds
+        d.ellipse((fx - 120, fy - 140, fx + 130, fy + 110), fill=(40, 26, 20, 255))               # hair spread on the cushion
+        d.ellipse((fx - 96, fy - 96, fx + 70, fy + 98), fill=(186, 140, 116, 255))                  # face, tilted toward us
+        d.arc((fx - 70, fy - 20, fx - 22, fy + 10), 20, 160, fill=(70, 40, 30, 255), width=6)     # closed eyes (lids)
+        d.arc((fx + 2, fy - 24, fx + 50, fy + 6), 20, 160, fill=(70, 40, 30, 255), width=6)
+        d.ellipse((fx - 30, fy + 44, fx - 6, fy + 60), fill=(96, 44, 42, 255))                     # mouth slightly open (asleep)
+        d.chord((fx - 110, fy - 140, fx + 110, fy - 30), 180, 360, fill=(40, 26, 20, 255))         # fringe
+    shapes(img, mom, blur=1.4)
+    add_layer(img, lambda d: d.arc((fx - 96, fy - 96, fx + 70, fy + 98), 150, 250, fill=(255, 200, 130), width=10), 0.40 * lv, blur=4)   # lamp rim on her cheek
+
+def _pn_mom_playing(img, P, t, lv):
+    bx, by = 330, 1000
+    sway = 8 * math.sin(t * 1.6)
+    def mom(d):
+        d.polygon([(bx - 110 + sway, by - 150), (bx + 110 + sway, by - 150), (bx + 140, by + 90), (bx - 140, by + 90)], fill=(110, 40, 52, 255))   # her back (red cardigan)
+        d.ellipse((bx - 70 + sway, by - 300, bx + 70 + sway, by - 150), fill=(40, 26, 20, 255))  # back of her head
+        d.line((bx - 100 + sway, by - 120, bx - 170, PN_KEYY[0] - 6), fill=(110, 40, 52, 255), width=34)   # arms to the keys
+        d.line((bx + 100 + sway, by - 120, bx + 150, PN_KEYY[0] - 6), fill=(110, 40, 52, 255), width=34)
+    shapes(img, mom, blur=1.4)
+    add_layer(img, lambda d: d.arc((bx - 70 + sway, by - 300, bx + 70 + sway, by - 150), 200, 320, fill=(255, 200, 130), width=8), 0.45 * lv, blur=3)
+    shapes(img, lambda d: d.rounded_rectangle((420, 1040, 940, 1320), 60, fill=(40, 44, 58, 255)), blur=2.0)   # the couch: empty
+    shapes(img, lambda d: d.rounded_rectangle((360, 1300, 960, 1640), 50, fill=(48, 52, 66, 255)), blur=2.0)
+    shapes(img, lambda d: d.polygon([(500, 1380), (900, 1340), (940, CH), (460, CH)], fill=(120, 40, 50, 255)), blur=1.6)   # folded blanket waiting
+
+def _pn_rings(img, P, tl, lv):
+    rg = P.get("ring", 0.0)
+    if rg < 0.01: return
+    w = (PN_KEYS_X[1] - PN_KEYS_X[0]) / 18
+    for i, T in enumerate(PN_NOTE_T):
+        cx, cy = PN_KEYS_X[0] + (PN_KEYIDX[i] + 0.5) * w, PN_KEYY[0] + 20
+        ph = (tl - T) / 1.2
+        if 0 <= ph <= 1:
+            r = 30 + 260 * eio_(ph)
+            add_layer(img, lambda d, r=r: d.ellipse((cx - r, cy - r * 0.7, cx + r, cy + r * 0.7), outline=(255, 210, 150), width=5), 0.30 * rg * (1 - ph), blur=3)
+
+def _pn_view_keys(P, t, tl, lv):
+    img = canvas((10, 8, 8), (16, 10, 8))
+    down = [_pn_press(P, tl, i) for i in range(3)]
+    n = 9; x0 = -40; w = 120; y0, y1 = 760, 1320
+    def keys(d):
+        d.rectangle((0, 0, CW, 720), fill=(26, 14, 11, 255))                                        # fallboard / case above the keys
+        d.rectangle((0, 700, CW, 740), fill=(16, 9, 7, 255))
+        for k in range(n):
+            dn = down[(k - 2) // 2] if k in (2, 4, 6) else 0.0
+            kx = x0 + k * w; c = int(228 - 80 * dn)
+            d.rectangle((kx + 3, y0 + 26 * dn, kx + w - 4, y1 + 14 * dn), fill=(c, c - 6, c - 24, 255))
+            if dn > 0.05: d.rectangle((kx + 3, y0, kx + w - 4, y0 + 26 * dn), fill=(8, 6, 6, 255))   # the dark slot a sunk key leaves
+        for k in range(n - 1):
+            if k % 7 in (2, 6): continue
+            bx = x0 + (k + 1) * w - 34
+            d.rectangle((bx, y0 - 10, bx + 68, y0 + 330), fill=(14, 12, 12, 255))
+        d.rectangle((0, y1 + 20, CW, CH), fill=(22, 12, 10, 255))                                   # key slip + case below
+    shapes(img, keys, blur=1.0)
+    add_layer(img, lambda d: d.polygon([(100, 0), (520, 0), (900, 1300), (-200, 1300)], fill=(255, 196, 120)), 0.10 * lv, blur=60)   # lamp light from above-left
+    glow(img, 260, 120, 260, (255, 200, 120), 0.25 * lv)
+    particles(img, t, "dust", n=30, box=(0, 100, CW, 900), seed=951, col=(255, 210, 150), s=0.4 * lv)
+    return img
+
+def _pn_view_lid(P, t, lv):
+    img = canvas((8, 6, 6), (14, 8, 7))
+    shapes(img, lambda d: (d.rectangle((0, 760, CW, CH), fill=(30, 16, 12, 255)), d.rectangle((0, 760, CW, 790), fill=(44, 24, 18, 255))), blur=1.0)   # piano front + top edge
+    glow(img, 120, 620, 220, (255, 200, 120), 0.35 * lv)                                           # the lamp just off-frame left
+    _pn_lid(img, P, t, lv, scale=2.4, ox=-560, oy=-640)
+    add_layer(img, lambda d: d.rectangle((0, 790, CW, 1100), fill=(255, 190, 110)), 0.06 * lv, blur=50)
+    return img
+
+def sc_piano(P, t):
+    C = _pn_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    lv = P.get("lamp", 1.0)
+    v = P.get("view", "room")
+    if v == "keys": img = _pn_view_keys(P, t, tl, lv)
+    elif v == "lid": img = _pn_view_lid(P, t, lv)
+    else:
+        img = C["room"].copy()
+        _pn_lamp(img, P, t, lv)
+        _pn_keys(img, P, tl, lv)
+        _pn_lid(img, P, t, lv)
+        _pn_rings(img, P, tl, lv)
+        if P.get("play", 0.0) > 0.5: _pn_mom_playing(img, P, t, lv)
+        else: _pn_mom_asleep(img, P, t, lv)
+    fog(img, t, 0.025, col=(140, 110, 90), speed=6)
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.20, 0.07, -0.10], np.float32) * w)
+    img *= C["v"]
+    return img
+
+SCENES["piano"] = sc_piano

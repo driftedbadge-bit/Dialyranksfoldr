@@ -3148,3 +3148,31 @@ DRIVETHRU = dict(
              p=dict(_DT, speak=0.4, throat=1, wide=1, flick=0.3), hold=0.4),
     ])
 STORIES.append(DRIVETHRU)   # added 2026-12-28 10:29 (prepped: scene + stills); render after Wave Back posts (11:29+), for 14:29 if Marco P2 is not due
+
+# ------------------------------------------------------------------ Reel 95 Goodnight Notes (2026-12-28 12:29 run): fresh Part 1, new location
+# (our living room at 2 AM, seen from the couch: the old upright piano across the room under its little brass lamp). Family ritual:
+# every night Mom plays three goodnight notes and I hum the fourth from bed. Tonight we both fell asleep on the couch; Mom is asleep
+# right beside me in frame 1 (the proof) while the three keys sink by themselves; then the fourth note is hummed from INSIDE the
+# piano, in my voice, and the lid starts to lift. Scene `piano` + bed `house` + sfx `piano3` / `hum4`. Hook formula dont-asleep-but
+# (35.4 % hold, n=15; run of 1 after Drive-Thru's only-knows): hookscore 85.6. Vote CLOSE THE LID / WAKE MOM.
+_PN = dict(lamp=1.0)
+PN_KEEP = (130, 880, 780, 1270)     # the sinking keys + Mom's sleeping face
+GOODNIGHT = dict(
+    slug="95-goodnight-notes", part=1, style="noir", title="Goodnight Notes", series="GOODNIGHT NOTES, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("CLOSE THE LID", "close"), ("WAKE MOM", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment close the lid, or wake Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="piano", hook="Don't hum along. Mom's asleep beside you, but her piano is playing.", card="MOM'S ASLEEP. THE PIANO ISN'T.",
+             card_y=400, cam=[1.32, 1.36, 0.47, 0.62], keep=PN_KEEP, sfx=["piano3"], p=dict(_PN, keys3=1, ring=1)),
+        dict(scene="piano", text="Every night she plays three notes... and I hum the fourth.", cam=[1.25, 1.35, 0.38, 0.55],
+             sfx=["piano3"], p=dict(_PN, play=1, warm=1, keys3=1, ring=0.6)),
+        dict(scene="piano", text="Tonight we fell asleep on the couch.", cam=[1.5, 1.6, 0.72, 0.72], p=dict(_PN)),
+        dict(scene="piano", text="At two, the keys went down... by themselves.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["piano3"],
+             p=dict(_PN, view="keys", keys3=1)),
+        dict(scene="piano", text="Then someone hummed the fourth note... from inside the piano.", cam=[1.6, 1.75, 0.32, 0.38], flash=True,
+             sfx=["sting", "hum4"], p=dict(_PN, lid=[0.0, 0.35], glint=1)),
+        dict(scene="piano", text="In my voice.", cam=[1.1, 1.2, 0.5, 0.5], fx=["shake"], p=dict(_PN, view="lid", lid=[0.3, 1.0], fingers=[0.0, 1.0], glint=1)),
+        dict(scene="piano", text="Do I close the lid... or wake Mom?", cam=[1.32, 1.36, 0.47, 0.62], keep=PN_KEEP, fx=["red"],
+             p=dict(_PN, lid=0.5, fingers=0.6, glint=1, lamp=0.8), hold=0.4),
+    ])
+STORIES.append(GOODNIGHT)   # added 2026-12-28 12:29 (prepped: scene + sfx + stills); render 13:29-16:29 after Drive-Thru posts at 14:29, for 17:29

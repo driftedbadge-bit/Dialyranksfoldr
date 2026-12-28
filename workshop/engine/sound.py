@@ -1017,6 +1017,33 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     k_at = at + k; lvl = 0.22
                 add(x_, k_at, lvl)
                 k += 0.5; j += 1
+        elif name == "piano3":  # 2026-12-28 12:29 run, Reel 95 Goodnight Notes: Mom's three goodnight notes on an old upright piano
+            # (our own 3-note motif E4 - G4 - C5, code-made). Each note = 8 slightly inharmonic string partials (f_n = n f sqrt(1 + B n^2),
+            # B 0.0004: what makes it sound like a piano string, not an organ) with faster decay for higher partials, a felt-hammer
+            # thump (low-passed noise, 25 ms) and a 2-string beat (+0.8 Hz detune). Lands at shot-local 0.10 / 0.70 / 1.30 s
+            # = noir.PN_NOTE_T, where the keys sink in the picture. Low-passed at 5 kHz: no hiss block.
+            for j, f in enumerate((329.6, 392.0, 523.3)):
+                tt, _ = env(2.4, 0.002, 1.0)
+                sig = np.zeros(len(tt))
+                for k in range(1, 9):
+                    fk = k * f * np.sqrt(1 + 0.0004 * k * k)
+                    sig += (np.sin(2 * np.pi * fk * tt) + 0.7 * np.sin(2 * np.pi * (fk + 0.8) * tt)) * (0.6 ** (k - 1)) * np.exp(-tt * (1.4 + 0.9 * k))
+                sig *= np.minimum(1, tt / 0.003)
+                th = np.arange(int(0.025 * SR)) / SR
+                sig[:len(th)] += _bq(rng.standard_normal(len(th)), "lowpass", 900) * np.exp(-th * 160) * 0.8
+                add(_bq(sig, "lowpass", 5000), at + 0.10 + 0.6 * j, 0.11)
+        elif name == "hum4":  # 2026-12-28 Reel 95: the fourth note HUMMED back from inside the closed piano, in "my" voice: a nasal
+            # "mmm" on B3 (246.9 Hz) = harmonics through two formant bumps (250 Hz + 1 kHz) with a 5 Hz vibrato that wobbles in late,
+            # muffled by the lid (low-pass 1.4 kHz), plus the piano's strings ringing in sympathy (soft B partials, slow swell). 1.8 s.
+            tt = np.arange(int(1.8 * SR)) / SR
+            vib = 1 + 0.012 * np.sin(2 * np.pi * 5.0 * tt) * np.minimum(1, tt / 0.8)
+            ph = 2 * np.pi * np.cumsum(246.9 * vib) / SR
+            v = sum(np.sin(k * ph) * (0.7 ** (k - 1)) for k in range(1, 9))
+            v = _bq(v, "bandpass", [180, 340]) * 1.0 + _bq(v, "bandpass", [800, 1200]) * 0.35
+            v *= np.minimum(1, tt / 0.25) * np.minimum(1, (1.8 - tt) / 0.4)
+            add(_bq(v, "lowpass", 1400), at + 0.1, 0.20)
+            ring = sum(np.sin(2 * np.pi * k * 246.9 * np.sqrt(1 + 0.0004 * k * k) * tt) * (0.5 ** k) for k in range(1, 6))
+            add(_bq(ring * np.sin(np.pi * np.minimum(1, tt / 1.8)) ** 2, "lowpass", 2500), at + 0.3, 0.05)
         elif name == "speaker":  # 2026-12-28 Reel 94: a drive-thru speaker keying on: a dull relay click, then ~1.1 s of crackle in
             # the speaker's narrow band (300-3000 Hz, gated in syllable-sized bursts so it reads as a voice line opening, not broadband
             # hiss), then a soft click off. Sits UNDER the narration.

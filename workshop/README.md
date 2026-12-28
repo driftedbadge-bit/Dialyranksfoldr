@@ -1534,3 +1534,11 @@ Lesson: write "drive-through" in narration text (the series badge can keep "DRIV
 
 ## pace.py: last_2dT fallback for a stale cache (2026-12-28 11:29 run)
 Windsor keeps one cache entry per date_preset. At 11:29 the last_3dT pull was 4 h old (11 STALE, 3 OLDER) and force_refresh answered with the plan note, but the same fields with `date_preset: last_2dT` came back fresh (empty cache_age, Marco 289 -> 291, Blink Back 171 -> 189). pace.py's stale-cache TIP now says to do that. last_2dT covers every Reel pace.py still files (< ~48 h); use 14dT only for the leaderboard.
+
+## piano scene + piano3 / hum4 sfx (2026-12-28 12:29 run, Reel 95 Goodnight Notes)
+New noir scene `piano` (SCENE_AMB -> `house`): living room at 2 AM seen from the couch; upright piano + brass lamp (the one source), Mom asleep on the cushion in the
+foreground. Params lamp, play (warm memory: Mom at the bench, couch empty), keys3 (three keys sink at shot-local PN_NOTE_T = 0.10 / 0.70 / 1.30 s, each with a dark
+slot + warm glow), ring (sound rings from each sunk key), lid, fingers, glint, breathe, warm; views "keys" (keyboard close) and "lid" (lid gap close, strings, glints,
+fingers curling over the lip). New sfx: `piano3` = code-made piano notes from 8 inharmonic string partials (f_n = n f sqrt(1 + 0.0004 n^2), 2-string beat, hammer
+thump; reusable for any piano/music-box-free key sound, notes E4 G4 C5 on the PN_NOTE_T frames) and `hum4` = a muffled nasal hum (formant-filtered harmonics on B3,
+late vibrato, low-passed 1.4 kHz) + sympathetic string ring.
