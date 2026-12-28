@@ -2751,3 +2751,5 @@
 - ENGINE: garage scene r3 (beanie silhouette, door-view pools 0.42 -> 0.33 + vertical light falloff toward the driveway).
 - Trend scan (19:35, web: NYE horror story shorts Dec 2026): evergreen only (bloody-disgusting, horrorfuel New Fears Eve, newengen NY trends; tubefilter Dec 18 "The Knock" TikTok Christmas horror film = our own knock shape, not new). No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/91-marco-part2.mp4 at the 20:29 run (caption captions/91-marco-part2.txt). 2) videos/96-strike-part1.mp4 at the 23:29 run. 3) Shadow Dog P1 #97: render after the 20:29 post, for Dec 29 02:29. First Foot P1 #79 (render Dec 30 for Dec 31). Next Story: first run after 04:00 UTC.
+- 2026-12-28 20:31 UTC | Instagram | REEL | Marco Part 2 | videos/91-marco-part2.mp4 raw@c90f00a | media 18478823578186783, is_ai_generated false, thumb_offset 1500 | first comment 18109044458648249
+- 2026-12-28 20:33 UTC | YouTube | UPLOAD | Marco Part 2 | jeXc7FK8zvw public cat 24
