@@ -14101,6 +14101,8 @@ SCENES["footbridge"] = sc_footbridge
 # 0..1 -> per-light on/off pattern), flick 0..1 (the last good light stutters), view "deep" = standing at the deep-end edge looking
 # straight down: the floor tiles, the one working light and something long lying on the bottom on its back, eyes open, looking up
 # (bottom 0..1, look 0..1 = pale pupils roll to me), dadlegs 0..1 (Dad's kicking legs entering from the top of that view).
+# Part 2 (2026-12-28 08:29 run): twin 0..1 (a second Dad fades up at tz/tx, facing me, eyes shut; tcall = its Marco mouth; it makes
+# NO wake rings, the tell that it isn't real), drawn with a 0.37 s phase offset so the two heads never bob in sync.
 HP_HZ = 760
 HP_DEEP = (432, HP_HZ + 16)           # where the head comes up: between DEEP and 9 FT (r2: was under the 9 FT letters)
 _HP_CACHE = {}
@@ -14267,9 +14269,9 @@ def _hp_dad(img, P, t):
     shapes(under, lambda d: d.polygon([(x - r * 1.4, y + r * 0.3), (x + r * 1.4, y + r * 0.3), (x + r * 0.8, y + r * 3.0), (x - r * 0.8, y + r * 3.0)], fill=(120, 130, 120, 255)), blur=8 * s + 3)   # body seen through the water (r2: tapered, fainter)
     m = _HP_CACHE["pool"]
     img[m] = img[m] * 0.85 + under[m] * 0.15
-    for k in range(3):                                                                                          # rings / wake around him
+    for k in range(0 if P.get("_nowake") else 3):                                                               # rings / wake around him (the twin makes none)
         u = (t * (0.6 + 0.6 * sw) + k / 3) % 1.0
-        add_layer(img, lambda d, u=u: d.ellipse((x - r * (1.6 + 1.6 * u), y - r * (0.15 + 0.15 * u), x + r * (1.6 + 1.6 * u), y + r * (0.3 + 0.3 * u)), outline=(140, 230, 230), width=max(1, int(3 * s))), 0.35 * (1 - u), blur=1)
+        add_layer(img, lambda d, u=u: d.ellipse((x - r * (1.6 + 1.6 * u), y - r * (0.15 + 0.15 * u), x + r * (1.6 + 1.6 * u), y + r * (0.3 + 0.3 * u)), outline=(140, 230, 230), width=max(1, int(3 * s * (1 + P.get("ripa", 0.35))))), P.get("ripa", 0.35) * (1 - u), blur=1)
     if sw > 0.1 and aw > 0.5:
         glow(img, x, y + r * 0.2, r * 1.2, (200, 250, 250), 0.10 * sw, sy=0.35)                               # white water off the strokes
 
@@ -14351,6 +14353,13 @@ def sc_hotelpool(P, t):
     _hp_water(img, P, tl, C)
     _hp_it(img, P, tl)
     if P.get("dad", 1.0) > 0.5: _hp_dad(img, P, tl)
+    tw = P.get("twin", 0.0)
+    if tw > 0.01:                                                                                               # Reel 91 P2: a second Dad
+        tmp = img.copy()                                                                                        # rises beside him, eyes shut,
+        Q = dict(P, dz=P.get("tz", P.get("dz", 0.35) + 0.04), dx=P.get("tx", P.get("dx", 400) + 230), away=0.0,  # same face, and the water
+                 swim=0.0, call=P.get("tcall", P.get("call", 0.0)), _nowake=1)                                    # around him never moves
+        _hp_dad(tmp, Q, tl + 0.37)
+        a = eio_(min(1.0, tw)); img[:] = img * (1 - a) + tmp * a
     _hp_me(img, P, tl)
     fog(img, t, 0.10, col=(110, 170, 170), speed=5)                                                             # steam off the water
     particles(img, t, "dust", 30, (0, 300, CW, 1300), seed=191, col=(160, 230, 230), s=0.2)

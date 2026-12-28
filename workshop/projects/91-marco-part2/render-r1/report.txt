@@ -1,0 +1,13 @@
+FILE       91-marco-part2.mp4: 1080x1920, 30 fps, 887 frames, 29.57 s
+BLANK      none
+FLASHES    none
+FROZEN     none
+LOW MOTION none
+CUTS       15 cuts, 16 shots, average shot 1.85 s (shortest 1.23, longest 5.07)
+           cut frames: f52, f103, f141, f178, f216, f254, f292, f333, f374, f415, f469, f523, f601, f672, f735
+MOTION     average change per frame 2.27 (0 = still, above 3 = busy), busiest f292
+LOOK HINTS tonal range 174 of 255 (under about 110 on most frames often means flat light); 0% of the frame is perfectly flat fill (over about 35% often means no texture)
+           these are hints. Look at the sheet before deciding.
+SOUND      present, loudness -15.0 LUFS (about -14 is the usual target), peak -1.1 dB
+
+RESULT     nothing broken was found. Now look at the sheet and the frames around each action.

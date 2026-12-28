@@ -1510,3 +1510,10 @@ best 20-48 h snapshot; L uses the low quartile. Backtest on 7 Reels (2-3 h -> 24
 both ways (Car Wash 220 v at 2 h -> projected 920, got 369), so only "even the low case crosses 2x" says PREP PART 2 SCORE NOW;
 median-only crossing says MAYBE (write the Part 2 premise, not the full score). First use: Marco P1 ~765 (low 428) vs 462 = MAYBE
 -> projects/94-marco-part2/premise.md.
+
+## hotelpool `twin` + `ripa` (2026-12-28 08:29 run, Marco Part 2)
+`hotelpool` can now show a second Dad: `twin` 0..1 fades a copy up at `tz`/`tx` (facing me, eyes shut, `tcall` = its Marco mouth),
+drawn with a 0.37 s phase offset so the two heads never bob together, and with NO wake rings (`_nowake`), which is the story's tell.
+`ripa` (default 0.35) sets the wake-ring opacity and line weight; 0.85 makes the rings read at phone size next to a flat-water twin.
+Framing that keeps both Dads clear of a bottom card: cam y 0.60 + card_y 1600 + keep (180, 640, 720, 980). Lesson: cam y 0.50 at
+zoom 1.6+ leaves the swimmers at the bottom edge (r1 "BOTH CALLING MARCO" showed one head), so swimmer close-ups need y ~0.60.

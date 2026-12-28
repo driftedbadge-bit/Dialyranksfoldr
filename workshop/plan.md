@@ -293,3 +293,7 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Marco P1 (#91, rendered): 05:29 run. 2. Blink Back P1 (#92, rendered): 08:29 run.
 3. Wave Back P1 (#93, PREPPED: toll booth, Dad asleep, his copy waving from the car behind; scene `tollbooth`, bed `tollidle`, hook dont-asleep-but 85.6): render after Marco posts (05:29-07:29) -> 11:31 slot. Vote WAVE BACK / WAKE DAD.
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.
+
+### 2026-12-28 08:45 UTC re-plan
+1. Wave Back P1 (#93, rendered): 11:29 run. 2. Marco P2 (#91 part 2, rendered 29.6 s, hook 94.8, vote LEFT / RIGHT): 14:29 run if Marco P1 has crossed 437 v; else a fresh Part 1 at 14:29 (prep at 11:29-13:29, new place, parent visible, <=31 s).
+3. Monday 16:29 run: ig-audit + ig-plan + ig-profile + DM test. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.

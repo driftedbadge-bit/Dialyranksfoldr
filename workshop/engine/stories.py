@@ -3092,3 +3092,31 @@ WAVEBACK = dict(
              p=dict(_TB, twin=1, wave=1, gate=0.6), hold=0.4),
     ])
 STORIES.append(WAVEBACK)   # added 2026-12-28 04:29 (backlog 2: prepped only); render after Marco posts (05:29+) for the 11:31 slot
+
+# ------------------------------------------------------------------ Reel 91 Marco, Part 2 (2026-12-28 08:29 run): follows SAY POLO
+# (P1 at 280 v / 10.2 s at 3 h = x1.79 FAST; pace.py projects ~477 v at 24 h vs the 437 2x line = MAYBE; built so the 14:29 slot has it
+# if the 12 h read confirms). Same hotel pool, new look: Dad turns back, a second Dad rises beside him, both eyes shut, both call Marco;
+# the tell is that only one of them makes ripples (scene param `twin`, no wake). Hook dont-other 94.8 STRONG. Vote LEFT / RIGHT.
+_HP2 = dict(dz=0.36, dx=330, lights=0, away=0, call=0, twin=1, tx=570, tz=0.38, ripa=0.85)
+HP2_KEEP = (180, 640, 720, 980)
+MARCO2 = dict(
+    slug="91-marco", part=2, style="noir", title="Marco, Part 2", series="MARCO, PART 2", amb="pool", amb_map=True, end=3.0,
+    choice=(("LEFT", "left"), ("RIGHT", "right")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment left, or right. Follow for Part 3.",
+    shots=[
+        dict(scene="hotelpool", hook="Don't pick a Dad. Only one of them makes ripples.", card="TWO DADS. ONE MAKES RIPPLES.",
+             card_y=1600, cam=[1.3, 1.38, 0.5, 0.6], keep=HP2_KEEP, p=dict(_HP2, call=1, tcall=1)),
+        dict(scene="hotelpool", text="You voted Polo, so I said it.", cam=[1.0, 1.08, 0.5, 0.55], sfx=["swim"],
+             p=dict(_HP2, twin=0, dz=0.5, dx=420, away=1, swim=1, it=1)),
+        dict(scene="hotelpool", text="Dad stopped swimming... and turned back to me.", cam=[1.25, 1.35, 0.47, 0.55],
+             p=dict(_HP2, twin=0, dz=0.45, dx=400, away=[1.0, 0.0], it=[1.0, 0.0], flick=0.3)),
+        dict(scene="hotelpool", text="Then, right beside him... another Dad came up.", cam=[1.35, 1.45, 0.5, 0.6], keep=HP2_KEEP, flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_HP2, twin=[0.0, 1.0])),
+        dict(scene="hotelpool", text="Same face. Eyes shut. Both calling Marco.", cam=[1.5, 1.6, 0.5, 0.6], keep=HP2_KEEP, p=dict(_HP2, call=1, tcall=1)),
+        dict(scene="hotelpool", text="But only one of them makes ripples.", cam=[1.45, 1.55, 0.5, 0.6], keep=HP2_KEEP, p=dict(_HP2, flick=0.3)),
+        dict(scene="hotelpool", text="And the thing on the bottom was gone.", cam=[1.0, 1.1, 0.5, 0.45],
+             p=dict(_HP2, view="deep", bottom=0, dadlegs=1, flick=0.3)),
+        dict(scene="hotelpool", text="Which Dad do I swim to... left, or right?", cam=[1.3, 1.38, 0.5, 0.6], keep=HP2_KEEP, fx=["red"],
+             p=dict(_HP2, call=1, tcall=1), hold=0.4),
+    ])
+STORIES.append(MARCO2)   # added 2026-12-28 08:29 (backlog 1 after Blink Back posted); candidate for the 14:29 slot if Marco P1 confirms 2x

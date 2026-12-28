@@ -1,0 +1,187 @@
+{
+ "file": "/tmp/claude-0/r94/91-marco-part2.mp4",
+ "info": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 29.566667,
+  "channels": 2,
+  "sample_rate": 48000,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "frames": 887,
+  "codec": "h264"
+ },
+ "blank_frames": [],
+ "flashes": [],
+ "frozen": [],
+ "low_motion": [],
+ "cuts": [
+  52,
+  103,
+  141,
+  178,
+  216,
+  254,
+  292,
+  333,
+  374,
+  415,
+  469,
+  523,
+  601,
+  672,
+  735
+ ],
+ "shots": [
+  [
+   0,
+   51
+  ],
+  [
+   52,
+   102
+  ],
+  [
+   103,
+   140
+  ],
+  [
+   141,
+   177
+  ],
+  [
+   178,
+   215
+  ],
+  [
+   216,
+   253
+  ],
+  [
+   254,
+   291
+  ],
+  [
+   292,
+   332
+  ],
+  [
+   333,
+   373
+  ],
+  [
+   374,
+   414
+  ],
+  [
+   415,
+   468
+  ],
+  [
+   469,
+   522
+  ],
+  [
+   523,
+   600
+  ],
+  [
+   601,
+   671
+  ],
+  [
+   672,
+   734
+  ],
+  [
+   735,
+   886
+  ]
+ ],
+ "look_hints": [
+  {
+   "frame": 0,
+   "tonal_range": 252.9,
+   "flat_fill": 0.0,
+   "saturation": 0.724
+  },
+  {
+   "frame": 81,
+   "tonal_range": 252.8,
+   "flat_fill": 0.0,
+   "saturation": 0.713
+  },
+  {
+   "frame": 161,
+   "tonal_range": 86.3,
+   "flat_fill": 0.0,
+   "saturation": 0.767
+  },
+  {
+   "frame": 242,
+   "tonal_range": 131.8,
+   "flat_fill": 0.001,
+   "saturation": 0.756
+  },
+  {
+   "frame": 322,
+   "tonal_range": 173.9,
+   "flat_fill": 0.0,
+   "saturation": 0.764
+  },
+  {
+   "frame": 403,
+   "tonal_range": 174.4,
+   "flat_fill": 0.0,
+   "saturation": 0.729
+  },
+  {
+   "frame": 483,
+   "tonal_range": 93.2,
+   "flat_fill": 0.0,
+   "saturation": 0.734
+  },
+  {
+   "frame": 564,
+   "tonal_range": 200.3,
+   "flat_fill": 0.0,
+   "saturation": 0.735
+  },
+  {
+   "frame": 644,
+   "tonal_range": 92.1,
+   "flat_fill": 0.0,
+   "saturation": 0.81
+  },
+  {
+   "frame": 725,
+   "tonal_range": 162.7,
+   "flat_fill": 0.0,
+   "saturation": 0.432
+  },
+  {
+   "frame": 805,
+   "tonal_range": 227.6,
+   "flat_fill": 0.024,
+   "saturation": 0.738
+  },
+  {
+   "frame": 886,
+   "tonal_range": 251.9,
+   "flat_fill": 0.048,
+   "saturation": 0.792
+  }
+ ],
+ "sound": {
+  "present": true,
+  "peak_db": -1.1,
+  "loudness_lufs": -15.0,
+  "silent_start_s": 0.0,
+  "silent_end_s": 0.0,
+  "silent_stretches": [],
+  "clipped_samples": 0
+ },
+ "problems": [],
+ "failed": []
+}
