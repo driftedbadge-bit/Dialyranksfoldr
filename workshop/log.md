@@ -2780,3 +2780,5 @@
 - ENGINE: firepit scene r3 (`_fp_thing` long-limbed silhouette + face shading + grin; trees-view needled boughs).
 - Trend scan (22:35, web: NYE horror story shorts): evergreen only (bloody-disgusting viral shorts, shortoftheweek, fluxnote ideas). No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/96-strike-part1.mp4 at the 23:29 run (postpack 96-strike-part1). 2) videos/97-shadow-dog-part1.mp4 at the Dec 29 02:29 run. 3) Fire Pit P1 #98: render after the 23:29 post, for Dec 29 05:29. Marco P3 from P2's LEFT/RIGHT vote ~Dec 29 08:29-11:29. First Foot P1 #79 (render Dec 30 for Dec 31). Next Story: first run after 04:00 UTC.
+- 2026-12-28 23:29 UTC | Instagram | REEL | Strike Part 1 | videos/96-strike-part1.mp4 raw@ddcf539 | media 18133047745909417, is_ai_generated false, thumb_offset 1500 | first comment 17910858987355896
+- 2026-12-28 23:31 UTC | YouTube | UPLOAD | Strike Part 1 | AShk4hFW-1E public cat 24 (title trimmed to 66 chars: "Don't roll it. Grandpa's here, but fingers are in his ball #shorts")
