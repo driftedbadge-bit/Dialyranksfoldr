@@ -3012,3 +3012,30 @@ LAMPS = dict(
              p=dict(_FB, near=13, z1=4.6, walk=0.35, shadow2=1), hold=0.4),
     ])
 STORIES.append(LAMPS)   # moved into STORIES 2026-12-27 20:29 (Dryer Six posted, backlog 1); shadows r3 darker
+
+# ------------------------------------------------------------------ Reel 91 Marco (2026-12-28 00:29 run): fresh Part 1, new location
+# (a hotel's indoor pool after dark on a winter trip), new monster (something in the deep end that answers Polo in my voice, then
+# lies on the bottom looking up), parent visible + in motion (Dad, eyes shut, swims toward it). Scene `hotelpool` + bed `pool`.
+_HP = dict(dz=0.3, dx=450, lights=0)
+HP_KEEP = (280, 690, 620, 1000)    # the head between DEEP and 9 FT + Dad swimming toward it (r2: Dad at dz 0.62, above the card)
+MARCO = dict(
+    slug="91-marco", part=1, style="noir", title="Marco", series="MARCO, PART 1", amb="pool", amb_map=True, end=3.0,
+    choice=(("YELL STOP", "stop"), ("SAY POLO", "polo")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment yell stop, or say Polo. Follow for Part 2.",
+    shots=[
+        dict(scene="hotelpool", hook="Don't say Polo. The deep end already did, in your voice.", card="THE DEEP END SAID POLO.",
+             card_y=1300, cam=[1.3, 1.36, 0.47, 0.53], keep=HP_KEEP, p=dict(_HP, dz=0.62, dx=410, it=1, away=1, swim=0.6)),
+        dict(scene="hotelpool", text="At hotels, Dad and I play Marco Polo.", cam=[1.0, 1.08, 0.5, 0.55], sfx=["swim"],
+             p=dict(_HP, lights=1)),
+        dict(scene="hotelpool", text="Eyes shut, he calls Marco. I say Polo.", cam=[1.6, 1.7, 0.5, 0.72], p=dict(_HP, lights=1, call=1)),
+        dict(scene="hotelpool", text="Tonight he called Marco...", cam=[1.1, 1.25, 0.5, 0.62], p=dict(_HP, call=1, flick=0.3)),
+        dict(scene="hotelpool", text="And the deep end answered, in my voice... Polo.", cam=[1.5, 1.65, 0.48, 0.5], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_HP, it=[0.0, 1.0])),
+        dict(scene="hotelpool", text="Dad turned... and swam toward it.", cam=[1.15, 1.25, 0.47, 0.56], sfx=["swim"],
+             p=dict(_HP, it=1, away=1, swim=1, dz=[0.3, 0.5], dx=[450, 420])),
+        dict(scene="hotelpool", text="Something lay on the bottom, looking up.", cam=[1.0, 1.1, 0.5, 0.45],
+             p=dict(_HP, view="deep", bottom=1, look=[0.0, 1.0], dadlegs=1, flick=0.3)),
+        dict(scene="hotelpool", text="Do I yell stop... or say Polo?", cam=[1.3, 1.36, 0.47, 0.53], keep=HP_KEEP, fx=["red"],
+             p=dict(_HP, dz=0.62, dx=410, it=1, away=1, swim=0.6), hold=0.4),
+    ])
+STORIES.append(MARCO)   # added 2026-12-28 00:29 (backlog 1 after Hold Tight posted); render for the 05:29 slot

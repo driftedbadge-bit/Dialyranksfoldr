@@ -14089,3 +14089,272 @@ def sc_footbridge(P, t):
     return img
 
 SCENES["footbridge"] = sc_footbridge
+
+# ------------------------------------------------------------------ hotelpool (2026-12-28 00:29 run, Reel 91 "Marco")
+# A hotel's indoor pool after hours on a winter trip, from MY eyes standing chest-deep in the shallow end looking down the pool to
+# the deep end. Dad is "it": eyes shut, he calls Marco, I answer Polo. ONE motivated source: the underwater pool lights in the side
+# walls (teal-white), half of them dead tonight; their light comes up through the water and throws moving caustic nets on the far
+# wall and ceiling. Everything else is dark: snow falls past the big black window on the far wall, steam drifts over the surface.
+# Params: dz 0..1 (Dad's distance down the pool), dx (Dad's x at the surface), call 0..1 (mouth open "Marco"), away 0..1 (0 = Dad faces
+# me, eyes shut, hands out searching; 1 = back of his head, swimming toward the deep end), swim 0..1 (arm strokes + wake),
+# it 0..1 (a pale bald head in the deep end, only its eyes above the water, under the DEEP sign), lights (how many side lights work,
+# 0..1 -> per-light on/off pattern), flick 0..1 (the last good light stutters), view "deep" = standing at the deep-end edge looking
+# straight down: the floor tiles, the one working light and something long lying on the bottom on its back, eyes open, looking up
+# (bottom 0..1, look 0..1 = pale pupils roll to me), dadlegs 0..1 (Dad's kicking legs entering from the top of that view).
+HP_HZ = 760
+HP_DEEP = (432, HP_HZ + 16)           # where the head comes up: between DEEP and 9 FT (r2: was under the 9 FT letters)
+_HP_CACHE = {}
+
+def _hp_y(z): return HP_HZ + 840 * (1 - z) ** 1.8
+def _hp_xl(y): return 230 - (y - HP_HZ) / 840 * 620
+def _hp_xr(y): return 670 + (y - HP_HZ) / 840 * 620
+def _hp_s(z): return 0.12 + 0.88 * (_hp_y(z) - HP_HZ) / 840
+
+HP_LIGHTS = [(-1, 0.15), (1, 0.15), (-1, 0.45), (1, 0.45), (-1, 0.75), (1, 0.75)]   # (side, z); the near-left and far-right always on
+HP_ON = [1, 0, 0, 1, 0, 1]
+
+def _hp_static():
+    if "s" in _HP_CACHE: return _HP_CACHE
+    img = canvas((6, 10, 14), (4, 8, 12))
+    img[:HP_HZ] = canvas((5, 9, 13), (14, 24, 28))[:HP_HZ]
+    def wall(d):
+        for y in range(200, HP_HZ - 40, 34): d.line((0, y, CW, y), fill=(20, 32, 36, 255), width=2)        # tile courses
+        for x in range(0, CW, 34): d.line((x, 200, x, HP_HZ - 40), fill=(18, 30, 34, 255), width=2)
+        d.rectangle((0, 120, CW, 200), fill=(6, 8, 10, 255))                                                  # ceiling beam band
+        d.rectangle((292, 262, 608, 600), fill=(14, 16, 22, 255))                                             # window frame
+        d.rectangle((306, 276, 594, 586), fill=(10, 16, 32, 255))                                             # night glass
+        d.line((450, 276, 450, 586), fill=(14, 16, 22, 255), width=10)
+        d.rectangle((0, HP_HZ - 40, CW, HP_HZ), fill=(26, 34, 36, 255))                                        # deck lip / coping
+        d.polygon([(0, HP_HZ - 40), (230, HP_HZ - 40), (_hp_xl(1600), 1600), (0, 1600)], fill=(16, 22, 24, 255))   # left deck
+        d.polygon([(670, HP_HZ - 40), (CW, HP_HZ - 40), (CW, 1600), (_hp_xr(1600), 1600)], fill=(16, 22, 24, 255))
+        d.line((60, 300, 60, HP_HZ - 40), fill=(8, 10, 12, 255), width=10); d.line((140, 300, 140, HP_HZ - 40), fill=(8, 10, 12, 255), width=10)   # lifeguard chair
+        d.rectangle((50, 300, 150, 320), fill=(8, 10, 12, 255)); d.line((60, 480, 140, 480), fill=(8, 10, 12, 255), width=6)
+        for k in range(3):                                                                                    # lounge chairs on the right deck
+            x = 760 + k * 50; y = HP_HZ - 30 + k * 60
+            d.line((x - 60, y + 40, x + 40, y + 40), fill=(10, 12, 14, 255), width=8); d.line((x + 40, y + 40, x + 70, y), fill=(10, 12, 14, 255), width=8)
+    shapes(img, wall, blur=1.0)
+    try: fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+    except Exception: fnt = None
+    shapes(img, lambda d: (d.text((500, HP_HZ - 37), "9 FT", fill=(140, 30, 34, 255), font=fnt), d.text((262, HP_HZ - 37), "DEEP", fill=(140, 30, 34, 255), font=fnt)), blur=0.6)
+    # the water body: dark teal, lighter toward me
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    inpool = (yy > HP_HZ) & (xx > _hp_xl(yy)) & (xx < _hp_xr(yy))
+    g = np.clip((yy - HP_HZ) / 840, 0, 1)[..., None]
+    water = (np.array((4, 26, 34), np.float32) + (np.array((8, 44, 54), np.float32) - np.array((4, 26, 34), np.float32)) * g) / 255
+    img = np.where(inpool[..., None], water, img)
+    _HP_CACHE["s"] = img.astype(np.float32); _HP_CACHE["pool"] = inpool
+    _HP_CACHE["v"] = np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 900) / 1000) ** 2), 0.3, 1)[..., None]
+    return _HP_CACHE
+
+def _hp_caustic(t, h, w, scale=1.0):
+    """A moving caustic net: bright thin lines where two slow wave fields cross."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / (38.0 * scale)
+    a = np.sin(xx + 0.7 * np.sin(yy * 0.8 + t * 0.9) + t * 0.6) + np.sin(yy * 1.1 + 0.6 * np.sin(xx * 0.9 - t * 0.7) - t * 0.5)
+    return np.clip(1 - np.abs(a) * 2.2, 0, 1) ** 2
+
+def _hp_lightlist(P, t):
+    on = list(HP_ON); fl = P.get("flick", 0.0)
+    lv = P.get("lights", 1.0)
+    if lv < 1: on = [o if (i in (0, 5)) else 0 for i, o in enumerate(on)]
+    st = 1.0 - fl * (0.85 if (math.sin(t * 31) * math.sin(t * 9.7) > 0.3) else 0.0)
+    return on, st
+
+def _hp_water(img, P, t, C):
+    on, st = _hp_lightlist(P, t)
+    tmp = img.copy()
+    for i, (sd, z) in enumerate(HP_LIGHTS):
+        if not on[i]: 
+            y = _hp_y(z); x = (_hp_xl(y) if sd < 0 else _hp_xr(y)) - sd * 10
+            glow(tmp, x, y + 20 * _hp_s(z), 10 * _hp_s(z) + 3, (40, 60, 60), 0.4)                         # dead lamp lens
+            continue
+        k = st if i == 5 else 1.0
+        y = _hp_y(z); x = (_hp_xl(y) if sd < 0 else _hp_xr(y)) - sd * 14 * _hp_s(z); s = _hp_s(z)
+        glow(tmp, x, y + 26 * s, 16 * s + 4, (220, 255, 250), 0.95 * k)
+        glow(tmp, x - sd * 120 * s, y + 40 * s, 260 * s + 50, (60, 210, 210), 0.32 * k, sy=0.55)
+    img[C["pool"]] = tmp[C["pool"]]
+    # caustics on the far wall + ceiling (light thrown up out of the water), and faintly on the water itself
+    lit = 0.5 + 0.5 * (sum(on) / len(on)) * st
+    c = _hp_caustic(t, HP_HZ - 120, CW)
+    if "n" not in C:
+        rng = np.random.default_rng(3); C["n"] = cv2.resize(rng.random((6, 10)).astype(np.float32), (CW, HP_HZ - 120), interpolation=cv2.INTER_CUBIC)
+    fall = np.linspace(0, 1, HP_HZ - 120, dtype=np.float32)[:, None, None] ** 1.6
+    img[120:HP_HZ] += c[..., None] * np.array((0.05, 0.17, 0.17), np.float32) * lit * fall * (0.4 + 0.8 * C["n"][..., None])   # r2: half as bright, patchy, strongest just above the water
+    def rip(d):                                                                                                 # surface glints streaming slowly toward me
+        for k in range(34):
+            u = (k / 34 + t / 14.0) % 1.0; z = 1 - u
+            y = _hp_y(z); s = _hp_s(z)
+            for j in range(4):
+                x = _hp_xl(y) + ((j * 271 + k * 113) % 1000) / 1000 * (_hp_xr(y) - _hp_xl(y))
+                L = 14 + 120 * s
+                d.line((x - L / 2, y, x + L / 2 + 8 * math.sin(t + k), y), fill=(90, 200, 200), width=max(1, int(1 + 4 * s)))
+    add_layer(img, rip, 0.22 * lit, blur=1.2)
+    add_layer(img, lambda d: d.line((300, HP_HZ + 4, 600, HP_HZ + 4), fill=(80, 110, 140), width=3), 0.3, blur=2)   # window reflection
+
+def _hp_it(img, P, t):
+    a = eio_(P.get("it", 0.0))
+    if a < 0.02: return
+    x, y = HP_DEEP; r = 54; bob = 3 * math.sin(t * 1.1)
+    yy = y - r * 0.5 + bob + r * 0.9 * (1 - a)                                                                # eyes sit just above the water (r2)
+    tmp = img.copy()
+    def head(d):
+        d.ellipse((x - r, yy - r * 0.95, x + r, yy + r * 0.95), fill=(128, 142, 138, 255))                    # pale grey dome
+    shapes(tmp, head, blur=1.0)
+    add_layer(tmp, lambda d: d.arc((x - r, yy - r * 0.95, x + r, yy + r * 0.95), 190, 350, fill=(120, 240, 230), width=4), 0.5, blur=2)
+    def eyes(d):
+        for s in (-1, 1):
+            ex = x + s * r * 0.42; ey = yy + r * 0.22
+            d.ellipse((ex - 22, ey - 17, ex + 22, ey + 17), fill=(52, 60, 62, 255))                              # sunken dark sockets (r3: was cute)
+            d.ellipse((ex - 16, ey - 11, ex + 16, ey + 11), fill=(214, 218, 196, 255))                           # yellowed whites
+            d.ellipse((ex - 4 - 3 * s, ey - 4, ex + 4 - 3 * s, ey + 4), fill=(6, 8, 8, 255))                     # pinpoint pupils, fixed on me
+        for k in range(3):                                                                                       # a few wet strands stuck to the dome
+            hx0 = x - r * 0.45 + k * r * 0.45
+            d.line(((hx0 + 0.25 * (hx0 - x), yy - r * 0.9), (hx0 + 0.4 * (hx0 - x), yy - r * 0.45), (hx0 + 0.9 * (hx0 - x), yy - r * 0.05)), fill=(24, 30, 30, 255), width=5, joint="curve")   # r4: swept to the sides, off the eyes
+    shapes(tmp, eyes, blur=0.7)
+    m = np.zeros((CH, CW), bool); m[: int(y + 4)] = True                                                       # only above the waterline
+    img[m] = img[m] * (1 - a) + tmp[m] * a
+    under = img.copy()
+    shapes(under, lambda d: d.ellipse((x - r * 1.1, y + 2, x + r * 1.1, y + 30), fill=(70, 110, 110, 255)), blur=6)   # the rest of it, under
+    m2 = np.zeros((CH, CW), bool); m2[int(y + 2):int(y + 60)] = True
+    img[m2] = img[m2] * (1 - 0.5 * a) + under[m2] * 0.5 * a
+    for k in range(2):                                                                                          # rings spreading out from it
+        u = (t * 0.45 + k * 0.5) % 1.0
+        add_layer(img, lambda d, u=u: d.ellipse((x - r - 90 * u, y - 4 - 8 * u, x + r + 90 * u, y + 6 + 8 * u), outline=(120, 220, 220), width=2), 0.35 * a * (1 - u), blur=1)
+
+def _hp_dad(img, P, t):
+    z = P.get("dz", 0.35); s = _hp_s(z); y = _hp_y(z); x = P.get("dx", 400)
+    aw = eio_(P.get("away", 0.0)); sw = P.get("swim", 0.0)
+    r = 88 * s; hy = y - r * 0.7 + 3 * math.sin(t * 1.4)
+    sk = (196, 150, 124, 255); hair = (34, 26, 22, 255)
+    ws = t * 2.6
+    tmp = img.copy()
+    def body(d):
+        d.rounded_rectangle((x - r * 1.5, y - r * 0.2, x + r * 1.5, y + r * 0.5), r * 0.5, fill=sk)           # shoulders at the surface
+        if aw < 0.5:                                                                                            # hands out, searching for me
+            for sd in (-1, 1):
+                hx = x + sd * (r * 2.2 + r * 0.4 * math.sin(t * 0.9 + sd)); hyy = y - r * 0.15
+                d.line((x + sd * r * 1.3, y, hx, hyy), fill=sk, width=int(r * 0.5))
+                d.ellipse((hx - r * 0.32, hyy - r * 0.3, hx + r * 0.32, hyy + r * 0.25), fill=sk)
+        else:                                                                                                   # front crawl strokes
+            for sd in (-1, 1):
+                ph = ws + (0 if sd < 0 else math.pi)
+                lift = max(0, math.sin(ph)) * sw
+                hx = x + sd * r * (1.2 + 0.8 * math.cos(ph)); hyy = y - r * (0.1 + 1.4 * lift)
+                if lift > 0.05:
+                    d.line((x + sd * r * 1.2, y - r * 0.1, hx, hyy), fill=sk, width=int(r * 0.45))
+                    d.ellipse((hx - r * 0.28, hyy - r * 0.28, hx + r * 0.28, hyy + r * 0.28), fill=sk)
+        d.ellipse((x - r, hy - r * 1.1, x + r, hy + r * 1.05), fill=sk)                                         # head
+        if aw < 0.5:
+            d.chord((x - r - 4, hy - r * 1.18, x + r + 4, hy + r * 0.1), 180, 360, fill=hair)                  # wet slicked hair
+        else:
+            d.ellipse((x - r - 3, hy - r * 1.15, x + r + 3, hy + r * 0.95), fill=hair)                          # back of his head
+    shapes(tmp, body, blur=1.0)
+    if aw < 0.5:
+        call = P.get("call", 0.0) * (0.5 + 0.5 * math.sin(t * 3.0) if P.get("call", 0.0) < 1 else 1.0)
+        def face(d):
+            ey = hy - r * 0.05
+            for sd in (-1, 1):                                                                                  # eyes SHUT: two closed arcs
+                ex = x + sd * r * 0.38
+                d.arc((ex - r * 0.22, ey - r * 0.12, ex + r * 0.22, ey + r * 0.16), 10, 170, fill=(60, 36, 30), width=max(3, int(r * 0.08)))
+                d.line((ex - sd * r * 0.25, ey - r * 0.32, ex + sd * r * 0.2, ey - r * 0.3), fill=(50, 34, 28), width=max(3, int(r * 0.07)))
+            my = hy + r * 0.5
+            if call > 0.1: d.ellipse((x - r * 0.18, my - r * 0.1, x + r * 0.18, my + r * (0.08 + 0.3 * call)), fill=(60, 22, 22))
+            else: d.arc((x - r * 0.24, my - r * 0.2, x + r * 0.24, my + r * 0.12), 20, 160, fill=(110, 56, 48), width=max(3, int(r * 0.06)))
+            for k in range(3): d.line((x - r * 0.6 + k * r * 0.5, hy + r * 0.2, x - r * 0.62 + k * r * 0.5, hy + r * 0.2 + r * 0.25 * ((t * 0.8 + k * 0.3) % 1)), fill=(160, 210, 220), width=2)   # drips
+        add_layer(tmp, face, 1.0, blur=0.6) if False else shapes(tmp, lambda d: face(d), blur=0.6)
+    add_layer(tmp, lambda d: d.arc((x - r, hy - r * 1.1, x + r, hy + r * 1.05), 100, 250, fill=(90, 230, 220), width=max(3, int(r * 0.08))), 0.6, blur=3)   # pool light rim from below-left
+    img[:] = tmp
+    under = img.copy()
+    shapes(under, lambda d: d.polygon([(x - r * 1.4, y + r * 0.3), (x + r * 1.4, y + r * 0.3), (x + r * 0.8, y + r * 3.0), (x - r * 0.8, y + r * 3.0)], fill=(120, 130, 120, 255)), blur=8 * s + 3)   # body seen through the water (r2: tapered, fainter)
+    m = _HP_CACHE["pool"]
+    img[m] = img[m] * 0.85 + under[m] * 0.15
+    for k in range(3):                                                                                          # rings / wake around him
+        u = (t * (0.6 + 0.6 * sw) + k / 3) % 1.0
+        add_layer(img, lambda d, u=u: d.ellipse((x - r * (1.6 + 1.6 * u), y - r * (0.15 + 0.15 * u), x + r * (1.6 + 1.6 * u), y + r * (0.3 + 0.3 * u)), outline=(140, 230, 230), width=max(1, int(3 * s))), 0.35 * (1 - u), blur=1)
+    if sw > 0.1 and aw > 0.5:
+        glow(img, x, y + r * 0.2, r * 1.2, (200, 250, 250), 0.10 * sw, sy=0.35)                               # white water off the strokes
+
+def _hp_me(img, P, t):
+    """Foreground: the water surface at my chest, my two small hands just under it, ripples."""
+    b = 6 * math.sin(t * 1.2)
+    tmp = img.copy()
+    shapes(tmp, lambda d: [d.ellipse((cx - 70, 1470 + b, cx + 70, 1560 + b), fill=(150, 120, 100, 255)) for cx in (230, 670)], blur=7)
+    img[1400:] = img[1400:] * 0.7 + tmp[1400:] * 0.3
+    def surf(d):
+        for k in range(7):
+            y = 1380 + k * 34 + 10 * math.sin(t * 1.5 + k)
+            d.line((0, y, CW, y + 14 * math.sin(t + k * 0.7)), fill=(120, 230, 230), width=3 + k)
+    add_layer(img, surf, 0.10, blur=3)
+    glow(img, 450, 1600, 500, (30, 120, 130), 0.12, sy=0.4)
+
+def _hp_deepview(img, P, t):
+    """view 'deep': looking straight down into the deep end from its edge."""
+    on, st = _hp_lightlist(P, t)
+    base = canvas((6, 34, 44), (4, 22, 30))
+    def floor(d):
+        for y in range(0, CH, 70): d.line((0, y, CW, y), fill=(14, 52, 62, 255), width=3)
+        for x in range(0, CW, 70): d.line((x, 0, x, CH), fill=(14, 52, 62, 255), width=3)
+        d.rectangle((420, 0, 480, CH), fill=(6, 14, 20, 255))                                                  # the black lane line
+        d.rectangle((300, 1380, 600, 1440), fill=(6, 14, 20, 255))                                             # its T at the wall
+    shapes(base, floor, blur=2.0)
+    glow(base, 880, 1300, 26, (220, 255, 250), 0.95 * st); glow(base, 840, 1250, 420, (60, 210, 210), 0.35 * st, sy=0.8)   # the one working light
+    c = _hp_caustic(t, CH, CW, 1.6)
+    base += c[..., None] * np.array((0.10, 0.30, 0.30), np.float32) * (0.5 + 0.5 * st)
+    bt = eio_(P.get("bottom", 0.0))
+    if bt > 0.02:
+        lk = eio_(P.get("look", 0.0))
+        def it(d):
+            for k in range(14):                                                                                 # hair floating out around the head (r2)
+                a0 = math.pi * (0.95 + 1.1 * k / 13); sway = 0.12 * math.sin(t * 0.8 + k)
+                pts = [(450 + (120 + 70 * j) * math.cos(a0 + sway * j), 680 + (140 + 60 * j) * math.sin(a0 + sway * j)) for j in range(4)]
+                d.line(pts, fill=(14, 20, 20, 255), width=14 - 2 * (k % 3), joint="curve")
+            d.ellipse((365, 540, 535, 830), fill=(122, 138, 132, 255))                                          # long face, up
+            d.rounded_rectangle((365, 810, 535, 1240), 70, fill=(66, 82, 80, 255))                              # long body in a dark wet shirt
+            for sd in (-1, 1):
+                d.line(((450 + sd * 90, 860), (450 + sd * 200, 1040), (450 + sd * 230, 1320)), fill=(110, 126, 120, 255), width=50, joint="curve")   # arms at its sides, too long
+                for f in range(4):                                                                              # long fingers spread on the tiles (r4)
+                    d.line(((450 + sd * 230, 1310), (450 + sd * (220 + 22 * f), 1420 + 12 * (f % 2))), fill=(110, 126, 120, 255), width=14)
+                d.line(((450 + sd * 50, 1200), (450 + sd * 80, 1480), (450 + sd * 90, 1600)), fill=(50, 62, 64, 255), width=58, joint="curve")
+        shapes(base, it, alpha=bt, blur=2.2)
+        def face(d):
+            for sd in (-1, 1):
+                ex = 450 + sd * 60; ey = 670
+                d.ellipse((ex - 34, ey - 22, ex + 34, ey + 22), fill=(16, 20, 20, 255))                         # dark eye hollows
+                px = ex + 4 * sd * (1 - lk); py = ey + 6 * (1 - lk) - 8 * lk
+                d.ellipse((px - 11, py - 11, px + 11, py + 11), fill=(230, 240, 232, 255))                      # pale pupils looking up at me
+            d.line((410, 760, 490, 760), fill=(30, 40, 40, 255), width=6)                                        # a straight mouth
+        shapes(base, face, alpha=bt, blur=1.0)
+    # refraction wobble over the whole floor
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    dx = 6 * np.sin(yy / 47 + t * 1.7) + 4 * np.sin(yy / 23 - t * 2.3); dy = 5 * np.sin(xx / 53 + t * 1.3)
+    img[:] = cv2.remap(base, xx + dx, yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    dl = P.get("dadlegs", 0.0)
+    if dl > 0.02:                                                                                                # Dad's kicking legs coming in from the top
+        k = math.sin(t * 6.0) * 30
+        shapes(img, lambda d: (d.line(((390, -40), (380 + k, 260)), fill=(170, 140, 120, 255), width=60), d.line(((510, -40), (520 - k, 250)), fill=(170, 140, 120, 255), width=60)), alpha=0.8 * dl, blur=6)
+        glow(img, 450, 40, 260, (220, 250, 250), 0.18 * dl, sy=0.4)
+    def surf(d):
+        for k in range(14):
+            y = (k * 117 + t * 40) % CH
+            d.line((0, y, CW, y + 30 * math.sin(t + k)), fill=(140, 240, 240), width=2)
+    add_layer(img, surf, 0.10, blur=4)
+
+def sc_hotelpool(P, t):
+    """Reel 91 Marco: the hotel pool after dark (see block comment above)."""
+    C = _hp_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    img = C["s"].copy()
+    if P.get("view") == "deep":
+        _hp_deepview(img, P, tl)
+        fog(img, t, 0.04, col=(120, 200, 200), speed=6)
+        return img * C["v"]
+    # snow past the far window
+    particles(img, t, "snow", 40, (306, 276, 594, 586), seed=91, col=(180, 200, 230), s=0.4)
+    _hp_water(img, P, tl, C)
+    _hp_it(img, P, tl)
+    if P.get("dad", 1.0) > 0.5: _hp_dad(img, P, tl)
+    _hp_me(img, P, tl)
+    fog(img, t, 0.10, col=(110, 170, 170), speed=5)                                                             # steam off the water
+    particles(img, t, "dust", 30, (0, 300, CW, 1300), seed=191, col=(160, 230, 230), s=0.2)
+    img *= C["v"] * 0.97
+    return img
+
+SCENES["hotelpool"] = sc_hotelpool

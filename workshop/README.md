@@ -1460,3 +1460,14 @@ Windsor caches each date range separately: this run the last_7dT comment pull wa
 
 ## replies.py takes Windsor's saved .txt pulls (2026-12-27 23:29 run)
 Windsor's `_save_result_to_file` writes `toolu_*.txt`, and replies.py treated every non-.json argument as a username override, so it read stdin and crashed (JSONDecodeError). Any argument that is an existing file is now a pull; only a non-file argument is a username. board.py/pace.py already took any path.
+
+## hotelpool scene + pool bed + swim sfx (2026-12-28 00:29 run, Reel 91 Marco)
+`hotelpool` = a hotel's indoor pool after dark from MY eyes, chest-deep in the shallow end, looking down to the deep end. One source:
+underwater side lights (HP_LIGHTS / HP_ON; `lights` < 1 kills all but the near-left + far-right, `flick` stutters the far one), their
+light thrown up as a moving, patchy caustic net (`_hp_caustic`) on the far wall. Params: dz/dx (Dad down the pool), call (mouth),
+away (0 = faces me eyes SHUT with hands out searching, 1 = back of head front-crawling), swim, it (grey head with only its eyes above
+the water between DEEP and 9 FT; eyes must sit ABOVE the waterline mask, r2 fix), view "deep" (looking straight down: floor tiles,
+lane line, the one light, `bottom` = something long lying face up with floating hair, `look` rolls its pupils up, `dadlegs`).
+Bed `pool` (SCENE_AMB hotelpool): air handler + quiet 120 Hz, gutter gurgle, laps, tiled-room drip echo; LP 3 kHz.
+New sfx `swim`: 4 soft strokes 0.55 s apart, band 300-1800 Hz, LP 2.8 kHz. Use it instead of `splash` under narration: the old
+`splash` (one 1.8 s full-band burst) measured HOT at -0.3 dB and painted a solid broadband block to 12 kHz on the spectrogram (r1).

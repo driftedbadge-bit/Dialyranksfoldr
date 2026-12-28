@@ -283,3 +283,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Dryer Six P1 (#88, rendered): 20:29 run. 2. Hold Tight P1 (#89, rendered): 23:29 run.
 3. Thirteen Lamps P1 (#90, PREPPED: footbridge lamp count, missing time, new `footbridge` scene, hook dont-away 92.6): shadow contrast + animcheck at 20:29-21:29, render after Dryer Six posts -> 02:29 run. Vote KEEP COUNTING / TURN AROUND.
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story. Car Wash P1 at 81% of 2x: Part 2 if it crosses.
+
+### 2026-12-28 00:40 UTC re-plan
+1. Thirteen Lamps P1 (#90, rendered): 02:29 run. 2. Marco P1 (#91, rendered, 29.9 s, hotel pool, hook 100.0): 05:29 run. Vote YELL STOP / SAY POLO.
+3. Backlog at 2: next runs improve, don't render. 08:29 slot: a fresh Part 1 at <=31 s (parent visible + in motion, NEW place) or Car Wash P2 if it crosses 437; prep at 02:29-04:29.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.

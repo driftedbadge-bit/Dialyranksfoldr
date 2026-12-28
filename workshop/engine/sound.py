@@ -381,6 +381,28 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             roar = _bq(rng.standard_normal(n), "lowpass", 380) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [120, 450]) * 0.40
             vent = _bq(rng.standard_normal(n), "bandpass", [600, 1500]) * 0.035
             o += _bq((roar * 0.11 + vent) * sw_, "lowpass", 2500)
+        elif kind == "pool":  # (2026-12-28 00:29, Reel 91 Marco) a hotel's INDOOR pool after hours (scene `hotelpool`): a big tiled
+            # room = the air handler (lowpass 140 Hz noise + a very quiet 120 Hz partial), the filter pump gurgling in the gutters (band
+            # 250-1100 Hz, amplitude-wobbled at 2-4 Hz so it bubbles), small laps against the tile every 1.2-2.6 s, and a ceiling drip
+            # every ~3-5 s with a tiled-room echo (two quieter repeats at 90/210 ms). Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 140) * 0.10 + np.sin(2 * np.pi * 120 * t) * 0.004
+            wob = 0.55 + 0.3 * np.sin(2 * np.pi * 2.3 * t) + 0.15 * np.sin(2 * np.pi * 3.7 * t + 1.1)
+            o += _bq(rng.standard_normal(n), "bandpass", [250, 1100], 4) * wob * 0.035
+            at = 0.4
+            while at < total:
+                d_ = rng.uniform(0.2, 0.45); tt = np.arange(int(d_ * SR)) / SR
+                e = np.minimum(1, tt / 0.02) * np.exp(-tt * rng.uniform(7, 11))
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [180, 900], 4) * e, at, 0.06 * rng.uniform(0.6, 1.0))
+                at += rng.uniform(1.2, 2.6)
+            at = rng.uniform(1.0, 3.0)
+            while at < total:
+                tt = np.arange(int(0.09 * SR)) / SR
+                fr = 1000 + 700 * np.minimum(1, tt / 0.03); ph_ = 2 * np.pi * np.cumsum(fr) / SR
+                e = np.minimum(1, tt / 0.002) * np.exp(-tt * 40)
+                for j, (dl, g) in enumerate(((0.0, 0.035), (0.09, 0.014), (0.21, 0.006))):
+                    addo(np.sin(ph_) * e, at + dl, g)
+                at += rng.uniform(3.0, 5.0)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "lake":  # (2026-12-27 06:29, Reel 87 Twenty Strokes) OUT on a still lake at night in a small rowboat (scene `rowboat`):
             # low open-water air (lowpass 220 Hz + a faint 300-700 Hz breeze on a slow swell), the hull sliding through water = a steady
             # gurgle (band 180-900 Hz order 4, amplitude-wobbled at 3-5 Hz so it bubbles, never a flat hiss), small laps on the planks every
@@ -660,6 +682,14 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
         elif name == "snap":
             tt, e = env(0.15, 0.0005, 45)
             add(np.diff(rng.standard_normal(len(tt)), prepend=0) * e * 2, at + 0.2, 0.6)
+        elif name == "swim":   # 2026-12-28 Reel 91 Marco: front-crawl strokes in an indoor pool, UNDER the narration (the old `splash`
+            # is one 1.8 s full-band burst that measured HOT at -0.3 dB peak over the voice): 4 short strokes 0.55 s apart, each a soft
+            # entry (band 300-1800 Hz noise, 15 ms attack, ~0.2 s decay) + a small trickle after it, low-passed at 2.8 kHz, quiet.
+            for k in range(4):
+                tt, e = env(0.28, 0.015, 14)
+                add(_bq(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1800], 4) * e, "lowpass", 2800), at + k * 0.55, 0.10 * rng.uniform(0.8, 1.0))
+                tt, e = env(0.22, 0.01, 18)
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2400], 4) * e, at + k * 0.55 + 0.12, 0.025)
         elif name == "splash":
             tt, e = env(1.8, 0.01, 2.5)
             add(lp(rng.standard_normal(len(tt)), 6) * e * 2, at, 0.7)

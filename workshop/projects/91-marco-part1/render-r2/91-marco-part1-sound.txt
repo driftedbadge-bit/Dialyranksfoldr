@@ -1,0 +1,8 @@
+clipping: 0
+(4.12, 'swim', np.float64(-1.1), np.float64(-15.8), 3352, np.float64(-18.2), 'HOT')
+(12.93, 'sting', np.float64(-1.5), np.float64(-13.7), 2985, np.float64(-20.0), 'HOT')
+(12.91, 'whoosh', np.float64(-1.5), np.float64(-13.7), 3098, np.float64(-20.0), 'HOT')
+(12.31, 'hush', np.float64(-10.3), np.float64(-28.6), 2892, np.float64(-29.5), 'ok')
+(17.06, 'swim', np.float64(-1.1), np.float64(-14.9), 3197, np.float64(-17.0), 'HOT')
+(26.94, 'boom', np.float64(-3.9), np.float64(-15.5), 2863, np.float64(-23.4), 'ok')
+(27.04, 'whoosh', np.float64(-7.0), np.float64(-19.0), 2479, np.float64(-24.0), 'ok')

@@ -1,0 +1,7 @@
+  LINT: est 34.0 s > 33 s: <=33 s Reels hold ~38% vs ~32% at 34-40 s (board.py); longest line = shot 0 (11 words)
+  91-marco frame 150/898 (16%) 31s elapsed, ETA 153s
+  91-marco frame 300/898 (33%) 58s elapsed, ETA 116s
+  91-marco frame 450/898 (50%) 85s elapsed, ETA 84s
+  91-marco frame 600/898 (66%) 113s elapsed, ETA 56s
+  91-marco frame 750/898 (83%) 149s elapsed, ETA 29s
+done 91-marco 29.9 s
