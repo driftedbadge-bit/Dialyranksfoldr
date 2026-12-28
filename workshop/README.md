@@ -1565,3 +1565,12 @@ dad (memory: Dad in the beams, back to us, hands up, his own shadow on the door)
 running down toward the car), mouth, blink, turn (snout foreshortens toward us), reach (Mom's hand to the light switch), warm. view "door"
 = close on the door panels with the dog at 2.1x. Reuses the tollbooth car cabin (`_tb_static()["cab"]`). Bed `driveway` = idling engine
 + heater + snow gusts, low-passed 2.4 kHz. voice.py EXTRA: makes/takes/wakes/bakes (were GUESSED via the suffix path).
+
+## firepit scene + firepit bed + grandpa_mimic voice (2026-12-28 21:29 run, Reel 98 Fire Pit)
+`firepit` = our backyard fire pit on a snowy night from my log seat; one source = the fire (warm from below, falloff mask `lit`).
+Params: fire, lean (flames + smoke + embers bend toward the trees; flame tongues curve: mid-body follows the tip, a straight tip shift
+cut a hard vertical edge), flare (pinecone burst), talk / mopen / look / hands (Grandpa), thing + eyes (a too-tall pale shape between
+the pines; lower body fades into the dark: darkening a whole pixel column left a visible band), warm. view "trees" = close on the trunks
+(blue haze behind them so black trunks read; warm rim on the fire side). Pines = solid core + overlapping tiers (separate tiers read as
+floating chevrons). Bed `firepit` = outdoor fire crackle clusters + pops, lighter roar than the hearth, pine-wind swell, LP 4.8 kHz.
+voice.py `grandpa_mimic` = the grandpa blend slowed, thinned (HP 170) + the mimic comb + a 140 ms outdoor slap (far, between trees).

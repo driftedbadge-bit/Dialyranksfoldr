@@ -15488,3 +15488,193 @@ def sc_garage(P, t):
     return img
 
 SCENES["garage"] = sc_garage
+
+# ------------------------------------------------------------------ firepit (2026-12-28 21:29 run, Reel 98 "Fire Pit")
+# Our backyard fire pit on a snowy winter night, seen from my seat on the log bench. ONE motivated source: THE FIRE (warm orange,
+# low, flickering); everything else is cold blue dark: snow, the pine tree line at the back of the yard, a few stars. Grandpa sits
+# across the fire on the left (plaid coat, knit cap, white beard), lit from below-right by the flames, telling his story; my own
+# mittens hold a marshmallow stick into the fire from the bottom right (foreground). Params: fire (level, default 1), lean (0..1 the
+# flames + smoke + sparks bend toward the trees on the right, as if pulled), flare (0..1 a pinecone burst), talk (0..1 Grandpa's
+# mouth moves), mopen (0..1 his mouth frozen open), look (0..1 his eyes turn to the trees), hands (0..1 his storytelling hands up),
+# thing (0..1 a too-tall pale shape between the trunks, right of the fire), eyes (0..1 two glints in the trees), warm (memory grade).
+# view "trees" = close on the tree line behind the fire (trunks with a warm rim, the thing between them 2x).
+FP_FIRE = (520, 1190)                                      # fire base centre
+FP_GP = (250, 790)                                         # Grandpa's head centre
+FP_THING = (725, 530)                                      # the thing's head centre (fire view; r2 bigger + higher so it reads in frame 1)
+_FP_CACHE = {}
+
+def _fp_pines(d, rng, n, y0, y1, h0, h1, col, x0=-60, x1=960):
+    for i in range(n):
+        x = x0 + (x1 - x0) * (i + rng.uniform(-0.3, 0.3)) / max(1, n - 1); h = rng.uniform(h0, h1); base = rng.uniform(y0, y1)
+        w = h * rng.uniform(0.26, 0.34)
+        d.polygon([(x, base - h), (x - w * 0.55, base - h * 0.2), (x + w * 0.55, base - h * 0.2)], fill=col)   # solid core so it reads as one tree
+        for k in range(5):                                                                   # overlapping tiers = a pine, not a triangle
+            ty = base - h + h * k / 5.2; tw = w * (0.35 + 0.65 * (k + 1) / 5)
+            d.polygon([(x, ty - h * 0.05), (x - tw, ty + h / 3.2), (x + tw, ty + h / 3.2)], fill=col)
+        d.rectangle((x - w * 0.06, base - h * 0.08, x + w * 0.06, base + 20), fill=col)
+
+def _fp_static():
+    if "o" in _FP_CACHE: return _FP_CACHE
+    rng = np.random.default_rng(98)
+    o = canvas((3, 5, 13), (12, 16, 30))
+    glow(o, 450, 820, 700, (40, 52, 84), 0.9, sy=0.45)                                         # sky glow above the tree line (town light), so the pines read dark
+    for _ in range(40):                                                                      # a few stars
+        glow(o, rng.uniform(0, CW), rng.uniform(20, 380), rng.uniform(0.8, 1.6), (200, 215, 255), rng.uniform(0.3, 0.8))
+    shapes(o, lambda d: _fp_pines(d, rng, 11, 820, 880, 380, 520, (16, 22, 36, 255)), blur=2.0)    # far tree line (haze-lifted)
+    fog(o, 0, 0.05, col=(90, 110, 160), speed=0)
+    shapes(o, lambda d: _fp_pines(d, rng, 7, 900, 960, 520, 700, (6, 8, 14, 255)), blur=1.0)       # near tree line, edge of the yard
+    def ground(d):
+        d.polygon([(0, 930), (CW, 900), (CW, CH), (0, CH)], fill=(58, 66, 92, 255))                    # snow, cold blue
+        for k in range(9): d.arc((-200 + 140 * k, 1300 + 30 * (k % 3), 200 + 140 * k, 1500), 190, 350, fill=(70, 78, 106, 255), width=3)   # drift ridges
+    shapes(o, ground, blur=2.0)
+    _FP_CACHE["o"] = o
+    t = canvas((14, 18, 32), (30, 38, 60))                                                   # trees view: blue haze behind the trunks
+    glow(t, 450, 900, 600, (40, 50, 80), 0.8, sy=0.8)
+    def trees(d):
+        for x, w in ((60, 120), (330, 90), (610, 150), (860, 110)):                         # four big near trunks
+            d.rectangle((x - w / 2, 0, x + w / 2, 1300), fill=(10, 9, 12, 255))
+        for x, y, s in ((60, 300, 1.0), (330, 120, 0.8), (610, 260, 1.1), (860, 60, 0.9)):   # low branches
+            for k in range(4):                                                               # drooping boughs, not chevrons
+                yy = y + 170 * k; ww = (200 + 50 * k) * s
+                d.polygon([(x, yy - 20), (x - ww, yy + 120), (x - ww * 0.6, yy + 135), (x, yy + 60), (x + ww * 0.6, yy + 135), (x + ww, yy + 120)], fill=(7, 9, 14, 255))
+        d.polygon([(0, 1260), (CW, 1220), (CW, CH), (0, CH)], fill=(52, 60, 86, 255))
+    shapes(t, trees, blur=3.0)
+    _FP_CACHE["t"] = t
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    fx, fy = FP_FIRE
+    _FP_CACHE["lit"] = np.exp(-(((xx - fx) / 520) ** 2 + ((yy - fy + 120) / 640) ** 2))[..., None]     # how much fire light reaches each pixel
+    _FP_CACHE["litT"] = np.exp(-(((xx + 150) / 700) ** 2 + ((yy - 1500) / 900) ** 2))[..., None]       # trees view: fire is off-frame bottom-left
+    _FP_CACHE["v"] = np.clip(1.2 - (((xx - 470) / 760) ** 2 + ((yy - 980) / 1000) ** 2), 0.2, 1)[..., None]
+    return _FP_CACHE
+
+def _fp_level(P, t):
+    b = P.get("fire", 1.0)
+    b *= 0.88 + 0.07 * math.sin(t * 7.3) + 0.05 * math.sin(t * 12.9 + 1.3)                 # flicker, never constant
+    return b * (1 + 0.6 * eio_(P.get("flare", 0.0)))
+
+def _fp_flames(img, P, t, b, cx, cy, s=1.0):
+    ln = eio_(P.get("lean", 0.0))
+    def fl(d, col, k, hmul):
+        for i in range(7):
+            ph = t * (3.1 + 0.7 * i) + i * 1.7
+            x = cx + (i - 3) * 26 * s; h = (150 + 70 * math.sin(ph) + 40 * math.sin(ph * 2.3)) * hmul * s * (1 + 0.5 * eio_(P.get("flare", 0.0)))
+            tip = (x + (12 * math.sin(ph * 1.6) + 110 * ln) * s, cy - h * (1 - 0.12 * ln))
+            w = (30 + 8 * math.sin(ph * 0.7)) * k * s
+            mx = x + (tip[0] - x) * 0.35; my = (cy + tip[1]) / 2                             # r2: mid-body follows the lean = a curved tongue (was a vertical cut edge at lean 1)
+            d.polygon([(x - w, cy), (mx - w * 0.75, my + 10 * s), tip, (mx + w * 0.6, my + 20 * s), (x + w, cy)], fill=col)
+    add_layer(img, lambda d: fl(d, (255, 110, 30), 1.0, 1.0), 0.95 * b, blur=6 * s)       # outer flame
+    add_layer(img, lambda d: fl(d, (255, 190, 90), 0.6, 0.7), 0.85 * b, blur=4 * s)      # inner
+    add_layer(img, lambda d: fl(d, (255, 240, 200), 0.3, 0.4), 0.7 * b, blur=3 * s)      # core
+    glow(img, cx + 60 * ln * s, cy - 80 * s, 120 * s, (255, 140, 50), 0.55 * b)
+
+def _fp_sparks(img, P, t, b, cx, cy, s=1.0, n=26):
+    ln = eio_(P.get("lean", 0.0)); rng = np.random.default_rng(981)
+    sp = rng.uniform(0.6, 1.4, n); ph = rng.uniform(0, 1, n); dx = rng.uniform(-40, 40, n)
+    for i in range(n):
+        a = (t * 0.45 * sp[i] + ph[i]) % 1.0                                                 # each ember rises, drifts, fades
+        x = cx + (dx[i] + 30 * math.sin(t * 2 * sp[i] + i) + (120 + 380 * ln) * a * a) * s
+        y = cy - (60 + 640 * a) * s
+        glow(img, x, y, (1.6 + sp[i]) * s, (255, 170, 80), 0.9 * b * (1 - a) ** 1.5)
+
+def _fp_grandpa(img, P, t, b):
+    gx, gy = FP_GP; gy += 2 * math.sin(t * 1.1)
+    tk = P.get("talk", 0.0); mo = eio_(P.get("mopen", 0.0)); lk = eio_(P.get("look", 0.0)); hn = eio_(P.get("hands", 0.0))
+    mouth = max(mo, tk * max(0.0, math.sin(t * 9.0) * 0.6 + math.sin(t * 5.3) * 0.4))
+    def body(d):
+        d.rounded_rectangle((gx - 230, 1120, gx + 230, 1175), 14, fill=(52, 36, 26, 255))            # his log bench
+        coat = [(gx - 110, gy + 110), (gx + 110, gy + 110), (gx + 170, gy + 170), (gx + 190, 1140), (gx - 180, 1140), (gx - 165, gy + 170)]
+        d.polygon(coat, fill=(110, 30, 28, 255))                                                     # plaid coat, sloped shoulders
+        for k in range(5): d.line((gx - 140 + 70 * k, gy + 140, gx - 140 + 70 * k, 1130), fill=(66, 18, 20, 255), width=9)
+        for k in range(2): d.line((gx - 165, gy + 230 + 120 * k, gx + 175, gy + 230 + 120 * k), fill=(66, 18, 20, 255), width=9)
+        d.ellipse((gx - 86, gy - 96, gx + 86, gy + 100), fill=(178, 128, 100, 255))                   # face
+        d.pieslice((gx - 92, gy - 130, gx + 92, gy + 40), 180, 360, fill=(40, 52, 66, 255))         # knit cap
+        d.rectangle((gx - 94, gy - 48, gx + 94, gy - 20), fill=(52, 66, 82, 255))                    # cap cuff
+        d.chord((gx - 90, gy - 10, gx + 90, gy + 170), 0, 180, fill=(222, 220, 214, 255))           # white beard
+        d.ellipse((gx - 40, gy + 30, gx + 40, gy + 60), fill=(222, 220, 214, 255))                  # moustache
+        mw, mh = 22 + 6 * mouth, 4 + 30 * mouth
+        d.ellipse((gx - mw, gy + 62 - 4, gx + mw, gy + 62 + mh), fill=(40, 16, 14, 255))             # mouth (in the beard)
+        ex = 14 * lk
+        for sx in (-32, 32):
+            d.ellipse((gx + sx - 14, gy - 14, gx + sx + 14, gy + 8), fill=(232, 226, 214, 255))
+            d.ellipse((gx + sx - 7 + ex, gy - 10, gx + sx + 7 + ex, gy + 5), fill=(26, 18, 14, 255))
+            d.line((gx + sx - 20, gy - 28 - 8 * lk, gx + sx + 20, gy - 30 - 8 * lk), fill=(214, 212, 206, 255), width=8)
+        hy = gy + 330 - 200 * hn + 18 * hn * math.sin(t * 3.0)                                     # storytelling hands
+        for sx in (-1, 1):
+            hx = gx + sx * (60 + 70 * hn)
+            d.line((gx + sx * 120, gy + 200, hx, hy), fill=(110, 30, 28, 255), width=44)
+            d.ellipse((hx - 30, hy - 28, hx + 30, hy + 28), fill=(60, 64, 70, 255))                 # grey wool gloves
+    shapes(img, body, blur=1.2)
+    add_layer(img, lambda d: (d.arc((gx - 90, gy - 100, gx + 90, gy + 170), 300, 70, fill=(255, 160, 80), width=12),
+                              d.line((gx + 150, gy + 140, gx + 200, 1150), fill=(255, 150, 70), width=10)), 0.55 * b, blur=6)   # firelight rim from the right
+    glow(img, gx + 40, gy + 60, 120, (255, 140, 60), 0.18 * b)                                    # warm on the face from below
+
+def _fp_thing(img, P, t, cx, cy, s, b):
+    a = eio_(P.get("thing", 0.0))
+    if a > 0.01:
+        sw = 4 * math.sin(t * 0.9) * s
+        def th(d):
+            d.ellipse((cx - 36 * s + sw, cy - 70 * s, cx + 36 * s + sw, cy + 70 * s), fill=(150, 150, 144, 255))      # long pale head
+            d.polygon([(cx - 30 * s, cy + 70 * s), (cx + 30 * s, cy + 70 * s), (cx + 26 * s, cy + 230 * s), (cx - 26 * s, cy + 230 * s)], fill=(96, 96, 94, 255))   # too-thin body
+            d.line((cx + 26 * s, cy + 100 * s, cx + 46 * s, cy + 260 * s), fill=(96, 96, 94, 255), width=int(10 * s))   # one long arm
+        shapes(img, th, alpha=0.72 * a, blur=2.0 * s)
+        def low(d):                                                                              # lower body + arm fade into the dark (no hard bottom)
+            d.polygon([(cx - 26 * s, cy + 228 * s), (cx + 26 * s, cy + 228 * s), (cx + 22 * s, cy + 390 * s), (cx - 22 * s, cy + 390 * s)], fill=(80, 80, 80, 255))
+            d.line((cx + 46 * s, cy + 258 * s, cx + 62 * s, cy + 430 * s), fill=(80, 80, 80, 255), width=int(9 * s))
+        shapes(img, low, alpha=0.32 * a, blur=6.0 * s)
+        add_layer(img, lambda d: d.arc((cx - 36 * s + sw, cy - 70 * s, cx + 36 * s + sw, cy + 70 * s), 110, 250, fill=(255, 150, 70), width=int(5 * s)), 0.35 * a * b, blur=3 * s)
+    e = P.get("eyes", 0.0)
+    if e > 0.01:
+        bl = 0.0 if (t % 3.3) < 0.11 else 1.0
+        for dx in (-14 * s, 14 * s):
+            shapes(img, lambda d, dx=dx: d.ellipse((cx + dx - 6 * s, cy - 14 * s - 3 * s * bl, cx + dx + 6 * s, cy - 14 * s + 3 * s * bl), fill=(255, 200, 140, 255)), alpha=e, blur=0.6)
+            glow(img, cx + dx, cy - 14 * s, 10 * s, (255, 170, 100), 0.5 * e)
+
+def _fp_fire_view(P, t, tl, b):
+    C = _fp_static()
+    img = C["o"].copy()
+    img *= 0.55 + 0.9 * b * C["lit"]                                                           # the fire lights the snow + nearest trunks
+    _fp_thing(img, P, t, FP_THING[0], FP_THING[1], 1.15, b)
+    _fp_grandpa(img, P, t, b)
+    fx, fy = FP_FIRE
+    def pit(d):
+        d.ellipse((fx - 170, fy - 40, fx + 170, fy + 60), fill=(30, 28, 30, 255))
+        for k in range(12):                                                                    # stone ring
+            a = 2 * math.pi * k / 12; x = fx + 160 * math.cos(a); y = fy + 10 + 48 * math.sin(a)
+            d.ellipse((x - 32, y - 20, x + 32, y + 22), fill=(70, 66, 66, 255))
+        d.line((fx - 110, fy + 10, fx + 100, fy - 20), fill=(44, 30, 22, 255), width=26); d.line((fx - 90, fy - 20, fx + 120, fy + 14), fill=(50, 34, 24, 255), width=24)   # logs
+    shapes(img, pit, blur=1.0)
+    glow(img, fx, fy + 10, 150, (255, 120, 40), 0.35 * b, sy=0.4)                             # embers glow on the logs
+    _fp_flames(img, P, t, b, fx, fy)
+    _fp_sparks(img, P, t, b, fx, fy - 40)
+    def stick(d):                                                                              # my stick + marshmallow + mittens (foreground)
+        bob = 6 * math.sin(tl * 1.4)
+        d.line((CW + 20, 1520 + bob, fx + 70, fy - 70 + bob), fill=(70, 46, 30, 255), width=12)
+        d.rounded_rectangle((fx + 50, fy - 96 + bob, fx + 96, fy - 50 + bob), 12, fill=(236, 226, 206, 255))
+        d.ellipse((720, 1400 + bob, 880, 1600 + bob), fill=(32, 70, 120, 255))                # blue mitten
+        d.ellipse((640, 1460 + bob, 800, 1640 + bob), fill=(28, 62, 108, 255))
+    shapes(img, stick, blur=1.3)
+    add_layer(img, lambda d: d.arc((640, 1400, 880, 1600), 200, 280, fill=(255, 150, 70), width=8), 0.4 * b, blur=4)
+    fog(img, t, 0.035, col=(150, 120, 110), speed=10 + 30 * P.get("lean", 0.0))               # smoke drifting right
+    img *= C["v"]
+    return img
+
+def _fp_trees_view(P, t, tl, b):
+    C = _fp_static()
+    img = C["t"].copy()
+    img *= 0.6 + 1.1 * b * C["litT"]
+    add_layer(img, lambda d: [d.line((x - w / 2, 0, x - w / 2, 1300), fill=(255, 140, 60), width=6) for x, w in ((330, 90), (610, 150), (860, 110))], 0.30 * b, blur=4)   # warm rim on the fire side of each trunk
+    _fp_thing(img, P, t, 470, 560, 2.0, b)
+    _fp_sparks(img, P, t, b, -60, 1700, s=1.4, n=18)
+    fog(img, t, 0.05, col=(120, 130, 170), speed=6 + 30 * P.get("lean", 0.0))
+    img *= C["v"]
+    return img
+
+def sc_firepit(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    b = _fp_level(P, t)
+    img = _fp_trees_view(P, t, tl, b) if P.get("view") == "trees" else _fp_fire_view(P, t, tl, b)
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.20, 0.06, -0.12], np.float32) * w)
+    return img
+
+SCENES["firepit"] = sc_firepit

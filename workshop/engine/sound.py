@@ -162,6 +162,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 at = rng.uniform(2, total - 2); tt, e = env(0.35, 0.01, 9)
                 addo(_bq(rng.standard_normal(len(tt)), "lowpass", 220) * e, at, 0.22)
                 tt, e = env(1.0, 0.05, 3.5); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 4800]) * e, at + 0.1, 0.03)
+        elif kind == "firepit":  # (2026-12-28 21:29, Reel 98 Fire Pit) an OUTDOOR backyard fire pit on a still snowy night: the
+            # hearth fire's crackle clusters + pops (same 1.2-4.5 kHz band-limits) but a lighter roar (open air, no chimney draw), no room
+            # tone, and the cold air around it: a slow, wide pine-wind swell (band 180-700 Hz, ~9 s cycle) far behind, and a faint
+            # distant hush. Low-passed at 4.8 kHz overall: crackle stays crisp on phones, no hiss block.
+            flick = np.clip(0.65 + 0.2 * np.sin(2 * np.pi * 0.29 * t) + 0.15 * np.sin(2 * np.pi * 0.77 * t + 0.6), 0.3, 1.2)
+            o += (_bq(noise, "lowpass", 240) * 0.7 + _bq(rng.standard_normal(n), "bandpass", [300, 900]) * 0.18) * flick * 0.08
+            k = 0
+            while k < int(total * 2.5):
+                at = rng.uniform(0, total); k += 1
+                for j in range(int(rng.integers(1, 5))):
+                    tt, e = env(rng.uniform(0.006, 0.02), 0.0003, rng.uniform(250, 600))
+                    addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1200, 4500]) * e, at + j * rng.uniform(0.008, 0.04), rng.uniform(0.035, 0.10))
+            for i in range(int(total / 3.0)):
+                at = rng.uniform(0.5, total - 0.5); tt, e = env(0.06, 0.0005, 90)
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 3500]) * e + np.sin(2 * np.pi * 140 * tt) * e * 0.6, at, rng.uniform(0.08, 0.15))
+            swell = 0.3 + 0.7 * np.sin(np.pi * ((t / 9.0) % 1.0)) ** 3
+            o += _bq(rng.standard_normal(n), "bandpass", [180, 700], 2) * swell * 0.035
+            o[:] = _bq(o, "lowpass", 4800)
         elif kind == "bedroom":
             o += lp(noise, 300) * 0.15
         elif kind == "wind":   # polar wind: low rumble + gusting hiss that swells and falls

@@ -53,6 +53,10 @@ VOICES = {
     # MIMIC (2026-12-25, Still On? P3): the thing answers in YOUR voice (the narrator's). Same model voice as the narrator, a touch slower,
     # thinner (highpass 180) and doubled by a 14 ms comb echo so it sounds almost right but hollow. No pitch shift (user rule).
     "mimic": (NARRATOR, 0.88, "highpass=f=180,equalizer=f=3000:t=q:w=1.5:g=2,acompressor=threshold=-20dB:ratio=2.5:makeup=2,aecho=0.8:0.55:14|31:0.35|0.15"),
+    # GRANDPA MIMIC (2026-12-28, Fire Pit P1): the thing in the trees answers in GRANDPA's voice (not the narrator's): the grandpa
+    # blend, a touch slower, thinned (highpass 170) and doubled by the mimic's 14/31 ms comb, plus a longer 140 ms outdoor slap so it
+    # sounds far off between the trees. No pitch shift (user rule).
+    "grandpa_mimic": ("bm_george:0.6+am_onyx:0.4", 0.8, "highpass=f=170,equalizer=f=3000:t=q:w=1.5:g=2,acompressor=threshold=-20dB:ratio=2.5:makeup=3,aecho=0.8:0.55:14|31|140:0.35|0.15|0.12"),
     # quiet breathy double just under the monster voice
     "whisper": ("af_nicole", 0.8, "rubberband=pitch=0.9,highpass=f=1400,aecho=0.6:0.5:60:0.3,volume=0.3"),
 }
