@@ -15533,10 +15533,17 @@ def _fp_static():
     def trees(d):
         for x, w in ((60, 120), (330, 90), (610, 150), (860, 110)):                         # four big near trunks
             d.rectangle((x - w / 2, 0, x + w / 2, 1300), fill=(10, 9, 12, 255))
-        for x, y, s in ((60, 300, 1.0), (330, 120, 0.8), (610, 260, 1.1), (860, 60, 0.9)):   # low branches
-            for k in range(4):                                                               # drooping boughs, not chevrons
+        brng = np.random.default_rng(982)
+        for x, y, s in ((60, 300, 1.0), (330, 120, 0.8), (610, 260, 1.1), (860, 60, 0.9)):   # r3: drooping needled boughs (were stacked chevrons)
+            for k in range(4):
                 yy = y + 170 * k; ww = (200 + 50 * k) * s
-                d.polygon([(x, yy - 20), (x - ww, yy + 120), (x - ww * 0.6, yy + 135), (x, yy + 60), (x + ww * 0.6, yy + 135), (x + ww, yy + 120)], fill=(7, 9, 14, 255))
+                for side in (-1, 1):
+                    pts = [(x + side * ww * u, yy + 10 + 150 * u * u - 30 * u) for u in np.linspace(0, 1, 14)]   # a sagging branch curve
+                    d.line(pts, fill=(7, 9, 14, 255), width=int(9 * s))
+                    for j, (px, py) in enumerate(pts[1:], 1):                                # needle tufts hanging off the branch
+                        ln = 34 * s * (1 - 0.4 * j / 14) * brng.uniform(0.7, 1.2)
+                        for q in (-0.5, 0.0, 0.5):
+                            d.line((px, py, px + side * ln * (0.35 + q * 0.3), py + ln), fill=(7, 9, 14, 255), width=max(2, int(4 * s)))
         d.polygon([(0, 1260), (CW, 1220), (CW, CH), (0, CH)], fill=(52, 60, 86, 255))
     shapes(t, trees, blur=3.0)
     _FP_CACHE["t"] = t
@@ -15612,14 +15619,21 @@ def _fp_thing(img, P, t, cx, cy, s, b):
     a = eio_(P.get("thing", 0.0))
     if a > 0.01:
         sw = 4 * math.sin(t * 0.9) * s
-        def th(d):
-            d.ellipse((cx - 36 * s + sw, cy - 70 * s, cx + 36 * s + sw, cy + 70 * s), fill=(150, 150, 144, 255))      # long pale head
-            d.polygon([(cx - 30 * s, cy + 70 * s), (cx + 30 * s, cy + 70 * s), (cx + 26 * s, cy + 230 * s), (cx - 26 * s, cy + 230 * s)], fill=(96, 96, 94, 255))   # too-thin body
-            d.line((cx + 26 * s, cy + 100 * s, cx + 46 * s, cy + 260 * s), fill=(96, 96, 94, 255), width=int(10 * s))   # one long arm
-        shapes(img, th, alpha=0.72 * a, blur=2.0 * s)
-        def low(d):                                                                              # lower body + arm fade into the dark (no hard bottom)
-            d.polygon([(cx - 26 * s, cy + 228 * s), (cx + 26 * s, cy + 228 * s), (cx + 22 * s, cy + 390 * s), (cx - 22 * s, cy + 390 * s)], fill=(80, 80, 80, 255))
-            d.line((cx + 46 * s, cy + 258 * s, cx + 62 * s, cy + 430 * s), fill=(80, 80, 80, 255), width=int(9 * s))
+        def th(d):                                                                              # r3: hunched, uneven, long-limbed (was a flat grey peg)
+            d.ellipse((cx - 36 * s + sw, cy - 70 * s, cx + 36 * s + sw, cy + 70 * s), fill=(118, 116, 108, 255))      # long pale head
+            d.polygon([(cx - 8 * s + sw, cy + 62 * s), (cx + 8 * s + sw, cy + 62 * s), (cx + 6 * s, cy + 92 * s), (cx - 6 * s, cy + 92 * s)], fill=(84, 82, 78, 255))   # thin neck
+            d.polygon([(cx - 44 * s, cy + 104 * s), (cx - 6 * s, cy + 86 * s), (cx + 34 * s, cy + 98 * s), (cx + 24 * s, cy + 150 * s),
+                       (cx + 18 * s, cy + 236 * s), (cx - 20 * s, cy + 236 * s), (cx - 30 * s, cy + 150 * s)], fill=(78, 76, 72, 255))   # hunched, lopsided torso
+            for sx, ex, ey in ((-1, -58, 300), (1, 50, 286)):                                   # two arms hanging far too low, elbows bent wrong
+                sh = (cx + sx * 36 * s, cy + 104 * s); el = (cx + sx * 54 * s, cy + 196 * s); hd = (cx + ex * s, cy + ey * s)
+                d.line([sh, el, hd], fill=(78, 76, 72, 255), width=int(8 * s), joint="curve")
+                for f in (-1, 0, 1):                                                            # long thin fingers
+                    d.line((hd[0], hd[1], hd[0] + (f * 7 + sx * 3) * s, hd[1] + (30 + 6 * (f == 0)) * s), fill=(78, 76, 72, 255), width=max(2, int(2.5 * s)))
+        shapes(img, th, alpha=0.78 * a, blur=1.6 * s)
+        shapes(img, lambda d: d.ellipse((cx - 4 * s + sw, cy - 66 * s, cx + 36 * s + sw, cy + 70 * s), fill=(30, 30, 34, 255)), alpha=0.45 * a, blur=10 * s)   # shadow side of the face (away from the fire)
+        shapes(img, lambda d: d.arc((cx - 30 * s + sw, cy + 8 * s, cx + 30 * s + sw, cy + 36 * s), 15, 165, fill=(24, 16, 16, 255), width=max(2, int(2 * s))), alpha=0.7 * a * eio_(P.get("grin", 0.4)), blur=0.8 * s)   # too-wide thin grin, nearly ear to ear
+        def low(d):                                                                              # lower body fades into the dark (no hard bottom)
+            d.polygon([(cx - 20 * s, cy + 232 * s), (cx + 18 * s, cy + 232 * s), (cx + 16 * s, cy + 400 * s), (cx - 18 * s, cy + 400 * s)], fill=(70, 70, 70, 255))
         shapes(img, low, alpha=0.32 * a, blur=6.0 * s)
         add_layer(img, lambda d: d.arc((cx - 36 * s + sw, cy - 70 * s, cx + 36 * s + sw, cy + 70 * s), 110, 250, fill=(255, 150, 70), width=int(5 * s)), 0.35 * a * b, blur=3 * s)
     e = P.get("eyes", 0.0)

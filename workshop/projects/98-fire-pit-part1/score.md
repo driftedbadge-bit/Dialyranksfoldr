@@ -41,6 +41,7 @@ flames at lean 1 had a hard vertical right edge (degenerate polygon) -> curved t
 invisible on black -> blue haze behind the trunks; the thing's body column darkening left a dark band -> soft fading lower body.
 r2: thing 0.9 -> 1.15 and higher so it reads in frame 1; hook cam 1.30 at (0.5, 0.5). Hookframe OK (card 0.11 below 0.80, loop 0.100). stills-r2.jpg.
 Nits for r3: the thing reads a bit like a mannequin (flat grey); trees-view boughs still blocky.
+r3 (22:29 run): the thing = hunched lopsided torso, thin neck, two arms hanging far too low with bent elbows + long thin fingers, shadow side of the face away from the fire, a too-wide thin grin (first try was a small arc that read friendly -> widened); trees-view boughs = sagging branch curves with hanging needle tufts (were stacked chevrons). Hookframe OK (card 0.11, loop 0.099). stills-r3.jpg. Remaining nit: far tree line in the fire view still chevron tiers (background, reads OK).
 
 Caption: captions/98-fire-pit-part1.txt (detect 78.1 PASS, caption READY, capcheck MATCHES).
 YouTube title: "Don't look behind Grandpa. The trees answered in his voice #shorts" (65 chars; the hook itself is 74 + 8 > 70).
