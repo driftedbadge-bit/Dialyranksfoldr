@@ -2630,3 +2630,8 @@
 - ENGINE: pace.py `--two-x N` prints a 24 h PROJECTION (median + low quartile, backtested on 7 Reels) for FAST young Reels and says PREP / MAYBE (README section).
 - Trend scan (07:40, web: NYE horror story shorts): evergreen only (bloody-disgusting viral shorts, shortoftheweek, virlo). No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/92-blink-back-part1.mp4 at the 08:29 run (postpack 92-blink-back-part1). 2) videos/93-wave-back-part1.mp4 at the 11:29 run (postpack 93-wave-back-part1). Prepped, not rendered: First Foot P1 #79 (render Dec 29-30 for Dec 31), Marco P2 premise (if 2x). Next Story: first run after 18:00 UTC (8 AM HST): newest Reel. YouTube: upload Hold Tight (row 110) + Thirteen Lamps (row 111) + Marco (row 112) at 08:29+.
+- 2026-12-28 08:31 UTC | Instagram | REEL | Blink Back Part 1 | videos/92-blink-back-part1.mp4 raw@482bdc9 | media 18359119543265445, is_ai_generated false, thumb_offset 1500 | first comment 18021428180749658
+- 2026-12-28 08:33 UTC | YouTube | UPLOAD | Blink Back Part 1 | kdK66819xqc public cat 24
+- 2026-12-28 08:32 UTC | YouTube | UPLOAD | Hold Tight Part 1 | DvMkRixDKMY public cat 24
+- 2026-12-28 08:32 UTC | YouTube | UPLOAD | Thirteen Lamps Part 1 | wV4dzoX7j64 public cat 24
+- 2026-12-28 08:32 UTC | YouTube | UPLOAD | Marco Part 1 | rliOWA1W5MA public cat 24
