@@ -63,6 +63,13 @@ def keep_warn(story):
         if not kb: continue
         z = max(sh.get("cam", [1.0, 1.08])[:2])
         if kb[2] - kb[0] > noir.CW / z or kb[3] - kb[1] > noir.CH / z:
+            zmax = min(noir.CW / (kb[2] - kb[0]), noir.CH / (kb[3] - kb[1]))
+            if z <= zmax * 1.05 and "cam" in sh:
+                # 2026-12-28 23:29: overshoot <= 5% (Fire Pit P1 hook 1.36 vs max 1.34) is a rounding miss, not a framing idea:
+                # scale both zooms down so the keep box fits, instead of only warning and cropping the subject at render time.
+                f = (zmax - 0.001) / z; c = list(sh["cam"]); c[0] = round(c[0] * f, 3); c[1] = round(c[1] * f, 3); sh["cam"] = c
+                print(f"KEEP FIX shot {i}: cam zoom {z:.2f} -> {max(c[:2]):.3f} so keep box {kb} fits", flush=True)
+                continue
             bad.append(i)
             print(f"KEEP WARN shot {i}: keep box {kb} does not fit the base framing at zoom {z:.2f} "
                   f"(max zoom for it {min(noir.CW / (kb[2] - kb[0]), noir.CH / (kb[3] - kb[1])):.2f}) - widen the cam", flush=True)

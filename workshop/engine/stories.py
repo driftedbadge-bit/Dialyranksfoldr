@@ -3255,8 +3255,8 @@ FIREPIT = dict(
     outro="Comment yell nobody, or run inside. Follow for Part 2.",
     shots=[
         dict(scene="firepit", hook="Don't look behind Grandpa. His story's not done, but the trees answered.", card="THE TREES ANSWERED FOR US",
-             card_y=1460, cam=[1.3, 1.36, 0.5, 0.5], keep=FP_KEEP, p=dict(_FP, thing=1, eyes=1, talk=1, hands=0.6)),
-        dict(scene="firepit", text="Grandpa always ends his fire pit story the same way.", cam=[1.1, 1.22, 0.42, 0.6],
+             card_y=1460, cam=[1.28, 1.34, 0.5, 0.5], keep=FP_KEEP, p=dict(_FP, thing=1, eyes=1, talk=1, hands=0.6)),
+        dict(scene="firepit", text="Grandpa ends every fire pit story the same way.", cam=[1.1, 1.22, 0.42, 0.6],
              p=dict(_FP, talk=1, hands=[0.2, 1.0], warm=1)),
         dict(scene="firepit", say="Who's in the trees?", voice="grandpa", cam=[1.7, 1.8, 0.3, 0.52],
              p=dict(_FP, hands=1, mopen=[0.0, 0.8], warm=1)),
@@ -3271,7 +3271,7 @@ FIREPIT = dict(
              p=dict(_FP, mopen=1, look=[0.0, 1.0])),
         dict(scene="firepit", text="The fire leaned toward the trees.", cam=[1.2, 1.32, 0.62, 0.62], sfx=["whoosh"],
              p=dict(_FP, mopen=1, look=1, thing=1, eyes=1, lean=[0.0, 1.0])),
-        dict(scene="firepit", text="Yell nobody... or run inside?", cam=[1.3, 1.36, 0.5, 0.5], keep=FP_KEEP, fx=["red"],
+        dict(scene="firepit", text="Yell nobody... or run inside?", cam=[1.28, 1.34, 0.5, 0.5], keep=FP_KEEP, fx=["red"],
              p=dict(_FP, thing=1, eyes=1, mopen=1, look=1, lean=1), hold=0.4),
     ])
 STORIES.append(FIREPIT)   # added 2026-12-28 21:29 (prepped: scene + bed + voice + story; stills next); render once backlog < 2 (after Strike posts 23:29), for Dec 29 05:29
