@@ -1471,3 +1471,6 @@ lane line, the one light, `bottom` = something long lying face up with floating 
 Bed `pool` (SCENE_AMB hotelpool): air handler + quiet 120 Hz, gutter gurgle, laps, tiled-room drip echo; LP 3 kHz.
 New sfx `swim`: 4 soft strokes 0.55 s apart, band 300-1800 Hz, LP 2.8 kHz. Use it instead of `splash` under narration: the old
 `splash` (one 1.8 s full-band burst) measured HOT at -0.3 dB and painted a solid broadband block to 12 kHz on the spectrogram (r1).
+
+## pace.py re-run guard (2026-12-28 01:29 run)
+Running pace.py twice in one run (it had no `--dry`; that flag was silently ignored) filed every young Reel twice at the same age, and the second run compared against the rows it had just written, so every PLATEAU read STALE and printed a false "cache looks old" TIP. Now rows filed less than 30 min ago are treated as this run's own: they are left out of the "earlier pull" comparisons, a Reel already filed in that window is not filed again (`RE-RUN: n Reel(s) already filed`), and `--dry` works like `--no-write`. Re-running pace.py in the same run is now safe and prints the same reads.

@@ -129,6 +129,12 @@ def main():
     if os.path.exists(CSV):
         hist = list(csv.DictReader(open(CSV)))
     hist = drop_stale(hist)
+    # 2026-12-28 01:29: rows this same run already filed (< 30 min ago) are not "earlier pulls"; comparing
+    # against them turned every PLATEAU into STALE and printed a false "cache looks old" TIP on a re-run.
+    rerun = {h["media_id"]: h for h in hist if not h["pulled_utc"].startswith("log:")
+             and (now - ts(h["pulled_utc"] + ":00+00:00")).total_seconds() < 1800}
+    hist = [h for h in hist if h["pulled_utc"].startswith("log:")
+            or (now - ts(h["pulled_utc"] + ":00+00:00")).total_seconds() >= 1800]
     last = {}
     for h in hist:
         if not h["pulled_utc"].startswith("log:"):
@@ -165,7 +171,14 @@ def main():
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                   f"STALE cache (same views as at {float(p['age_h']):.1f} h) - not filed")
             continue
-        fresh.append(s)
+        # 2026-12-28 01:29: running pace.py twice in one run (a --dry try, which it didn't know) filed every
+        # young Reel twice at the same age. A snapshot within 0.5 h of that Reel's last filed one is a re-run:
+        # still print the comparison, but don't file it again.
+        if s["media_id"] not in rerun:
+            fresh.append(s)
+        else:
+            dup_runs = globals().setdefault("_dups", [])
+            dup_runs.append(s["media_id"])
         others = {}
         for h in hist:
             # 2026-12-26 09:29: 0-view snapshots are Windsor fetch lag (insights not in yet), not a real
@@ -217,7 +230,9 @@ def main():
     if older:
         print(f"WARNING: {older} Reel(s) read LOWER than an earlier pull: this pull is an OLDER Windsor cache copy. "
               "Log the earlier (higher) numbers, not these.")
-    if "--no-write" not in sys.argv and snaps:
+    if globals().get("_dups"):
+        print(f"RE-RUN: {len(_dups)} Reel(s) already filed within 0.5 h - not filed again")
+    if "--no-write" not in sys.argv and "--dry" not in sys.argv and snaps:
         new = not os.path.exists(CSV)
         with open(CSV, "a", newline="") as f:
             w = csv.DictWriter(f, fieldnames=FIELDS)
