@@ -8,7 +8,8 @@ under 48 h to workshop/pace.csv, and prints each young Reel's views against the 
 Reels' snapshots in the same age bucket (1 h buckets up to 6 h, then 6 h buckets). The history fills
 in run by run; until a bucket has 3+ other Reels it says "building".
 
-Usage: python3 engine/pace.py ig.json [--no-write]
+Usage: python3 engine/pace.py ig.json [--no-write] [--two-x N]   (N = board.py's 2x line; FAST young Reels
+       print a 24 h PROJECTION and whether it crosses N)
        python3 engine/pace.py --backfill [--no-write]   (one-off: early-hours reads written in log.md,
        e.g. "Last Chair 55 v / 11.0 s / 34% at 2 h", become pace.csv rows marked pulled_utc=log:<run>)
 Stale cache (2026-12-24 10:29): Windsor's Instagram cache can sit unchanged for 2+ hours (no refresh on our
@@ -104,7 +105,35 @@ def drop_stale(hist):
     return out
 
 
+TWO_X = None
+
+
+def projection(hist, s):
+    """Median growth of earlier Reels from their first snapshot in s's age bucket to their best 20-48 h
+    snapshot, applied to s's views now. Returns (projected views, multiplier, n) or None (< 3 Reels)."""
+    first, late = {}, {}
+    for h in hist:
+        if h["media_id"] == s["media_id"] or int(h["views"]) <= 0:
+            continue
+        a = float(h["age_h"])
+        if bucket(a) == bucket(s["age_h"]):
+            first.setdefault(h["media_id"], int(h["views"]))
+        if 20 <= a <= 48:
+            late[h["media_id"]] = max(late.get(h["media_id"], 0), int(h["views"]))
+    mults = [late[m] / first[m] for m in first if m in late and first[m] > 0]
+    if len(mults) < 3:
+        return None
+    mult = statistics.median(mults)
+    lo = sorted(mults)[len(mults) // 4]  # low quartile: fast starters often stall (Car Wash x2.39 at 2 h -> 369 v)
+    return s["views"] * mult, mult, len(mults), s["views"] * lo
+
+
 def main():
+    global TWO_X
+    if "--two-x" in sys.argv:
+        i = sys.argv.index("--two-x")
+        TWO_X = int(sys.argv[i + 1])
+        del sys.argv[i:i + 2]
     if "--backfill" in sys.argv:
         snaps = backfill()
         if "--no-write" not in sys.argv and snaps:
@@ -213,6 +242,22 @@ def main():
                     tag += f" HOLDS (avg {s['avg_s']:.1f} s vs {mavg:.1f} s)"
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"vs median {med:.0f} at {bucket(s['age_h'])} (n={len(others)})  x{ratio:.2f} {tag}")
+            # 2026-12-28 07:29: a FAST young Reel is the earliest hint of a Part 2 (2x the median of the last
+            # 10). Project its 24 h views from how much earlier Reels grew from this bucket to 20 h+, so the
+            # next run knows whether to prep the Part 2 score now instead of waiting a day for board.py.
+            if ratio >= 1.5 and s["age_h"] < 20:
+                proj = projection(hist, s)
+                if proj:
+                    pv, mult, n, low = proj
+                    two_x = TWO_X or 0
+                    # backtest 2026-12-28 (7 Reels, 2-3 h -> 24 h): median projection missed by 0.3x-2.5x either
+                    # way, so only the LOW quartile crossing means "prep now"; the median crossing means "maybe".
+                    verdict = ("" if not two_x else
+                               f" -> even the low case crosses 2x ({two_x}): PREP PART 2 SCORE NOW" if low >= two_x else
+                               f" -> MAYBE: median crosses 2x ({two_x}), low case does not; prep the Part 2 premise only"
+                               if pv >= two_x else f" -> {pv / two_x:.0%} of 2x ({two_x})")
+                    print(f"{'':24s}  PROJECTION ~{pv:.0f} v at 24 h (low {low:.0f}; earlier Reels grew x{mult:.2f} from "
+                          f"{bucket(s['age_h'])} to 20 h+, n={n}){verdict}")
         else:
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  {s['avg_s']:4.1f} s  "
                   f"{bucket(s['age_h'])}: building (n={len(others)})")

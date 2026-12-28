@@ -1502,3 +1502,11 @@ chars between "asleep" and ", but" ("Mom's asleep beside you, but").
 
 ## pace.py: flat 6 h+ Reels are PLATEAU when others grew (2026-12-28 06:29 run)
 The 20 h floor for PLATEAU still printed 4 STALE rows + the "cache looks old" TIP next to cache_age 0.0 h while Marco (1 h) and Thirteen Lamps (4 h) grew in the same pull; Hold Tight (7 h) had sat at 130 v since 2 h and Dryer Six (10 h) at 135 v since 7 h, a real overnight stall. A Reel 6 h+ old that has been flat for 2 h+ in a pull where another Reel grew now prints PLATEAU; under 6 h, or flat for under 2 h, stays STALE. This pull: 4 STALE -> 2, no false TIP.
+
+## pace.py 24 h PROJECTION for FAST young Reels (2026-12-28 07:29 run)
+`python3 engine/pace.py ig.json --two-x N` (N = board.py's "2x =" line). A young Reel (<20 h) reading x1.5+ FAST now prints
+`PROJECTION ~V v at 24 h (low L ...)`: V = its views times the median growth earlier Reels made from the same age bucket to their
+best 20-48 h snapshot; L uses the low quartile. Backtest on 7 Reels (2-3 h -> 24 h): the median projection missed by 0.3x-2.5x
+both ways (Car Wash 220 v at 2 h -> projected 920, got 369), so only "even the low case crosses 2x" says PREP PART 2 SCORE NOW;
+median-only crossing says MAYBE (write the Part 2 premise, not the full score). First use: Marco P1 ~765 (low 428) vs 462 = MAYBE
+-> projects/94-marco-part2/premise.md.
