@@ -3162,7 +3162,7 @@ GOODNIGHT = dict(
     choice=(("CLOSE THE LID", "close"), ("WAKE MOM", "wake")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment close the lid, or wake Mom. Follow for Part 2.",
     shots=[
-        dict(scene="piano", hook="Don't hum along. Mom's asleep beside you, but her piano is playing.", card="MOM'S ASLEEP. THE PIANO ISN'T.",
+        dict(scene="piano", hook="Don't hum along. Mom's asleep, but her piano is playing.", card="MOM'S ASLEEP. THE PIANO ISN'T.",
              card_y=400, cam=[1.32, 1.36, 0.47, 0.62], keep=PN_KEEP, sfx=["piano3"], p=dict(_PN, keys3=1, ring=1)),
         dict(scene="piano", text="Every night she plays three notes... and I hum the fourth.", cam=[1.25, 1.35, 0.38, 0.55],
              sfx=["piano3"], p=dict(_PN, play=1, warm=1, keys3=1, ring=0.6)),

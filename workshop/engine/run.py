@@ -157,6 +157,17 @@ for S in STORIES:
         _ln = max(((len((sh.get("text") or sh.get("say") or sh.get("hook") or "").split()), _k) for _k, sh in enumerate(sh_)), default=(0, 0))
         lint.append("est %.1f s > %.0f s: <=33 s Reels hold ~38%% vs ~32%% at 34-40 s (board.py); longest line = shot %d (%d words)"
                     % (est, _lmax, _ln[1], _ln[0]))
+    # 2026-12-28 13:29 UTC: POV lint. The hook may talk to the viewer ("you"), but the story body must keep ONE narrator:
+    # a body that says both "I/my" and "you/your" makes viewers lose who the narrator is (Goodnight Notes prep had "beside
+    # you" in the hook and "I hum" in the body; the hook lost "beside you" and got shorter). Advisory; names the shots.
+    _fp, _sp = [], []
+    for _k, sh in enumerate(sh_[1:], 1):
+        _ws = set(_re.findall(r"[a-z']+", voice.clean(sh.get("text") or sh.get("say") or "").lower()))
+        if _ws & {"i", "my", "me", "i'm", "i've", "we", "our", "us"}: _fp.append(_k)
+        _ln_ = voice.clean(sh.get("text") or sh.get("say") or "").lower()
+        if _re.search(r"\b(said|says|whispered|whispers|asked|asks|called|calls|told|tells|hissed|answered)\b.*\byou", _ln_): continue  # quoted speech
+        if _ws & {"you", "your", "you're", "yours"}: _sp.append(_k)
+    if _fp and _sp: lint.append("body mixes first person (shots %s) and second person (shots %s): pick one narrator" % (_fp, _sp))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)
