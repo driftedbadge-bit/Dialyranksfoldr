@@ -14522,3 +14522,151 @@ def sc_yardtent(P, t):
     return img
 
 SCENES["yardtent"] = sc_yardtent
+
+# ------------------------------------------------------------------ tollbooth (2026-12-28 04:29 run, Reel 93 "Wave Back")
+# Back seat of our car, stopped at a highway toll booth on a snowy night. ONE motivated source: the sodium lamps under the toll
+# canopy, orange, falling in from the upper left through the windshield (booth window glows the same colour); everything else is
+# cold snow-blue dark. Mom drives (left, back of her head, hands on the wheel, reaches out to the booth), Dad is asleep in the front
+# passenger seat (right), head against his window, beanie with a red pompom. The rear-view mirror (top centre, drawn large so the hook
+# zoom can read it) shows the car behind: OUR car (roof rack + red sled), and with `twin` the driver is Dad (same beanie, same red
+# pompom) waving with `wave`. Params: arm (0..1 toll lady's hand out of the booth), reach (0..1 Mom's arm out to the booth),
+# twin (0..1 driver in the car behind visible), wave (0..1), behind (headlights of the car behind, default 1), gate (0..1 barrier
+# up), snore (Dad's breath depth), look (0..1 Mom's head turns up to the mirror), hi (0..1 headlights flash high beam twice).
+TB_WS = [(80, 250), (820, 250), (890, 840), (10, 840)]      # windshield quad
+TB_MIR = (250, 280, 650, 430)                              # rear-view mirror glass
+TB_BOOTH = (0, 380, 230, 820)                              # toll booth (left of the lane)
+TB_DAD = (640, 700)                                        # Dad's head centre (asleep, leaning on the right window)
+_TB_CACHE = {}
+
+def _tb_static():
+    if "o" in _TB_CACHE: return _TB_CACHE
+    o = canvas((6, 8, 18), (30, 34, 52))
+    def world(d):
+        d.polygon([(0, 560), (CW, 560), (CW, CH), (0, CH)], fill=(40, 44, 62, 255))                       # wet snowy lane
+        d.polygon([(330, 560), (570, 560), (CW + 200, 900), (-200, 900)], fill=(34, 36, 50, 255))         # the lane ahead (darker asphalt)
+        for k in range(6):                                                                                 # dashed lane marks receding
+            y0 = 580 + k * k * 9; y1 = y0 + 6 + k * 3
+            d.polygon([(446 - k * 2, y0), (454 + k * 2, y0), (456 + k * 3, y1), (444 - k * 3, y1)], fill=(120, 120, 110, 255))
+        d.rectangle((0, 250, CW, 330), fill=(18, 18, 24, 255))                                             # toll canopy underside
+        for x in range(60, CW, 160): d.rectangle((x, 322, x + 70, 332), fill=(60, 50, 40, 255))           # lamp housings
+        d.rectangle((150, 330, 176, 600), fill=(26, 26, 32, 255)); d.rectangle((724, 330, 750, 600), fill=(26, 26, 32, 255))   # canopy pillars
+        bx0, by0, bx1, by1 = TB_BOOTH
+        d.rectangle((bx0, by0, bx1, by1), fill=(46, 44, 50, 255))                                          # booth
+        d.rectangle((bx0, by0 - 20, bx1 + 14, by0), fill=(70, 30, 26, 255))                                # booth roof trim (red)
+        d.rectangle((60, 470, 214, 620), fill=(0, 0, 0, 255))                                              # booth window (lit later)
+        for k in range(8): d.rectangle((240 + k * 40, 600, 262 + k * 40, 614), fill=(170, 40, 34, 255) if k % 2 else (200, 200, 200, 255))   # barrier arm
+    shapes(o, world, blur=1.0)
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(TB_WS, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 3.0)[..., None]
+    cab = canvas((8, 8, 12), (12, 12, 16))
+    def inside(d):
+        d.rectangle((0, 0, CW, 250), fill=(14, 14, 18, 255))                                               # headliner
+        d.polygon([(0, 250), (80, 250), (10, 840), (0, 840)], fill=(10, 10, 14, 255))                      # A-pillars
+        d.polygon([(CW, 250), (820, 250), (890, 840), (CW, 840)], fill=(10, 10, 14, 255))
+        d.polygon([(0, 830), (CW, 830), (CW, 990), (0, 990)], fill=(16, 16, 20, 255))                      # dashboard
+        d.rounded_rectangle((90, 850, 330, 930), 20, fill=(10, 10, 12, 255))                               # gauge hood
+        d.ellipse((150, 900, 330, 1080), outline=(30, 30, 34, 255), width=22)                              # steering wheel (Mom's)
+        d.polygon([(30, 980), (340, 960), (380, 1600), (0, 1600)], fill=(22, 22, 28, 255))                 # driver seat back
+        d.polygon([(560, 960), (880, 980), (900, 1600), (520, 1600)], fill=(22, 22, 28, 255))              # passenger seat back
+        d.rounded_rectangle((130, 900, 280, 1000), 30, fill=(26, 26, 32, 255))                             # headrests
+        d.rectangle((380, 990, 520, 1600), fill=(12, 12, 16, 255))                                         # centre console
+    shapes(cab, inside, blur=1.5)
+    _TB_CACHE.update(o=o, mask=mask, cab=cab)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _TB_CACHE["v"] = np.clip(1.18 - (((xx - 430) / 760) ** 2 + ((yy - 700) / 1000) ** 2), 0.22, 1)[..., None]
+    return _TB_CACHE
+
+def _tb_outside(o, P, t):
+    buzz = 0.93 + 0.07 * math.sin(t * 2 * math.pi * 0.7) * math.sin(t * 13.0)               # sodium lamps hum and waver
+    for x in range(95, CW, 160): glow(o, x, 336, 60, (255, 150, 60), 0.55 * buzz, sy=0.5)
+    add_layer(o, lambda d: d.polygon([(0, 330), (CW, 330), (CW, 900), (0, 900)], fill=(255, 140, 60)), 0.10 * buzz, blur=30)
+    shapes(o, lambda d: d.rectangle((60, 470, 214, 620), fill=(255, 176, 96, 255)), alpha=0.85 * buzz, blur=0.8)   # booth window lit
+    def lady(d):                                                                                       # toll lady's silhouette in the window
+        d.ellipse((110, 490, 160, 548), fill=(40, 24, 18, 255)); d.polygon([(90, 620), (100, 560), (170, 560), (184, 620)], fill=(40, 24, 18, 255))
+    shapes(o, lady, alpha=0.95, blur=1.0)
+    a = eio_(P.get("arm", 0.0))
+    if a > 0.01:
+        hx = 214 + 120 * a
+        shapes(o, lambda d: (d.line((180, 580, hx, 600), fill=(46, 28, 22, 255), width=18), d.ellipse((hx - 16, 586, hx + 16, 614), fill=(150, 104, 84, 255))), blur=1.0)
+    g = eio_(P.get("gate", 0.0))
+    if g > 0.01:                                                                                   # barrier lifts (repaint the strip dark, draw it raised)
+        shapes(o, lambda d: d.rectangle((236, 596, 566, 618), fill=(34, 36, 50, 255)), alpha=g, blur=0.6)
+        ang = math.radians(-70 * g)
+        shapes(o, lambda d: d.line((240, 607, 240 + 320 * math.cos(ang), 607 + 320 * math.sin(ang)), fill=(190, 60, 50, 255), width=14), alpha=g, blur=0.8)
+    particles(o, t, "snow", 80, (0, 250, CW, 840), seed=93, col=(255, 220, 180), s=0.55)
+
+def _tb_mirror(img, P, t):
+    x0, y0, x1, y1 = TB_MIR
+    shapes(img, lambda d: (d.rectangle((440, 250, 460, 286), fill=(20, 20, 24, 255)), d.rounded_rectangle((x0 - 12, y0 - 12, x1 + 12, y1 + 12), 34, fill=(24, 24, 28, 255))), blur=0.8)
+    w, h = x1 - x0, y1 - y0
+    m = np.zeros((h, w, 3), np.float32) + np.array([10, 11, 20], np.float32) / 255
+    beh = P.get("behind", 1.0); tw = eio_(P.get("twin", 0.0)); wv = P.get("wave", 0.0)
+    hb = 1.0 + 1.2 * P.get("hi", 0.0) * (1.0 if (t % 0.6) < 0.3 else 0.0)
+    sub = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(sub)
+    cx = w * 0.5
+    d.polygon([(cx - 150, 140), (cx - 128, 70), (cx + 128, 70), (cx + 150, 140)], fill=(28, 30, 44, 255))    # car behind: body
+    d.polygon([(cx - 104, 70), (cx - 82, 24), (cx + 82, 24), (cx + 104, 70)], fill=(18, 20, 30, 255))        # its windshield
+    d.rectangle((cx - 96, 12, cx + 96, 18), fill=(70, 70, 80, 255))                                           # roof rack
+    d.rounded_rectangle((cx - 90, -2, cx + 90, 12), 6, fill=(190, 40, 36, 255))                               # OUR red sled strapped on top
+    arr = np.asarray(sub, np.float32) / 255
+    m = m * (1 - arr[..., 3:]) + arr[..., :3] * arr[..., 3:]
+    if tw > 0.01:                                                                                          # the driver: Dad's beanie + red pompom; a hand waving
+        sub2 = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d2 = ImageDraw.Draw(sub2)
+        hx = cx + 44                                                                                         # mirror flips it: their driver sits on our right
+        d2.polygon([(hx - 34, 74), (hx - 26, 56), (hx + 26, 56), (hx + 34, 74)], fill=(56, 44, 40, 255))        # shoulders (Dad's coat)
+        d2.ellipse((hx - 22, 26, hx + 22, 70), fill=(150, 108, 88, 255)); d2.chord((hx - 24, 20, hx + 24, 56), 180, 360, fill=(40, 60, 90, 255))
+        d2.ellipse((hx + 4, 10, hx + 20, 26), fill=(210, 40, 36, 255))                                          # the same red pompom
+        for ex in (hx - 9, hx + 9): d2.ellipse((ex - 3, 42, ex + 3, 48), fill=(250, 250, 240, 255))           # eyes OPEN, catching our lights
+        an = math.radians(-30 + 34 * math.sin(t * 6.0)) if wv > 0.01 else 0.0
+        if wv > 0.01:
+            bx, by = hx - 30, 66; L = 34 * (0.5 + 0.5 * wv)
+            ex, ey = bx + math.sin(an) * L * 0.4, by - L
+            d2.line((bx, by, ex, ey), fill=(120, 86, 70, 255), width=7); d2.ellipse((ex - 8, ey - 10, ex + 8, ey + 6), fill=(140, 100, 82, 255))
+        a2 = np.asarray(sub2, np.float32) / 255
+        m = m * (1 - a2[..., 3:] * tw) + a2[..., :3] * a2[..., 3:] * tw
+    m = cv2.GaussianBlur(m, (0, 0), 0.8)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    for lx in (cx - 118, cx + 118):                                                                         # its headlights (glare)
+        r2 = ((xx - lx) ** 2 + ((yy - 112) * 1.6) ** 2)
+        m += (np.exp(-r2 / (2 * 16 ** 2)) + np.exp(-r2 / (2 * 60 ** 2)) * 0.28)[..., None] * np.array([1.0, 0.97, 0.88], np.float32) * beh * hb
+    m += 0.07 * np.clip(1 - yy / h, 0, 1)[..., None]                                                          # glass sheen
+    img[y0:y1, x0:x1] = np.clip(m, 0, 2)
+    add_layer(img, lambda d: d.line((x0 + 30, y0 + 10, x0 + 120, y0 + 10), fill=(255, 255, 255)), 0.12, blur=3)
+
+def _tb_people(img, P, t):
+    br = P.get("snore", 0.6) * (0.5 + 0.5 * math.sin(t * 1.2))
+    fx, fy = TB_DAD
+    def dad(d):
+        d.polygon([(560, 1000), (600, 800 - 4 * br), (760, 780 - 6 * br), (860, 980)], fill=(56, 44, 40, 255))     # shoulder in his coat
+        d.ellipse((fx - 62, fy - 70, fx + 62, fy + 70), fill=(150, 108, 88, 255))                                   # head tipped against the glass
+        d.chord((fx - 68, fy - 84, fx + 68, fy + 30), 160, 340, fill=(40, 60, 90, 255))                             # blue beanie
+        d.ellipse((fx + 20, fy - 112, fx + 56, fy - 76), fill=(200, 40, 36, 255))                                     # red pompom
+        d.arc((fx + 18, fy - 6, fx + 46, fy + 10), 20, 160, fill=(70, 44, 36, 255), width=4)                        # closed eye
+        d.ellipse((fx + 34, fy + 34, fx + 48, fy + 42 + 5 * br), fill=(80, 40, 36, 255))                            # mouth open, asleep
+    shapes(img, dad, blur=1.2)
+    add_layer(img, lambda d: d.arc((fx - 62, fy - 70, fx + 62, fy + 70), 190, 270, fill=(255, 150, 70), width=7), 0.35, blur=3)   # sodium rim on his cheek
+    lk = eio_(P.get("look", 0.0)); rc = eio_(P.get("reach", 0.0))
+    mx, my = 220 - 10 * lk, 820 - 20 * lk
+    def mom(d):
+        d.polygon([(70, 1000), (110, 880), (330, 880), (360, 1000)], fill=(30, 50, 46, 255))                         # her shoulders (green coat)
+        d.ellipse((mx - 66, my - 80, mx + 66, my + 70), fill=(42, 28, 22, 255))                                       # back of her head
+        d.ellipse((mx - 46 + 30 * lk, my - 60, mx + 76 + 30 * lk, my + 30), fill=(46, 30, 24, 255))                  # ponytail side as she turns
+        if rc > 0.01: d.line((110, 900, 110 - 140 * rc, 760 - 60 * rc), fill=(30, 50, 46, 255), width=30)          # her arm out the window
+    shapes(img, mom, blur=1.2)
+    add_layer(img, lambda d: d.arc((mx - 66, my - 80, mx + 66, my + 70), 180, 280, fill=(255, 150, 70), width=6), 0.4, blur=3)
+    ph = (t * 1.2 / (2 * math.pi)) % 1.0
+    if ph > 0.55: glow(img, fx + 60, fy + 40, 24 + 40 * (ph - 0.55), (170, 180, 210), 0.10 * (1 - ph) * 2.2)          # Dad's breath on the glass
+
+def sc_tollbooth(P, t):
+    C = _tb_static()
+    o = C["o"].copy()
+    _tb_outside(o, P, t)
+    img = C["cab"] * (1 - C["mask"]) + o * C["mask"]
+    glow(img, 120, 900, 360, (255, 140, 60), 0.10, sy=0.6)                                                       # sodium spill on the dash (left)
+    _tb_mirror(img, P, t)
+    _tb_people(img, P, t)
+    fog(img, t, 0.03, col=(120, 130, 190), speed=8)
+    img *= C["v"]
+    return img
+
+SCENES["tollbooth"] = sc_tollbooth

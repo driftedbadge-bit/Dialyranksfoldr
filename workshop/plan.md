@@ -288,3 +288,8 @@ Staging rule from Locked Up Tight: hearing-aid cup + bed edge (where the hand co
 1. Thirteen Lamps P1 (#90, rendered): 02:29 run. 2. Marco P1 (#91, rendered, 29.9 s, hotel pool, hook 100.0): 05:29 run. Vote YELL STOP / SAY POLO.
 3. Backlog at 2: next runs improve, don't render. 08:29 slot: a fresh Part 1 at <=31 s (parent visible + in motion, NEW place) or Car Wash P2 if it crosses 437; prep at 02:29-04:29.
 4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.
+
+### 2026-12-28 04:40 UTC re-plan
+1. Marco P1 (#91, rendered): 05:29 run. 2. Blink Back P1 (#92, rendered): 08:29 run.
+3. Wave Back P1 (#93, PREPPED: toll booth, Dad asleep, his copy waving from the car behind; scene `tollbooth`, bed `tollidle`, hook dont-asleep-but 85.6): render after Marco posts (05:29-07:29) -> 11:31 slot. Vote WAVE BACK / WAKE DAD.
+4. First Foot P1 (#79, NYE): render Dec 29-30, post Dec 31. Jan 1: grapes / suitcase-lap story.

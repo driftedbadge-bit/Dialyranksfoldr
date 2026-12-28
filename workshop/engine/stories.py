@@ -3065,3 +3065,30 @@ BLINK = dict(
              p=dict(_YT, who=1, wave=1, door=0.8, prints=0.5, torch=1, beam=0), hold=0.4),
     ])
 STORIES.append(BLINK)   # added 2026-12-28 03:29 (backlog 1 after Thirteen Lamps posted); render for the 08:31 slot
+
+# ------------------------------------------------------------------ Reel 93 Wave Back (2026-12-28 04:29 run): fresh Part 1, new location
+# (the back seat of our car at a highway toll booth on a snowy night), family ritual (every road trip Dad pays the toll for the car
+# behind us), tonight Dad falls asleep before the toll and the toll lady says the car behind already paid for ours; in the rear-view
+# mirror: OUR car, our red sled on the roof, Dad (same beanie, same red pompom) driving it, eyes open, waving. Parent visible in every
+# frame (asleep = the proof). Scene `tollbooth` + bed `tollidle`. Hook formula dont-asleep-but (35.4 % hold, n=15): hookscore 85.6
+# STRONG (alts 80.2 / 79.3 / 73.6). Vote WAVE BACK / WAKE DAD.
+_TB = dict(snore=0.7)
+TB_KEEP = (240, 270, 720, 800)     # the mirror (twin) + Dad asleep
+WAVEBACK = dict(
+    slug="93-wave-back", part=1, style="noir", title="Wave Back", series="WAVE BACK, PART 1", amb="tollbooth", amb_map=True, end=3.0,
+    choice=(("WAVE BACK", "wave"), ("WAKE DAD", "wake")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment wave back, or wake Dad. Follow for Part 2.",
+    shots=[
+        dict(scene="tollbooth", hook="Don't wave back. Dad's asleep, but he's driving the car behind you.", card="DAD'S ASLEEP. HE'S BEHIND US.",
+             card_y=1560, cam=[1.6, 1.66, 0.5, 0.33], keep=TB_KEEP, p=dict(_TB, twin=1, wave=1)),
+        dict(scene="tollbooth", text="Every trip, Dad pays the toll for the car behind us.", cam=[1.0, 1.1, 0.4, 0.36],
+             p=dict(_TB, arm=[0.0, 1.0])),
+        dict(scene="tollbooth", text="Tonight, he fell asleep before the toll.", cam=[1.6, 1.72, 0.7, 0.44], sfx=["snore"], p=dict(_TB)),
+        dict(scene="tollbooth", text="The toll lady said... the car behind already paid.", cam=[1.5, 1.6, 0.2, 0.34], p=dict(_TB, arm=1, reach=[0.0, 0.7])),
+        dict(scene="tollbooth", text="In the mirror... our car. Dad's driving it.", cam=[1.7, 1.85, 0.5, 0.22], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_TB, twin=1, look=1)),
+        dict(scene="tollbooth", text="And he's waving at me.", cam=[1.9, 2.0, 0.55, 0.21], p=dict(_TB, twin=1, wave=[0.0, 1.0], hi=1)),
+        dict(scene="tollbooth", text="Do I wave back... or wake Dad?", cam=[1.6, 1.66, 0.5, 0.33], keep=TB_KEEP, fx=["red"],
+             p=dict(_TB, twin=1, wave=1, gate=0.6), hold=0.4),
+    ])
+STORIES.append(WAVEBACK)   # added 2026-12-28 04:29 (backlog 2: prepped only); render after Marco posts (05:29+) for the 11:31 slot

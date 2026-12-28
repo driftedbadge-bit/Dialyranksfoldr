@@ -549,6 +549,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                         addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3500]), t0 + 0.3 + rng.uniform(0, 0.7), 0.04)
                 k += 1
             o[:] = _bq(o, "lowpass", 3800)
+        elif kind == "tollidle":  # (2026-12-28 04:29, Reel 93 Wave Back) back seat of our car, stopped at a highway toll booth on a
+            # snowy night (scene `tollbooth`): the engine IDLING (~750 rpm: phones play its 75/100/150/200 Hz harmonics, with a slow
+            # lope so it breathes, not a flat tone), the heater fan (band 300-1100 Hz, steady but amplitude-wobbled so it is air, not hiss),
+            # the sodium lamps' faint 120 Hz buzz outside, and a passing truck on the next lane once (a low swell 60-400 Hz, 3 s).
+            # Low-passed at 2.5 kHz overall: no hiss block. Dad's breathing is the `snore` sfx on his shots.
+            lope = 0.85 + 0.15 * np.sin(2 * np.pi * 0.9 * t) * np.sin(2 * np.pi * 0.23 * t + 0.4)
+            eng = sum(np.sin(2 * np.pi * f * t + 0.2 * np.sin(2 * np.pi * 0.5 * t)) * g for f, g in ((50, 0.4), (75, 0.5), (100, 0.45), (150, 0.3), (200, 0.15)))
+            o += eng * 0.028 * lope + _bq(rng.standard_normal(n), "lowpass", 160) * 0.06
+            fan = _bq(rng.standard_normal(n), "bandpass", [300, 1100], 4) * (0.8 + 0.2 * np.sin(2 * np.pi * 3.1 * t))
+            o += fan * 0.022 + np.sin(2 * np.pi * 120 * t) * 0.0025
+            at = rng.uniform(6.0, 12.0)
+            if at < total:
+                tt = np.arange(int(3.0 * SR)) / SR
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [60, 400], 2) * np.sin(np.pi * tt / 3.0) ** 2, at, 0.10)
+            o[:] = _bq(o, "lowpass", 2500)
         elif kind == "carwash":  # (2026-12-25 23:29, Reel 80 Car Wash) inside a car in a tunnel car wash: heard THROUGH the glass, so
             # everything is low-passed: conveyor/drive rumble (< 160 Hz), the spray as band-limited noise 400-2200 Hz pulsing slowly as the
             # jets pass, the brush drum whirring = 200-1200 Hz noise amplitude-modulated at ~6 Hz (strands slapping) on a slow swell

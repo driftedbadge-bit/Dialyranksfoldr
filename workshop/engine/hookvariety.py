@@ -17,7 +17,7 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 
 FORMULAS = [
-    ("dont-asleep-but", re.compile(r"^don'?t .+?\. .+?(?:'s| is) asleep, but ", re.I)),
+    ("dont-asleep-but", re.compile(r"^don'?t .+?\. .+?(?:'s| is) asleep(?: [^,.]{1,24})?, but ", re.I)),
     ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:at work|away|outside|upstairs|not back|on a plane)", re.I)),
     ("dont-other", re.compile(r"^don'?t ", re.I)),
     # 2026-12-17 08:30: was a fixed verb list, so "Only Dad hangs..." / "Only you and Mom keep..." fell through to

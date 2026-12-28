@@ -1487,3 +1487,12 @@ Lessons: (1) stills.py renders every shot at `_tl` = 1.0 s, so a timed event (bl
 look broken: check the still time before redrawing. (2) Draw the window glow BEFORE a silhouette, or the additive glow turns the
 black figure orange and it stops reading at phone size. (3) Timed events inside one story shot can split across film2's auto-cut
 sub-shots; use `bt` to put the blink on the spoken word.
+
+## tollbooth scene + tollidle bed + hookvariety asleep-but fix (2026-12-28 04:29 run)
+`tollbooth` = back seat of our car at a highway toll booth, snowy night. One source: sodium lamps under the canopy (upper left).
+Params: arm (toll lady's hand), reach (Mom's arm out), twin / wave (the Dad copy driving the car behind, inside the rear-view
+mirror TB_MIR, drawn as its own layer in 0..1 colour space and mirror-flipped), behind / hi (its headlights, hi = two high-beam
+flashes), gate (barrier up), snore (Dad's breath), look (Mom turns to the mirror). Hook framing that reads at phone size:
+cam [1.6, 1.66, 0.5, 0.33] + card_y 1560. Bed `tollidle` (SCENE_AMB tollbooth): idle engine 50-200 Hz with lope, heater fan
+300-1100 Hz, 120 Hz sodium buzz, one passing truck; low-passed 2.5 kHz. hookvariety.py: dont-asleep-but now allows up to 24
+chars between "asleep" and ", but" ("Mom's asleep beside you, but").
