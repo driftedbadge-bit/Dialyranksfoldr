@@ -1517,3 +1517,6 @@ drawn with a 0.37 s phase offset so the two heads never bob together, and with N
 `ripa` (default 0.35) sets the wake-ring opacity and line weight; 0.85 makes the rings read at phone size next to a flat-water twin.
 Framing that keeps both Dads clear of a bottom card: cam y 0.60 + card_y 1600 + keep (180, 640, 720, 980). Lesson: cam y 0.50 at
 zoom 1.6+ leaves the swimmers at the bottom edge (r1 "BOTH CALLING MARCO" showed one head), so swimmer close-ups need y ~0.60.
+
+## pace.py SLOWING (2026-12-28 09:29 run)
+At 09:29 three 7-19 h Reels flat for only ~1 h (overnight in Hawaii) printed STALE and the "cache looks old" TIP while Marco (4 h) and Blink Back (1 h) grew in the same pull; the force_refresh last_3dT re-pull the TIP asked for came back identical with the plan note. A Reel 6 h+ old that is flat for under 2 h in a pull where others grew now prints `SLOWING (... re-check next run)`: not filed, not counted toward the TIP. The TIP now says to try force_refresh once and keep the numbers if it answers with the plan note.

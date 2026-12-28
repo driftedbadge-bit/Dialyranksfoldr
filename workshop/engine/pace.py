@@ -203,6 +203,14 @@ def main():
                 print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                       f"PLATEAU (flat since {float(p['age_h']):.1f} h; young Reels grew, so the pull is fresh) - not filed")
                 continue
+            # 2026-12-28 09:29: three 7-19 h Reels flat for only ~1 h (overnight in Hawaii) still printed STALE and the
+            # "cache looks old" TIP, while Marco (4 h) and Blink Back (1 h) grew in the same pull; the force_refresh
+            # re-pull the TIP asked for came back identical (plan note). A 6 h+ Reel flat < 2 h in a pull where others
+            # grew is SLOWING: not filed, re-checked next run, and it does not count toward the TIP.
+            if young_grew and s["age_h"] >= 6:
+                print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
+                      f"SLOWING (flat since {float(p['age_h']):.1f} h; others grew, re-check next run) - not filed")
+                continue
             stale += 1
             print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                   f"STALE cache (same views as at {float(p['age_h']):.1f} h) - not filed")
@@ -278,7 +286,8 @@ def main():
         # 2026-12-25 15:29: the plain last_3dT pull came back 3 h old (12 STALE rows), the same pull with
         # get_data force_refresh=true came back with an empty cache_age and newer views on every Reel.
         print(f"TIP: cache looks old (cache_age {ca/3600:.1f} h, {stale} STALE, {older} OLDER): re-pull last_3dT with "
-              "force_refresh=true and run pace.py / board.py on that file.")
+              "force_refresh=true once and run pace.py / board.py on that file (if it answers with the plan note, "
+              "keep these numbers: our plan refuses refresh).")
     if older:
         print(f"WARNING: {older} Reel(s) read LOWER than an earlier pull: this pull is an OLDER Windsor cache copy. "
               "Log the earlier (higher) numbers, not these.")
