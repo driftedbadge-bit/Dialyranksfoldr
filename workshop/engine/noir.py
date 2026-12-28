@@ -15407,13 +15407,18 @@ def _gd_dad(img, P, t, b):
         x, y = 450, 650
         d.polygon([(x - 95, y + 70), (x + 95, y + 70), (x + 130, 840), (x - 130, 840)], fill=(10, 10, 14, 255))    # parka
         d.ellipse((x - 46, y - 30, x + 46, y + 66), fill=(10, 10, 14, 255))                      # head
-        d.chord((x - 52, y - 42, x + 52, y + 34), 180, 360, fill=(70, 40, 30, 255))              # his brown work beanie
+        d.chord((x - 50, y - 44, x + 50, y + 30), 180, 360, fill=(30, 22, 20, 255))              # his work beanie (r3: dark, read as a lit face disc at 70,40,30)
+        d.rectangle((x - 50, y - 10, x + 50, y + 4), fill=(44, 32, 28, 255))                     # folded cuff band, flat = reads as a hat from behind
+        d.ellipse((x - 14, y - 62, x + 14, y - 36), fill=(30, 22, 20, 255))                      # pompom
         for sx in (-1, 1):                                                                        # arms raised past his head, hands together
             d.line((x + sx * 85, y + 90, x + sx * 70, y - 20), fill=(10, 10, 14, 255), width=26)
             d.line((x + sx * 70, y - 20, x + sx * 18, y - 95), fill=(10, 10, 14, 255), width=22)
         d.ellipse((x - 30, y - 125, x + 30, y - 75), fill=(10, 10, 14, 255))                      # his hands, making the dog
     shapes(img, dad, alpha=a, blur=1.2)
-    add_layer(img, lambda d: d.arc((398, 608, 502, 714), 200, 340, fill=(255, 236, 200), width=6), 0.5 * a * b, blur=3)   # headlight rim on his beanie
+    def rim(d):                                                                                   # r3: rim light on the beanie edge + both shoulders = a person seen from behind
+        d.arc((400, 606, 500, 680), 200, 340, fill=(255, 236, 200), width=4)
+        d.line((358, 724, 336, 800), fill=(255, 236, 200), width=5); d.line((542, 724, 564, 800), fill=(255, 236, 200), width=5)   # down the parka edges
+    add_layer(img, rim, 0.45 * a * b, blur=3)
 
 def _gd_door_light(o, b, x0, y0, x1, y1, pools, k=0.5):
     for px, py, r in pools:                                                                       # two headlight pools on the door (r2: 0.72 -> 0.5, stills clipped white)
@@ -15466,7 +15471,8 @@ def _gd_door(P, t, tl, b):
         for k in range(5):
             for j in range(3): d.rectangle((j * 300 + 40, 180 + k * 300 + 40, j * 300 + 260, 180 + k * 300 + 250), outline=(60, 62, 74, 255), width=3)   # embossed panels
     shapes(img, panels, blur=1.5)
-    _gd_door_light(img, b, 0, 0, CW, CH, ((230, 1000, 420), (700, 1000, 420)), k=0.42)
+    _gd_door_light(img, b, 0, 0, CW, CH, ((230, 980, 400), (700, 980, 400)), k=0.33)     # r3: 0.42 -> 0.33, lower door clipped near-white under the jaw
+    img *= np.clip(1.08 - 0.22 * np.linspace(0, 1, CH, dtype=np.float32) ** 2, 0, 1)[:, None, None]   # light falls off toward the driveway
     _gd_dog(img, P, t, 420, 760, 2.1, b)
     particles(img, t, "snow", 50, (0, 0, CW, CH), seed=971, col=(255, 240, 215), s=0.5 * b)
     fog(img, t, 0.03, col=(130, 140, 190), speed=6)

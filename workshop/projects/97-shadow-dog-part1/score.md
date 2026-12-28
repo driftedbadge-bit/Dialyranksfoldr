@@ -40,3 +40,6 @@ YouTube title: "Don't kill the headlights. Dad's at work, but his shadow's home 
 "Don't kill the headlights. Dad's at work, but his shadow's home" + " #shorts" check at post; fallback "Don't kill the lights. Dad's at work, but his shadow's home #shorts").
 First comment draft: "Mom's hand is still on the switch. The engine's running, the snow's getting heavier, and the dog just turned its head toward our windshield. Lights off or keep them on? One word. Part 2 goes with the winner."
 directed: yes.
+r3 (19:29 run): Dad's beanie darkened (30,22,20) + flat cuff band + pompom, rim light moved to beanie edge + down the parka edges = reads as a man
+from behind (the 70,40,30 beanie lit like a face disc); door view pools k 0.42 -> 0.33 + vertical falloff toward the driveway (lower door no longer
+near-white under the jaw). Hookframe OK (card 0.00, loop 0.086). stills-r3.jpg.
