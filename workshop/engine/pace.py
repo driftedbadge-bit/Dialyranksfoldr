@@ -166,7 +166,11 @@ def main():
             # 2026-12-25 18:29: a force_refresh 14 d pull printed 9 STALE rows and the TIP, but every Reel under
             # 12 h had grown; the flat ones were 20 h+ Reels that simply stopped growing. If the young Reels in
             # this pull grew, a flat 20 h+ Reel is a PLATEAU (real), not an old cache copy, and does not trip the TIP.
-            if s["age_h"] >= 20 and young_grew:
+            # 2026-12-28 06:29: the 20 h floor still printed 4 STALE + the TIP next to cache_age 0.0 h while Marco
+            # (1 h) and Thirteen Lamps (4 h) had grown in the same pull: Hold Tight (7 h) had sat at 130 v since 2 h
+            # and Dryer Six (10 h) at 135 v since 7 h. Night-time Reels stop at 6 h+, so a Reel 6 h+ old that has been
+            # flat for 2 h+ in a pull where others grew is a PLATEAU too. Under 6 h (or flat < 2 h) stays STALE.
+            if young_grew and (s["age_h"] >= 20 or (s["age_h"] >= 6 and s["age_h"] - float(p["age_h"]) >= 2)):
                 print(f"{names.get(s['media_id'], s['media_id'])[:24]:24s}  {s['age_h']:5.1f} h  {s['views']:5d} v  "
                       f"PLATEAU (flat since {float(p['age_h']):.1f} h; young Reels grew, so the pull is fresh) - not filed")
                 continue

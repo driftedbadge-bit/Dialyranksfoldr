@@ -1499,3 +1499,6 @@ chars between "asleep" and ", but" ("Mom's asleep beside you, but").
 
 ## pace.py: any Reel that grew proves a fresh pull (2026-12-28 05:29 run)
 `young_grew` only counted Reels under 12 h. Right after a new post the only under-12 h Reels are 0-3 h old (often TOO FRESH / not yet snapshotted), so ten flat 21-45 h Reels printed STALE and a "cache looks old" TIP next to cache_age 0.0 h, although 18-24 h Reels in the same pull had grown. Any Reel that reads higher than its last filed snapshot now counts; the flat old ones print PLATEAU and no TIP.
+
+## pace.py: flat 6 h+ Reels are PLATEAU when others grew (2026-12-28 06:29 run)
+The 20 h floor for PLATEAU still printed 4 STALE rows + the "cache looks old" TIP next to cache_age 0.0 h while Marco (1 h) and Thirteen Lamps (4 h) grew in the same pull; Hold Tight (7 h) had sat at 130 v since 2 h and Dryer Six (10 h) at 135 v since 7 h, a real overnight stall. A Reel 6 h+ old that has been flat for 2 h+ in a pull where another Reel grew now prints PLATEAU; under 6 h, or flat for under 2 h, stays STALE. This pull: 4 STALE -> 2, no false TIP.
