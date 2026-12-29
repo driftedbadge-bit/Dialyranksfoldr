@@ -2862,3 +2862,7 @@
 - ENGINE: noir scene `pond` (warming-hut string lights as the one source; reusable `_pd_kid` skater-from-behind with alternating push stride + trailing scarf + head turn; crack with moving black water; grey arm whose palm cups the mitten and fingers wrap over it; face under clear ice) + SCENE_AMB pond -> rink. Lessons in README "pond scene".
 - Trend scan (07:35, web: viral horror story shorts NYE 2026): evergreen only (bloody-disgusting viral shorts, shortoftheweek, fluxnote, KYM). No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/91-marco-part3.mp4 at the 08:29 run (caption captions/91-marco-part3.txt; LEFT 2-0 holds). 2) videos/99-lights-down-part1.mp4 at the 11:29 run. 3) Whip P1 #100 built (stills r1): render after 08:29 for ~14:30. YouTube: rows 119, 120 (first run after 08:00 UTC). First Foot P1 #79 (render Dec 30 for Dec 31). Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-29 08:30 UTC | Instagram | REEL | Marco Part 3 | videos/91-marco-part3.mp4 raw@397697f | media 18411756634200038, is_ai_generated false, thumb_offset 1500 | first comment 18112610381689542
+- 2026-12-29 08:32 UTC | YouTube | UPLOAD | Shadow Dog Part 1 | QV_GlHnd-zg public cat 24
+- 2026-12-29 08:33 UTC | YouTube | UPLOAD | Fire Pit Part 1 | egnx5IodRJA public cat 24
+- 2026-12-29 08:34 UTC | YouTube | UPLOAD | Marco Part 3 | VLqUB94GrnE public cat 24
