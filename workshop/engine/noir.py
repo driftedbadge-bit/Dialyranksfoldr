@@ -16092,3 +16092,235 @@ def sc_roofline(P, t):
     return img
 
 SCENES["roofline"] = sc_roofline
+
+
+# ------------------------------------------------------------------ pond (2026-12-29 07:29 run, Reel 100 "Whip")
+# Crack-the-whip on a frozen pond in the woods at night, POV from the LAST skater in the chain (me). ONE motivated source: the warming
+# hut's string of bulbs + lit window (left background): a warm streak across the ice toward me, warm rims on the left edges of the
+# cousins, everything else cold blue. (Push Off's `rink` was a lamp-post town rink with Dad skating backwards: different source,
+# different camera, different people.) Depth: FG my arms/mittens + skate tips + the crack; MG the chain of three cousins from behind
+# (Max green coat nearest, Ellie blue coat, Nora far ahead: red hat, long braid); BG pines, hut, stars, haze.
+# Params: whip 0..1 (the chain swings: far skaters slide right, the near ones whip left, motion streaks on the ice), look 0..1 (Nora's
+# head turns back over her shoulder), call 0..1 (her mouth opens, breath puff), crack 0..1 (a crack spreads from under my right
+# skate, black water), hand 0..1 (a long bare grey arm rises out of the crack and closes on my right mitten; pulse on grip), under 0..1
+# (a pale face just under the clear ice between my skates, mouth open: the "five"), hut (bulb level), warm.
+PD_HOR = 560
+PD_CRACK = (560, 1440)
+_PD_CACHE = {}
+_PD_COLS = [(255, 70, 50), (255, 190, 80), (80, 220, 110), (255, 150, 60)]
+
+def _pd_static():
+    if "o" in _PD_CACHE: return _PD_CACHE
+    rng = np.random.default_rng(100)
+    o = canvas((3, 5, 14), (18, 24, 44))
+    for _ in range(80): glow(o, rng.uniform(0, CW), rng.uniform(0, 420), rng.uniform(0.7, 1.6), (205, 215, 255), rng.uniform(0.2, 0.6))
+    def bg(d):
+        x = -50
+        while x < CW + 60:                                                              # pines: solid core + overlapping tiers
+            h = rng.uniform(120, 260); w = rng.uniform(34, 60); base = PD_HOR + 6
+            d.rectangle((x - 5, base - h * 0.4, x + 5, base), fill=(5, 7, 10, 255))
+            for k in range(5):
+                u = k / 5; ty = base - h + h * u; tw = w * (0.35 + 0.75 * u)
+                d.polygon([(x, ty - 18), (x - tw, ty + h * 0.26), (x + tw, ty + h * 0.26)], fill=(5, 7, 11, 255))
+            x += rng.uniform(24, 46)
+        d.rectangle((0, PD_HOR - 20, CW, PD_HOR + 8), fill=(5, 7, 11, 255))
+        d.polygon([(40, 470), (150, 405), (262, 470)], fill=(20, 18, 22, 255))         # warming hut roof
+        d.polygon([(40, 470), (150, 405), (262, 470), (262, 462), (150, 398), (40, 462)], fill=(150, 160, 190, 255))   # snow on the roof
+        d.rectangle((58, 470, 244, 572), fill=(34, 24, 22, 255))                         # log walls
+        for y in range(480, 572, 14): d.line((58, y, 244, y), fill=(24, 16, 14, 255), width=3)
+        d.rectangle((92, 494, 140, 536), fill=(255, 176, 96, 255))                       # lit window
+        d.line((116, 494, 116, 536), fill=(60, 30, 20, 255), width=3)
+        d.rectangle((176, 500, 214, 572), fill=(18, 12, 12, 255))                        # door
+        d.polygon([(0, PD_HOR + 4), (CW, PD_HOR - 6), (CW, PD_HOR + 26), (0, PD_HOR + 36)], fill=(70, 78, 106, 255))   # far snowbank
+    shapes(o, bg, blur=1.3)
+    ice = np.linspace(0, 1, CH - PD_HOR - 30, dtype=np.float32)[:, None, None]
+    o[PD_HOR + 30:] = (np.array((22, 30, 50), np.float32) + (np.array((38, 50, 78), np.float32) - np.array((22, 30, 50), np.float32)) * ice) / 255
+    n = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 7)
+    o[PD_HOR + 30:] += n[PD_HOR + 30:, :, None] * 0.016                                   # cloudy frozen texture
+    def streaks(d):                                                                      # wind-polished streaks + drifted snow patches
+        for _ in range(26):
+            y = rng.uniform(PD_HOR + 50, CH); z = (y - PD_HOR) / (CH - PD_HOR); x = rng.uniform(-100, CW)
+            L = 80 + 500 * z; d.line((x, y, x + L, y - L * rng.uniform(0.02, 0.08)), fill=(70, 86, 120, 255), width=max(1, int(1 + 3 * z)))
+        for _ in range(9):
+            y = rng.uniform(PD_HOR + 60, CH - 100); z = (y - PD_HOR) / (CH - PD_HOR); x = rng.uniform(-50, CW)
+            d.ellipse((x, y, x + 120 + 360 * z, y + 10 + 40 * z), fill=(84, 94, 124, 255))
+    add_layer(o, streaks, 0.55, blur=2.0)
+    _PD_CACHE["o"] = o
+    _PD_CACHE["bulbs"] = [(46 + 15 * i, 466 - 64 * (1 - abs((46 + 15 * i) - 150) / 110), _PD_COLS[i % 4]) for i in range(15)]
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _PD_CACHE["v"] = np.clip(1.22 - (((xx - 430) / 760) ** 2 + ((yy - 900) / 1100) ** 2), 0.24, 1)[..., None]
+    return _PD_CACHE
+
+def _pd_hut(img, t, lv):
+    C = _pd_static()
+    for i, (x, y, col) in enumerate(C["bulbs"]):
+        tw = lv * (0.8 + 0.2 * math.sin(t * 2.3 + i * 1.9))
+        glow(img, x, y + 4, 4, col, 1.0 * tw); glow(img, x, y + 6, 22, col, 0.18 * tw)
+    glow(img, 116, 515, 70, (255, 170, 90), 0.35 * lv)                                   # window glow
+    glow(img, 150, 520, 260, (255, 150, 80), 0.10 * lv)
+    for k in range(7):                                                                   # warm reflection streak running toward me
+        y = PD_HOR + 50 + k * 140; z = (y - PD_HOR) / (CH - PD_HOR)
+        glow(img, 150 + 260 * z, y, 30 + 70 * z, (255, 160, 90), (0.12 - 0.012 * k) * lv * (0.85 + 0.15 * math.sin(t * 1.7 + k)), sy=0.35)
+
+def _pd_kid(d, x, fy, s, coat, hat, lean=0.0, look=0.0, call=0.0, braid=False, scarf=(150, 40, 40), t=0.0, ph=0.0):
+    """A cousin skating away from us, seen from behind, crouched forward, arms out to the sides (the chain). s = scale (1 ~ 560 px)."""
+    X = lambda dx: x + dx * s + lean * (fy - (fy - 560 * s)) * 0.0
+    Y = lambda dy: fy - dy * s
+    stride = math.sin(t * 2.6 + ph)
+    for sx, st in ((-1, stride), (1, -stride)):                                          # legs + skates, alternating push
+        kx = X(sx * 34 + 10 * st); d.line((X(sx * 30), Y(250), kx, Y(130), X(sx * 40 + 26 * st), Y(18)), fill=(26, 28, 40, 255), width=int(44 * s), joint="curve")
+        bx = X(sx * 40 + 26 * st); d.rounded_rectangle((bx - 30 * s, Y(40), bx + 30 * s, Y(4)), int(10 * s) + 1, fill=(222, 220, 214, 255))
+        d.line((bx - 40 * s, Y(-2), bx + 36 * s, Y(-2)), fill=(180, 190, 210, 255), width=max(1, int(4 * s)))
+    d.rounded_rectangle((X(-78), Y(520), X(78), Y(230)), int(40 * s) + 1, fill=coat)      # puffy coat
+    dk = tuple(int(c * 0.66) for c in coat[:3]) + (255,)
+    for k in range(4): d.arc((X(-76), Y(500 - 64 * k), X(76), Y(452 - 64 * k)), 200, 340, fill=dk, width=max(1, int(4 * s)))
+    sw = 18 * math.sin(t * 2.0 + ph)                                                      # scarf tail trailing behind
+    d.line((X(10), Y(520), X(34 + sw * 0.5), Y(440), X(60 + sw), Y(360)), fill=scarf + (255,), width=int(30 * s), joint="curve")
+    d.ellipse((X(-58), Y(640), X(58), Y(512)), fill=(48, 34, 28, 255))                    # back of the head
+    if braid:
+        d.line((X(4), Y(560), X(-6 + sw * 0.3), Y(470), X(10 + sw * 0.6), Y(380)), fill=(70, 46, 30, 255), width=int(22 * s), joint="curve")
+    if look > 0.04:                                                                       # turning back over her right shoulder: cheek, eye, mouth
+        d.ellipse((X(-58 + 30 * look), Y(612), X(-58 + 30 * look + 70), Y(520)), fill=(176, 140, 124, 255))
+        d.ellipse((X(-44 + 26 * look), Y(586), X(-30 + 26 * look), Y(572)), fill=(24, 18, 16, 255))
+        if call > 0.05:
+            d.ellipse((X(-46 + 26 * look), Y(548 + 8 * call), X(-30 + 26 * look), Y(540 - 8 * call)), fill=(40, 16, 16, 255))
+    d.pieslice((X(-64), Y(700), X(64), Y(570)), 180, 360, fill=hat)                       # knit hat
+    d.rectangle((X(-66), Y(640), X(66), Y(612)), fill=tuple(int(c * 0.8) for c in hat[:3]) + (255,))
+    d.ellipse((X(-16), Y(726), X(16), Y(694)), fill=(226, 220, 210, 255))                 # pompom
+    return {"L": (X(-150), Y(330)), "R": (X(150), Y(330)), "sh": (X(-70), Y(490)), "shR": (X(70), Y(490))}
+
+def _pd_chain(img, P, t, tl):
+    wh = eio_(P.get("whip", 0.0)); lk = eio_(P.get("look", 0.0)); cl = P.get("call", 0.0)
+    sway = 16 * math.sin(t * 1.1)
+    # (x, foot y, scale) far -> near: Nora, Ellie, Max. The whip swings the far end right and the near end left.
+    pos = [(700 + sway * 0.4 + 120 * wh, 720, 0.32), (540 + sway * 0.7 + 50 * wh, 880, 0.50), (330 + sway - 80 * wh, 1140, 0.78)]   # r1b: a clear diagonal
+    kids = [((170, 170, 176, 255), (170, 34, 40, 255), True, (230, 230, 230)), ((40, 70, 130, 255), (220, 200, 90, 255), False, (60, 140, 90)),
+            ((40, 100, 60, 255), (40, 44, 70, 255), False, (170, 50, 40))]
+    hands = []
+    def draw(d):
+        for i, ((x, fy, s), (coat, hat, br, sc)) in enumerate(zip(pos, kids)):
+            pts = _pd_kid(d, x, fy, s, coat, hat, look=lk if i == 0 else 0.0, call=cl if i == 0 else 0.0, braid=br, scarf=sc, t=tl, ph=i * 1.3)
+            hands.append(pts)
+        for a, b in ((0, 1), (1, 2)):                                                     # linked arms: far kid's trailing hand -> near kid's leading hand
+            A = hands[a]["shR"]; B = hands[b]["sh"]; s = pos[b][2]
+            mid = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 30 * s)
+            d.line([A, mid, B], fill=(30, 30, 40, 255), width=int(26 * s), joint="curve")
+            d.ellipse((mid[0] - 16 * s, mid[1] - 14 * s, mid[0] + 16 * s, mid[1] + 14 * s), fill=(150, 40, 40, 255))   # mittens clasped
+    shapes(img, draw, blur=1.1)
+    for (x, fy, s) in pos:                                                                 # warm rim on the hut side
+        add_layer(img, lambda d, x=x, fy=fy, s=s: d.arc((x - 78 * s, fy - 520 * s, x + 78 * s, fy - 230 * s), 150, 210, fill=(255, 170, 100), width=max(2, int(6 * s))), 0.35, blur=3)
+    if cl > 0.3:                                                                           # Nora's breath on the count
+        ph = (tl * 1.4) % 1.0; x, fy, s = pos[0]
+        glow(img, x - 40 * s - 40 * ph, fy - 560 * s - 30 * ph, 14 + 24 * ph, (190, 200, 225), 0.35 * (1 - ph))
+    if wh > 0.05:                                                                          # motion streaks on the ice as the chain whips
+        def st(d):
+            for k in range(14):
+                y = 900 + k * 50; L = 140 + 40 * k
+                d.line((450 - L * 0.5 + 30 * math.sin(k), y, 450 + L * 0.5, y + 6), fill=(140, 160, 200, 255), width=2)
+        add_layer(img, st, 0.25 * wh, blur=2)
+    x, fy, s = pos[2]                                                                      # Max's trailing left arm hangs back down to me
+    sh = (x - 70 * s, fy - 470 * s); lead = (x - 120 * s, fy - 40 * s)
+    shapes(img, lambda d: d.line([sh, (x - 140 * s, fy - 260 * s), lead], fill=(30, 74, 46, 255), width=int(40 * s), joint="curve"), blur=1.1)
+    return lead
+
+def _pd_crack(img, P, t):
+    cr = eio_(P.get("crack", 0.0))
+    if cr < 0.01: return
+    cx, cy = PD_CRACK
+    rng = np.random.default_rng(7)
+    arms = []
+    for k in range(7):
+        an = -math.pi + k * math.pi / 6 + rng.uniform(-0.2, 0.2); L = rng.uniform(120, 300) * cr
+        pts = [(cx, cy)]; x, y = cx, cy
+        for j in range(5):
+            x += math.cos(an + rng.uniform(-0.4, 0.4)) * L / 5; y += math.sin(an + rng.uniform(-0.4, 0.4)) * L / 5 * 0.45
+            pts.append((x, y))
+        arms.append(pts)
+    add_layer(img, lambda d: [d.line(p, fill=(190, 210, 240), width=3) for p in arms], 0.55, blur=1.2)   # white fracture lines
+    shapes(img, lambda d: [d.line(p, fill=(8, 10, 16, 255), width=2) for p in arms], alpha=0.8)
+    w = 160 * cr
+    def hole(d):
+        d.polygon([(cx - w, cy), (cx - w * 0.5, cy - w * 0.28), (cx + w * 0.3, cy - w * 0.34), (cx + w, cy - w * 0.08), (cx + w * 0.6, cy + w * 0.24),
+                   (cx - w * 0.4, cy + w * 0.3)], fill=(2, 4, 8, 255))
+    shapes(img, hole, blur=1.5)
+    for k in range(3):                                                                    # black water moving in the hole
+        ph = (t * 0.5 + k / 3) % 1.0
+        add_layer(img, lambda d, ph=ph: d.arc((cx - w * 0.7 * ph, cy - w * 0.2 * ph, cx + w * 0.7 * ph, cy + w * 0.2 * ph), 200, 340, fill=(90, 110, 150), width=2), 0.35 * cr * (1 - ph), blur=1)
+    add_layer(img, lambda d: d.arc((cx - w, cy - w * 0.34, cx + w, cy + w * 0.3), 190, 350, fill=(255, 170, 100), width=3), 0.25 * cr, blur=2)   # hut light on the wet lip
+
+def _pd_under(img, P, t):
+    u = eio_(P.get("under", 0.0))
+    if u < 0.01: return
+    fx, fy = 330, 1330
+    def face(d):
+        d.ellipse((fx - 95, fy - 140, fx + 95, fy + 150), fill=(120, 130, 136, 255))
+        for dx in (-38, 38): d.ellipse((fx + dx - 26, fy - 50, fx + dx + 26, fy + 4), fill=(20, 24, 30, 255))
+        d.ellipse((fx - 26, fy + 50, fx + 26, fy + 110), fill=(14, 16, 22, 255))          # mouth open on "five"
+    shapes(img, face, alpha=0.55 * u, blur=7)                                            # blurred: it's under the ice
+    for dx in (-38, 38): glow(img, fx + dx, fy - 24, 9, (210, 230, 255), 0.5 * u)
+    add_layer(img, lambda d: [d.line((fx - 200 + k * 40, fy - 180, fx - 120 + k * 40, fy + 190), fill=(170, 190, 220), width=2) for k in range(10)], 0.10 * u, blur=1.5)   # ice sheen over it
+
+def _pd_me(img, P, t, tl, lead):
+    hd = eio_(P.get("hand", 0.0)); cx, cy = PD_CRACK
+    sw = 6 * math.sin(t * 1.1)
+    gp = 1.0 + 0.04 * math.sin(tl * 9) * hd                                               # the grip pulses
+    rm = (720 + sw - 50 * hd, 1330 + 50 * hd)                                               # my right mitten, pulled down toward the crack
+    def skates(d):
+        for x0, ang in ((250, -0.15), (470, 0.12)):
+            d.polygon([(x0 - 70, CH + 10), (x0 - 40, 1520), (x0 + 50, 1510), (x0 + 80, CH + 10)], fill=(214, 210, 204, 255))
+            d.line((x0 - 46, 1508, x0 + 52, 1498), fill=(190, 196, 210, 255), width=5)
+    shapes(img, skates, blur=1.2)
+    def arms(d):
+        lx, ly = lead
+        for k in range(6):                                                                  # r1b: tapered sleeve (near end fat), not a tube
+            u0, u1 = k / 6, (k + 1) / 6; P0 = (-20 + (lx + 10) * u0, CH + 60 + (ly + 30 - CH - 60) * u0 - 60 * math.sin(math.pi * u0))
+            P1 = (-20 + (lx + 10) * u1, CH + 60 + (ly + 30 - CH - 60) * u1 - 60 * math.sin(math.pi * u1))
+            d.line((P0, P1), fill=(16, 18, 36, 255), width=int(150 - 80 * u0)); d.line((P0, P1), fill=(46, 50, 96, 255), width=int(136 - 80 * u0))
+        d.rounded_rectangle((lx - 40, ly - 10, lx + 40, ly + 62), 30, fill=(160, 40, 50, 255))          # my red mitten in Max's
+        d.line((960, CH - 40, 860, 1440, rm[0] + 20, rm[1] + 10), fill=(16, 18, 36, 255), width=118, joint="curve")
+        d.line((960, CH - 40, 860, 1440, rm[0] + 20, rm[1] + 10), fill=(46, 50, 96, 255), width=104, joint="curve")
+        d.rounded_rectangle((rm[0] - 48, rm[1] - 40, rm[0] + 48, rm[1] + 44), 32, fill=(160, 40, 50, 255))   # my other red mitten
+    shapes(img, arms, blur=1.4)
+    add_layer(img, lambda d: d.line((170, 1380, lead[0] - 10, lead[1] + 20), fill=(255, 170, 100), width=6), 0.25, blur=4)
+    if hd > 0.02:
+        grey, dk = (122, 126, 128, 255), (20, 22, 28, 255)
+        top = (rm[0] + 10, rm[1] + 34)
+        base = (cx + 10, cy + 10)
+        el = (base[0] + 50, base[1] - 40 - 30 * hd)
+        hx, hy = base[0] + (top[0] - base[0]) * hd, base[1] + (top[1] - base[1]) * hd
+        def arm(d):
+            d.line([base, el, (hx, hy)], fill=dk, width=70, joint="curve"); d.line([base, el, (hx, hy)], fill=grey, width=58, joint="curve")
+            for f in (0.35, 0.6): d.line((base[0] + (el[0] - base[0]) * f * 2 - 14, base[1] + (el[1] - base[1]) * f * 2, base[0] + (el[0] - base[0]) * f * 2 + 14, base[1] + (el[1] - base[1]) * f * 2 + 6), fill=(80, 84, 88, 255), width=3)   # tendons
+            if hd > 0.5:                                                                    # r1b: palm cups the mitten's underside, four long fingers wrap OVER it
+                k = min(1.0, (hd - 0.5) * 2.5)
+                d.ellipse((rm[0] - 62, rm[1] - 6, rm[0] + 30, rm[1] + 64), fill=dk); d.ellipse((rm[0] - 56, rm[1], rm[0] + 24, rm[1] + 58), fill=grey)
+                for j in range(4):
+                    p0 = (rm[0] - 44 + 16 * j, rm[1] + 14 - 4 * j)
+                    p1 = (rm[0] - 50 + 26 * j, rm[1] - 46 * gp - 8 * (j in (1, 2)))
+                    p2 = (rm[0] - 50 + 26 * j + (60 - 8 * j) * k, rm[1] - 40 * gp + 34 * k)
+                    d.line([p0, p1, p2], fill=dk, width=24, joint="curve"); d.line([p0, p1, p2], fill=grey, width=17, joint="curve")
+                    d.line((p1[0] - 7, p1[1] + 2, p1[0] + 7, p1[1] + 2), fill=(80, 84, 88, 255), width=2)          # knuckle crease
+                    d.ellipse((p2[0] - 8, p2[1] - 6, p2[0] + 8, p2[1] + 10), fill=(40, 38, 36, 255))             # long dark nails
+                th = [(rm[0] - 50, rm[1] + 40), (rm[0] - 74, rm[1] + 6), (rm[0] - 62, rm[1] - 26)]                 # thumb up the near side
+                d.line(th, fill=dk, width=26, joint="curve"); d.line(th, fill=grey, width=19, joint="curve")
+        shapes(img, arm, alpha=min(1.0, 1.5 * hd), blur=1.1)
+        add_layer(img, lambda d: d.line([el, (hx, hy)], fill=(255, 170, 110), width=4), 0.3 * hd, blur=3)
+        ph = (tl * 0.9) % 1.0                                                               # water drips off the wrist
+        glow(img, el[0] + 4, el[1] + 30 + 70 * ph, 5, (190, 210, 240), 0.6 * hd * (1 - ph))
+
+def sc_pond(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    C = _pd_static(); img = C["o"].copy()
+    _pd_hut(img, t, P.get("hut", 1.0))
+    _pd_under(img, P, t)
+    lead = _pd_chain(img, P, t, tl)
+    _pd_crack(img, P, t)
+    _pd_me(img, P, t, tl, lead)
+    particles(img, t, "snow", 60, (0, 0, CW, CH), seed=100, col=(205, 215, 245), s=0.42)
+    fog(img, t, 0.045, col=(100, 112, 160), speed=7)
+    img *= C["v"]
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.18, 0.05, -0.10], np.float32) * w)
+    return img
+
+SCENES["pond"] = sc_pond

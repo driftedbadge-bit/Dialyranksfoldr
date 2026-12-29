@@ -3329,3 +3329,31 @@ LIGHTSDOWN = dict(
              p=dict(_RL, blow=1, hand=1, peek=1, grip=1, look=0.6), hold=0.4),
     ])
 STORIES.append(LIGHTSDOWN)   # added 2026-12-29 03:29 (prepped: scene + story + stills r1); render after Fire Pit posts (05:29+) for the 11:30 slot
+
+# ------------------------------------------------------------------ Reel 100 Whip, Part 1 (2026-12-29 07:29 run; fresh Part 1 for the ~14:30 slot)
+# Big sister Nora's crack-the-whip count on a frozen pond in the woods (warming-hut lights). I'm always four, always last. Tonight I
+# don't fly off: a bare grey hand from a crack in the ice holds my mitten, and the recount gets a "five" from under my skates.
+# Shape = top 3 (a trusted family member VISIBLE and IN MOTION running a private ritual; the thing joins the ritual). No voice mimic.
+_PD = dict(hut=1.0)
+WHIP = dict(
+    slug="100-whip", part=1, style="noir", title="Whip", series="WHIP, PART 1", amb="rink", amb_map=True, end=3.0,
+    choice=(("LOOK BACK", "look"), ("SKATE FASTER", "skate")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment look back, or skate faster. Follow for Part 2.",
+    shots=[
+        dict(scene="pond", hook="Don't look back. Your sister's way up front, but a hand grabbed yours.", card="I'M LAST. SOMETHING HELD ON.",
+             card_y=1060, cam=[1.32, 1.40, 0.62, 0.70], p=dict(_PD, hand=1, crack=1)),
+        dict(scene="pond", text="Every winter, Nora leads our chain. I'm always last.", cam=[1.02, 1.10, 0.5, 0.42],
+             sfx=["snow_swish"], p=dict(_PD, warm=1)),
+        dict(scene="pond", say="Count off!", voice="sister", cam=[2.2, 2.35, 0.78, 0.40], p=dict(_PD, look=[0.0, 1.0], call=[0.0, 1.0], warm=1)),
+        dict(scene="pond", text="She yells whip... I fly off.", cam=[1.1, 1.25, 0.5, 0.55], fx=["shake"], sfx=["whoosh"],
+             p=dict(_PD, whip=[0.0, 1.0])),
+        dict(scene="pond", text="Tonight, I didn't fly.", cam=[1.45, 1.6, 0.62, 0.80], sfx=["ice_crack"], p=dict(_PD, whip=1, crack=[0.0, 0.6])),
+        dict(scene="pond", text="A grey hand had mine... from the ice.", cam=[2.0, 2.15, 0.70, 0.86], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_PD, whip=1, crack=1, hand=[0.0, 1.0])),
+        dict(scene="pond", text="Nora counted again... one, two, three, four.", cam=[2.0, 2.1, 0.78, 0.40], sfx=["ice_thump1"],
+             p=dict(_PD, whip=1, crack=1, hand=1, look=[0.0, 1.0], call=1)),
+        dict(scene="pond", say="Five.", voice="monster", cam=[1.8, 1.95, 0.40, 0.84], fx=["red"], p=dict(_PD, whip=1, crack=1, hand=1, look=1, under=[0.0, 1.0])),
+        dict(scene="pond", text="Look back... or skate faster?", cam=[1.32, 1.38, 0.62, 0.70], fx=["red"],
+             p=dict(_PD, hand=1, crack=1, under=1, look=1), hold=0.4),
+    ])
+STORIES.append(WHIP)   # added 2026-12-29 07:29 (prepped: pond scene + story + stills r1); render after Marco P3 posts (08:29+) for the ~14:30 slot

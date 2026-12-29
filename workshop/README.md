@@ -1578,3 +1578,12 @@ voice.py `grandpa_mimic` = the grandpa blend slowed, thinned (HP 170) + the mimi
 ## hookvariety dont-away places (2026-12-29 00:29 run)
 `dont-away` now also matches "out front / out back / downstairs / next door / in the car" after "'s / is", so hooks like
 "Don't open your cellar. Dad's out front, but..." are counted in the best-hold formula instead of falling into dont-other.
+
+## pond scene (2026-12-29 07:29 run, Reel 100 Whip)
+`pond` = crack-the-whip on a frozen pond in the woods, POV from the last skater. ONE source: the warming hut's string bulbs + window (left bg),
+warm streak across the ice toward camera. Chain on a DIAGONAL (far = small, upper right) so each skater reads; a cluster at similar depths did not.
+Params whip, look, call (Nora), crack, hand, under, hut, warm. `_pd_kid` = reusable kid-from-behind skater (scale s, alternating push stride,
+trailing scarf, optional braid, head turn + mouth). Hand-grip lesson (same as the lanes fingers): a grey "hand" drawn as a blob on a mitten reads as a
+glove; a palm that CUPS the object's underside + four long fingers that arc OVER the top and come down the far side (knuckle crease + dark nails)
++ a thumb up the near side reads as a hand holding on. Don't draw a dark "lip" rectangle over an arm's root: the hole itself hides the root.
+Sleeves from the frame edge: taper (fat near camera, thin at the wrist), never a constant-width tube. SCENE_AMB pond -> rink.
