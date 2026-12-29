@@ -335,3 +335,6 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 
 ### 2026-12-29 20:45 UTC re-plan
 1. Feet Up P1 (#102, rendered): 23:29. 2. High Five P1 (#103, BUILT: escalator scene, hook 85.6 dont-away, vote HIGH FIVE / RUN DOWN): render 21:29-23:29 -> 02:29 Dec 30. 3. Marco P5 from P4's vote ~08:29 Dec 30. First Foot P1 (#79): render Dec 30, post Dec 31 evening US.
+
+### 2026-12-29 22:40 UTC re-plan
+1. Feet Up P1 (#102, rendered): 23:29. 2. High Five P1 (#103, rendered): ~02:29 Dec 30. 3. Chair Count P1 (#104, BUILT: skilift scene + amb, hook 84.2 dont-away, vote COUNT BACK / STAY QUIET): render at the 23:29 run after Feet Up posts -> ~05:29 Dec 30. 4. Marco P5 from P4's vote ~08:29 Dec 30 (serial is flattening: P3 127 / P4 126 v; consider making P5 the season cliffhanger). First Foot P1 (#79): render Dec 30, post Dec 31 evening US.

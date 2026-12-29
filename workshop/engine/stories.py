@@ -3468,3 +3468,33 @@ HIGHFIVE = dict(
              p=dict(_ESC, lights=0, down=0.68, hand=1, stretch=0.6, momlook=0.7, mitt=0.3), hold=0.4),
     ])
 STORIES.append(HIGHFIVE)   # added 2026-12-29 20:29 (escalator scene + story; stills r1); render after Feet Up posts (23:29) for the ~02:30 slot
+
+# ------------------------------------------------------------------ Chair Count Part 1 (2026-12-29 22:29 run): fresh Part 1 for the ~05:30 slot.
+# plan.md Tue slate (1) "Dad's ski-lift chair count at night", shaped by holds.csv 12-29: trusted person AWAY but VISIBLE (dont-away
+# holds best), parent's own ritual, the copy SEEN in frame 1. Dad rides the chair ahead, turned around, and we count the towers out
+# loud; on the last chair up, Dad's voice counts from the empty chair behind me while Dad's mouth is shut. New scene `skilift` (the
+# night-ski floodlight = the one source; towers slide past on a 4 s clock) + amb `skilift` (wind, rope hum, sheave rattle on the
+# tower clock). Vote COUNT BACK / STAY QUIET.
+_SLP = dict(copy=1, turn=1)
+CHAIRCOUNT = dict(
+    slug="104-chair-count", part=1, style="noir", title="Chair Count", series="CHAIR COUNT, PART 1", amb="skilift", amb_map=True, end=3.0,
+    choice=(("COUNT BACK", "count"), ("STAY QUIET", "quiet")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment count back, or stay quiet. Follow for Part 2.",
+    shots=[
+        dict(scene="skilift", hook="Don't count back. Dad's on the chair ahead, but he's counting behind you.", card="DAD'S AHEAD. WHO'S BEHIND ME?",
+             card_y=330, cam=[1.26, 1.32, 0.42, 0.64], p=dict(_SLP, cmouth=1, stare=1, meturn=1)),
+        dict(scene="skilift", say="Tower one!", voice="dad", cam=[1.5, 1.6, 0.66, 0.50], p=dict(warm=1, copy=0, turn=1, wave=1, count=1, num=1)),
+        dict(scene="skilift", text="Every run, Dad takes the chair ahead. We count out loud.", cam=[1.15, 1.25, 0.55, 0.55],
+             p=dict(warm=1, copy=0, turn=[0.3, 1.0], wave=[0.0, 1.0], count=1, num=4)),
+        dict(scene="skilift", text="Tonight we got the last chair. Nobody behind us.", cam=[1.25, 1.35, 0.32, 0.72], sfx=["click"],
+             p=dict(copy=0, turn=1, lights=[1.0, 0.0], num=6)),
+        dict(scene="skilift", text="At tower seven... Dad's voice counted from behind me.", cam=[1.45, 1.6, 0.36, 0.70], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(copy=[0.0, 1.0], cmouth=1, turn=1, meturn=[0.0, 1.0], num=7)),
+        dict(scene="skilift", text="Dad was ahead... mouth shut, staring past me.", cam=[1.9, 2.0, 0.70, 0.46], p=dict(_SLP, stare=[0.0, 1.0], num=7)),
+        dict(scene="skilift", text="It had his orange jacket. His goggles.", cam=[1.05, 1.12, 0.5, 0.45], p=dict(view="close", cmouth=0.2)),
+        dict(scene="skilift", text="Now it says each number... before Dad does.", cam=[1.5, 1.7, 0.5, 0.74], sfx=["creak"],
+             p=dict(view="close", lean=[0.0, 1.0], cmouth=[0.2, 1.0])),
+        dict(scene="skilift", text="Count back... or stay quiet?", cam=[1.26, 1.30, 0.42, 0.64], fx=["red"],
+             p=dict(_SLP, cmouth=1, stare=1, meturn=1, lean=0.7, num=8), hold=0.4),
+    ])
+STORIES.append(CHAIRCOUNT)   # added 2026-12-29 22:29 (skilift scene + story; stills r1); render after Feet Up posts (23:29) for the ~05:30 slot

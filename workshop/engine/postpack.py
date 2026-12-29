@@ -71,6 +71,10 @@ def part_ok(line, slug):
     return named[0] == k
 
 
+# 12-29 22:29: one pattern for first-comment drafts in score.md (both readers used to differ); a trailing note such as
+# "(ig-human 81.8 PASS)" after the closing quote no longer hides the draft (it printed MISSING + a false BRANCH MISMATCH).
+SCORE_FC = r'[Ff]irst comment[^"\n]*?:?\s*"(.+?)"\s*(?:\([^)\n]*\)\s*)?(?:\n|$)'
+
 def main(slug):
     slug = resolve(slug)
     ok = True
@@ -115,7 +119,7 @@ def main(slug):
         if os.path.exists(sp):
             txt = open(sp, encoding="utf-8").read()
             if not fc:
-                m = re.findall(r'[Ff]irst comment[^"\n]*?:?\s*"(.+?)"\s*(?:\n|$)', txt, re.S)
+                m = re.findall(SCORE_FC, txt, re.S)
                 if m:
                     fc = re.sub(r"\s*\n\s*", " ", m[-1]).strip()
                     print("FIRST COMMENT from", os.path.relpath(sp, WS))
@@ -132,7 +136,7 @@ def main(slug):
     if os.path.exists(sp2):
         txt2 = open(sp2, encoding="utf-8").read()
         for x in sorted([(y.start(), "fc", re.sub(r"\s*\n\s*", " ", y.group(1)).strip())
-                         for y in re.finditer(r'[Ff]irst comment[^"\n]*?:?\s*"(.+?)"\s*(?:\n|$)', txt2, re.S)]
+                         for y in re.finditer(SCORE_FC, txt2, re.S)]
                         + [(y.start(), "title", y.group(1)) for y in re.finditer(r'YouTube title:?\s*"(.+?#shorts)"', txt2)]):
             events.append(x[1:])
     if caption:
@@ -147,7 +151,11 @@ def main(slug):
                 fc = events[i][1]
                 tis = [j for j, (k, v) in enumerate(events) if k == "title"]
                 if tis:
-                    title = events[min(tis, key=lambda j: (abs(j - i), j > i))][1]
+                    # 12-29 22:29: a title re-written LATER for the same branch (no other first comment in between) wins:
+                    # High Five's 21:29 fix "...coming down" lost to the older 76-char "...riding down" title that sat closer.
+                    nxt_fc = min([j for j, (k, v) in enumerate(events) if k == "fc" and j > i] + [len(events)])
+                    later = [j for j in tis if i < j < nxt_fc]
+                    title = events[later[-1] if later else min(tis, key=lambda j: (abs(j - i), j > i))][1]
             elif fc:
                 print("BRANCH MISMATCH: no first-comment draft names both caption options", opts); ok = False
     # 2026-12-25 21:29: branch check. Still On? P5 was rendered on one vote branch, then the votes came in for the other and
@@ -195,6 +203,12 @@ def main(slug):
             norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("#shorts", "")).split()
             a, b = norm(hk), norm(title)
             same = min(sum(1 for w in b if w in a) / max(1, len(b)), sum(1 for w in a if w in b) / max(1, len(a)))
+            if len(hk.rstrip(".")) + len(" #shorts") > 70:
+                # 12-29 22:29: the hook can't fit the 70-char title, so a trimmed title is expected: it passes when nearly
+                # every title word is the hook's (High Five's "Mom's at work, but she's coming down" was a false NOT READY).
+                inb = sum(1 for w in b if w in a or w.replace("s", "") in [x.replace("s", "") for x in a]) / max(1, len(b))
+                if inb >= 0.85: same = 1.0
+                else: same = min(same, inb)
             if same < 0.95:
                 sug = hk.rstrip(".") + " #shorts"
                 print("TITLE != RENDERED HOOK (%.0f%% words match): hook says %r" % (same * 100, hk))

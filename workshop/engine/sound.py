@@ -672,6 +672,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             at = rng.uniform(5.0, 9.0); tt = np.arange(int(1.6 * SR)) / SR
             addo(_bq(rng.standard_normal(len(tt)), "bandpass", [150, 800]) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 14 * tt))) * np.sin(np.pi * tt / 1.6), at, 0.020)
             o[:] = _bq(o, "lowpass", 2400)
+        elif kind == "skilift":  # (2026-12-29 22:29, Reel 104 Chair Count) riding a chairlift up a floodlit night-ski slope (scene
+            # `skilift`): open mountain wind in slow gusts (lowpass 300 Hz body + a 400-1400 Hz whistle band on the gusts, nothing above
+            # ~1.6 kHz so it never turns to hiss), the haul rope's hum (90/180/270 Hz harmonics, phones play 180+), and the sheave
+            # rattle each time a tower passes MY chair, on the picture's clock (noir.SL_T = 4 s, first at t = 1.0): the grip running
+            # over the wheels = 6 dull metallic knocks 0.09 s apart (band 250-1800 Hz) + one CC0 creak of the chair swinging after.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t + 1.4 * np.sin(2 * np.pi * 0.019 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 300) * 0.8 + _bq(rng.standard_normal(n), "bandpass", [400, 1400]) * 0.22 * gust ** 2) * (0.4 + 0.6 * gust) * 0.16
+            o += (np.sin(2 * np.pi * 90 * t) * 0.5 + np.sin(2 * np.pi * 180 * t) + 0.5 * np.sin(2 * np.pi * 270 * t)) * 0.004 * (0.9 + 0.1 * np.sin(2 * np.pi * 0.4 * t))
+            k = 0
+            while 1.0 + k * 4.0 < total:
+                t0 = 1.0 + k * 4.0 - 0.27
+                for j in range(6):
+                    tt, e = env(0.06, 0.001, 60)
+                    knock = _bq(rng.standard_normal(len(tt)), "bandpass", [250, 1800]) * e + np.sin(2 * np.pi * (420 + 30 * j) * tt) * e * 0.6
+                    addo(knock, t0 + j * 0.09, 0.05 * (1.0 - 0.08 * abs(j - 2.5)))
+                cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
+                if cr is not None: addo(_bq(_pitch(cr, -4)[:int(0.6 * SR)], "bandpass", [180, 1400]), t0 + 0.75, 0.03)
+                k += 1
+            o[:] = _bq(o, "lowpass", 2600)
         elif kind == "elevator":  # (2026-12-26 06:29, Reel 81 Thirteen) inside a moving apartment elevator: motor/cable hum (60 Hz + 120 Hz
             # harmonics, slow wobble), the car's low rumble (< 140 Hz noise), a faint fluorescent buzz (band 180-500 Hz, NOT the 8-12 kHz
             # ballast whine: that reads as hiss on phones), cable whir band 300-900 Hz, and a CC0 creak of the car on its rails now and then.

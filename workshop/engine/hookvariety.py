@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 FORMULAS = [
     ("dont-asleep-but", re.compile(r"^don'?t .+?\. .+?(?:'s| is) asleep(?: [^,.]{1,24})?, but ", re.I)),
-    ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:way |still |all the way )?(?:at work|away|outside|out front|out back|up front|at the front|across the \w+|upstairs|downstairs|next door|in the car|not back|on a plane)", re.I)),
+    ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:way |still |all the way )?(?:at work|away|outside|out front|out back|up front|at the front|across the \w+|upstairs|downstairs|next door|in the car|not back|on a plane|(?:up |on the \w+ |in the \w+ )?ahead)", re.I)),
     # 2026-12-29 06:29: "+ up front / at the front / across the <place>" and an optional "way/still" (a skater chain's leader,
     # a parent across the rink/lot was falling through to dont-other).
     ("dont-other", re.compile(r"^don'?t ", re.I)),

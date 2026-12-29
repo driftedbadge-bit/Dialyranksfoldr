@@ -17064,3 +17064,233 @@ def sc_escalator(P, t):
     return img
 
 SCENES["escalator"] = sc_escalator
+
+# ------------------------------------------------------------------ skilift (2026-12-29 22:29 run, Reel 104 "Chair Count")
+# Night skiing, the last chairlift ride up, seen from the side and a little below: the haul rope runs diagonally from lower-left
+# (behind / downhill) to upper-right (ahead / uphill) with three chairs on it. Dad (orange jacket, goggles on his beanie) rides the
+# chair AHEAD (upper right), turned around in his seat to count the towers with me; I ride the middle chair (red hat); the chair
+# BEHIND (lower left) should be empty. The impossibility, seen in frame 1: a too-tall thing in Dad's orange jacket and goggles sits
+# in it, grey face, long grey fingers curled over the safety bar, mouth open, counting. ONE motivated source: the night-ski
+# floodlight on its pole at the upper left, beaming down-right through the snow (a hazy cone), so the riders' faces, which look
+# back toward it, are lit, and the copy's face is lit too. Something alive: lift towers slide past backward along the rope on a
+# 4 s clock (towers pass MY chair at t = 1.0 + 4k: sound amb `skilift` puts the sheave rattle there), chairs sway, snow in the beam,
+# breath puffs on the counts. Depth: far ridge with pines (slow parallax), towers (rope speed), foreground pine boughs (fast).
+# Params: warm 0..1 (memory: dusk grade, slope lights on, no copy), copy 0..1 (the thing in the back chair), lean 0..1 (it leans
+# toward my chair), cmouth 0..1 (its mouth open), turn 0..1 (Dad turned around toward me), wave 0..1 (Dad's pole up), count 0..1
+# (Dad's mouth open), stare 0..1 (Dad's eyes wide, fixed past me), meturn 0..1 (I look back at the chair behind), lights 0..1
+# (the trail lights along the slope, switching off nearest-first), num (the tower plate number for the tower nearest my chair),
+# view "close" = tight on the back chair (the copy's face + fingers on the bar).
+SL_X = (640, 415, 190)                                       # grip x of Dad's chair, mine, the back chair
+SL_T = 4.0                                                   # tower clock: a tower passes my chair at t = 1.0 + 4k
+_SL = {}
+
+def _sl_cy(x): return 1450 - 1.03 * (x + 50)                 # haul rope height at x
+
+def _sl_static():
+    if "o" in _SL: return _SL
+    o = canvas((4, 6, 16), (16, 22, 40))
+    def far(d):
+        pts = [(0, 760)]
+        for k in range(19): x = k * 50; pts.append((x, 560 - 0.32 * x + 26 * math.sin(k * 1.7)))
+        pts += [(CW, 300), (CW, CH), (0, CH)]
+        d.polygon(pts, fill=(14, 18, 30, 255))                                                              # far ridge
+    shapes(o, far, blur=2.0)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _SL["v"] = np.clip(1.24 - (((xx - 420) / 760) ** 2 + ((yy - 900) / 1080) ** 2), 0.26, 1)[..., None]
+    _SL["o"] = o
+    return _SL
+
+def _sl_world(img, P, t, warm, lights):
+    """Pines on the ridge (slow parallax), the snow slope below the rope (lower right), trail lights, towers on the rope clock."""
+    def pines(d):
+        off = (t * 18) % 70
+        for k in range(-1, 16):
+            x = k * 70 - off + 35; base = 560 - 0.32 * x + 10
+            h = 70 + 30 * math.sin(k * 2.3) ** 2
+            d.polygon([(x - 20, base), (x, base - h), (x + 20, base)], fill=(8, 11, 18, 255))
+    shapes(img, pines, blur=1.4)
+    def slope(d):
+        d.polygon([(CW, _sl_cy(CW) + 470), (-60, _sl_cy(-60) + 470), (-60, CH + 40), (CW, CH + 40)], fill=(54, 62, 84, 255))
+        off = (t * 225) % 140                                                                                # grooming corduroy streaks
+        for k in range(-2, 16):
+            x = k * 140 - off * 1.0; y = _sl_cy(x) + 520
+            d.line((x, y, x + 120, y - 124), fill=(48, 56, 76, 255), width=6)
+    shapes(img, slope, blur=1.6)
+    for k in range(6):                                                                                       # trail lights along the run edge
+        x = 880 - k * 150 + ((t * 30) % 150); y = _sl_cy(x) + 560
+        on = 1.0 if warm > 0.5 else float(np.clip(lights * 6 - (5 - k), 0, 1))                             # nearest (low) ones go first
+        shapes(img, lambda d, x=x, y=y: d.rectangle((x - 4, y - 70, x + 4, y), fill=(20, 22, 30, 255)), blur=0.8)
+        glow(img, x, y - 72, 10, (255, 196, 120), 1.2 * on); glow(img, x, y - 30, 120, (255, 170, 90), 0.10 * on, sy=0.5)
+    ph = (t - 1.0) / SL_T
+    base = math.floor(ph)
+    for j in range(-1, 3):                                                                                   # towers slide back along the rope
+        x = SL_X[1] - (ph - base - j) * 900 + 0.0
+        if x < -160 or x > CW + 160: continue
+        top = _sl_cy(x) - 30; bot = _sl_cy(x) + 560
+        num = int(P.get("num", 7)) + (base + j) - (base if ph - base < 0.5 else base + 1)
+        def tower(d, x=x, top=top, bot=bot):
+            d.polygon([(x - 16, top + 40), (x + 16, top + 40), (x + 26, bot), (x - 26, bot)], fill=(26, 28, 34, 255))   # steel pole
+            d.rectangle((x - 70, top, x + 70, top + 22), fill=(30, 32, 38, 255))                                     # crossarm
+            for sx in range(-60, 61, 30): d.ellipse((sx + x - 11, top + 14, sx + x + 11, top + 36), fill=(46, 48, 56, 255))   # sheave wheels
+            d.rectangle((x - 30, top + 110, x + 30, top + 176), fill=(214, 210, 196, 255))                            # number plate
+        shapes(img, tower, blur=1.0)
+        add_layer(img, lambda d, x=x, top=top, bot=bot: d.line((x - 18, top + 44, x - 27, bot), fill=(255, 220, 170), width=4), 0.30, blur=2)   # lit edge
+        def plate(d, x=x, top=top, num=num):
+            try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 46)
+            except Exception: f = None
+            s = str(max(1, num)); w = d.textlength(s, font=f) if f else 20
+            d.text((x - w / 2, top + 116), s, font=f, fill=(12, 12, 14, 255))
+        shapes(img, plate, blur=0.4)
+
+def _sl_rider(d, hx, sy, s, jacket, P, who, tl):
+    """A seated rider facing uphill (right). hx = grip x, sy = seat y, s = scale. who: dad | me | copy."""
+    hip = (hx - 18 * s, sy - 14 * s)
+    tall = 1.0; lean = 0.0
+    if who == "copy": tall = 1.0 + 0.32 * eio_(P.get("copy", 0.0)); lean = eio_(P.get("lean", 0.0))
+    sh = (hip[0] + 6 * s + 34 * s * lean, hip[1] - 82 * s * tall)                                           # shoulders
+    d.line((hip[0], hip[1], hip[0] + 62 * s, hip[1] + 2 * s), fill=(30, 34, 46, 255), width=int(26 * s))      # thigh (dark ski pants)
+    d.line((hip[0] + 62 * s, hip[1] + 2 * s, hip[0] + 74 * s, hip[1] + 86 * s), fill=(30, 34, 46, 255), width=int(22 * s))   # shin
+    d.rounded_rectangle((hip[0] + 56 * s, hip[1] + 78 * s, hip[0] + 100 * s, hip[1] + 104 * s), 8, fill=(20, 20, 26, 255))  # boot
+    d.line((hip[0] - 20 * s, hip[1] + 104 * s, hip[0] + 190 * s, hip[1] + 92 * s), fill=(150, 40, 36, 255) if who != "copy" else (110, 30, 28, 255), width=int(9 * s))   # ski
+    d.polygon([(hip[0] - 22 * s, hip[1] + 10 * s), (hip[0] + 28 * s, hip[1] + 12 * s), (sh[0] + 30 * s, sh[1] + 10 * s), (sh[0] - 30 * s, sh[1] - 4 * s)], fill=jacket)   # torso
+    d.ellipse((sh[0] - 34 * s, sh[1] - 18 * s, sh[0] + 34 * s, sh[1] + 30 * s), fill=jacket)                 # shoulders round
+    return sh
+
+def _sl_head(d, cx, cy, r, skin, look, hat, goggles=False, mouth=0.0, eyes=(30, 22, 20, 255), wide=0.0):
+    """Head turned `look` (-1 = face toward the back / left, 0 = profile uphill... we only need back-looking faces)."""
+    d.ellipse((cx - r, cy - r * 1.1, cx + r, cy + r), fill=skin)
+    fx = cx - r * 0.45 * look                                                                               # face centre shifts toward the left
+    er = r * (0.13 + 0.07 * wide)
+    for ex in (fx - r * 0.32, fx + r * 0.22):
+        d.ellipse((ex - er, cy - r * 0.18 - er, ex + er, cy - r * 0.18 + er), fill=eyes)
+    mo = r * (0.08 + 0.42 * mouth)
+    d.ellipse((fx - r * 0.24, cy + r * 0.38, fx + r * 0.18, cy + r * 0.38 + mo), fill=(40, 16, 16, 255))
+    d.chord((cx - r * 1.04, cy - r * 1.28, cx + r * 1.04, cy + r * 0.10), 180, 360, fill=hat)                # beanie
+    if goggles:
+        d.rounded_rectangle((cx - r * 0.9, cy - r * 0.78, cx + r * 0.6, cy - r * 0.42), 10, fill=(30, 120, 160, 255))   # goggles on the beanie
+        d.rectangle((cx - r * 1.0, cy - r * 0.64, cx + r * 0.9, cy - r * 0.56), fill=(20, 20, 24, 255))
+    return fx
+
+def _sl_chair(d, hx, cy, sy, s):
+    """Grip on the rope at (hx, cy); seat at sy. Back of the chair on the left (riders face uphill = right)."""
+    st = (40, 42, 50, 255)
+    d.line((hx, cy, hx, sy - 120 * s), fill=st, width=int(9 * s))                                           # hanger
+    d.line((hx, sy - 120 * s, hx - 50 * s, sy - 100 * s, hx - 50 * s, sy), fill=st, width=int(9 * s), joint="curve")   # to the backrest
+    d.rectangle((hx - 58 * s, sy - 96 * s, hx - 44 * s, sy), fill=(34, 36, 44, 255))                          # backrest
+    d.rectangle((hx - 58 * s, sy - 6 * s, hx + 44 * s, sy + 8 * s), fill=(34, 36, 44, 255))                   # seat
+    d.ellipse((hx - 14, cy - 12, hx + 14, cy + 12), fill=(52, 54, 62, 255))                                  # grip on the rope
+
+def _sl_bar(d, hx, sy, s):
+    st = (52, 54, 64, 255)
+    d.line((hx, sy - 112 * s, hx + 86 * s, sy - 92 * s, hx + 86 * s, sy + 96 * s), fill=st, width=int(8 * s), joint="curve")   # safety bar
+    d.line((hx + 40 * s, sy + 96 * s, hx + 120 * s, sy + 96 * s), fill=st, width=int(8 * s))                  # footrest
+
+def _sl_fingers(d, x, y, s, col, grow=1.0):
+    """Long grey fingers curled over the safety bar from behind (tapered, jointed, dark nails)."""
+    for k in range(4):
+        fx = x + k * 13 * s; L = (36 + 10 * (k in (1, 2))) * s * grow
+        pts = [(fx - 30 * s, y - 6 * s), (fx - 6 * s, y - 14 * s), (fx + 8 * s, y - 2 * s), (fx + 10 * s, y + L * 0.5), (fx + 4 * s, y + L)]
+        _pw_taper(d, pts, 11 * s, 6 * s, col)
+        d.ellipse((pts[-1][0] - 4 * s, pts[-1][1] - 2 * s, pts[-1][0] + 4 * s, pts[-1][1] + 6 * s), fill=(54, 50, 50, 255))
+        for (px, py) in pts[1:3]: d.ellipse((px - 6 * s, py - 6 * s, px + 6 * s, py + 6 * s), fill=(160, 162, 160, 255))   # knuckles
+
+def _sl_riders(img, P, t, tl, warm):
+    ORANGE = (214, 96, 30, 255)
+    cp = eio_(P.get("copy", 0.0)) * (1 - warm)
+    sway = [3.0 * math.sin(t * 1.1 + k * 1.3) for k in range(3)]
+    for k, (hx, s, who) in enumerate(zip(SL_X, (1.0, 0.80, 1.18), ("dad", "me", "copy"))):
+        cy = _sl_cy(hx); sy = cy + 230 * s + sway[k]
+        shapes(img, lambda d, hx=hx, cy=cy, sy=sy, s=s: _sl_chair(d, hx, cy, sy, s), blur=1.0)
+        if who == "copy" and cp < 0.01:
+            shapes(img, lambda d, hx=hx, sy=sy, s=s: _sl_bar(d, hx, sy, s), blur=1.0); continue
+        def body(d, hx=hx, sy=sy, s=s, who=who):
+            jacket = ORANGE if who != "me" else (40, 70, 120, 255)
+            sh = _sl_rider(d, hx, sy, s, jacket, P, who, tl)
+            if who == "dad":
+                tn = eio_(P.get("turn", 1.0)); wv = eio_(P.get("wave", 0.0)) * (0.8 + 0.2 * math.sin(tl * 7))
+                d.line((sh[0], sh[1] + 10, sh[0] - 40 - 30 * wv, sh[1] - 20 - 120 * wv), fill=ORANGE, width=22)   # arm up
+                d.line((sh[0] - 40 - 30 * wv, sh[1] - 20 - 120 * wv, sh[0] - 90 - 20 * wv, sh[1] - 60 - 210 * wv), fill=(160, 160, 170, 255), width=5)  # pole
+                _sl_head(d, sh[0] + 2, sh[1] - 48, 34, (196, 150, 124, 255), tn, (30, 30, 36, 255), goggles=True,
+                         mouth=eio_(P.get("count", 0.0)) * (0.6 + 0.4 * abs(math.sin(tl * 5))), wide=eio_(P.get("stare", 0.0)))
+                d.ellipse((sh[0] - 22, sh[1] - 28, sh[0] + 18, sh[1] - 6), fill=(110, 78, 60, 255))             # short beard
+            elif who == "me":
+                mt = eio_(P.get("meturn", 0.0))
+                _sl_head(d, sh[0] + 2, sh[1] - 40, 28, (206, 162, 136, 255), 0.4 + 0.6 * mt, (200, 30, 36, 255), wide=mt)
+                d.ellipse((sh[0] - 8, sh[1] - 92, sh[0] + 12, sh[1] - 72), fill=(230, 226, 220, 255))           # pompom
+            else:
+                g = (148, 150, 148, 255)
+                d.line((sh[0], sh[1] + 6, sh[0] + 26 * s, sh[1] - 70 * s * (P.get("lean", 0) > 0.5)), fill=g, width=int(16 * s))   # long neck
+                fx = _sl_head(d, sh[0] + 6, sh[1] - 66 * s, 36 * s, g, -0.2, (30, 30, 36, 255), goggles=True,
+                              mouth=eio_(P.get("cmouth", 0.0)) * (0.7 + 0.3 * abs(math.sin(tl * 4.3))), eyes=(10, 10, 12, 255), wide=0.8)
+                for ex in (fx - 12 * s, fx + 7 * s): d.ellipse((ex - 2.5, sh[1] - 66 * s - 9 * s, ex + 2.5, sh[1] - 66 * s - 4 * s), fill=(250, 240, 220, 255))   # pinpoint glints
+        shapes(img, body, alpha=1.0 if who != "copy" else cp, blur=1.1)
+        shapes(img, lambda d, hx=hx, sy=sy, s=s: _sl_bar(d, hx, sy, s), blur=1.0)
+        if who == "copy":
+            shapes(img, lambda d, hx=hx, sy=sy, s=s: _sl_fingers(d, hx + 70 * s, sy - 96 * s, s, (152, 154, 152, 255), 1.0 + 0.5 * eio_(P.get("lean", 0.0))), alpha=cp, blur=0.9)
+        glow(img, hx - 40 * s, sy - 150 * s, 70 * s, (255, 226, 180), 0.10 * (1 if who != "copy" else cp))   # floodlight spill on the rider
+        if (who == "dad" and P.get("count", 0) > 0.3) or (who == "copy" and P.get("cmouth", 0) > 0.3 and cp > 0.3):
+            pf = (tl * 0.9) % 1.0                                                                          # breath puff on the count
+            glow(img, hx - 40 * s - 60 * pf, sy - 120 * s - 30 * pf, 26 + 40 * pf, (220, 226, 240), 0.22 * (1 - pf))
+
+def _sl_close(P, tl, t):
+    """Tight on the back chair: the copy's grey face over Dad's orange collar, goggles, fingers over the bar."""
+    img = canvas((6, 8, 18), (14, 18, 32))
+    cp = eio_(P.get("copy", 1.0)); ln = eio_(P.get("lean", 0.0)); mo = eio_(P.get("cmouth", 0.0))
+    sw = 6 * math.sin(t * 1.1)
+    def bg(d):
+        d.line((-40, 1500, 940, 260), fill=(30, 32, 40, 255), width=14)                                    # the rope
+    shapes(img, bg, blur=2.4)
+    def thing(d):
+        cx, cy = 430 + 40 * ln, 620 + sw
+        d.polygon([(cx - 300, CH), (cx - 240, cy + 330), (cx + 240, cy + 330), (cx + 320, CH)], fill=(214, 96, 30, 255))   # Dad's orange jacket
+        d.polygon([(cx - 150, cy + 340), (cx, cy + 420), (cx + 150, cy + 340), (cx + 110, cy + 300), (cx - 110, cy + 300)], fill=(180, 76, 22, 255))   # collar
+        d.rectangle((cx - 52, cy + 160, cx + 52, cy + 330), fill=(140, 142, 140, 255))                     # too-long grey neck
+        d.ellipse((cx - 150, cy - 190, cx + 150, cy + 200), fill=(150, 152, 150, 255))                     # grey face
+        d.chord((cx - 160, cy - 240, cx + 160, cy - 10), 180, 360, fill=(28, 28, 34, 255))                  # Dad's beanie
+        d.rectangle((cx - 162, cy - 132, cx + 162, cy - 104), fill=(20, 20, 24, 255))                       # goggle strap
+        d.rounded_rectangle((cx - 132, cy - 190, cx + 132, cy - 62), 48, fill=(26, 26, 30, 255))            # Dad's goggles, pushed up: frame
+        d.rounded_rectangle((cx - 118, cy - 178, cx + 118, cy - 74), 40, fill=(34, 110, 150, 255))         # mirrored lens
+        for ex in (cx - 62, cx + 62): d.ellipse((ex - 30, cy - 30, ex + 30, cy + 26), fill=(8, 8, 10, 255))   # dark eyes
+        for ex in (cx - 58, cx + 66): d.ellipse((ex - 5, cy - 12, ex + 5, cy - 2), fill=(250, 240, 220, 255))
+        mh = 16 + 110 * mo * (0.7 + 0.3 * abs(math.sin(tl * 4.3)))
+        d.ellipse((cx - 44, cy + 70, cx + 44, cy + 70 + mh), fill=(30, 10, 12, 255))                        # mouth, counting
+        d.line((80, 1210, 820, 1150), fill=(60, 62, 72, 255), width=26)                                    # the safety bar
+        _sl_fingers(d, 420, 1170, 3.0, (156, 158, 156, 255), 1.0 + 0.6 * ln)
+    shapes(img, thing, alpha=cp, blur=1.6)
+    cx, cy = 430 + 40 * ln, 620 + sw
+    add_layer(img, lambda d: d.ellipse((cx - 10, cy - 170, cx + 190, cy + 210), fill=(110, 110, 100)), -0.9 * cp, blur=60)            # face falls off away from the light
+    add_layer(img, lambda d: d.ellipse((cx - 110, cy - 168, cx - 20, cy - 120), fill=(255, 250, 240)), 0.35 * cp, blur=10)       # floodlight caught in the lens
+    add_layer(img, lambda d: d.ellipse((cx - 130, cy + 20, cx - 70, cy + 90), fill=(60, 70, 120)), 0.20 * cp, blur=20)          # cold cheek hollow
+    glow(img, 120, 140, 520, (255, 226, 180), 0.30)                                                        # the floodlight, upper left
+    add_layer(img, lambda d: d.polygon([(60, 60), (200, 60), (900, 1600), (300, 1600)], fill=(255, 230, 190)), 0.06, blur=40)
+    particles(img, t, "snow", 80, (0, 0, CW, CH), seed=104, col=(255, 240, 220), s=0.7)
+    fog(img, t, 0.04, col=(140, 150, 190), speed=10)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    img *= np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 760) / 1000) ** 2), 0.3, 1)[..., None]
+    return img
+
+def sc_skilift(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    if P.get("view") == "close": return _sl_close(P, tl, t)
+    C = _sl_static()
+    warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", 0.0)
+    img = C["o"].copy()
+    if warm > 0.01: glow(img, 700, 420, 700, (255, 150, 90), 0.22 * warm, sy=0.5)                      # memory: dusk afterglow on the ridge
+    _sl_world(img, P, t, warm, lights)
+    def rope(d): d.line((-60, _sl_cy(-60), CW + 60, _sl_cy(CW + 60)), fill=(26, 28, 34, 255), width=7)
+    shapes(img, rope, blur=0.8)
+    add_layer(img, lambda d: d.polygon([(70, 300), (190, 300), (CW, 1450), (CW, CH), (420, CH)], fill=(255, 228, 186)), 0.07, blur=50)   # floodlight beam
+    shapes(img, lambda d: (d.rectangle((118, 300, 132, 800), fill=(22, 24, 30, 255)), d.rounded_rectangle((90, 280, 175, 330), 10, fill=(40, 42, 50, 255))), blur=1.0)   # light pole + head (upper left)
+    glow(img, 132, 318, 22, (255, 240, 210), 2.0); glow(img, 132, 318, 160, (255, 220, 170), 0.45)
+    particles(img, t, "snow", 110, (120, 300, CW, CH), seed=1041, col=(255, 236, 210), s=0.7)           # snow bright in the beam
+    particles(img, t * 0.7, "snow", 50, (0, 0, CW, CH), seed=1042, col=(170, 180, 210), s=0.35)
+    _sl_riders(img, P, t, tl, warm)
+    for k in range(5):                                                                                    # near snowflakes drifting past the lens (fast parallax, soft)
+        x = (k * 233 + t * 140 * (1 + 0.3 * k)) % (CW + 200) - 100; y = (k * 397 + t * 90) % CH
+        glow(img, x, y, 10 + 4 * k, (230, 236, 255), 0.35)
+    fog(img, t, 0.04, col=(130, 140, 180), speed=9)
+    img *= C["v"]
+    if warm > 0.01: img[..., 0] *= 1 + 0.10 * warm; img[..., 2] *= 1 - 0.10 * warm
+    return img
+
+SCENES["skilift"] = sc_skilift
