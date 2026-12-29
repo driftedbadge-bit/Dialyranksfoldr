@@ -1587,3 +1587,11 @@ trailing scarf, optional braid, head turn + mouth). Hand-grip lesson (same as th
 glove; a palm that CUPS the object's underside + four long fingers that arc OVER the top and come down the far side (knuckle crease + dark nails)
 + a thumb up the near side reads as a hand holding on. Don't draw a dark "lip" rectangle over an arm's root: the hole itself hides the root.
 Sleeves from the frame edge: taper (fat near camera, thin at the wrist), never a constant-width tube. SCENE_AMB pond -> rink.
+
+### Voice: generic noun/verb pick (2026-12-29 08:45 UTC)
+voice.py `_pos_guess`: ~300 lexicon words carry a VERB, NOUN or ADJ reading beside DEFAULT (separate, estimate, house, moped, contract,
+conduct, alternate, graduate, deliberate...). Before, every one of them used DEFAULT whatever the sentence ("Separate the cards" = SEP-rit,
+"They house us" = hows, "He moped" = the bike, "a rough estimate" = the verb). Now: after an auxiliary/subject/"and/then/not", or
+sentence-initial before a determiner -> VERB (falls back to DEFAULT when DEFAULT is the verb); after a determiner/"rough/first/new..."
+-> NOUN/ADJ; after "so/very/is/was" -> ADJ. Words with their own rule (read, close, live, tear, wind, lead, does, use, excuse, bow,
+row...) are skipped via HETERO_HANDLED. voice_audit.py over every story: zero changes to existing lines (no regressions).

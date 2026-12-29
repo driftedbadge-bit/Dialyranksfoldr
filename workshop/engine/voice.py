@@ -297,6 +297,7 @@ def _word(w, prev="", nxt=""):
         return "pˈɑlɪʃ"
     h = _hetero(lw, prev, nxt)
     if h == ["ARG"]: return "ɹˈW"  # row = argument
+    if h is None and lw not in HETERO_HANDLED: h = _pos_guess(lw, prev, nxt)
     p = _lookup(w, h)
     if p: return p
     if lw in EXTRA: return EXTRA[lw]
@@ -322,6 +323,26 @@ def _word(w, prev="", nxt=""):
         if a and b and _entry(a) and _entry(b):
             r = _entry(a) + _entry(b).replace("ˈ", "ˌ")
             _guess(lw, r, f"{lw[:i]}+{lw[i:]}"); return r
+    return None
+
+# 2026-12-29 08:45 UTC: generic noun/verb pick for the ~270 lexicon words that carry a VERB reading next to a DEFAULT/NOUN/ADJ one
+# (separate, estimate, house, moped, contract, conduct, contest, alternate...). Before, every one of them was read with DEFAULT
+# whatever the sentence: "Separate the cards" = the adjective (SEP-rit), "They house us" = the noun (hows), "He moped" = the bike,
+# "a rough estimate" = the verb. Words with their own rule in _hetero/_word are left alone (HETERO_HANDLED).
+HETERO_HANDLED = {"read", "close", "closes", "closed", "closing", "live", "lives", "tear", "tears", "wind", "winds", "minute", "object",
+                  "objects", "record", "present", "content", "desert", "project", "subject", "refuse", "permit", "wound", "use",
+                  "excuse", "dove", "bow", "bows", "row", "bass", "console", "polish", "lead", "leads", "does"}
+NOUN_PREV = {"a", "an", "the", "my", "your", "his", "her", "our", "their", "its", "this", "that", "every", "each", "no", "one",
+             "rough", "first", "last", "best", "new", "old", "big", "little", "whole", "own", "another"}
+ADJ_PREV = {"so", "very", "too", "more", "most", "is", "was", "are", "were", "seemed", "looked", "felt", "two", "three", "four"}
+def _pos_guess(lw, prev, nxt):
+    e = _lex.get(lw)
+    if not isinstance(e, dict) or not ({"VERB", "NOUN", "ADJ"} & set(e)): return None
+    if prev in AUX or prev in SUBJ or prev in {"and", "then", "not"} or (prev == "" and nxt in DET):
+        return ["VERB", "DEFAULT"]  # words like estimate/deliberate keep the verb as DEFAULT
+    if prev in NOUN_PREV:
+        return ["NOUN", "ADJ", "DEFAULT"] if "NOUN" in e else (["ADJ", "DEFAULT"] if "ADJ" in e else ["DEFAULT"])
+    if prev in ADJ_PREV and "ADJ" in e: return ["ADJ"]
     return None
 
 MISSING = []
