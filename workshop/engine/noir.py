@@ -15980,13 +15980,18 @@ def _rl_dad(img, P, t):
     rat = 6 * gr * math.sin(t * 31) * (0.6 + 0.4 * math.sin(t * 7))
     hx, hy = lx - 10 + rat, 600 + 2 * math.sin(t * 1.2)                                     # head centre
     def body(d):
-        d.polygon([(hx - 95, hy + 60), (hx + 95, hy + 60), (hx + 110, hy + 330), (hx - 110, hy + 330)], fill=(30, 66, 44, 255))   # puffy green jacket
-        for k in range(4): d.line((hx - 105, hy + 120 + 55 * k, hx + 105, hy + 120 + 55 * k), fill=(22, 50, 34, 255), width=6)
+        d.rounded_rectangle((hx - 104, hy + 52, hx + 104, hy + 334), radius=46, fill=(30, 66, 44, 255))                          # r2: puffy green jacket, rounded
+        for k in range(5):                                                                                                         # r2: quilted baffles bulge (lit top, shaded seam)
+            y0 = hy + 78 + 52 * k
+            d.chord((hx - 100, y0 - 4, hx + 100, y0 + 50), 180, 360, fill=(38, 80, 54, 255))
+            d.arc((hx - 100, y0 + 2, hx + 100, y0 + 54), 200, 340, fill=(20, 46, 32, 255), width=5)
+        d.line((hx, hy + 60, hx, hy + 330), fill=(22, 50, 34, 255), width=3)                                                      # back seam
         d.polygon([(hx - 80, hy + 330), (hx - 10, hy + 330), (hx - 20, hy + 560), (hx - 70, hy + 560)], fill=(30, 34, 48, 255))   # jeans, one leg per rung
         d.polygon([(hx + 10, hy + 330), (hx + 80, hy + 330), (hx + 70, hy + 470), (hx + 20, hy + 470)], fill=(30, 34, 48, 255))
         d.ellipse((hx - 64, hy - 70, hx + 64, hy + 70), fill=(60, 40, 32, 255))                                                    # back of his head (hair)
         if lk > 0.05:                                                                                                              # turning: cheek, ear, eye
-            d.ellipse((hx + 10 + 30 * lk, hy - 30, hx + 64, hy + 50), fill=(176, 126, 100, 255))
+            d.ellipse((hx + 10 + 30 * lk, hy - 30, hx + 64, hy + 50), fill=(146, 116, 106, 255))                                  # r2: cooler skin (was orange under the bulbs)
+            d.ellipse((hx + 10 + 30 * lk, hy + 10, hx + 60, hy + 50), fill=(118, 94, 92, 255))                                     # jaw shadow
             d.ellipse((hx + 34 + 16 * lk, hy - 14, hx + 50 + 16 * lk, hy + 2), fill=(236, 230, 220, 255))
             d.ellipse((hx + 40 + 18 * lk, hy - 10, hx + 48 + 18 * lk, hy - 2), fill=(20, 14, 12, 255))
         d.pieslice((hx - 70, hy - 100, hx + 70, hy + 30), 180, 360, fill=(150, 40, 36, 255))                                      # red knit cap
@@ -16018,26 +16023,30 @@ def _rl_ladder(img, P, t):
     shapes(img, lad, blur=0.8)
     add_layer(img, lambda d: d.line((lx - 58 + rat, ly, lx - 120, fy), fill=(255, 150, 90), width=4), 0.3, blur=3)
 
-def _rl_thing(img, P, t):
+def _rl_thing(img, P, t, part="both"):
     hd = eio_(P.get("hand", 0.0)); pk = eio_(P.get("peek", 0.0)); gr = eio_(P.get("grip", 0.0))
     gx, gy = RL_GUT - 40, RL_GUT - 40
-    if pk > 0.01:                                                                                  # r2: the face rises from BEHIND the gutter (chin hidden), long + hollow-eyed
-        fx = 800; fy = RL_GUT + 10 - 120 * pk
+    if pk > 0.01 and part in ("both", "face"):                                                    # r2: the face rises from BEHIND the gutter (chin hidden), long + hollow-eyed
+        fx = 800; fy = RL_GUT - 10 - 120 * pk                                                      # r3: 20 px higher so the grin clears the roof edge
         def face(d):
-            d.ellipse((fx - 52, fy - 120, fx + 52, fy + 100), fill=(112, 116, 106, 255))            # long pale head
-            d.ellipse((fx - 44, fy - 150, fx + 30, fy - 60), fill=(96, 100, 92, 255))               # lopsided crown
+            head = [(fx + 52 * math.sin(a) * (1.0 - 0.18 * max(0.0, -math.cos(a))), fy - 10 - 136 * math.cos(a) if math.cos(a) > 0 else fy - 10 - 110 * math.cos(a))
+                    for a in [i * math.pi / 24 for i in range(48)]]
+            d.polygon(head, fill=(112, 116, 106, 255))                                              # r2: one smooth long egg (was a peanut: head + offset crown)
+            for dx in (-24, 22): d.ellipse((fx + dx - 26, fy - 58, fx + dx + 26, fy + 4), fill=(92, 96, 88, 255))   # r3: sunken shading round the sockets (brow chord read as a cap)
             for dx in (-24, 22): d.ellipse((fx + dx - 17, fy - 44, fx + dx + 17, fy - 4), fill=(22, 20, 24, 255))   # hollow sockets
             d.arc((fx - 50, fy + 6, fx + 50, fy + 56), 10, 170, fill=(20, 12, 12, 255), width=5)   # thin grin, far too wide
-        shapes(img, face, alpha=0.92 * pk, blur=1.4)
+        shapes(img, face, alpha=min(1.0, 1.6 * pk), blur=1.4)                                      # r3: opaque (the roof showed through it)
         shapes(img, lambda d: d.ellipse((fx, fy - 120, fx + 60, fy + 100), fill=(26, 26, 32, 255)), alpha=0.45 * pk, blur=14)   # shadow side
         add_layer(img, lambda d: d.arc((fx - 52, fy - 120, fx + 52, fy + 100), 120, 240, fill=(255, 140, 90), width=5), 0.3 * pk, blur=3)   # bulb rim
         bl = 0.0 if (t % 3.1) < 0.1 else 1.0
         for dx in (-24, 22):
             shapes(img, lambda d, dx=dx: d.ellipse((fx + dx - 5, fy - 28 - 3 * bl, fx + dx + 5, fy - 28 + 3 * bl), fill=(255, 225, 175, 255)), alpha=pk, blur=0.6)
             glow(img, fx + dx, fy - 28, 10, (255, 200, 140), 0.45 * pk)
-        shapes(img, lambda d: d.polygon([(-40, RL_GUT - 6), (CW + 40, RL_GUT - 36), (CW + 40, RL_GUT - 8), (-40, RL_GUT + 20)], fill=(52, 56, 66, 255)), blur=1.0)   # gutter in front of the chin
+        shapes(img, lambda d: (d.polygon([(-40, RL_GUT - 14), (CW + 40, RL_GUT - 44), (CW + 40, RL_GUT - 92), (-40, RL_GUT - 60)], fill=(150, 160, 190, 255)),
+                               d.polygon([(-40, RL_GUT - 6), (CW + 40, RL_GUT - 36), (CW + 40, RL_GUT - 8), (-40, RL_GUT + 20)], fill=(52, 56, 66, 255))), blur=1.0)   # r3: roof-edge snow + gutter in front of the chin
+        glow(img, 700, RL_GUT - 50, 160, (255, 170, 110), 0.10)                                    # bulb warmth back on the re-drawn snow
         _rl_lights(img, P, t)                                                                      # bulbs back on top of the re-drawn gutter
-    if hd > 0.01:
+    if hd > 0.01 and part in ("both", "arm"):
         sh = (850, RL_GUT - 40)
         tgt = (RL_LAD[0] + 70, RL_LAD[1] + 40) if gr > 0.5 else RL_HAND                         # it lets go of the lights and takes the ladder
         tx = RL_HAND[0] + (tgt[0] - RL_HAND[0]) * gr; ty = RL_HAND[1] + (tgt[1] - RL_HAND[1]) * gr
@@ -16058,12 +16067,13 @@ def sc_roofline(P, t):
     glow(img, 300, RL_GUT + 90, 380, (255, 150, 90), 0.22 * (1 - out), sy=0.5)                  # the bulbs' warm wash on the siding
     _rl_lights(img, P, t)
     hd = eio_(P.get("hand", 0.0)); lp = eio_(P.get("loop", 0.0)); gr = eio_(P.get("grip", 0.0))
+    _rl_thing(img, P, t, "face")                                                                    # r3: face rises BEHIND the roof, so before the ladder + Dad (snow re-draw no longer hides his pompom)
     _rl_ladder(img, P, t)
     _rl_dad(img, P, t)
     if hd > 0.01 and gr < 0.99:                                                                     # the loop it hands down to me
         hx = 800 + (RL_HAND[0] - 800) * hd; hy = RL_GUT - 30 + (RL_HAND[1] - RL_GUT + 30) * hd
         _rl_wire_loop(img, P, t, (hx, hy + 60), (hx - 40, hy + 80), 160 + 520 * lp, 7, a=1 - gr, s=1.1, seed=3)
-    _rl_thing(img, P, t)
+    _rl_thing(img, P, t, "arm")
     def reel(d):                                                                                     # my cardboard reel + mittens (foreground)
         bob = 5 * math.sin(tl * 1.3)
         d.rounded_rectangle((60, 1330 + bob, 360, 1560 + bob), 18, fill=(120, 92, 60, 255))

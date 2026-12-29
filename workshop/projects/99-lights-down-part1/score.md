@@ -32,6 +32,11 @@ r1: frame 1 reads (hand + lit loop + Dad's gloves up). Face r2 already (r1 was a
 behind the gutter, hollow sockets, tiny lit pupils, too-wide grin, shadow side; gutter + bulbs re-drawn over the chin). Hookframe OK (card 0.07, loop 0.088).
 Nits for r2: Dad's jacket reads blocky; his half-turn cheek reads orange; the face's crown is a bit peanut-shaped.
 
+r2 (04:29 run): jacket = rounded puffer with quilted baffles (was a blocky trapezoid); Dad's half-turn cheek cooler + jaw shadow (was orange);
+face = one smooth long egg with sunken socket shading (peanut crown + cap-like brow removed), fully opaque, rises BEHIND the roof: drawn before the
+ladder/Dad with the roof-edge snow re-drawn over its chin, so only the crown + lit eyes clear the snow (was see-through over the roof). Pompom + ladder top stay in front.
+Hookframe OK (card 0.08, loop 0.090). Ready to render.
+
 Caption: captions/99-lights-down-part1.txt (detect 84.4 PASS, caption READY, capcheck MATCHES).
 YouTube title: "Only your dad hands down the lights. His hands were empty #shorts" (64)
 First comment draft: "Dad's still blowing into his gloves. The hand's on the top rung now and the lights in my hands are getting warmer. Take the lights or yell for Dad? Drop one word. Part 2 goes with whatever wins."
