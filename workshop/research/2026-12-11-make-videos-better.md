@@ -99,3 +99,6 @@ report() with phone check + spectrogram; voice.py radio hiss band-limited; AUDIO
 ## 2026-12-23 add: YouTube "inauthentic content" (July 16 2026) and our template risk
 - Not monetized in YPP: generic/repetitive/template uploads with little variation; content built to be distressing to chase views; AI personas on health/finance/legal. Enforced at channel level from recent uploads. YouTube's stated test: a real narrative arc and visible creative variation, not the AI label.
 - For us: keep every Reel a distinct story (new location, monster, twist, look - already the rule) AND rotate the hook formula and story structure; don't run the same "Only X... X's asleep" hook more than 2 in a row (hookvariety.py already flags 3rd-in-a-row; treat 2 as the soft cap). Source: https://hackernoon.com/youtubes-ai-slop-crackdown-cant-tell-a-directed-ai-film-from-a-bot-farm
+
+## 2026-12-29 13:29: holdfit read (n=75 own Reels)
+Sequels hold longer than fresh Part 1s (rho +0.31). Longer setup and a later flash go with fewer views (rho -0.30 / -0.34). Voice-mimic twists slightly weaker. Only-knows hooks hold best; dont-away pulls views but holds least.
