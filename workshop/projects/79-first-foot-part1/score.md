@@ -47,3 +47,8 @@ Vote: LET IT IN / KEEP IT SHUT.  68 words, est 36.6 s incl. 3 s end card (<=33 s
 - 12-27 10:29 setup trim (run.py setup lint said 25 words before the first turn = LEAKY risk): shots 2-4 now "Dad stepped outside with coal." /
   "Midnight: three slow knocks. First in brings luck." / "Fireworks. Dad checked his watch." = 18 words; voice DRY 8 lines / 61 words, est 34.3 s
   (was 36.6 s; now near the <=33 s bucket). Framing unchanged; re-check stills timing at render. First comment still fits.
+
+## 2026-12-29 00:29 run: hook fix
+- Old hook "Don't open the door. Dad's away, but he just knocked." contradicted frame 1 (Dad is visible through the glass, and the knock comes from the cellar door, not the front door).
+- New hook "Don't open your cellar. Dad's outside, but it knocks like him." hookscore 85.6, formula dont-away (best hold formula); matches the card "DAD'S OUT FRONT. WHO'S KNOCKING?" and shot 5 "Three slow knocks... from the cellar." DRY voice clean (57 words, est 33.0 s). Stills re-made with today's engine: unchanged, hookframe OK (card 0.08 / below 0.56 / loop 0.047).
+- YouTube title: "Don't open your cellar. Dad's outside, but it knocks like him #shorts" (68 chars).

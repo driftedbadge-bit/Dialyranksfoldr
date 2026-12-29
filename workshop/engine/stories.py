@@ -2618,7 +2618,7 @@ FIRSTFOOT = dict(
     choice=(("LET IT IN", "letin"), ("KEEP IT SHUT", "shut")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment let it in, or keep it shut. Follow for Part 2.",
     shots=[
-        dict(scene="firstfoot", hook="Don't open the door. Dad's away, but he just knocked.", card="DAD'S OUT FRONT. WHO'S KNOCKING?", card_y=1150,
+        dict(scene="firstfoot", hook="Don't open your cellar. Dad's outside, but it knocks like him.", card="DAD'S OUT FRONT. WHO'S KNOCKING?", card_y=1150,
              cam=[1.32, 1.38, 0.62, 0.62], keep=FF_KEEP, sfx=["slowknock3"], p=dict(dad=1, knock=1, fingers=0.55, fw=1.0)),
         dict(scene="firstfoot", text="Dad stepped outside with coal.", cam=[1.02, 1.1, 0.5, 0.5], p=dict(dad=[0.0, 1.0], fw=0.6)),
         dict(scene="firstfoot", text="At midnight he knocks three times, for luck.", cam=[1.22, 1.3, 0.5, 0.56], p=dict(dad=1, fw=1.0)),
