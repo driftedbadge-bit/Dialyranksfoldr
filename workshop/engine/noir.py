@@ -15780,21 +15780,30 @@ def _ht_head(img, P, t):
     if h < 0.02: return
     x, y, a, b = HT_TUB; r = 70; bob = 4 * math.sin(t * 1.3)
     hy = y - 40 - 70 * h + bob
-    tmp = img.copy(); sk = (176, 150, 130, 255)
+    ey = P.get("eyes", 0.0); pale = min(1.0, max(0.0, (ey - 0.4) / 0.6))
+    tmp = img.copy(); sk = (int(176 - 40 * pale), int(150 - 8 * pale), int(130 + 6 * pale), 255)   # drowned grey-blue as the eyes open
     def head(d):
         d.rounded_rectangle((x - 150, hy + 70, x + 150, hy + 170), 50, fill=sk)                                  # shoulders (cut at the water below)
         d.ellipse((x - r, hy - r * 1.1, x + r, hy + r * 1.05), fill=sk)
         d.chord((x - r - 4, hy - r * 1.2, x + r + 4, hy + r * 0.05), 180, 360, fill=(34, 26, 22, 255))           # Dad's slicked hair
         d.line((x - r * 0.9, hy - r * 0.02, x + r * 0.9, hy - r * 0.02), fill=(170, 50, 44, 255), width=14)     # the red goggle mark
     shapes(tmp, head, blur=1.0)
-    ey = P.get("eyes", 0.0)
+    if pale > 0.02:                                                                                              # sunken sockets + cheek hollows
+        add_layer(tmp, lambda d: [d.ellipse((x + sd * r * 0.4 - 30, hy - r * 0.05 - 24, x + sd * r * 0.4 + 30, hy - r * 0.05 + 26), fill=(20, 30, 34)) for sd in (-1, 1)], 0.75 * pale, blur=7)
+        add_layer(tmp, lambda d: [d.ellipse((x + sd * r * 0.62 - 16, hy + r * 0.25, x + sd * r * 0.62 + 16, hy + r * 0.7), fill=(30, 40, 44)) for sd in (-1, 1)], 0.45 * pale, blur=8)
     def face(d):
         for sd in (-1, 1):
             ex = x + sd * r * 0.4; e_y = hy - r * 0.05
             if ey < 0.5: d.arc((ex - 15, e_y - 8, ex + 15, e_y + 12), 10, 170, fill=(60, 36, 30), width=5)       # shut
             else:
-                d.ellipse((ex - 17, e_y - 12, ex + 17, e_y + 12), fill=(190, 236, 232, 255))                     # pool-pale, no pupils
-        d.line((x - 18, hy + r * 0.55, x + 18, hy + r * 0.55), fill=(90, 50, 44), width=5)
+                d.ellipse((ex - 15, e_y - 10, ex + 15, e_y + 10), fill=(190, 236, 232, 255))                     # pool-pale, no pupils
+        if ey < 0.5: d.line((x - 18, hy + r * 0.55, x + 18, hy + r * 0.55), fill=(90, 50, 44), width=5)
+        else:
+            mo = 10 + 22 * pale                                                                                 # mouth hangs open, too long
+            d.rounded_rectangle((x - 16, hy + r * 0.45, x + 16, hy + r * 0.45 + mo), 10, fill=(14, 10, 10, 255))
+            for k in range(7):                                                                                   # wet hair strands stuck over the face
+                sx = x - r * 0.75 + k * r * 0.25 + 4 * math.sin(k * 2.1)
+                d.line(((sx, hy - r * 0.55), (sx + 6 * math.sin(k), hy - r * 0.1), (sx - 4, hy + r * (0.25 + 0.12 * (k % 3)))), fill=(30, 24, 20, 255), width=5, joint="curve")
     shapes(tmp, face, blur=0.6)
     add_layer(tmp, lambda d: d.arc((x - r, hy - r * 1.1, x + r, hy + r * 1.05), 200, 340, fill=(80, 240, 200), width=6), 0.5, blur=3)   # green rim
     wl = int(y - 20 + 3 * math.sin(t * 1.7))                                                                     # waterline across the shoulders
@@ -15851,8 +15860,9 @@ def _ht_floorview(img, P, t):
             d.rounded_rectangle((fx - 58, 900, fx + 58, 1200), 54, fill=(150, 140, 130, 255))
             for q in range(5): d.ellipse((fx - 56 + q * 22, 868, fx - 38 + q * 22, 902), fill=(150, 140, 130, 255))
         for fx in (560, 720):                                                                                    # his ankles rising toward me
-            d.ellipse((fx - 66, 1080, fx + 66, 1250), fill=(104, 98, 92, 255))                                   # (foreshortened, seen from above)
-    shapes(img, feet, blur=1.4)
+            d.ellipse((fx - 62, 1090, fx + 62, 1240), fill=(132, 124, 116, 255))                                 # (foreshortened, seen from above;
+    shapes(img, feet, blur=1.4)                                                                                  #  close to the foot tone so it reads as leg, not heel)
+    add_layer(img, lambda d: [d.ellipse((fx - 40, 1110, fx + 40, 1220), fill=(96, 92, 88)) for fx in (560, 720)], 0.45, blur=14)   # soft shin shading
     add_layer(img, lambda d: [d.arc((fx - 58, 900, fx + 58, 1200), 200, 340, fill=(60, 200, 90), width=4) for fx in (560, 720)], 0.35, blur=2)   # green rim on his toes
     dr = P.get("drip", 0.0)
     if dr > 0.02:                                                                                                 # drops fall... and vanish just above the tile

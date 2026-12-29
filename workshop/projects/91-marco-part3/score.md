@@ -23,3 +23,11 @@ Vote: LET GO / KEEP HOLDING.
 
 ## First comment (draft, for this video only)
 "His hand still hasn't warmed up. The thing in the tub just said my name in Dad's voice and the frost is at my toes now. Let go or keep holding? One word. Part 4 goes with the winner."
+
+## Stills r2 + render (2026-12-29 02:29 run)
+r2: eyes-open head now drowned grey-blue skin, sunken sockets + cheek hollows, wet hair strands stuck over the face, mouth hangs open
+(r1 nit "too plain/cute" fixed); Dad's ankle discs toned to the foot colour + soft shin shading (read less like heels). Hookframe OK (0.02 / 0.091).
+RENDERED videos/91-marco-part3.mp4: 28.9 s, 10.7 MB (prepost --fix PASS). check_animation: nothing broken, 16 shots avg 1.81 s,
+-15.4 LUFS / peak -0.8. sound.report clipping 0, hush 11.68 before the 12.3 sting (42%), HOT only on sfx hits; spectrogram speech-shaped,
+no hiss block. Sheet: hook card "DRIPPING WET. DRY FOOTPRINTS." big over the feet; red loop to the floor framing; vote LET GO / KEEP HOLDING.
+YouTube title: "Don't let go. Dad's holding my hand, but his prints are dry #shorts"
