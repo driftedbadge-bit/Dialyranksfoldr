@@ -2973,3 +2973,5 @@
 - ENGINE: (1) hookvariety prints STALE holds.csv when the newest as_of is 2+ days old. (2) hearcheck re-hears a missing word's line alone and prints NOTE (whisper context drop) instead of FAIL when it's heard there. README "holds.csv refresh + stale warning", "hearcheck re-hears a dropped word alone".
 - Trend scan (19:35, web: horror story shorts NYE 2027; r/nosleep NYE Dec 2026): evergreen only. No accelerating early premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/91-marco-part4.mp4 at the 20:29 run (caption captions/91-marco-part4.txt; if LET GO wins P3 first, re-render with MARCO4_ALT_LETGO). 2) videos/102-feet-up-part1.mp4 (re-rendered 19:29) at the 23:29 run (caption captions/102-feet-up-part1.txt). Next: First Foot P1 #79 (dont-away hook; render Dec 30 for Dec 31). Next Story: first run after 04:00 UTC (6 PM HST).
+- 2026-12-29 20:30 UTC | Instagram | REEL | Marco Part 4 (KEEP HOLDING branch) | videos/91-marco-part4.mp4 raw@0a00205 | media 18149861317607650, is_ai_generated false, thumb_offset 1500 | first comment 18126340441746816
+- 2026-12-29 20:31 UTC | YouTube | UPLOAD | Marco Part 4 | CtRLMQGQbqM public cat 24
