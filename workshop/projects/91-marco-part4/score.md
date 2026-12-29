@@ -28,3 +28,6 @@ Dad pressed up under the ice, eyes open, double knock from below, while the cold
 DRY voice clean (8 lines, 59 words, est 33.6 s; Polo pˈOlO, Marco mˈɑɹkO, goggle ɡˈɑɡᵊl, whispered, ice all right). Stills r1 (stills-r1.jpg): hookframe card 0.33 below 0.59, loop 0.080 OK.
 Caption ../captions/91-marco-part4.txt: detect 80.1 PASS, caption READY, capcheck MATCHES. directed: yes.
 To improve before render: wide shots are samey (add a pale shape drifting under the ice in shot 3, more drift texture); hand reads flat.
+
+First comment draft: "Okay, he just knocked twice again, slower, and the cold Dad squeezed my fingers at the exact same time. I can't feel my feet. Say Polo or break the ice? One word, Part 5 goes with the winner."
+YouTube title: "Don't say Polo. Dad holds your hand, but he's under the ice #shorts" (fit_title of the rendered hook, 67 chars).

@@ -30,6 +30,22 @@ def resolve(slug):
     return slug
 
 
+# 2026-12-29 17:29 run: Duck's title ("...but the doorway's holding on #shorts") was 71 chars and had to be trimmed by
+# hand at posting time. fit_title applies meaning-keeping shortenings one at a time (contractions, then ", but" -> ","
+# style) until the title + " #shorts" is under 70 chars; returns None if that is not enough.
+FIT_STEPS = [(r"\b(\w+[^s\W]) is\b", r"\1's"), (r"\bare not\b", "aren't"), (r"\bdo not\b", "don't"),
+             (r"\bis not\b", "isn't"), (r"\bwill\b", "'ll"), (r"\bthe doorway's holding on\b", "the doorway holds on"),
+             (r"(\w)'s holding\b", r"\1 holds"), (r"(\w)'s ([a-z]+)ing\b", r"\1 \2s"), (r"\. ", ", ")]
+def fit_title(t):
+    t = re.sub(r"\s*#shorts\s*$", "", t.strip()).rstrip(".")
+    for pat, rep in FIT_STEPS:
+        if len(t) + 8 < 70:
+            break
+        t2 = re.sub(pat, rep, t, count=1).replace(" 'll", "'ll")
+        t = t2
+    t = t + " #shorts"
+    return t if len(t) < 70 else None
+
 def rendered_hook(slug):
     """The spoken hook of the story dict that renders videos/<slug>.mp4 (stories.py slug + part), or None."""
     m = re.match(r"(.+)-part(\d+)$", slug)
@@ -168,6 +184,8 @@ def main(slug):
         ok = False
     if title and (len(title) >= 70 or "#shorts" not in title):
         print("BAD TITLE (70+ chars or no #shorts)"); ok = False
+        if fit_title(title):
+            print("FITTED TITLE", fit_title(title), "(contractions only; check it still reads right)")
     # 2026-12-28 14:29 run: Drive-Thru's hook was trimmed at render ("your mom" -> "Mom", "said" -> "just said"), but
     # score.md still held the pre-trim YouTube title, so postpack printed a title the Reel never says. Compare the
     # title with the rendered hook (stories.py, matched by slug + part) and print a SUGGESTED title from the hook.
@@ -180,7 +198,9 @@ def main(slug):
             if same < 0.95:
                 sug = hk.rstrip(".") + " #shorts"
                 print("TITLE != RENDERED HOOK (%.0f%% words match): hook says %r" % (same * 100, hk))
-                print("SUGGESTED TITLE", sug if len(sug) < 70 else "(hook too long, trim by hand)")
+                if len(sug) >= 70:
+                    sug = fit_title(hk)
+                print("SUGGESTED TITLE", sug or "(hook too long, trim by hand)")
     except Exception as e:  # never block a post over the check itself
         print("hook check skipped:", e)
     if title and fc and ok:

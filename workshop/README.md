@@ -1629,3 +1629,9 @@ Captions live in workshop/captions/ (prepost.py --post reads only there; log.md'
 
 ## crossing scene (2026-12-29 16:29, Reel 102 Feet Up)
 `crossing` = front bench of Grandpa's pickup at a railroad crossing at night, freight passing behind the gate. One source: red flashers (noir._cr_flash, 1.05 Hz alternating L/R with an incandescent rise/tail). Params: train, gate, warm (memory grade, flashers off), yell, look, grip, mine (my mittens on the headliner), feet (boots on the dash), extra (long grey hands pressed on the headliner, arms from behind us at the top edge, ring on one), creep, mface (Grandpa's face in the mirror). `_cr_hand` draws a jointed palm-pressed hand (3-segment fingers, knuckles, dark nails; sgn=+1 = fingers point forward/down-frame). Sound: amb `crossing` (engine + crossing bell on the flasher clock + freight rumble + wheel clacks on the picture's car clock, LP 3 kHz); sfx `roof_press` (CC0 soft impact -6 st LP 900 + CC0 light glass -9 st LP 1.8 kHz + felt drag). SCENE_AMB crossing -> crossing.
+
+## postpack fit_title (2026-12-29 17:29 run)
+Duck's YouTube title came out 71 chars and was trimmed by hand mid-post. postpack.py now has `fit_title()`: meaning-keeping
+shortenings applied one at a time (X is -> X's, are not -> aren't, "'s holding" -> "holds", "'s <verb>ing" -> "<verb>s",
+". " -> ", ") until title + " #shorts" < 70; prints `FITTED TITLE` under BAD TITLE and uses it for SUGGESTED TITLE when the
+rendered hook is too long. Returns None (trim by hand) when contractions are not enough (Feet Up's 80-char hook).
