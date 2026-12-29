@@ -1635,3 +1635,10 @@ Duck's YouTube title came out 71 chars and was trimmed by hand mid-post. postpac
 shortenings applied one at a time (X is -> X's, are not -> aren't, "'s holding" -> "holds", "'s <verb>ing" -> "<verb>s",
 ". " -> ", ") until title + " #shorts" < 70; prints `FITTED TITLE` under BAD TITLE and uses it for SUGGESTED TITLE when the
 rendered hook is too long. Returns None (trim by hand) when contractions are not enough (Feet Up's 80-char hook).
+
+## firstfoot fingers r4 (2026-12-29 18:29 run)
+`_ff_fingers` used even-width strokes that read as grey pipes in stills r3 (same failure the shoulders scene fixed). Now: `_pw_taper`
+phalanges (40 -> 24 px outline, 31 -> 16 px fill), knuckle bumps with two crease lines, a pointed dark nail on the curled tip, and a
+firework-coloured top-edge rim (add_layer 0.45 * fl). Stepped creep: phalanx i grows only after phalanx i-1 is out (floor + eased
+fraction of 3 * fingers), so they slide out one knuckle at a time. ~25% longer so the hand reads at phone size. Rule: any "long grey
+fingers" in a scene should go through `_pw_taper` + knuckles + nail, never a single-width line.

@@ -11715,25 +11715,42 @@ def _ff_fingers(img, P, t, fc, fl):
     f = eio_(P.get("fingers", 0.0)); c = eio_(P.get("coal", 0.0))
     if f < 0.02 and c < 0.02: return
     grey, dk, nail = (118, 122, 128, 255), (20, 22, 26, 255), (190, 188, 180, 255)
+    # 12-29 18:29 run: tapered fingers (wide at the knuckle, thin at the tip) with knuckle bumps, creases, a dark pointed nail and a
+    # firework-coloured top-edge highlight. The old even-width strokes read as grey pipes in stills r3. The creep is stepped, one
+    # knuckle at a time (floor + eased fraction), as in the shoulders scene.
+    k4 = 3.0 * f; kf = min(3.0, math.floor(k4) + eio_(k4 - math.floor(k4)))
+    fingers = []
+    for j in range(4):
+        u = 0.14 + 0.15 * j
+        bx, by = 690 + (885 - 690) * u, 1334 + (1566 - 1334) * u
+        L = (235 + 44 * (j in (1, 2)))
+        ang = math.radians(176 + 6 * j); x, y = bx, by; pts = [(x, y)]
+        for i, (seg, bend) in enumerate(((0.45, 0), (0.33, 24), (0.22, 34))):
+            grow = min(1.0, max(0.0, kf - i))                                                            # this phalanx slides out after the last
+            if grow <= 0: break
+            ang += math.radians(bend * grow)
+            x += math.cos(ang) * L * seg * grow; y -= math.sin(ang) * L * seg * grow
+            pts.append((x, y))
+        fingers.append(pts)
     def hand(d):
-        for j in range(4):                                                                                # four long knuckled fingers out of the gap
-            u = 0.14 + 0.15 * j                                                                           # 12-26 19:29: tighter, 4th finger off the frame edge
-            bx, by = 690 + (885 - 690) * u, 1334 + (1566 - 1334) * u
-            L = (190 + 36 * (j in (1, 2))) * f
-            pts = [(bx, by)]
-            ang = math.radians(176 + 6 * j)                                                               # pointing left, curling down
-            x, y = bx, by
-            for seg, bend in ((0.45, 0), (0.33, 22), (0.22, 30)):                                          # knuckles curl down to the boards
-                ang += math.radians(bend * f)
-                x += math.cos(ang) * L * seg; y -= math.sin(ang) * L * seg
-                pts.append((x, y))
-            for wdt, col in ((32, dk), (23, grey)):                                                        # 12-26 18:29: thicker, reads at phone size
-                d.line(pts, fill=col, width=wdt, joint="curve")
-            for (kx, ky) in pts[1:3]: d.ellipse((kx - 12, ky - 10, kx + 12, ky + 10), fill=(104, 108, 114, 255))   # knuckles
-            d.ellipse((x - 10, y - 8, x + 10, y + 8), fill=nail)
+        for pts in fingers:
+            if len(pts) < 2: continue
+            _pw_taper(d, pts, 40, 24, dk)                                                                # dark outline
+            _pw_taper(d, pts, 31, 16, grey)
+            for (kx, ky) in pts[1:-1]:
+                d.ellipse((kx - 15, ky - 12, kx + 15, ky + 12), fill=(108, 112, 118, 255))               # knuckle bump
+                d.line((kx - 9, ky - 4, kx + 3, ky + 6), fill=dk, width=3); d.line((kx - 3, ky - 7, kx + 9, ky + 3), fill=dk, width=3)
+            if len(pts) == 4:                                                                            # pointed dark nail at the curled tip
+                (px, py), (tx, ty) = pts[-2], pts[-1]
+                vx, vy = tx - px, ty - py; n = math.hypot(vx, vy) or 1; vx, vy = vx / n, vy / n
+                d.polygon([(tx - vy * 8 - vx * 14, ty + vx * 8 - vy * 14), (tx + vx * 10, ty + vy * 10), (tx + vy * 8 - vx * 14, ty - vx * 8 - vy * 14)], fill=(40, 38, 34, 255))
+    def rim(d):
+        for pts in fingers:
+            if len(pts) >= 2: d.line([(px, py - 9) for (px, py) in pts], fill=tuple(int(c) for c in fc), width=4, joint="curve")
     if f > 0.02:
         shapes(img, lambda d: d.polygon([(700, 1336), (885, 1560), (885, 1600), (690, 1360)], fill=(1, 1, 2, 255)), blur=3)   # the gap widens
         shapes(img, hand, blur=1.0)
+        add_layer(img, rim, 0.45 * fl, blur=2)                                                            # firework light along the top edges
     if c > 0.02:                                                                                          # the coal, pushed out onto the boards
         kx, ky = 700 - 150 * c, 1440 + 30 * c
         shapes(img, lambda d: d.polygon([(kx - 34, ky), (kx - 10, ky - 26), (kx + 26, ky - 18), (kx + 36, ky + 10), (kx + 4, ky + 24), (kx - 26, ky + 18)], fill=(4, 4, 6, 255)), blur=1.2)
