@@ -264,7 +264,13 @@ def _function(tok, prev, nxt):
     if lw == "lead" and (prev in {"pencil", "of", "heavy"} or nxt in {"pipe", "paint", "weight", "pencil"}): return "lˈɛd"
     return None
 
-SUFFIX = [("ies", lambda b: b + "iz", "y"), ("es", None, ""), ("s", None, ""), ("ed", None, ""), ("ied", lambda b: b + "id", "y"),
+# 2026-12-29 10:45 UTC: "-ies"/"-ied" on a "-y" base doubled the vowel ("carries" kˈɛɹiiz, "tries" tɹˈIiz, "puppies" pˈʌpiiz):
+# the base already ends in its i/I sound, so only z/d is added (kˈɛɹiz, tɹˈIz, kˈɛɹid, tɹˈId).
+def _ies(b, end):
+    if b.endswith("i"): return b + end[-1]
+    if b[-1:] in "IA": return b + end[-1]
+    return b + end
+SUFFIX = [("ies", lambda b: _ies(b, "iz"), "y"), ("es", None, ""), ("s", None, ""), ("ed", None, ""), ("ied", lambda b: _ies(b, "id"), "y"),
           ("ing", lambda b: b + "ɪŋ", ""), ("ing", lambda b: b + "ɪŋ", "e"), ("ed", None, "e"), ("er", lambda b: b + "əɹ", ""),
           ("ly", lambda b: b + "li", ""), ("ness", lambda b: b + "nəs", ""), ("y", lambda b: b + "i", "")]
 

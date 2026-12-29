@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import voice
 
 CASES = [
+    ("Dad carries me. He tries. The puppies worried.", ["kˈɛɹiz", "tɹˈIz", "pˈʌpiz", "wˈɜɹid"], ["iiz", "Iiz", "iid"]),
     ("Will you read it?", ["ɹˈid ɪt"], ["ɹˈɛd"]),
     ("Did Mom read the note?", ["ɹˈid ðə"], ["ɹˈɛd"]),
     ("Mom read the note out loud last year.", ["ɹˈɛd ðə"], []),

@@ -323,3 +323,6 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 ## Stories: twice a day (first run after 18:00 UTC and after 04:00 UTC), newest Reel or a teaser ending on "Vote on the Reel".
 ## Engagement (ig-comment, by hand for the user): comments_to_post.md, up to 3 a day on rising horror-story Reels/Shorts.
 ## Profile: re-sent the Dec 9 fixes (name field, bio, link, 3 pins) to the user; see profile.md 2026-12-28.
+
+### 2026-12-29 10:40 UTC re-plan
+1. Lights Down P1 (#99, rendered): 11:29 run. 2. Whip P1 (#100, rendered): 14:29 run. 3. Duck P1 (#101, PREMISE: Dad's shoulder ride + "duck" at my door, grey fingers over the top of the doorframe; hook dont-other 85.6; vote DUCK / YELL FOR MOM): build `shoulders` scene + story dict + stills 11:29-13:29, render after Lights Down posts -> 17:29. 4. Marco P4 from P3's vote (~20:29 if votes come in; P3 opened slow at 88 v / 2 h). First Foot P1 (#79): render Dec 30, post Dec 31 evening US.

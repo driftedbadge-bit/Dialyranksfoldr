@@ -1602,3 +1602,9 @@ punctuation, "…" or the end of the line) and has no primary stress, it gets it
 so vote lines swallowed their key word: "Do I let it in… or keep it shut?" said "lˈɛt ɪt ɪn" (now "ˈɪn"), "Hold on." "hˌɔld ˌɔn",
 "Lie down." "dˌWn". "in the house" / "on the bed" (mid-clause) unchanged. Before/after phoneme diff over every story: 95 lines,
 all particle-final; no other change.
+
+### Voice: "-ies" / "-ied" no longer double the vowel (2026-12-29 10:45 UTC)
+voice.py SUFFIX: a word missing from the dictionary that ends in -ies/-ied is built from its -y base, whose phonemes already end in
+the i/I sound, and the old rule added "iz"/"id" on top: "carries" kˈɛɹiiz, "tries" tɹˈIiz, "puppies" pˈʌpiiz, "candies" kˈændiiz
+(the Whiteout "buries" fix in EXTRA was one case of this). `_ies()` now adds only z/d after a final i or I (kˈɛɹiz, tɹˈIz, kˈɛɹid,
+dɹˈId). Before/after phoneme dump over every story: no existing line changed (those words were in the dictionary); voice_test 24/24.
