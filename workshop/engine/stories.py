@@ -3380,3 +3380,30 @@ DUCK = dict(
              p=dict(_SH, fingers=1, follow=1, eyes=1, look=0.35), hold=0.4),
     ])
 STORIES.append(DUCK)   # added 2026-12-29 11:29 (shoulders scene + story; stills r1); render after Whip posts (14:29+) for the ~17:30 slot
+
+# ------------------------------------------------------------------ Marco Part 4 (2026-12-29 14:29 run): serial part 4, new place in the lodge
+# (the OUTDOOR pool, frozen solid, snow falling). Branch KEEP HOLDING written as default (P3 vote 0-0 at 6 h); if LET GO wins by the
+# render run, swap shot 2 to ALT_LETGO. The copy walks me outside; the real Dad is pressed up under the ice. New impossible thing, no
+# resolution, new binary. Scene `icepool` (new). Hook dont-other 93.8 STRONG (hookvariety run of 2 OK).
+_IPD = dict(view="down", face=1, eyes=1, palms=1)
+MARCO4_ALT_LETGO = "I let go. His cold fingers took my hand right back."
+MARCO4 = dict(
+    slug="91-marco", part=4, style="noir", title="Marco, Part 4", series="MARCO, PART 4", amb="ice", amb_map=True, end=3.0,
+    choice=(("SAY POLO", "polo"), ("BREAK THE ICE", "break")), ask_foot="THE WINNER DECIDES PART 5",
+    outro="Comment say Polo, or break the ice. Follow for Part 5.",
+    shots=[
+        dict(scene="icepool", hook="Don't say Polo. Dad's holding your hand, but he's under the ice.", card="DAD'S UNDER THE ICE",
+             card_y=1180, cam=[1.32, 1.40, 0.5, 0.42], p=dict(_IPD, hand=1)),
+        dict(scene="icepool", text="I kept holding his cold hand.", cam=[1.15, 1.25, 0.3, 0.8], sfx=["cloth"], p=dict(view="wide", walk=0.0, hand=1, breath=1)),
+        dict(scene="icepool", text="He walked me outside, to the frozen pool.", cam=[0.95, 1.05, 0.45, 0.45], sfx=["steps_snow"],
+             p=dict(view="wide", walk=[0.0, 1.0], hand=1, breath=1)),
+        dict(scene="icepool", text="He stopped at the edge and whispered...", cam=[1.1, 1.2, 0.4, 0.6], p=dict(view="wide", walk=1, hand=1, face=[0.0, 0.5])),
+        dict(scene="icepool", say="Marco.", voice="dad", cam=[1.5, 1.6, 0.35, 0.78], p=dict(view="wide", walk=1, hand=1, face=0.5, breath=1)),
+        dict(scene="icepool", text="Under the ice... Dad's face pressed up at me.", cam=[1.25, 1.4, 0.5, 0.42], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(view="down", face=[0.0, 1.0], eyes=0, palms=[0.3, 1.0])),
+        dict(scene="icepool", text="Red goggle mark. Eyes open. He knocked twice.", cam=[1.6, 1.75, 0.5, 0.40], sfx=["ice_thump"],
+             p=dict(_IPD, eyes=[0.0, 1.0], knock=0.30)),
+        dict(scene="icepool", text="Do I say Polo... or break the ice?", cam=[1.32, 1.38, 0.5, 0.42], fx=["red"],
+             p=dict(_IPD, hand=1, crack=[0.0, 0.5]), hold=0.4),
+    ])
+STORIES.append(MARCO4)   # added 2026-12-29 14:29 (icepool scene + story; stills next); render ~17:29-18:29 for the ~20:30 slot

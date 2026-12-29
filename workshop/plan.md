@@ -326,3 +326,6 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 
 ### 2026-12-29 10:40 UTC re-plan
 1. Lights Down P1 (#99, rendered): 11:29 run. 2. Whip P1 (#100, rendered): 14:29 run. 3. Duck P1 (#101, PREMISE: Dad's shoulder ride + "duck" at my door, grey fingers over the top of the doorframe; hook dont-other 85.6; vote DUCK / YELL FOR MOM): build `shoulders` scene + story dict + stills 11:29-13:29, render after Lights Down posts -> 17:29. 4. Marco P4 from P3's vote (~20:29 if votes come in; P3 opened slow at 88 v / 2 h). First Foot P1 (#79): render Dec 30, post Dec 31 evening US.
+
+### 2026-12-29 14:45 UTC re-plan
+1. Duck P1 (#101, rendered): 17:29 run. 2. Marco P4 (#91 part 4, BUILT: icepool scene, hook 93.8, vote SAY POLO / BREAK THE ICE; branch from P3's vote, default KEEP HOLDING): render 15:29-17:29 -> 20:29. 3. 23:29 slot: a fresh Part 1 (parent visible + moving, indoors, seen impossibility; candidate: Grandpa's train-crossing wave). First Foot P1 (#79): render Dec 30, post Dec 31 evening US.

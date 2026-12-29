@@ -16459,3 +16459,174 @@ def sc_shoulders(P, t):
     return img
 
 SCENES["shoulders"] = sc_shoulders
+
+
+# ------------------------------------------------------------------ icepool (2026-12-29 14:29 run, Marco Part 4)
+# Pine Ridge Lodge's OUTDOOR pool, frozen solid, snow coming down, seen from the deck at the shallow end. ONE motivated source: the
+# amber sconce over the lodge's side door (top left): a warm cone down the wall, a warm streak across the ice toward us; everything
+# else cold snow-blue. Depth: FG cold Dad's grey hand around mine (bottom left, like the hot tub) + the chrome ladder rails (right);
+# MG the ice sheet with a frozen-in lane rope (red/white floats) and drifts; BG the lodge wall, two dark windows, buried deck chairs,
+# pines, falling snow. view "wide" (across the pool) or "down" (straight down through the ice at my feet).
+# Params: walk 0..1 (from the door to the edge: push in + the sconce slides up out of frame), hand 0..1, face 0..1 (a face rises
+# under the ice and presses flat against it from below: pale, red goggle mark across the nose; in "wide" only a pale smear under the
+# warm streak), eyes 0..1 (the eyes under the ice open), palms 0..1 (two hands press flat beside the face), knock (shot-local second
+# of a double knock from under the ice: snow on the ice jumps, a white frost ring spreads; sfx 'knock' at the same time), crack 0..1
+# (a white fracture runs from the palms toward my toes), breath 0..1 (my breath puffs).
+IP_SCONCE = (190, 330)
+IP_HZ = 720
+_IP = {}
+
+def _ip_static(view):
+    if view in _IP: return _IP[view].copy()
+    rng = np.random.default_rng(104)
+    if view == "down":
+        img = canvas((10, 16, 30), (6, 10, 22))
+        for _ in range(220):                                                                                  # trapped bubbles at depth
+            x, y, r = rng.uniform(0, CW), rng.uniform(0, CH), rng.uniform(1.5, 8)
+            glow(img, x, y, r, (170, 190, 220), 0.08 + 0.05 * r / 8)
+        lay = Image.new("RGB", (CW, CH)); d = ImageDraw.Draw(lay)
+        for _ in range(12):                                                                                   # old frozen cracks
+            x, y = rng.uniform(0, CW), rng.uniform(0, CH); a = rng.uniform(0, math.pi); pts = [(x, y)]
+            for k in range(6): a += rng.uniform(-0.5, 0.5); x += math.cos(a) * 70; y += math.sin(a) * 70; pts.append((x, y))
+            d.line(pts, fill=(120, 140, 170), width=2)
+        for k in range(9):                                                                                    # pool tile grid far below
+            d.line((0, 140 + k * 180, CW, 120 + k * 180), fill=(30, 50, 70), width=3)
+            d.line((k * 120, 0, k * 120 - 40, CH), fill=(30, 50, 70), width=3)
+        img += cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 2.0) * 0.30
+        snow = cv2.resize(rng.random((CH // 160, CW // 160)).astype(np.float32), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        edge = np.clip((np.abs(np.linspace(-1, 1, CW, dtype=np.float32))[None, :] - 0.45) * 2.2, 0, 1)        # drifts gather at the frame edges
+        img += (np.clip(snow - 0.55, 0, 1) * 1.4 + edge * 0.6)[..., None] * np.array([0.20, 0.23, 0.28], np.float32)   # snow dusting on top
+        _IP[view] = img; return img.copy()
+    img = canvas((8, 10, 20), (20, 26, 42))
+    def world(d):
+        d.rectangle((0, 120, CW, IP_HZ), fill=(34, 32, 38, 255))                                              # lodge wall (log siding)
+        for k in range(16): d.line((0, 140 + k * 36, CW, 140 + k * 36), fill=(24, 22, 28, 255), width=4)
+        d.polygon([(0, 120), (CW, 60), (CW, 0), (0, 0)], fill=(10, 12, 20, 255))                             # eave, snow on the roof edge
+        d.polygon([(0, 120), (CW, 60), (CW, 84), (0, 146)], fill=(150, 156, 172, 255))
+        d.rectangle((90, 420, 290, IP_HZ), fill=(16, 14, 16, 255))                                            # the side door we came out of
+        for wx in (430, 650):                                                                                 # two dark windows
+            d.rectangle((wx, 300, wx + 150, 520), fill=(12, 14, 22, 255)); d.line((wx + 75, 300, wx + 75, 520), fill=(30, 28, 34, 255), width=6)
+        d.polygon([(0, IP_HZ), (CW, IP_HZ), (CW, IP_HZ + 70), (0, IP_HZ + 70)], fill=(140, 146, 162, 255))   # snowy deck strip
+        for cx in (360, 560, 760):                                                                            # buried deck chairs
+            d.polygon([(cx - 70, IP_HZ + 30), (cx + 60, IP_HZ + 30), (cx + 80, IP_HZ - 40), (cx - 40, IP_HZ - 30)], fill=(120, 126, 142, 255))
+        d.polygon([(-200, CH), (CW + 200, CH), (CW - 40, IP_HZ + 70), (40, IP_HZ + 70)], fill=(60, 70, 92, 255))   # the ice sheet (trapezoid toward us)
+        d.polygon([(-200, CH), (40, IP_HZ + 70), (60, IP_HZ + 70), (-120, CH)], fill=(150, 156, 172, 255))    # coping, left
+        for k in range(10):                                                                                   # frozen-in lane rope
+            u = k / 9; y = IP_HZ + 90 + (CH - IP_HZ - 90) * u ** 1.6; x = 560 + 260 * u ** 1.6; r = 6 + 22 * u ** 1.6
+            d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(40, 70, 140, 255) if k % 2 else (170, 170, 176, 255))   # blue/white floats
+    shapes(img, world, blur=1.0)
+    for _ in range(60):                                                                                       # drifts / snow texture on the ice
+        x, y = rng.uniform(0, CW), rng.uniform(IP_HZ + 90, CH)
+        glow(img, x, y, rng.uniform(20, 70) * (0.4 + (y - IP_HZ) / CH), (120, 130, 150), 0.10, sy=0.3)
+    for _ in range(14):                                                                                       # pines over the roof
+        glow(img, rng.uniform(0, CW), rng.uniform(0, 60), 2, (200, 210, 240), 0.4)
+    _IP[view] = img; return img.copy()
+
+def _ip_face(img, P, t, cx, cy, sc, a):
+    """Dad's face pressed up under the ice (seen from above): pale oval, hair floating, red goggle mark, eyes 0..1."""
+    if a < 0.01: return
+    ey = eio_(P.get("eyes", 0.0)); pa = eio_(P.get("palms", 0.0))
+    def f(d):
+        for k in range(9):                                                                                    # wet hair drifting out around the head, wavy
+            ang = math.pi * (1.05 + 0.9 * k / 8); pts = []
+            for g in range(7):
+                u = g / 6; L = (110 + 110 * u) * sc; w = 14 * sc * math.sin(u * 3.0 + t * 0.9 + k)
+                pts.append((cx + math.cos(ang) * L - math.sin(ang) * w, cy - 40 * sc + math.sin(ang) * L * 0.9 + math.cos(ang) * w))
+            d.line(pts, fill=(22, 22, 26, 255), width=int(9 * sc) + 1, joint="curve")
+        d.ellipse((cx - 120 * sc, cy - 160 * sc, cx + 120 * sc, cy + 170 * sc), fill=(150, 168, 176, 255))   # face flattened on the ice
+        d.rounded_rectangle((cx - 104 * sc, cy - 54 * sc, cx + 104 * sc, cy - 14 * sc), int(18 * sc), fill=(176, 70, 76, 255))   # red goggle mark
+        d.ellipse((cx - 18 * sc, cy - 6 * sc, cx + 18 * sc, cy + 50 * sc), fill=(132, 150, 160, 255))         # nose flattened
+        d.ellipse((cx - 26 * sc, cy + 78 * sc, cx + 26 * sc, cy + 112 * sc), fill=(30, 30, 38, 255))           # mouth: a small dark O on the ice
+        for sx in (-1, 1):
+            ex = cx + sx * 52 * sc
+            if ey < 0.5: d.line((ex - 26 * sc, cy - 34 * sc, ex + 26 * sc, cy - 34 * sc), fill=(60, 60, 70, 255), width=int(6 * sc) + 1)
+            else:
+                d.ellipse((ex - 24 * sc, cy - 50 * sc, ex + 24 * sc, cy - 18 * sc), fill=(226, 232, 230, 255))
+                d.ellipse((ex - 9 * sc, cy - 42 * sc, ex + 9 * sc, cy - 24 * sc), fill=(10, 10, 14, 255))
+        if pa > 0.01:
+            for sx in (-1, 1):                                                                                # palms flat on the underside
+                hx, hy = cx + sx * (230 + 40 * (1 - pa)) * sc, cy - 60 * sc + 40 * (1 - pa) * sc
+                d.ellipse((hx - 64 * sc, hy - 50 * sc, hx + 64 * sc, hy + 76 * sc), fill=(146, 162, 170, 255))
+                for q in range(4):                                                                            # fingers splayed flat, tapering
+                    a0 = math.radians(-125 + 22 * q + sx * 12); L = (120 - 14 * abs(q - 1.5) * 2) * sc
+                    bx, by = hx + (q - 1.5) * 26 * sc, hy - 30 * sc
+                    for g in range(4):
+                        u0, u1 = g / 4, (g + 1) / 4
+                        d.line((bx + math.cos(a0) * L * u0, by + math.sin(a0) * L * u0, bx + math.cos(a0) * L * u1, by + math.sin(a0) * L * u1),
+                               fill=(146, 162, 170, 255), width=int((24 - 10 * u0) * sc) + 1)
+                    d.ellipse((bx + math.cos(a0) * L - 8 * sc, by + math.sin(a0) * L - 8 * sc, bx + math.cos(a0) * L + 8 * sc, by + math.sin(a0) * L + 8 * sc), fill=(146, 162, 170, 255))
+                d.line((hx + sx * 50 * sc, hy + 10 * sc, hx + sx * 110 * sc, hy - 40 * sc), fill=(146, 162, 170, 255), width=int(22 * sc) + 1)   # thumb
+    shapes(img, f, alpha=min(1.0, a) * (0.62 + 0.30 * pa), blur=7.0 + 10.0 * (1 - a))                       # seen through ice: soft
+    glow(img, cx, cy, 260 * sc, (90, 120, 150), 0.10 * a)                                                     # cold ice haze over him
+
+def sc_icepool(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    if "v" not in _IP:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _IP["v"] = np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None]
+    view = P.get("view", "wide"); fa = eio_(P.get("face", 0.0))
+    kn = P.get("knock", None); hit = 0.0
+    if kn is not None:
+        for k in (0.0, 0.55):                                                                                 # double knock (matches sound.py ice_thump: +0.30 / +0.85)
+            dt = tl - kn - k
+            if 0 <= dt < 0.6: hit = max(hit, math.exp(-dt * 7))
+    img = _ip_static(view)
+    if view == "down":
+        _ip_face(img, P, tl, 450 + 4 * math.sin(tl * 0.7), 700 + 6 * math.sin(tl * 0.5), 1.25, fa)
+        glow(img, 160, 120, 520, (255, 170, 90), 0.14)                                                        # sconce spill from above-left
+        if hit > 0 or P.get("ring", 0) > 0:
+            r = 120 + 420 * (1 - hit) if hit > 0 else 0
+            add_layer(img, lambda d: d.ellipse((450 - r, 640 - r * 0.8, 450 + r, 640 + r * 0.8), outline=(220, 230, 255), width=10), 0.45 * hit, blur=8)
+        cr = eio_(P.get("crack", 0.0))
+        if cr > 0.01:
+            def crk(d):
+                x, y = 450, 820; pts = [(x, y)]
+                for k in range(int(2 + 10 * cr)):
+                    x += 22 * math.sin(k * 1.7); y += 64; pts.append((x, y))
+                d.line(pts, fill=(235, 240, 255), width=5)
+                for j in range(1, len(pts), 2): d.line((pts[j], (pts[j][0] + 50 * (1 if j % 4 == 1 else -1), pts[j][1] + 30)), fill=(210, 220, 240), width=3)
+            add_layer(img, crk, 0.9, blur=1.2)
+        def feet(d):                                                                                          # my bare toes at the bottom edge, snow on them
+            for sx in (-1, 1):
+                fx = 450 + sx * 130; d.ellipse((fx - 90, 1420, fx + 90, 1700), fill=(176, 150, 130, 255))
+                for q in range(5): d.ellipse((fx - 70 + q * 30, 1400 - 10 * math.sin(q), fx - 46 + q * 30, 1440), fill=(186, 158, 138, 255))
+        shapes(img, feet, blur=3.0)
+        particles(img, tl, "snow", 70, (0, -40, CW, CH), seed=104, col=(230, 236, 255), s=0.8)
+    else:
+        wk = eio_(P.get("walk", 1.0))
+        glow(img, IP_SCONCE[0], IP_SCONCE[1], 14, (255, 210, 140), 1.4)                                         # the sconce
+        glow(img, IP_SCONCE[0], IP_SCONCE[1] + 160, 240, (255, 160, 80), 0.30, sy=1.4)                         # its cone down the wall
+        add_layer(img, lambda d: d.polygon([(150, IP_HZ + 70), (260, IP_HZ + 70), (560, CH), (-40, CH)], fill=(255, 150, 80)), 0.13, blur=40)   # warm streak on the ice
+        if fa > 0.01:                                                                                         # a pale smear under the ice, in the streak
+            glow(img, 330, 1180, 120, (170, 190, 200), 0.35 * fa, sy=1.3); glow(img, 330, 1150, 30, (200, 90, 90), 0.25 * fa, sy=0.4)
+        if hit > 0:
+            add_layer(img, lambda d: d.ellipse((330 - 260 * (1 - hit) - 40, 1180 - 90 * (1 - hit) - 14, 330 + 260 * (1 - hit) + 40, 1180 + 90 * (1 - hit) + 14), outline=(230, 236, 255), width=6), 0.5 * hit, blur=5)
+        particles(img, tl, "snow", 90, (0, -40, CW, CH), seed=105, col=(230, 236, 255), s=0.75)
+        def rails(d):                                                                                         # chrome ladder rails, FG right
+            for x0 in (760, 860):
+                d.line(((x0, CH + 40), (x0 - 20, 1240), (x0 - 70, 1170), (x0 - 100, 1240)), fill=(120, 128, 140, 255), width=26, joint="curve")
+        shapes(img, rails, blur=3.0)
+        add_layer(img, lambda d: [d.line(((x0 - 8, CH), (x0 - 26, 1250)), fill=(255, 170, 100), width=4) for x0 in (760, 860)], 0.35, blur=3)
+        s = 1.0 + 0.10 * wk
+        M = cv2.getRotationMatrix2D((CW / 2, CH * 0.62), 0.6 * math.sin(tl * 0.9), s); M[1, 2] -= 60 * wk
+        img = cv2.warpAffine(img, M, (CW, CH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if hit > 0: img += 0.06 * hit                                                                             # the knock lands
+    hd = eio_(P.get("hand", 0.0))
+    if hd > 0.02:                                                                                             # cold Dad's grey hand around mine
+        def hands(d):
+            d.line(((-40, 1050), (120, 1260), (230, 1400)), fill=(118, 124, 128, 255), width=120, joint="curve")
+            d.ellipse((170, 1340, 330, 1480), fill=(118, 124, 128, 255))
+            d.line(((CW + 40, 1700), (520, 1560), (330, 1440)), fill=(176, 150, 130, 255), width=80, joint="curve")
+            d.ellipse((290, 1400, 370, 1470), fill=(176, 150, 130, 255))
+            for q in range(4): d.line((200 + q * 30, 1360, 230 + q * 32, 1470), fill=(100, 106, 112, 255), width=16)
+        shapes(img, hands, alpha=hd, blur=1.6)
+        add_layer(img, lambda d: d.line(((120, 1250), (230, 1400)), fill=(255, 170, 100), width=6), 0.25 * hd, blur=3)   # sconce rim
+        glow(img, 240, 1420, 60, (220, 235, 255), 0.10 * hd)                                                    # frost haze off his skin
+    br = P.get("breath", 0.0)
+    if br > 0.01:
+        u = (tl * 0.5) % 1.0; glow(img, 470, 1260 - 120 * u, 60 + 120 * u, (200, 210, 230), 0.22 * br * (1 - u))
+    fog(img, tl, 0.06, col=(130, 140, 170), speed=6)
+    img *= _IP["v"]
+    return img
+
+SCENES["icepool"] = sc_icepool
