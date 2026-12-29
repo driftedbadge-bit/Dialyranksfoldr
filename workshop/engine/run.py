@@ -195,6 +195,14 @@ for S in STORIES:
         for _w in _ws_: _cnt.setdefault(_w, []).append(_k)
     for _w, _ks in sorted(_cnt.items()):
         if len(_ks) >= 3: lint.append("%r is said in %d body lines (shots %s): the beat may be explained twice; merge or cut one" % (_w, len(_ks), _ks))
+    # 2026-12-29 21:29 UTC: heard-as lint. hearcheck on High Five P1 heard the narrator's "riding / ride / rides" as
+    # "writing / write / writes" (Kokoro devoices the final d after the long i). Words in HEARD_AS were misheard by hearcheck
+    # at least once; advisory: reword (High Five: "coming down", "I go up, she comes down") or run hearcheck before rendering.
+    HEARD_AS = {"ride": "write", "rides": "writes", "riding": "writing"}
+    for _k, sh in enumerate(sh_):
+        _ln_ = voice.clean(sh.get("text") or sh.get("say") or sh.get("hook") or "").lower()
+        for _w, _h in HEARD_AS.items():
+            if _re.search(r"\b%s\b" % _w, _ln_): lint.append("shot %d says %r, which hearcheck has heard as %r: reword or hearcheck it" % (_k, _w, _h))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

@@ -18,3 +18,8 @@ Caption: captions/103-high-five-part1.txt (detect 81.6 PASS, caption.py READY, c
 First comment draft: "She's two steps above me now and she still hasn't blinked. Mom just looked up from the register. High five or run down? Drop one word, Part 2 follows whatever wins."
 YouTube title: "Don't high-five her. Your mom's at work below, but she's riding down #shorts" is 76 chars -> "Don't high-five her. Mom's at work below, but she's riding down #shorts" (70) -> use "Don't high-five her. Mom's at work, but she's riding down #shorts" (64).
 directed: yes.
+
+## 2026-12-29 21:29 run: polish + render
+- Stills r4 (stills-r4/): close-up fingers rebuilt as tapered phalanges (_pw_taper) with knuckle bumps, creases and dark pointed nails, curling more per joint (r3 straight strokes read as rays); my mitten's thumb moved to the side + ribbed knit cuff + seam (r3 read as a hat). Hookframe card 0.20 / loop 0.094 OK.
+- Voice: "Its fingers keep growing" -> "kept" (tense). hearcheck r1 94%: heard "writing/write/writes" for "riding/ride/rides" -> hook now "Don't high-five her. Your mom's at work below, but she's coming down." (hookscore 85.6 STRONG, same), line 2 "I go up, she comes down, we high-five." hearcheck r2 99% (the one note = "rode" whisper context drop, heard alone).
+- YouTube title: "Don't high-five her. Mom's at work, but she's coming down #shorts" (65).

@@ -16987,14 +16987,25 @@ def _es_close(P, t):
     def hand(d):
         d.line((CW + 60, 980, cx + 60, cy + 60), fill=(118, 122, 128, 255), width=90)                        # forearm (from its side, under the tag)
         d.ellipse((cx - 110, cy - 110, cx + 110, cy + 120), fill=(122, 126, 132, 255))
+        # 12-29 21:29 run: tapered phalanges (wide knuckle -> thin tip, _pw_taper) with knuckle bumps, creases and a dark pointed
+        # nail, each finger curling a little more per joint. The r3 straight 5-segment strokes read as rays.
         L = 170 + 190 * st
+        fingers = []
         for q in range(4):
             a0 = math.radians(-150 + q * 24); bx, by = cx + math.cos(a0) * 80, cy + math.sin(a0) * 80
-            for g in range(5):                                                                                # jointed, tapering
-                u0, u1 = g / 5, (g + 1) / 5
-                d.line((bx + math.cos(a0) * L * u0, by + math.sin(a0) * L * u0, bx + math.cos(a0) * L * u1, by + math.sin(a0) * L * u1),
-                       fill=(122, 126, 132, 255), width=int(40 - 22 * u0))
-                if g in (1, 3): d.line((bx + math.cos(a0) * L * u1 - 10, by + math.sin(a0) * L * u1, bx + math.cos(a0) * L * u1 + 10, by + math.sin(a0) * L * u1), fill=(96, 100, 106, 255), width=3)
+            ang = a0; x, y = bx, by; pts = [(x, y)]
+            for seg, bend in ((0.44, 0), (0.33, -9 - 3 * q), (0.23, -12 - 3 * q)):
+                ang += math.radians(bend); x += math.cos(ang) * L * seg; y += math.sin(ang) * L * seg; pts.append((x, y))
+            fingers.append(pts)
+        for pts in fingers:
+            _pw_taper(d, pts, 50, 26, (40, 42, 48, 255))
+            _pw_taper(d, pts, 40, 18, (122, 126, 132, 255))
+            for (kx, ky) in pts[1:-1]:
+                d.ellipse((kx - 19, ky - 15, kx + 19, ky + 15), fill=(110, 114, 120, 255))
+                d.line((kx - 10, ky - 5, kx + 4, ky + 7), fill=(70, 72, 78, 255), width=3); d.line((kx - 4, ky - 8, kx + 10, ky + 4), fill=(70, 72, 78, 255), width=3)
+            (px, py), (tx, ty) = pts[-2], pts[-1]
+            vx, vy = tx - px, ty - py; n = math.hypot(vx, vy) or 1; vx, vy = vx / n, vy / n
+            d.polygon([(tx - vy * 9 - vx * 18, ty + vx * 9 - vy * 18), (tx + vx * 12, ty + vy * 12), (tx + vy * 9 - vx * 18, ty - vx * 9 - vy * 18)], fill=(40, 38, 34, 255))
         d.line((cx + 90, cy + 20, cx + 190, cy - 60), fill=(122, 126, 132, 255), width=40)                    # thumb
     shapes(img, hand, alpha=hd, blur=1.6)
     add_layer(img, lambda d: d.arc((cx - 112, cy - 112, cx + 112, cy + 122), 300, 60, fill=(255, 170, 100)), 0.4 * hd, blur=4)
@@ -17040,8 +17051,10 @@ def sc_escalator(P, t):
         def mitten(d):                                                                                        # my red mitten: palm, cuff, thumb
             my = ES_RM(mx) - 20 - 260 * mt
             d.rounded_rectangle((mx - 60, my - 50, mx + 50, my + 30), 34, fill=(168, 34, 40, 255))
-            d.ellipse((mx + 26, my - 70, mx + 70, my - 20), fill=(160, 30, 36, 255))
-            d.rectangle((mx - 70, my + 10, mx + 54, my + 44), fill=(210, 200, 190, 255))
+            d.rounded_rectangle((mx + 34, my - 30, mx + 76, my + 18), 20, fill=(150, 28, 34, 255))   # thumb out to the side (12-29 21:29: was on top = read as a hat)
+            d.rectangle((mx - 64, my + 22, mx + 50, my + 56), fill=(210, 200, 190, 255))                # knit cuff
+            for rx in range(int(mx - 58), int(mx + 48), 12): d.line((rx, my + 24, rx, my + 54), fill=(170, 160, 150, 255), width=3)
+            d.line((mx - 10, my - 40, mx - 10, my + 18), fill=(130, 24, 30, 255), width=3)              # finger-pocket seam
         shapes(img, mitten, blur=1.6)
     fog(img, tl, 0.05, col=(120, 110, 110), speed=5)
     if "v" not in _ES:
