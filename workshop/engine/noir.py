@@ -15692,3 +15692,207 @@ def sc_firepit(P, t):
     return img
 
 SCENES["firepit"] = sc_firepit
+
+# ------------------------------------------------------------------ Reel 91 Marco, Part 3 (2026-12-29 01:29 run): the lodge HOT TUB ROOM
+# A small steamy tiled room off the pool. TWO motivated sources: the green EXIT sign over the door (top right, green wash down the wall
+# and over the floor) and the tub's underwater light (teal, coming up through churning water). Steam fills the room.
+# view "tub" (default): across the room at the hot tub. Params: head 0..1 (a wet head rises in the middle of the tub facing me: Dad's
+# hair, the red goggle mark across the nose, eyes shut; eyes 0..1 opens them, pool-pale), hand 0..1 (foreground left: Dad's big wet hand
+# around my small one, coming down from the top-left edge), myprints 0..1 (my wet footprints shine on the floor from the door to me),
+# door 0..1 (the door to the pool swings open, cold blue spill), jets 0..1 (bubble churn).
+# view "floor": looking straight down at the tiles. My small bare feet bottom-left in a puddle with a shiny trail of wet prints behind
+# me (trail 0..1). Dad's big bare feet on the right: water drips off him (drip 0..1) but every drop vanishes just above the tile and the
+# floor around him is bone DRY, no trail behind him; frost 0..1 = white frost feathers creeping out from his toes (his hand is ice cold).
+HT_CACHE = {}
+HT_TUB = (450, 1060, 330, 120)        # tub centre x, y, half-width, half-height (water ellipse)
+HT_EXIT = (735, 250)
+
+def _ht_static():
+    if "s" in HT_CACHE: return HT_CACHE
+    img = canvas((10, 14, 14), (8, 12, 12))
+    def room(d):
+        for y in range(140, 900, 46): d.line((0, y, CW, y), fill=(24, 30, 30, 255), width=2)                    # wall tiles
+        for x in range(0, CW, 46): d.line((x, 140, x, 900), fill=(22, 28, 28, 255), width=2)
+        d.rectangle((0, 0, CW, 140), fill=(6, 8, 8, 255))                                                        # ceiling
+        d.rectangle((640, 330, 830, 900), fill=(14, 18, 18, 255))                                                # door frame
+        d.rectangle((656, 346, 814, 900), fill=(22, 26, 26, 255))                                                # door
+        d.ellipse((780, 610, 800, 630), fill=(60, 64, 60, 255))                                                  # handle
+        d.rounded_rectangle((680, 225, 790, 275), 6, fill=(20, 60, 30, 255))                                     # EXIT box
+        d.rectangle((40, 520, 180, 900), fill=(14, 18, 20, 255))                                                 # towel shelf
+        for k in range(3): d.rounded_rectangle((50, 560 + k * 90, 170, 630 + k * 90), 18, fill=(70, 74, 70, 255))   # rolled towels
+        d.polygon([(0, 900), (CW, 900), (CW, CH), (0, CH)], fill=(20, 26, 26, 255))                              # floor
+        for k in range(12): d.line((450 + (k - 5.5) * 90, 900, 450 + (k - 5.5) * 300, CH), fill=(14, 18, 18, 255), width=3)   # floor tile lines
+        for y in (960, 1040, 1150, 1300, 1480): d.line((0, y, CW, y), fill=(14, 18, 18, 255), width=3)
+        x, y, a, b = HT_TUB
+        d.ellipse((x - a - 50, y - b - 40, x + a + 50, y + b + 70), fill=(40, 46, 46, 255))                     # tub rim (tiled lip)
+        d.ellipse((x - a, y - b, x + a, y + b), fill=(6, 30, 34, 255))                                           # water
+    shapes(img, room, blur=1.0)
+    try: fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
+    except Exception: fnt = None
+    shapes(img, lambda d: d.text((694, 230), "EXIT", fill=(120, 255, 150, 255), font=fnt), blur=0.5)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    x, y, a, b = HT_TUB
+    HT_CACHE["water"] = (((xx - x) / a) ** 2 + ((yy - y) / b) ** 2) < 1
+    HT_CACHE["v"] = np.clip(1.3 - (((xx - 450) / 680) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
+    HT_CACHE["s"] = img.astype(np.float32)
+    # floor view base (tiles seen from above)
+    fl = canvas((24, 30, 30), (18, 24, 24))
+    def tiles(d):
+        for y in range(-40, CH, 150): d.line((0, y, CW, y), fill=(12, 16, 16, 255), width=5)
+        for x in range(0, CW + 150, 150): d.line((x, 0, x, CH), fill=(12, 16, 16, 255), width=5)
+    shapes(fl, tiles, blur=1.2)
+    rng = np.random.default_rng(29); grit = cv2.GaussianBlur(rng.random((CH, CW)).astype(np.float32), (0, 0), 1.2)
+    fl += (grit[..., None] - 0.5) * 0.03                                                                         # tile texture
+    HT_CACHE["floor"] = fl
+    return HT_CACHE
+
+def _ht_light(img, t, door=0.0):
+    fl = 1.0 - 0.06 * (math.sin(t * 13) * math.sin(t * 5.3) > 0.6)                                              # EXIT tube hum flicker
+    glow(img, HT_EXIT[0], HT_EXIT[1], 70, (60, 255, 110), 0.55 * fl)
+    glow(img, HT_EXIT[0] - 60, 620, 360, (30, 150, 60), 0.22 * fl, sy=1.6)                                    # green wash down the wall
+    if door > 0.02:
+        w = 158 * eio_(door)
+        shapes(img, lambda d: d.polygon([(656, 346), (656 + w, 346), (656 + w, 900), (656, 900)], fill=(4, 8, 12, 255)), alpha=0.95, blur=1)   # dark gap
+        glow(img, 656 + w * 0.5, 640, 60 + w * 0.4, (40, 120, 140), 0.18 * door, sy=3.0)                         # faint teal of the pool beyond
+        shapes(img, lambda d: d.polygon([(814, 346), (814 + 40 * eio_(door), 330), (814 + 40 * eio_(door), 916), (814, 900)], fill=(18, 22, 22, 255)), blur=1)   # door leaf, edge-on
+        add_layer(img, lambda d: d.polygon([(656, 900), (656 + w, 900), (656 + w * 1.8, 1100), (600, 1100)], fill=(40, 110, 130)), 0.12 * door, blur=12)   # spill on the floor
+
+def _ht_water(img, P, t, C):
+    x, y, a, b = HT_TUB; j = P.get("jets", 1.0)
+    tmp = img.copy()
+    glow(tmp, x, y + 30, 90, (200, 255, 250), 0.9)                                                               # the tub light
+    glow(tmp, x, y, 320, (40, 200, 190), 0.45, sy=0.45)
+    c = _hp_caustic(t * 1.6, 2 * b, 2 * a, 0.6)
+    tmp[y - b:y + b, x - a:x + a] += c[..., None] * np.array((0.05, 0.22, 0.20), np.float32)
+    def bub(d):
+        rng = np.random.default_rng(int(t * 8))                                                                  # churn: re-seeded 8x/s
+        for k in range(int(90 * j)):
+            u = rng.uniform(-1, 1); v = rng.uniform(-1, 1)
+            if u * u + v * v > 1: continue
+            r = rng.uniform(3, 11)
+            d.ellipse((x + u * a - r, y + v * b - r * 0.6, x + u * a + r, y + v * b + r * 0.6), outline=(190, 255, 250), width=2)
+    add_layer(tmp, bub, 0.35, blur=0.8)
+    m = C["water"]; img[m] = tmp[m]
+    glow(img, x, y - b - 30, 260, (60, 200, 190), 0.10, sy=0.3)                                                  # light on the rim
+
+def _ht_head(img, P, t):
+    h = eio_(P.get("head", 0.0))
+    if h < 0.02: return
+    x, y, a, b = HT_TUB; r = 70; bob = 4 * math.sin(t * 1.3)
+    hy = y - 40 - 70 * h + bob
+    tmp = img.copy(); sk = (176, 150, 130, 255)
+    def head(d):
+        d.rounded_rectangle((x - 150, hy + 70, x + 150, hy + 170), 50, fill=sk)                                  # shoulders (cut at the water below)
+        d.ellipse((x - r, hy - r * 1.1, x + r, hy + r * 1.05), fill=sk)
+        d.chord((x - r - 4, hy - r * 1.2, x + r + 4, hy + r * 0.05), 180, 360, fill=(34, 26, 22, 255))           # Dad's slicked hair
+        d.line((x - r * 0.9, hy - r * 0.02, x + r * 0.9, hy - r * 0.02), fill=(170, 50, 44, 255), width=14)     # the red goggle mark
+    shapes(tmp, head, blur=1.0)
+    ey = P.get("eyes", 0.0)
+    def face(d):
+        for sd in (-1, 1):
+            ex = x + sd * r * 0.4; e_y = hy - r * 0.05
+            if ey < 0.5: d.arc((ex - 15, e_y - 8, ex + 15, e_y + 12), 10, 170, fill=(60, 36, 30), width=5)       # shut
+            else:
+                d.ellipse((ex - 17, e_y - 12, ex + 17, e_y + 12), fill=(190, 236, 232, 255))                     # pool-pale, no pupils
+        d.line((x - 18, hy + r * 0.55, x + 18, hy + r * 0.55), fill=(90, 50, 44), width=5)
+    shapes(tmp, face, blur=0.6)
+    add_layer(tmp, lambda d: d.arc((x - r, hy - r * 1.1, x + r, hy + r * 1.05), 200, 340, fill=(80, 240, 200), width=6), 0.5, blur=3)   # green rim
+    wl = int(y - 20 + 3 * math.sin(t * 1.7))                                                                     # waterline across the shoulders
+    m = np.zeros((CH, CW), bool); m[:wl] = True
+    img[m] = img[m] * (1 - h) + tmp[m] * h
+    m2 = np.zeros((CH, CW), bool); m2[wl:int(hy + 200)] = True; m2 &= HT_CACHE["water"]
+    img[m2] = img[m2] * (1 - 0.35 * h) + cv2.GaussianBlur(tmp, (0, 0), 5)[m2] * 0.35 * h                        # body seen through the churn
+    add_layer(img, lambda d: d.arc((x - 165, wl - 18, x + 165, wl + 18), 0, 180, fill=(170, 250, 240), width=3), 0.4 * h, blur=1.5)   # foam line
+    if ey >= 0.5:
+        for sd in (-1, 1): glow(img, x + sd * r * 0.4, hy - r * 0.05, 18, (160, 255, 240), 0.5 * ey)
+    for k in range(2):
+        u = (t * 0.5 + k * 0.5) % 1.0
+        add_layer(img, lambda d, u=u: d.ellipse((x - 160 - 80 * u, y - 50 - 10 * u, x + 160 + 80 * u, y - 30 + 10 * u), outline=(140, 240, 230), width=2), 0.3 * h * (1 - u), blur=1)
+
+def _ht_prints(img, P, t, view):
+    k = P.get("myprints", 0.0) if view == "tub" else P.get("trail", 0.0)
+    if k < 0.02: return
+    def pr(d):
+        steps = [(760, 935, 0.45), (850, 1180, 0.65), (760, 1300, 0.75), (640, 1400, 0.85), (520, 1510, 1.0)] if view == "tub" else \
+                [(250, 260, 0.9), (330, 470, 0.95), (230, 690, 1.0), (320, 900, 1.0), (240, 1110, 1.0)]
+        n = max(1, int(round(len(steps) * k)))
+        for i, (px, py, s) in enumerate(steps[:n]):
+            w, hh = 34 * s, 70 * s
+            if view == "floor": w, hh = 46, 100
+            d.ellipse((px - w, py - hh, px + w, py + hh), fill=(150, 230, 220))
+            for q in range(5): d.ellipse((px - w + q * w * 0.45, py - hh - 18 * s, px - w + q * w * 0.45 + 12 * s, py - hh - 4 * s), fill=(150, 230, 220))
+    add_layer(img, pr, 0.16, blur=2.5)                                                                           # wet sheen, catching the light
+
+def _ht_floorview(img, P, t):
+    C = HT_CACHE; img[:] = C["floor"]
+    glow(img, 760, -60, 700, (40, 190, 80), 0.20, sy=1.1)                                                        # EXIT green from above
+    glow(img, 100, 1500, 700, (30, 160, 150), 0.14, sy=0.8)                                                      # tub teal from the side
+    fr = P.get("frost", 0.0)
+    if fr > 0.02:                                                                                                 # frost feathers from his toes
+        def fz(d):
+            rng = np.random.default_rng(5)
+            for k in range(26):
+                ang = rng.uniform(-math.pi, math.pi); L = rng.uniform(60, 200) * eio_(fr)
+                x0, y0 = 640 + rng.choice((-1, 1)) * rng.uniform(70, 150), 900 + rng.uniform(-40, 280)   # from the edges of his feet
+                x1, y1 = x0 + L * math.cos(ang), y0 + L * math.sin(ang)
+                d.line((x0, y0, x1, y1), fill=(200, 230, 240), width=3)
+                for q in range(3):
+                    mx, my = x0 + (x1 - x0) * (q + 1) / 4, y0 + (y1 - y0) * (q + 1) / 4
+                    d.line((mx, my, mx + 30 * math.cos(ang + 0.7), my + 30 * math.sin(ang + 0.7)), fill=(200, 230, 240), width=2)
+        add_layer(img, fz, 0.35, blur=0.8)
+    glow(img, 230, 1320, 170, (120, 220, 210), 0.10, sy=0.5)                                                     # my puddle
+    _ht_prints(img, P, t, "floor")
+    sk = (186, 150, 126, 255)
+    def feet(d):
+        for fx in (190, 300):                                                                                    # my small feet (toes up = forward)
+            d.rounded_rectangle((fx - 38, 1270, fx + 38, 1480), 36, fill=sk)
+            for q in range(5): d.ellipse((fx - 36 + q * 15, 1250, fx - 24 + q * 15, 1272), fill=sk)
+        for fx in (560, 720):                                                                                    # Dad's big feet
+            d.rounded_rectangle((fx - 58, 900, fx + 58, 1200), 54, fill=(150, 140, 130, 255))
+            for q in range(5): d.ellipse((fx - 56 + q * 22, 868, fx - 38 + q * 22, 902), fill=(150, 140, 130, 255))
+        for fx in (560, 720):                                                                                    # his ankles rising toward me
+            d.ellipse((fx - 66, 1080, fx + 66, 1250), fill=(104, 98, 92, 255))                                   # (foreshortened, seen from above)
+    shapes(img, feet, blur=1.4)
+    add_layer(img, lambda d: [d.arc((fx - 58, 900, fx + 58, 1200), 200, 340, fill=(60, 200, 90), width=4) for fx in (560, 720)], 0.35, blur=2)   # green rim on his toes
+    dr = P.get("drip", 0.0)
+    if dr > 0.02:                                                                                                 # drops fall... and vanish just above the tile
+        for k in range(6):
+            u = (t * 1.3 + k / 6) % 1.0; x = 520 + k * 50 + 10 * math.sin(k)
+            yy = 1180 - 300 * u
+            fade = 1.0 if u > 0.18 else u / 0.18
+            glow(img, x, yy, 6, (190, 250, 250), 0.8 * dr * fade, sy=1.6)
+
+def sc_hottub(P, t):
+    """Reel 91 Marco P3: the lodge hot tub room (see block comment above)."""
+    C = _ht_static(); tl = P.get("_tl"); tl = t if tl is None else tl
+    if P.get("view") == "floor":
+        img = np.empty_like(C["s"]); _ht_floorview(img, P, tl)
+        fog(img, t, 0.12, col=(140, 190, 180), speed=7)
+        particles(img, t, "dust", 20, (0, 0, CW, CH), seed=391, col=(180, 240, 230), s=0.2)
+        return img * C["v"]
+    img = C["s"].copy()
+    _ht_light(img, tl, P.get("door", 0.0))
+    _ht_water(img, P, tl, C)
+    _ht_head(img, P, tl)
+    _ht_prints(img, P, tl, "tub")
+    hd = eio_(P.get("hand", 0.0))
+    if hd > 0.02:                                                                                                # his hand around mine, foreground
+        sk = (176, 150, 130, 255)
+        def hands(d):
+            d.line(((-40, 1050), (120, 1260), (230, 1400)), fill=(150, 140, 130, 255), width=120, joint="curve")    # his forearm
+            d.ellipse((170, 1340, 330, 1480), fill=(150, 140, 130, 255))                                         # his big hand
+            d.line(((CW + 40, 1700), (520, 1560), (330, 1440)), fill=sk, width=80, joint="curve")                # my arm from the bottom right
+            d.ellipse((290, 1400, 370, 1470), fill=sk)
+            for q in range(4): d.line((200 + q * 30, 1360, 230 + q * 32, 1470), fill=(130, 122, 114, 255), width=16)   # his fingers wrapped over
+        shapes(img, hands, alpha=hd, blur=1.6)
+        add_layer(img, lambda d: d.line(((130, 1250), (240, 1400)), fill=(80, 230, 200), width=6), 0.3 * hd, blur=3)   # tub-light rim
+        for k in range(3):                                                                                       # drips off his wrist
+            u = (t * 0.9 + k / 3) % 1.0
+            glow(img, 250 + k * 25, 1470 + 120 * u, 5, (190, 250, 250), 0.6 * hd * (1 - u), sy=1.5)
+    fog(img, t, 0.20, col=(130, 180, 170), speed=9)                                                              # thick steam
+    fog(img, t * 0.6 + 40, 0.10, col=(110, 200, 140), speed=4)
+    particles(img, t, "dust", 40, (0, 200, CW, 1400), seed=291, col=(190, 250, 240), s=0.25)                    # condensation drops in the air
+    img *= C["v"] * 0.97
+    return img
+
+SCENES["hottub"] = sc_hottub

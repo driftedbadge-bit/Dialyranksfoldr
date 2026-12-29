@@ -3121,6 +3121,34 @@ MARCO2 = dict(
     ])
 STORIES.append(MARCO2)   # added 2026-12-28 08:29 (backlog 1 after Blink Back posted); candidate for the 14:29 slot if Marco P1 confirms 2x
 
+# ------------------------------------------------------------------ Reel 91 Marco, Part 3 (2026-12-29 01:29 run): follows LEFT (2-0 at 5 h)
+# New place in the lodge (serial rule): the hot tub room (scene `hottub`). I pulled the ripple-making Dad out; his hand is ice cold and,
+# on the tiles, only MY footprints are wet; then in the hot tub a wet head with the red goggle mark comes up. Vote LET GO / KEEP HOLDING.
+# Hook dont-other 85.6 STRONG ("Don't let go. Dad's holding your hand, but his footprints are dry."; alts 88.0 too long, 83.0, 38.4).
+_HTF = dict(view="floor", trail=1, drip=1, frost=0.35)
+HTF_KEEP = (130, 820, 800, 1490)   # my wet trail + feet and Dad's dry feet
+MARCO3 = dict(
+    slug="91-marco", part=3, style="noir", title="Marco, Part 3", series="MARCO, PART 3", amb="pool", amb_map=True, end=3.0,
+    choice=(("LET GO", "letgo"), ("KEEP HOLDING", "hold")), ask_foot="THE WINNER DECIDES PART 4",
+    outro="Comment let go, or keep holding. Follow for Part 4.",
+    shots=[
+        dict(scene="hottub", hook="Don't let go. Dad's holding your hand, but his footprints are dry.", card="DRIPPING WET. DRY FOOTPRINTS.",
+             card_y=420, cam=[1.3, 1.36, 0.5, 0.7], keep=HTF_KEEP, p=dict(_HTF)),
+        dict(scene="hotelpool", text="Left won, so I grabbed the Dad with ripples.", cam=[1.25, 1.35, 0.42, 0.6], sfx=["swim"],
+             p=dict(_HP2, call=1, tcall=1)),
+        dict(scene="hottub", text="We ran for the hot tub room.", cam=[1.0, 1.1, 0.5, 0.55], sfx=["door_open"],
+             p=dict(hand=1, door=[0.0, 0.8], myprints=[0.0, 1.0])),
+        dict(scene="hottub", text="His hand was ice cold.", cam=[1.6, 1.72, 0.3, 0.85], p=dict(hand=1, door=0.8, myprints=1)),
+        dict(scene="hottub", text="On the tiles... only my footprints were wet.", cam=[1.0, 1.3, 0.5, 0.6], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_HTF, frost=[0.0, 1.0])),
+        dict(scene="hottub", text="Then, in the hot tub... Dad came up.", cam=[1.3, 1.45, 0.5, 0.6],
+             p=dict(head=[0.0, 1.0], hand=1, door=0.8, myprints=1)),
+        dict(scene="hottub", text="So whose hand am I holding?", cam=[2.0, 2.1, 0.5, 0.57], p=dict(head=1, eyes=1, hand=1, door=0.8, myprints=1)),
+        dict(scene="hottub", text="Do I let go... or keep holding?", cam=[1.3, 1.36, 0.5, 0.7], keep=HTF_KEEP, fx=["red"],
+             p=dict(_HTF, frost=1.0), hold=0.4),
+    ])
+STORIES.append(MARCO3)   # added 2026-12-29 01:29 (prepped only, backlog 2); render after Shadow Dog posts (02:29+) for the 08:29 slot
+
 # ------------------------------------------------------------------ Reel 94 Drive-Thru (2026-12-28 10:29 run): fresh Part 1, new location
 # (the back seat of our car at a burger drive-thru speaker on a snowy night), family ritual (every Friday Mom orders, then whispers our
 # secret extra: one moon cookie), tonight her throat is too sore to talk, she points, and the speaker says the secret order in her voice

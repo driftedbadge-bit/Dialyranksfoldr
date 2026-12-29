@@ -81,7 +81,9 @@ for S in STORIES:
         a, b = sh_[i - 1], sh_[i]
         ca, cb = a.get("cam"), b.get("cam")
         # (2026-12-19 02:40: skip keyframed cams like [1.2, [0.4, 0.6], ...] - they crashed this lint and so the whole DRY pass)
-        if a.get("scene") == b.get("scene") and ca and cb and len(ca) >= 4 and len(cb) >= 4 and not b.get("flash") \
+        # (2026-12-29 01:29: a change of p["view"] (e.g. hottub floor -> tub, hotelpool deep -> surface) IS a new picture: skip)
+        same_view = (a.get("p") or {}).get("view") == (b.get("p") or {}).get("view")
+        if a.get("scene") == b.get("scene") and same_view and ca and cb and len(ca) >= 4 and len(cb) >= 4 and not b.get("flash") \
                 and all(isinstance(v, (int, float)) for v in list(ca[:4]) + list(cb[:4])):
             if abs(ca[1] - cb[0]) < 0.12 and abs(ca[2] - cb[2]) < 0.05 and abs(ca[3] - cb[3]) < 0.05:
                 lint.append("shots %d->%d: same scene, camera carries on (zoom %.2f->%.2f): no new picture on the new line - reframe unless the push is the point" % (i - 1, i, ca[1], cb[0]))
