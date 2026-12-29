@@ -1574,3 +1574,7 @@ the pines; lower body fades into the dark: darkening a whole pixel column left a
 (blue haze behind them so black trunks read; warm rim on the fire side). Pines = solid core + overlapping tiers (separate tiers read as
 floating chevrons). Bed `firepit` = outdoor fire crackle clusters + pops, lighter roar than the hearth, pine-wind swell, LP 4.8 kHz.
 voice.py `grandpa_mimic` = the grandpa blend slowed, thinned (HP 170) + the mimic comb + a 140 ms outdoor slap (far, between trees).
+
+## hookvariety dont-away places (2026-12-29 00:29 run)
+`dont-away` now also matches "out front / out back / downstairs / next door / in the car" after "'s / is", so hooks like
+"Don't open your cellar. Dad's out front, but..." are counted in the best-hold formula instead of falling into dont-other.
