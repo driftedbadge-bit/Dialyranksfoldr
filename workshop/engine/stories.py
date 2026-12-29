@@ -3303,3 +3303,29 @@ FIREPIT = dict(
              p=dict(_FP, thing=1, eyes=1, mopen=1, look=1, lean=1), hold=0.4),
     ])
 STORIES.append(FIREPIT)   # added 2026-12-28 21:29 (prepped: scene + bed + voice + story; stills next); render once backlog < 2 (after Strike posts 23:29), for Dec 29 05:29
+
+# ------------------------------------------------------------------ Reel 99 Lights Down, Part 1 (2026-12-29 03:29 run; fresh Part 1 for the Dec 29 11:30 slot)
+# Seasonal (the week after Christmas = lights come down). Dad visible + in motion on the ladder (audit lane); the thing knows our
+# ritual and joins it physically (no voice mimic: Fire Pit, posting 05:30, already uses a voice answer). New place: front roofline.
+_RL = dict(wound=0.6)
+LIGHTSDOWN = dict(
+    slug="99-lights-down", part=1, style="noir", title="Lights Down", series="LIGHTS DOWN, PART 1", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("TAKE THE LIGHTS", "take"), ("YELL FOR DAD", "yell")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment take the lights, or yell for Dad. Follow for Part 2.",
+    shots=[
+        dict(scene="roofline", hook="Only your dad hands down the Christmas lights. Tonight his hands were empty.", card="DAD'S HANDS WERE EMPTY",
+             card_y=1180, cam=[1.30, 1.36, 0.66, 0.40], p=dict(_RL, blow=1, hand=1, loop=1)),
+        dict(scene="roofline", text="Every year, Dad takes the roof lights down.", cam=[1.05, 1.15, 0.45, 0.55],
+             p=dict(_RL, wound=0.3, warm=1)),
+        dict(scene="roofline", say="Got it, kiddo?", voice="dad", cam=[1.7, 1.8, 0.64, 0.40], sfx=["cloth"], p=dict(_RL, look=[0.0, 0.5], warm=1)),
+        dict(scene="roofline", text="Got it. Always.", cam=[1.5, 1.6, 0.22, 0.86], sfx=["glass"], p=dict(_RL, look=0.5, wound=[0.4, 0.6], warm=1)),
+        dict(scene="roofline", text="Tonight he stopped to warm his hands.", cam=[1.6, 1.7, 0.64, 0.42], sfx=["cloth"], p=dict(_RL, blow=[0.0, 1.0])),
+        dict(scene="roofline", text="The next loop... still came down.", cam=[1.45, 1.6, 0.80, 0.42], p=dict(_RL, blow=1, hand=[0.0, 1.0], loop=[0.0, 1.0])),
+        dict(scene="roofline", text="A grey hand held it over the gutter.", cam=[1.9, 2.05, 0.86, 0.28], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_RL, blow=1, hand=1, loop=1, peek=[0.0, 1.0])),
+        dict(scene="roofline", text="It let go... and grabbed Dad's ladder.", cam=[1.35, 1.45, 0.70, 0.38], fx=["shake", "red"], sfx=["creak"],
+             p=dict(_RL, blow=1, hand=1, loop=1, peek=1, grip=[0.0, 1.0], look=[0.0, 0.6])),
+        dict(scene="roofline", text="Take the lights... or yell for Dad?", cam=[1.30, 1.36, 0.66, 0.40], fx=["red"],
+             p=dict(_RL, blow=1, hand=1, peek=1, grip=1, look=0.6), hold=0.4),
+    ])
+STORIES.append(LIGHTSDOWN)   # added 2026-12-29 03:29 (prepped: scene + story + stills r1); render after Fire Pit posts (05:29+) for the 11:30 slot
