@@ -3357,3 +3357,28 @@ WHIP = dict(
              p=dict(_PD, hand=1, crack=1, under=1, look=1), hold=0.4),
     ])
 STORIES.append(WHIP)   # added 2026-12-29 07:29 (prepped: pond scene + story + stills r1); render after Marco P3 posts (08:29+) for the ~14:30 slot
+
+_SH = dict(walk=1.0, night=1.0)
+DUCK = dict(
+    slug="101-duck", part=1, style="noir", title="Duck", series="DUCK, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("DUCK", "duck"), ("YELL FOR MOM", "yell")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment duck, or yell for Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="shoulders", hook="Don't look up. Dad's carrying you, but the doorway is holding on.", card="SOMETHING'S HOLDING MY DOORFRAME",
+             card_y=1150, cam=[1.32, 1.40, 0.50, 0.22], p=dict(_SH, fingers=1, eyes=1, look=0.35)),
+        dict(scene="shoulders", text="Every night, Dad carries me up to bed.", cam=[0.95, 1.04, 0.5, 0.45],
+             sfx=["steps_slow"], p=dict(_SH, walk=[0.0, 0.45], stride=1, hall=1, warm=1)),
+        dict(scene="shoulders", say="Duck!", voice="dad", cam=[1.55, 1.65, 0.5, 0.30], sfx=["cloth"], p=dict(_SH, hall=1, warm=1, duck=[0.0, 1.0])),
+        dict(scene="shoulders", text="At my door, he says duck.", cam=[1.05, 1.12, 0.5, 0.5], sfx=["creak"],
+             p=dict(_SH, hall=1, warm=1, duck=1)),
+        dict(scene="shoulders", text="Tonight, the hall was dark. Dad said duck...", cam=[1.1, 1.22, 0.5, 0.40], sfx=["steps_slow"],
+             p=dict(_SH, walk=[0.5, 1.0], stride=1)),
+        dict(scene="shoulders", text="...and I looked up.", cam=[1.2, 1.3, 0.5, 0.30], p=dict(_SH, look=[0.0, 0.4])),
+        dict(scene="shoulders", text="Long grey fingers were wrapped over my doorframe.", cam=[1.9, 2.05, 0.46, 0.16], flash=True,
+             fx=["shake"], sfx=["sting"], p=dict(_SH, look=0.4, fingers=[0.0, 1.0])),
+        dict(scene="shoulders", text="Dad stepped back. The fingers followed... one knuckle at a time.", cam=[1.5, 1.6, 0.48, 0.22],
+             sfx=["creak", "knock"], p=dict(_SH, walk=[1.0, 0.86], look=0.4, fingers=1, follow=[0.0, 1.0], eyes=[0.0, 1.0])),
+        dict(scene="shoulders", text="Do I duck... or yell for Mom?", cam=[1.32, 1.38, 0.50, 0.22], fx=["red"],
+             p=dict(_SH, fingers=1, follow=1, eyes=1, look=0.35), hold=0.4),
+    ])
+STORIES.append(DUCK)   # added 2026-12-29 11:29 (shoulders scene + story; stills r1); render after Whip posts (14:29+) for the ~17:30 slot

@@ -16324,3 +16324,138 @@ def sc_pond(P, t):
     return img
 
 SCENES["pond"] = sc_pond
+
+
+# ------------------------------------------------------------------ shoulders (2026-12-29 11:29 run, Reel 101 "Duck")
+# POV riding high on Dad's shoulders down the upstairs hall to my bedroom door. ONE motivated source: my nightlight inside the half-open
+# bedroom door (warm, low, spilling out across the hall floor and up the door trim); the hall ceiling light only in the setup shots
+# (hall=1). Depth: FG Dad's dark hair + my two mittens on it (soft, bobbing with his stride); MG the doorframe trim, very close at the
+# top of the picture once we arrive; BG the dark room past the door, haze in the nightlight beam.
+# Params: walk 0..1 (down the hall: the door grows from the far end to right in front of us; eased), stride 0..1 (heel-strike bob),
+# duck 0..1 (I fold flat on his head: view tilts down fast, hair fills the bottom), look 0..1 (slow tilt up past the lintel),
+# fingers 0..1 (four long grey fingers curl over the top of the doorframe trim, dark nails down its face), follow 0..1 (the fingers creep
+# further toward us one knuckle at a time: stepped, eased per knuckle), eyes 0..1 (two dim points in the dark above the door, inside the
+# room), hall 0..1 (hall ceiling light on: warm setup look), night (nightlight level), warm.
+SH_VP = (450, 860)
+_SH_CACHE = {}
+
+def _sh_door(s):
+    vx, vy = SH_VP
+    return dict(l=vx - 330 * s, r=vx + 330 * s, t=vy - 640 * s, b=vy + 1100 * s, tw=54 * s,
+                wl=vx - 640 * s, wr=vx + 640 * s, wt=vy - 780 * s)
+
+def _sh_hall(img, s, P, t):
+    D = _sh_door(s); vx, vy = SH_VP; hl = P.get("hall", 0.0); nl = P.get("night", 1.0)
+    def walls(d):
+        d.polygon([(0, 0), (CW, 0), (D["wr"], D["wt"]), (D["wl"], D["wt"])], fill=(30, 30, 38, 255))                # ceiling
+        d.polygon([(0, 0), (D["wl"], D["wt"]), (D["wl"], D["b"]), (0, CH * 1.6)], fill=(40, 40, 52, 255))             # left wall
+        d.polygon([(CW, 0), (D["wr"], D["wt"]), (D["wr"], D["b"]), (CW, CH * 1.6)], fill=(34, 34, 46, 255))           # right wall
+        d.polygon([(0, CH * 1.6), (D["wl"], D["b"]), (D["wr"], D["b"]), (CW, CH * 1.6)], fill=(46, 32, 24, 255))     # wood floor
+        for k in range(-6, 7):                                                                                      # boards converge to the VP
+            d.line((vx + k * 46 * s, D["b"], vx + k * 260, CH * 1.6), fill=(32, 22, 16, 255), width=3)
+        d.rectangle((D["wl"], D["wt"], D["wr"], D["b"]), fill=(52, 50, 60, 255))                                     # end wall
+        for sx in (-1, 1):                                                                                          # framed photos on the side walls
+            x0 = vx + sx * 520 * s * 1.0 + sx * 120 * (1 - s)
+            d.rectangle((min(x0, x0 + sx * 60 * s), vy - 300 * s, max(x0, x0 + sx * 60 * s), vy - 160 * s), fill=(24, 22, 26, 255))
+        d.rectangle((D["l"], D["t"], D["r"], D["b"]), fill=(4, 4, 8, 255))                                           # dark room past the door
+        d.polygon([(D["l"], D["t"]), (D["l"] + 170 * s, D["t"] + 60 * s), (D["l"] + 170 * s, D["b"] - 40 * s), (D["l"], D["b"])], fill=(20, 18, 22, 255))   # door leaf swung in
+        d.ellipse((D["l"] + 140 * s, vy + 40 * s, D["l"] + 160 * s, vy + 60 * s), fill=(120, 100, 60, 255))           # knob
+        tw = D["tw"]                                                                                                # painted trim
+        d.rectangle((D["l"] - tw, D["t"] - tw, D["r"] + tw, D["t"]), fill=(150, 146, 140, 255))
+        d.rectangle((D["l"] - tw, D["t"], D["l"], D["b"]), fill=(140, 136, 130, 255))
+        d.rectangle((D["r"], D["t"], D["r"] + tw, D["b"]), fill=(132, 128, 124, 255))
+        d.line((D["l"] - tw, D["t"] - tw, D["r"] + tw, D["t"] - tw), fill=(90, 88, 86, 255), width=max(1, int(4 * s)))
+    shapes(img, walls, blur=1.2)
+    # the nightlight: low, inside the room on the right, spilling out the door and across the hall floor
+    nx, ny = D["r"] - 110 * s, SH_VP[1] + 430 * s
+    fl = nl * (0.94 + 0.06 * math.sin(t * 7.3) * math.sin(t * 2.1))
+    glow(img, nx, ny, 10 * s + 3, (255, 200, 120), 1.2 * fl)
+    glow(img, nx, ny, 160 * s + 20, (255, 160, 80), 0.35 * fl)
+    shapes(img, lambda d: d.rounded_rectangle((nx - 12 * s, ny - 16 * s, nx + 12 * s, ny + 16 * s), int(6 * s) + 1, fill=(255, 214, 150, 255)), blur=1.0)   # the nightlight itself
+    glow(img, nx - 120 * s, ny + 60 * s, 320 * s, (255, 150, 70), 0.16 * fl, sy=0.35)                                # its pool on the bedroom floor
+    glow(img, D["l"] + 330 * s, D["t"] + 200 * s, 260 * s, (255, 150, 80), 0.05 * fl)                                 # faint bounce up under the lintel
+    add_layer(img, lambda d: d.polygon([(D["l"], D["b"]), (D["r"], D["b"]), (D["r"] + 600, CH * 1.6), (D["l"] - 300, CH * 1.6)], fill=(255, 150, 80)), 0.10 * fl, blur=30)
+    add_layer(img, lambda d: d.rectangle((D["r"], D["t"], D["r"] + D["tw"], D["b"]), fill=(255, 170, 100)), 0.18 * fl, blur=6)   # warm rim on the latch-side trim
+    add_layer(img, lambda d: d.rectangle((D["l"] - D["tw"], D["t"] - D["tw"], D["r"] + D["tw"], D["t"]), fill=(255, 170, 100)), 0.06 * fl, blur=6)
+    if hl > 0.01:                                                                                                     # hall ceiling light (setup only)
+        cy = 90 + 140 * s
+        glow(img, vx, cy, 30, (255, 230, 180), 0.9 * hl); glow(img, vx, cy + 200, 520, (255, 190, 120), 0.32 * hl, sy=0.9)
+    particles(img, t, "dust", 40, (int(D["l"]), int(D["t"]), int(D["r"] + 300 * s), int(min(CH, D["b"]))), seed=101, col=(255, 200, 140), s=0.35 * fl)
+    return D
+
+def _sh_fingers(img, D, P, t):
+    fg = eio_(P.get("fingers", 0.0)); fo = P.get("follow", 0.0)
+    if fg < 0.01: return
+    k = 4 * max(0.0, min(1.0, fo)); kn = math.floor(k); kf = kn + eio_(k - kn)                                     # knuckle steps, each eased
+    s = (D["r"] - D["l"]) / 660; tw = D["tw"]; top = D["t"] - tw
+    grey, dk, hi, crease = (126, 130, 132, 255), (16, 18, 24, 255), (170, 174, 176, 255), (78, 82, 86, 255)
+    tr = 0.8 * math.sin(t * 5.1)                                                                                      # a faint tremor, alive
+    lens = (0.86, 1.08, 1.0, 0.74)
+    def hand(d):
+        d.ellipse((D["l"] + 110 * s, top - 40 * s, D["l"] + 520 * s, top + 4 * s), fill=(14, 14, 18, 255))           # hidden palm's dark bulk over the top edge
+        for j in range(4):
+            x = D["l"] + 150 * s + 96 * s * j + tr * (1 + j * 0.3)
+            L = (tw + 150 * s * lens[j]) * fg + 46 * s * kf                                                         # follow: a knuckle longer each step
+            # over the top edge (a hump toward us), then down the face of the trim, then curling in at the tip
+            pts = [(x - 6 * s, top - 30 * s), (x + 4 * s, top - 6 * s)]
+            n = 8
+            for g in range(1, n + 1):
+                u = g / n; curl = max(0.0, u - 0.75) * 4
+                pts.append((x + 8 * s * math.sin(u * 2.4) - 26 * s * curl * fg + 18 * s * kf * u, top + L * u))
+            for g in range(len(pts) - 1):                                                                             # tapered: thick at the knuckle, thin at the tip
+                w = int((34 - 16 * g / len(pts)) * s) + 2
+                d.line((pts[g], pts[g + 1]), fill=dk, width=w + 6); d.line((pts[g], pts[g + 1]), fill=grey, width=w)
+                d.ellipse((pts[g][0] - w / 2, pts[g][1] - w / 2, pts[g][0] + w / 2, pts[g][1] + w / 2), fill=grey)
+            for g in range(len(pts) - 1): d.line((pts[g][0] - 6 * s, pts[g][1], pts[g + 1][0] - 6 * s, pts[g + 1][1]), fill=hi, width=max(1, int(4 * s)))   # top highlight
+            for g in (2, 5, 7):                                                                                       # knuckles: bump + creases
+                px, py = pts[g]; w = (34 - 16 * g / len(pts)) * s
+                d.ellipse((px - w * 0.62, py - w * 0.4, px + w * 0.62, py + w * 0.4), fill=grey)
+                for c in (-1, 1): d.line((px - w * 0.35, py + c * 4 * s, px + w * 0.35, py + c * 4 * s), fill=crease, width=max(1, int(2 * s)))
+            ex, ey = pts[-1]; w = 20 * s
+            d.polygon([(ex - w * 0.5, ey - 4 * s), (ex + w * 0.5, ey - 4 * s), (ex - w * 0.3, ey + 26 * s)], fill=(30, 26, 24, 255))   # long dark nail
+    shapes(img, hand, alpha=min(1.0, 1.6 * fg), blur=1.0)
+    add_layer(img, lambda d: [d.line((D["l"] + 150 * s + 96 * s * j + 14 * s, top, D["l"] + 150 * s + 96 * s * j + 18 * s, top + (tw + 120 * s) * fg), fill=(255, 170, 100), width=max(2, int(5 * s))) for j in range(4)], 0.25 * fg, blur=3)   # nightlight rim on the knuckles
+    ey = eio_(P.get("eyes", 0.0))
+    if ey > 0.01:
+        for dx in (-40, 40):
+            ex, eyy = D["l"] + 330 * s + dx * s, D["t"] + 90 * s
+            glow(img, ex, eyy, 6 * s + 2, (230, 232, 215), 1.0 * ey * (0.85 + 0.15 * math.sin(t * 1.3))); glow(img, ex, eyy, 30 * s, (200, 190, 160), 0.12 * ey)
+
+def _sh_fg(img, P, t, bob, dk):
+    """Dad's head + my mittens, bottom of frame. dk = duck (0..1): his hair fills the bottom as I fold onto it."""
+    hy = CH - 300 + 30 * bob - 520 * dk
+    def head(d):
+        d.ellipse((150 - 120 * dk, hy, 750 + 120 * dk, hy + 760 + 300 * dk), fill=(16, 12, 10, 255))
+        for k in range(14):                                                                                           # hair strands
+            x = 200 + k * 36; d.arc((x - 60, hy + 10, x + 60, hy + 200), 200, 300, fill=(40, 30, 24, 255), width=4)
+        for sx, ph in ((-1, 0.0), (1, 1.7)):                                                                          # my red mittens on his hair
+            mx = 450 + sx * (230 + 40 * dk) + 6 * math.sin(t * 2.4 + ph); my = hy + 40 + 10 * math.sin(t * 2.4 + ph) - 30 * dk
+            d.ellipse((mx - 78, my - 46, mx + 78, my + 80), fill=(150, 36, 44, 255))                                     # mitten (fingers curled over his hair)
+            d.ellipse((mx - sx * 70 - 26, my - 10, mx - sx * 70 + 26, my + 50), fill=(140, 32, 40, 255))                  # thumb, inner side
+            d.rectangle((mx - 72, my + 50, mx + 72, my + 78), fill=(200, 196, 188, 255))                                  # cuff
+    shapes(img, head, blur=4.0)
+    add_layer(img, lambda d: d.arc((150, hy, 750, hy + 760), 220, 320, fill=(255, 160, 90), width=8), 0.22 * P.get("night", 1.0), blur=6)
+
+def sc_shoulders(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    if "v" not in _SH_CACHE:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _SH_CACHE["v"] = np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 820) / 1050) ** 2), 0.22, 1)[..., None]
+    wk = eio_(P.get("walk", 1.0)); s = 0.34 + 0.66 * wk
+    st = P.get("stride", 0.0); ph = (tl * 1.6) % 1.0
+    bob = st * (abs(math.sin(math.pi * ph)) - 0.5) * 2                                                                   # heel-strike dip twice a cycle
+    img = canvas((10, 10, 14), (16, 12, 12))
+    D = _sh_hall(img, s, P, t)
+    _sh_fingers(img, D, P, t)
+    fog(img, t, 0.03, col=(120, 100, 90), speed=5)
+    dk = eio_(P.get("duck", 0.0)); lk = eio_(P.get("look", 0.0))
+    dy = 22 * bob - 760 * dk + 420 * lk; rot = 1.2 * st * math.sin(math.pi * 2 * ph) + 6 * dk
+    M = cv2.getRotationMatrix2D((CW / 2, CH * 0.8), rot, 1.0 + 0.10 * dk); M[1, 2] += dy
+    img = cv2.warpAffine(img, M, (CW, CH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    _sh_fg(img, P, t, bob, dk)
+    img *= _SH_CACHE["v"]
+    w = P.get("warm", 0.0)
+    if w > 0.01: img *= (1 + np.array([0.16, 0.05, -0.08], np.float32) * w)
+    return img
+
+SCENES["shoulders"] = sc_shoulders

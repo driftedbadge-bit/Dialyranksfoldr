@@ -1608,3 +1608,9 @@ voice.py SUFFIX: a word missing from the dictionary that ends in -ies/-ied is bu
 the i/I sound, and the old rule added "iz"/"id" on top: "carries" kˈɛɹiiz, "tries" tɹˈIiz, "puppies" pˈʌpiiz, "candies" kˈændiiz
 (the Whiteout "buries" fix in EXTRA was one case of this). `_ies()` now adds only z/d after a final i or I (kˈɛɹiz, tɹˈIz, kˈɛɹid,
 dɹˈId). Before/after phoneme dump over every story: no existing line changed (those words were in the dictionary); voice_test 24/24.
+
+## shoulders scene (2026-12-29 11:29, Reel 101 Duck)
+- POV on a parent's shoulders: world drawn in one-point perspective (SH_VP), then the camera (bob/duck/look/roll) is ONE cv2.warpAffine over the whole world layer, and the FG (Dad's head + my mittens) is drawn after the warp so it stays glued to the camera. Cheaper and steadier than moving every element.
+- Fingers that read as fingers at phone size: tapered segments (thick at the knuckle, thin at the tip), a light top-edge highlight, knuckle bumps + two crease lines, a triangular dark nail, and a curl-in at the tip. Straight even-width lines read as pipes (r0).
+- A light source must be IN frame in the shot that names it: r0 put the nightlight below the screen at walk=1.
+- "follow" uses stepped easing: k = 4*follow, floor + eio_(frac), so the creep lands one knuckle at a time instead of a constant slide.
