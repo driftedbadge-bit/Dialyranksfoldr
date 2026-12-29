@@ -106,6 +106,13 @@ for S in STORIES:
     # 2026-12-19 01:40 UTC: vote lint. The spoken vote (last shot), the caption's line 1 and so the first comment must offer the
     # SAME two options, or comment tallies split across words nobody was offered. Checks captions/<slug>-part<N>.txt line 1.
     _cap = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "captions", "%s-part%s.txt" % (S["slug"], S.get("part", 1)))
+    # 2026-12-29 15:29: Marco P4's caption was saved to the REPO-ROOT captions/ (log.md writes "captions/NN-..."), where
+    # prepost.py --post never looks (FAIL caption exists at post time) and this vote lint silently said "no caption yet".
+    # Lint it from there anyway and say where it must go.
+    _cap2 = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "captions", os.path.basename(_cap))
+    if not os.path.exists(_cap) and os.path.exists(_cap2):
+        (lint if os.environ.get("DRY") else stop).append("caption is in repo-root captions/, move it to workshop/captions/ (prepost --post reads only that)")
+        _cap = _cap2
     if os.path.exists(_cap):
         _m = _re.match(r"Comment one word:\s*(.+?)\s+or\s+(.+?)\.", open(_cap).readline().strip())
         _last = voice.clean(sh_[-1].get("text", "") or "").lower()

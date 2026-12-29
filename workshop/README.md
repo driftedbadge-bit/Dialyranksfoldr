@@ -1623,3 +1623,6 @@ run.py now flags a lowercase content word (not a name, not a stopword) spoken in
 
 ## icepool scene (2026-12-29 14:29 run, Marco Part 4)
 `icepool` = the lodge's outdoor pool, frozen, snow falling. view "wide" (from the deck: lodge wall, amber sconce over the side door = the one source, warm streak on the ice, frozen lane rope, ladder rails FG) or "down" (straight down through the ice at my toes: bubbles, old cracks, tile grid far below, a face pressed up from below). Params: walk, hand (cold grey hand around mine, FG), face, eyes, palms (splayed hands flat beside the face), knock (shot-local second; double knock 0.55 s apart = sound.py `ice_thump` at +0.30/+0.85, so pass knock=0.30 with sfx ice_thump; frost ring + snow jump on each), crack, breath. SCENE_AMB icepool -> ice. Faces under ice: draw sharp, then blur 7-17 px and add a cold haze glow; at 5 px it read as a sticker on top of the ice.
+
+## Caption location lint (2026-12-29 15:29)
+Captions live in workshop/captions/ (prepost.py --post reads only there; log.md's "captions/NN-..." means workshop/captions/). run.py's vote lint now also looks in the repo-root captions/, and if the caption is there it lints it and tells you to move it (DRY: LINT, render: STOP).
