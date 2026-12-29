@@ -353,6 +353,8 @@ GUESSED = {}
 def _guess(w, ph, how):
     GUESSED.setdefault(w, (ph, how))
 
+CLAUSE_PARTICLES = {"in", "on", "up", "down", "off", "out", "through", "by", "over", "back", "along", "inside", "outside"}
+
 def phonemize(text):
     _load()
     out = []
@@ -372,6 +374,11 @@ def phonemize(text):
                 b = _word(m.group(1), prev, nxt)
                 if b and "ˈ" not in b: b = b.replace("ˌ", "ˈ", 1)   # a contraction carries the word's own stress
                 if b: p = b + {"d": "d", "ll": "l", "ve": "v", "re": "ɹ", "s": "z"}[m.group(2).lower()]; _guess(tok.lower(), p, "contraction")
+        # 2026-12-29 09:45 UTC: a particle that ENDS a clause ("Do I let it in... or keep it shut?", "Lie down.", "Hold on.") is
+        # stressed in speech; the dictionary gave the unstressed function-word reading (ɪn / ˌɔn / dˌWn), so the vote line
+        # swallowed its key word. Before punctuation or at the end, promote it to primary stress. "in the house" is unchanged.
+        if p and tok.lower() in CLAUSE_PARTICLES and prev and (i + 1 >= len(toks) or not toks[i + 1][0].isalpha()) and "ˈ" not in p:
+            p = p.replace("ˌ", "ˈ", 1) if "ˌ" in p else re.sub(r"([aeiouæɑɐɒɔəɛɜɪʊʌAEIOUWY])", r"ˈ\1", p, count=1)
         if p is None:  # spell it out letter by letter as a last resort, and remember it so run.py can refuse to render
             p = " ".join(_entry(_lex.get(c.upper(), "")) or "" for c in tok)
             print("voice: no pronunciation for", repr(tok), flush=True); MISSING.append(tok)

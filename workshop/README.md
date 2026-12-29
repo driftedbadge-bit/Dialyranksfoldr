@@ -1595,3 +1595,10 @@ conduct, alternate, graduate, deliberate...). Before, every one of them used DEF
 sentence-initial before a determiner -> VERB (falls back to DEFAULT when DEFAULT is the verb); after a determiner/"rough/first/new..."
 -> NOUN/ADJ; after "so/very/is/was" -> ADJ. Words with their own rule (read, close, live, tear, wind, lead, does, use, excuse, bow,
 row...) are skipped via HETERO_HANDLED. voice_audit.py over every story: zero changes to existing lines (no regressions).
+
+### Voice: clause-final particles get stress (2026-12-29 09:45 UTC)
+voice.py `CLAUSE_PARTICLES` (in/on/up/down/off/out/through/by/over/back/along/inside/outside): when one ENDS a clause (before
+punctuation, "…" or the end of the line) and has no primary stress, it gets it. The dictionary gave the weak function-word reading,
+so vote lines swallowed their key word: "Do I let it in… or keep it shut?" said "lˈɛt ɪt ɪn" (now "ˈɪn"), "Hold on." "hˌɔld ˌɔn",
+"Lie down." "dˌWn". "in the house" / "on the bed" (mid-clause) unchanged. Before/after phoneme diff over every story: 95 lines,
+all particle-final; no other change.
