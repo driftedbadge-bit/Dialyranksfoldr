@@ -128,3 +128,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 119 | Shadow Dog Part 1 (horror, Instagram 2026-12-29 02:30 UTC, media 18126323330327490) | videos/97-shadow-dog-part1.mp4 | uploaded: QV_GlHnd-zg (2026-12-29 ~08:32 UTC, public, cat 24) |
 | 120 | Fire Pit Part 1 (horror, Instagram 2026-12-29 05:31 UTC, media 18117154958164257) | videos/98-fire-pit-part1.mp4 | uploaded: egnx5IodRJA (2026-12-29 ~08:33 UTC, public, cat 24) |
 | 121 | Marco Part 3 (horror, Instagram 2026-12-29 08:30 UTC, media 18411756634200038) | videos/91-marco-part3.mp4 | uploaded: VLqUB94GrnE (2026-12-29 ~08:34 UTC, public, cat 24) |
+| 122 | Lights Down Part 1 (horror, Instagram 2026-12-29 11:30 UTC, media 18142696150630276) | videos/99-lights-down-part1.mp4 | uploaded: Fq9z8yXLInM (2026-12-29 ~11:33 UTC, public, cat 24) |
