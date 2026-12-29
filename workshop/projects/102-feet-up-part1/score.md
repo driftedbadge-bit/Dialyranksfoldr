@@ -15,5 +15,5 @@ Stills r1: projects/102-feet-up-part1 (hookframe card 0.08, loop 0.106 OK). Fix 
 Sound pre-check: sound.build(crossing + roof_press + sting): no clipping, bell partials < 3.2 kHz, no hiss block (spectrogram checked); HOT only on the sfx hit.
 Caption: captions/102-feet-up-part1.txt (detect 78.8 PASS, caption.py READY, capcheck MATCHES).
 First comment draft: "Grandpa still hasn't taken his eyes off the train. The grey fingers just slid an inch closer to my mittens and my legs are shaking from holding them up. Feet down or keep them up? Drop one word. Part 2 goes with whatever wins."
-YouTube title: "Don't drop your feet. Grandpa's driving, but his hands are on your roof #shorts" is 79 chars -> use "Don't drop your feet. Grandpa's driving. His hands are on your roof" trimmed: "Grandpa's driving, but his hands are on your roof #shorts" (57).
+YouTube title: "Feet up. Grandpa's driving, but his hands are on your roof #shorts" (66 chars; the 80-char hook does not fit_title).
 directed: yes.
