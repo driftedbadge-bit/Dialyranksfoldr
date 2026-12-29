@@ -660,6 +660,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, -6)[:int(0.5 * SR)], "bandpass", [150, 1200]), 2.0 + k * 5.5 + rng.uniform(-0.7, 0.7), 0.03)
             o[:] = _bq(o, "lowpass", 2800)
+        elif kind == "mall":  # (2026-12-29 20:29, Reel 103 High Five) an empty two-level mall atrium after closing, riding the
+            # escalator (scene `escalator`): the escalator drive (a 50 Hz motor + 100 Hz harmonic with a slow wobble), the step chain's
+            # soft comb clacks every 0.42 s (band 200-900 Hz, short), a big empty-room HVAC air bed (lowpass 220 Hz + a quiet 250-700 Hz
+            # band so phones hear it), and a far roll-down grate rattle once. Low-passed at 2.4 kHz overall: no hiss block.
+            o += (np.sin(2 * np.pi * 50 * t) + 0.45 * np.sin(2 * np.pi * 100 * t + 0.4 * np.sin(t * 0.6))) * 0.020
+            o += _bq(rng.standard_normal(n), "lowpass", 220) * 0.09 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.010
+            for k in range(int(total / 0.42) + 1):
+                tt, e = env(0.05, 0.001, 70)
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [200, 900]) * e, k * 0.42 + 0.1, 0.018)
+            at = rng.uniform(5.0, 9.0); tt = np.arange(int(1.6 * SR)) / SR
+            addo(_bq(rng.standard_normal(len(tt)), "bandpass", [150, 800]) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 14 * tt))) * np.sin(np.pi * tt / 1.6), at, 0.020)
+            o[:] = _bq(o, "lowpass", 2400)
         elif kind == "elevator":  # (2026-12-26 06:29, Reel 81 Thirteen) inside a moving apartment elevator: motor/cable hum (60 Hz + 120 Hz
             # harmonics, slow wobble), the car's low rumble (< 140 Hz noise), a faint fluorescent buzz (band 180-500 Hz, NOT the 8-12 kHz
             # ballast whine: that reads as hiss on phones), cable whir band 300-900 Hz, and a CC0 creak of the car on its rails now and then.

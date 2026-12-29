@@ -16859,3 +16859,195 @@ def sc_crossing(P, t):
     return img
 
 SCENES["crossing"] = sc_crossing
+
+# ------------------------------------------------------------------ escalator (2026-12-29 20:29 run, Reel 103 "High Five")
+# Westgate Mall after closing, seen from my step on the UP escalator (POV, my red mitten on the black rubber handrail, FG bottom).
+# Beyond my rail the DOWN escalator runs parallel (chrome skirt, dark glass balustrade, its handrail on top), and through the gap
+# under its truss the ground floor: Page and Pine Books, the only store still lit = the ONE motivated warm source (lower right),
+# Mom behind the register in her green apron, head down, counting the drawer. Mall ceiling lights (cool) in 4 rows switch off one
+# row at a time (`lights` 1 -> 0). Something alive: the escalator steps crawl (mine up, theirs down), dust in the store light.
+# The ritual: every night at nine I ride up, she rides down, we high-five in the middle. The impossibility: someone in Mom's green
+# apron rides the down escalator toward me, hand up for the high-five, while Mom is visibly at her register below.
+# Params: lights 0..1 (ceiling rows on), down 0..1 (figure from the top to the middle, near my rail), hand 0..1 (its arm rises),
+# stretch 0..1 (the arm keeps getting longer, fingers too), mom 0..1 (Mom at the register), count (1 = her hands moving, head down),
+# momlook 0..1 (Mom lifts her head toward the escalator), mitt 0..1 (my mitten lifts off the rail toward its hand), warm 0..1
+# (memory grade: all lights on, real Mom on the down escalator, smiling, ordinary hand), view "wide" | "close" (its hand + name tag).
+ES_RD = lambda x: 1120 - 0.98 * x          # down escalator handrail (screen line)
+ES_RM = lambda x: 1640 - 0.75 * x          # my handrail
+ES_STORE = (470, 880, 880, 1160)           # the lit bookstore window on the ground floor
+_ES = {}
+
+def _es_static():
+    if "s" in _ES: return _ES["s"].copy()
+    rng = np.random.default_rng(1031)
+    img = canvas((10, 11, 16), (16, 15, 20))
+    def world(d):
+        d.rectangle((0, 330, CW, 560), fill=(20, 20, 26, 255))                                                # upper level storefront band
+        for k, x in enumerate((-30, 230, 490, 750)):                                                          # roll-down grates, closed
+            d.rectangle((x, 360, x + 220, 560), fill=(28, 28, 34, 255))
+            for g in range(12): d.line((x, 370 + g * 16, x + 220, 370 + g * 16), fill=(36, 36, 44, 255), width=3)
+        d.rectangle((0, 556, CW, 590), fill=(40, 40, 48, 255))                                                # balcony edge
+        for x in range(0, CW, 46): d.line((x, 520, x, 556), fill=(50, 50, 60, 255), width=3)                 # balcony railing posts
+        d.line((0, 520, CW, 520), fill=(64, 64, 74, 255), width=6)
+        d.rectangle((0, 760, CW, CH), fill=(22, 20, 22, 255))                                                 # ground floor far wall/floor
+        d.rectangle((ES_STORE[0] - 30, ES_STORE[1] - 70, ES_STORE[2] + 30, ES_STORE[1] - 18), fill=(46, 30, 22, 255))   # store sign board
+        d.rectangle(ES_STORE, fill=(150, 96, 52, 255))                                                        # the lit window
+        for k in range(6):                                                                                    # bookshelves inside
+            y = ES_STORE[1] + 30 + k * 44
+            d.line((ES_STORE[0] + 10, y, ES_STORE[0] + 150, y), fill=(96, 56, 30, 255), width=8)
+            d.line((ES_STORE[2] - 120, y, ES_STORE[2] - 10, y), fill=(96, 56, 30, 255), width=8)
+            for b in range(9):
+                bx = ES_STORE[0] + 14 + b * 15; d.rectangle((bx, y - 30 + (b * 7) % 9, bx + 10, y - 4), fill=(110 + (b * 37) % 60, 60 + (b * 23) % 40, 40, 255))
+        d.rectangle((ES_STORE[0] + 130, 1080, ES_STORE[0] + 330, 1160), fill=(60, 36, 22, 255))               # register counter
+        d.rectangle((0, 1180, CW, CH), fill=(30, 26, 26, 255))                                                # ground floor tiles
+        # the down escalator: underside truss, chrome skirt, dark glass balustrade
+        d.polygon([(0, ES_RD(0) + 40), (CW, ES_RD(CW) + 40), (CW, ES_RD(CW) + 210), (0, ES_RD(0) + 210)], fill=(26, 26, 30, 255))
+        d.polygon([(0, ES_RD(0) + 40), (CW, ES_RD(CW) + 40), (CW, ES_RD(CW) + 92), (0, ES_RD(0) + 92)], fill=(92, 94, 104, 255))
+        d.polygon([(0, ES_RD(0) - 150), (CW, ES_RD(CW) - 150), (CW, ES_RD(CW) + 40), (0, ES_RD(0) + 40)], fill=(18, 22, 28, 255))
+    shapes(img, world, blur=1.2)
+    for _ in range(40):                                                                                       # tile sheen
+        glow(img, rng.uniform(0, CW), rng.uniform(1200, CH), rng.uniform(20, 60), (120, 90, 60), 0.05, sy=0.3)
+    _ES["s"] = img; return img.copy()
+
+def _es_steps(img, line, off, t, speed, col):
+    """Step edges crawling along an escalator (lines across the band, moving with the belt)."""
+    def f(d):
+        ph = (t * speed) % 60
+        for k in range(-1, 18):
+            x = k * 60 + ph
+            y = line(x) + off
+            d.line((x, y, x + 34, y + 26), fill=col, width=3)
+    add_layer(img, f, 0.5, blur=1.0)
+
+def _es_mom(img, P, t):
+    """Real Mom at the register below (small, lit from the window behind her): green apron, head down counting."""
+    a = P.get("mom", 1.0)
+    if a < 0.01: return
+    cnt = P.get("count", 1.0); lk = eio_(P.get("momlook", 0.0))
+    x, fy, h = 640, 1150, 260
+    def f(d):
+        person(d, x, fy, h, head_tilt=-0.4 * (1 - lk), fill=(14, 12, 12, 255))
+        d.polygon([(x - 26, fy - h * 0.72), (x + 26, fy - h * 0.72), (x + 30, fy - h * 0.34), (x - 30, fy - h * 0.34)], fill=(34, 92, 58, 255))
+        hx = x + 30 + 10 * math.sin(t * 7.0) * cnt; hy = fy - h * 0.45 + 6 * math.sin(t * 14.0) * cnt
+        d.ellipse((hx - 9, hy - 7, hx + 9, hy + 7), fill=(150, 110, 90, 255))                                # her hand on the bills
+        d.rectangle((x + 20, fy - h * 0.40, x + 70, fy - h * 0.37), fill=(190, 200, 170, 255))                # bills on the counter
+    shapes(img, f, alpha=a, blur=1.4)
+    add_layer(img, lambda d: d.arc((x - 30, fy - h - 4, x + 30, fy - h * 0.82), 200, 340, fill=(255, 190, 120)), 0.5 * a, blur=2)   # rim from the window
+
+def _es_figure(img, P, t, warm):
+    dn = eio_(P.get("down", 0.0)); hd = eio_(P.get("hand", 0.0)); st = eio_(P.get("stretch", 0.0))
+    x = 800 - 330 * dn; base = ES_RD(x) + 30; h = 380
+    tall = 1.0 if warm else 1.16
+    skin = (176, 140, 120, 255) if warm else (124, 128, 132, 255)
+    def f(d):
+        person(d, x, base, h, kind="adult", tall=1.0, lean=-0.1, fill=(16, 14, 16, 255))
+        sh = base - h * 0.80 * tall ** 0.9
+        d.polygon([(x - 34, sh + 20), (x + 34, sh + 20), (x + 40, base - h * 0.30), (x - 40, base - h * 0.30)], fill=(38, 104, 64, 255))   # green apron
+        d.rectangle((x - 30, sh + 34, x - 4, sh + 48), fill=(226, 226, 214, 255))                                # name tag
+        hr = h * 0.068; hx = x - 0.1 * h * 0.15 * 1.3; hy = sh - hr * 1.35                                    # the face (pale), so it reads on the dark mall
+        d.ellipse((hx - hr * 0.95, hy - hr * (1.05 if warm else 1.3), hx + hr * 0.95, hy + hr * (1.05 if warm else 1.35)), fill=skin)
+        d.chord((hx - hr * 1.05, hy - hr * 1.4, hx + hr * 1.05, hy + hr * 0.1), 180, 360, fill=(40, 26, 20, 255))   # Mom's dark hair
+        if not warm:
+            for sx_ in (-1, 1): d.ellipse((hx + sx_ * hr * 0.38 - 5, hy - 2, hx + sx_ * hr * 0.38 + 5, hy + 10), fill=(8, 8, 10, 255))
+            d.arc((hx - hr * 0.6, hy + hr * 0.2, hx + hr * 0.6, hy + hr * 0.95), 10, 170, fill=(20, 20, 24, 255), width=4)   # too-wide smile
+        if hd > 0.01:                                                                                         # the arm up for the high-five, reaching down-left to me
+            L = (120 + 60 * hd) * (1.0 + (0 if warm else 1.3 * st))
+            ang = math.radians((-110 + 40 * (1 - hd)) if warm else (205 - 50 * hd - 10 * st))   # warm: up; the copy: out and DOWN toward me
+            sx, sy = x - 30, sh + 10
+            ex, ey = sx + math.cos(ang) * L, sy + math.sin(ang) * L
+            d.line((sx, sy, ex, ey), fill=skin if not warm else (40, 104, 64, 255), width=20)
+            pr = 22 if warm else 26
+            d.ellipse((ex - pr, ey - pr, ex + pr, ey + pr), fill=skin)
+            fl = 34 if warm else 46 + 70 * st
+            for q in range(4):                                                                                # spread fingers (palm toward me)
+                a0 = ang + math.radians(-39 + q * 26)
+                for g in range(3):
+                    u0, u1 = g / 3, (g + 1) / 3
+                    d.line((ex + math.cos(a0) * (pr + fl * u0), ey + math.sin(a0) * (pr + fl * u0), ex + math.cos(a0) * (pr + fl * u1), ey + math.sin(a0) * (pr + fl * u1)),
+                           fill=skin, width=int(10 - 3 * u0))
+    shapes(img, f, blur=1.3)
+    glow(img, x, ES_RD(x) - 60, 120, (255, 170, 100), 0.10)
+    glow(img, x - 7, base - h * 0.80 - 30, 40, (255, 190, 140), 0.12)                                        # store light catching the face                                                   # store light bouncing up the glass
+
+def _es_close(P, t):
+    """Close-up: the thing coming down at my eye level: green apron + DANA tag, grey palm up for the high-five, fingers too long."""
+    st = eio_(P.get("stretch", 0.0)); hd = eio_(P.get("hand", 1.0))
+    img = canvas((8, 9, 12), (24, 18, 16))
+    glow(img, 760, 1500, 520, (255, 150, 70), 0.35)                                                           # the store light from below-right
+    def body(d):
+        d.polygon([(250, -40), (900, -40), (960, 1700), (200, 1700)], fill=(18, 16, 18, 255))
+        d.polygon([(360, 260), (820, 260), (880, 1700), (300, 1700)], fill=(36, 98, 60, 255))                # apron
+        d.rectangle((420, 420, 640, 510), fill=(230, 230, 218, 255))                                          # name tag
+    shapes(img, body, blur=2.0)
+    try: fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 60)
+    except Exception: fnt = None
+    shapes(img, lambda d: d.text((450, 432), "DANA", fill=(30, 30, 34, 255), font=fnt), blur=0.8)
+    add_layer(img, lambda d: d.line((880, 300, 940, 1600), fill=(255, 160, 80), width=10), 0.4, blur=6)      # warm rim on its side
+    cx, cy = 330 - 40 * st, 860 - 60 * hd
+    def hand(d):
+        d.line((CW + 60, 980, cx + 60, cy + 60), fill=(118, 122, 128, 255), width=90)                        # forearm (from its side, under the tag)
+        d.ellipse((cx - 110, cy - 110, cx + 110, cy + 120), fill=(122, 126, 132, 255))
+        L = 170 + 190 * st
+        for q in range(4):
+            a0 = math.radians(-150 + q * 24); bx, by = cx + math.cos(a0) * 80, cy + math.sin(a0) * 80
+            for g in range(5):                                                                                # jointed, tapering
+                u0, u1 = g / 5, (g + 1) / 5
+                d.line((bx + math.cos(a0) * L * u0, by + math.sin(a0) * L * u0, bx + math.cos(a0) * L * u1, by + math.sin(a0) * L * u1),
+                       fill=(122, 126, 132, 255), width=int(40 - 22 * u0))
+                if g in (1, 3): d.line((bx + math.cos(a0) * L * u1 - 10, by + math.sin(a0) * L * u1, bx + math.cos(a0) * L * u1 + 10, by + math.sin(a0) * L * u1), fill=(96, 100, 106, 255), width=3)
+        d.line((cx + 90, cy + 20, cx + 190, cy - 60), fill=(122, 126, 132, 255), width=40)                    # thumb
+    shapes(img, hand, alpha=hd, blur=1.6)
+    add_layer(img, lambda d: d.arc((cx - 112, cy - 112, cx + 112, cy + 122), 300, 60, fill=(255, 170, 100)), 0.4 * hd, blur=4)
+    particles(img, t, "dust", 26, (0, 600, CW, CH), seed=1032, col=(255, 200, 150), s=0.25)
+    mt = eio_(P.get("mitt", 0.0))
+    if mt > 0.01:                                                                                             # my red mitten rising toward it
+        shapes(img, lambda d: d.ellipse((520 - 60 * mt, 1700 - 380 * mt, 760 - 60 * mt, 1980 - 380 * mt), fill=(170, 34, 40, 255)), blur=4.0)
+    return img
+
+def sc_escalator(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    if P.get("view") == "close":
+        img = _es_close(P, tl)
+    else:
+        warm = P.get("warm", 0) > 0.5
+        lights = 1.0 if warm else P.get("lights", 0.0)
+        img = _es_static()
+        for r in range(4):                                                                                    # ceiling light rows, off one row at a time (far row first)
+            on = float(np.clip((lights - r / 4) * 4, 0, 1))
+            if on <= 0: continue
+            y = 70 + r * 70
+            for x in range(60 + (r % 2) * 50, CW, 150):
+                glow(img, x, y, 10, (220, 230, 255), 1.0 * on); glow(img, x, y + 30, 90, (150, 170, 220), 0.10 * on, sy=1.4)
+            add_layer(img, lambda d: d.rectangle((0, 300, CW, CH), fill=(60, 68, 90)), 0.10 * on)
+        glow(img, (ES_STORE[0] + ES_STORE[2]) / 2, (ES_STORE[1] + ES_STORE[3]) / 2, 260, (255, 160, 80), 0.45, sy=0.8)   # the store glow
+        glow(img, (ES_STORE[0] + ES_STORE[2]) / 2, 1260, 300, (255, 150, 70), 0.22, sy=0.4)                     # its pool on the tiles
+        particles(img, tl, "dust", 30, (ES_STORE[0], ES_STORE[1], ES_STORE[2], ES_STORE[3]), seed=1033, col=(255, 210, 160), s=0.3)
+        _es_mom(img, P, tl)
+        _es_steps(img, ES_RD, -10, tl, -24, (90, 96, 110))                                                    # their steps crawl down
+        if P.get("fig", 1): _es_figure(img, P, tl, warm)
+        def rails(d):                                                                                         # both handrails over everything mid
+            d.line(((0, ES_RD(0) - 150), (CW, ES_RD(CW) - 150)), fill=(10, 10, 12, 255), width=22)
+        shapes(img, rails, blur=1.0)
+        glow(img, 880, ES_RD(880) - 140, 16, (90, 255, 150), 0.6); glow(img, 40, ES_RD(40) - 140, 16, (90, 255, 150), 0.5)   # green comb lights
+        def mine(d):                                                                                          # my escalator: my glass + black rubber rail FG
+            d.polygon([(0, ES_RM(0)), (CW, ES_RM(CW)), (CW, CH), (0, CH)], fill=(14, 16, 20, 255))
+            d.line(((0, ES_RM(0)), (CW, ES_RM(CW))), fill=(6, 6, 8, 255), width=46)
+        shapes(img, mine, blur=1.5)
+        add_layer(img, lambda d: d.line(((0, ES_RM(0) - 20), (CW, ES_RM(CW) - 20)), fill=(255, 160, 90), width=4), 0.30, blur=2)   # store-light sheen on my rail
+        _es_steps(img, ES_RM, 60, tl, 30, (40, 44, 52))
+        mt = eio_(P.get("mitt", 0.0))
+        mx = 260 + 20 * math.sin(tl * 0.8)
+        def mitten(d):                                                                                        # my red mitten: palm, cuff, thumb
+            my = ES_RM(mx) - 20 - 260 * mt
+            d.rounded_rectangle((mx - 60, my - 50, mx + 50, my + 30), 34, fill=(168, 34, 40, 255))
+            d.ellipse((mx + 26, my - 70, mx + 70, my - 20), fill=(160, 30, 36, 255))
+            d.rectangle((mx - 70, my + 10, mx + 54, my + 44), fill=(210, 200, 190, 255))
+        shapes(img, mitten, blur=1.6)
+    fog(img, tl, 0.05, col=(120, 110, 110), speed=5)
+    if "v" not in _ES:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _ES["v"] = np.clip(1.25 - (((xx - 520) / 720) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None]
+    img *= _ES["v"]
+    return img
+
+SCENES["escalator"] = sc_escalator

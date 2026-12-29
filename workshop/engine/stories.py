@@ -3436,3 +3436,35 @@ FEETUP = dict(
              p=dict(_CRP, extra=1, creep=1, mface=1, look=0.6), hold=0.4),
     ])
 STORIES.append(FEETUP)   # added 2026-12-29 16:29 (crossing scene + story; stills r1); render 20:29-22:29 (after Marco P4 posts) for the ~23:30 slot
+
+# ------------------------------------------------------------------ High Five Part 1 (2026-12-29 20:29 run): fresh Part 1 for the ~02:30 slot.
+# Holds steer (holds.csv 12-29): trusted person AWAY, visible; copy-of-a-parent shape (Marco). Mom's own ritual at her job: she closes
+# Page and Pine Books at the mall at nine, I ride the up escalator, she rides down, we high-five in the middle. Tonight she's counting
+# the drawer at her register below (visible in frame 1) while someone in her green apron with her DANA name tag rides down toward me,
+# hand up, fingers too long. Hook dont-away 85.6 STRONG (hookvariety run of 2 OK). New scene `escalator` + amb `mall`.
+_ESC = dict(mom=1, count=1)
+HIGHFIVE = dict(
+    slug="103-high-five", part=1, style="noir", title="High Five", series="HIGH FIVE, PART 1", amb="mall", amb_map=True, end=3.0, pron={"dana": "dˈAnə"},
+    choice=(("HIGH FIVE", "five"), ("RUN DOWN", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment high five, or run down. Follow for Part 2.",
+    shots=[
+        dict(scene="escalator", hook="Don't high-five her. Your mom's at work below, but she's riding down.", card="MOM'S DOWNSTAIRS. SO WHO'S THIS?",
+             card_y=860, cam=[1.20, 1.28, 0.56, 0.34], p=dict(_ESC, lights=0.25, down=0.68, hand=1, stretch=0.4)),
+        dict(scene="escalator", text="She closes the bookstore at nine.", cam=[1.15, 1.25, 0.66, 0.62],
+             p=dict(warm=1, mom=1, count=0, fig=0)),
+        dict(scene="escalator", text="I ride up, she rides down, we high-five.", cam=[1.3, 1.4, 0.5, 0.34], sfx=["snap"],
+             p=dict(warm=1, mom=0, down=[0.3, 0.75], hand=[0.0, 1.0])),
+        dict(scene="escalator", text="Tonight she stayed to count the drawer.", cam=[1.6, 1.7, 0.70, 0.62],
+             p=dict(_ESC, lights=1, fig=0)),
+        dict(scene="escalator", text="The lights clicked off.", cam=[1.05, 1.12, 0.5, 0.36], sfx=["click"],
+             p=dict(_ESC, lights=[1.0, 0.0], fig=0)),
+        dict(scene="escalator", text="Then... someone in Mom's green apron rode down at me.", cam=[1.5, 1.65, 0.6, 0.28], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_ESC, lights=0, down=[0.0, 0.6], hand=[0.0, 1.0], fig=1)),
+        dict(scene="escalator", text="Her name tag said Dana. Mom's name.", cam=[1.05, 1.12, 0.5, 0.40], p=dict(view="close", hand=[0.4, 1.0])),
+        dict(scene="escalator", text="But she was still below... counting.", cam=[1.9, 2.0, 0.71, 0.63], p=dict(_ESC, lights=0, down=0.6, hand=1)),
+        dict(scene="escalator", text="Its fingers keep growing.", cam=[1.1, 1.2, 0.5, 0.45], sfx=["creak"],
+             p=dict(view="close", hand=1, stretch=[0.0, 1.0], mitt=[0.0, 0.5])),
+        dict(scene="escalator", text="High five... or run back down?", cam=[1.20, 1.26, 0.56, 0.34], fx=["red"],
+             p=dict(_ESC, lights=0, down=0.68, hand=1, stretch=0.6, momlook=0.7, mitt=0.3), hold=0.4),
+    ])
+STORIES.append(HIGHFIVE)   # added 2026-12-29 20:29 (escalator scene + story; stills r1); render after Feet Up posts (23:29) for the ~02:30 slot
