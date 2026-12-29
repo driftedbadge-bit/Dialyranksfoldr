@@ -1614,3 +1614,6 @@ dɹˈId). Before/after phoneme dump over every story: no existing line changed (
 - Fingers that read as fingers at phone size: tapered segments (thick at the knuckle, thin at the tip), a light top-edge highlight, knuckle bumps + two crease lines, a triangular dark nail, and a curl-in at the tip. Straight even-width lines read as pipes (r0).
 - A light source must be IN frame in the shot that names it: r0 put the nightlight below the screen at walk=1.
 - "follow" uses stepped easing: k = 4*follow, floor + eio_(frac), so the creep lands one knuckle at a time instead of a constant slide.
+
+### Over-explain lint (2026-12-29 12:29 UTC)
+run.py now flags a lowercase content word (not a name, not a stopword) spoken in 3+ body lines (hook and vote line excluded): the beat is explained twice. Found on Duck P1 ("Duck!" / "At my door, he says duck." / "Dad said duck..." -> merged into "Every night, Dad carries me up to bed, and at my door..." + "Duck!"). Over the last ~40 stories it hits 6, including the two weakest holds this week (Wave Back "toll" x3, Fire Pit "tree" x3). Advisory only: merge or cut one of the named lines.

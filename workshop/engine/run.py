@@ -170,6 +170,24 @@ for S in STORIES:
         if _re.search(r"\b(said|says|whispered|whispers|asked|asks|called|calls|told|tells|hissed|answered)\b.*\byou", _ln_): continue  # quoted speech
         if _ws & {"you", "your", "you're", "yours"}: _sp.append(_k)
     if _fp and _sp: lint.append("body mixes first person (shots %s) and second person (shots %s): pick one narrator" % (_fp, _sp))
+    # 2026-12-29 12:29 UTC: over-explain lint. Duck P1 said "duck" in three body lines ("Duck!" / "At my door, he says duck." /
+    # "Dad said duck..."): the ritual was explained twice, ~1.5 s of setup nobody needed. A lowercase content word (not a name,
+    # not a stopword) spoken in 3+ body lines (hook and vote line excluded) = the beat is repeated; merge or cut one line.
+    _STOPW = set("the a an and but or so then to of in on at by for with from up down out over into onto off back i me my we us our you your "
+                 "he him his she her it its they them their this that these those was were is are be been had has have do did does not no "
+                 "just still all one every night tonight what who when where why how said says say like as if again too very".split())
+    _cnt = {}
+    for _k, sh in enumerate(sh_[1:-1], 1):
+        _raw = voice.clean(sh.get("text") or sh.get("say") or "")
+        _ws_ = set()
+        for _mm in _re.finditer(r"[A-Za-z']+", _raw):
+            _w = _mm.group(0); _pre = _raw[:_mm.start()].rstrip()
+            if _w[0].isupper() and _pre and _pre[-1] not in ".!?…": continue   # a name mid-sentence (Dad, Mom, Pike Lake)
+            _w = _w.lower().rstrip("'s")
+            if len(_w) > 2 and _w not in _STOPW: _ws_.add(_w)
+        for _w in _ws_: _cnt.setdefault(_w, []).append(_k)
+    for _w, _ks in sorted(_cnt.items()):
+        if len(_ks) >= 3: lint.append("%r is said in %d body lines (shots %s): the beat may be explained twice; merge or cut one" % (_w, len(_ks), _ks))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

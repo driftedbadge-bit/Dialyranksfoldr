@@ -3366,11 +3366,9 @@ DUCK = dict(
     shots=[
         dict(scene="shoulders", hook="Don't look up. Dad's carrying you, but the doorway is holding on.", card="SOMETHING'S HOLDING MY DOORFRAME",
              card_y=1150, cam=[1.32, 1.40, 0.50, 0.22], p=dict(_SH, fingers=1, eyes=1, look=0.35)),
-        dict(scene="shoulders", text="Every night, Dad carries me up to bed.", cam=[0.95, 1.04, 0.5, 0.45],
+        dict(scene="shoulders", text="Every night, Dad carries me up to bed, and at my door...", cam=[0.95, 1.04, 0.5, 0.45],
              sfx=["steps_slow"], p=dict(_SH, walk=[0.0, 0.45], stride=1, hall=1, warm=1)),
         dict(scene="shoulders", say="Duck!", voice="dad", cam=[1.55, 1.65, 0.5, 0.30], sfx=["cloth"], p=dict(_SH, hall=1, warm=1, duck=[0.0, 1.0])),
-        dict(scene="shoulders", text="At my door, he says duck.", cam=[1.05, 1.12, 0.5, 0.5], sfx=["creak"],
-             p=dict(_SH, hall=1, warm=1, duck=1)),
         dict(scene="shoulders", text="Tonight, the hall was dark. Dad said duck...", cam=[1.1, 1.22, 0.5, 0.40], sfx=["steps_slow"],
              p=dict(_SH, walk=[0.5, 1.0], stride=1)),
         dict(scene="shoulders", text="...and I looked up.", cam=[1.2, 1.3, 0.5, 0.30], p=dict(_SH, look=[0.0, 0.4])),
