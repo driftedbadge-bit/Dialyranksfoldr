@@ -184,6 +184,7 @@ PAST = {"had", "has", "have", "i've", "you've", "we've", "they've", "was", "were
 VERB_S_NEXT = {"up", "open", "off", "down", "apart", "it", "itself", "the", "his", "her", "its", "my", "your", "through", "around", "back", "a"}
 NOUN_S_PREV = {"the", "a", "her", "his", "my", "your", "cold", "strong", "high", "icy", "north", "winter", "these", "those", "in", "of", "with", "no", "happy", "real"}
 
+DOVE_VERB_NEXT = {"into", "under", "off", "behind", "out", "for", "down", "back", "through", "toward", "towards", "after", "across", "beneath", "below", "in"}
 CLOSE_SUBJ_PL = {"fingers", "hands", "arms", "jaws", "teeth", "lids", "eyelids", "curtains", "blinds", "gates", "walls", "they", "doors", "lips"}
 
 def _hetero(lw, prev, nxt):
@@ -226,7 +227,8 @@ def _hetero(lw, prev, nxt):
     if lw == "excuse":
         return ["NOUN"] if prev in {"an", "the", "no", "my", "his", "her", "your", "good", "every", "their", "one"} else None
     if lw == "dove":
-        return ["VERB"] if (prev in SUBJ or prev in {"and", "then", "just"}) else None
+        # 2026-12-29 05:45 UTC: "the ball dove into the pool" read as the bird (dUv): a motion particle after it makes it the verb
+        return ["VERB"] if (prev in SUBJ or prev in {"and", "then", "just"} or nxt in DOVE_VERB_NEXT) else None
     if lw == "bow":  # 2026-12-16 13:45 UTC: the gesture noun ("take a bow", "a deep bow", "bow to") rhymes with cow too
         if prev in {"deep", "low", "polite", "slight", "quick", "stiff", "formal", "final"} or nxt in {"to", "before"}: return ["VERB"]
         if prev == "a" and nxt == "": return ["VERB"]
@@ -288,6 +290,11 @@ def _word(w, prev="", nxt=""):
         return {"bowed": "bˈWd", "bowing": "bˈWɪŋ", "bows": "bˈWz"}[lw]
     if lw in ("console", "consoled", "consoling") and (prev in AUX or prev in SUBJ or nxt in {"her", "him", "them", "me", "us", "you", "himself", "herself", "myself"}):
         return {"console": "kənsˈOl", "consoled": "kənsˈOld", "consoling": "kənsˈOlɪŋ"}[lw]
+    # 2026-12-29 05:45 UTC: "Do not object." read as the noun (OB-ject); "Polish the boots." read as the nationality (POH-lish)
+    if lw in ("object", "objects", "objected") and (prev in AUX or prev in SUBJ or prev in {"not", "never", "i'd", "you'd"}):
+        return {"object": "əbʤˈɛkt", "objects": "əbʤˈɛkts", "objected": "əbʤˈɛktᵻd"}[lw]
+    if lw == "polish" and (nxt in DET or prev in AUX or prev in SUBJ or prev in {"floor", "nail", "shoe", "silver", "boot"}):
+        return "pˈɑlɪʃ"
     h = _hetero(lw, prev, nxt)
     if h == ["ARG"]: return "ɹˈW"  # row = argument
     p = _lookup(w, h)
