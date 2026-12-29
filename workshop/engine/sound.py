@@ -608,6 +608,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             gust = 0.35 + 0.65 * np.sin(np.pi * ((t / 5.2) % 1.0)) ** 4
             o += _bq(rng.standard_normal(n), "bandpass", [200, 900], 2) * gust * 0.03
             o[:] = _bq(o, "lowpass", 2400)
+        elif kind == "crossing":  # (2026-12-29 16:29, Reel 102 Feet Up) Grandpa's pickup idling at a railroad crossing, a freight
+            # going by (scene `crossing`): the tollidle engine (50-200 Hz harmonics with a lope), the crossing bell outside on the
+            # flasher clock (noir._cr_flash: 1.05 Hz, one strike per lamp = 2.1 strikes/s; modal bell f0 ~760 Hz, partials < 3.2 kHz,
+            # heard through glass), the freight's rumble (40-330 Hz, phones play the 110-330 band) and its wheel clacks: two knocks
+            # 0.11 s apart every 0.885 s (460 px car / 520 px/s, the picture's car rate). Low-passed at 3 kHz: no hiss block.
+            lope = 0.85 + 0.15 * np.sin(2 * np.pi * 0.9 * t) * np.sin(2 * np.pi * 0.23 * t + 0.4)
+            eng = sum(np.sin(2 * np.pi * f * t + 0.2 * np.sin(2 * np.pi * 0.5 * t)) * g for f, g in ((50, 0.4), (75, 0.5), (100, 0.45), (150, 0.3), (200, 0.15)))
+            o += eng * 0.020 * lope
+            body = _bq(rng.standard_normal(n), "lowpass", 160) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [110, 330]) * 0.35
+            o += body * 0.09 * (0.85 + 0.15 * np.sin(2 * np.pi * 0.3 * t))
+            for k in range(int(total / 0.885) + 1):
+                for dd, g in ((0.0, 0.06), (0.11, 0.05)):
+                    tt, e = env(0.08, 0.001, 50)
+                    addo(_bq(rng.standard_normal(len(tt)), "bandpass", [90, 700]) * e, k * 0.885 + dd + 0.2, g)
+            for k in range(int(total * 2.1) + 1):
+                tt = np.arange(int(0.45 * SR)) / SR; e = np.exp(-tt * 9.0) * np.minimum(1, tt / 0.002)
+                bell = (np.sin(2 * np.pi * 760 * tt) + 0.5 * np.sin(2 * np.pi * 760 * 2.76 * tt) * np.exp(-tt * 6) + 0.25 * np.sin(2 * np.pi * 760 * 4.1 * tt) * np.exp(-tt * 12)) * e
+                addo(_bq(bell, "lowpass", 3200), k / 2.1 + 0.17 / 1.05, 0.030)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "tollidle":  # (2026-12-28 04:29, Reel 93 Wave Back) back seat of our car, stopped at a highway toll booth on a
             # snowy night (scene `tollbooth`): the engine IDLING (~750 rpm: phones play its 75/100/150/200 Hz harmonics, with a slow
             # lope so it breathes, not a flat tone), the heater fan (band 300-1100 Hz, steady but amplitude-wobbled so it is air, not hiss),
@@ -1507,6 +1526,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     tt, e = env(0.16, 0.001, 30)
                     add(np.sin(2 * np.pi * 90 * tt) * e, at + c + t0, 0.35)
                 c += 2.6
+        elif name == "roof_press":   # 2026-12-29 Reel 102 Feet Up: two palms slapped flat on the cab's felt headliner, right above us, at
+            # shot-local 0.25 and 0.40 s: a CC0 soft impact pitched way down and low-passed (a padded roof flexing, a thump you feel), then
+            # the sheet-metal roof answering (CC0 light metal-ish glass impact pitched -9 st, low-passed 1.8 kHz), then a dry felt drag.
+            for k, t0 in enumerate((0.25, 0.40)):
+                if t0 >= dur: break
+                im = _cc0("kenney_impactsounds/impactSoft_heavy_*.ogg", rng)
+                if im is not None: add(_bq(_pitch(im, -6), "lowpass", 900)[:int(0.3 * SR)], at + t0, 0.60)
+                gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                if gl is not None: add(_bq(_pitch(gl, -9), "lowpass", 1800)[:int(0.3 * SR)], at + t0 + 0.01, 0.10)
+            tt, e = env(0.35, 0.05, 6)
+            if 0.55 < dur: add(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1400]) * e, at + 0.55, 0.035)
         elif name == "glasspress":   # 2026-12-25 Reel 80 Car Wash: a wet palm slapped flat on the outside of the car window on the picture's
             # clock (noir.CWH_T 2.4 s cycle, press at shot-local 0.30 s, same as noir._cw_press): a soft CC0 impact pitched down (the palm),
             # a quiet CC0 light-glass impact pitched down and low-passed (the pane flexing, not breaking) and a short squeak of skin on wet

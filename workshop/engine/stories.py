@@ -3407,3 +3407,32 @@ MARCO4 = dict(
              p=dict(_IPD, hand=1, crack=[0.0, 0.5]), hold=0.4),
     ])
 STORIES.append(MARCO4)   # added 2026-12-29 14:29 (icepool scene + story; stills next); render ~17:29-18:29 for the ~20:30 slot
+
+# ------------------------------------------------------------------ Feet Up Part 1 (2026-12-29 16:29 run): fresh Part 1 for the ~23:30 slot.
+# Plan's "Grandpa at the train crossing" slot, re-shaped away from Wave Back's mirror-twin wave: the real kids' superstition (feet up,
+# hands on the roof over the tracks) as Grandpa's own ritual; Grandpa visible and moving (yells, grips the wheel); the impossibility is
+# SEEN in frame 1 (two long grey hands pressed on the headliner, his ring on one, while his own hands are on the wheel). Hook dont-other
+# 84.2 STRONG (hookvariety run of 2 OK). New scene `crossing` (red flashers = the one source) + amb `crossing` + sfx `roof_press`.
+_CRP = dict(train=1, gate=1, mine=1, feet=1)
+FEETUP = dict(
+    slug="102-feet-up", part=1, style="noir", title="Feet Up", series="FEET UP, PART 1", amb="crossing", amb_map=True, end=3.0,
+    choice=(("FEET DOWN", "down"), ("KEEP THEM UP", "up")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment feet down, or keep them up. Follow for Part 2.",
+    shots=[
+        dict(scene="crossing", hook="Don't drop your feet. Grandpa's driving, but his hands are on your roof.", card="HIS HANDS ARE ON OUR ROOF",
+             card_y=1300, cam=[1.32, 1.40, 0.5, 0.36], p=dict(_CRP, extra=1)),
+        dict(scene="crossing", say="Feet up! Hands on the roof!", voice="grandpa", cam=[1.25, 1.45, 0.34, 0.45], p=dict(warm=1, gate=0, yell=[0.0, 1.0])),
+        dict(scene="crossing", text="Every crossing, I press my mittens up for luck.", cam=[1.3, 1.4, 0.76, 0.24], sfx=["cloth"],
+             p=dict(warm=1, gate=0, mine=[0.0, 1.0], feet=[0.0, 1.0])),
+        dict(scene="crossing", text="Tonight... the train never ended.", cam=[1.05, 1.15, 0.5, 0.32],
+             p=dict(_CRP, train=[0.0, 1.0])),
+        dict(scene="crossing", text="Two more slapped up beside mine.", cam=[1.8, 1.95, 0.52, 0.10], flash=True, fx=["shake"],
+             sfx=["roof_press", "sting"], p=dict(_CRP, extra=[0.0, 1.0])),
+        dict(scene="crossing", text="Grey and long... with Grandpa's ring.", cam=[2.1, 2.2, 0.60, 0.12], p=dict(_CRP, extra=1)),
+        dict(scene="crossing", text="His hands never left the wheel.", cam=[1.8, 1.9, 0.28, 0.62], p=dict(_CRP, extra=1, grip=[0.0, 1.0])),
+        dict(scene="crossing", text="In the mirror... he's smiling from the back seat.", cam=[2.2, 2.3, 0.5, 0.215],
+             sfx=["creak"], p=dict(_CRP, extra=1, creep=[0.0, 1.0], mface=[0.0, 1.0])),
+        dict(scene="crossing", text="Feet down... or keep them up?", cam=[1.32, 1.38, 0.5, 0.36], fx=["red"],
+             p=dict(_CRP, extra=1, creep=1, mface=1, look=0.6), hold=0.4),
+    ])
+STORIES.append(FEETUP)   # added 2026-12-29 16:29 (crossing scene + story; stills r1); render 20:29-22:29 (after Marco P4 posts) for the ~23:30 slot

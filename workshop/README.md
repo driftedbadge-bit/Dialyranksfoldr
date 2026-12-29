@@ -1626,3 +1626,6 @@ run.py now flags a lowercase content word (not a name, not a stopword) spoken in
 
 ## Caption location lint (2026-12-29 15:29)
 Captions live in workshop/captions/ (prepost.py --post reads only there; log.md's "captions/NN-..." means workshop/captions/). run.py's vote lint now also looks in the repo-root captions/, and if the caption is there it lints it and tells you to move it (DRY: LINT, render: STOP).
+
+## crossing scene (2026-12-29 16:29, Reel 102 Feet Up)
+`crossing` = front bench of Grandpa's pickup at a railroad crossing at night, freight passing behind the gate. One source: red flashers (noir._cr_flash, 1.05 Hz alternating L/R with an incandescent rise/tail). Params: train, gate, warm (memory grade, flashers off), yell, look, grip, mine (my mittens on the headliner), feet (boots on the dash), extra (long grey hands pressed on the headliner, arms from behind us at the top edge, ring on one), creep, mface (Grandpa's face in the mirror). `_cr_hand` draws a jointed palm-pressed hand (3-segment fingers, knuckles, dark nails; sgn=+1 = fingers point forward/down-frame). Sound: amb `crossing` (engine + crossing bell on the flasher clock + freight rumble + wheel clacks on the picture's car clock, LP 3 kHz); sfx `roof_press` (CC0 soft impact -6 st LP 900 + CC0 light glass -9 st LP 1.8 kHz + felt drag). SCENE_AMB crossing -> crossing.

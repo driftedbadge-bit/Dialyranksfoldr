@@ -16630,3 +16630,215 @@ def sc_icepool(P, t):
     return img
 
 SCENES["icepool"] = sc_icepool
+
+# ------------------------------------------------------------------ crossing (2026-12-29 16:29 run, Reel 102 "Feet Up")
+# Front passenger seat of Grandpa's old pickup, stopped at a railroad crossing on a snowy night, a freight train going by. ONE
+# motivated source: the crossing's red flashers (two lamps per post, alternating left/right ~1 Hz) - everything in the cab is lit
+# in red pulses from the windshield, the rest is cold blue dark. Grandpa drives (left, three-quarter profile, red/black plaid cap,
+# both bare hands on the wheel with his gold ring on the right hand). The ritual: over the tracks he yells "Feet up! Hands on the
+# roof!" and I lift my boots onto the dash and press my mittens on the headliner. The impossibility lives on the HEADLINER at the
+# top of frame: two long grey hands pressed flat next to my mittens, arms coming down from behind us (top edge), one wearing the
+# same gold ring. The rear-view mirror (top centre) shows the dark back bench; with `mface` Grandpa's own face is there, smiling.
+# Params: train (0..1 freight passing behind the gate), gate (0..1 arm down; default 1), warm (0..1 warm memory grade: no train,
+# no flashers, dash glow), yell (0..1 Grandpa's head toward me, mouth open), look (0..1 Grandpa's head tips up to the roof),
+# mine (0..1 my mittens up on the headliner), feet (0..1 my boots up on the dash), extra (0..1 the grey hands pressed on the roof),
+# creep (0..1 grey hands slide forward toward my mittens), mface (0..1 face in the mirror), grip (0..1 Grandpa's knuckles whiten).
+CR_WS = [(70, 330), (830, 330), (885, 860), (15, 860)]       # windshield quad
+CR_MIR = (330, 300, 570, 392)                                # rear-view mirror glass
+CR_GH = (220, 690)                                           # Grandpa's head centre
+CR_WH = (250, 1040, 165)                                     # steering wheel centre + radius
+_CR = {}
+
+def _cr_flash(t):
+    """Left/right flasher brightness: alternating ~1 Hz, quick rise, short glow tail (incandescent lamps, not a square wave)."""
+    ph = (t * 1.05) % 1.0
+    def lamp(p): return math.exp(-((p - 0.18) / 0.16) ** 2) if p < 0.5 else 0.0
+    return lamp(ph), lamp((ph + 0.5) % 1.0)
+
+def _cr_static():
+    if "o" in _CR: return _CR
+    o = canvas((5, 7, 16), (24, 28, 44))
+    def world(d):
+        d.polygon([(0, 600), (CW, 600), (CW, CH), (0, CH)], fill=(52, 56, 74, 255))                          # snowy road / field
+        d.polygon([(380, 600), (520, 600), (CW + 160, 900), (-160, 900)], fill=(36, 38, 50, 255))           # plowed lane to the tracks
+        d.rectangle((0, 600, CW, 616), fill=(30, 28, 30, 255))                                               # the rails' bed
+        for x in range(0, CW, 34): d.rectangle((x, 606, x + 18, 618), fill=(44, 36, 30, 255))               # ties
+        d.line((0, 604, CW, 604), fill=(110, 110, 118, 255), width=3); d.line((0, 612, CW, 612), fill=(110, 110, 118, 255), width=3)
+        for px in (150, 750):                                                                                # signal posts + crossbucks
+            d.rectangle((px - 7, 380, px + 7, 640), fill=(34, 34, 40, 255))
+            d.line((px - 56, 352, px + 56, 392), fill=(210, 210, 214, 255), width=12); d.line((px - 56, 392, px + 56, 352), fill=(210, 210, 214, 255), width=12)
+            d.rectangle((px - 52, 418, px + 52, 430), fill=(30, 30, 34, 255))
+            for lx in (px - 34, px + 34): d.ellipse((lx - 18, 410, lx + 18, 446), fill=(40, 14, 14, 255))  # unlit red lamps
+        d.rectangle((0, 470, CW, 600), fill=(10, 12, 20, 255))                                               # far tree line
+    shapes(o, world, blur=1.0)
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(CR_WS, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 3.0)[..., None]
+    cab = canvas((10, 10, 13), (12, 12, 15))
+    rng = np.random.default_rng(102)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.2) * 0.018           # headliner fabric weave
+    def inside(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 330), (0, 330)], fill=(46, 44, 42, 255))                           # headliner (worn tan felt)
+        d.line((0, 120, CW, 150), fill=(40, 38, 36, 255), width=4); d.line((0, 236, CW, 250), fill=(40, 38, 36, 255), width=3)   # seams
+        d.ellipse((410, 40, 490, 84), fill=(58, 56, 50, 255))                                                # dome light (off)
+        d.polygon([(0, 330), (70, 330), (15, 860), (0, 860)], fill=(12, 12, 15, 255))                        # A-pillars
+        d.polygon([(CW, 330), (830, 330), (885, 860), (CW, 860)], fill=(12, 12, 15, 255))
+        d.polygon([(0, 850), (CW, 850), (CW, 1060), (0, 1060)], fill=(20, 18, 18, 255))                      # dashboard
+        d.rounded_rectangle((90, 880, 400, 960), 24, fill=(12, 12, 12, 255))                                 # gauge hood
+        d.polygon([(0, 1060), (CW, 1060), (CW, CH), (0, CH)], fill=(26, 22, 24, 255))                        # bench seat (one long bench)
+        d.rectangle((420, 1080, 470, CH), fill=(20, 16, 18, 255))                                            # seam between our halves
+    shapes(cab, inside, blur=1.4)
+    cab[:330] += tex[:330, :, None]
+    _CR.update(o=o, mask=mask, cab=cab)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _CR["v"] = np.clip(1.22 - (((xx - 450) / 780) ** 2 + ((yy - 640) / 1050) ** 2), 0.24, 1)[..., None]
+    return _CR
+
+def _cr_outside(o, P, t, fl, fr, warm):
+    tr = eio_(P.get("train", 0.0)); tl = P.get("_tl", t)
+    if tr > 0.01:                                                                                       # freight cars sliding right-to-left
+        off = (tl * 520 * (0.85 + 0.15 * tr)) % 460
+        def cars(d):
+            for k in range(-1, 4):
+                x0 = 900 - k * 460 - off + 460 - 900 % 460
+                jud = 3 * math.sin(tl * 9 + k)
+                d.rectangle((x0, 388 + jud, x0 + 430, 590 + jud), fill=(46, 26, 22, 255))                     # boxcar body
+                d.rectangle((x0 + 150, 410 + jud, x0 + 280, 580 + jud), fill=(38, 22, 20, 255))               # sliding door
+                for r in range(6): d.line((x0 + 10 + r * 70, 392 + jud, x0 + 10 + r * 70, 586 + jud), fill=(56, 34, 28, 255), width=3)   # ribs
+                for wx in (x0 + 50, x0 + 110, x0 + 320, x0 + 380): d.ellipse((wx - 22, 576, wx + 22, 620), fill=(16, 14, 14, 255))
+        shapes(o, cars, alpha=tr, blur=1.6 + 1.2 * tr)                                                  # speed softens the edges
+    g = P.get("gate", 1.0)
+    if g > 0.01:                                                                                        # gate arms down across the lane
+        def arms(d):
+            for k in range(9): d.rectangle((160 + k * 34, 640, 190 + k * 34, 654), fill=(200, 44, 38, 255) if k % 2 else (222, 222, 222, 255))
+            for k in range(9): d.rectangle((432 + k * 34, 640, 462 + k * 34, 654), fill=(200, 44, 38, 255) if k % 2 else (222, 222, 222, 255))
+        shapes(o, arms, alpha=g * (1 - warm), blur=0.8)
+    on = 1 - warm
+    for px, f in ((150, fl), (750, fr)):                                                                 # the ONE source: red flashers
+        for lx in (px - 34, px + 34):
+            glow(o, lx, 428, 16, (255, 60, 40), 1.6 * f * on); glow(o, lx, 428, 90, (255, 40, 30), 0.45 * f * on)
+        add_layer(o, lambda d, px=px: d.polygon([(px - 40, 446), (px + 40, 446), (px + 260, 900), (px - 260, 900)], fill=(255, 40, 30)), 0.10 * f * on, blur=30)
+    if warm > 0.01: glow(o, 450, 560, 420, (255, 190, 110), 0.20 * warm, sy=0.5)                       # memory: soft dusk glow, no train
+    particles(o, t, "snow", 70, (0, 330, CW, 860), seed=102, col=(255, 200, 190) if on > 0.5 else (240, 220, 200), s=0.5)
+
+def _cr_mirror(img, P, t, fl, fr):
+    x0, y0, x1, y1 = CR_MIR
+    shapes(img, lambda d: (d.rectangle((440, 260, 460, 304), fill=(20, 20, 22, 255)), d.rounded_rectangle((x0 - 12, y0 - 12, x1 + 12, y1 + 12), 28, fill=(22, 22, 24, 255))), blur=0.8)
+    w, h = x1 - x0, y1 - y0
+    m = np.zeros((h, w, 3), np.float32) + np.array([8, 9, 14], np.float32) / 255
+    mf = eio_(P.get("mface", 0.0))
+    sub = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(sub)
+    d.rectangle((0, 50, w, h), fill=(22, 18, 20, 255)); d.rectangle((0, 0, w, 50), fill=(14, 14, 18, 255))   # back bench + rear window
+    a = np.asarray(sub, np.float32) / 255; m = m * (1 - a[..., 3:]) + a[..., :3] * a[..., 3:]
+    if mf > 0.01:                                                                                       # Grandpa's face on the back bench, smiling
+        s2 = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d2 = ImageDraw.Draw(s2); cx = w * 0.42
+        d2.polygon([(cx - 60, h), (cx - 44, 64), (cx + 44, 64), (cx + 60, h)], fill=(70, 30, 28, 255))     # plaid coat
+        d2.ellipse((cx - 30, 14, cx + 30, 82), fill=(150, 130, 120, 255))
+        d2.chord((cx - 34, 4, cx + 34, 44), 180, 360, fill=(150, 30, 30, 255)); d2.rectangle((cx - 34, 22, cx + 40, 30), fill=(30, 10, 10, 255))   # plaid cap + brim
+        for ex in (cx - 11, cx + 11): d2.ellipse((ex - 4, 40, ex + 4, 47), fill=(250, 245, 235, 255))       # eyes open, catching the red
+        d2.arc((cx - 16, 52, cx + 16, 72), 20, 160, fill=(40, 16, 16, 255), width=4)                        # the smile, too wide
+        a2 = np.asarray(s2, np.float32) / 255; m = m * (1 - a2[..., 3:] * mf) + a2[..., :3] * a2[..., 3:] * mf
+    m = cv2.GaussianBlur(m, (0, 0), 0.8)
+    m *= 0.55 + 0.9 * max(fl, fr)                                                                       # lit by the flashers through the rear glass
+    m[..., 1:] *= 0.75
+    img[y0:y1, x0:x1] = np.clip(m, 0, 2)
+    add_layer(img, lambda d: d.line((x0 + 20, y0 + 8, x0 + 100, y0 + 8), fill=(255, 255, 255)), 0.10, blur=3)
+
+def _cr_hand(d, cx, cy, s, col, ring=None, spread=1.0, long=1.0, sgn=1):
+    """A palm pressed flat on the headliner seen from below. sgn=+1: fingers point DOWN-frame (forward, toward the windshield),
+    i.e. away from an arm that comes in from the top edge. Fingers are jointed (3 segments, slight bend) so they read as fingers."""
+    d.ellipse((cx - 50 * s, cy - 46 * s, cx + 50 * s, cy + 44 * s), fill=col)
+    for k, (dx, ln) in enumerate(((-36, 0.84), (-12, 1.0), (12, 0.95), (36, 0.76))):
+        x, y = cx + dx * s * 0.9, cy + sgn * 30 * s; L = 100 * s * ln * long; w = int(16 * s)
+        pts = [(x, y)]
+        for j, b in enumerate((0.42, 0.33, 0.25)):
+            x += dx * 0.12 * spread * (1 + j * 0.4); y += sgn * L * b; pts.append((x, y))
+        d.line(pts, fill=col, width=w, joint="curve")
+        for (px, py) in pts[1:]: d.ellipse((px - w * 0.62, py - w * 0.62, px + w * 0.62, py + w * 0.62), fill=col)   # knuckles
+        if ring and k == ring[0]:
+            rx, ry = pts[1]
+            d.ellipse((rx - w * 0.85, ry - w * 0.55, rx + w * 0.85, ry + w * 0.55), fill=ring[1])
+        tx, ty = pts[-1]; d.ellipse((tx - 5 * s, ty - 2 * s, tx + 5 * s, ty + sgn * 9 * s), fill=(70, 66, 62, 255))   # dark nail
+    d.line((cx - 46 * s, cy - sgn * 6 * s, cx - 86 * s, cy + sgn * 40 * s * long), fill=col, width=int(19 * s), joint="curve")   # thumb
+
+def _cr_people(img, P, t, fl, fr):
+    tl = P.get("_tl", t); fx, fy = CR_GH
+    yl = eio_(P.get("yell", 0.0)); lk = eio_(P.get("look", 0.0)); gp = eio_(P.get("grip", 0.0))
+    hx = fx + 26 * yl; hy = fy - 30 * lk + 2 * math.sin(tl * 1.3)
+    def gramps(d):
+        d.chord((-30, 790, 470, 1180), 180, 360, fill=(62, 24, 22, 255))                                      # plaid coat shoulders (rounded)
+        for k in range(5): d.line((60 + k * 80, 900, 50 + k * 82, 1000), fill=(30, 12, 12, 255), width=8)   # plaid: verticals...
+        for k in range(2): d.line((30, 920 + k * 46, 420, 920 + k * 46), fill=(30, 12, 12, 255), width=8)   # ...and horizontals
+        d.rectangle((hx - 40, hy + 50, hx + 40, 840), fill=(120, 92, 80, 255))                               # neck
+        d.ellipse((hx - 70, hy - 82, hx + 70, hy + 76), fill=(140, 110, 96, 255))                            # head, three-quarter to me
+        d.chord((hx - 78, hy - 100, hx + 74, hy - 8), 180, 360, fill=(150, 30, 30, 255))                    # plaid cap
+        d.polygon([(hx + 20, hy - 30), (hx + 110, hy - 22), (hx + 100, hy - 10), (hx + 10, hy - 16)], fill=(30, 10, 10, 255))   # cap brim toward me
+        d.ellipse((hx + 22 + 10 * yl, hy - 4 - 14 * lk, hx + 38 + 10 * yl, hy + 8 - 14 * lk), fill=(30, 20, 18, 255))          # eye
+        d.ellipse((hx - 40, hy + 30, hx + 58, hy + 84), fill=(200, 196, 190, 255))                          # white stubble jaw
+        d.polygon([(hx + 58, hy + 2), (hx + 86, hy + 28), (hx + 60, hy + 34)], fill=(150, 112, 98, 255))     # nose
+        d.ellipse((hx - 62, hy - 6, hx - 34, hy + 34), fill=(128, 98, 86, 255))                             # ear
+        mo = 6 + 26 * yl
+        d.ellipse((hx + 18, hy + 46, hx + 50, hy + 46 + mo), fill=(50, 20, 18, 255))                         # mouth
+    shapes(img, gramps, blur=1.2)
+    add_layer(img, lambda d: d.arc((hx - 70, hy - 82, hx + 70, hy + 76), 250, 360, fill=(255, 50, 40), width=8), 0.55 * (0.3 + fr), blur=4)   # red rim
+    cx, cy, r = CR_WH
+    def wheel(d):
+        d.ellipse((cx - r, cy - r * 0.55, cx + r, cy + r * 0.55), outline=(14, 14, 14, 255), width=26)
+        col = (int(150 + 40 * gp), int(118 + 40 * gp), int(104 + 40 * gp), 255)
+        for sx, ring in ((-1, None), (1, (1, (220, 180, 70, 255)))):                                        # his hands ON the wheel (10 and 2)
+            wx, wy = cx + sx * r * 0.80, cy - r * 0.32
+            d.ellipse((wx - 36, wy - 30, wx + 36, wy + 34), fill=col)
+            for k in range(4): d.ellipse((wx - 30 + k * 18, wy - 38, wx - 14 + k * 18, wy - 14), fill=col)
+            if ring: d.rectangle((wx - 3, wy - 32, wx + 13, wy - 22), fill=ring[1])                        # his gold ring
+    shapes(img, wheel, blur=1.0)
+    for sx in (-1, 1): glow(img, cx + sx * r * 0.8 + 5, cy - r * 0.32 - 30, 16, (255, 200, 90), 0.25 * (0.4 + fl + fr) if sx > 0 else 0.0)
+    ft = eio_(P.get("feet", 0.0))
+    if ft > 0.01:                                                                                       # my snow boots up on the dash (bottom right)
+        def boots(d):
+            for bx in (640, 790):
+                by = 1240 - 300 * ft
+                d.rounded_rectangle((bx - 60, by - 90, bx + 60, by + 90), 40, fill=(30, 50, 80, 255))
+                d.rectangle((bx - 62, by + 50, bx + 62, by + 90), fill=(20, 20, 22, 255))
+        shapes(img, boots, blur=1.2)
+    mn = eio_(P.get("mine", 0.0))
+    if mn > 0.01:                                                                                       # my red mittens pressed on the headliner (right)
+        def mitts(d):
+            for k, mx in enumerate((640, 790)):
+                my = 330 - 150 * mn
+                d.line((mx + 40, CH * 0.0 + 900 - 560 * mn, mx, my + 40), fill=(40, 60, 96, 255), width=54)  # my coat sleeves reaching up
+                d.ellipse((mx - 50, my - 56, mx + 50, my + 56), fill=(190, 34, 34, 255))
+                d.ellipse((mx - 74 + 10 * k, my - 10, mx - 34 + 10 * k, my + 30), fill=(190, 34, 34, 255))   # mitten thumb
+        shapes(img, mitts, blur=1.1)
+    ex = eio_(P.get("extra", 0.0)); cr = eio_(P.get("creep", 0.0))
+    if ex > 0.01:                                                                                       # the grey hands: arms down from behind us
+        sh = 70 * cr
+        def grey(d):
+            col = (150, 152, 150, 255)
+            for k, (gx, gy) in enumerate(((330, 70), (510, 84))):
+                gx2 = gx + sh * (1.6 if k else 0.8); gy2 = gy + sh * 0.6 + 4 * math.sin(tl * 2.1 + k)
+                d.line((gx2 - 30, -40, gx2, gy2 - 20), fill=(118, 120, 120, 255), width=50)               # forearm from the top edge (behind us)
+                _cr_hand(d, gx2, gy2, 1.1, col, ring=(1, (220, 180, 70, 255)) if k else None, spread=1.2, long=1.45)
+        shapes(img, grey, alpha=ex, blur=1.1)
+        add_layer(img, lambda d: d.ellipse((300, 40, 640, 300), fill=(255, 60, 50)), 0.10 * ex * (0.3 + max(fl, fr)), blur=40)   # flashers catch them
+
+def sc_crossing(P, t):
+    C = _cr_static()
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    warm = eio_(P.get("warm", 0.0))
+    fl, fr = _cr_flash(t)
+    if warm > 0.5: fl = fr = 0.0
+    o = C["o"].copy()
+    _cr_outside(o, P, t, fl, fr, warm)
+    img = C["cab"] * (1 - C["mask"]) + o * C["mask"]
+    on = 1 - warm
+    glow(img, 150, 560, 520, (255, 40, 30), 0.16 * fl * on, sy=1.2)                                     # red pulse into the cab, left
+    glow(img, 750, 560, 520, (255, 40, 30), 0.16 * fr * on, sy=1.2)                                     # ...and right
+    glow(img, 450, 140, 460, (255, 50, 40), 0.07 * max(fl, fr) * on, sy=0.5)                            # on the headliner
+    if warm > 0.01: glow(img, 240, 920, 300, (255, 170, 80), 0.18 * warm, sy=0.5)                       # memory: warm gauge glow
+    _cr_mirror(img, P, t, fl, fr)
+    _cr_people(img, P, t, fl, fr)
+    fog(img, t, 0.03, col=(120, 130, 190), speed=8)
+    img *= C["v"]
+    if warm > 0.01: img[..., 0] *= 1 + 0.10 * warm; img[..., 2] *= 1 - 0.12 * warm
+    return img
+
+SCENES["crossing"] = sc_crossing
