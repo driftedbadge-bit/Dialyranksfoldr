@@ -76,6 +76,16 @@ def holds(path=os.path.join(os.path.dirname(__file__), "..", "holds.csv")):
     import stories
     if not os.path.exists(path):
         return {}
+    # 2026-12-29 19:29: holds.csv sat untouched from 12-24 to 12-29 (16 posted Reels missing), so the HOLD CHECK ran on old
+    # numbers. Warn when the newest as_of is 2+ days old so a run refreshes it from the stats pull it already does.
+    try:
+        import datetime
+        last = max(r["as_of"] for r in csv.DictReader(open(path)) if r.get("as_of"))
+        age = (datetime.date.today() - datetime.date.fromisoformat(last)).days
+        if age >= 2:
+            print(f"STALE holds.csv: newest as_of {last} ({age} days) - append the recent Reels' IG avg watch before trusting HOLD CHECK")
+    except Exception:
+        pass
     hooks = {(st.get("slug"), int(st.get("part", 1))): hook_of(st) for st in stories.STORIES}
     agg = {}
     for r in csv.DictReader(open(path)):

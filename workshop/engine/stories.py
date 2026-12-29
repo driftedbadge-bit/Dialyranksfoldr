@@ -3419,7 +3419,7 @@ FEETUP = dict(
     choice=(("FEET DOWN", "down"), ("KEEP THEM UP", "up")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment feet down, or keep them up. Follow for Part 2.",
     shots=[
-        dict(scene="crossing", hook="Don't drop your feet. Grandpa's driving, but his hands are on your roof.", card="HIS HANDS ARE ON OUR ROOF",
+        dict(scene="crossing", hook="Don't drop your feet. Grandpa's up front, but his hands are on your roof.", card="HIS HANDS ARE ON OUR ROOF",
              card_y=1300, cam=[1.32, 1.40, 0.5, 0.36], p=dict(_CRP, extra=1)),
         dict(scene="crossing", say="Feet up! Hands on the roof!", voice="grandpa", cam=[1.25, 1.45, 0.34, 0.45], p=dict(warm=1, gate=0, yell=[0.0, 1.0])),
         dict(scene="crossing", text="Every crossing, I press my mittens up for luck.", cam=[1.3, 1.4, 0.76, 0.24], sfx=["cloth"],

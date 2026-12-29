@@ -1642,3 +1642,17 @@ phalanges (40 -> 24 px outline, 31 -> 16 px fill), knuckle bumps with two crease
 firework-coloured top-edge rim (add_layer 0.45 * fl). Stepped creep: phalanx i grows only after phalanx i-1 is out (floor + eased
 fraction of 3 * fingers), so they slide out one knuckle at a time. ~25% longer so the hand reads at phone size. Rule: any "long grey
 fingers" in a scene should go through `_pw_taper` + knuckles + nail, never a single-width line.
+
+## holds.csv refresh + stale warning (2026-12-29 19:29 run)
+holds.csv had not been updated since 12-24, so hookvariety's HOLD CHECK judged new hooks on old numbers. Added Reels 86-100 (+ Marco
+P1-P3) from the IG pull. Result (avg watch % of length): dont-away 37.6 % (n=6), dont-asleep-but 35.8 % (n=18), only-knows 31.5 %,
+dont-other 29.7 % (n=16). Plainly: when the trusted person is AWAY/ASLEEP the Reel holds ~6-8 pts better than when they are right
+there (Duck 5.9 s, Fire Pit 7.4, Dryer Six 7.4 were all "present"). hookvariety now prints STALE holds.csv when the newest as_of is
+2+ days old: append each run's IG avg watch (slug,part,views,avg_watch_s,date) whenever a Reel has 24 h of data.
+Negative result, same run: frame-1 luminance mean / contrast / bright-pixel share of 18 recent Reels vs IG avg watch: r = -0.05 /
+-0.11 / -0.10. Brightness of the first frame is NOT what drives early hold; the hook formula is.
+
+## hearcheck re-hears a dropped word alone (2026-12-29 19:29 run)
+Whisper dropped "feet" from "...from the back seat. Feet down... or keep them up?" in the joined narration, although the line alone
+transcribes as "feet down, or keep them up". hearcheck.py now re-transcribes the line that owns any missing/replaced word on its own
+(0.5 s padding); if every word is heard there it prints NOTE (whisper context drop) instead of FAIL. Real voice errors still FAIL.

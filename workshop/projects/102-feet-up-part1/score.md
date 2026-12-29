@@ -15,5 +15,10 @@ Stills r1: projects/102-feet-up-part1 (hookframe card 0.08, loop 0.106 OK). Fix 
 Sound pre-check: sound.build(crossing + roof_press + sting): no clipping, bell partials < 3.2 kHz, no hiss block (spectrogram checked); HOT only on the sfx hit.
 Caption: captions/102-feet-up-part1.txt (detect 78.8 PASS, caption.py READY, capcheck MATCHES).
 First comment draft: "Grandpa still hasn't taken his eyes off the train. The grey fingers just slid an inch closer to my mittens and my legs are shaking from holding them up. Feet down or keep them up? Drop one word. Part 2 goes with whatever wins."
-YouTube title: "Feet up. Grandpa's driving, but his hands are on your roof #shorts" (66 chars; the 80-char hook does not fit_title).
+YouTube title: "Feet up. Grandpa's up front, but his hands are on your roof #shorts" (67 chars; 19:29 hook change).
 directed: yes.
+
+## 2026-12-29 19:29 run: hook -> dont-away
+- holds.csv refresh (16 Reels 86-100 added) put dont-other (trusted person present) at 29.7 % avg watch vs dont-away 37.6 % / dont-asleep-but 35.8 %; Duck P1 (dont-other) opened at 5.9 s. HOLD CHECK flagged this Reel WEAK HOLD.
+- New hook "Don't drop your feet. Grandpa's up front, but his hands are on your roof." (hookscore 79.3 STRONG, dont-away, truthful: he IS up front driving; shot 7 keeps "his hands never left the wheel", the mirror reveal shows him in the back). Card unchanged. Re-rendered.
+- YouTube title: "Feet up. Grandpa's up front, but his hands are on your roof #shorts" (67 chars).

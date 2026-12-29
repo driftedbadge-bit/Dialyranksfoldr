@@ -15,6 +15,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 
+def alone(a, td, model, words):
+    """Transcribe one line's clip on its own (0.5 s padding); True when every missing word is heard there."""
+    import voice, eyescheck
+    pad = np.zeros(int(0.5 * voice.SR))
+    raw, w16 = os.path.join(td, "l.wav"), os.path.join(td, "l16.wav")
+    with wave.open(raw, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(voice.SR)
+        w.writeframes((np.clip(np.concatenate([pad, a, pad]), -1, 1) * 32767).astype(np.int16).tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-ar", "16000", "-ac", "1", w16], check=True)
+    r = subprocess.run(["whisper-cli", "-m", model, "-f", w16, "-np", "-nt"], capture_output=True, text=True)
+    heard = eyescheck.norm(r.stdout)
+    return bool(words) and all(w in heard for w in words)
+
+
 def main():
     slug, part = sys.argv[1], str(sys.argv[2])
     from stories import STORIES
@@ -26,7 +40,7 @@ def main():
     model = os.path.expanduser("~/.cache/eyes/models/ggml-small.en.bin")
     if not (shutil.which("whisper-cli") and os.path.exists(model)):
         subprocess.run(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "eyes_setup.sh")], check=False)
-    lines, clips = [], []
+    lines, clips, line_audio = [], [], []
     gap = np.zeros(int(0.45 * voice.SR))
     for sh in S["shots"]:
         for k in ("hook", "text", "say"):
@@ -42,7 +56,7 @@ def main():
                 parts = [p for p in re.split(r"\.\.\.|…", t) if p.strip()]
                 a = np.concatenate([np.concatenate([voice.speak(p, "narrator", voice.REVEAL_SPEED if i else None), gap[:4000]])
                                     for i, p in enumerate(parts)])
-            lines.append(t); clips += [a, gap]
+            lines.append(t); clips += [a, gap]; line_audio.append(a)
     audio = np.concatenate(clips)
     td = tempfile.mkdtemp()
     raw, w16 = os.path.join(td, "n.wav"), os.path.join(td, "n16.wav")
@@ -57,7 +71,10 @@ def main():
     script = eyescheck.norm(" ".join(voice.clean(l) for l in lines))
     heard = eyescheck.norm(heard_txt)
     sm = difflib.SequenceMatcher(a=script, b=heard, autojunk=False)
-    fails = []
+    fails, notes = [], []
+    owner = []
+    for i, l in enumerate(lines):
+        owner += [i] * len(eyescheck.norm(voice.clean(l)))
     ph = lambda ws: re.sub(r"[ˈˌ\s.,?!]", "", voice.phonemize(" ".join(ws)))
     for op, a0, a1, b0, b1 in sm.get_opcodes():
         if op == "equal" or (op == "insert" and a0 == len(script)): continue
@@ -66,10 +83,18 @@ def main():
                 if ph(script[a0:a1]) == ph(heard[b0:b1]): continue
             except Exception: pass
         ctx = " ".join(script[max(0, a0 - 4):a1 + 3])
+        # 2026-12-29 19:29: whisper sometimes drops a word that repeats nearby ("... back seat. Feet down ..." in Feet Up)
+        # although it is spoken. Re-hear the line that owns the word on its own; if it is heard there, it is a whisper
+        # context drop, not a voice error (still printed as a NOTE so a run can look at it).
+        li = owner[a0] if a0 < len(owner) else None
+        if li is not None and alone(line_audio[li], td, model, script[a0:a1]):
+            notes.append("heard %r alone in line %d (%r): whisper context drop, not a voice error" % (" ".join(script[a0:a1]), li + 1, lines[li]))
+            continue
         fails.append("heard %r for %r  (... %s ...)" % (" ".join(heard[b0:b1]), " ".join(script[a0:a1]), ctx))
     match = sum(b.size for b in sm.get_matching_blocks()) / max(1, len(script))
     print("hearcheck %s part %s: %d lines, %.1f s of narration, %.0f%% heard as written" %
           (slug, part, len(lines), len(audio) / voice.SR, 100 * match))
+    for n in notes: print("  NOTE", n)
     for f in fails: print("  FAIL", f)
     shutil.rmtree(td, ignore_errors=True)
     sys.exit(1 if fails else 0)
