@@ -1748,3 +1748,16 @@ When the length LINT fires (est > LEN_MAX, 33 s), run.py now also prints "soft w
 side-wall alcove is a 40 px strip at phone size: anything the hook must show belongs on a surface facing the camera. The copy's face is
 drawn then masked left of the machine edge (PIL fill (0,0,0,0) on the RGBA layer) so it reads as peeking from BEHIND. Params: warm,
 lights, walk, drop, fingers, long, peek, mouth, dadturn, view wide/close/dad. Amb `hotelhall` and sfx `icedrop` use the Kenney CC0 packs.
+
+## dumplings scene + simmer amb (2026-12-30 16:29 run, Reel 108 Coin Dumpling)
+`dumplings`: POV from my chair at Grandma's kitchen table: floured board with two rows of finished dumplings, filling bowl, my plate,
+my red sleeves + wrapper FG; Grandma's BACK at the old white stove stirring a pot BG (steam, snow in the window). ONE source after the
+ceiling light dies: the bulb under the stove hood. Params warm, lights (1 -> 0 buzz-flickers), stir, hands (two long grey hands slide in
+from the empty chair on my right), fold (0..1 = 1..7 pleats), coin, long, slide (to my plate), mine, view wide|close|gma (crops, like
+redlight). Lessons from stills r0-r2: (1) hands that hold an object must be BIG (s 1.6+) with 4 plain curled fingers and ONE knuckle each;
+many knuckle dots read as robot/gear claws; (2) a far arm must route around (above) the held object, never across it; (3) a crescent
+dumpling = half-ellipse chord + flat ellipse belly, no rectangle base (read as a loaf); (4) light-coloured surfaces (flour board) need a
+darker base colour when a warm memory grade is added, or they blow out; (5) ring outlines on clothing read as logos/symbols (infinity).
+Amb `simmer` (sound.py): fridge hum harmonics, simmer bed 150-600 Hz wobbled 4-7 Hz, bubble pops, wooden-spoon scrape on the 2.6 s stir
+cycle, clock tick, lowpass 3 kHz (report: bed -23 dBFS RMS, phone -28..-30 dB, no energy above ~5 kHz). SCENE_AMB dumplings -> simmer.
+cv2 note: GaussianBlur takes an anisotropic sigma as sigmaX=/sigmaY= keywords, not a (sx, sy) tuple.

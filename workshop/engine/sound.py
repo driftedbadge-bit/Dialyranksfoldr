@@ -377,6 +377,29 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2500, 5000]) * e, k + 0.37, 0.05 if k % 2 else 0.035)
             for i in range(int(total / 8)):
                 tt, e = env(0.08, 0.001, 60); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [600, 2400]) * e, rng.uniform(1, total - 1), 0.06)
+        elif kind == "simmer":  # (2026-12-30 16:29, Reel 108 Coin Dumpling) Grandma's kitchen at night, a pot of water simmering on the
+            # stove across the room: fridge hum WITH harmonics (120-480 Hz, phones can't play 60 Hz), a steady low simmer bed (band
+            # 150-600 Hz wobbled at 4-7 Hz so it bubbles), single bubble pops (short 300-1200 Hz blips, random 0.15-0.6 s apart), a soft
+            # wooden-spoon scrape on her stir cycle (2.6 s = noir dumplings stir 2.4 rad/s), a faint wall-clock tick. Low-passed 3 kHz.
+            hum = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((120, 0.5), (240, 0.35), (360, 0.2), (480, 0.1)))
+            o += hum * 0.028 + _bq(rng.standard_normal(n), "lowpass", 240) * 0.04
+            wob = 0.55 + 0.25 * np.sin(2 * np.pi * 4.3 * t) + 0.2 * np.sin(2 * np.pi * 6.7 * t + 1.1)
+            o += _bq(rng.standard_normal(n), "bandpass", [150, 600], 4) * wob * 0.035
+            at = 0.1
+            while at < total:
+                d_ = rng.uniform(0.03, 0.07); tt = np.arange(int(d_ * SR)) / SR
+                f0 = rng.uniform(300, 1200)
+                addo(np.sin(2 * np.pi * (f0 + 900 * tt) * tt) * np.minimum(1, tt / 0.004) * np.exp(-tt * 70), at, 0.03 * rng.uniform(0.5, 1.0))
+                at += rng.uniform(0.15, 0.6)
+            at = 0.8
+            while at < total:
+                d_ = 0.7; tt = np.arange(int(d_ * SR)) / SR
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [400, 1500], 2) * np.sin(np.pi * tt / d_) ** 2, at, 0.018)
+                at += 2.62
+            for k in range(int(total)):
+                tt, e = env(0.03, 0.0005, 160)
+                addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 3500]) * e, k + 0.41, 0.025)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "fort":   # (2026-12-18 19:50) INSIDE a blanket fort in the living room (scene `fort`). Was the plain "house" bed,
             # which put the wall-clock tick and fridge hum right in your ear. Under a blanket the room is muffled: the house hum is
             # low-passed hard (only its 120/240 Hz harmonics survive, quieter), the clock tick is gone, and what's CLOSE is: the

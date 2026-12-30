@@ -3671,3 +3671,32 @@ MARCO6 = dict(
         dict(scene="icehall", text="Shush Dad... or say Marco back?", cam=[1.38, 1.42, 0.53, 0.47], fx=["red"], p=dict(_IH6, mouth=0.4), hold=0.4),
     ])
 STORIES.append(MARCO6)   # added 2026-12-30 15:29 (icehall scene + hotelhall amb + icedrop sfx; stills r1); render after Rock Paper posts (17:29+) for ~20:30
+
+# ------------------------------------------------------------------ Coin Dumpling Part 1 (2026-12-30 16:29 run): fresh Part 1 for the ~23:30 slot.
+# HOLD STANDOUT steer (Chair Count 17.1 s, Thumbs Up 14.3 s): trusted adult VISIBLE but BUSY (Grandma at the stove, back to me,
+# stirring) + the copy's hands SEEN right beside mine (two long grey hands folding a dumpling with Grandma's seven pleats) + it does
+# Grandma's ritual (presses the luck coin in). Seasonal (Dec 30: folding the New Year's dumplings). New location + new scene
+# `dumplings` + amb `simmer`. First indoor-kitchen Part 1 since the hold shape was found; the busy adult is in frame in every wide shot.
+# Vote EAT IT / CALL GRANDMA.
+_DMP = dict(hands=1, fold=0.85, coin=0.6, long=0.4)
+COINDUMPLING = dict(
+    slug="108-coin-dumpling", part=1, style="noir", title="Coin Dumpling", series="COIN DUMPLING, PART 1", amb="simmer", amb_map=True, end=3.0,
+    choice=(("EAT IT", "eat"), ("CALL GRANDMA", "call")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment eat it, or call Grandma. Follow for Part 2.",
+    shots=[
+        dict(scene="dumplings", hook="Don't eat it. Grandma's cooking, but grey hands just folded it.", card="GRANDMA'S COOKING. WHO FOLDED THIS?",
+             card_y=760, cam=[1.30, 1.38, 0.56, 0.64], p=dict(_DMP)),
+        dict(scene="dumplings", text="Every December 30th, Grandma and I fold dumplings.", cam=[1.1, 1.22, 0.5, 0.55],
+             sfx=["cloth"], p=dict(warm=1, lights=1, hands=0)),
+        dict(scene="dumplings", text="One hides a coin, for luck.", cam=[1.2, 1.32, 0.45, 0.8], p=dict(warm=1, lights=1, hands=0)),
+        dict(scene="dumplings", text="The light buzzed off.", cam=[1.05, 1.15, 0.5, 0.45], sfx=["click"], p=dict(lights=[1.0, 0.0], hands=0)),
+        dict(scene="dumplings", text="Then... grey hands folded one beside mine.", cam=[1.35, 1.5, 0.6, 0.8], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(hands=[0.0, 1.0], fold=[0.0, 0.3])),
+        dict(scene="dumplings", text="Seven pleats, like Grandma's... then the coin.", cam=[1.05, 1.15, 0.5, 0.5],
+             p=dict(view="close", hands=1, fold=[0.3, 1.0], coin=[0.0, 1.0], long=[0.2, 0.6])),
+        dict(scene="dumplings", text="Grandma hasn't turned around.", cam=[1.15, 1.3, 0.5, 0.45], p=dict(view="gma")),
+        dict(scene="dumplings", text="It put it on my plate.", cam=[1.15, 1.25, 0.5, 0.75], sfx=["cloth"],
+             p=dict(hands=1, fold=1, coin=1, long=0.6, slide=[0.0, 1.0])),
+        dict(scene="dumplings", text="Eat it... or call Grandma?", cam=[1.30, 1.34, 0.56, 0.64], fx=["red"], p=dict(_DMP, fold=1, coin=1, long=0.8), hold=0.4),
+    ])
+STORIES.append(COINDUMPLING)   # added 2026-12-30 16:29 (dumplings scene + simmer amb + story; stills r2); render after Marco P6 posts (20:29+) for ~23:30

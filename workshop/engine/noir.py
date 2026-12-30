@@ -18117,3 +18117,182 @@ def sc_icehall(P, t):
     return o
 
 SCENES["icehall"] = sc_icehall
+
+# ------------------------------------------------------------------ dumplings (2026-12-30 16:29 run, Reel 108 Coin Dumpling)
+# POV from my chair at Grandma Rose's kitchen table on December 30th: we fold the New Year's dumplings on her floured board, she
+# hides one coin, whoever bites it gets the year's luck. Grandma stands at the stove across the kitchen, BACK to me, stirring the
+# big pot (trusted adult visible + busy). ONE motivated source once the ceiling light buzzes off: the bulb under the stove hood
+# (warm white) rimming her back, the steam and the far half of the board. DEPTH: my hands + wrapper FG, board + dumpling rows MG,
+# Grandma / stove / window BG, steam haze. MOTION: steam rising, her stirring arm on an ease, the grey hands sliding in and pinching
+# pleats, the coin pressed in. EFFECTS: steam, flour motes in the hood light, snow past the window. TEXTURE: wood grain + flour noise.
+# Params: warm 0..1 (memory: ceiling light on, golden), lights 0..1 (ceiling light; 0 = only the hood bulb), stir 0..1 (her arm
+# stirs), hands 0..1 (two long grey hands slide in from the right edge onto the board), fold 0..1 (its dumpling gains 7 pleats),
+# coin 0..1 (a gold coin pressed into it), long 0..1 (fingers lengthen), slide 0..1 (it slides the dumpling to my plate),
+# mine 0..1 (my hands + wrapper), view "wide" | "close" (grey hands + dumpling) | "gma" (Grandma at the stove).
+DM_HOOD = (650, 528)          # hood bulb
+DM_GMA = (420, 545)           # Grandma's head (back of it)
+DM_GD = (560, 1340)           # the grey hands' dumpling
+DM_PLATE = (470, 1500)        # my plate
+_DM = {}
+
+def _dm_static():
+    if "o" in _DM: return _DM
+    o = canvas((22, 18, 18), (30, 24, 22))
+    def room(d):
+        d.rectangle((40, 170, 300, 560), fill=(10, 16, 32, 255))                                                 # window: night yard
+        d.rectangle((40, 170, 300, 560), outline=(46, 38, 34, 255), width=12)
+        d.line((170, 170, 170, 560), fill=(46, 38, 34, 255), width=8); d.line((40, 365, 300, 365), fill=(46, 38, 34, 255), width=8)
+        d.polygon([(52, 540), (288, 520), (288, 548), (52, 548)], fill=(70, 78, 100, 255))                       # snow on the sill outside
+        d.rectangle((330, 110, CW, 300), fill=(44, 30, 24, 255))                                                  # upper cabinets
+        for x in (330, 520, 710): d.rectangle((x + 10, 122, x + 180, 288), outline=(30, 20, 16, 255), width=6)
+        d.polygon([(460, 420), (840, 420), (800, 520), (500, 520)], fill=(60, 58, 56, 255))                       # stove hood
+        d.rectangle((0, 700, 330, 1000), fill=(36, 28, 24, 255)); d.rectangle((0, 690, 330, 712), fill=(70, 64, 60, 255))   # counter
+        d.rectangle((480, 700, 830, 1000), fill=(176, 170, 160, 255))                                             # old white stove
+        d.rectangle((480, 690, 830, 712), fill=(196, 190, 180, 255))
+        d.rectangle((520, 760, 790, 960), outline=(120, 116, 110, 255), width=6)                                  # oven door
+        for k in range(4): d.ellipse((530 + k * 70, 722, 552 + k * 70, 744), fill=(60, 56, 52, 255))            # knobs
+        d.rectangle((0, 1000, CW, 1070), fill=(14, 12, 12, 255))                                                  # floor gap
+        d.polygon([(0, 1060), (CW, 1060), (CW, CH), (0, CH)], fill=(92, 58, 36, 255))                             # table top
+        d.polygon([(120, 1110), (780, 1110), (860, 1570), (40, 1570)], fill=(164, 152, 132, 255))                # floured board (r2: darker, the warm shots blew it out)
+        d.ellipse((DM_PLATE[0] - 120, DM_PLATE[1] - 46, DM_PLATE[0] + 120, DM_PLATE[1] + 46), fill=(210, 208, 204, 255))   # my plate
+        d.ellipse((DM_PLATE[0] - 90, DM_PLATE[1] - 32, DM_PLATE[0] + 90, DM_PLATE[1] + 32), outline=(120, 50, 50, 255), width=4)
+        d.ellipse((700, 1150, 860, 1230), fill=(150, 120, 90, 255)); d.ellipse((716, 1160, 844, 1216), fill=(110, 70, 50, 255))   # filling bowl
+    shapes(o, room, blur=1.0)
+    rng = np.random.default_rng(108)
+    grain = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW // 6)).astype(np.float32), (0, 0), sigmaX=0.6, sigmaY=8)
+    grain = cv2.resize(grain, (CW, CH)) * 0.025
+    o[1060:] += grain[1060:, :, None] * np.array([1.0, 0.7, 0.45], np.float32)                                    # wood grain
+    fl = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.2) * 0.03
+    o[1110:1570] += fl[1110:1570, :, None]                                                                         # flour speckle
+    def rows(d):
+        for r, y in enumerate((1170, 1250)):
+            for k in range(5 - r):
+                _dm_dump(d, 180 + k * 110 + r * 40, y, 0.62 + 0.06 * r, 7, (232, 226, 212, 255), (190, 180, 164, 255))
+    shapes(o, rows, blur=1.0)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _DM.update(o=o, v=np.clip(1.25 - (((xx - 520) / 720) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None])
+    return _DM
+
+def _dm_dump(d, x, y, s, pleats, col, sh):
+    """One crescent dumpling sitting on the board: a fat half-moon with a pleated, pinched ridge along the top (r1: no rectangle base)."""
+    w, h = 80 * s, 52 * s
+    d.ellipse((x - w, y - 10 * s, x + w, y + 14 * s), fill=sh)                                  # flat belly / shadow on the flour
+    d.chord((x - w, y - h, x + w, y + h), 180, 360, fill=col)
+    d.ellipse((x - w, y - 12 * s, x + w, y + 10 * s), fill=col)
+    for k in range(int(pleats)):
+        f = (k + 0.5) / 7.0; px = x - w * 0.78 + f * 1.56 * w
+        top = y - h * math.sin(math.pi * (0.1 + 0.8 * f)) * 0.96
+        d.line((px - 6 * s, top + 2 * s, px + 6 * s, top + 22 * s), fill=sh, width=max(2, int(4 * s)))
+
+def _dm_gma(img, P, t, hood, warm):
+    st = P.get("stir", 1.0)
+    x, y = DM_GMA
+    ang = t * 2.4
+    hx = 610 + 34 * math.sin(ang) * st; hy = 640 + 10 * math.cos(ang) * st
+    def gma(d):
+        d.polygon([(x - 92, y + 64), (x + 90, y + 60), (x + 116, y + 455), (x - 112, y + 455)], fill=(64, 40, 70, 255))   # cardigan, back to me
+        d.rectangle((x - 100, y + 380, x + 104, y + 455), fill=(70, 66, 80, 255))                               # apron hem / skirt
+        d.line((x - 80, y + 300, x + 80, y + 300), fill=(220, 214, 200, 255), width=6)                          # apron strings
+        d.polygon([(x, y + 300), (x - 30, y + 284), (x - 26, y + 318)], fill=(220, 214, 200, 255))      # apron bow: two loops + tails
+        d.polygon([(x, y + 300), (x + 30, y + 284), (x + 26, y + 318)], fill=(220, 214, 200, 255))      # (r2: ring outlines read as an infinity logo)
+        d.line((x - 4, y + 304, x - 14, y + 350), fill=(220, 214, 200, 255), width=6); d.line((x + 4, y + 304, x + 16, y + 348), fill=(220, 214, 200, 255), width=6)
+        d.line((x + 76, y + 90, (x + 76 + hx) / 2 + 6, y + 140, hx, hy), fill=(64, 40, 70, 255), width=34, joint="curve")   # stirring arm
+        d.ellipse((hx - 16, hy - 14, hx + 16, hy + 14), fill=(170, 130, 116, 255))
+        d.line((hx, hy, hx + 8, hy - 70), fill=(110, 80, 50, 255), width=8)                                     # wooden spoon
+        d.ellipse((x - 54, y - 58, x + 54, y + 62), fill=(150, 148, 146, 255))                                  # grey hair, back of head
+        d.ellipse((x - 30, y - 104, x + 30, y - 48), fill=(160, 158, 156, 255))                                # bun
+        d.ellipse((x - 62, y - 6, x - 46, y + 22), fill=(170, 130, 116, 255))                                  # ear
+    def pot(d):
+        d.rectangle((570, 612, 740, 700), fill=(110, 112, 118, 255)); d.ellipse((566, 596, 744, 630), fill=(70, 72, 78, 255))
+        d.line((740, 640, 790, 630), fill=(60, 60, 64, 255), width=10)
+    shapes(img, pot, blur=1.1)
+    shapes(img, gma, blur=1.2)
+    add_layer(img, lambda d: d.arc((x - 54, y - 104, x + 54, y + 62), 270, 60, fill=(255, 220, 160)), 0.8 * hood, blur=4)   # hood rim on hair
+    add_layer(img, lambda d: d.line((x + 90, y + 62, x + 116, y + 455), fill=(255, 210, 150), width=6), 0.5 * hood, blur=5)
+    tl = P.get("_tl", t)
+    for k in range(4):                                                                                              # steam: rising, curling
+        ph = (tl * 0.35 + k * 0.25) % 1.0
+        sx = 655 + 30 * math.sin(tl * 0.9 + k * 1.7) + 40 * ph * math.sin(k); sy = 600 - 300 * ph
+        add_layer(img, lambda d, sx=sx, sy=sy, ph=ph: d.ellipse((sx - 40 - 40 * ph, sy - 30, sx + 40 + 40 * ph, sy + 30), fill=(200, 196, 190)),
+                  0.20 * (1 - ph) * (0.5 + 0.5 * hood + 0.4 * warm), blur=22)
+
+def _dm_grey(d, P, t):
+    """Two long grey hands cupping ITS dumpling from both ends, fingers curled over the ridge, pinching pleats. r2: the far arm comes
+    in ABOVE the dumpling and the near arm below it (r1's far arm crossed the dumpling), 4 clear fingers per hand, one knuckle each."""
+    h = eio_(P.get("hands", 0.0)); fo = P.get("fold", 0.0); ln = 0.85 + 0.6 * eio_(P.get("long", 0.0)); sl = eio_(P.get("slide", 0.0))
+    if h < 0.01: return
+    gx, gy = DM_GD; gx = gx + (DM_PLATE[0] + 10 - gx) * sl; gy = gy + (DM_PLATE[1] - 30 - gy) * sl
+    off = (1 - h) * 560; gx += off
+    s = 1.6; W = 80 * s; H = 52 * s
+    col = (146, 150, 150, 255); arm = (116, 120, 122, 255); sh = (98, 102, 104, 255)
+    pin = (0.5 + 0.5 * math.sin(t * 5.0)) if 0.02 < fo < 0.98 else 0.0
+    lx, ly = gx - W + 6, gy - 16                                                # far palm on the left end
+    rx, ry = gx + W - 6, gy - 6                                                 # near palm on the right end
+    d.line((CW + 80 + off, gy - 330, gx + 40, gy - 210, lx - 50, ly - 40), fill=arm, width=30, joint="curve")   # far arm, over the top
+    d.line((CW + 80 + off, gy + 190, rx + 120, ry + 90, rx + 30, ry + 20), fill=arm, width=34, joint="curve")    # near arm, from below
+    _dm_dump(d, gx, gy, s, 1 + int(6 * min(1, fo) + 0.001), (198, 192, 178, 255), (150, 142, 128, 255))
+    for (px, py, dirx) in ((lx, ly, 1), (rx, ry, -1)):
+        d.ellipse((px - 44, py - 40, px + 40, py + 42), fill=col)               # palm
+        for k in range(4):
+            L = (1.0 + 0.12 * (k in (1, 2))) * ln
+            bx = px + dirx * (4 + 6 * k); by = py - 30 + k * 16
+            m1 = (bx + dirx * 34 * L, by - 40 * L + k * 6)
+            m2 = (bx + dirx * (70 + 4 * pin) * L, by - 34 * L + k * 10)
+            tip = (bx + dirx * (92 + 6 * pin) * L, by - 4 * L + k * 10)
+            d.line((bx, by, m1[0], m1[1], m2[0], m2[1], tip[0], tip[1]), fill=col, width=15, joint="curve")
+            d.ellipse((m1[0] - 9, m1[1] - 8, m1[0] + 9, m1[1] + 8), fill=sh)  # knuckle
+            d.ellipse((tip[0] - 7, tip[1] - 6, tip[0] + 7, tip[1] + 8), fill=(70, 66, 64, 255))   # dark nail
+        d.line((px - dirx * 6, py + 26, px + dirx * 50, py + 40), fill=sh, width=14)   # thumb under the belly
+
+def _dm_mine(img, P, t):
+    mn = P.get("mine", 1.0)
+    if mn < 0.01: return
+    def mine(d):
+        x, y = 250, 1400 + 6 * math.sin(t * 0.9)
+        d.polygon([(60, CH + 20), (200, y + 40), (290, y + 60), (250, CH + 20)], fill=(150, 30, 34, 255))        # red sweater sleeves
+        d.polygon([(330, CH + 20), (300, y + 70), (380, y + 50), (470, CH + 20)], fill=(150, 30, 34, 255))
+        d.ellipse((x - 66, y - 50, x + 66, y + 50), fill=(236, 232, 222, 255))                                  # round wrapper
+        d.ellipse((x - 26, y - 14, x + 26, y + 14), fill=(120, 76, 56, 255))                                    # filling dot
+        d.ellipse((190, y + 20, 250, y + 70), fill=(214, 168, 140, 255)); d.ellipse((290, y + 30, 360, y + 80), fill=(214, 168, 140, 255))   # small hands
+    shapes(img, mine, blur=1.0)
+
+def sc_dumplings(P, t):
+    C = _dm_static()
+    warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", 1.0 if warm > 0.5 else 0.0)
+    lights = eio_(lights) if 0 < lights < 1 else lights
+    buzz = 1.0 if lights >= 0.999 or lights <= 0.001 else (0.6 + 0.4 * (math.sin(t * 90) > 0))   # fluorescent buzz while it dies
+    hood = 0.92 + 0.08 * math.sin(t * 3.1)
+    o = C["o"].copy()
+    o *= 0.42 + 0.40 * lights * buzz
+    glow(o, 450, 40, 520, (255, 236, 200), 0.12 * lights * buzz, sy=0.7)        # ceiling light
+    hx, hy = DM_HOOD
+    glow(o, hx, hy, 16, (255, 236, 190), 1.6 * hood); glow(o, hx, hy + 120, 240, (255, 210, 150), 0.32 * hood, sy=0.8)
+    glow(o, 600, 1250, 420, (255, 200, 140), 0.10 * hood, sy=0.5)              # hood spill reaching the far board
+    if warm > 0.01:
+        glow(o, 450, 700, 700, (255, 180, 90), 0.08 * warm, sy=0.8); o[..., 0] *= 1 + 0.06 * warm
+    particles(o, t, "snow", 24, (50, 180, 290, 540), seed=108, col=(150, 160, 200), s=0.5)
+    _dm_gma(o, P, t, hood, warm)
+    particles(o, t, "dust", 30, (470, 520, 840, 900), seed=208, col=(255, 230, 180), s=0.35)   # flour motes in the hood light
+    _dm_mine(o, P, t)
+    if P.get("hands", 0.0) > 0.01:
+        shapes(o, lambda d: _dm_grey(d, P, t), blur=1.1)
+        add_layer(o, lambda d: d.arc((DM_GD[0] - 150, DM_GD[1] - 140, DM_GD[0] + 150, DM_GD[1] + 60), 200, 340, fill=(255, 220, 160)), 0.18 * hood, blur=10)   # hood rim on the knuckles
+        cn = eio_(P.get("coin", 0.0))
+        if cn > 0.01:
+            sl = eio_(P.get("slide", 0.0))
+            cx = DM_GD[0] + (DM_PLATE[0] - DM_GD[0]) * sl; cy = DM_GD[1] - 20 + (DM_PLATE[1] - 40 - DM_GD[1]) * sl - 90 * (1 - cn)
+            shapes(o, lambda d: d.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), fill=(214, 172, 60, 255)), alpha=1.0 - 0.6 * cn * (cn > 0.95), blur=0.8)
+            glow(o, cx - 4, cy - 6, 6, (255, 240, 170), 0.9 * (1 - 0.6 * (cn > 0.95)))
+    fog(o, t, 0.025, col=(200, 180, 160), speed=6)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "gma"):
+        cx, cy, z = (DM_GD[0] + 20, DM_GD[1] - 20, 1.9) if view == "close" else (DM_GMA[0] + 70, DM_GMA[1] + 140, 1.7)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["dumplings"] = sc_dumplings
