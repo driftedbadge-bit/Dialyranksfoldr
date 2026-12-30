@@ -109,22 +109,31 @@ def part2_check(rows, idx, now):
             sl, pt = hits[0]
             if any((sl, pt + 1) in v for v in idx.values()):
                 name += " (continued)"
-        posts.append((t, name, int(r.get("media_views") or 0)))
+        posts.append((t, name, int(r.get("media_views") or 0), float(r.get("media_reel_avg_watch_time") or 0) / 1000))
     posts.sort(reverse=True)
     last = posts[:10]
     if len(last) < 5:
         print("PART2 CHECK: too few posts in this pull"); return
-    vs = sorted(v for _, _, v in last)
+    vs = sorted(p[2] for p in last)
     med = (vs[len(vs) // 2] + vs[(len(vs) - 1) // 2]) / 2
     bar = 2 * med
     due = []
-    for t, name, v in last:
+    for t, name, v, _w in last:
         age = (now - t).total_seconds() / 3600
         if v >= bar:
             due.append(f"{name} {v} v (" + ("2x, Part 2 done" if "continued" in name else "DUE") + ")")
         elif age < MIN_AGE_H and age > 0.5 and v * (MIN_AGE_H / age) >= bar:
             due.append(f"{name} {v} v at {age:.1f} h (ON PACE)")
     print(f"PART2 CHECK: median of last {len(last)} = {med:.0f} v, 2x bar = {bar:.0f} v -> " + ("; ".join(due) if due else "none due"))
+    # HOLD STANDOUT (2026-12-30 07:29 run): views lag the algorithm, average watch time
+    # leads it. A post holding >= 1.25x the median watch of the last 10 (after 1 h) is the
+    # shape to copy next (spin-off candidate) even before it clears the 2x views bar.
+    ws = sorted(p[3] for p in last if p[3] > 0)
+    if ws:
+        wmed = (ws[len(ws) // 2] + ws[(len(ws) - 1) // 2]) / 2
+        stand = [f"{name} {w:.1f} s ({w / wmed:.2f}x)" for t, name, v, w in last
+                 if w >= 1.25 * wmed and (now - t).total_seconds() / 3600 >= 1.0]
+        print(f"HOLD STANDOUT: median watch {wmed:.1f} s, bar {1.25 * wmed:.1f} s -> " + ("; ".join(stand) + " -> spin-off in this shape" if stand else "none"))
 
 
 if __name__ == "__main__":

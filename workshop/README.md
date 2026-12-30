@@ -1708,3 +1708,6 @@ skilift roles are now per chair: `swap` > 0.5 puts the copy in DAD'S chair ahead
 `cwave` 0..1 waves it) and leaves the back chair riding empty (chair + bar only); `dadback` 0..1 draws the REAL Dad in the back chair
 inside a shadow pool (away from the floodlight; mouth from `count`/`dwhisper`). Swap is a hard switch, so put it on a flash shot
 (the floodlight "blinks" and the white flash hides the cut). Part 1 renders are unchanged (defaults swap 0, dadback 0).
+
+## holdsupdate HOLD STANDOUT (2026-12-30 07:29 run)
+`holdsupdate.py` now prints after PART2 CHECK: `HOLD STANDOUT: median watch N s, bar M s -> <post> W s (Rx)`. Any of the last 10 posts (1 h+ old) whose average watch is >= 1.25x the median watch is the shape to spin off next, even before it clears the 2x views bar (watch time leads distribution). Use it to choose between prepped Part 1s.
