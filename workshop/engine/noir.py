@@ -17877,8 +17877,13 @@ def _rpx_dad(img, P, t, red, warm):
             for ex in (x - 20, x + 18): d.ellipse((ex - 6, y - 14, ex + 6, y - 4), fill=(24, 16, 14, 255))
             d.arc((x - 22, y + 18, x + 22, y + 44), 20, 160, fill=(240, 230, 220, 255), width=5)
         else:                                                                                                   # profile to the light
-            d.ellipse((x + 22, y - 14, x + 34, y - 4), fill=(24, 16, 14, 255))
-            d.polygon([(x + 50, y - 8), (x + 74, y + 14), (x + 50, y + 18)], fill=(140, 108, 92, 255))
+            blink = 1.0 if (t % 3.7) > 0.12 else 0.25                                                          # slow blink, eye stays on the light
+            d.ellipse((x + 22, y - 9 - 5 * blink, x + 33, y - 9 + 5 * blink), fill=(24, 16, 14, 255))
+            d.line((x + 14, y - 25, x + 42, y - 20), fill=(48, 32, 26, 255), width=7)                         # brow, set, staring
+            d.polygon([(x + 50, y - 14), (x + 66, y + 5), (x + 52, y + 13)], fill=(136, 104, 90, 255))       # short soft nose
+            d.ellipse((x + 55, y + 1, x + 68, y + 14), fill=(136, 104, 90, 255))                               # rounded tip
+            d.ellipse((x - 16, y + 10, x + 58, y + 66), fill=(64, 46, 36, 255))                                # beard pushed to the face side
+            d.line((x + 34, y + 30, x + 50, y + 29), fill=(40, 28, 22, 255), width=3)                          # flat mouth
         d.ellipse((x - 60, y - 14, x - 38, y + 18), fill=(118, 90, 78, 255))                                   # ear
         if fist > 0.01:                                                                                         # his fist out the window: rock
             fx = x - 40 - 130 * fist; fy = y + 120 - 20 * fist

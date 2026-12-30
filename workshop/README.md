@@ -1736,3 +1736,6 @@ rises in front of the tarp: grey on blue reads at phone size), scis (V opens), l
 the hand/Dad stay exactly where the wide shot put them (no continuity jumps). Lesson from stills r1: a round pale palm with two dark
 "curled finger" ovals or crease arcs reads as a FACE (bunny / smile); a squared bony palm with folded fingers drawn as tendon lines does not.
 SCENE_AMB redlight -> tollidle. hookvariety: "in the next lane" / "in the next car" count as dont-away places (the parent is in another vehicle).
+
+## redlight Dad profile face (2026-12-30 13:29 run, Reel 107 Rock Paper)
+Shot 5's profile read as a bird (long orange triangle beak on a round head). `_rpx_dad` profile now: short soft nose with a rounded tip, set brow (staring at the light), beard pushed to the face side, flat mouth, slow blink every 3.7 s. Stills r3 saved in projects/107-rock-paper-part1/. Rule: every profile head gets a nose under ~20 % of the head width, a brow and a mouth, never a single triangle.
