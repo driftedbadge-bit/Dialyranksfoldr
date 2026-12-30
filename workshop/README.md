@@ -1669,3 +1669,6 @@ transcribes as "feet down, or keep them up". hearcheck.py now re-transcribes the
 
 ## postpack: one first-comment pattern + later title wins + trimmed-title check (2026-12-29 22:29 run)
 (1) SCORE_FC: a trailing note after the quoted first comment ("(ig-human 81.8 PASS)") no longer hides it (printed MISSING + a false BRANCH MISMATCH). (2) A YouTube title re-written later for the same branch wins over an older one that sat closer to the first comment (High Five picked the old 76-char title). (3) When hook + " #shorts" can't fit 70 chars, a trimmed title passes the TITLE != RENDERED HOOK check if 85%+ of its words are the hook's. High Five now POSTPACK OK. Also hookvariety: "ahead" ("on the chair ahead", "up ahead") counts as a dont-away place.
+
+### Length lint names body lines (2026-12-29 23:29)
+run.py's ">33 s" LINT no longer points at the hook (shot 0 is sized by hookscore and is never the trim target). It now prints how many words to cut (~2.9 words/s over the 33 s line) and the two longest BODY lines (hook + vote line excluded) with their estimated seconds, e.g. Chair Count: "cut ~14 words; longest body lines = shot 2 (11 words, ~3.8 s), shot 4 (9 words, ~3.1 s)".

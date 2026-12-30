@@ -163,9 +163,13 @@ for S in STORIES:
     # of narration); name the longest spoken line so the trim is obvious. LEN_MAX overrides the 33 s line.
     _lmax = float(os.environ.get("LEN_MAX", "33"))
     if est > _lmax:
-        _ln = max(((len((sh.get("text") or sh.get("say") or sh.get("hook") or "").split()), _k) for _k, sh in enumerate(sh_)), default=(0, 0))
-        lint.append("est %.1f s > %.0f s: <=33 s Reels hold ~38%% vs ~32%% at 34-40 s (board.py); longest line = shot %d (%d words)"
-                    % (est, _lmax, _ln[1], _ln[0]))
+        # 2026-12-29 23:29: the hook is sized by hookscore, never the trim target; name the two longest BODY lines
+        # (vote line excluded too) with their est seconds, so the cut lands where the time actually goes.
+        _body = sorted(((len((sh.get("text") or sh.get("say") or "").split()), _k) for _k, sh in enumerate(sh_)
+                        if _k > 0 and _k < len(sh_) - 1 and not sh.get("hook")), reverse=True)[:2]
+        _need = est - _lmax
+        lint.append("est %.1f s > %.0f s: <=33 s Reels hold ~38%% vs ~32%% at 34-40 s (board.py); cut ~%d words; longest body lines = %s"
+                    % (est, _lmax, round(_need * 2.9), ", ".join("shot %d (%d words, ~%.1f s)" % (k, w, w / 2.9) for w, k in _body)))
     # 2026-12-28 13:29 UTC: POV lint. The hook may talk to the viewer ("you"), but the story body must keep ONE narrator:
     # a body that says both "I/my" and "you/your" makes viewers lose who the narrator is (Goodnight Notes prep had "beside
     # you" in the hook and "I hum" in the body; the hook lost "beside you" and got shorter). Advisory; names the shots.
