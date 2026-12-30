@@ -3104,3 +3104,5 @@
 - ENGINE: holdsupdate.py prints TOP3 / BOTTOM3 (aged >= 3 h, watch x sqrt(views)) so the leaderboard line is automatic. README section.
 - Trend scan (10:35, web: viral horror story shorts New Year 2027): evergreen only (bloody-disgusting viral shorts, shortoftheweek horror auteur, fluxnote). No accelerating premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/105-thumbs-up-part1.mp4 at the ~11:29 run (caption captions/105-thumbs-up-part1.txt). 2) videos/79-first-foot-part1.mp4 (NYE) -> Dec 31 ~02:29 UTC. Built, not rendered: Goodnight Ice P1 #106, Chair Count P2. Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-30 11:31 UTC | Instagram | REEL | Thumbs Up Part 1 | videos/105-thumbs-up-part1.mp4 raw@a8da680 | media 18104844320435857, is_ai_generated false, thumb_offset 1500 | first comment 18137486060480145
+- 2026-12-30 11:33 UTC | YouTube | UPLOAD | Thumbs Up Part 1 | Zmol3Uh3Lvc public cat 24
