@@ -1711,3 +1711,6 @@ inside a shadow pool (away from the floodlight; mouth from `count`/`dwhisper`). 
 
 ## holdsupdate HOLD STANDOUT (2026-12-30 07:29 run)
 `holdsupdate.py` now prints after PART2 CHECK: `HOLD STANDOUT: median watch N s, bar M s -> <post> W s (Rx)`. Any of the last 10 posts (1 h+ old) whose average watch is >= 1.25x the median watch is the shape to spin off next, even before it clears the 2x views bar (watch time leads distribution). Use it to choose between prepped Part 1s.
+
+## ytmark.py (2026-12-30 08:29 run)
+`python3 engine/ytmark.py <NN-name-partK>=<yt_id> [...] [--when HH:MM] [--dry]` marks queued youtube_queue.md rows (e.g. held by the daily upload limit) as `uploaded: <id> (...)` and appends the `| YouTube | UPLOAD |` log lines. Refuses when the row is missing, already uploaded, or the id is already logged. Use it for every upload of a row postlog.py queued earlier, instead of hand-editing.
