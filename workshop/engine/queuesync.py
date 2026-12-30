@@ -42,6 +42,28 @@ def due(log_lines, gap=170):
     print("     ", best[1][:110])
 
 
+def quota_hold(queue):
+    """Rows held by Windsor's daily YouTube upload limit ('queued ... daily limit').
+    The limit resets at midnight Pacific = 08:00 UTC; print whether this run may retry."""
+    import datetime as dt
+    held = [l for l in queue.splitlines() if l.startswith("|") and "queued" in l.lower() and "limit" in l.lower() and "HELD" not in l and "SHELVED" not in l]
+    if not held:
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    # a row noted 'limit hit YYYY-MM-DD HH:MM UTC' may retry from the next 08:00 UTC after that time
+    times = []
+    for l in held:
+        m = re.search(r"(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) UTC", l.split("|")[-2] if l.count("|") > 2 else l)
+        if m:
+            times.append(dt.datetime.strptime(f"{m.group(1)} {m.group(2)}:{m.group(3)}", "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc))
+    hit = max(times) if times else now
+    reset = hit.replace(hour=8, minute=0, second=0, microsecond=0)
+    if reset <= hit:
+        reset += dt.timedelta(days=1)
+    state = "RETRY NOW" if now >= reset else f"wait (reset {reset.strftime('%Y-%m-%d %H:%M')} UTC, {(reset - now).total_seconds() / 3600:.1f} h)"
+    print(f"yt-limit: {len(held)} row(s) held by the YouTube daily limit -> {state}")
+
+
 def main(argv):
     yt_ids = set()
     if "--yt-ids" in argv:
@@ -84,6 +106,7 @@ def main(argv):
             print(f"note    {f}: in log but not posted/pending: {hits[-1][:90]}")
     if "--due" in argv:
         due(log_lines)
+    quota_hold(queue)
     print("queuesync:", "OK" if not problems else f"{problems} item(s) need a youtube_queue.md row or a log line")
     return 1 if problems else 0
 

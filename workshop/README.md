@@ -1681,3 +1681,8 @@ run.py's ">33 s" LINT no longer points at the hook (shot 0 is sized by hookscore
 every post at/over 2x the median (DUE, or "2x, Part 2 done" when captions/ already has its next part) and any post younger
 than 3 h whose views projected to 3 h clear the bar (ON PACE), so a fast opener gets its Part 2 queued a run early.
 Account-level rows (followers_count, no caption) are skipped instead of printing a blank UNMATCHED.
+
+## queuesync yt-limit line (2026-12-30 02:29 run)
+`python3 -I engine/queuesync.py --due` now also prints `yt-limit: N row(s) held by the YouTube daily limit -> wait (reset ... UTC, X h)` or `RETRY NOW`,
+read from youtube_queue.md rows marked `queued: YouTube daily limit hit YYYY-MM-DD HH:MM UTC` (HELD/SHELVED rows ignored). Windsor's limit resets at
+midnight Pacific = 08:00 UTC, so runs before that skip the upload call instead of burning a request on a known error.
