@@ -1739,3 +1739,6 @@ SCENE_AMB redlight -> tollidle. hookvariety: "in the next lane" / "in the next c
 
 ## redlight Dad profile face (2026-12-30 13:29 run, Reel 107 Rock Paper)
 Shot 5's profile read as a bird (long orange triangle beak on a round head). `_rpx_dad` profile now: short soft nose with a rounded tip, set brow (staring at the light), beard pushed to the face side, flat mouth, slow blink every 3.7 s. Stills r3 saved in projects/107-rock-paper-part1/. Rule: every profile head gets a nose under ~20 % of the head width, a brow and a mouth, never a single triangle.
+
+## 2026-12-30 14:29 run.py soft-word lint
+When the length LINT fires (est > LEN_MAX, 33 s), run.py now also prints "soft words to trim first" (still/just/really/actually/so/very/right/even/all/only/suddenly/"tonight,") with their shot numbers, so a trim starts with words that carry no story before touching plot lines. Body lines only (hook and vote line excluded).

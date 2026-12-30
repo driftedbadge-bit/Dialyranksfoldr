@@ -170,6 +170,15 @@ for S in STORIES:
         _need = est - _lmax
         lint.append("est %.1f s > %.0f s: <=33 s Reels hold ~38%% vs ~32%% at 34-40 s (board.py); cut ~%d words; longest body lines = %s"
                     % (est, _lmax, round(_need * 2.9), ", ".join("shot %d (%d words, ~%.1f s)" % (k, w, w / 2.9) for w, k in _body)))
+        # 2026-12-30 14:29: also list soft words in body lines (still/just/really/actually/so/very/right/...) with their shot,
+        # so the trim can start with words that carry no story (Rock Paper went 66 -> 62 words by hand this way).
+        _soft = {"still", "just", "really", "actually", "so", "very", "right", "even", "all", "only", "kind", "literally", "suddenly", "tonight,"}
+        _hits = []
+        for _k, sh in enumerate(sh_):
+            if _k == 0 or _k == len(sh_) - 1 or sh.get("hook"): continue
+            for _w in (sh.get("text") or sh.get("say") or "").lower().split():
+                if _w.strip(".,!?") in _soft or _w in _soft: _hits.append("%d:%s" % (_k, _w.strip(".!?")))
+        if _hits: lint.append("soft words to trim first: " + ", ".join(_hits[:8]))
     # 2026-12-28 13:29 UTC: POV lint. The hook may talk to the viewer ("you"), but the story body must keep ONE narrator:
     # a body that says both "I/my" and "you/your" makes viewers lose who the narrator is (Goodnight Notes prep had "beside
     # you" in the hook and "I hum" in the body; the hook lost "beside you" and got shorter). Advisory; names the shots.
