@@ -18321,3 +18321,161 @@ def sc_dumplings(P, t):
     return o
 
 SCENES["dumplings"] = sc_dumplings
+
+# ------------------------------------------------------------------ shovel (2026-12-30 21:29 run, Reel 109 Clink)
+# POV from the top of our driveway on a snow night, standing in front of the garage with my blue plastic shovel. Ritual: Dad starts
+# at the street end by the mailbox, I start at the garage, we shovel toward each other and CLINK shovels in the middle for luck.
+# Dad is visible + busy all the time (far end, under the streetlight, shoveling, back half to me). ONE motivated source after the
+# garage motion light clicks off: the sodium streetlight at the street (orange), which rims Dad, the snowbanks and the far edge of
+# the grey shovel's metal blade. DEPTH: my shovel + mittens FG, the half-cleared driveway MG, Dad / mailbox / houses across the
+# street BG, snow haze. MOTION: Dad's push-lift-throw cycle on an ease, the grey shovel sliding in from the right and tapping mine
+# (anticipation pull-back, hit, settle), snow falling. EFFECTS: falling snow, breath of fog, a small spark-glint on the clink.
+# Params: warm 0..1 (memory grade), lights 0..1 (garage light behind me; 0 = streetlight only), grey 0..1 (its shovel + hands slide
+# in from the right edge), clink 0..1 (its blade taps mine; peak glint near 0.5), long 0..1 (grey fingers lengthen), scrape 0..1
+# (its blade scrapes in time with mine), dadturn 0..1 (Dad looks up the driveway at me... at the wrong spot), view "wide" | "close"
+# (the two blades) | "dad" (Dad at the mailbox).
+SV_LAMP = (650, 372)       # streetlight head
+SV_DAD = (378, 640)        # Dad's head (far end)
+SV_MINE = (300, 1400)      # my blade centre
+SV_GREY = (600, 1385)      # its blade centre at rest beside mine
+_SV = {}
+
+def _sv_static():
+    if "o" in _SV: return _SV
+    o = canvas((8, 10, 22), (18, 20, 30))
+    def world(d):
+        for (x0, x1, top) in ((0, 250, 430), (250, 560, 470), (560, CW, 410)):                                     # houses across the street
+            d.rectangle((x0, top, x1, 640), fill=(14, 15, 24, 255))
+            d.polygon([(x0 - 10, top), ((x0 + x1) // 2, top - 90), (x1 + 10, top)], fill=(12, 13, 20, 255))
+            d.polygon([(x0 - 10, top), ((x0 + x1) // 2, top - 90), (x1 + 10, top), ((x0 + x1) // 2, top - 70)], fill=(120, 128, 150, 255))   # snow on roofs
+        d.rectangle((120, 520, 170, 580), fill=(24, 24, 30, 255)); d.rectangle((700, 500, 750, 560), fill=(24, 24, 30, 255))   # dark windows
+        d.rectangle((0, 640, CW, 720), fill=(40, 38, 44, 255))                                                        # the street
+        d.polygon([(0, 640), (CW, 640), (CW, 660), (0, 668)], fill=(150, 150, 166, 255))                              # plowed ridge far side
+        d.polygon([(0, 1600), (0, 700), (330, 700), (40, 1600)], fill=(176, 182, 200, 255))                           # left yard snow
+        d.polygon([(CW, 1600), (CW, 700), (570, 700), (860, 1600)], fill=(170, 176, 196, 255))                        # right yard snow
+        d.polygon([(330, 700), (570, 700), (860, 1600), (40, 1600)], fill=(196, 200, 214, 255))                       # driveway, snowy (my half)
+        d.polygon([(330, 700), (570, 700), (650, 1010), (250, 1010)], fill=(46, 44, 50, 255))                          # Dad's cleared half: wet asphalt
+        for k in range(7):                                                                                             # shovel-stroke ridges at the edge
+            x = 250 + k * 66; d.ellipse((x - 40, 992, x + 44, 1030), fill=(184, 188, 204, 255))
+        d.polygon([(300, 700), (330, 700), (250, 1010), (40, 1600), (0, 1600), (0, 1520), (210, 1000)], fill=(214, 218, 232, 255))   # left snowbank
+        d.polygon([(570, 700), (600, 700), (900, 1450), (900, 1600), (860, 1600), (650, 1010)], fill=(208, 212, 228, 255))         # right snowbank
+        d.line((660, 380, 660, 690), fill=(30, 30, 34, 255), width=12); d.line((660, 380, 626, 370), fill=(30, 30, 34, 255), width=8)   # streetlight pole
+        d.polygon([(606, 362), (654, 362), (648, 382), (612, 382)], fill=(40, 40, 44, 255))
+        d.line((292, 610, 292, 700), fill=(40, 34, 30, 255), width=8)                                                  # mailbox post + box
+        d.rounded_rectangle((262, 578, 330, 614), radius=14, fill=(40, 46, 60, 255))
+        d.polygon([(262, 578), (330, 578), (322, 570), (270, 570)], fill=(200, 204, 220, 255))
+        d.rectangle((326, 584, 332, 600), fill=(150, 40, 40, 255))                                                     # red flag
+    shapes(o, world, blur=1.0)
+    rng = np.random.default_rng(109)
+    sn = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.4) * 0.035
+    o[700:] += sn[700:, :, None]                                                                                       # snow surface texture
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _SV.update(o=o, v=np.clip(1.25 - (((xx - 450) / 700) ** 2 + ((yy - 950) / 1050) ** 2), 0.25, 1)[..., None])
+    return _SV
+
+def _sv_dad(img, P, t, lamp):
+    x, y = SV_DAD; tl = P.get("_tl", t)
+    cyc = (tl / 1.9) % 1.0                                                             # push (0-.55), lift (.55-.75), throw (.75-1)
+    push = eio_(min(1, cyc / 0.55)); lift = eio_(max(0, min(1, (cyc - 0.55) / 0.2))); thr = eio_(max(0, (cyc - 0.75) / 0.25))
+    sx = x + 40 + 34 * push - 50 * thr; sy = y + 168 - 40 * lift + 30 * thr
+    tn = eio_(P.get("dadturn", 0.0))
+    def dad(d):
+        d.polygon([(x - 34, y + 22), (x + 34, y + 22), (x + 42, y + 150), (x - 40, y + 150)], fill=(34, 52, 40, 255))   # green parka
+        d.line((x - 18, y + 150, x - 24 + 10 * push, y + 214), fill=(26, 26, 30, 255), width=20)                       # legs, stepping
+        d.line((x + 16, y + 150, x + 22 - 10 * push, y + 214), fill=(26, 26, 30, 255), width=20)
+        d.line((x + 20, y + 60, sx - 30, sy - 60), fill=(34, 52, 40, 255), width=16)                                   # arms on the handle
+        d.line((x - 20, y + 64, sx - 50, sy - 90), fill=(34, 52, 40, 255), width=16)
+        d.line((sx - 70, sy - 110, sx, sy), fill=(90, 70, 50, 255), width=7)                                           # his shovel
+        d.polygon([(sx - 8, sy - 14), (sx + 40, sy - 6), (sx + 34, sy + 18), (sx - 12, sy + 12)], fill=(70, 74, 82, 255))
+        if lift > 0.2 and thr < 0.9:
+            d.ellipse((sx, sy - 30, sx + 40, sy - 6), fill=(214, 218, 232, 255))                                       # snow on the blade
+        d.ellipse((x - 26, y - 26, x + 26, y + 28), fill=(196, 150, 120, 255) if tn > 0.5 else (40, 30, 26, 255))      # face / back of head
+        d.chord((x - 28, y - 32, x + 28, y + 14), 180, 360, fill=(200, 110, 40, 255))                                  # orange beanie
+        if tn > 0.5:
+            d.ellipse((x - 12, y - 2, x - 5, y + 5), fill=(20, 20, 20, 255)); d.ellipse((x + 6, y - 2, x + 13, y + 5), fill=(20, 20, 20, 255))
+    shapes(img, dad, blur=1.0)
+    add_layer(img, lambda d: d.line((x + 34, y + 22, x + 42, y + 150), fill=(255, 180, 90), width=5), 0.7 * lamp, blur=3)   # streetlight rim
+    if thr > 0.1 and thr < 0.95:                                                                                       # thrown snow puff
+        add_layer(img, lambda d: d.ellipse((sx - 90 - 60 * thr, sy - 70, sx - 10 - 40 * thr, sy - 10), fill=(220, 220, 236)), 0.5 * (1 - thr), blur=8)
+
+def _sv_mine(img, P, t, gar):
+    bob = 6 * math.sin(t * 2.2)
+    mx, my = SV_MINE[0], SV_MINE[1] + bob
+    def mine(d):
+        d.line((mx - 10, my - 40, 60, CH + 40), fill=(170, 170, 176, 255), width=22)                                    # handle down to me
+        d.polygon([(mx - 120, my - 70), (mx + 110, my - 76), (mx + 128, my + 60), (mx - 136, my + 66)], fill=(40, 96, 176, 255))   # blue blade
+        d.polygon([(mx - 136, my + 66), (mx + 128, my + 60), (mx + 122, my + 76), (mx - 130, my + 82)], fill=(24, 60, 120, 255))
+        for (ex, ey, er) in ((-60, -6, 52), (-4, -22, 60), (52, -2, 46), (10, 14, 54)):                                 # lumpy heap of snow in the blade (r2: one oval read as an egg)
+            d.ellipse((mx + ex - er, my + ey - er * 0.55, mx + ex + er, my + ey + er * 0.55), fill=(168 + (ex > 0) * 18, 172 + (ex > 0) * 18, 192 + (ex > 0) * 14, 255))   # r3: greyer, shaded: pure white read as a cloud
+        for (hx, hy) in ((mx - 40, my + 90), (150, 1560)):                                                             # red mittens
+            d.ellipse((hx - 40, hy - 32, hx + 40, hy + 36), fill=(170, 30, 36, 255))
+    shapes(img, mine, blur=1.0)
+    add_layer(img, lambda d: d.line((mx - 120, my - 70, mx + 110, my - 76), fill=(255, 220, 170), width=4), 0.6 * gar, blur=3)
+
+def _sv_grey(d, P, t):
+    g = eio_(P.get("grey", 0.0)); ck = P.get("clink", 0.0); ln = 0.85 + 0.6 * eio_(P.get("long", 0.0))
+    if g < 0.01: return
+    tl = P.get("_tl", t)
+    # clink: anticipation (pull right 0-.35), hit (.35-.5), settle with a small overshoot (.5-1)
+    pull = math.sin(math.pi * min(1, ck / 0.35)) * 40 if ck < 0.35 else 0
+    hit = eio_(max(0, min(1, (ck - 0.35) / 0.15)))
+    sett = math.exp(-6 * max(0, ck - 0.5)) * math.sin(14 * max(0, ck - 0.5)) * 10 if ck > 0.5 else 0
+    sc = P.get("scrape", 0.0) * 14 * math.sin(tl * 2.2)                                # scrapes in time with mine
+    off = (1 - g) * 520
+    bx = SV_GREY[0] + off + pull - 92 * hit + sett + sc; by = SV_GREY[1] + 6 * math.sin(t * 2.2)
+    col = (140, 144, 146, 255); arm = (112, 116, 120, 255); sh = (92, 96, 100, 255)
+    hx0, hy0 = bx + 30, by - 40; hx1, hy1 = CW + 160, by - 470          # r2: flatter handle so both hands sit inside a 1.3x hook frame                         # its handle: old wooden handle, up and off right
+    d.line((hx0, hy0, hx1, hy1), fill=(70, 56, 44, 255), width=20)
+    d.polygon([(bx - 100, by - 60), (bx + 96, by - 66), (bx + 112, by + 56), (bx - 108, by + 62)], fill=(54, 58, 64, 255))     # black metal blade
+    d.polygon([(bx - 108, by + 62), (bx + 112, by + 56), (bx + 108, by + 70), (bx - 104, by + 76)], fill=(150, 154, 160, 255)) # worn steel edge
+    for (u, w0) in ((0.20, 44), (0.46, 40)):                                           # two grey hands gripping the handle
+        px = hx0 + (hx1 - hx0) * u; py = hy0 + (hy1 - hy0) * u
+        _taper_limb(d, [(CW + 140 + off, py - 260 + 120 * u), (px + 140, py - 120), (px + 18, py - 10)], w0, 18, arm, sh, side=-1)
+        d.polygon([(px - 34, py - 24), (px + 20, py - 34), (px + 34, py + 8), (px - 22, py + 26)], fill=col)          # back of hand
+        for k in range(4):
+            L = (1.0 + 0.16 * (k in (1, 2))) * ln
+            fx0 = px - 24 + k * 15; fy0 = py - 26 + k * 12
+            _taper_limb(d, [(fx0, fy0), (fx0 - 36 * L, fy0 + 14 * L), (fx0 - 30 * L, fy0 + 46 * L)], 15, 8, col, sh, side=1, n=12, bump=0)
+            tx, ty = fx0 - 30 * L, fy0 + 46 * L
+            d.ellipse((tx - 4, ty - 4, tx + 5, ty + 5), fill=(80, 76, 74, 255))
+
+def sc_shovel(P, t):
+    C = _sv_static()
+    warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", 1.0 if warm > 0.5 else 0.0)
+    lights = eio_(lights) if 0 < lights < 1 else lights
+    lamp = 0.94 + 0.06 * math.sin(t * 2.3)
+    o = C["o"].copy()
+    o *= 0.40 + 0.22 * lights
+    lx, ly = SV_LAMP
+    glow(o, lx, ly, 14, (255, 200, 130), 1.6 * lamp); glow(o, lx - 20, ly + 290, 300, (255, 160, 80), 0.30 * lamp, sy=0.55)   # sodium pool
+    glow(o, 450, 1500, 620, (255, 220, 170), 0.12 * lights, sy=0.6)                    # garage light behind me, spilling forward
+    if lights > 0.01:                                                                  # my long shadow forward on the snow
+        add_layer(o, lambda d: d.polygon([(380, 1600), (520, 1600), (470, 1000), (430, 1000)], fill=(0, 0, 0)), -0.35 * lights, blur=24)
+    if warm > 0.01:
+        glow(o, 450, 900, 700, (255, 180, 90), 0.07 * warm, sy=0.8); o[..., 0] *= 1 + 0.06 * warm
+    _sv_dad(o, P, t, lamp)
+    _sv_mine(o, P, t, lights)
+    if P.get("grey", 0.0) > 0.01:
+        shapes(o, lambda d: _sv_grey(d, P, t), blur=1.1)
+        g = eio_(P.get("grey", 0.0)); off = (1 - g) * 520
+        add_layer(o, lambda d: d.line((SV_GREY[0] - 100 + off, SV_GREY[1] - 62, SV_GREY[0] + 96 + off, SV_GREY[1] - 68), fill=(255, 190, 110), width=4),
+                  0.45 * lamp, blur=3)                                                 # streetlight glint on its blade edge
+        ck = P.get("clink", 0.0)
+        if 0.35 < ck < 0.8:                                                            # a small cold glint where the blades meet
+            k = 1 - abs(ck - 0.5) / 0.3
+            glow(o, SV_MINE[0] + 126, SV_MINE[1] - 10, 10, (230, 240, 255), 1.2 * k); glow(o, SV_MINE[0] + 126, SV_MINE[1] - 10, 70, (200, 220, 255), 0.25 * k)
+    particles(o, t, "snow", 70, (0, 0, CW, CH), seed=109, col=(220, 224, 240), s=0.7)
+    particles(o, t, "snow", 30, (520, 300, 800, 760), seed=209, col=(255, 200, 140), s=0.5)   # flakes lit in the streetlight cone
+    fog(o, t, 0.03, col=(170, 176, 200), speed=5)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "dad"):
+        cx, cy, z = ((SV_MINE[0] + SV_GREY[0]) / 2 + 150, SV_GREY[1] - 230, 1.6) if view == "close" else (SV_DAD[0] + 20, SV_DAD[1] + 70, 2.6)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["shovel"] = sc_shovel

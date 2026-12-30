@@ -1778,3 +1778,12 @@ cv2 note: GaussianBlur takes an anisotropic sigma as sigmaX=/sigmaY= keywords, n
 
 ## dumplings light death: no strobe (2026-12-30 20:29 run)
 The ceiling-light "buzz off" in `dumplings` was a 14 Hz square wave (0.6/1.0) = check_animation FLASHES on 12 frames in a row (f340-351), a photosensitivity risk. Now short 22% dips under 3 per second (`1 - 0.22*(sin(17t) > 0.55)`); re-render FLASHES none. Rule for every scene: light deaths flicker under 3 Hz and under ~25% brightness swing.
+
+## shovel scene + clink / scrape sfx (2026-12-30 21:29 run, Reel 109 Clink)
+New noir scene `shovel` (top of our driveway on a snow night; Dad shoveling at the street end by the mailbox under a sodium
+streetlight; my blue plastic shovel FG; an old black metal shovel held by two long grey `_taper_limb` hands slides in from the right
+and clinks mine with anticipation / hit / damped-overshoot settle; params warm, lights, grey, clink, long, scrape, dadturn, view
+wide|close|dad). The name `driveway` was taken by the old Two Honks scene, hence `shovel`. New sound.py sfx: `clink` (CC0 Kenney
+impactBell_heavy pitched +5 st, trimmed 0.45 s, band 700-6,000 Hz, plastic knock under it) and `scrape` (gritty band noise
+300-2,400 Hz with a 30 Hz grain per 0.7 s push + a CC0 snow footstep, every 1.1 s for the shot). Lesson from stills r1: a pure-white
+oval of snow in a shovel blade reads as an egg / cloud at phone size; use a greyer lumpy heap.

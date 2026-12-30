@@ -350,3 +350,6 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 
 ### 2026-12-30 16:45 UTC re-plan
 1. Rock Paper P1 (#107, rendered): 17:29. 2. Marco P6 (#91 p6, BUILT): render at 17:29 after Rock Paper posts -> 20:29. 3. Coin Dumpling P1 (#108, BUILT: dumplings scene + simmer amb, hook 84.4 dont-other, vote EAT IT / CALL GRANDMA; seasonal Dec 30-31): render at 20:29 after Marco P6 posts -> 23:29. First Foot P1 (#79, rendered): Dec 31 ~02:29 UTC. Jan 1: grapes ritual story (build Dec 31 daytime). 18:29 run: first Story of the day (newest Reel).
+
+### 2026-12-30 21:45 UTC re-plan
+1. Coin Dumpling P1 (#108, rendered): 23:29. 2. First Foot P1 (#79, rendered, NYE): Dec 31 ~02:29. 3. Clink P1 (#109, BUILT: shovel scene + clink/scrape sfx, hook never-rule 85.8, vote CLINK BACK / RUN TO DAD): render at 23:29 after Coin Dumpling posts -> Dec 31 05:29. 4. Dec 31 08:29+: Marco P7 if P6 votes arrive, else fresh P1s; Jan 1 grapes ritual story (build Dec 31 daytime, post Jan 1 ~05:29 UTC = just after midnight US Eastern).

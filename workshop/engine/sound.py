@@ -898,6 +898,27 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             for c in range(9):
                 g_ = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
                 add(_bq(_pitch(g_, 6 + rng.integers(0, 4))[:int(0.3 * SR)], "bandpass", [400, 4000]), at + 0.05 + 0.5 * (c / 9) ** 1.6 + rng.uniform(0, 0.03), 0.22 * (1 - 0.06 * c))
+        elif name == "clink" and _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng) is not None:
+            # 2026-12-30 Reel 109 Clink: two shovel blades tapped together in the cold: a short CC0 heavy-bell impact pitched UP
+            # (thin steel, not a church bell), trimmed to 0.45 s with a fast fade, band-limited 700-6,000 Hz so it never hisses;
+            # a soft dull plastic knock under it (my blue plastic blade).
+            b = _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng)
+            b = _bq(_pitch(b, 5)[:int(0.45 * SR)], "bandpass", [700, 6000]); b = b * np.linspace(1, 0, len(b)) ** 2
+            add(b, at, 0.34)
+            pl = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+            if pl is not None: add(_bq(_pitch(pl, 2), "lowpass", 1600), at, 0.16)
+        elif name == "scrape":
+            # 2026-12-30 Reel 109 Clink: a shovel blade pushed over packed snow on asphalt: gritty band noise (300-2,400 Hz) with a
+            # rough 30 Hz grain, swelling over ~0.7 s per push and cut off as the blade lifts, plus a CC0 snow footstep at each push.
+            k = 0.0
+            while k < max(dur - 0.3, 0.6):
+                n_ = int(0.7 * SR); tt = np.arange(n_) / SR
+                e = np.sin(np.pi * np.clip(tt / 0.7, 0, 1)) ** 1.5
+                g_ = _bq(rng.standard_normal(n_), "bandpass", [300, 2400]) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 30 * tt + rng.uniform(0, 6))))
+                add(g_ * e, at + k, 0.10)
+                fs = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if fs is not None: add(_bq(fs, "lowpass", 3000), at + k + 0.05, 0.18)
+                k += 1.1
         elif name == "creak" and _cc0("kenney_rpgaudio/creak*.ogg", rng) is not None:
             a = _cc0("kenney_rpgaudio/creak*.ogg", rng)
             add(_pitch(a, -4), at, 0.45)                       # recorded wood creak, pitched down + slowed: bigger, older house
