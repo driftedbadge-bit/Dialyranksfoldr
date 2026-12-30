@@ -1764,3 +1764,8 @@ cv2 note: GaussianBlur takes an anisotropic sigma as sigmaX=/sigmaY= keywords, n
 
 ## holdsupdate tie-break (2026-12-30 17:29 run)
 - When two captions share the same first line (vote ask), holdsupdate.py now compares the caption body (first 200 normalised chars, then a 100-char slice) against captions/*.txt and picks the single match, instead of skipping the post as AMBIGUOUS. Goodnight Ice was being dropped because Thirteen Lamps used the same "LET GO or HOLD ON" line.
+
+## _taper_limb: long creature arms as tapered limbs (2026-12-30 18:29 run)
+- noir.py `_taper_limb(d, [(x0,y0),(x1,y1),(x2,y2)], w0, w1, fill, shade, side=±1)`: a quadratic-Bezier limb drawn as ONE outline polygon, width eased w0 -> w1 (thick at the body, thin at the wrist) + a wrist-bone bump at 86 %, a darker underside band (inner 35 %, side picks which edge) and a round wrist cap. Replaces `d.line(..., width=30, joint="curve")` pipes, which read as flat grey tubes at phone size.
+- Lesson: don't stamp ellipses along a path for limbs; at 1080 px it reads as a beaded rope. Offset curves -> polygon is smooth and just as cheap.
+- First used by the `dumplings` grey hands (far arm now ends ON its palm instead of overshooting past it). Reuse it for any long reaching arm (icehall, redlight, shoulders...).

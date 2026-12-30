@@ -18216,6 +18216,26 @@ def _dm_gma(img, P, t, hood, warm):
         add_layer(img, lambda d, sx=sx, sy=sy, ph=ph: d.ellipse((sx - 40 - 40 * ph, sy - 30, sx + 40 + 40 * ph, sy + 30), fill=(200, 196, 190)),
                   0.20 * (1 - ph) * (0.5 + 0.5 * hood + 0.4 * warm), blur=22)
 
+def _taper_limb(d, pts, w0, w1, fill, shade, side=1, n=48):
+    """A long thin limb through 3 points (quadratic Bezier) drawn as ONE smooth outline polygon: width eases w0 -> w1 (thick at the
+    body, thin at the wrist) with a wrist-bone bump 86 % along, plus a darker underside band (inner 35 % of the width on one side) so
+    it reads as a round limb, not a flat pipe. r3b: the first version stamped ellipses and read as a beaded rope at phone size."""
+    (x0, y0), (x1, y1), (x2, y2) = pts
+    C = []
+    for i in range(n + 1):
+        u = i / n; a, b, c = (1 - u) ** 2, 2 * u * (1 - u), u * u
+        C.append((a * x0 + b * x1 + c * x2, a * y0 + b * y1 + c * y2, u))
+    L_, R_, M_ = [], [], []
+    for k, (x, y, u) in enumerate(C):
+        j = min(k, n - 1); dx, dy = C[j + 1][0] - C[j][0], C[j + 1][1] - C[j][1]; ln_ = math.hypot(dx, dy) or 1
+        nx_, ny_ = -dy / ln_ * side, dx / ln_ * side
+        w = (w0 + (w1 - w0) * (u ** 0.8) + 6 * math.exp(-((u - 0.86) / 0.04) ** 2)) / 2
+        L_.append((x + nx_ * w, y + ny_ * w)); R_.append((x - nx_ * w, y - ny_ * w)); M_.append((x + nx_ * w * 0.3, y + ny_ * w * 0.3))
+    d.polygon(L_ + R_[::-1], fill=fill)
+    d.polygon(L_ + M_[::-1], fill=shade)
+    ex, ey = C[-1][0], C[-1][1]; r = w1 / 2
+    d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=fill)                        # round off the wrist end under the palm
+
 def _dm_grey(d, P, t):
     """Two long grey hands cupping ITS dumpling from both ends, fingers curled over the ridge, pinching pleats. r2: the far arm comes
     in ABOVE the dumpling and the near arm below it (r1's far arm crossed the dumpling), 4 clear fingers per hand, one knuckle each."""
@@ -18228,8 +18248,9 @@ def _dm_grey(d, P, t):
     pin = (0.5 + 0.5 * math.sin(t * 5.0)) if 0.02 < fo < 0.98 else 0.0
     lx, ly = gx - W + 6, gy - 16                                                # far palm on the left end
     rx, ry = gx + W - 6, gy - 6                                                 # near palm on the right end
-    d.line((CW + 80 + off, gy - 330, gx + 40, gy - 210, lx - 50, ly - 40), fill=arm, width=30, joint="curve")   # far arm, over the top
-    d.line((CW + 80 + off, gy + 190, rx + 120, ry + 90, rx + 30, ry + 20), fill=arm, width=34, joint="curve")    # near arm, from below
+    # r3 (18:29 run): tapered limbs instead of constant-width pipes: thick from the chair, thin bony wrist, underside shade
+    _taper_limb(d, [(CW + 80 + off, gy - 330), (gx + 10, gy - 230), (lx + 14, ly - 26)], 40, 18, arm, sh, side=1)    # far arm, over the top
+    _taper_limb(d, [(CW + 80 + off, gy + 190), (rx + 120, ry + 90), (rx + 30, ry + 20)], 46, 20, arm, sh, side=-1)   # near arm, from below
     _dm_dump(d, gx, gy, s, 1 + int(6 * min(1, fo) + 0.001), (198, 192, 178, 255), (150, 142, 128, 255))
     for (px, py, dirx) in ((lx, ly, 1), (rx, ry, -1)):
         d.ellipse((px - 44, py - 40, px + 40, py + 42), fill=col)               # palm
