@@ -1672,3 +1672,6 @@ transcribes as "feet down, or keep them up". hearcheck.py now re-transcribes the
 
 ### Length lint names body lines (2026-12-29 23:29)
 run.py's ">33 s" LINT no longer points at the hook (shot 0 is sized by hookscore and is never the trim target). It now prints how many words to cut (~2.9 words/s over the 33 s line) and the two longest BODY lines (hook + vote line excluded) with their estimated seconds, e.g. Chair Count: "cut ~14 words; longest body lines = shot 2 (11 words, ~3.8 s), shot 4 (9 words, ~3.1 s)".
+
+## holdsupdate.py: holds.csv from the Windsor pull (2026-12-30 00:29 run)
+- `python3 -I engine/holdsupdate.py <ig_pull.json> [--dry]` (pull media_caption, timestamp, media_views, media_reel_avg_watch_time with _save_result_to_file). Matches each post to slug/part by the caption's first line vs captions/*.txt, updates rows in place only when views went up (stale caches never roll back), appends new posts, skips posts younger than 3 h, prints UNMATCHED/AMBIGUOUS captions. Replaces hand-editing holds.csv; hookvariety/holdfit read the fresh file.
