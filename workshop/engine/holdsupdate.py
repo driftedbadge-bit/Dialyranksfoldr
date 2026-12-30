@@ -71,6 +71,9 @@ def main(argv):
             continue
         v = int(r.get("media_views") or 0)
         w = round((r.get("media_reel_avg_watch_time") or 0) / 1000.0, 1)
+        if v == 0:  # 2026-12-30 11:29: a stale cached pull gave Marco P5 0 views at 3 h and added a 0/0.0 row
+            print(f"SKIP zero-view {slug} P{part} (stale cache? pull media_views again)")
+            continue
         k = (slug, str(part))
         if k in key:
             old = key[k]

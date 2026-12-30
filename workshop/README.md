@@ -1723,3 +1723,6 @@ inside a shadow pool (away from the floodlight; mouth from `count`/`dwhisper`). 
 ## holdsupdate TOP3/BOTTOM3 (2026-12-30 10:29 run)
 holdsupdate.py now prints TOP3 / BOTTOM3 lines from the same pull (posts aged >= 3 h, score = avg watch x sqrt(views): hold leads,
 reach breaks ties), so the leaderboard "top 3 vs bottom 3" line in log.md is never hand-sorted again.
+
+## holdsupdate skips zero-view rows (2026-12-30 11:29 run)
+A stale cached caption pull returned Marco P5 with 0 views / 0.0 s at 3 h, and holdsupdate added a 0/0.0 row (it can never be rolled forward wrongly, but it skewed the median and TOP/BOTTOM lists). Rows with media_views 0 are now skipped with "SKIP zero-view"; the row is added by the next pull that has real numbers.
