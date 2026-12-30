@@ -17254,10 +17254,15 @@ def _sl_riders(img, P, t, tl, warm):
     ORANGE = (214, 96, 30, 255)
     cp = eio_(P.get("copy", 0.0)) * (1 - warm)
     sway = [3.0 * math.sin(t * 1.1 + k * 1.3) for k in range(3)]
-    for k, (hx, s, who) in enumerate(zip(SL_X, (1.0, 0.80, 1.18), ("dad", "me", "copy"))):
+    # Part 2 (2026-12-30 06:29): swap 0..1 puts the copy in Dad's chair AHEAD (turned round, Dad's pole up); dadback 0..1 draws the
+    # real Dad in the BACK chair (in shadow, away from the floodlight); with swap on and no dadback the back chair rides empty.
+    swp = P.get("swap", 0.0) > 0.5; dbk = eio_(P.get("dadback", 0.0)) * (1 - warm)
+    roles = ("copy" if swp else "dad", "me", "dad" if dbk > 0.01 else ("empty" if swp else "copy"))
+    scales = (1.08 if swp else 1.0, 0.80, 1.18)
+    for k, (hx, s, who) in enumerate(zip(SL_X, scales, roles)):
         cy = _sl_cy(hx); sy = cy + 230 * s + sway[k]
         shapes(img, lambda d, hx=hx, cy=cy, sy=sy, s=s: _sl_chair(d, hx, cy, sy, s), blur=1.0)
-        if who == "copy" and cp < 0.01:
+        if who == "empty" or (who == "copy" and cp < 0.01):
             shapes(img, lambda d, hx=hx, sy=sy, s=s: _sl_bar(d, hx, sy, s), blur=1.0); continue
         def body(d, hx=hx, sy=sy, s=s, who=who):
             jacket = ORANGE if who != "me" else (40, 70, 120, 255)
@@ -17275,16 +17280,23 @@ def _sl_riders(img, P, t, tl, warm):
                 d.ellipse((sh[0] - 8, sh[1] - 92, sh[0] + 12, sh[1] - 72), fill=(230, 226, 220, 255))           # pompom
             else:
                 g = (148, 150, 148, 255)
+                if swp:                                                                                     # in Dad's chair: his pole up in a grey hand
+                    wv = eio_(P.get("cwave", 0.0)) * (0.8 + 0.2 * math.sin(tl * 6.3))
+                    d.line((sh[0], sh[1] + 10, sh[0] - 40 - 30 * wv, sh[1] - 20 - 120 * wv), fill=ORANGE, width=int(22 * s))
+                    d.line((sh[0] - 40 - 30 * wv, sh[1] - 20 - 120 * wv, sh[0] - 90 - 20 * wv, sh[1] - 60 - 230 * wv), fill=(160, 160, 170, 255), width=5)
+                    d.ellipse((sh[0] - 56 - 30 * wv, sh[1] - 40 - 128 * wv, sh[0] - 24 - 30 * wv, sh[1] - 4 - 128 * wv), fill=g)   # grey fist on the pole
                 d.line((sh[0], sh[1] + 6, sh[0] + 26 * s, sh[1] - 70 * s * (P.get("lean", 0) > 0.5)), fill=g, width=int(16 * s))   # long neck
                 fx = _sl_head(d, sh[0] + 6, sh[1] - 66 * s, 36 * s, g, -0.2, (30, 30, 36, 255), goggles=True,
                               mouth=eio_(P.get("cmouth", 0.0)) * (0.7 + 0.3 * abs(math.sin(tl * 4.3))), eyes=(10, 10, 12, 255), wide=0.8)
                 for ex in (fx - 12 * s, fx + 7 * s): d.ellipse((ex - 2.5, sh[1] - 66 * s - 9 * s, ex + 2.5, sh[1] - 66 * s - 4 * s), fill=(250, 240, 220, 255))   # pinpoint glints
-        shapes(img, body, alpha=1.0 if who != "copy" else cp, blur=1.1)
+        shapes(img, body, alpha=cp if who == "copy" else (dbk if (who == "dad" and k == 2) else 1.0), blur=1.1)
+        if who == "dad" and k == 2:
+            add_layer(img, lambda d, hx=hx, sy=sy, s=s: d.ellipse((hx - 120 * s, sy - 330 * s, hx + 120 * s, sy + 40 * s), fill=(20, 24, 40)), -0.55 * dbk, blur=40)   # back chair in shadow
         shapes(img, lambda d, hx=hx, sy=sy, s=s: _sl_bar(d, hx, sy, s), blur=1.0)
         if who == "copy":
             shapes(img, lambda d, hx=hx, sy=sy, s=s: _sl_fingers(d, hx + 70 * s, sy - 96 * s, s, (152, 154, 152, 255), 1.0 + 0.5 * eio_(P.get("lean", 0.0))), alpha=cp, blur=0.9)
         glow(img, hx - 40 * s, sy - 150 * s, 70 * s, (255, 226, 180), 0.10 * (1 if who != "copy" else cp))   # floodlight spill on the rider
-        if (who == "dad" and P.get("count", 0) > 0.3) or (who == "copy" and P.get("cmouth", 0) > 0.3 and cp > 0.3):
+        if (who == "dad" and k == 0 and P.get("count", 0) > 0.3) or (who == "dad" and k == 2 and P.get("dwhisper", 0) > 0.3 and dbk > 0.3) or (who == "copy" and P.get("cmouth", 0) > 0.3 and cp > 0.3):
             pf = (tl * 0.9) % 1.0                                                                          # breath puff on the count
             glow(img, hx - 40 * s - 60 * pf, sy - 120 * s - 30 * pf, 26 + 40 * pf, (220, 226, 240), 0.22 * (1 - pf))
 

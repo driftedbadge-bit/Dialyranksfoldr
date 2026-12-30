@@ -3555,3 +3555,34 @@ THUMBSUP = dict(
              p=dict(_STP, mydown=1, thumb=1, long=0.8), hold=0.4),
     ])
 STORIES.append(THUMBSUP)   # added 2026-12-30 04:29 (sledtow scene + story; stills r1); render after Chair Count posts (05:29+) for the ~11:30 slot
+
+# ------------------------------------------------------------------ Chair Count Part 2 (2026-12-30 06:29 run): prepped in case P1 clears the 2x bar.
+# Chair Count P1 opened 148 v / 13.9 s avg in its first hour (holdsupdate PART2 CHECK: ON PACE for the 278 v bar). P1 vote COUNT BACK /
+# STAY QUIET had 0 votes at 1 h: default branch COUNT BACK (the active one); CHAIRCOUNT2_ALT_QUIET swaps shot 1 if STAY QUIET wins.
+# Same chairlift, new impossibility: the floodlight blinks and the copy is now in DAD'S chair ahead (skilift `swap`), turned round,
+# waving his pole, counting in his voice; the back chair is empty, then the REAL Dad is there in the shadow (`dadback`), whispering.
+# The copy is SEEN in frame 1 (holds steer). Vote COUNT ELEVEN / TURN AROUND.
+_SL2 = dict(copy=1, swap=1, cwave=1, cmouth=1)
+CHAIRCOUNT2_ALT_QUIET = "I stayed quiet. So it counted nine for me."
+CHAIRCOUNT2 = dict(
+    slug="104-chair-count", part=2, style="noir", title="Chair Count, Part 2", series="CHAIR COUNT, PART 2", amb="skilift", amb_map=True, end=3.0,
+    choice=(("COUNT ELEVEN", "count"), ("TURN AROUND", "turn")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment count eleven, or turn around. Follow for Part 3.",
+    shots=[
+        dict(scene="skilift", hook="Don't count with it. Dad's behind you now, but it's in his chair.", card="THAT'S NOT DAD AHEAD.",
+             card_y=350, cam=[1.30, 1.36, 0.62, 0.56], p=dict(_SL2, dadback=0.7, num=10)),
+        dict(scene="skilift", text="I counted back. I yelled nine.", cam=[1.25, 1.35, 0.30, 0.70],
+             p=dict(copy=1, turn=1, meturn=1, cmouth=[1.0, 0.0], stare=1, num=9)),
+        dict(scene="skilift", text="The floodlight blinked off... and on.", cam=[1.15, 1.3, 0.45, 0.55], flash=True, fx=["shake"], sfx=["click", "sting"],
+             p=dict(copy=1, swap=[0.0, 1.0], meturn=1, num=9)),
+        dict(scene="skilift", text="The chair behind me was empty.", cam=[1.45, 1.55, 0.26, 0.74], sfx=["creak"], p=dict(copy=1, swap=1, meturn=1, num=9)),
+        dict(scene="skilift", text="It was in Dad's chair. Waving his pole.", cam=[1.55, 1.7, 0.70, 0.46], p=dict(_SL2, cwave=[0.0, 1.0], num=10)),
+        dict(scene="skilift", text="It counted ten... in Dad's voice.", cam=[1.05, 1.15, 0.5, 0.45], p=dict(view="close", cmouth=[0.2, 1.0])),
+        dict(scene="skilift", say="Kiddo. Don't count with it.", voice="dad", cam=[1.6, 1.75, 0.24, 0.72], sfx=["cloth"],
+             p=dict(_SL2, cmouth=0, dadback=[0.0, 1.0], meturn=1, num=10)),
+        dict(scene="skilift", text="Tower eleven's coming. It's waiting.", cam=[1.2, 1.35, 0.55, 0.55], sfx=["creak"],
+             p=dict(_SL2, dadback=1, cmouth=0.3, lean=[0.0, 1.0], num=10)),
+        dict(scene="skilift", text="Count eleven... or turn around?", cam=[1.30, 1.34, 0.62, 0.56], fx=["red"],
+             p=dict(_SL2, dadback=0.7, num=10), hold=0.4),
+    ])
+STORIES.append(CHAIRCOUNT2)   # added 2026-12-30 06:29 (skilift swap + dadback; stills r1); render if P1 reaches 278 v (2x median) -> next slot

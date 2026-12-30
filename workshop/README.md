@@ -1702,3 +1702,9 @@ toes (y ~1330), above my arm. hookvariety: "in the water" / "under the ice" coun
 When postlog.py writes a row without a YouTube id (daily limit hit, or upload later), it now appends
 `(title "...")` from the latest `YouTube title: "... #shorts"` line in projects/<slug>/score.md, so the
 after-08:00 upload run has the title in the queue row. Prints POSTLOG NOTE if the score has none.
+
+## skilift `swap` + `dadback` (2026-12-30 06:29 run, Chair Count Part 2)
+skilift roles are now per chair: `swap` > 0.5 puts the copy in DAD'S chair ahead (scale 1.08, turned round, Dad's pole in a grey fist,
+`cwave` 0..1 waves it) and leaves the back chair riding empty (chair + bar only); `dadback` 0..1 draws the REAL Dad in the back chair
+inside a shadow pool (away from the floodlight; mouth from `count`/`dwhisper`). Swap is a hard switch, so put it on a flash shot
+(the floodlight "blinks" and the white flash hides the cut). Part 1 renders are unchanged (defaults swap 0, dadback 0).
