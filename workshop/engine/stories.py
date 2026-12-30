@@ -3615,3 +3615,30 @@ GOODNIGHTICE = dict(
         dict(scene="resurfacer", text="Let go... or hold on?", cam=[1.30, 1.34, 0.60, 0.66], fx=["red"], p=dict(_RKP, slide=0.6, long=0.8), hold=0.4),
     ])
 STORIES.append(GOODNIGHTICE)   # added 2026-12-30 09:29 (rink scene + story; stills r1); render after Thumbs Up posts (11:29+) for the ~14:30 slot
+
+# ------------------------------------------------------------------ Rock Paper Part 1 (2026-12-30 12:29 run): fresh Part 1 for the ~17:30 slot.
+# HOLD STANDOUT steer (holdsupdate 12-30: Chair Count 17.1 s 1.66x, Feet Up 13.4 s, Marco P5 13.0 s): trusted adult VISIBLE but BUSY
+# (Dad driving his pickup in the next lane, watching the light) + the copy's body part SEEN close to me (a long grey hand out from under
+# the tarp over our suitcases in his truck bed) + it does Dad's line in Dad's voice ("shoot"). New location + new scene `redlight`
+# (two vehicles side by side at a red light; the red signal = the one source). New ritual: rock, paper, scissors through the windows.
+# Hook formula dont-away (hookvariety: best hold 38 %; "in the next lane" added as an away place). Vote ROCK / PAPER (what I throw next).
+_RPXP = dict(hand=1, scis=1, long=0.5, mine=1, breathe=0.6)
+ROCKPAPER = dict(
+    slug="107-rock-paper", part=1, style="noir", title="Rock Paper", series="ROCK PAPER, PART 1", amb="tollidle", amb_map=True, end=3.0,
+    choice=(("ROCK", "rock"), ("PAPER", "paper")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment rock, or paper. Follow for Part 2.",
+    shots=[
+        dict(scene="redlight", hook="Don't throw again. Dad's in the next lane, but his truck bed just played.", card="DAD'S DRIVING. WHO'S UNDER HIS TARP?",
+             card_y=1180, cam=[1.30, 1.38, 0.36, 0.42], p=dict(_RPXP)),
+        dict(scene="redlight", text="Every red light, Dad and I play rock, paper, scissors.", cam=[1.25, 1.4, 0.62, 0.42],
+             sfx=["cloth"], p=dict(warm=1, dadturn=1, dadfist=[0.0, 1.0], mine=[0.0, 1.0])),
+        dict(scene="redlight", text="Tonight, on Route 9, I won with paper.", cam=[1.1, 1.2, 0.55, 0.55], p=dict(view="dad", dadturn=1, dadfist=1)),
+        dict(scene="redlight", text="Then... a grey hand slid out of his tarp.", cam=[1.40, 1.55, 0.34, 0.40], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(hand=[0.0, 1.0], scis=0, mine=1)),
+        dict(scene="redlight", text="It threw scissors... and said shoot, in Dad's voice.", cam=[1.05, 1.15, 0.5, 0.45], p=dict(view="close", hand=1, scis=[0.0, 1.0], long=[0.3, 0.7])),
+        dict(scene="redlight", text="Dad's watching the light. He didn't hear it.", cam=[1.15, 1.3, 0.5, 0.45], p=dict(view="dad", dadturn=0)),
+        dict(scene="redlight", text="Now the tarp is breathing.", cam=[1.1, 1.2, 0.5, 0.55], sfx=["cloth"],
+             p=dict(view="close", hand=1, scis=1, long=[0.7, 1.0], breathe=1)),
+        dict(scene="redlight", text="Rock... or paper?", cam=[1.30, 1.34, 0.36, 0.42], fx=["red"], p=dict(_RPXP, long=0.9), hold=0.4),
+    ])
+STORIES.append(ROCKPAPER)   # added 2026-12-30 12:29 (redlight scene + story; stills r1); render after Goodnight Ice posts (14:29+) for the ~17:30 slot

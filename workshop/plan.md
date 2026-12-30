@@ -341,3 +341,6 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 
 ### 2026-12-30 04:40 UTC re-plan
 1. Chair Count P1 (#104, rendered): 05:29. 2. Marco P5 (#91 p5, BUILT): render at 05:29 -> 08:29. 3. Thumbs Up P1 (#105, BUILT: sledtow scene + atvtow amb, hook 85.6 dont-away, vote THUMBS DOWN / YELL FOR RAY): render 06:29-08:29 -> 11:29. 4. 14:29 / 17:29 / 20:29 / 23:29: fresh Part 1s (or Feet Up P2 if it crosses 2x). First Foot P1 (#79, rendered): Dec 31 ~02:29 UTC. Jan 1: grapes ritual story.
+
+### 2026-12-30 12:45 UTC re-plan
+1. Goodnight Ice P1 (#106, rendered): 14:29. 2. Rock Paper P1 (#107, BUILT: redlight scene, hook 78.1 dont-away, vote ROCK / PAPER): render at the 14:29 run after Goodnight Ice posts -> 17:29. 3. 20:29: fresh P1 or a Part 2 if anything clears 2x (bar ~279 v) / votes arrive. First Foot P1 (#79, rendered): Dec 31 ~02:29 UTC. Jan 1: grapes ritual story. Watch Thumbs Up (31 v / 6.1 s at 1 h, cache): if it stays bottom-3, the outdoor-vehicle-towing variant of the shape is the weak one.

@@ -17757,3 +17757,185 @@ def sc_resurfacer(P, t):
     return img
 
 SCENES["resurfacer"] = sc_resurfacer
+
+# ------------------------------------------------------------------ redlight scene (2026-12-30 12:29 run, Reel 107 Rock Paper)
+# POV from the back seat of Mom's car, looking out MY window (left) at Dad's old pickup stopped beside us at a red light on a
+# snowy night (moving day: two vehicles to Grandma's). Dad's truck bed is loaded with our suitcases under a blue tarp held by
+# bungees. The ritual: at every red light Dad leans over to his open passenger window and we play rock, paper, scissors through
+# the glass (loser buys cocoa). ONE motivated source: the traffic light hanging up ahead-right (red; green only in `go`), its red
+# wash on the snow, the tarp, the cab and my glass; the rest is cold blue dark. DEPTH: my window frame + mitten on the glass FG,
+# the truck MG, road / snowbank / pines BG, haze. MOTION: snow, idle judder, Dad's head turn and fist, the tarp breathing, the
+# grey hand sliding out on an ease. EFFECTS: snow, breath fog creeping on my glass, exhaust drifting.
+# Params: warm 0..1 (memory grade: dusk, sodium orange, Dad turned toward me grinning), dadturn 0..1 (Dad faces me vs the light),
+# dadfist 0..1 (his fist out of his window = rock), mine 0..1 (my red mitten flat on my glass = paper), hand 0..1 (a long grey
+# hand slides out from under the tarp edge, toward me), scis 0..1 (its two fingers open = scissors), long 0..1 (fingers
+# lengthen), breathe 0..1 (the tarp rises and falls as if something under it breathes), go 0..1 (light turns green),
+# view "wide" | "close" (tarp edge + grey hand) | "dad" (Dad in his window).
+RPX_WIN = [(70, 300), (850, 280), (860, 1090), (60, 1100)]     # my side window glass quad
+RPX_HOR = 660
+RPX_DAD = (680, 600)          # Dad's head (far seat of the cab, seen through his open passenger window)
+RPX_GH = (300, 560)           # grey hand when fully out: raised in front of the blue tarp (grey on blue reads)
+RPX_LIGHT = (770, 345)        # the red lamp of the hanging traffic light
+_RPX = {}
+
+def _rpx_static():
+    if "o" in _RPX: return _RPX
+    o = canvas((4, 6, 14), (20, 24, 38))
+    def world(d):
+        d.rectangle((0, RPX_HOR - 120, CW, RPX_HOR), fill=(8, 10, 18, 255))                                       # pine line
+        for k in range(14):
+            x = k * 70 - 20; h = 90 + (k * 37) % 60
+            d.polygon([(x, RPX_HOR - 110), (x + 35, RPX_HOR - 110 - h), (x + 70, RPX_HOR - 110)], fill=(8, 10, 18, 255))
+        d.rectangle((0, RPX_HOR, CW, CH), fill=(40, 44, 58, 255))                                                  # road
+        d.polygon([(0, RPX_HOR), (CW, RPX_HOR), (CW, RPX_HOR + 30), (0, RPX_HOR + 40)], fill=(120, 126, 146, 255))   # snowbank
+        d.line((RPX_LIGHT[0] - 300, 250, CW + 40, 240), fill=(14, 14, 18, 255), width=4)                          # span wire
+        x, y = RPX_LIGHT
+        d.line((x, 244, x, 290), fill=(14, 14, 18, 255), width=6)
+        d.rounded_rectangle((x - 34, 288, x + 34, 500), 10, fill=(22, 22, 18, 255))                              # signal head
+        for k, ly in enumerate((345, 405, 465)): d.ellipse((x - 22, ly - 22, x + 22, ly + 22), fill=(30, 14, 12, 255) if k == 0 else (16, 22, 16, 255))
+    shapes(o, world, blur=1.0)
+    def truck(d):
+        body = (52, 22, 22, 255); dark = (18, 8, 8, 255)
+        d.rectangle((-30, 700, 470, 940), fill=body)                                                              # bed side
+        d.line((-30, 712, 470, 712), fill=(74, 34, 32, 255), width=6)                                             # bed rail
+        d.rectangle((470, 520, 880, 940), fill=body)                                                              # cab + door
+        d.polygon([(470, 520), (500, 460), (840, 450), (880, 520)], fill=body)                                    # cab roof
+        d.rectangle((515, 500, 830, 700), fill=(6, 6, 10, 255))                                                   # open passenger window (dark cab)
+        d.line((470, 520, 470, 940), fill=dark, width=6); d.line((515, 720, 830, 720), fill=dark, width=4)        # door seams
+        d.rectangle((760, 760, 812, 776), fill=(30, 32, 36, 255))                                                 # door handle
+        d.rectangle((-30, 900, 880, 940), fill=(30, 14, 14, 255))                                                 # rocker
+        for wx in (190, 700):                                                                                     # wheel arches + tires
+            d.chord((wx - 120, 860, wx + 120, 1100), 180, 360, fill=(8, 8, 10, 255))
+            d.ellipse((wx - 100, 880, wx + 100, 1080), fill=(14, 14, 16, 255)); d.ellipse((wx - 46, 934, wx + 46, 1026), fill=(34, 32, 34, 255))
+        d.rectangle((838, 560, 880, 600), fill=(26, 28, 30, 255))                                                 # side mirror
+        for x in range(30, 460, 70): d.ellipse((x, 718, x + 8, 726), fill=(30, 32, 36, 255))                      # stake pockets
+        d.ellipse((-20, 790, 40, 830), fill=(70, 24, 20, 255))                                                    # tail light (dark)
+    shapes(o, truck, blur=1.2)
+    rng = np.random.default_rng(107)
+    rust = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 2.0) * 0.03
+    o[700:940] += rust[700:940, :, None] * np.array([1.0, 0.6, 0.3], np.float32)                                 # dented, rusty paint
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(RPX_WIN, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 3.0)[..., None]
+    car = canvas((10, 10, 14), (16, 15, 18))
+    def inside(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 280), (850, 280), (70, 300), (0, 300)], fill=(30, 30, 34, 255))       # headliner
+        d.polygon([(850, 280), (CW, 270), (CW, 1100), (860, 1090)], fill=(14, 14, 18, 255))                     # B-pillar
+        d.polygon([(0, 300), (70, 300), (60, 1100), (0, 1100)], fill=(14, 14, 18, 255))                          # C-pillar
+        d.polygon([(0, 1100), (CW, 1090), (CW, CH), (0, CH)], fill=(24, 24, 28, 255))                            # door panel
+        d.rounded_rectangle((120, 1180, 780, 1260), 30, fill=(18, 18, 22, 255))                                 # armrest
+        d.rounded_rectangle((620, 1150, 760, 1176), 10, fill=(40, 40, 46, 255))                                 # window switch
+        d.line((60, 1100, 860, 1090), fill=(40, 40, 46, 255), width=10)                                          # window seal
+    shapes(car, inside, blur=1.4)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _RPX.update(o=o, mask=mask, car=car, v=np.clip(1.25 - (((xx - 450) / 760) ** 2 + ((yy - 700) / 1000) ** 2), 0.22, 1)[..., None])
+    return _RPX
+
+def _rpx_tarp(img, P, t, red):
+    br = P.get("breathe", 0.0) * (0.5 + 0.5 * math.sin(t * 2.2))
+    def tarp(d):
+        pts = [(-30, 715)]
+        for k, (x, h) in enumerate(((20, 600), (110, 560), (200, 585), (290, 540), (380, 575), (460, 615))):
+            pts.append((x, h - 10 * br * (1 if k in (2, 3) else 0.4)))
+        pts += [(475, 715)]
+        d.polygon(pts, fill=(34, 70, 130, 255))                                                                  # blue tarp over the bags
+        for k in range(len(pts) - 2):
+            x0, y0 = pts[k + 1]; d.line((x0, y0 + 8, x0 + 20, 712), fill=(26, 52, 100, 255), width=5)            # folds
+        for bx in (80, 250, 410): d.line((bx, 560, bx + 30, 718), fill=(20, 20, 22, 255), width=6)              # black bungees
+        d.line((-30, 712, 475, 712), fill=(22, 46, 90, 255), width=10)                                           # tarp hem over the rail
+    shapes(img, tarp, blur=1.2)
+    add_layer(img, lambda d: d.polygon([(110, 560), (290, 540), (460, 615), (200, 600)], fill=(255, 60, 50)), 0.18 * red, blur=24)   # red catches the top
+
+def _rpx_grey(d, P, t):
+    h = eio_(P.get("hand", 0.0)); sc = eio_(P.get("scis", 0.0)); ln = 0.8 + 0.7 * eio_(P.get("long", 0.0))
+    if h < 0.01: return
+    gx, gy = RPX_GH; sx, sy = 236, 716                                       # out from under the tarp hem at the bed rail
+    hx = sx + (gx - sx) * h + 3 * math.sin(t * 1.7); hy = sy + (gy - sy) * h
+    s = 1.55
+    col = (128, 132, 132, 255); arm = (104, 108, 110, 255); sh = (92, 96, 98, 255)
+    d.line((sx, sy + 10, sx + (hx - sx) * 0.35 - 14, hy + (sy - hy) * 0.55, hx - 6, hy + 40 * s), fill=arm, width=int(30 * s), joint="curve")   # thin forearm, bent over the rail
+    d.polygon([(hx - 30 * s, hy - 20 * s), (hx + 30 * s, hy - 22 * s), (hx + 26 * s, hy + 36 * s), (hx - 24 * s, hy + 38 * s)], fill=col)                                   # palm, back of the hand to me
+    for k in range(2): d.line((hx + 6 * s + k * 14 * s, hy - 14 * s, hx + 10 * s + k * 14 * s, hy + 24 * s), fill=sh, width=int(11 * s))   # ring + pinky folded down (tendons, not a face)
+    d.line((hx - 30 * s, hy + 6 * s, hx - 6 * s, hy + 18 * s), fill=sh, width=int(14 * s))                     # thumb tucked
+    for k, (dx, ang) in enumerate(((-15, -0.20), (13, 0.20))):                                                  # index + middle: the V
+        a = -math.pi / 2 + ang * (0.3 + 1.5 * sc)
+        x, y = hx + dx * s, hy - 16 * s; L = 100 * s * ln; pts = [(x, y)]
+        for j, b in enumerate((0.40, 0.33, 0.27)):
+            x += math.cos(a + 0.06 * j * (1 if dx > 0 else -1)) * L * b; y += math.sin(a) * L * b; pts.append((x, y))
+        d.line(pts, fill=col, width=int(15 * s), joint="curve")
+        for (px, py) in pts[1:-1]: d.ellipse((px - 9 * s, py - 7 * s, px + 9 * s, py + 7 * s), fill=sh)          # knuckles
+        tx, ty = pts[-1]; d.ellipse((tx - 7 * s, ty - 6 * s, tx + 7 * s, ty + 8 * s), fill=(70, 66, 64, 255))  # dark nails
+
+def _rpx_dad(img, P, t, red, warm):
+    turn = eio_(P.get("dadturn", 0.0)); fist = eio_(P.get("dadfist", 0.0))
+    x, y = RPX_DAD; x = x - 26 * turn; y += 2 * math.sin(t * 1.1)
+    def dad(d):
+        d.chord((x - 120, y + 60, x + 140, y + 260), 180, 360, fill=(40, 52, 36, 255))                          # green work jacket
+        d.ellipse((x - 56, y - 66, x + 56, y + 62), fill=(130, 100, 86, 255))                                  # head
+        d.chord((x - 60, y - 84, x + 60, y - 4), 180, 360, fill=(120, 40, 30, 255))                            # rust beanie
+        d.ellipse((x - 46, y + 10, x + 48, y + 66), fill=(64, 46, 36, 255))                                    # beard
+        if turn > 0.5:                                                                                          # facing me: two eyes + grin
+            for ex in (x - 20, x + 18): d.ellipse((ex - 6, y - 14, ex + 6, y - 4), fill=(24, 16, 14, 255))
+            d.arc((x - 22, y + 18, x + 22, y + 44), 20, 160, fill=(240, 230, 220, 255), width=5)
+        else:                                                                                                   # profile to the light
+            d.ellipse((x + 22, y - 14, x + 34, y - 4), fill=(24, 16, 14, 255))
+            d.polygon([(x + 50, y - 8), (x + 74, y + 14), (x + 50, y + 18)], fill=(140, 108, 92, 255))
+        d.ellipse((x - 60, y - 14, x - 38, y + 18), fill=(118, 90, 78, 255))                                   # ear
+        if fist > 0.01:                                                                                         # his fist out the window: rock
+            fx = x - 40 - 130 * fist; fy = y + 120 - 20 * fist
+            d.line((x - 60, y + 130, fx, fy + 10), fill=(40, 52, 36, 255), width=44)
+            d.ellipse((fx - 34, fy - 28, fx + 30, fy + 32), fill=(150, 116, 100, 255))
+            for k in range(4): d.line((fx - 26, fy - 18 + k * 13, fx + 6, fy - 18 + k * 13), fill=(120, 90, 78, 255), width=3)
+    shapes(img, dad, blur=1.2)
+    add_layer(img, lambda d: d.arc((x - 56, y - 66, x + 56, y + 62), 290, 70, fill=(255, 50, 40)), 0.6 * red, blur=4)   # red rim from the light
+    if warm > 0.01: add_layer(img, lambda d: d.arc((x - 56, y - 66, x + 56, y + 62), 120, 250, fill=(255, 170, 80)), 0.5 * warm, blur=6)
+
+def _rpx_mitten(img, P, t):
+    mn = eio_(P.get("mine", 0.0))
+    if mn < 0.01: return
+    def mitt(d):
+        mx, my = 540, 1060 - 140 * mn
+        d.polygon([(mx - 40, my + 60), (mx + 60, my + 60), (mx + 300, CH + 40), (mx + 60, CH + 40)], fill=(44, 62, 98, 255))   # my coat sleeve
+        d.ellipse((mx - 58, my - 70, mx + 58, my + 66), fill=(190, 34, 34, 255))                              # flat red mitten = paper
+        d.ellipse((mx - 92, my - 4, mx - 46, my + 40), fill=(190, 34, 34, 255))                               # thumb
+        d.rectangle((mx - 50, my + 52, mx + 50, my + 74), fill=(230, 226, 220, 255))                          # white cuff
+    shapes(img, mitt, blur=1.1)
+
+def sc_redlight(P, t):
+    C = _rpx_static()
+    warm = eio_(P.get("warm", 0.0)); go = eio_(P.get("go", 0.0))
+    red = (1 - warm) * (1 - go) * (0.92 + 0.08 * math.sin(t * 7.0))            # incandescent shimmer, not a flat lamp
+    o = C["o"].copy()
+    o[600:940] += 0.004 * math.sin(t * 31)                                     # idle judder (tiny)
+    lx, ly = RPX_LIGHT
+    glow(o, lx, ly, 18, (255, 60, 40), 1.8 * red); glow(o, lx, ly, 120, (255, 40, 30), 0.40 * red)
+    if go > 0.01: glow(o, lx, ly + 120, 18, (80, 255, 140), 1.6 * go); glow(o, lx, ly + 120, 120, (60, 255, 120), 0.35 * go)
+    glow(o, 600, 820, 560, (255, 40, 30), 0.16 * red, sy=0.6)                  # red wash on the truck + snow
+    if warm > 0.01:
+        glow(o, 450, 600, 600, (255, 170, 80), 0.26 * warm, sy=0.6)             # memory: dusk sodium glow
+        o[..., 0] *= 1 + 0.08 * warm
+    _rpx_tarp(o, P, t, red)
+    _rpx_dad(o, P, t, red, warm)
+    if P.get("hand", 0.0) > 0.01:
+        shapes(o, lambda d: _rpx_grey(d, P, t), blur=1.1)
+        add_layer(o, lambda d: d.ellipse((RPX_GH[0] - 110, RPX_GH[1] - 220, RPX_GH[0] + 110, RPX_GH[1] + 80), fill=(255, 60, 50)), 0.05 * red, blur=30)
+    tl = P.get("_tl", t)
+    add_layer(o, lambda d: d.ellipse((-60 + 20 * math.sin(tl * 0.5), 860 - 30 * (tl % 3), 80, 940), fill=(120, 120, 140)), 0.10, blur=26)   # exhaust curl
+    particles(o, t, "snow", 80, (0, 240, CW, 1100), seed=107, col=(255, 190, 180) if red > 0.3 else (230, 230, 240), s=0.55)
+    img = C["car"] * (1 - C["mask"]) + o * C["mask"]
+    fogb = 0.10 + 0.08 * math.sin(tl * 0.8)                                     # my breath fogging the bottom of the glass
+    add_layer(img, lambda d: d.ellipse((240, 980, 760, 1160), fill=(170, 170, 190)), fogb, blur=50)
+    _rpx_mitten(img, P, t)
+    glow(img, 450, 200, 420, (255, 40, 30), 0.05 * red, sy=0.5)               # red on the headliner
+    fog(img, t, 0.03, col=(120, 130, 190), speed=8)
+    img *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "dad"):
+        cx, cy, z = (RPX_GH[0] + 20, RPX_GH[1] + 40, 1.6) if view == "close" else (RPX_DAD[0] - 60, RPX_DAD[1] + 60, 1.7)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = img[y0:y0 + int(h), x0:x0 + int(w)]
+        img = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        img = np.clip(img + 0.6 * (img - cv2.GaussianBlur(img, (0, 0), 2.0)), 0, 3)   # unsharp: keep edges crisp after the zoom
+    return img
+
+SCENES["redlight"] = sc_redlight

@@ -1726,3 +1726,13 @@ reach breaks ties), so the leaderboard "top 3 vs bottom 3" line in log.md is nev
 
 ## holdsupdate skips zero-view rows (2026-12-30 11:29 run)
 A stale cached caption pull returned Marco P5 with 0 views / 0.0 s at 3 h, and holdsupdate added a 0/0.0 row (it can never be rolled forward wrongly, but it skewed the median and TOP/BOTTOM lists). Rows with media_views 0 are now skipped with "SKIP zero-view"; the row is added by the next pull that has real numbers.
+
+## redlight scene + hookvariety "next lane" (2026-12-30 12:29 run, Reel 107 Rock Paper)
+`redlight`: POV from the back seat looking out MY window at Dad's maroon pickup stopped in the next lane at a red light on a snowy night;
+suitcases under a blue tarp in the bed. ONE source: the hanging red signal (incandescent shimmer; `go` turns it green). Params warm,
+dadturn, dadfist (rock out his window), mine (my red mitten flat on the glass = paper), hand (grey hand slides out of the tarp hem and
+rises in front of the tarp: grey on blue reads at phone size), scis (V opens), long, breathe (tarp rises/falls), view wide|close|dad.
+`close`/`dad` views are crops of the wide frame (1.6-1.7x, cubic + unsharp) instead of a second drawing: one layout to keep right, and
+the hand/Dad stay exactly where the wide shot put them (no continuity jumps). Lesson from stills r1: a round pale palm with two dark
+"curled finger" ovals or crease arcs reads as a FACE (bunny / smile); a squared bony palm with folded fingers drawn as tendon lines does not.
+SCENE_AMB redlight -> tollidle. hookvariety: "in the next lane" / "in the next car" count as dont-away places (the parent is in another vehicle).
