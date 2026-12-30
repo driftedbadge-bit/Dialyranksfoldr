@@ -2247,7 +2247,7 @@ def _thump_rings(img, x, y, s, tl, times):
         add_layer(img, lambda d: d.ellipse((x - r, y - r * 0.35, x + r, y + r * 0.35), outline=(170, 200, 255), width=max(2, int(4 * s))), 0.45 * a, blur=3)
         glow(img, x, y, 50 * s, (160, 190, 255), 0.22 * a * (u < 0.3))
 
-def sc_pond(P, t):
+def sc_pond_v1(P, t):
     """Frozen pond at night (Reel 26 Thin Ice). One motivated cold source: the moon (its streak on the ice); Dad's flashlight is the
     second, warm-white and moving. view="bank": from the shore over the ice. Params: dad 0..1 (Dad beside you in the left foreground),
     dadice 0..1 (Dad out on the ice instead, small, mid-pond), beam 0..1 (his flashlight finds the shape), under 0..1 (the pale shape
@@ -4442,11 +4442,11 @@ def sc_toothpillow(P, t):
 SL_WIN = (210, 250, 690, 800)      # the big kitchen window over the sink (yard, snow, no dawn)
 SL_CLOCK = (628, 930, 872, 1010)   # stove clock panel (big green digits, phone-readable)
 
-_SL_CACHE = {}
-def _sl_static():
+_SL_CACHE_V1 = {}
+def _sl_static_v1():
     """Kitchen at the end of the longest night, from your chair at the table: big window over the sink (black yard, snow, bare
     trees, no moon), counter + sink, the stove on the right with its clock panel, the table edge in the foreground."""
-    if "s" in _SL_CACHE: return _SL_CACHE["s"]
+    if "s" in _SL_CACHE_V1: return _SL_CACHE_V1["s"]
     img = room((18, 20, 32), (7, 8, 14), (10, 9, 12))
     x0, y0, x1, y1 = SL_WIN
     img[y0:y1, x0:x1] = canvas((4, 6, 14), (12, 16, 30))[y0:y1, x0:x1]
@@ -4480,7 +4480,7 @@ def _sl_static():
     # the table edge in the foreground (wood, warm side lit later by the candle)
     shapes(img, lambda d: d.polygon([(0, 1250), (CW, 1230), (CW, CH), (0, CH)], fill=(40, 26, 18, 255)), blur=1.0)
     add_layer(img, lambda d: [d.line((0, 1290 + k * 70, CW, 1270 + k * 72), fill=(70, 46, 30), width=3) for k in range(5)], 0.25, blur=2)
-    _SL_CACHE["s"] = img
+    _SL_CACHE_V1["s"] = img
     return img
 
 def _sl_clock(img, P, t):
@@ -4571,7 +4571,7 @@ def sc_solstice(P, t):
     clock in big green digits (clock='9:40', ampm), Mom asleep on her arms at the table with her mug, the one candle you keep lit until
     the sun comes back (the only warm light). Params: clock, ampm, blink, candle 0..1 (lit), blown 0..1, dawn, eyes, near, hand,
     mom, head, momeyes, shake."""
-    img = _sl_static().copy()
+    img = _sl_static_v1().copy()
     _sl_clock(img, P, t)
     _sl_outside(img, P, t)
     ck = P.get("candle", 1.0)
@@ -5151,13 +5151,13 @@ SH_HOLE = (520, 1300, 190, 92)                                                  
 SH_WIN = (600, 360, 790, 560)
 SH_LANT = (300, 250)
 SH_TAP = (0.30, 0.75)                                                                  # finger taps on the ice (shot clock) = sfx tap_ice
-_SH_CACHE = {}
+_SH_CACHE_V1 = {}
 
 def _sh_flicker(t):
     return 0.88 + 0.06 * math.sin(t * 11.3) + 0.04 * math.sin(t * 23.7 + 1.3) + 0.02 * math.sin(t * 5.1)
 
 def _sh_static():
-    if "s" in _SH_CACHE: return _SH_CACHE["s"]
+    if "s" in _SH_CACHE_V1: return _SH_CACHE_V1["s"]
     img = canvas((26, 19, 15), (12, 9, 8))
     rng = np.random.default_rng(49)
     # plywood planks: vertical seams + faint grain, warmer near the lantern
@@ -5202,7 +5202,7 @@ def _sh_static():
     shapes(img, lambda d: d.ellipse((hx - rx - 22, hy - ry - 14, hx + rx + 22, hy + ry + 16), fill=(104, 116, 134, 255)), blur=3)  # ice rim
     shapes(img, lambda d: d.ellipse((hx - rx, hy - ry, hx + rx, hy + ry), fill=(4, 6, 9, 255)), blur=1.5)                          # water
     add_layer(img, lambda d: d.arc((hx - rx - 22, hy - ry - 14, hx + rx + 22, hy + ry + 16), 180, 360, fill=(255, 220, 170), width=4), 0.35, blur=2)
-    _SH_CACHE["s"] = img
+    _SH_CACHE_V1["s"] = img
     return img
 
 def _sh_gpa(img, P, t):
@@ -5935,10 +5935,10 @@ def sc_angelyard(P, t):
 TB_LIGHT = (418, 716)        # night-light (crescent moon) centre
 TB_HAND = (372, 1236)        # your hand (knuckles) hanging into the gap
 TB_UNDER = (520, 1150, CW, 1238)   # the dark slot under her bed
-_TB_CACHE = {}
+_TB_CACHE_V1 = {}
 
-def _tb_static():
-    if "s" in _TB_CACHE: return _TB_CACHE["s"]
+def _tb_static_v1():
+    if "s" in _TB_CACHE_V1: return _TB_CACHE_V1["s"]
     img = canvas((10, 12, 24), (16, 12, 14))
     def room(d):
         for x in range(0, CW, 46): d.rectangle((x, 0, x + 22, 1000), fill=(16, 18, 30, 255))     # wallpaper stripes
@@ -5985,7 +5985,7 @@ def _tb_static():
         d.polygon([(-40, 1000), (250, 1060), (300, 1600), (-40, 1600)], fill=(30, 22, 30, 255))
         d.polygon([(-40, 1000), (250, 1060), (262, 1120), (-40, 1070)], fill=(46, 34, 44, 255))   # top of your quilt
     shapes(img, mine, blur=2.5)
-    _TB_CACHE["s"] = img
+    _TB_CACHE_V1["s"] = img
     return img
 
 def _tb_light(img, P, t):
@@ -6023,8 +6023,8 @@ def _tb_sit(img, P, t):
     lay = Image.new("L", (CW, CH), 0); outline(ImageDraw.Draw(lay), 255)
     m = cv2.GaussianBlur(np.asarray(lay, np.float32) / 255, (0, 0), 2.5)[..., None] * min(1.0, 2.5 * s)
     # shading: quilt colour lit from the window above-right, falling into shadow toward the bed and the near (left) side
-    if "g" not in _TB_CACHE: _TB_CACHE["g"] = np.mgrid[0:CH, 0:CW].astype(np.float32)
-    yy, xx = _TB_CACHE["g"]
+    if "g" not in _TB_CACHE_V1: _TB_CACHE_V1["g"] = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    yy, xx = _TB_CACHE_V1["g"]
     shade = np.clip(1.05 - (yy - top) / 900.0 - np.clip(hx - xx, 0, None) / 420.0, 0.35, 1.0)[..., None]
     col = np.array([58, 62, 90], np.float32) / 255.0 * shade
     img[:] = img * (1 - m) + col * m
@@ -6120,9 +6120,9 @@ def _tb_arms(img, P, t):
 
 def sc_twinbeds(P, t):
     """Your room from your pillow, across the gap to your twin's empty bed. Params: reach, grip, sq, pull, eyes, lump, lamp."""
-    img = _tb_static().copy()
+    img = _tb_static_v1().copy()
     particles(img, t, "snow", 40, (560, 250, 820, 600), seed=70, col=(220, 228, 255), s=0.5)
-    img[:250] = _tb_static()[:250]
+    img[:250] = _tb_static_v1()[:250]
     _tb_light(img, P, t)
     _tb_lump(img, P, t)
     _tb_arms(img, P, t)
@@ -6882,10 +6882,10 @@ HB_LAMP = (770, 560)          # lamp shade centre on the nightstand behind Mom
 HB_MOM = (600, 840)           # Mom's face on her pillow
 HB_BRUSH = (330, 1000)        # brush head in her sleeping hand
 HB_WIN = (40, 120, 380, 560)  # window frame (x0, y0, x1, y1)
-_HB_CACHE = {}
+_HB_CACHE_V1 = {}
 
-def _hb_static():
-    if "s" in _HB_CACHE: return _HB_CACHE["s"]
+def _hb_static_v1():
+    if "s" in _HB_CACHE_V1: return _HB_CACHE_V1["s"]
     img = canvas((26, 28, 40), (18, 16, 22))
     # wallpaper: faint vertical stripes + tiny sprigs (texture), darker toward the floor
     shapes(img, lambda d: [d.line((x, 0, x, 900), fill=(40, 42, 58, 255), width=10) for x in range(0, CW, 44)], alpha=0.5, blur=2)
@@ -6913,7 +6913,7 @@ def _hb_static():
     shapes(img, quilt, alpha=0.95, blur=2.5)
     img[930:] *= np.linspace(0.75, 0.35, CH - 930, dtype=np.float32)[:, None, None]   # quilt falls into shadow away from the lamp
     shapes(img, lambda d: [d.line((x, 940, x - 160, CH), fill=(30, 20, 24, 255), width=3) for x in range(260, CW + 40, 120)], alpha=0.35, blur=2)   # stitching
-    _HB_CACHE["s"] = img
+    _HB_CACHE_V1["s"] = img
     return img
 
 def _hb_mom(img, P, t):
@@ -7015,7 +7015,7 @@ def draw_front(d, strands, c=(22, 14, 12, 255), w=10):
 def sc_hairbrush(P, t):
     """From your pillow, facing Mom asleep with the brush in her hand. Params: stroke, fingers, refl, still, lamp,
     Part 2: eyes 0..1 (Mom awake), gaze -1..1 (her look; -1 = the window), smile 0..1, lift 0..1 (brush raised, double tap)."""
-    img = _hb_static().copy()
+    img = _hb_static_v1().copy()
     x0, y0, x1, y1 = HB_WIN
     sn = img.copy(); particles(sn, t, "snow", 30, (x0, y0, x1, y1), seed=58, col=(210, 220, 255), s=0.5)
     img[y0:y1, x0:x1] = sn[y0:y1, x0:x1]
@@ -7028,10 +7028,10 @@ def sc_hairbrush(P, t):
     particles(img, t, "dust", 26, (420, 380, 880, 1000), seed=59, col=(255, 205, 150), s=0.26)
     _hb_hair(img, P, t)
     fog(img, t, 0.018, col=(110, 110, 150), speed=3)
-    if "v" not in _HB_CACHE:
+    if "v" not in _HB_CACHE_V1:
         yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
-        _HB_CACHE["v"] = np.clip(1 - (((xx - 560) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
-    img *= _HB_CACHE["v"]
+        _HB_CACHE_V1["v"] = np.clip(1 - (((xx - 560) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
+    img *= _HB_CACHE_V1["v"]
     return img
 
 # ------------------------------------------------------------------ radiator (2026-12-19, Reel 59 "Radiator")
@@ -7205,10 +7205,10 @@ RK_NL = (830, 1170)       # the night-light
 RK_HEAD = (505, 700)      # Grandma's head centre (unrotated)
 RK_CREST = (650, 560)     # middle of the chair's crest rail
 RK_K = 1.5                # shadow projection scale (from the night-light onto the back wall)
-_RK_CACHE = {}
+_RK_CACHE_V1 = {}
 
-def _rk_static():
-    if "s" in _RK_CACHE: return _RK_CACHE["s"]
+def _rk_static_v1():
+    if "s" in _RK_CACHE_V1: return _RK_CACHE_V1["s"]
     img = canvas((34, 30, 34), (24, 20, 22))
     rng = np.random.default_rng(60)
     # old wallpaper: faint vertical stripes + tiny flower dots (texture)
@@ -7232,7 +7232,7 @@ def _rk_static():
     # the night-light: a small amber dome in an outlet, low on the right wall
     x, y = RK_NL
     shapes(img, lambda d: (d.rounded_rectangle((x - 24, y - 34, x + 24, y + 34), 6, fill=(150, 140, 120, 255)), d.ellipse((x - 18, y - 22, x + 18, y + 14), fill=(255, 190, 110, 255))), blur=1)
-    _RK_CACHE["s"] = img
+    _RK_CACHE_V1["s"] = img
     return img
 
 def _rk_rot(pts, th):
@@ -7316,7 +7316,7 @@ def sc_rocker(P, t):
     """Params: rock (0..1 chair rocking amplitude; extremes at shot-local 0.05 / 1.05 s = 'rock2' creaks), hands (0..1 grey hands
     reach out of the dark onto the crest rail), face (0..1 a long pale face rises over the crest rail behind her head), still (her
     breath stops), lamp (night-light level), glasses (0..1 glint)."""
-    img = _rk_static().copy()
+    img = _rk_static_v1().copy()
     tl = P.get("_tl"); tl = t if tl is None else tl
     th = math.radians(5.0) * P.get("rock", 0.0) * math.cos(2 * math.pi * (tl - 0.05) / 2.0)
     lv = P.get("lamp", 1.0) * (0.96 + 0.04 * math.sin(t * 3.3) * math.sin(t * 0.7))
@@ -7356,10 +7356,10 @@ def sc_rocker(P, t):
     shapes(img, lambda d: d.chord((-300, 1440, CW + 120, 2200), 180, 360, fill=(70, 60, 80, 255)), alpha=0.95, blur=12)
     shapes(img, lambda d: [d.rectangle((x, 1470, x + 60, CH), outline=(50, 44, 60, 255), width=5) for x in range(0, CW, 120)], alpha=0.45, blur=6)
     fog(img, t, 0.014, col=(130, 110, 100), speed=3)
-    if "v" not in _RK_CACHE:
+    if "v" not in _RK_CACHE_V1:
         yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
-        _RK_CACHE["v"] = np.clip(1 - (((xx - 520) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
-    img *= _RK_CACHE["v"]
+        _RK_CACHE_V1["v"] = np.clip(1 - (((xx - 520) / 760) ** 2 + ((yy - 860) / 980) ** 2), 0.3, 1)[..., None]
+    img *= _RK_CACHE_V1["v"]
     return img
 
 
@@ -7372,15 +7372,15 @@ PW_FIRE = (150, 1150)
 PW_HAND = (505, 1065)     # the hanging hand (chain pivot)
 PW_CHAIN = 150            # chain length
 PW_TAP = (230, 1400)      # where the fingernail taps, under the pillow corner
-_PW_CACHE = {}
+_PW_CACHE_V1 = {}
 
 def _pw_hit(tl):
     if tl is None: return 0.0
     ph = (tl - 0.05) % 0.5
     return math.exp(-ph / 0.06)
 
-def _pw_static():
-    if "s" in _PW_CACHE: return _PW_CACHE["s"]
+def _pw_static_v1():
+    if "s" in _PW_CACHE_V1: return _PW_CACHE_V1["s"]
     img = canvas((30, 22, 20), (20, 14, 12))
     rng = np.random.default_rng(61)
     # wood panelling: vertical boards with grain + a chair rail
@@ -7406,7 +7406,7 @@ def _pw_static():
     shapes(img, lambda d: [d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(30, 10, 10, 255)) for x in range(560, 840, 46) for y in (620, 690)], alpha=0.8, blur=1.5)   # buttons
     shapes(img, lambda d: (d.rounded_rectangle((470, 960, 600, 1080), 30, fill=ch), d.rounded_rectangle((500, 1060, 880, 1170), 20, fill=chd)), blur=2)   # armrest + seat front
     shapes(img, lambda d: [d.rectangle((x, 1160, x + 22, 1260), fill=(30, 18, 12, 255)) for x in (520, 840)], blur=1.5)
-    _PW_CACHE["s"] = img
+    _PW_CACHE_V1["s"] = img
     return img
 
 def _pw_taper(d, pts, w0, w1, fill):
@@ -7596,7 +7596,7 @@ def sc_pocketwatch(P, t):
     """Params: run (watch running: second hand jumps on ticks), swing, tick (ticking under the pillow, 0..1), lift (pillow corner
     lifts: a grey hand taps its nail in the watch's rhythm), swap (the hand holding the watch turns grey + long; Grandpa's real
     hands fade in folded on his belly), still (breath stops), lamp (fire). Uses shot-local _tl for the tick frames."""
-    img = _pw_static().copy()
+    img = _pw_static_v1().copy()
     lv = P.get("lamp", 1.0) * (0.92 + 0.05 * math.sin(t * 7.3) * math.sin(t * 2.1) + 0.03 * math.sin(t * 13.7))
     fx, fy = PW_FIRE
     shapes(img, lambda d: [d.ellipse((fx - 90 + 30 * k, fy + 50, fx - 40 + 30 * k, fy + 90), fill=(255, 110, 40, 255)) for k in range(6)], alpha=0.8 * lv, blur=6)   # ember bed
@@ -7611,10 +7611,10 @@ def sc_pocketwatch(P, t):
         ph = (t * 0.6 + k * 0.27) % 1; glow(img, fx - 40 + 30 * k + 10 * math.sin(t * 3 + k), fy + 40 - 140 * ph, 2.5, (255, 170, 80), 0.9 * (1 - ph) * lv)
     _pw_pillow(img, P, t, hit)
     fog(img, t, 0.014, col=(130, 100, 80), speed=3)
-    if "v" not in _PW_CACHE:
+    if "v" not in _PW_CACHE_V1:
         yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
-        _PW_CACHE["v"] = np.clip(1 - (((xx - 480) / 760) ** 2 + ((yy - 1000) / 1000) ** 2), 0.3, 1)[..., None]
-    img *= _PW_CACHE["v"]
+        _PW_CACHE_V1["v"] = np.clip(1 - (((xx - 480) / 760) ** 2 + ((yy - 1000) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _PW_CACHE_V1["v"]
     return img
 
 # 62 Palm Circles (2026-12-19 21:50 UTC, Hairbrush spin-off): an overnight flight home for Christmas, seen from YOUR seat. Mom is
@@ -7836,7 +7836,7 @@ SCENES = {"bedroom": sc_bedroom, "hall": sc_hall, "frontdoor": sc_frontdoor, "pe
           "kitchen": sc_kitchen, "living": sc_living, "snowyard": sc_snowyard, "face": sc_face, "eye": sc_eye, "phone": sc_phone,
           "black": sc_black, "monitor": sc_monitor, "book": sc_book, "mirror": sc_mirror, "driveway": sc_driveway,
 
-          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker, "pocketwatch": sc_pocketwatch, "planeseat": sc_planeseat}
+          "giftcloset": sc_giftcloset, "stairview": sc_stairview, "porch": sc_porch, "polar": sc_polar, "underbed": sc_underbed, "desert": sc_desert, "walkie": sc_walkie, "sky": sc_sky, "videocall": sc_videocall, "gamer": sc_gamer, "roof": sc_roof, "candle": sc_candle, "pond": sc_pond_v1, "photos": sc_photos, "tree": sc_tree, "landline": sc_landline, "bedroomdoor": sc_bedroomdoor, "fogwindow": sc_fogwindow, "hearth": sc_hearth, "stairwell": sc_stairwell, "advent": sc_advent, "backseat": sc_backseat, "musicbox": sc_musicbox, "toothpillow": sc_toothpillow, "solstice": sc_solstice, "bunkbed": sc_bunkbed, "doorgap": sc_doorgap, "mantel": sc_mantel, "plowtuck": sc_plowtuck, "shanty": sc_shanty, "lockup": sc_lockup, "guestroom": sc_guestroom, "angelyard": sc_angelyard, "twinbeds": sc_twinbeds, "tent": sc_tent, "woodstove": sc_woodstove, "fort": sc_fort, "train": sc_train, "hairbrush": sc_hairbrush, "radiator": sc_radiator, "rocker": sc_rocker, "pocketwatch": sc_pocketwatch, "planeseat": sc_planeseat}
 
 
 # ------------------------------------------------------------------ bedtimebook (2026-12-23, Reel 63 "The Last Line")
@@ -8258,10 +8258,10 @@ TB_PAT = 0.5
 TB_PROJ = (800, 1010)                    # star projector dome
 TB_FEET = [(372, 905), (512, 905)]       # your feet under the quilt (left, right)
 TB_FB = (150, 760, 760, 862)            # footboard x0, y0, x1, y1
-_TB_CACHE = {}
+_TB_CACHE_V2 = {}
 
-def _tb_static():
-    if "s" in _TB_CACHE: return _TB_CACHE["s"]
+def _tb_static_v2():
+    if "s" in _TB_CACHE_V2: return _TB_CACHE_V2["s"]
     img = canvas((14, 22, 30), (10, 12, 18))
     # far wall: faint painted planets/rocket border (a kid's room), very low contrast
     shapes(img, lambda d: [d.ellipse((x - 18, 470 - 18, x + 18, 470 + 18), outline=(30, 40, 52, 255), width=4) for x in range(40, CW, 140)], alpha=0.6, blur=1.5)
@@ -8275,7 +8275,7 @@ def _tb_static():
                            d.polygon([(760, 180), (830, 180), (840, 520), (780, 520)], fill=(36, 52, 66, 255))), blur=2)
     # floor strip visible between door and footboard
     shapes(img, lambda d: d.rectangle((0, 790, CW, 830), fill=(20, 18, 22, 255)), blur=1)
-    _TB_CACHE["s"] = img
+    _TB_CACHE_V2["s"] = img
     return img
 
 def _tb_stars(img, t, lv, box, n, seed, s):
@@ -8441,7 +8441,7 @@ def _tb_mom(img, P, t, lv):
     add_layer(img, lambda d: d.arc((ox - 80, oy - 120, ox + 80, oy + 40), 200, 300, fill=(120, 225, 255)), 0.35 * lv, blur=3)
 
 def sc_tuckbed(P, t):
-    img = _tb_static().copy()
+    img = _tb_static_v2().copy()
     lv = P.get("lamp", 1.0) * (0.95 + 0.05 * math.sin(t * 0.9) * math.sin(t * 0.23))
     # the projector's cyan wash on the walls + its stars (one source, alive in the air)
     glow(img, TB_PROJ[0] - 120, 600, 520, (40, 140, 170), 0.16 * lv, sy=1.3)
@@ -8462,10 +8462,10 @@ def sc_tuckbed(P, t):
     _tb_mom(img, P, t, lv)
     particles(img, t, "dust", 30, (100, 500, 800, 1300), seed=654, col=(140, 230, 255), s=0.2)
     fog(img, t, 0.010, col=(90, 130, 150), speed=3)
-    if "v" not in _TB_CACHE:
+    if "v" not in _TB_CACHE_V2:
         yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
-        _TB_CACHE["v"] = np.clip(1 - (((xx - 470) / 760) ** 2 + ((yy - 1000) / 1000) ** 2), 0.3, 1)[..., None]
-    img *= _TB_CACHE["v"]
+        _TB_CACHE_V2["v"] = np.clip(1 - (((xx - 470) / 760) ** 2 + ((yy - 1000) / 1000) ** 2), 0.3, 1)[..., None]
+    img *= _TB_CACHE_V2["v"]
     return img
 
 SCENES["tuckbed"] = sc_tuckbed
@@ -9835,7 +9835,7 @@ CR_GP = (175, 455)          # Grandpa's face centre (recliner, back left)
 CR_TREE = (730, 110, 690)   # tree cx, top y, base y
 _CR_CACHE = {}
 
-def _cr_static():
+def _cr_static_v1():
     if "s" in _CR_CACHE: return _CR_CACHE["s"]
     img = canvas((18, 16, 22), (10, 8, 10))
     rng = np.random.default_rng(72)
@@ -10107,7 +10107,7 @@ def _cr_gtap(img, P, t, yb, warm):
     glow(img, tx + 40, ty - 50, 60, (255, 200, 150), 0.14 * warm)
 
 def sc_cousinrow(P, t):
-    base, lights = _cr_static()
+    base, lights = _cr_static_v1()
     img = base.copy()
     lv = P.get("lamp", 1.0)
     particles(img, t, "snow", 16, (386, 156, 554, 394), seed=721, col=(180, 190, 230), s=0.35)
@@ -10167,7 +10167,7 @@ def _sl_taps(tl):
         elif 0 <= dt < 0.22: v = max(v, math.exp(-(dt / 0.06) ** 2))
     return v
 
-def _sl_static():
+def _sl_static_v2():
     if "s" in _SL_CACHE: return _SL_CACHE
     img = canvas((6, 8, 20), (30, 36, 58))
     rng = np.random.default_rng(731)
@@ -10441,7 +10441,7 @@ def _sprite(img, fn, s, src, dst):
     c = cv2.warpAffine(r0, M, (CW, CH), flags=cv2.INTER_AREA)
     img[:] = img * (1 - m) + c
 
-def _sl_rider(img, P, t, lamp):
+def _sl_rider_v1(img, P, t, lamp):
     """Part 3: the empty sled behind Dad (full-size coords, drawn into the sprite), and the grey thing sitting in your place,
     wearing your blue mittens on the rails. rturn turns its head back over its shoulder at you (grey face, one eye, thin smile)."""
     rd = eio_(P.get("rider", 0.0)); rt = eio_(P.get("rturn", 0.0))
@@ -10497,7 +10497,7 @@ def _sl_off(img, P, t, lamp):
     if P.get("nodad", 0.0) < 0.5:                                                                            # Part 8: Dad went inside
         _sprite(img, lambda c: _sl_dad(c, P, t, lamp), s, (470, 930), (470, dy_))
         shapes(img, lambda d: d.line([(470, ry - sr * (1312 - 1010)), (470, dy_ - s * (930 - 776))], fill=(70, 56, 40, 255), width=max(2, int(7 * s))), blur=1.0)   # taut tow rope
-    _sprite(img, lambda c: _sl_rider(c, P, t, lamp), sr, (470, 1312), (470, ry))
+    _sprite(img, lambda c: _sl_rider_v1(c, P, t, lamp), sr, (470, 1312), (470, ry))
     st = P.get("still", 0.0); br = 4 * math.sin(t * 2 * math.pi / 2.6) * (1 - st)
     def heap(d):                                                                                              # the snow you landed in
         d.ellipse((-200, 1260, 1100, 1900), fill=(40, 48, 72, 255))
@@ -10616,7 +10616,7 @@ def _sl_porch(img, P, t):
     glow(img, lx, ly + 11 * sc, 14 * sc, (255, 200, 120), 0.8 * g); glow(img, lx, ly + 11 * sc, 120 * sc, (255, 160, 80), 0.2 * g)
 
 def sc_sledpath(P, t):
-    C = _sl_static()
+    C = _sl_static_v2()
     if P.get("off", 0.0) > 0.5:                                                                               # Part 3 view
         img = C["s"].copy(); tl = P.get("_tl"); tl = t if tl is None else tl; lamp = P.get("lamp", 1.0)
         _sl_porch(img, P, t)                                                                                 # Part 8: Grandma's cabin behind the sled
@@ -10627,7 +10627,7 @@ def sc_sledpath(P, t):
         fog(img, t, 0.04, col=(90, 100, 140), speed=5)
         img *= C["v"]
         return img
-    C = _sl_static()
+    C = _sl_static_v2()
     img = C["s"].copy()
     tl = P.get("_tl"); tl = t if tl is None else tl
     lamp = P.get("lamp", 1.0)
@@ -11267,7 +11267,7 @@ ST_BOX = (470, 905)                  # my present on the bottom step
 ST_RIP = 1.3
 _ST_CACHE = {}
 
-def _st_static():
+def _st_static_v1():
     if "s" in _ST_CACHE: return _ST_CACHE
     img = canvas((14, 13, 20), (20, 16, 18))
     def room(d):
@@ -11415,7 +11415,7 @@ def _st_kid(img, P, t):
     add_layer(img, lambda d: d.arc((hx - 132, hy - 150, hx + 132, hy + 110), 280, 20, fill=(255, 170, 110), width=7), (0.35 + 0.45 * P.get("hook", 0.0)) * lp, blur=3)   # tree-light rim
 
 def sc_stairtop(P, t):
-    C = _st_static()
+    C = _st_static_v1()
     img = C["s"].copy()
     _st_tree(img, P, t)
     _st_fig(img, P, t)
@@ -17581,3 +17581,179 @@ def sc_sledtow(P, t):
     return img
 
 SCENES["sledtow"] = sc_sledtow
+
+# ------------------------------------------------------------------ resurfacer scene (2026-12-30 09:29 run, Reel 106 Goodnight Ice)
+# POV from the back step of Dad's ice resurfacer at Riverside Rink after closing (a new location: an indoor rink, boards + glass,
+# empty dark stands, scoreboard hanging at centre ice). I stand on the rear step, both red mittens on the cold rear rail (FG), the
+# big snow tank in front of me (MG), Dad up in the driver's seat front-left (head + shoulders over the tank, BOTH hands on the wheel).
+# ONE motivated source once the rink lights die: the machine's amber beacon, rotating, sweeping amber across the ice, boards and
+# Dad (before that the overhead rows; they switch off row by row). DEPTH: rail + mittens FG, tank + Dad MG, boards/glass/stands/
+# scoreboard BG, haze under the roof. MOTION: the rink slides past slowly (boards' ad panels drift), beacon sweep, machine judder,
+# grey hands slide along the rail on an ease. EFFECTS: ice mist/steam off the fresh water, beacon dust motes, breath.
+# Params: lights 1..0 (overhead rows), hands 0..1 (grey hands grip the rail to my right), slide 0..1 (they slide toward my mitten),
+# long 0..1 (fingers lengthen), dadturn 0..1 (Dad grins back over his shoulder; warm memory or "he thinks it was me"),
+# warm 0..1 (memory grade: rink lit, no hands), view "wide" | "close" (rail: my mitten + the grey hand) | "dad" (Dad at the wheel).
+RZ_HOR = 640
+_RZW = {}
+
+def _rz_static(lit, warm):
+    k = ("w" if warm else "n") + str(int(lit))
+    if k in _RZW: return _RZW[k].copy()
+    img = canvas((10, 12, 20) if not lit else (60, 66, 84), (20, 22, 30) if not lit else (110, 118, 140))
+    def world(d):
+        st = (12, 12, 18, 255) if not lit else (54, 50, 60, 255)
+        for r in range(9):                                                                          # empty stands, rows rising
+            y = 300 + r * 30; d.rectangle((0, y, CW, y + 18), fill=st)
+            for x in range(10 + (r % 2) * 18, CW, 36): d.rectangle((x, y - 10, x + 22, y + 4), fill=(st[0] + 8, st[1] + 6, st[2] + 10, 255))
+        d.rectangle((0, 560, CW, RZ_HOR - 30), fill=(150, 160, 175, 255) if lit else (40, 44, 54, 255))   # glass, reflecting
+        d.rectangle((0, RZ_HOR - 30, CW, RZ_HOR + 6), fill=(230, 232, 236, 255) if lit else (70, 74, 84, 255))   # white boards
+        d.rectangle((0, RZ_HOR - 4, CW, RZ_HOR + 6), fill=(30, 60, 140, 255) if lit else (16, 24, 50, 255))      # blue kick plate
+        for x in range(-40, CW, 160): d.rectangle((x + 20, RZ_HOR - 26, x + 130, RZ_HOR - 8), fill=(170, 40, 40, 255) if lit else (50, 20, 22, 255))   # ad panels
+        d.rectangle((0, RZ_HOR + 6, CW, CH), fill=(200, 214, 228, 255) if lit else (40, 48, 62, 255))           # the ice
+        d.line((0, RZ_HOR + 140, CW, RZ_HOR + 120), fill=(170, 40, 50, 255) if lit else (60, 24, 30, 255), width=10)   # red line
+        d.line((330, 120, 330, 200), fill=(20, 20, 24, 255), width=4); d.line((570, 120, 570, 200), fill=(20, 20, 24, 255), width=4)
+        d.rectangle((300, 200, 600, 290), fill=(16, 16, 20, 255))                                  # scoreboard hanging at centre ice
+        d.rectangle((316, 214, 584, 276), fill=(8, 8, 10, 255))
+    shapes(img, world, blur=1.0)
+    glow(img, 450, 245, 40, (255, 40, 30), 0.55, sy=0.5)                                           # 00:00 in dim red
+    for x in (380, 410, 470, 500):
+        add_layer(img, lambda d, x=x: d.rectangle((x, 230, x + 22, 262), outline=(255, 50, 40), width=4), 0.8, blur=1)
+    glow(img, 80, 520, 14, (60, 255, 120), 0.9); add_layer(img, lambda d: d.rectangle((56, 506, 104, 534), fill=(30, 140, 60)), 0.7, blur=1)   # EXIT
+    if warm:
+        img[:] = img * np.array([1.08, 1.0, 0.9], np.float32) + 0.03
+    _RZW[k] = img; return img.copy()
+
+def _rz_lights(img, L):
+    """Four rows of overhead fixtures; row k is on while lights > k/4 (they click off from the far end toward us)."""
+    for k in range(4):
+        on = L > (3 - k) / 4 + 0.01
+        y = 70 + k * 55; w = 70 + k * 18
+        for x in np.linspace(80, CW - 80, 5):
+            if on:
+                add_layer(img, lambda d, x=x: d.rectangle((x - w / 2, y, x + w / 2, y + 10 + k * 3), fill=(255, 252, 240)), 0.95, blur=2)
+                glow(img, x, y + 8, 60 + 10 * k, (230, 235, 255), 0.22)
+            else:
+                add_layer(img, lambda d, x=x: d.rectangle((x - w / 2, y, x + w / 2, y + 10 + k * 3), fill=(40, 40, 48)), 0.8, blur=1)
+
+def _rz_beacon(img, bx, by, t, s, amt):
+    a = t * 3.6
+    reach = 1300
+    p1 = (bx + math.cos(a - 0.22) * reach, by + math.sin(a - 0.22) * reach * 0.45)
+    p2 = (bx + math.cos(a + 0.22) * reach, by + math.sin(a + 0.22) * reach * 0.45)
+    add_layer(img, lambda d: d.polygon([(bx, by), p1, p2], fill=(255, 150, 40)), 0.28 * amt, blur=30)
+    face = 0.5 + 0.5 * math.cos(a + math.pi / 2)                                                   # brighter when it faces us
+    glow(img, bx, by, 34 * s, (255, 160, 40), (0.6 + 0.9 * face) * amt)
+    glow(img, bx, by + 600 * s, 300 * s, (255, 140, 40), 0.10 * amt * (0.5 + face), sy=0.4)
+    def f(d):
+        d.rectangle((bx - 6 * s, by + 10 * s, bx + 6 * s, by + 50 * s), fill=(20, 20, 22, 255))
+        d.rounded_rectangle((bx - 16 * s, by - 18 * s, bx + 16 * s, by + 14 * s), int(8 * s), fill=(200, 110, 30, 255))
+    shapes(img, f, blur=0.8)
+
+def _rz_greyhand(d, x, y, s, long_):
+    """A grey hand gripping the rail from beyond it: knuckles over the bar, fingers hooked down the near side, too long."""
+    g = (124, 128, 134, 255); dk = (52, 54, 60, 255)
+    d.line((x + 260 * s, y + 520 * s, x + 30 * s, y - 40 * s), fill=g, width=int(66 * s))          # forearm from the right, behind me
+    d.rounded_rectangle((x - 70 * s, y - 70 * s, x + 60 * s, y + 6 * s), int(30 * s), fill=g)        # back of the hand over the bar
+    L = (60 + 120 * long_) * s
+    for k in range(4):
+        fx = x - 58 * s + k * 36 * s
+        pts = [(fx, y - 4 * s), (fx - 4 * s, y + L * 0.55), (fx + 6 * s, y + L)]
+        _pw_taper(d, pts, int(26 * s), int(14 * s), dk); _pw_taper(d, pts, int(20 * s), int(10 * s), g)
+        d.polygon([(pts[2][0] - 7 * s, pts[2][1] - 6 * s), (pts[2][0] + 7 * s, pts[2][1] - 6 * s), (pts[2][0], pts[2][1] + 10 * s)], fill=(40, 38, 34, 255))
+    for k in range(3): d.arc((x - 60 * s + k * 38 * s, y - 60 * s, x - 30 * s + k * 38 * s, y - 30 * s), 200, 340, fill=(96, 100, 106, 255), width=3)
+
+def _rz_mitten(d, x, y, s, col=(170, 34, 40, 255)):
+    d.rounded_rectangle((x - 62 * s, y - 60 * s, x + 62 * s, y + 40 * s), int(32 * s), fill=col)   # red mitten wrapped over the rail
+    d.rounded_rectangle((x - 82 * s, y - 40 * s, x - 46 * s, y + 10 * s), int(16 * s), fill=(150, 28, 34, 255))   # thumb
+    d.rectangle((x - 58 * s, y + 30 * s, x + 58 * s, y + 80 * s), fill=(210, 200, 190, 255))       # knit cuff
+    for rx in range(int(x - 54 * s), int(x + 54 * s), max(6, int(12 * s))): d.line((rx, y + 32 * s, rx, y + 78 * s), fill=(170, 160, 150, 255), width=3)
+
+def _rz_dadback(d, x, y, s, turn, warm):
+    jk = (40, 70, 130, 255) if warm else (20, 32, 60, 255)
+    d.polygon([(x - 110 * s, y + 140 * s), (x + 110 * s, y + 140 * s), (x + 90 * s, y - 10 * s), (x - 90 * s, y - 10 * s)], fill=jk)   # shoulders
+    hx = x + 18 * turn * s
+    d.ellipse((hx - 56 * s, y - 120 * s, hx + 56 * s, y + 4 * s), fill=(28, 22, 20, 255))         # back of the head
+    if turn > 0.05:                                                                                # face turning toward me, grinning
+        fx = hx + 30 * turn * s
+        d.ellipse((fx - 40 * s * turn, y - 100 * s, fx + 40 * s * turn, y - 10 * s), fill=(176, 130, 104, 255) if warm else (110, 80, 66, 255))
+        d.arc((fx - 22 * s * turn, y - 66 * s, fx + 22 * s * turn, y - 30 * s), 20, 160, fill=(60, 20, 20, 255), width=max(2, int(5 * s)))
+        d.ellipse((fx - 4 * s, y - 76 * s, fx + 6 * s, y - 66 * s), fill=(20, 16, 14, 255))
+    d.chord((hx - 60 * s, y - 132 * s, hx + 60 * s, y - 20 * s), 180, 360, fill=(150, 30, 34, 255))   # red knit cap
+    d.ellipse((hx - 14 * s, y - 150 * s, hx + 14 * s, y - 122 * s), fill=(210, 200, 190, 255))        # pompom
+    for sgn in (-1, 1):                                                                            # both arms forward to the wheel
+        d.line((x + sgn * 80 * s, y + 30 * s, x + sgn * 70 * s, y + 90 * s), fill=jk, width=int(40 * s))
+
+def sc_resurfacer(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    v = P.get("view", "wide"); warm = P.get("warm", 0) > 0.5
+    L = 1.0 if warm else float(np.clip(P.get("lights", 0.0), 0, 1))
+    hands = 0.0 if warm else eio_(P.get("hands", 0.0)); slide = eio_(P.get("slide", 0.0)); lg = eio_(P.get("long", 0.0))
+    turn = eio_(P.get("dadturn", 0.0)); jud = 3 * math.sin(tl * 13) + 2 * math.sin(tl * 5.1)
+    if v == "close":
+        img = canvas((10, 10, 16), (24, 26, 34))
+        add_layer(img, lambda d: d.polygon([(0, 1250), (CW, 1150), (CW, CH), (0, CH)], fill=(60, 70, 90)), 0.6, blur=20)   # wet ice below, glossy
+        for k in range(6): add_layer(img, lambda d, k=k: d.line((0, 1260 + k * 55 + (tl * 120) % 55, CW, 1170 + k * 55 + (tl * 120) % 55), fill=(120, 130, 160), width=3), 0.25, blur=4)
+        def f(d):
+            d.rounded_rectangle((-40, 860 + jud, CW + 40, 930 + jud), 30, fill=(70, 74, 84, 255))           # the rear rail, huge
+            d.rectangle((0, 940 + jud, CW, 1120 + jud), fill=(26, 26, 32, 255))                             # machine back panel
+            for x in range(40, CW, 120): d.ellipse((x - 8, 1020 + jud, x + 8, 1036 + jud), fill=(50, 50, 56, 255))   # rivets
+            _rz_mitten(d, 260, 900 + jud, 1.9)
+            if hands > 0.01: _rz_greyhand(d, 760 - 200 * slide, 900 + jud, 1.7 * (0.85 + 0.15 * hands), lg)
+        shapes(img, f, blur=1.4)
+        add_layer(img, lambda d: d.line((0, 868 + jud, CW, 868 + jud), fill=(230, 210, 180), width=6), 0.5, blur=3)   # highlight along the rail
+        if hands < 0.99:
+            img[:, 520:] = img[:, 520:] * (0.6 + 0.4 * hands)   # until the hand lands, the right side of the rail stays dark and empty
+        _rz_beacon(img, 450, -60, tl, 1.0, 0.0)
+        a = tl * 3.6; face = 0.5 + 0.5 * math.cos(a + math.pi / 2)
+        glow(img, 450, 700, 700, (255, 150, 40), 0.10 + 0.22 * face, sy=0.6)                         # amber sweep washing over the rail
+        particles(img, tl, "dust", 30, (0, 0, CW, 860), seed=1061, col=(255, 200, 140), s=0.45)
+    elif v == "dad":
+        img = _rz_static(L > 0.5, warm)
+        _rz_lights(img, L)
+        img[:] = img * (0.55 + 0.45 * L)
+        def f(d):
+            d.rectangle((0, 980 + jud, CW, CH), fill=(28, 30, 36, 255))                                # machine bodywork FG
+            d.rectangle((0, 960 + jud, CW, 990 + jud), fill=(60, 62, 70, 255))
+            d.ellipse((380, 900 + jud, 780, 1010 + jud), outline=(14, 14, 16, 255), width=18)          # steering wheel
+            _rz_dadback(d, 480, 700 + jud, 2.3, turn, warm)
+            for sgn in (-1, 1): d.ellipse((580 + sgn * 160 - 34, 920 + jud, 580 + sgn * 160 + 34, 980 + jud), fill=(30, 30, 36, 255))   # gloves on the wheel
+        shapes(img, f, blur=1.3)
+        def rim(d):   # amber beacon rims the wheel and BOTH gloves (the beat is "both hands on the wheel": they must read at phone size)
+            d.arc((380, 900 + jud, 780, 1010 + jud), 180, 360, fill=(255, 170, 80), width=6)
+            for sgn in (-1, 1): d.arc((580 + sgn * 160 - 34, 920 + jud, 580 + sgn * 160 + 34, 980 + jud), 180, 360, fill=(255, 190, 110), width=8)
+        add_layer(img, rim, 0.8 if not warm else 0.4, blur=2)
+        if not warm:
+            add_layer(img, lambda d: d.arc((400, 330 + jud, 640, 720 + jud), 300, 420, fill=(255, 160, 60)), 0.55, blur=4)   # beacon rim on cap/shoulder
+            _rz_beacon(img, 820, 860 + jud, tl, 1.4, 1.0 - 0.7 * L)
+        particles(img, tl, "dust", 30, (0, 0, CW, 900), seed=1062, col=(255, 210, 160), s=0.35)
+    else:
+        img = _rz_static(L > 0.5, warm)
+        if not warm and 0 < L < 1:                                                                  # blend while the rows click off
+            lit = _rz_static(True, False); img[:] = img * (1 - L) + lit * L
+        _rz_lights(img, L)
+        drift = (tl * 40) % 160
+        add_layer(img, lambda d: [d.rectangle((x - drift, RZ_HOR - 26, x + 110 - drift, RZ_HOR - 8), fill=(120, 30, 30)) for x in range(0, CW + 200, 160)], 0.25 * (0.3 + L), blur=2)
+        def f(d):
+            d.polygon([(110, 760 + jud), (790, 760 + jud), (880, CH), (20, CH)], fill=(34, 36, 44, 255))   # snow tank, top + back
+            d.polygon([(110, 760 + jud), (790, 760 + jud), (770, 800 + jud), (130, 800 + jud)], fill=(70, 74, 86, 255))
+            d.rectangle((150, 900 + jud, 750, 940 + jud), fill=(150, 30, 34, 255))                     # red stripe
+            for x in range(170, 740, 60): d.line((x, 980 + jud, x - 6, 1180 + jud), fill=(26, 28, 34, 255), width=3)
+            _rz_dadback(d, 260, 700 + jud, 0.95, turn, warm)                                            # Dad up front-left, over the tank
+            d.rounded_rectangle((-40, 1240 + jud, CW + 40, 1290 + jud), 22, fill=(76, 80, 90, 255))     # rear rail, FG
+            for x in (120, 780): d.rectangle((x - 14, 1290 + jud, x + 14, CH), fill=(60, 62, 70, 255))
+            _rz_mitten(d, 260, 1266 + jud, 1.0); _rz_mitten(d, 470, 1266 + jud, 1.0)
+            if hands > 0.01: _rz_greyhand(d, 760 - 150 * slide, 1266 + jud, 1.0, lg)
+        shapes(img, f, blur=1.2)
+        add_layer(img, lambda d: d.line((0, 1246 + jud, CW, 1246 + jud), fill=(230, 210, 180), width=4), 0.45, blur=2)
+        if not warm: _rz_beacon(img, 610, 728 + jud, tl, 1.0, 1.0 - 0.6 * L)
+        add_layer(img, lambda d: d.ellipse((-200, 1000, 200, 1500), fill=(170, 180, 200)), 0.08, blur=60)   # steam off the fresh water, left
+        particles(img, tl, "dust", 50, (0, 0, CW, 700), seed=1063, col=(255, 220, 170) if L < 0.5 else (230, 235, 255), s=0.4)
+        glow(img, 300, 1160, 26, (230, 230, 245), 0.12 + 0.06 * math.sin(tl * 1.7))                   # my breath
+    fog(img, tl, 0.07, col=(140, 140, 160), speed=8)
+    if "v" not in _RZW:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _RZW["v"] = np.clip(1.35 - (((xx - 450) / 720) ** 2 + ((yy - 900) / 1000) ** 2), 0.25, 1)[..., None]
+    img *= _RZW["v"]
+    return img
+
+SCENES["resurfacer"] = sc_resurfacer

@@ -453,7 +453,7 @@ def encoder(path):
 # PER-SHOT AMBIENCE (2026-12-11): the room tone follows the location. A shot may set amb="..." itself; with story amb_map=True
 # (set it on every new story) each scene gets its own bed from SCENE_AMB, black/face/close-up shots keep the previous bed,
 # and the story's amb is the fallback. Returns a plain kind string when nothing changes (old renders sound identical).
-SCENE_AMB = {"escalator": "mall", "crossing": "crossing", "icepool": "ice", "shoulders": "house", "pond": "rink", "roofline": "snowpath", "hottub": "pool", "firepit": "firepit", "garage": "driveway", "lanes": "alley", "piano": "house", "drivethru": "drivethru", "tollbooth": "tollidle", "yardtent": "yardtent", "hotelpool": "pool", "footbridge": "snowpath", "snowmobile": "snowmobile", "laundromat": "laundromat", "rowboat": "lake", "nightbus": "nightbus", "haywagon": "haywagon", "cartlot": "cartlot", "wheel": "wheel", "rink": "rink", "elevator": "elevator", "carwash": "carwash", "firstfoot": "nyehall", "whiteout": "whiteout", "barn": "barn", "backdoor": "winterwin", "pew": "church", "sledpath": "snowpath", "cousinrow": "house", "xmasbed": "bedroom", "pullout": "house", "chairlift": "chairlift", "skylight": "winterwin", "treehouse": "treehouse", "hullbunk": "harbor", "tuckbed": "bedroom", "airbed": "bedroom", "landline": "house", "kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
+SCENE_AMB = {"escalator": "mall", "crossing": "crossing", "icepool": "ice", "shoulders": "house", "pond": "rink", "roofline": "snowpath", "hottub": "pool", "firepit": "firepit", "garage": "driveway", "lanes": "alley", "piano": "house", "drivethru": "drivethru", "tollbooth": "tollidle", "yardtent": "yardtent", "hotelpool": "pool", "footbridge": "snowpath", "snowmobile": "snowmobile", "laundromat": "laundromat", "rowboat": "lake", "nightbus": "nightbus", "haywagon": "haywagon", "cartlot": "cartlot", "wheel": "wheel", "rink": "rink", "resurfacer": "arena", "elevator": "elevator", "carwash": "carwash", "firstfoot": "nyehall", "whiteout": "whiteout", "barn": "barn", "backdoor": "winterwin", "pew": "church", "sledpath": "snowpath", "cousinrow": "house", "xmasbed": "bedroom", "pullout": "house", "chairlift": "chairlift", "skylight": "winterwin", "treehouse": "treehouse", "hullbunk": "harbor", "tuckbed": "bedroom", "airbed": "bedroom", "landline": "house", "kitchen": "house", "living": "house", "tvroom": "house", "stairs": "house", "stairview": "house", "understairs": "house",
              "pond": "ice", "polar": "wind", "desert": "wind", "sky": "night", "snowyard": "wind", "driveway": "night", "porch": "night",
              "gamer": "room", "candle": "storm", "tree": "house", "fogwindow": "winterwin", "stairwell": "house", "advent": "house", "backseat": "car", "musicbox": "bedroom", "hearth": "fire", "shanty": "ice", "lockup": "house", "guestroom": "house", "angelyard": "winterwin", "twinbeds": "bedroom", "tent": "winterwin", "woodstove": "fire", "fort": "fort", "train": "train", "hairbrush": "bedroom", "radiator": "house", "rocker": "bedroom", "pocketwatch": "fire", "planeseat": "plane"}
 KEEP_AMB = {"black", "face", "eye", "herohead", "phone", "photos", "videocall", "book"}
@@ -469,6 +469,31 @@ def amb_segments(story, P):
     return segs[0][1] if len(segs) <= 1 else segs
 
 END = 5.0
+LUFS_TARGET, LUFS_TOL = -15.0, 0.7
+
+def level_wav(wav, target=LUFS_TARGET, tol=LUFS_TOL):
+    """Two-pass linear loudnorm of the final mix to ~-15 LUFS / -1 dBTP, only when it lands outside target +- tol.
+    Linear mode = one fixed gain (no pumping); if the peaks would not allow it ffmpeg falls back to dynamic, which we log.
+    (2026-12-30 09:29 run: replaces the manual loudnorm fix after a quiet -16.9 LUFS mix.) LEVEL=0 skips it."""
+    if os.environ.get("LEVEL") == "0": return None
+    import json as _json, re as _re
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", "loudnorm=I=%s:TP=-1:LRA=11:print_format=json" % target,
+                        "-f", "null", "-"], capture_output=True, text=True)
+    m = _re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr)
+    if not m: print("level_wav: no loudnorm stats"); return None
+    st = _json.loads(m.group(0)); li = float(st["input_i"])
+    if abs(li - target) <= tol:
+        print("level_wav: %.1f LUFS, within %.1f of %.1f, untouched" % (li, tol, target)); return li
+    af = ("loudnorm=I=%s:TP=-1:LRA=11:linear=true:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:print_format=json"
+          % (target, st["input_i"], st["input_tp"], st["input_lra"], st["input_thresh"], st["target_offset"]))
+    tmp = wav + ".lev.wav"
+    r2 = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-nostats", "-i", wav, "-af", af, "-ar", "48000", tmp], capture_output=True, text=True)
+    if r2.returncode != 0 or not os.path.exists(tmp): print("level_wav: second pass failed, mix kept"); return li
+    m2 = _re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", r2.stderr); st2 = _json.loads(m2.group(0)) if m2 else {}
+    os.replace(tmp, wav)
+    print("level_wav: %.1f -> %s LUFS (%s)" % (li, st2.get("output_i", "?"), st2.get("normalization_type", "?")))
+    return li
+
 def render(story, out, stills=None):
     P, total_story = plan(story)
     total = total_story + story.get("end", END)
@@ -504,6 +529,7 @@ def render(story, out, stills=None):
     clips = story["_voice"] + [(total_story + 0.75, voice.speak(outro, "narrator"))]
     wav = out + ".wav"
     sound.build(total, ev, amb_segments(story, P), story.get("horror", True), wav, seed=hash(story["slug"]) % 1000, voice=clips)
+    level_wav(wav)   # 2026-12-30 09:29: final loudness pass (Thumbs Up came out -16.9 LUFS and needed a manual loudnorm)
     try:   # automatic sound QC on every render (2026-12-11): per-cue levels + spectrogram next to the video, read before posting
         rows, clip = sound.report(wav, ev, out + "-sound.png")
         with open(out + "-sound.txt", "w") as f:

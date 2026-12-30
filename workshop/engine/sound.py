@@ -691,6 +691,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 addo(_bq(rng.standard_normal(len(tt)), "lowpass", 380) * e, at, 0.12)
                 at += 1.7 + rng.uniform(-0.4, 0.4)
             o[:] = _bq(o, "lowpass", 2200)
+        elif kind == "arena":  # (2026-12-30 09:29, Reel 106 Goodnight Ice) riding the back step of an ice resurfacer in an empty
+            # indoor rink after close (scene `resurfacer`): the machine's engine right under me (~30 Hz firing -> harmonics 60-240 Hz
+            # that phones play, slow throttle wobble), the big empty arena's air handling (lowpass 200 Hz + a quiet 300-700 Hz band),
+            # the conditioner blade + water laying down = a wet swish band 300-1100 Hz pulsing gently with the machine's judder,
+            # a slow rattle of the rear rail (band 400-1500 Hz, quiet, ~13 Hz AM) and one far, echoing CC0 clunk off the boards.
+            # Low-passed at 2.4 kHz overall: no hiss block.
+            thr = 0.85 + 0.15 * np.sin(2 * np.pi * 0.09 * t)
+            ph = 2 * np.pi * np.cumsum(30 + 3 * thr) / SR
+            o += _bq(sum(np.sin(ph * h + 0.2 * h) / h ** 0.7 for h in (2, 3, 4, 6, 8)), "lowpass", 500) * 0.030 * thr
+            o += _bq(rng.standard_normal(n), "lowpass", 200) * 0.08 + _bq(rng.standard_normal(n), "bandpass", [300, 700]) * 0.008
+            o += _bq(rng.standard_normal(n), "bandpass", [300, 1100]) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.8 * t) ** 2) * 0.014
+            o += _bq(rng.standard_normal(n), "bandpass", [400, 1500]) * np.clip(np.sin(2 * np.pi * 13 * t), 0, 1) * 0.004
+            at = rng.uniform(4.0, 8.0)
+            im = _cc0("kenney_impactsounds/impactSoft_heavy_*.ogg", rng)
+            if im is not None and at < total:
+                hit = _bq(_pitch(im, -5), "lowpass", 900)[:int(0.4 * SR)]
+                for j, g in enumerate((0.05, 0.025, 0.012)): addo(hit, at + j * 0.23, g)   # the echo off the far boards
+            o[:] = _bq(o, "lowpass", 2400)
         elif kind == "skilift":  # (2026-12-29 22:29, Reel 104 Chair Count) riding a chairlift up a floodlit night-ski slope (scene
             # `skilift`): open mountain wind in slow gusts (lowpass 300 Hz body + a 400-1400 Hz whistle band on the gusts, nothing above
             # ~1.6 kHz so it never turns to hiss), the haul rope's hum (90/180/270 Hz harmonics, phones play 180+), and the sheave

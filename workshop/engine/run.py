@@ -207,6 +207,12 @@ for S in STORIES:
         _ln_ = voice.clean(sh.get("text") or sh.get("say") or sh.get("hook") or "").lower()
         for _w, _h in HEARD_AS.items():
             if _re.search(r"\b%s\b" % _w, _ln_): lint.append("shot %d says %r, which hearcheck has heard as %r: reword or hearcheck it" % (_k, _w, _h))
+    if S.get("style") == "noir":   # 2026-12-30 09:29: a new scene's helper/cache names silently replaced older scenes' ones (5 scenes broken)
+        try:
+            import dupcheck
+            for _k, _v in {**dupcheck.duplicates(), **dupcheck.dup_globals()}.items():
+                stop.append("noir.py defines %s more than once (lines %s): older scenes now use the newer one; rename (engine/dupcheck.py)" % (_k, _v))
+        except Exception as _e: lint.append("dupcheck failed: %r" % _e)
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

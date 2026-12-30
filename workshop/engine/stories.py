@@ -3586,3 +3586,32 @@ CHAIRCOUNT2 = dict(
              p=dict(_SL2, dadback=0.7, num=10), hold=0.4),
     ])
 STORIES.append(CHAIRCOUNT2)   # added 2026-12-30 06:29 (skilift swap + dadback; stills r1); render if P1 reaches 278 v (2x median) -> next slot
+
+# ------------------------------------------------------------------ Goodnight Ice Part 1 (2026-12-30 09:29 run): fresh Part 1 for the ~14:30 slot.
+# HOLD STANDOUT steer (holdsupdate 12-30: Chair Count 17.3 s 1.83x, Feet Up 13.6 s 1.44x): trusted adult VISIBLE but BUSY up front
+# (Dad driving the ice resurfacer, both hands on the wheel) + the copy's body part SEEN right beside you (grey hands on the rear rail
+# next to my mittens) + it does the family line in MY voice. New location (indoor rink after close) + new scene `resurfacer` (rows of rink
+# lights clicking off, then the machine's amber beacon = the one source) + amb `arena`. Hook formula dont-other (hookvariety: dont-away
+# would be a run of 5). Vote LET GO / HOLD ON.
+_RKP = dict(lights=0, hands=1, long=0.4)
+GOODNIGHTICE = dict(
+    slug="106-goodnight-ice", part=1, style="noir", title="Goodnight Ice", series="GOODNIGHT ICE, PART 1", amb="arena", amb_map=True, end=3.0,
+    choice=(("LET GO", "go"), ("HOLD ON", "hold")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let go, or hold on. Follow for Part 2.",
+    shots=[
+        dict(scene="resurfacer", hook="Don't yell goodnight. Dad's driving, but someone beside you just did.", card="DAD'S DRIVING. WHOSE HANDS ARE THESE?",
+             card_y=330, cam=[1.30, 1.38, 0.60, 0.66], p=dict(_RKP, slide=0.3)),
+        dict(scene="resurfacer", text="Dad cleans the rink after closing.", cam=[1.1, 1.2, 0.4, 0.45], p=dict(warm=1)),
+        dict(scene="resurfacer", text="Last lap, we both yell goodnight, ice!", cam=[1.3, 1.45, 0.3, 0.45], sfx=["cloth"],
+             p=dict(warm=1, dadturn=[0.0, 1.0])),
+        dict(scene="resurfacer", text="Tonight the lights clicked off.", cam=[1.05, 1.15, 0.5, 0.3], sfx=["click"], p=dict(lights=[1.0, 0.0])),
+        dict(scene="resurfacer", text="Both his hands stayed on the wheel.", cam=[1.1, 1.2, 0.55, 0.55], p=dict(view="dad", lights=0)),
+        dict(scene="resurfacer", text="Then... grey hands grabbed the rail by mine.", cam=[1.45, 1.6, 0.62, 0.76], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(lights=0, hands=[0.0, 1.0])),
+        dict(scene="resurfacer", text="It yelled goodnight... in my voice.", cam=[1.05, 1.15, 0.55, 0.55], p=dict(view="close", hands=1, long=[0.2, 0.6])),
+        dict(scene="resurfacer", text="Dad laughed. He thought it was me.", cam=[1.15, 1.3, 0.5, 0.45], p=dict(view="dad", lights=0, dadturn=[0.0, 1.0])),
+        dict(scene="resurfacer", text="Its fingers are sliding closer.", cam=[1.1, 1.2, 0.5, 0.55], sfx=["creak"],
+             p=dict(view="close", hands=1, slide=[0.0, 1.0], long=[0.6, 1.0])),
+        dict(scene="resurfacer", text="Let go... or hold on?", cam=[1.30, 1.34, 0.60, 0.66], fx=["red"], p=dict(_RKP, slide=0.6, long=0.8), hold=0.4),
+    ])
+STORIES.append(GOODNIGHTICE)   # added 2026-12-30 09:29 (rink scene + story; stills r1); render after Thumbs Up posts (11:29+) for the ~14:30 slot
