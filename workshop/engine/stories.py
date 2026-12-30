@@ -3714,16 +3714,16 @@ CLINK = dict(
     outro="Comment clink back, or run to Dad. Follow for Part 2.",
     shots=[
         dict(scene="shovel", hook="Never clink a shovel back when Dad's still at the mailbox.", card="DAD'S AT THE MAILBOX. WHO CLINKED?",
-             card_y=900, cam=[1.30, 1.38, 0.56, 0.62], sfx=["clink"], p=dict(_SVH)),
-        dict(scene="shovel", text="Every snow night, Dad and I shovel toward each other.", cam=[1.05, 1.15, 0.5, 0.5],
+             card_y=900, cam=[1.32, 1.42, 0.64, 0.64], sfx=["clink"], p=dict(_SVH)),
+        dict(scene="shovel", text="Snow nights, Dad and I shovel toward each other.", cam=[1.05, 1.15, 0.5, 0.5],
              sfx=["scrape"], p=dict(warm=1, lights=1)),
         dict(scene="shovel", text="In the middle, we clink for luck.", cam=[1.1, 1.2, 0.42, 0.42], p=dict(view="dad", warm=1, lights=1)),
         dict(scene="shovel", text="The garage light clicked off.", cam=[1.05, 1.12, 0.5, 0.55], sfx=["click"], p=dict(lights=[1.0, 0.0])),
         dict(scene="shovel", text="Then... something clinked mine.", cam=[1.35, 1.5, 0.55, 0.72], flash=True, fx=["shake"],
              sfx=["clink", "sting"], p=dict(grey=[0.0, 1.0], clink=[0.0, 0.62])),
         dict(scene="shovel", text="Long grey fingers, beside me.", cam=[1.05, 1.15, 0.5, 0.5], p=dict(view="close", grey=1, long=[0.2, 0.7])),
-        dict(scene="shovel", text="Dad's still at the mailbox.", cam=[1.1, 1.2, 0.5, 0.5], p=dict(view="dad")),
+        dict(scene="shovel", text="Dad's at the mailbox.", cam=[1.1, 1.2, 0.5, 0.5], p=dict(view="dad")),
         dict(scene="shovel", text="Now it scrapes when I scrape.", cam=[1.15, 1.25, 0.55, 0.7], sfx=["scrape"], p=dict(grey=1, scrape=1, long=0.7)),
-        dict(scene="shovel", text="Clink back... or run to Dad?", cam=[1.30, 1.34, 0.56, 0.62], fx=["red"], p=dict(_SVH, long=0.8), hold=0.4),
+        dict(scene="shovel", text="Clink back... or run to Dad?", cam=[1.32, 1.38, 0.64, 0.64], fx=["red"], p=dict(_SVH, long=0.8), hold=0.4),
     ])
 STORIES.append(CLINK)   # added 2026-12-30 21:29 (shovel scene + clink/scrape sfx + story); stills r1; render after Coin Dumpling posts (23:29+) for ~05:30 Dec 31

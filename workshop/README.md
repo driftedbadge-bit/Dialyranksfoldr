@@ -1791,3 +1791,8 @@ oval of snow in a shovel blade reads as an egg / cloud at phone size; use a grey
 ## shovel grey hands r3 + snow mound r4 (2026-12-30 22:29 run)
 - `_sv_grey`: the hands now WRAP the handle. Fingers are built in the handle's own frame (unit vector along it + its normal), packed 15 px apart, 20 -> 12 px tapered, curling over the top and round under it, single fill (no shade band on fingers) on a solid back-of-hand + thumb. Greys darkened to 104/90/70. Lesson: on a bright snow background, light-grey fingers with gaps + shade stripes read as a white skeleton claw; packed darker fingers read as a hand holding something.
 - `_sv_mine` snow: one low smooth mound polygon (37 points, small slow wobble) + a thin lit rim line + packed edge on the blade lip. Stacked ellipses read as a cartoon cloud; 12 sharp points read as a mountain range.
+
+## shovel close view frames the grey hands (2026-12-30 23:29 run)
+- The `shovel` view "close" used to centre between my blade and its blade (+150 px), so the grey hands sat at the right edge, small, on the shot whose line is "Long grey fingers, beside me". Now it centres on the grey hands (SV_GREY + (130, -135), zoom 1.75): hands big mid-right, my blue blade still peeking in at the left edge for "beside me".
+- Lesson for every new scene: the "close" view's centre must be the impossible thing itself, not the midpoint of the two subjects. Check the render-sheet frame of the shot whose line names the monster: if the monster isn't the biggest thing in it, re-centre.
+- Hook and end (loop) shot cams in Clink moved to x 0.64 so the hands sit nearer the middle in frame 1.

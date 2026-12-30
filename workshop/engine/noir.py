@@ -18484,7 +18484,7 @@ def sc_shovel(P, t):
     o *= C["v"]
     view = P.get("view", "wide")
     if view in ("close", "dad"):
-        cx, cy, z = ((SV_MINE[0] + SV_GREY[0]) / 2 + 150, SV_GREY[1] - 230, 1.6) if view == "close" else (SV_DAD[0] + 20, SV_DAD[1] + 70, 2.6)
+        cx, cy, z = (SV_GREY[0] + 130, SV_GREY[1] - 135, 1.75) if view == "close" else (SV_DAD[0] + 20, SV_DAD[1] + 70, 2.6)
         w, h = CW / z, CH / z
         x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
         crop = o[y0:y0 + int(h), x0:x0 + int(w)]
