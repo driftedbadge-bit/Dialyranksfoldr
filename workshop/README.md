@@ -1761,3 +1761,6 @@ darker base colour when a warm memory grade is added, or they blow out; (5) ring
 Amb `simmer` (sound.py): fridge hum harmonics, simmer bed 150-600 Hz wobbled 4-7 Hz, bubble pops, wooden-spoon scrape on the 2.6 s stir
 cycle, clock tick, lowpass 3 kHz (report: bed -23 dBFS RMS, phone -28..-30 dB, no energy above ~5 kHz). SCENE_AMB dumplings -> simmer.
 cv2 note: GaussianBlur takes an anisotropic sigma as sigmaX=/sigmaY= keywords, not a (sx, sy) tuple.
+
+## holdsupdate tie-break (2026-12-30 17:29 run)
+- When two captions share the same first line (vote ask), holdsupdate.py now compares the caption body (first 200 normalised chars, then a 100-char slice) against captions/*.txt and picks the single match, instead of skipping the post as AMBIGUOUS. Goodnight Ice was being dropped because Thirteen Lamps used the same "LET GO or HOLD ON" line.

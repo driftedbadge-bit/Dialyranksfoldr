@@ -1,0 +1,11 @@
+clipping: 0
+(4.64, 'cloth', np.float64(-1.8), np.float64(-19.3), 2325, np.float64(-21.8), 'HOT')
+(6.7, 'bubbles', np.float64(-3.0), np.float64(-16.9), 3454, np.float64(-18.3), 'HOT')
+(10.21, 'cloth', np.float64(-2.1), np.float64(-14.2), 1686, np.float64(-16.6), 'HOT')
+(12.62, 'click', np.float64(-2.3), np.float64(-14.7), 2162, np.float64(-17.1), 'HOT')
+(12.62, 'icedrop', np.float64(-2.3), np.float64(-14.7), 2162, np.float64(-17.1), 'HOT')
+(14.68, 'sting', np.float64(-0.3), np.float64(-13.5), 2617, np.float64(-17.7), 'HOT')
+(14.66, 'whoosh', np.float64(-0.3), np.float64(-13.5), 2804, np.float64(-17.6), 'HOT')
+(14.06, 'hush', np.float64(-10.9), np.float64(-29.2), 2875, np.float64(-29.8), 'ok')
+(27.93, 'boom', np.float64(-4.4), np.float64(-16.1), 2878, np.float64(-24.7), 'ok')
+(28.03, 'whoosh', np.float64(-7.3), np.float64(-19.1), 2530, np.float64(-25.4), 'ok')

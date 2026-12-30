@@ -36,7 +36,25 @@ def caption_index():
         except OSError:
             continue
         idx.setdefault(norm(first), []).append((slug, part))
+        try:
+            BODIES[(slug, part)] = norm(open(f, encoding="utf-8").read())
+        except OSError:
+            pass
     return idx
+
+
+BODIES = {}
+
+
+def break_tie(hits, caption):
+    """Two captions can share the vote line (LET GO or HOLD ON); pick the one whose
+    full text matches the post's caption body (first 200 normalised chars)."""
+    body = norm(caption)[:200]
+    best = [h for h in hits if BODIES.get(h, "")[:200] == body]
+    if len(best) == 1:
+        return best
+    best = [h for h in hits if body[60:160] and body[60:160] in BODIES.get(h, "")]
+    return best if len(best) == 1 else hits
 
 
 def main(argv):
@@ -57,6 +75,8 @@ def main(argv):
         if not cap.strip():
             continue   # account-level row (followers_count only), not a post
         hits = idx.get(norm(cap), [])
+        if len(hits) > 1:
+            hits = break_tie(hits, r.get("media_caption") or "")
         if len(hits) != 1:
             print(("UNMATCHED " if not hits else "AMBIGUOUS ") + cap[:70], hits or "")
             continue
