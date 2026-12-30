@@ -18216,7 +18216,7 @@ def _dm_gma(img, P, t, hood, warm):
         add_layer(img, lambda d, sx=sx, sy=sy, ph=ph: d.ellipse((sx - 40 - 40 * ph, sy - 30, sx + 40 + 40 * ph, sy + 30), fill=(200, 196, 190)),
                   0.20 * (1 - ph) * (0.5 + 0.5 * hood + 0.4 * warm), blur=22)
 
-def _taper_limb(d, pts, w0, w1, fill, shade, side=1, n=48):
+def _taper_limb(d, pts, w0, w1, fill, shade, side=1, n=48, bump=6):
     """A long thin limb through 3 points (quadratic Bezier) drawn as ONE smooth outline polygon: width eases w0 -> w1 (thick at the
     body, thin at the wrist) with a wrist-bone bump 86 % along, plus a darker underside band (inner 35 % of the width on one side) so
     it reads as a round limb, not a flat pipe. r3b: the first version stamped ellipses and read as a beaded rope at phone size."""
@@ -18229,7 +18229,7 @@ def _taper_limb(d, pts, w0, w1, fill, shade, side=1, n=48):
     for k, (x, y, u) in enumerate(C):
         j = min(k, n - 1); dx, dy = C[j + 1][0] - C[j][0], C[j + 1][1] - C[j][1]; ln_ = math.hypot(dx, dy) or 1
         nx_, ny_ = -dy / ln_ * side, dx / ln_ * side
-        w = (w0 + (w1 - w0) * (u ** 0.8) + 6 * math.exp(-((u - 0.86) / 0.04) ** 2)) / 2
+        w = (w0 + (w1 - w0) * (u ** 0.8) + bump * math.exp(-((u - 0.86) / 0.04) ** 2)) / 2
         L_.append((x + nx_ * w, y + ny_ * w)); R_.append((x - nx_ * w, y - ny_ * w)); M_.append((x + nx_ * w * 0.3, y + ny_ * w * 0.3))
     d.polygon(L_ + R_[::-1], fill=fill)
     d.polygon(L_ + M_[::-1], fill=shade)
@@ -18253,17 +18253,19 @@ def _dm_grey(d, P, t):
     _taper_limb(d, [(CW + 80 + off, gy + 190), (rx + 120, ry + 90), (rx + 30, ry + 20)], 46, 20, arm, sh, side=-1)   # near arm, from below
     _dm_dump(d, gx, gy, s, 1 + int(6 * min(1, fo) + 0.001), (198, 192, 178, 255), (150, 142, 128, 255))
     for (px, py, dirx) in ((lx, ly, 1), (rx, ry, -1)):
-        d.ellipse((px - 44, py - 40, px + 40, py + 42), fill=col)               # palm
+        # r4 (19:29 run): back-of-hand polygon + 4 TAPERED fingers that hook over the ridge only (r3's stick fingers with dot
+        # knuckles read as a skeleton / robot claw in the close shot and hid the whole dumpling + coin)
+        d.polygon([(px - dirx * 40, py - 30), (px + dirx * 26, py - 44), (px + dirx * 44, py - 6), (px + dirx * 30, py + 38),
+                   (px - dirx * 34, py + 40), (px - dirx * 50, py + 4)], fill=col)
+        d.polygon([(px - dirx * 50, py + 4), (px - dirx * 34, py + 40), (px + dirx * 30, py + 38), (px + dirx * 10, py + 22)], fill=sh)
         for k in range(4):
-            L = (1.0 + 0.12 * (k in (1, 2))) * ln
-            bx = px + dirx * (4 + 6 * k); by = py - 30 + k * 16
-            m1 = (bx + dirx * 34 * L, by - 40 * L + k * 6)
-            m2 = (bx + dirx * (70 + 4 * pin) * L, by - 34 * L + k * 10)
-            tip = (bx + dirx * (92 + 6 * pin) * L, by - 4 * L + k * 10)
-            d.line((bx, by, m1[0], m1[1], m2[0], m2[1], tip[0], tip[1]), fill=col, width=15, joint="curve")
-            d.ellipse((m1[0] - 9, m1[1] - 8, m1[0] + 9, m1[1] + 8), fill=sh)  # knuckle
-            d.ellipse((tip[0] - 7, tip[1] - 6, tip[0] + 7, tip[1] + 8), fill=(70, 66, 64, 255))   # dark nail
-        d.line((px - dirx * 6, py + 26, px + dirx * 50, py + 40), fill=sh, width=14)   # thumb under the belly
+            L = (1.0 + 0.14 * (k in (1, 2))) * ln
+            bx = px + dirx * (30 - 3 * abs(k - 1.5)); by = py - 34 + k * 20
+            mid = (bx + dirx * 40 * L, by - 26 * L + k * 3)
+            tip = (bx + dirx * (58 + 5 * pin) * L, by + 10 * L + k * 6)
+            _taper_limb(d, [(bx, by), mid, tip], 17, 9, col, sh, side=dirx, n=14, bump=0)
+            d.ellipse((tip[0] - 5, tip[1] - 4, tip[0] + 5, tip[1] + 5), fill=(84, 80, 78, 255))    # small dark nail at the tip
+        _taper_limb(d, [(px - dirx * 10, py + 30), (px + dirx * 30, py + 52), (px + dirx * 52, py + 40)], 18, 10, sh, sh, side=-dirx, n=12, bump=0)   # thumb under the belly
 
 def _dm_mine(img, P, t):
     mn = P.get("mine", 1.0)

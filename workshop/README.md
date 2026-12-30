@@ -1769,3 +1769,6 @@ cv2 note: GaussianBlur takes an anisotropic sigma as sigmaX=/sigmaY= keywords, n
 - noir.py `_taper_limb(d, [(x0,y0),(x1,y1),(x2,y2)], w0, w1, fill, shade, side=±1)`: a quadratic-Bezier limb drawn as ONE outline polygon, width eased w0 -> w1 (thick at the body, thin at the wrist) + a wrist-bone bump at 86 %, a darker underside band (inner 35 %, side picks which edge) and a round wrist cap. Replaces `d.line(..., width=30, joint="curve")` pipes, which read as flat grey tubes at phone size.
 - Lesson: don't stamp ellipses along a path for limbs; at 1080 px it reads as a beaded rope. Offset curves -> polygon is smooth and just as cheap.
 - First used by the `dumplings` grey hands (far arm now ends ON its palm instead of overshooting past it). Reuse it for any long reaching arm (icehall, redlight, shoulders...).
+
+## Grey hands r4: tapered fingers, not sticks (2026-12-30 19:29 run)
+- `_taper_limb(..., bump=6)`: pass bump=0 for fingers. In `_dm_grey`, each hand = a back-of-hand polygon (shade band on the underside) + 4 short tapered fingers (17 -> 9 px) that hook over the dumpling's ridge, plus a tapered thumb under the belly. Lesson: stroked lines + dot knuckles read as bones/robot claws once a close crop scales them up; filled tapered outlines read as flesh. Keep fingers short enough that the object they hold (and the coin) stays visible.
