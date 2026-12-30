@@ -1675,3 +1675,9 @@ run.py's ">33 s" LINT no longer points at the hook (shot 0 is sized by hookscore
 
 ## holdsupdate.py: holds.csv from the Windsor pull (2026-12-30 00:29 run)
 - `python3 -I engine/holdsupdate.py <ig_pull.json> [--dry]` (pull media_caption, timestamp, media_views, media_reel_avg_watch_time with _save_result_to_file). Matches each post to slug/part by the caption's first line vs captions/*.txt, updates rows in place only when views went up (stale caches never roll back), appends new posts, skips posts younger than 3 h, prints UNMATCHED/AMBIGUOUS captions. Replaces hand-editing holds.csv; hookvariety/holdfit read the fresh file.
+
+## holdsupdate PART2 CHECK (2026-12-30 01:29 run)
+`python3 -I engine/holdsupdate.py <pull.json>` now also prints `PART2 CHECK: median of last 10 = N v, 2x bar = M v -> ...`:
+every post at/over 2x the median (DUE, or "2x, Part 2 done" when captions/ already has its next part) and any post younger
+than 3 h whose views projected to 3 h clear the bar (ON PACE), so a fast opener gets its Part 2 queued a run early.
+Account-level rows (followers_count, no caption) are skipped instead of printing a blank UNMATCHED.

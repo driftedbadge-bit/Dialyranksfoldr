@@ -54,6 +54,8 @@ def main(argv):
     changed = added = 0
     for r in rows:
         cap = (r.get("media_caption") or "").split("\n", 1)[0]
+        if not cap.strip():
+            continue   # account-level row (followers_count only), not a post
         hits = idx.get(norm(cap), [])
         if len(hits) != 1:
             print(("UNMATCHED " if not hits else "AMBIGUOUS ") + cap[:70], hits or "")
@@ -80,11 +82,49 @@ def main(argv):
             table.append(nr); key[k] = nr; added += 1
             print(f"ADD {slug} P{part}: {v}/{w}")
     print(f"{changed} updated, {added} added" + (" (dry run)" if dry else ""))
+    part2_check(rows, idx, now)
     if not dry and (changed or added):
         with open(HOLDS, "w", newline="", encoding="utf-8") as fh:
             wr = csv.DictWriter(fh, fieldnames=["slug", "part", "ig_views", "ig_avg_watch_s", "as_of"])
             wr.writeheader(); wr.writerows(table)
     return 0
+
+
+def part2_check(rows, idx, now):
+    """Print the 2x-median Part 2 rule for this pull: median views of the last 10 posts
+    (by timestamp, any age) and every post at or over 2x it. Young posts (<3 h) are also
+    projected (views x 3h/age) and flagged ON PACE so a fast opener is seen a run early."""
+    posts = []
+    for r in rows:
+        cap = (r.get("media_caption") or "").split("\n", 1)[0]
+        if not cap.strip():
+            continue
+        try:
+            t = dt.datetime.strptime(r.get("timestamp"), "%Y-%m-%dT%H:%M:%S%z")
+        except Exception:
+            continue
+        hits = idx.get(norm(cap), [])
+        name = f"{hits[0][0]} P{hits[0][1]}" if len(hits) == 1 else cap[:30]
+        if len(hits) == 1:
+            sl, pt = hits[0]
+            if any((sl, pt + 1) in v for v in idx.values()):
+                name += " (continued)"
+        posts.append((t, name, int(r.get("media_views") or 0)))
+    posts.sort(reverse=True)
+    last = posts[:10]
+    if len(last) < 5:
+        print("PART2 CHECK: too few posts in this pull"); return
+    vs = sorted(v for _, _, v in last)
+    med = (vs[len(vs) // 2] + vs[(len(vs) - 1) // 2]) / 2
+    bar = 2 * med
+    due = []
+    for t, name, v in last:
+        age = (now - t).total_seconds() / 3600
+        if v >= bar:
+            due.append(f"{name} {v} v (" + ("2x, Part 2 done" if "continued" in name else "DUE") + ")")
+        elif age < MIN_AGE_H and age > 0.5 and v * (MIN_AGE_H / age) >= bar:
+            due.append(f"{name} {v} v at {age:.1f} h (ON PACE)")
+    print(f"PART2 CHECK: median of last {len(last)} = {med:.0f} v, 2x bar = {bar:.0f} v -> " + ("; ".join(due) if due else "none due"))
 
 
 if __name__ == "__main__":
