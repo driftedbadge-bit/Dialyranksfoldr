@@ -215,6 +215,9 @@ def _hetero(lw, prev, nxt):
         if prev in {"a", "one", "every", "the", "last", "next", "each", "per"} or nxt in {"later", "ago"}: return ["DEFAULT"]
         return None
     if lw in ("object", "record", "present", "content", "desert", "project", "subject", "refuse", "permit"):
+        # 2026-12-30 20:40 UTC: sentence-initial imperatives ("Present it now.", "Record the tap.", "Project the light.") were read as
+        # the noun (PREZ-ent, REK-ord): nothing before + an object right after makes it the verb.
+        if prev == "" and nxt in DET | OBJ | {"it", "them", "this", "that"}: return ["VERB"]
         return ["VERB"] if (prev in AUX or prev in SUBJ) else None
     if lw == "lives":  # 2026-12-11 21:55 UTC: "No one lives out here" was read as the noun (lIvz); noun only after owners/numbers
         return None if prev in LIVES_NOUN_PREV else ["VERB"]

@@ -1772,3 +1772,9 @@ cv2 note: GaussianBlur takes an anisotropic sigma as sigmaX=/sigmaY= keywords, n
 
 ## Grey hands r4: tapered fingers, not sticks (2026-12-30 19:29 run)
 - `_taper_limb(..., bump=6)`: pass bump=0 for fingers. In `_dm_grey`, each hand = a back-of-hand polygon (shade band on the underside) + 4 short tapered fingers (17 -> 9 px) that hook over the dumpling's ridge, plus a tapered thumb under the belly. Lesson: stroked lines + dot knuckles read as bones/robot claws once a close crop scales them up; filled tapered outlines read as flesh. Keep fingers short enough that the object they hold (and the coin) stays visible.
+
+## voice: sentence-initial imperatives (2026-12-30 20:29 run)
+"Present it now." / "Record the knock." / "Project the light." at the start of a sentence were read as the noun (PREZ-ent, REK-ord). `_hetero` now picks the verb for object/record/present/content/desert/project/subject/refuse/permit when nothing comes before and an object (the/it/them/me...) follows. "Present day", "Record player", "The project" stay nouns.
+
+## dumplings light death: no strobe (2026-12-30 20:29 run)
+The ceiling-light "buzz off" in `dumplings` was a 14 Hz square wave (0.6/1.0) = check_animation FLASHES on 12 frames in a row (f340-351), a photosensitivity risk. Now short 22% dips under 3 per second (`1 - 0.22*(sin(17t) > 0.55)`); re-render FLASHES none. Rule for every scene: light deaths flicker under 3 Hz and under ~25% brightness swing.

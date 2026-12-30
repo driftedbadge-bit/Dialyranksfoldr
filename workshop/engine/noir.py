@@ -18283,7 +18283,9 @@ def sc_dumplings(P, t):
     C = _dm_static()
     warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", 1.0 if warm > 0.5 else 0.0)
     lights = eio_(lights) if 0 < lights < 1 else lights
-    buzz = 1.0 if lights >= 0.999 or lights <= 0.001 else (0.6 + 0.4 * (math.sin(t * 90) > 0))   # fluorescent buzz while it dies
+    # 2026-12-30 20:45 UTC: was a 14 Hz square-wave strobe (check_animation FLASHES f340-351, photosensitivity risk); now a few short
+    # dips under 3 per second while the light dies, which still reads as a failing tube
+    buzz = 1.0 if lights >= 0.999 or lights <= 0.001 else (1.0 - 0.22 * (math.sin(t * 17.0) > 0.55))
     hood = 0.92 + 0.08 * math.sin(t * 3.1)
     o = C["o"].copy()
     o *= 0.42 + 0.40 * lights * buzz
