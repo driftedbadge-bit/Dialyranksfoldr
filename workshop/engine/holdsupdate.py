@@ -134,6 +134,15 @@ def part2_check(rows, idx, now):
         stand = [f"{name} {w:.1f} s ({w / wmed:.2f}x)" for t, name, v, w in last
                  if w >= 1.25 * wmed and (now - t).total_seconds() / 3600 >= 1.0]
         print(f"HOLD STANDOUT: median watch {wmed:.1f} s, bar {1.25 * wmed:.1f} s -> " + ("; ".join(stand) + " -> spin-off in this shape" if stand else "none"))
+    # TOP3/BOTTOM3 (2026-12-30 10:29 run): the leaderboard line every run asks for, from the
+    # same pull, so it is never hand-sorted. Score = avg watch (s) x sqrt(views): hold leads,
+    # reach breaks ties. Only posts aged >= 3 h (young numbers mislead).
+    ripe = [p for p in posts if (now - p[0]).total_seconds() / 3600 >= MIN_AGE_H and p[3] > 0]
+    if len(ripe) >= 6:
+        ranked = sorted(ripe, key=lambda p: -(p[3] * p[2] ** 0.5))
+        fmt = lambda p: f"{p[1]} {p[2]} v / {p[3]:.1f} s"
+        print("TOP3: " + "; ".join(fmt(p) for p in ranked[:3]))
+        print("BOTTOM3: " + "; ".join(fmt(p) for p in ranked[-3:]))
 
 
 if __name__ == "__main__":
