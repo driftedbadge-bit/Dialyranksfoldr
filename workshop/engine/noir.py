@@ -17350,3 +17350,222 @@ def sc_skilift(P, t):
     return img
 
 SCENES["skilift"] = sc_skilift
+
+# ------------------------------------------------------------------ sledtow scene (2026-12-30 04:29 run, Reel 105 Thumbs Up)
+# POV from an inner tube towed behind Uncle Ray's ATV (four-wheeler) across his snowy farm field at night (NOT the Hold Tight
+# snowmobile/lake look: open rolling field, a fence line streaming past on the left, his red barn far right with one sodium yard
+# light). ONE motivated source: the ATV's headlight, thrown forward (a cone of lit snow beyond the machine), plus its red taillight spilling back along the tow rope onto my
+# red mittens (FG bottom, gripping the black tube handles). DEPTH: my tube rim FG, rope + machine + Ray mid, dark treeline + stars far,
+# ground haze. MOTION: snow ridges streaming toward me (speed 0..1), the machine bobbing, the rope slack/taut, snow spray off the
+# track. The ritual: thumbs up = faster, thumbs down = stop. The impossibility: I give thumbs down, Ray's two hands stay on the
+# handlebars (visible), and a long grey hand rises from the tube BEHIND me (right edge), thumb up.
+# Params: speed 0..1, mydown 0..1 (my right mitten lets go and turns thumb-down), thumb 0..1 (the grey hand rises, thumb up),
+# long 0..1 (its thumb/fingers lengthen), raywave 0..1 (warm memory: Ray throws a thumbs up back over his shoulder), warm 0..1
+# (memory grade: dusk sky, Ray laughing, no hand), view "wide" | "close" (my mitten + its thumb side by side) | "ray" (Ray's back,
+# both gloves on the bars, nearer).
+ST_HOR = 700                       # horizon (lake edge) on the wide view
+ST_MX, ST_MY = 450, 930            # snowmobile rear (rope hitch) on the wide view
+_STW = {}
+
+def _st_static(warm):
+    k = "w" if warm else "n"
+    if k in _STW: return _STW[k].copy()
+    rng = np.random.default_rng(1051)
+    img = canvas((40, 34, 52) if warm else (6, 8, 16), (24, 26, 36) if warm else (14, 18, 28))
+    if not warm:
+        for _ in range(90): glow(img, rng.uniform(0, CW), rng.uniform(0, ST_HOR - 120), rng.uniform(0.8, 1.8), (200, 210, 255), rng.uniform(0.2, 0.6))
+    else:
+        glow(img, 720, ST_HOR - 40, 380, (255, 140, 80), 0.35, sy=0.35)                           # dusk glow low on the right
+    def world(d):
+        pts = [(0, ST_HOR - 20)]
+        for x in range(0, CW + 30, 30): pts.append((x, ST_HOR - 20 - 40 * math.sin(x * 0.004 + 0.6) - 8 * math.sin(x * 0.02)))
+        pts += [(CW, ST_HOR + 4), (0, ST_HOR + 4)]
+        d.polygon(pts, fill=(22, 24, 32, 255) if not warm else (70, 62, 78, 255))                 # far rolling snow hills
+        for x in range(0, CW, 16): d.line((x, pts[min(len(pts) - 1, x // 30 + 1)][1] - 1, x, pts[min(len(pts) - 1, x // 30 + 1)][1] - 6 - (x * 7) % 9), fill=(12, 12, 18, 255), width=3)   # bare hedgerow
+        bx, by = 690, ST_HOR - 52                                                                  # Ray's barn, far right
+        d.polygon([(bx - 70, by), (bx, by - 62), (bx + 70, by), (bx + 70, by + 70), (bx - 70, by + 70)], fill=(58, 20, 18, 255) if not warm else (120, 44, 36, 255))
+        d.rectangle((bx - 18, by + 26, bx + 18, by + 70), fill=(20, 10, 10, 255))
+        d.line((bx + 100, by + 70, bx + 100, by - 40), fill=(14, 14, 16, 255), width=4)            # yard-light pole
+        d.rectangle((0, ST_HOR, CW, CH), fill=(40, 44, 58, 255) if not warm else (96, 88, 104, 255))   # the field's snow cover
+    shapes(img, world, blur=1.0)
+    glow(img, 790, ST_HOR - 92, 6, (255, 190, 110), 1.0); glow(img, 760, ST_HOR - 30, 70, (255, 160, 80), 0.18, sy=0.7)   # sodium yard light
+    yy = np.linspace(0, 1, CH, dtype=np.float32)[:, None, None]
+    img *= np.where(yy * CH > ST_HOR, 0.55 + 0.45 * np.clip((yy * CH - ST_HOR) / 900, 0, 1), 1.0)   # snow darkens toward the horizon
+    _STW[k] = img; return img.copy()
+
+def _st_ridges(img, t, speed, warm):
+    """Wind ridges and track marks in the snow streaming toward me (perspective: they speed up and widen as they come close)."""
+    def f(d):
+        for k in range(26):
+            u = ((k / 26) + t * 0.35 * (0.3 + speed)) % 1.0
+            y = ST_HOR + (CH - ST_HOR) * u ** 2.2
+            half = 60 + 900 * u ** 2.2
+            off = 140 * math.sin(k * 2.7)
+            d.line((ST_MX + off - half * 0.5, y, ST_MX + off + half * 0.1, y + 2 + 8 * u), fill=(70, 76, 94) if not warm else (120, 110, 120), width=int(1 + 5 * u))
+        for sgn in (-1, 1):                                                                         # the ATV's two tire tracks, toward me
+            d.line((ST_MX + sgn * 90, ST_MY + 10, ST_MX + sgn * 260, CH), fill=(26, 28, 36), width=14)
+        for k in range(8):                                                                          # fence posts streaming past on the left (parallax)
+            u = ((k / 8) + t * 0.5 * (0.3 + speed)) % 1.0
+            y = ST_HOR + (CH - ST_HOR) * u ** 2.4; x = 300 - 1100 * u ** 2.4; h = 20 + 520 * u ** 2.4; w = 3 + 26 * u ** 2.4
+            d.rectangle((x - w, y - h, x + w, y), fill=(14, 12, 14))
+            if k: d.line((x, y - h * 0.7, xp, yp), fill=(30, 30, 36), width=max(1, int(w * 0.25)))
+            xp, yp = x, y - h * 0.7
+    shapes(img, lambda d: None)
+    lay = Image.new("RGB", (CW, CH), (0, 0, 0)); f(ImageDraw.Draw(lay))
+    a = np.asarray(lay.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255
+    m = (a.sum(axis=2, keepdims=True) > 0.02).astype(np.float32)
+    img[:] = img * (1 - 0.6 * m) + a * 0.6 * m
+
+def _st_machine(img, P, t, warm):
+    sp = P.get("speed", 0.6); bob = 6 * math.sin(t * 9.0) * sp + 3 * math.sin(t * 3.3)
+    wave = eio_(P.get("raywave", 0.0)); x, y = ST_MX, ST_MY + bob
+    if not warm:                                                                                    # headlight thrown forward: lit snow cone beyond the machine
+        add_layer(img, lambda d: d.polygon([(x - 30, y - 70), (x + 30, y - 70), (x + 260, ST_HOR + 6), (x - 260, ST_HOR + 6)], fill=(150, 160, 190)), 0.30, blur=18)
+        glow(img, x, ST_HOR + 10, 220, (190, 200, 235), 0.30, sy=0.25)
+    def f(d):
+        for sgn in (-1, 1):                                                                          # big knobby rear tires
+            d.rounded_rectangle((x + sgn * 130 - 42, y - 80, x + sgn * 130 + 42, y + 24), 22, fill=(8, 8, 10, 255))
+            for k in range(5): d.line((x + sgn * 130 - 40, y - 70 + k * 20 + (t * 60 * sp) % 20, x + sgn * 130 + 40, y - 70 + k * 20 + (t * 60 * sp) % 20), fill=(22, 22, 26, 255), width=4)
+        d.polygon([(x - 96, y - 10), (x + 96, y - 10), (x + 86, y - 76), (x - 86, y - 76)], fill=(60, 18, 16, 255))   # red body, rear view
+        d.rectangle((x - 110, y - 88, x + 110, y - 76), fill=(16, 16, 18, 255))                     # rear rack
+        for k in range(7): d.line((x - 100 + k * 33, y - 88, x - 100 + k * 33, y - 76), fill=(40, 40, 46, 255), width=3)
+        d.rectangle((x - 12, y - 10, x + 12, y + 8), fill=(30, 30, 34, 255))                        # tow hitch
+        d.rounded_rectangle((x - 70, y - 120, x + 70, y - 66), 16, fill=(22, 20, 24, 255))         # seat
+        bx, by = x, y - 116                                                                          # Ray, from behind: jacket, helmet
+        d.polygon([(bx - 66, by), (bx + 66, by), (bx + 54, by - 150), (bx - 54, by - 150)], fill=(54, 30, 22, 255) if warm else (30, 22, 20, 255))
+        d.ellipse((bx - 44, by - 240, bx + 44, by - 146), fill=(18, 18, 22, 255))                   # helmet
+        d.arc((bx - 44, by - 240, bx + 44, by - 146), 200, 330, fill=(90, 96, 120, 255), width=4)
+        for sgn in (-1, 1):                                                                          # both arms out to the handlebars
+            if sgn == 1 and wave > 0.01:
+                ex, ey = bx + 70 + 40 * wave, by - 130 - 120 * wave
+                d.line((bx + 50, by - 130, ex, ey), fill=(30, 22, 20, 255), width=24)
+                d.ellipse((ex - 18, ey - 18, ex + 18, ey + 18), fill=(20, 20, 24, 255)); d.rectangle((ex - 6, ey - 52, ex + 8, ey - 14), fill=(20, 20, 24, 255))
+            else:
+                d.line((bx + sgn * 50, by - 130, bx + sgn * 118, by - 96), fill=(30, 22, 20, 255), width=24)
+                d.ellipse((bx + sgn * 118 - 18, by - 114, bx + sgn * 118 + 18, by - 78), fill=(20, 20, 24, 255))   # gloves on the bars
+        d.line((x - 150, y - 100, x + 150, y - 100), fill=(12, 12, 14, 255), width=10)              # handlebar
+    shapes(img, f, blur=1.2)
+    glow(img, x - 80, y - 30, 14, (255, 40, 30), 0.9); glow(img, x + 80, y - 30, 14, (255, 40, 30), 0.9)   # taillights
+    glow(img, x, y + 60, 200, (255, 40, 30), 0.16, sy=0.6)                                          # red spill on the snow behind it
+    add_layer(img, lambda d: d.arc((x - 46, y - 358, x + 46, y - 260), 210, 330, fill=(150, 160, 200)), 0.3, blur=3)   # headlight bounce rim on the helmet
+    spr = Image.new("RGB", (CW, CH), (0, 0, 0)); dd = ImageDraw.Draw(spr); rng = np.random.default_rng(int(t * 30) % 997)
+    for _ in range(int(40 + 90 * sp)):                                                              # snow spray kicked off the track
+        a = rng.uniform(-2.6, -0.5); r = rng.uniform(10, 160) * (0.4 + sp)
+        px, py = x + math.cos(a) * r * 1.6 + rng.uniform(-60, 60), y + 10 - math.sin(a) * -r * 0.5
+        s = rng.uniform(1, 3.5); dd.ellipse((px - s, py - s, px + s, py + s), fill=(140, 120, 130))
+    img += np.asarray(spr.filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255 * 0.7
+    return y
+
+def _st_rope(img, y_hitch, t, tight):
+    def f(d):
+        sag = 40 * (1 - tight) + 6 * math.sin(t * 5.0)
+        pts = []
+        for i in range(21):
+            u = i / 20; px = ST_MX + (430 - ST_MX) * u; py = y_hitch + (1300 - y_hitch) * u + sag * math.sin(math.pi * u)
+            pts.append((px, py))
+        d.line(pts, fill=(24, 20, 18, 255), width=9)
+    shapes(img, f, blur=1.0)
+    add_layer(img, lambda d: d.line((ST_MX, y_hitch, 430, 1300), fill=(200, 40, 30), width=3), 0.25, blur=3)   # taillight along the rope
+
+def _st_mitten(d, cx, cy, s, down=0.0, col=(168, 34, 40, 255)):
+    """My red mitten: gripping (down 0) or a thumbs-down fist (down 1)."""
+    d.rounded_rectangle((cx - 60 * s, cy - 46 * s, cx + 56 * s, cy + 40 * s), int(30 * s), fill=col)
+    if down > 0.5:
+        d.rounded_rectangle((cx - 16 * s, cy + 30 * s, cx + 18 * s, cy + 100 * s), int(16 * s), fill=(150, 28, 34, 255))   # thumb pointing DOWN
+    else:
+        d.rounded_rectangle((cx + 40 * s, cy - 30 * s, cx + 80 * s, cy + 14 * s), int(18 * s), fill=(150, 28, 34, 255))
+    d.rectangle((cx - 64 * s, cy - 76 * s, cx + 52 * s, cy - 40 * s), fill=(210, 200, 190, 255))  # knit cuff
+    for rx in range(int(cx - 60 * s), int(cx + 50 * s), max(6, int(12 * s))): d.line((rx, cy - 74 * s, rx, cy - 42 * s), fill=(170, 160, 150, 255), width=3)
+
+def _st_thumb(d, bx, by, s, rise, long_):
+    """The grey hand: a fist with the thumb straight up, too long, nail dark; rises from below the tube rim."""
+    g = (122, 126, 132, 255); dk = (40, 42, 48, 255)
+    y = by + (1 - rise) * 420 * s
+    d.line((bx + 80 * s, y + 400 * s, bx + 10 * s, y + 70 * s), fill=g, width=int(70 * s))        # forearm up from behind the rim
+    d.rounded_rectangle((bx - 64 * s, y - 40 * s, bx + 64 * s, y + 90 * s), int(36 * s), fill=g)  # curled fingers (fist)
+    for k in range(4): d.line((bx - 50 * s, y - 10 * s + k * 28 * s, bx + 50 * s, y - 10 * s + k * 28 * s), fill=(96, 100, 106, 255), width=3)
+    L = (150 + 170 * long_) * s
+    pts = [(bx - 30 * s, y - 20 * s), (bx - 36 * s, y - 20 * s - L * 0.5), (bx - 30 * s, y - 20 * s - L)]
+    _pw_taper(d, pts, int(52 * s), int(30 * s), dk); _pw_taper(d, pts, int(42 * s), int(22 * s), g)
+    kx, ky = pts[1]; d.ellipse((kx - 22 * s, ky - 16 * s, kx + 22 * s, ky + 16 * s), fill=(110, 114, 120, 255))
+    tx, ty = pts[2]; d.polygon([(tx - 12 * s, ty + 18 * s), (tx, ty - 12 * s), (tx + 12 * s, ty + 18 * s)], fill=(40, 38, 34, 255))
+
+def _st_close(P, t):
+    """Close-up at my hands: my red mitten thumb-down on the left, the grey thumb rising up on the right, rope + taillight glow."""
+    sp = P.get("speed", 0.8); md = eio_(P.get("mydown", 1.0)); th = eio_(P.get("thumb", 1.0)); lg = eio_(P.get("long", 0.0))
+    img = canvas((8, 8, 14), (30, 30, 40))
+    glow(img, 450, -100, 600, (255, 40, 30), 0.30)                                                  # taillight from ahead/above
+    _st_ridges(img, t, sp, False)
+    sh = 6 * math.sin(t * 11) * sp
+    def f(d):
+        d.ellipse((-300, 1120 + sh, CW + 300, 2400 + sh), fill=(16, 16, 20, 255))                   # tube rim, huge FG
+        d.arc((-300, 1120 + sh, CW + 300, 2400 + sh), 200, 340, fill=(60, 60, 72, 255), width=10)
+        d.rectangle((150, 1180 + sh, 330, 1230 + sh), fill=(10, 10, 12, 255))                       # handle strap
+        _st_mitten(d, 250, 1150 + sh - 120 * md, 1.9, down=md)
+        if th > 0.01: _st_thumb(d, 640, 820 + sh, 1.6, th, lg)
+    shapes(img, f, blur=1.6)
+    add_layer(img, lambda d: d.arc((100, 1000 + sh, 400, 1300 + sh), 200, 340, fill=(255, 60, 40)), 0.35, blur=5)
+    if th > 0.01: add_layer(img, lambda d: d.line((600, 820 + sh - 200 * lg, 600, 1200 + sh), fill=(255, 70, 50), width=6), 0.25 * th, blur=6)
+    particles(img, t, "snow", 50, (0, 0, CW, CH), seed=1052, col=(220, 210, 230), s=0.5)
+    return img
+
+def _st_ray(P, t):
+    """Nearer on Ray's back: helmet, both gloves on the bars, never turning. Over his shoulder: the headlight cone and the dark lake."""
+    sp = P.get("speed", 0.8)
+    img = canvas((6, 8, 16), (18, 20, 30))
+    add_layer(img, lambda d: d.polygon([(380, 620), (520, 620), (900, 320), (0, 320)], fill=(150, 160, 190)), 0.25, blur=26)
+    bob = 8 * math.sin(t * 9) * sp
+    def f(d):
+        d.polygon([(170, 900 + bob), (730, 900 + bob), (680, 380 + bob), (220, 380 + bob)], fill=(30, 22, 20, 255))   # jacket back
+        d.ellipse((290, 80 + bob, 610, 420 + bob), fill=(18, 18, 22, 255))                         # helmet
+        d.line((40, 640 + bob, 860, 640 + bob), fill=(12, 12, 14, 255), width=26)                  # handlebar
+        for sgn in (-1, 1):
+            d.line((450 + sgn * 220, 560 + bob, 450 + sgn * 360, 630 + bob), fill=(30, 22, 20, 255), width=70)
+            d.ellipse((450 + sgn * 360 - 56, 590 + bob, 450 + sgn * 360 + 56, 690 + bob), fill=(46, 46, 54, 255))   # gloves on the grips
+        d.rectangle((0, 1000, CW, CH), fill=(12, 12, 14, 255))                                     # seat / cowling FG
+    shapes(img, f, blur=1.4)
+    # 12-30 04:29 r2: the r1 back read as one dark blob. Headlight spill now rims the helmet, both shoulders and BOTH gloves on the
+    # grips (the beat is "both his hands stayed on the handlebars", so the gloves must read at phone size), red barn-light kiss on the left.
+    def rim(d):
+        d.arc((290, 80 + bob, 610, 420 + bob), 190, 350, fill=(170, 180, 220), width=8)
+        d.line((220, 380 + bob, 170, 900 + bob), fill=(150, 160, 200), width=6); d.line((680, 380 + bob, 730, 900 + bob), fill=(150, 160, 200), width=6)
+        for sgn in (-1, 1):
+            gx = 450 + sgn * 360; d.arc((gx - 56, 590 + bob, gx + 56, 690 + bob), 180, 360, fill=(190, 200, 235), width=10)
+            d.line((gx - 40, 600 + bob, gx + 40, 600 + bob), fill=(120, 130, 160), width=5)
+    add_layer(img, rim, 0.75, blur=3)
+    glow(img, 90, 640, 60, (190, 200, 235), 0.35); glow(img, 810, 640, 60, (190, 200, 235), 0.35)
+    glow(img, 230, 1040, 26, (255, 40, 30), 0.8); glow(img, 670, 1040, 26, (255, 40, 30), 0.8)
+    particles(img, t, "snow", 40, (0, 0, CW, 1000), seed=1053, col=(220, 220, 240), s=0.5)
+    return img
+
+def sc_sledtow(P, t):
+    tl = P.get("_tl"); tl = t if tl is None else tl
+    v = P.get("view", "wide")
+    if v == "close": img = _st_close(P, tl)
+    elif v == "ray": img = _st_ray(P, tl)
+    else:
+        warm = P.get("warm", 0) > 0.5
+        img = _st_static(warm)
+        sp = P.get("speed", 0.6)
+        _st_ridges(img, tl, sp, warm)
+        yh = _st_machine(img, P, tl, warm)
+        _st_rope(img, yh, tl, 0.6 + 0.4 * sp)
+        md = eio_(P.get("mydown", 0.0)); th = eio_(P.get("thumb", 0.0)); lg = eio_(P.get("long", 0.0))
+        sh = 5 * math.sin(tl * 11) * sp
+        def fg(d):
+            d.ellipse((-260, 1330 + sh, CW + 260, 2300 + sh), fill=(16, 16, 20, 255))               # my tube rim, FG
+            d.arc((-260, 1330 + sh, CW + 260, 2300 + sh), 200, 340, fill=(60, 60, 72, 255), width=8)
+            _st_mitten(d, 300, 1330 + sh, 1.0)                                                      # left mitten on its handle
+            _st_mitten(d, 560, 1330 + sh - 120 * md, 1.0, down=md)                                  # right: grips or thumbs-down
+            if th > 0.01 and not warm: _st_thumb(d, 780, 1050 + sh, 1.0, th, lg)
+        shapes(img, fg, blur=1.4)
+        add_layer(img, lambda d: d.arc((-260, 1330 + sh, CW + 260, 2300 + sh), 230, 310, fill=(255, 50, 40)), 0.30, blur=4)
+        particles(img, tl, "snow", 60, (0, 0, CW, CH), seed=1054, col=(220, 215, 235), s=0.45)
+    fog(img, tl, 0.06, col=(120, 120, 140), speed=12)
+    if "v" not in _STW:
+        yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+        _STW["v"] = np.clip(1.3 - (((xx - 450) / 700) ** 2 + ((yy - 950) / 1000) ** 2), 0.25, 1)[..., None]
+    img *= _STW["v"]
+    return img
+
+SCENES["sledtow"] = sc_sledtow

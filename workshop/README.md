@@ -1694,3 +1694,6 @@ inside an open hole), `grip` 0..1 (a wet grey arm reaches out of the hole's near
 toes, knuckles catch the sconce, drips run down the arm), `tug` 0..1 (my right foot jerks as both pull). Lesson from stills r1/r2: the
 grabbing hand first ended at the ankle (y 1500+) where my own arm is drawn on top, so it read as a grey pole; the hand now lands on the
 toes (y ~1330), above my arm. hookvariety: "in the water" / "under the ice" count as dont-away places.
+
+## sledtow scene + atvtow amb (2026-12-30 04:29 run, Reel 105 Thumbs Up)
+`sledtow`: POV from an inner tube towed behind an ATV across a snowy farm field at night. Params speed, mydown (my mitten turns thumb-down), thumb (grey hand rises, thumb up), long, raywave (warm memory), warm, view wide|close|ray. Fence posts and snow ridges stream on a perspective curve (u^2.4) so the speed reads; the `ray` view rims helmet, shoulders and both gloves (r1 was a dark blob: whenever a beat says "his hands", the hands need their own rim light). Amb `atvtow`: single-cylinder four-stroke at 22-28 Hz firing with 2nd-8th harmonics (phones hear 45-220 Hz), tire chatter, tube hiss, ridge thumps; low-passed 2.2 kHz. Note: a `snowmobile` amb/scene already exists (Hold Tight #89); check `grep 'kind == "<name>"' engine/sound.py` before naming a new amb.

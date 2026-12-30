@@ -3526,3 +3526,32 @@ MARCO5 = dict(
         dict(scene="icepool", text="Cold hand... or wet hand?", cam=[1.32, 1.38, 0.5, 0.55], fx=["red"], p=dict(_IP5, hole=1, grip=1, tug=1, wface=1), hold=0.4),
     ])
 STORIES.append(MARCO5)   # added 2026-12-30 03:29 (icepool hole + grip; stills r1); render after Chair Count posts (05:29+) for the ~08:30 slot
+
+# ------------------------------------------------------------------ Thumbs Up Part 1 (2026-12-30 04:29 run): fresh Part 1 for the ~11:30 slot.
+# Holds steer (holds.csv / log 12-30): trusted person BUSY + visible (both hands on the handlebars) and the copy's body part SEEN next
+# to the ritual (Feet Up 13-14 s hold, Shadow Dog 12.8). Vehicle/outdoor-at-night. Uncle Ray tows me on an inner tube behind his
+# ATV across his snowy farm field (differs from Hold Tight #89: no snowmobile, no lake, no voice; a SEEN thumb, fence line, barn); thumbs up = faster, thumbs down = stop. I give thumbs down; a long grey hand rises from the tube
+# behind me, thumb UP, and we go faster. New scene `sledtow` + amb `atvtow`.
+_STP = dict(speed=0.9)
+THUMBSUP = dict(
+    slug="105-thumbs-up", part=1, style="noir", title="Thumbs Up", series="THUMBS UP, PART 1", amb="atvtow", amb_map=True, end=3.0,
+    choice=(("THUMBS DOWN", "down"), ("YELL FOR RAY", "yell")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment thumbs down, or yell for Ray. Follow for Part 2.",
+    shots=[
+        dict(scene="sledtow", hook="Don't give a thumbs up. Ray's ahead, but one's up behind you.", card="RAY'S DRIVING. WHOSE THUMB IS THAT?",
+             card_y=300, cam=[1.30, 1.36, 0.62, 0.62], p=dict(_STP, mydown=1, thumb=1, long=0.5)),
+        dict(scene="sledtow", text="Uncle Ray tows my tube behind his four-wheeler.", cam=[1.1, 1.2, 0.5, 0.55], p=dict(warm=1, speed=0.6)),
+        dict(scene="sledtow", text="Thumbs up, faster. Thumbs down, stop.", cam=[1.3, 1.4, 0.5, 0.5], sfx=["cloth"],
+             p=dict(warm=1, speed=0.6, raywave=[0.0, 1.0])),
+        dict(scene="sledtow", text="Tonight it got too fast. I gave thumbs down.", cam=[1.2, 1.35, 0.55, 0.70], sfx=["cloth"], p=dict(speed=1.0, mydown=[0.0, 1.0])),
+        dict(scene="sledtow", text="His hands stayed on the handlebars.", cam=[1.05, 1.12, 0.5, 0.40], p=dict(view="ray", speed=1.0)),
+        dict(scene="sledtow", text="Then... a grey hand rose out of the tube behind me.", cam=[1.4, 1.55, 0.6, 0.60], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(_STP, mydown=1, thumb=[0.0, 1.0])),
+        dict(scene="sledtow", text="Pointing up. Way too long.", cam=[1.05, 1.15, 0.55, 0.45], sfx=["creak"],
+             p=dict(view="close", thumb=1, long=[0.0, 1.0])),
+        dict(scene="sledtow", text="And we went faster.", cam=[1.0, 1.25, 0.5, 0.5], p=dict(speed=1.0, mydown=1, thumb=1, long=1)),
+        dict(scene="sledtow", text="Ray hasn't looked back.", cam=[1.1, 1.2, 0.5, 0.42], p=dict(view="ray", speed=1.0)),
+        dict(scene="sledtow", text="Thumbs down again... or yell for Ray?", cam=[1.30, 1.34, 0.62, 0.62], fx=["red"],
+             p=dict(_STP, mydown=1, thumb=1, long=0.8), hold=0.4),
+    ])
+STORIES.append(THUMBSUP)   # added 2026-12-30 04:29 (sledtow scene + story; stills r1); render after Chair Count posts (05:29+) for the ~11:30 slot
