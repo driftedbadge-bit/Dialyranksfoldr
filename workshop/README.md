@@ -1697,3 +1697,8 @@ toes (y ~1330), above my arm. hookvariety: "in the water" / "under the ice" coun
 
 ## sledtow scene + atvtow amb (2026-12-30 04:29 run, Reel 105 Thumbs Up)
 `sledtow`: POV from an inner tube towed behind an ATV across a snowy farm field at night. Params speed, mydown (my mitten turns thumb-down), thumb (grey hand rises, thumb up), long, raywave (warm memory), warm, view wide|close|ray. Fence posts and snow ridges stream on a perspective curve (u^2.4) so the speed reads; the `ray` view rims helmet, shoulders and both gloves (r1 was a dark blob: whenever a beat says "his hands", the hands need their own rim light). Amb `atvtow`: single-cylinder four-stroke at 22-28 Hz firing with 2nd-8th harmonics (phones hear 45-220 Hz), tire chatter, tube hiss, ridge thumps; low-passed 2.2 kHz. Note: a `snowmobile` amb/scene already exists (Hold Tight #89); check `grep 'kind == "<name>"' engine/sound.py` before naming a new amb.
+
+## postlog queued rows carry the YouTube title (2026-12-30 05:29 run)
+When postlog.py writes a row without a YouTube id (daily limit hit, or upload later), it now appends
+`(title "...")` from the latest `YouTube title: "... #shorts"` line in projects/<slug>/score.md, so the
+after-08:00 upload run has the title in the queue row. Prints POSTLOG NOTE if the score has none.

@@ -24,6 +24,15 @@ QUEUE = os.path.join(HERE, "youtube_queue.md")
 VIDEOS = os.path.join(os.path.dirname(HERE), "videos")
 
 
+def score_title(slug):
+    """Latest 'YouTube title: "... #shorts"' in projects/<slug>/score.md (re-renders append; last wins), or None."""
+    p = os.path.join(HERE, "projects", slug, "score.md")
+    if not os.path.exists(p):
+        return None
+    t = re.findall(r'YouTube title:?\s*"(.+?#shorts)"', open(p, encoding="utf-8").read())
+    return t[-1] if t else None
+
+
 def story(argv, dry, when):
     if len(argv) < 4:
         print(__doc__); return 2
@@ -118,6 +127,14 @@ def main(argv):
     if yt:
         lines.append(f"- {(now + dt.timedelta(minutes=2)).strftime('%Y-%m-%d %H:%M UTC')} | YouTube | UPLOAD | {title} | {yt} public cat 24")
     status = f"uploaded: {yt} ({now.strftime('%Y-%m-%d')} ~{(now + dt.timedelta(minutes=2)).strftime('%H:%M')} UTC, public, cat 24)" if yt else "queued"
+    if not yt:
+        # 2026-12-30 05:29 run: a queued row carries its YouTube title (latest one in the project's score.md),
+        # so the upload run after a daily-limit hit doesn't have to dig for it.
+        ytt = score_title(slug)
+        if ytt:
+            status += f' (title "{ytt}")'
+        else:
+            print("POSTLOG NOTE: no 'YouTube title: \"...#shorts\"' in the project's score.md; add it to the row by hand")
     row = f"| {nxt} | {title} (horror, Instagram {now.strftime('%Y-%m-%d %H:%M')} UTC, media {media}) | {path} | {status} |"
     print("\n".join(lines)); print(row)
     if dry:
