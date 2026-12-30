@@ -1686,3 +1686,11 @@ Account-level rows (followers_count, no caption) are skipped instead of printing
 `python3 -I engine/queuesync.py --due` now also prints `yt-limit: N row(s) held by the YouTube daily limit -> wait (reset ... UTC, X h)` or `RETRY NOW`,
 read from youtube_queue.md rows marked `queued: YouTube daily limit hit YYYY-MM-DD HH:MM UTC` (HELD/SHELVED rows ignored). Windsor's limit resets at
 midnight Pacific = 08:00 UTC, so runs before that skip the upload call instead of burning a request on a known error.
+
+## icepool `hole` + `grip` + `wface` + `tug` (2026-12-30 03:29 run, Marco Part 5)
+icepool "down" view gains: `hole` 0..1 (the ice broken open: jagged black-water hole from the crack, broken slabs tilted on its rim with
+a wet white edge, slow ripple rings, a sconce glint, cold steam), `wface` 0..1 (Dad's face rising just under the black water, drawn only
+inside an open hole), `grip` 0..1 (a wet grey arm reaches out of the hole's near rim, 0-60 % reach, then long fingers curl over my right
+toes, knuckles catch the sconce, drips run down the arm), `tug` 0..1 (my right foot jerks as both pull). Lesson from stills r1/r2: the
+grabbing hand first ended at the ankle (y 1500+) where my own arm is drawn on top, so it read as a grey pole; the hand now lands on the
+toes (y ~1330), above my arm. hookvariety: "in the water" / "under the ice" count as dont-away places.

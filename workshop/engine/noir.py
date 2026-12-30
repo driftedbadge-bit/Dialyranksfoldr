@@ -16576,6 +16576,54 @@ def _ip_face(img, P, t, cx, cy, sc, a):
     shapes(img, f, alpha=min(1.0, a) * (0.62 + 0.30 * pa), blur=7.0 + 10.0 * (1 - a))                       # seen through ice: soft
     glow(img, cx, cy, 260 * sc, (90, 120, 150), 0.10 * a)                                                     # cold ice haze over him
 
+def _ip_hole(img, P, t, ho):
+    """2026-12-30 03:29 (Marco Part 5): the ice broken open at my feet. A jagged hole of black water grows from the crack, broken
+    slabs tilted on its rim catching the sconce, slow ripple rings on the water, cold steam. ho 0..1 = how far it has opened."""
+    cx, cy = 450, 860; R = 60 + 300 * ho
+    rng = np.random.default_rng(311); n = 17; jag = rng.uniform(0.72, 1.18, n)
+    pts = [(cx + math.cos(2 * math.pi * k / n) * R * jag[k] * 1.15, cy + math.sin(2 * math.pi * k / n) * R * jag[k] * 0.78) for k in range(n)]
+    shapes(img, lambda d: d.polygon(pts, fill=(3, 5, 10, 255)), alpha=min(1.0, ho * 1.5), blur=2.0)               # black water
+    for k in range(3):                                                                                        # slow ripple rings
+        u = ((t * 0.45) + k / 3) % 1.0; rr = R * (0.2 + 0.7 * u)
+        add_layer(img, lambda d, rr=rr: d.ellipse((cx - rr * 1.1, cy - rr * 0.72, cx + rr * 1.1, cy + rr * 0.72), outline=(120, 150, 190), width=3), 0.16 * (1 - u) * ho, blur=3)
+    glow(img, cx - 90, cy - 40, R * 0.5, (255, 160, 90), 0.08 * ho, sy=0.4)                                    # sconce glint on the black water
+    def slabs(d):                                                                                             # broken ice slabs tilted up on the rim
+        for k in range(0, n, 2):
+            x, y = pts[k]; a = math.atan2(y - cy, x - cx)
+            w = 70 + 40 * jag[k]; tx, ty = -math.sin(a) * w * 0.5, math.cos(a) * w * 0.5
+            d.polygon([(x - tx, y - ty), (x + tx, y + ty), (x + tx + math.cos(a) * 46, y + ty + math.sin(a) * 30), (x - tx + math.cos(a) * 40, y - ty + math.sin(a) * 26)], fill=(150, 170, 196, 255))
+    shapes(img, slabs, alpha=min(1.0, ho * 1.4), blur=1.4)
+    add_layer(img, lambda d: [d.line((pts[k], pts[(k + 1) % n]), fill=(230, 240, 255), width=4) for k in range(n)], 0.5 * ho, blur=1.5)   # wet white rim
+    u = (t * 0.3) % 1.0; glow(img, cx + 40, cy - 80 - 160 * u, 120 + 100 * u, (190, 200, 220), 0.12 * ho * (1 - u))   # cold steam off the water
+
+def _ip_grip(img, t, gr, tg=0.0):
+    """A wet grey hand reaching up out of the hole's near rim and closing over the top of my right foot (bottom right). The arm
+    widens toward the camera (it's closer), knuckles catch the sconce, water drips off the wrist. gr 0..1: reach (0-0.6) then close."""
+    hx0, hy0 = 640, 1040; fx = 585 + tg; fy = 1330                                                       # out of the water -> over my right toes
+    reach = min(1.0, gr / 0.6); close = max(0.0, (gr - 0.6) / 0.4)
+    ex, ey = hx0 + (fx - hx0) * reach, hy0 + (fy - hy0) * reach
+    def arm(d):
+        mx, my = (hx0 + ex) / 2 + 46 * reach, (hy0 + ey) / 2                                                  # the forearm bows outward a little
+        pts = [(hx0, hy0), (mx, my), (ex, ey - 30)]
+        for g in range(2): d.line((pts[g], pts[g + 1]), fill=(96, 110, 118, 255), width=int(40 + 12 * g * reach))
+        d.ellipse((mx - 24, my - 24, mx + 24, my + 24), fill=(96, 110, 118, 255))
+        d.ellipse((ex - 22, ey - 56, ex + 22, ey - 10), fill=(90, 102, 110, 255))                               # bony wrist knob
+        d.ellipse((ex - 64, ey - 40, ex + 64, ey + 46), fill=(96, 110, 118, 255))                               # back of the hand
+        for q in range(4):                                                                                    # long fingers, curling over my foot
+            bx = ex - 54 + q * 36; by = ey + 30
+            L = 150 - 14 * abs(q - 1.5); pts = [(bx, by)]
+            for g in range(1, 5):
+                u = g / 4; ang = math.radians(90 - 70 * close * u)                                            # straight down -> curled toward the sole
+                px, py = pts[-1]; pts.append((px + math.cos(ang) * L / 4 * (1 if q > 1 else 0.9), py + math.sin(ang) * L / 4))
+            for g in range(4): d.line((pts[g], pts[g + 1]), fill=(96, 110, 118, 255), width=int(28 - 4 * g))
+            d.ellipse((pts[-1][0] - 9, pts[-1][1] - 9, pts[-1][0] + 9, pts[-1][1] + 9), fill=(70, 80, 88, 255))   # dark nail
+        d.line((ex - 70, ey, ex - 120, ey + 60), fill=(96, 110, 118, 255), width=30)                            # thumb round the inside
+    shapes(img, arm, alpha=min(1.0, gr * 2.2), blur=1.6)
+    add_layer(img, lambda d: [d.ellipse((ex - 50 + q * 36 - 8, ey + 22, ex - 50 + q * 36 + 8, ey + 36), fill=(255, 170, 100)) for q in range(4)], 0.35 * gr, blur=3)   # knuckles in the sconce light
+    add_layer(img, lambda d: d.line(((hx0 - 14, hy0), ((hx0 + ex) / 2 + 30 * reach, (hy0 + ey) / 2), (ex - 16, ey - 30)), fill=(220, 235, 255), width=6), 0.35 * gr, blur=3)   # wet sheen
+    for k in range(6):                                                                                        # drips running off the arm
+        u = ((t * 1.3) + k / 6) % 1.0; glow(img, hx0 + (ex - hx0) * (k / 6) + 40, hy0 + (ey - hy0) * (k / 6) + 30 * u, 5, (200, 220, 255), 0.45 * gr * (1 - u))
+
 def sc_icepool(P, t):
     tl = P.get("_tl"); tl = t if tl is None else tl
     if "v" not in _IP:
@@ -16603,11 +16651,19 @@ def sc_icepool(P, t):
                 d.line(pts, fill=(235, 240, 255), width=5)
                 for j in range(1, len(pts), 2): d.line((pts[j], (pts[j][0] + 50 * (1 if j % 4 == 1 else -1), pts[j][1] + 30)), fill=(210, 220, 240), width=3)
             add_layer(img, crk, 0.9, blur=1.2)
+        ho = eio_(P.get("hole", 0.0))
+        if ho > 0.01: _ip_hole(img, P, tl, ho)
+        tg = 18 * eio_(P.get("tug", 0.0)) * (0.5 + 0.5 * math.sin(tl * 5.0))                               # both of them pulling: my feet jerk
         def feet(d):                                                                                          # my bare toes at the bottom edge, snow on them
             for sx in (-1, 1):
-                fx = 450 + sx * 130; d.ellipse((fx - 90, 1420, fx + 90, 1700), fill=(176, 150, 130, 255))
+                fx = 450 + sx * 130 + (tg if sx > 0 else 0); d.ellipse((fx - 90, 1420, fx + 90, 1700), fill=(176, 150, 130, 255))
                 for q in range(5): d.ellipse((fx - 70 + q * 30, 1400 - 10 * math.sin(q), fx - 46 + q * 30, 1440), fill=(186, 158, 138, 255))
         shapes(img, feet, blur=3.0)
+        wf = eio_(P.get("wface", 0.0))
+        if wf > 0.01 and ho > 0.01:                                                                           # the real Dad rising in the hole, just under the black water
+            _ip_face(img, dict(eyes=1, palms=0), tl, 440 + 3 * math.sin(tl * 0.8), 800 + 5 * math.sin(tl * 0.6), 0.85, 0.85 * wf)
+        gr = eio_(P.get("grip", 0.0))
+        if gr > 0.01: _ip_grip(img, tl, gr, tg)
         particles(img, tl, "snow", 70, (0, -40, CW, CH), seed=104, col=(230, 236, 255), s=0.8)
     else:
         wk = eio_(P.get("walk", 1.0))

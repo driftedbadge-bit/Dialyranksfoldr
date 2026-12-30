@@ -3498,3 +3498,31 @@ CHAIRCOUNT = dict(
              p=dict(_SLP, cmouth=1, stare=1, meturn=1, lean=0.7, num=8), hold=0.4),
     ])
 STORIES.append(CHAIRCOUNT)   # added 2026-12-29 22:29 (skilift scene + story; stills r1); render after Feet Up posts (23:29) for the ~05:30 slot
+
+# ------------------------------------------------------------------ Marco Part 5 (2026-12-30 03:29 run): serial part 5 for the ~08:30 slot.
+# P4 vote SAY POLO / BREAK THE ICE was 0-0 at 7 h: default branch BREAK THE ICE (the active one; P4's crack already ran toward my toes).
+# Same frozen outdoor pool, new look: the ice broken open into black water (icepool `hole`), the real Dad's wet hand comes up and grabs
+# my ankle (`grip`) while the cold copy still holds my hand; both say the same line in the same voice; both pull (`tug`). New impossible
+# thing, no resolution, a simple binary (which hand). Serial is flattening (P3 128 / P4 141 v): this part is written to work as the
+# season cliffhanger if P5 also lands under the median. If SAY POLO wins by the render run, swap shot 2 text to MARCO5_ALT_POLO.
+_IP5 = dict(view="down", hand=1, crack=1)
+MARCO5_ALT_POLO = "I said Polo. The ice cracked right under my feet."
+MARCO5 = dict(
+    slug="91-marco", part=5, style="noir", title="Marco, Part 5", series="MARCO, PART 5", amb="ice", amb_map=True, end=3.0, pron={"stomped": "stˈɑmpt"},
+    choice=(("COLD HAND", "cold"), ("WET HAND", "wet")), ask_foot="THE WINNER DECIDES PART 6",
+    outro="Comment cold hand, or wet hand. Follow for Part 6.",
+    shots=[
+        dict(scene="icepool", hook="Don't pick wrong. Dad's in the water, but he's holding your hand.", card="WHICH ONE IS DAD?",
+             card_y=380, cam=[1.32, 1.40, 0.5, 0.55], p=dict(_IP5, hole=1, grip=1, tug=1, wface=1)),
+        dict(scene="icepool", text="I didn't say Polo.", cam=[1.15, 1.25, 0.3, 0.8], sfx=["cloth"], p=dict(view="wide", walk=1, hand=1, breath=1, face=0.5)),
+        dict(scene="icepool", text="I stomped till the ice broke.", cam=[1.25, 1.35, 0.5, 0.6], fx=["shake"], sfx=["ice_crack"],
+             p=dict(_IP5, face=1, eyes=1, palms=1, hole=[0.0, 0.7])),
+        dict(scene="icepool", text="Black water... and Dad's face was gone.", cam=[1.35, 1.45, 0.5, 0.5], p=dict(_IP5, hole=[0.7, 1.0])),
+        dict(scene="icepool", text="A wet hand grabbed my ankle.", cam=[1.5, 1.65, 0.6, 0.72], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(_IP5, hole=1, grip=[0.0, 1.0])),
+        dict(scene="icepool", say="Let go of him!", voice="dad", cam=[1.3, 1.4, 0.5, 0.5], p=dict(_IP5, hole=1, grip=1, wface=[0.0, 1.0])),
+        dict(scene="icepool", text="The cold one said it... same voice.", cam=[1.8, 1.9, 0.25, 0.78], sfx=["cloth"], p=dict(_IP5, hole=1, grip=1, wface=1)),
+        dict(scene="icepool", text="Now they're both pulling.", cam=[1.2, 1.3, 0.5, 0.62], p=dict(_IP5, hole=1, grip=1, wface=1, tug=[0.0, 1.0])),
+        dict(scene="icepool", text="Cold hand... or wet hand?", cam=[1.32, 1.38, 0.5, 0.55], fx=["red"], p=dict(_IP5, hole=1, grip=1, tug=1, wface=1), hold=0.4),
+    ])
+STORIES.append(MARCO5)   # added 2026-12-30 03:29 (icepool hole + grip; stills r1); render after Chair Count posts (05:29+) for the ~08:30 slot
