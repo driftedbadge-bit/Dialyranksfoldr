@@ -430,3 +430,4 @@
 - 2026-12-30 12:40 UTC scan (web: NYE horror story shorts POV; faceless animated horror channels Dec 2026): evergreen only (bloody-disgusting viral shorts, shortoftheweek horror auteur, shortsfast/clippie "dark cartoon" faceless guides = our format already). No accelerating premise. Kept the proven hold shape; new ritual = rock, paper, scissors at red lights (Rock Paper #107).
 
 - 2026-12-30 13:40 UTC scan (web: viral horror story reels NYE POV): evergreen only (bloody-disgusting viral shorts, virlo horror storytelling, dailydot mimic). One format note: a public breakdown of a "Pick a Door" POV survival-horror Reel (~60 s, choose-your-path) -> fits as a STORY format (we already end on a binary vote); candidate for a choose-your-path P1 after NYE, score: outlier n/a, creators many, fit 3/5, safety OK. No accelerating premise.
+- 2026-12-30 15:45 UTC scan: NYE horror shorts POV + nosleep family-tradition searches = evergreen only; nothing accelerating.

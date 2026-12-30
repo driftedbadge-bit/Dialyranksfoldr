@@ -344,3 +344,6 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 
 ### 2026-12-30 12:45 UTC re-plan
 1. Goodnight Ice P1 (#106, rendered): 14:29. 2. Rock Paper P1 (#107, BUILT: redlight scene, hook 78.1 dont-away, vote ROCK / PAPER): render at the 14:29 run after Goodnight Ice posts -> 17:29. 3. 20:29: fresh P1 or a Part 2 if anything clears 2x (bar ~279 v) / votes arrive. First Foot P1 (#79, rendered): Dec 31 ~02:29 UTC. Jan 1: grapes ritual story. Watch Thumbs Up (31 v / 6.1 s at 1 h, cache): if it stays bottom-3, the outdoor-vehicle-towing variant of the shape is the weak one.
+
+### 2026-12-30 15:45 UTC re-plan
+1. Rock Paper P1 (#107, rendered): 17:29. 2. Marco P6 (#91 p6, BUILT: icehall scene + hotelhall amb, hook 93.8, vote SHUSH DAD / SAY MARCO; branch WET HAND): render at 17:29 after Rock Paper posts -> 20:29. 3. 23:29: a fresh P1 (parent visible + busy, copy seen; new place) built at 18:29-19:29. First Foot P1 (#79, rendered): Dec 31 ~02:29 UTC. Jan 1: grapes ritual story.

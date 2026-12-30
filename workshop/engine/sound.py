@@ -728,6 +728,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if cr is not None: addo(_bq(_pitch(cr, -4)[:int(0.6 * SR)], "bandpass", [180, 1400]), t0 + 0.75, 0.03)
                 k += 1
             o[:] = _bq(o, "lowpass", 2600)
+        elif kind == "hotelhall":  # (2026-12-30 15:29, Marco Part 6) a hotel's second-floor hall at night (scene `icehall`): the ice
+            # machine's compressor at the end of the hall (a 50 Hz + 100/150/200 Hz harmonic hum, so phones play it, swelling slowly as if
+            # cycling), building air handling (< 160 Hz body + a soft 250-700 Hz duct breath), Dad's bare feet on carpet every ~0.62 s
+            # (recorded CC0 carpet footsteps, low-passed, quiet: we're being carried) and a far ice drop now and then. Low-passed 3 kHz.
+            cyc = 0.75 + 0.25 * np.sin(2 * np.pi * 0.06 * t)
+            o += sum(np.sin(2 * np.pi * f * t) * g for f, g in ((50, 0.5), (100, 0.6), (150, 0.35), (200, 0.2))) * cyc * 0.016
+            o += _bq(rng.standard_normal(n), "lowpass", 160) * 0.07 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.012
+            k = 0.4
+            while k < total - 0.5:
+                st = _cc0("kenney_impactsounds/footstep_carpet_*.ogg", rng)
+                if st is not None: addo(_bq(_pitch(st, -3), "lowpass", 1800), k, 0.05)
+                k += 0.62 * (0.94 + 0.12 * rng.random())
+            for c0 in np.arange(5.0, total - 1, 9.0):
+                for c in range(int(rng.integers(3, 6))):
+                    g_ = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                    if g_ is not None: addo(_bq(_pitch(g_, 7)[:int(0.25 * SR)], "bandpass", [500, 3000]), c0 + c * 0.07 + rng.uniform(0, 0.05), 0.012)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "elevator":  # (2026-12-26 06:29, Reel 81 Thirteen) inside a moving apartment elevator: motor/cable hum (60 Hz + 120 Hz
             # harmonics, slow wobble), the car's low rumble (< 140 Hz noise), a faint fluorescent buzz (band 180-500 Hz, NOT the 8-12 kHz
             # ballast whine: that reads as hiss on phones), cable whir band 300-900 Hz, and a CC0 creak of the car on its rails now and then.
@@ -850,6 +867,14 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                    "thud_wood": "kenney_impactsounds/impactWood_heavy_*.ogg"}[name]
             a = _cc0(pat, rng)
             if a is not None: add(_pitch(a, -2 if name.startswith("door") else 0), at, 0.4)
+        elif name == "icedrop" and _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng) is not None:
+            # 2026-12-30 Marco Part 6: the ice machine dumps a batch: a dull plastic thunk of the tray (CC0 plank impact pitched down)
+            # then a quick cascade of small light-glass impacts pitched UP (ice cubes) settling over ~0.5 s, band-limited 400-4,000 Hz.
+            pl = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+            if pl is not None: add(_bq(_pitch(pl, -5), "lowpass", 1200), at, 0.30)
+            for c in range(9):
+                g_ = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                add(_bq(_pitch(g_, 6 + rng.integers(0, 4))[:int(0.3 * SR)], "bandpass", [400, 4000]), at + 0.05 + 0.5 * (c / 9) ** 1.6 + rng.uniform(0, 0.03), 0.22 * (1 - 0.06 * c))
         elif name == "creak" and _cc0("kenney_rpgaudio/creak*.ogg", rng) is not None:
             a = _cc0("kenney_rpgaudio/creak*.ogg", rng)
             add(_pitch(a, -4), at, 0.45)                       # recorded wood creak, pitched down + slowed: bigger, older house

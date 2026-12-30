@@ -3642,3 +3642,32 @@ ROCKPAPER = dict(
         dict(scene="redlight", text="Rock... or paper?", cam=[1.30, 1.34, 0.36, 0.42], fx=["red"], p=dict(_RPXP, long=0.9), hold=0.4),
     ])
 STORIES.append(ROCKPAPER)   # added 2026-12-30 12:29 (redlight scene + story; stills r1); render after Goodnight Ice posts (14:29+) for the ~17:30 slot
+
+
+# ------------------------------------------------------------------ Marco Part 6 (2026-12-30 15:29 run): serial part for the ~20:30 slot.
+# Branch: WET HAND (P5 vote WET HAND 1 / COLD HAND 0, lolo_213414). Serial rule (plan.md 12-28): one serial part ~every 12 h; P4 147 /
+# P5 ~145 v are above the ~140 median, so the serial continues. New place in the lodge (2nd-floor hall, scene `icehall` + amb
+# `hotelhall`), new impossible thing: the cold copy lets go and sinks, the REAL Dad carries me inside, warm and real; then the copy
+# peeks out from behind the ice machine and whispers Marco in MY voice, and Dad answers Polo out of habit. Copy SEEN (hold steer).
+# No resolution; vote SHUSH DAD / SAY MARCO. If COLD HAND wins before the render, swap shot 1 text to MARCO6_ALT_COLD.
+_IP6 = dict(view="down", hole=1, grip=1, wface=1)
+_IH6 = dict(fingers=1, peek=0.8, long=0.5, walk=0.6)
+MARCO6_ALT_COLD = "I let go of the wet hand. It sank."
+MARCO6 = dict(
+    slug="91-marco", part=6, style="noir", title="Marco, Part 6", series="MARCO, PART 6", amb="hotelhall", amb_map=True, end=3.0,
+    choice=(("SHUSH DAD", "shush"), ("SAY MARCO", "marco")), ask_foot="THE WINNER DECIDES PART 7",
+    outro="Comment shush Dad, or say Marco. Follow for Part 7.",
+    shots=[
+        dict(scene="icehall", hook="Don't say Marco. Dad's carrying you, but something behind you just did.", card="DAD'S CARRYING ME. WHO SAID MARCO?",
+             card_y=300, cam=[1.38, 1.46, 0.53, 0.47], p=dict(_IH6, mouth=0.6)),
+        dict(scene="icepool", text="I grabbed the wet hand.", cam=[1.25, 1.35, 0.6, 0.66], sfx=["cloth"], p=dict(_IP6, hand=1, tug=1)),
+        dict(scene="icepool", text="The cold one let go... and sank.", cam=[1.3, 1.4, 0.4, 0.6], sfx=["bubbles"], p=dict(_IP6, hand=[1.0, 0.0])),
+        dict(scene="icehall", text="The real Dad carried me inside.", cam=[1.05, 1.15, 0.5, 0.55], sfx=["cloth"], p=dict(warm=1, walk=1)),
+        dict(scene="icehall", text="The hall lights clicked off.", cam=[1.1, 1.2, 0.5, 0.5], sfx=["click", "icedrop"], p=dict(lights=[1.0, 0.0], drop=[0.0, 1.0], walk=0.6)),
+        dict(scene="icehall", text="Then... grey fingers curled around the ice machine.", cam=[1.15, 1.3, 0.55, 0.42], flash=True, fx=["shake"], sfx=["sting"],
+             p=dict(view="close", fingers=[0.0, 1.0], long=[0.0, 0.5])),
+        dict(scene="icehall", text="It whispered Marco... in my voice.", cam=[1.1, 1.2, 0.6, 0.38], p=dict(view="close", fingers=1, long=0.5, peek=[0.0, 1.0], mouth=1)),
+        dict(scene="icehall", say="Polo.", voice="dad", cam=[1.05, 1.15, 0.5, 0.5], p=dict(view="dad", dadturn=[0.0, 1.0], walk=0.3)),
+        dict(scene="icehall", text="Shush Dad... or say Marco back?", cam=[1.38, 1.42, 0.53, 0.47], fx=["red"], p=dict(_IH6, mouth=0.4), hold=0.4),
+    ])
+STORIES.append(MARCO6)   # added 2026-12-30 15:29 (icehall scene + hotelhall amb + icedrop sfx; stills r1); render after Rock Paper posts (17:29+) for ~20:30

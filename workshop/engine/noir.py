@@ -17944,3 +17944,176 @@ def sc_redlight(P, t):
     return img
 
 SCENES["redlight"] = sc_redlight
+
+# ------------------------------------------------------------------ icehall (2026-12-30 15:29 run, Marco Part 6)
+# POV riding on Dad's shoulder, wrapped in a towel, looking BACK down the second-floor hall of Pine Ridge Lodge toward the pool
+# doors we came through. ONE motivated source: the ice machine in its alcove on the left wall (a cold white-blue panel light that
+# spills across the carpet and the far wall); the wall sconces are off for the night (warm=1 = memory grade, sconces on). DEPTH:
+# Dad's wet head + shoulder and my towel FG (bottom), the alcove + doors MG, the porthole pool doors + green EXIT BG, haze.
+# MOTION: Dad's walking bob, drips off his hair, the panel flicker, grey fingers curling round the alcove edge on an ease,
+# a grey face sliding out above them. EFFECTS: dust in the machine light, drips, faint chlorine haze.
+# Params: warm 0..1 (sconces on, warmer grade), lights 0..1 (sconces; default = warm), walk 0..1 (bob amount), drop 0..1 (ice
+# panel flare = ice dropping), fingers 0..1 (grey fingers curl round the alcove's near edge), long 0..1 (fingers lengthen),
+# peek 0..1 (a grey face slides out above them, one pale eye), mouth 0..1 (its mouth opens: whispering), dadturn 0..1 (Dad turns
+# his head toward the hall: cheek, eye, open mouth = he answers), view "wide" | "close" (the alcove edge) | "dad" (Dad's head).
+IH_FAR = (230, 430, 670, 930)                # far end wall box x0, y0, x1, y1 (short hall: the ice-machine alcove at its end)
+IH_MAC = (370, 560, 530, 920)                # ice machine front (frontal, in the end-wall alcove) x0, y0, x1, y1
+IH_DAD = (690, 1430)                          # Dad's head centre (FG, bottom right)
+_IH = {}
+
+def _ih_l(f, h):
+    """Point on the LEFT wall at depth f (0 near .. 1 far end) and height h (0 floor .. 1 ceiling)."""
+    x0, y0, x1, y1 = IH_FAR; yf = CH + (y1 - CH) * f; yc = y0 * f
+    return (x0 * f, yf + (yc - yf) * h)
+
+def _ih_r(f, h):
+    x0, y0, x1, y1 = IH_FAR; yf = CH + (y1 - CH) * f; yc = y0 * f
+    return (CW + (x1 - CW) * f, yf + (yc - yf) * h)
+
+def _ih_static():
+    if "o" in _IH: return _IH
+    x0, y0, x1, y1 = IH_FAR
+    o = canvas((10, 10, 14), (22, 14, 16))
+    def hall(d):
+        d.polygon([(0, 0), (CW, 0), (x1, y0), (x0, y0)], fill=(20, 20, 24, 255))                                 # ceiling
+        d.polygon([(0, 0), (x0, y0), (x0, y1), (0, CH)], fill=(46, 42, 40, 255))                                  # left wall (beige in the dark)
+        d.polygon([(CW, 0), (x1, y0), (x1, y1), (CW, CH)], fill=(40, 37, 36, 255))                                # right wall
+        d.polygon([(0, CH), (x0, y1), (x1, y1), (CW, CH)], fill=(52, 18, 22, 255))                                # maroon carpet
+        for k in range(-6, 13):                                                                                   # carpet diamonds: converging lines
+            bx = k * 110; d.line((bx, CH, x0 + (x1 - x0) * (k + 6) / 18, y1), fill=(70, 28, 30, 255), width=3)
+        for f in (0.12, 0.25, 0.38, 0.5, 0.6, 0.69, 0.77, 0.84, 0.9, 0.95):
+            d.line((_ih_l(f, 0), _ih_r(f, 0)), fill=(66, 26, 28, 255), width=max(1, int(5 * (1 - f))))
+        for wall in (_ih_l, _ih_r):                                                                               # chair rail + baseboard
+            d.line((wall(0, 0.36), wall(1, 0.36)), fill=(60, 54, 50, 255), width=6)
+            d.polygon([wall(0, 0), wall(1, 0), wall(1, 0.05), wall(0, 0.05)], fill=(30, 26, 26, 255))
+        doors = ((_ih_l, (0.06, 0.18)), (_ih_l, (0.52, 0.60)), (_ih_l, (0.74, 0.79)), (_ih_r, (0.10, 0.24)), (_ih_r, (0.42, 0.52)), (_ih_r, (0.68, 0.74)))
+        for wall, (fa, fb) in doors:
+            d.polygon([wall(fa, 0), wall(fb, 0), wall(fb, 0.78), wall(fa, 0.78)], fill=(42, 26, 18, 255))         # dark wood doors
+            px, py = wall(fa + (fb - fa) * 0.5, 0.66); s = 1 - 0.8 * fa
+            d.rectangle((px - 10 * s, py - 6 * s, px + 10 * s, py + 6 * s), fill=(120, 100, 60, 255))           # brass room number
+            hx, hy = wall(fb - (fb - fa) * 0.12, 0.38); d.ellipse((hx - 6 * s, hy - 4 * s, hx + 6 * s, hy + 4 * s), fill=(110, 92, 56, 255))
+        d.rectangle((x0 + 100, y0 + 70, x1 - 100, y1), fill=(8, 8, 12, 255))                                     # end-wall alcove (deep shadow)
+        mx0, my0, mx1, my1 = IH_MAC
+        d.rectangle((mx0, my0, mx1, my1), fill=(74, 80, 86, 255))                                                 # ice machine: steel body
+        d.rectangle((mx0 + 12, my0 + 60, mx1 - 12, my0 + 200), fill=(52, 56, 62, 255))                            # upper panel
+        d.rectangle((mx0 + 12, my0 + 220, mx1 - 12, my1 - 30), fill=(38, 42, 48, 255))                            # bin door
+        d.line((mx0 + 40, my0 + 236, mx1 - 40, my0 + 236), fill=(130, 136, 140, 255), width=7)                    # bin handle
+        for k in range(6): d.line((mx0 + 24, my0 + 80 + k * 18, mx1 - 24, my0 + 80 + k * 18), fill=(40, 44, 50, 255), width=3)   # vent slots
+        d.rectangle(((x0 + x1) // 2 - 34, y0 + 20, (x0 + x1) // 2 + 34, y0 + 46), fill=(20, 90, 40, 255))        # EXIT sign over the alcove
+        d.rectangle((x0 + 100, y0 + 120, x0 + 116, y1), fill=(30, 28, 28, 255))                                   # alcove side shadows
+        d.rectangle((x1 - 116, y0 + 120, x1 - 100, y1), fill=(30, 28, 28, 255))
+        for wall in (_ih_l, _ih_r):                                                                               # sconces (off)
+            for f in (0.2, 0.47, 0.66):
+                sx, sy = wall(f, 0.6); s = 1 - 0.8 * f
+                d.ellipse((sx - 16 * s, sy - 22 * s, sx + 16 * s, sy + 22 * s), fill=(70, 62, 50, 255))
+    shapes(o, hall, blur=1.0)
+    rng = np.random.default_rng(116)
+    nap = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.2) * 0.025               # carpet nap + wall texture
+    o += nap[..., None] * np.array([1.0, 0.7, 0.7], np.float32)
+    prints = []                                                                                                   # Dad's wet footprints from the pool doors
+    for k in range(9):
+        f = 0.95 - k * 0.1; side = 1 if k % 2 else -1
+        if f < 0.12: break
+        lx, ly = _ih_l(f, 0); rx, _ = _ih_r(f, 0); cx = (lx + rx) / 2 + side * 26 * (1 - f); s = 1.2 * (1 - f) + 0.15
+        prints.append((cx, ly, s))
+    def fp(d):
+        for cx, cy, s in prints: d.ellipse((cx - 18 * s, cy - 9 * s, cx + 18 * s, cy + 9 * s), fill=(30, 8, 12, 255))
+    shapes(o, fp, alpha=0.8, blur=1.5)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _IH.update(o=o, prints=prints, v=np.clip(1.3 - (((xx - 450) / 700) ** 2 + ((yy - 800) / 1050) ** 2), 0.2, 1)[..., None])
+    return _IH
+
+def _ih_thing(img, P, t):
+    fg = eio_(P.get("fingers", 0.0)); pk = eio_(P.get("peek", 0.0)); ln = 0.85 + 0.6 * eio_(P.get("long", 0.0)); mo = P.get("mouth", 0.0)
+    if fg < 0.01 and pk < 0.01: return
+    ex, ey = IH_MAC[2] + 4, IH_MAC[1] + 150       # the machine's right edge (it hides behind the machine), chest height
+    col = (132, 138, 140, 255); sh = (96, 100, 104, 255)
+    def body(d):
+        if pk > 0.01:                               # grey face sliding out from behind the edge, above the fingers
+            hx = ex - 60 + 70 * pk; hy = ey - 120
+            d.ellipse((hx - 50, hy - 70, hx + 50, hy + 70), fill=col)
+            d.chord((hx - 52, hy - 74, hx + 52, hy - 4), 180, 360, fill=(38, 40, 44, 255))                       # wet hair plastered flat
+            for k in range(4): d.line((hx - 44 + k * 26, hy - 40, hx - 48 + k * 26, hy - 18 - 8 * (k % 2)), fill=(38, 40, 44, 255), width=6)
+            d.ellipse((hx - 2, hy - 8, hx + 28, hy + 14), fill=(16, 16, 18, 255))                               # eye socket
+            mh = 6 + 26 * eio_(mo) * (0.7 + 0.3 * math.sin(t * 9))
+            d.ellipse((hx - 4, hy + 32, hx + 28, hy + 32 + mh), fill=(18, 14, 16, 255))                           # whispering mouth
+            d.rectangle((0, 0, ex - 2, CH), fill=(0, 0, 0, 0))                                                   # the machine hides its near half
+        if fg > 0.01:
+            d.ellipse((ex - 6, ey - 44, ex + 44, ey + 96), fill=sh)                                               # the hand's back at the edge
+            for k in range(4):                      # four long fingers wrapping the edge, reaching into the hall
+                by = ey - 30 + k * 30; L = (60 + 18 * (k in (1, 2))) * ln * fg
+                pts = [(ex + 6, by)]; a = math.pi + 0.15 - 0.1 * k + 0.05 * math.sin(t * 1.3 + k)
+                for j, bb in enumerate((0.4, 0.33, 0.27)):
+                    a -= 0.35 * fg; px, py = pts[-1]; pts.append((px + math.cos(a) * L * bb * 1.6, py + math.sin(a) * L * bb * 0.9))
+                d.line(pts, fill=col, width=17 - k, joint="curve")
+                for (px, py) in pts[1:-1]: d.ellipse((px - 9, py - 7, px + 9, py + 7), fill=sh)
+                tx, ty = pts[-1]; d.ellipse((tx - 7, ty - 6, tx + 7, ty + 7), fill=(64, 60, 58, 255))
+    shapes(img, body, blur=1.1)
+    if pk > 0.01:
+        hx = ex - 60 + 70 * pk; hy = ey - 120
+        glow(img, hx + 13, hy + 3, 6, (220, 240, 255), 1.4 * pk)                                                     # the pale eye catches the panel
+        add_layer(img, lambda d: d.arc((hx - 50, hy - 70, hx + 50, hy + 70), 280, 80, fill=(170, 210, 255)), 0.6 * pk, blur=3)
+
+def _ih_dad(img, P, t, warm):
+    turn = eio_(P.get("dadturn", 0.0)); x, y = IH_DAD
+    def fg(d):
+        d.chord((-200, 1380, CW + 200, 2100), 180, 360, fill=(20, 26, 40, 255))                                   # his wet navy T-shirt shoulder
+        d.polygon([(0, 1440), (380, 1380), (430, CH), (0, CH)], fill=(170, 172, 176, 255))                       # my white towel over his shoulder
+        for k in range(5): d.line((40 + k * 70, 1450 - k * 10, 80 + k * 76, CH), fill=(130, 132, 138, 255), width=6)   # towel folds
+        d.ellipse((x - 150, y - 170, x + 150, y + 150), fill=(34, 24, 20, 255))                                  # back of his wet head
+        for k in range(9): d.line((x - 120 + k * 30, y - 160 + 6 * (k % 2), x - 130 + k * 32, y - 20), fill=(20, 14, 12, 255), width=6)   # wet hair clumps
+        d.ellipse((x - 168, y - 40, x - 130, y + 30), fill=(150, 112, 96, 255))                                  # ear toward the hall
+        if turn > 0.01:                                                                                           # cheek, eye and open mouth come round
+            cx = x - 110 * turn
+            d.ellipse((cx - 80, y - 90, cx + 110, y + 130), fill=(150, 112, 96, 255))
+            d.chord((cx - 84, y - 120, cx + 150, y + 10), 200, 360, fill=(34, 24, 20, 255))                      # wet hair over the brow
+            d.ellipse((cx - 40, y - 30, cx - 22, y - 16), fill=(24, 16, 14, 255))                                # eye
+            d.line((cx - 60, y - 48, cx - 18, y - 44), fill=(40, 28, 22, 255), width=7)                         # brow
+            d.ellipse((cx - 58, y + 56, cx - 26, y + 56 + 28 * turn), fill=(40, 20, 18, 255))                    # mouth: "Polo"
+            d.line((cx - 76, y + 10, cx - 64, y + 34), fill=(200, 210, 230, 255), width=3)                       # red goggle mark (lit)
+        d.polygon([(250, 1500), (330, 1470), (360, 1530), (280, 1560)], fill=(170, 124, 104, 255))               # my hand gripping his shoulder
+    shapes(img, fg, blur=1.3)
+    add_layer(img, lambda d: d.arc((x - 150, y - 170, x + 150, y + 150), 200, 300, fill=(170, 210, 255)), 0.55, blur=4)   # machine light rims his head
+    if warm > 0.01: add_layer(img, lambda d: d.arc((x - 150, y - 170, x + 150, y + 150), 230, 330, fill=(255, 180, 100)), 0.45 * warm, blur=6)
+    tl = P.get("_tl", t)
+    for k in range(4):                                                                                            # drips off his hair
+        u = ((tl * 0.9) + k / 4) % 1.0; dx = x - 120 + k * 70
+        glow(img, dx, y + 120 + 240 * u, 4, (200, 220, 255), 0.6 * (1 - u))
+
+def sc_icehall(P, t):
+    C = _ih_static(); tl = P.get("_tl", t)
+    warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", warm); drop = P.get("drop", 0.0)
+    o = C["o"].copy()
+    mx0, my0, mx1, my1 = IH_MAC; mx, my = (mx0 + mx1) / 2, my0 + 120
+    fl = 0.92 + 0.08 * math.sin(tl * 13) * math.sin(tl * 3.1) + 0.5 * drop * (0.5 + 0.5 * math.sin(tl * 40))
+    add_layer(o, lambda d: d.rectangle((mx0 + 22, my0 + 18, mx1 - 22, my0 + 44), fill=(200, 230, 255)), 1.2 * fl, blur=2)   # the panel strip
+    glow(o, mx, my0 + 30, 120, (150, 200, 255), 0.55 * fl, sy=1.2)                                              # machine light in the alcove
+    glow(o, mx, my1 + 60, 260, (120, 170, 235), 0.30 * fl, sy=0.4)                                              # spill down the carpet
+    for wall, gx in ((_ih_l, 160), (_ih_r, 740)): glow(o, gx, 820, 200, (110, 160, 230), 0.07 * fl)            # bounce on the walls
+    for cx, cy, s in C["prints"]: glow(o, cx + 8 * s, cy - 2, 5 * s + 2, (170, 210, 255), 0.25 * fl * min(1.0, s))   # wet prints catch it
+    glow(o, (IH_FAR[0] + IH_FAR[2]) / 2, IH_FAR[1] + 33, 40, (40, 255, 110), 0.30)                            # EXIT
+    if lights > 0.01:
+        for wall in (_ih_l, _ih_r):
+            for f in (0.2, 0.47, 0.66):
+                sx, sy = wall(f, 0.6); s = 1 - 0.8 * f
+                glow(o, sx, sy, 22 * s, (255, 190, 120), 1.2 * lights); glow(o, sx, sy - 20 * s, 170 * s, (255, 170, 100), 0.28 * lights, sy=1.4)
+        o[..., 0] *= 1 + 0.06 * warm
+    _ih_thing(o, P, t)
+    particles(o, t, "dust", 40, (int(mx0 - 60), int(my0 - 40), int(mx1 + 60), int(my1 + 80)), seed=116, col=(190, 220, 255), s=0.4)
+    fog(o, t, 0.035, col=(110, 140, 190), speed=6)
+    bob = P.get("walk", 0.6) * 7 * math.sin(tl * 5.2)                                                         # Dad's walking bob
+    if abs(bob) >= 1:
+        M = np.float32([[1, 0, 0], [0, 1, bob]]); o = cv2.warpAffine(o, M, (CW, CH), borderMode=cv2.BORDER_REPLICATE)
+    _ih_dad(o, P, t, warm)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "dad"):
+        cx, cy, z = ((IH_MAC[0] + IH_MAC[2]) / 2 + 30, IH_MAC[1] + 140, 2.0) if view == "close" else (IH_DAD[0] - 120, IH_DAD[1] - 40, 1.8)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["icehall"] = sc_icehall

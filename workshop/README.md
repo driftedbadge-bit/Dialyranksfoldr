@@ -1742,3 +1742,9 @@ Shot 5's profile read as a bird (long orange triangle beak on a round head). `_r
 
 ## 2026-12-30 14:29 run.py soft-word lint
 When the length LINT fires (est > LEN_MAX, 33 s), run.py now also prints "soft words to trim first" (still/just/really/actually/so/very/right/even/all/only/suddenly/"tonight,") with their shot numbers, so a trim starts with words that carry no story before touching plot lines. Body lines only (hook and vote line excluded).
+
+## icehall scene + hotelhall amb + icedrop sfx (2026-12-30 15:29 run, Marco Part 6)
+`icehall`: POV on Dad's shoulder looking back down a hotel hall. The ice machine sits FRONTAL in an end-wall alcove (IH_MAC) because a
+side-wall alcove is a 40 px strip at phone size: anything the hook must show belongs on a surface facing the camera. The copy's face is
+drawn then masked left of the machine edge (PIL fill (0,0,0,0) on the RGBA layer) so it reads as peeking from BEHIND. Params: warm,
+lights, walk, drop, fingers, long, peek, mouth, dadturn, view wide/close/dad. Amb `hotelhall` and sfx `icedrop` use the Kenney CC0 packs.
