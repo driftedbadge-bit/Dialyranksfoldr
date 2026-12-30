@@ -18405,8 +18405,11 @@ def _sv_mine(img, P, t, gar):
         d.line((mx - 10, my - 40, 60, CH + 40), fill=(170, 170, 176, 255), width=22)                                    # handle down to me
         d.polygon([(mx - 120, my - 70), (mx + 110, my - 76), (mx + 128, my + 60), (mx - 136, my + 66)], fill=(40, 96, 176, 255))   # blue blade
         d.polygon([(mx - 136, my + 66), (mx + 128, my + 60), (mx + 122, my + 76), (mx - 130, my + 82)], fill=(24, 60, 120, 255))
-        for (ex, ey, er) in ((-60, -6, 52), (-4, -22, 60), (52, -2, 46), (10, 14, 54)):                                 # lumpy heap of snow in the blade (r2: one oval read as an egg)
-            d.ellipse((mx + ex - er, my + ey - er * 0.55, mx + ex + er, my + ey + er * 0.55), fill=(168 + (ex > 0) * 18, 172 + (ex > 0) * 18, 192 + (ex > 0) * 14, 255))   # r3: greyer, shaded: pure white read as a cloud
+        # r4 (22:29 run): a LOW lumpy mound polygon hugging the blade, top-lit, shaded underside; r3's stacked ellipses read as a cartoon cloud
+        top = [(mx - 118 + 236 * i / 36, my + 40 - (46 + 5 * math.sin(i * 0.45) + 2 * math.sin(i * 0.9)) * math.sin(math.pi * i / 36) ** 0.5) for i in range(37)]   # smooth rounded lumps (12 sharp points read as a mountain range)
+        d.polygon(top + [(mx + 116, my + 50), (mx - 120, my + 54)], fill=(150, 154, 170, 255))
+        d.line(top[4:33], fill=(184, 188, 204, 255), width=7)      # thin lit rim on the mound top      # lit upper crust
+        d.line((mx - 120, my + 50, mx + 116, my + 46), fill=(112, 116, 132, 255), width=8)                   # packed snow edge on the blade lip
         for (hx, hy) in ((mx - 40, my + 90), (150, 1560)):                                                             # red mittens
             d.ellipse((hx - 40, hy - 32, hx + 40, hy + 36), fill=(170, 30, 36, 255))
     shapes(img, mine, blur=1.0)
@@ -18423,21 +18426,32 @@ def _sv_grey(d, P, t):
     sc = P.get("scrape", 0.0) * 14 * math.sin(tl * 2.2)                                # scrapes in time with mine
     off = (1 - g) * 520
     bx = SV_GREY[0] + off + pull - 92 * hit + sett + sc; by = SV_GREY[1] + 6 * math.sin(t * 2.2)
-    col = (140, 144, 146, 255); arm = (112, 116, 120, 255); sh = (92, 96, 100, 255)
+    col = (104, 108, 112, 255); arm = (90, 94, 98, 255); sh = (70, 74, 78, 255)   # r3: darker; the r2 greys glowed bone-white on the snow
     hx0, hy0 = bx + 30, by - 40; hx1, hy1 = CW + 160, by - 470          # r2: flatter handle so both hands sit inside a 1.3x hook frame                         # its handle: old wooden handle, up and off right
     d.line((hx0, hy0, hx1, hy1), fill=(70, 56, 44, 255), width=20)
     d.polygon([(bx - 100, by - 60), (bx + 96, by - 66), (bx + 112, by + 56), (bx - 108, by + 62)], fill=(54, 58, 64, 255))     # black metal blade
     d.polygon([(bx - 108, by + 62), (bx + 112, by + 56), (bx + 108, by + 70), (bx - 104, by + 76)], fill=(150, 154, 160, 255)) # worn steel edge
+    # r3 (22:29 run): fingers WRAP the handle (short, thick, tapered, curling across it along the handle's normal) on a solid
+    # back-of-hand with an underside shade. r2's long thin splayed fingers + dot nails read as white skeleton claws in every still.
+    ux, uy = hx1 - hx0, hy1 - hy0; ul = math.hypot(ux, uy) or 1; ux, uy = ux / ul, uy / ul      # along the handle (up-right)
+    nx, ny = uy, -ux                                                                             # handle normal (points up-left = over the top)
     for (u, w0) in ((0.20, 44), (0.46, 40)):                                           # two grey hands gripping the handle
         px = hx0 + (hx1 - hx0) * u; py = hy0 + (hy1 - hy0) * u
-        _taper_limb(d, [(CW + 140 + off, py - 260 + 120 * u), (px + 140, py - 120), (px + 18, py - 10)], w0, 18, arm, sh, side=-1)
-        d.polygon([(px - 34, py - 24), (px + 20, py - 34), (px + 34, py + 8), (px - 22, py + 26)], fill=col)          # back of hand
+        _taper_limb(d, [(CW + 140 + off, py - 260 + 120 * u), (px + 140, py - 120), (px + 30, py - 30)], w0, 22, arm, sh, side=-1)
+        bx0, by0 = px + nx * 26, py + ny * 26                                          # knuckle line sits above the handle
+        d.polygon([(bx0 + ux * 46, by0 + uy * 46), (bx0 - ux * 40, by0 - uy * 40), (px - ux * 44 - nx * 6, py - uy * 44 - ny * 6),
+                   (px + ux * 50 - nx * 6, py + uy * 50 - ny * 6)], fill=col)          # back of the hand, over the grip
+        d.polygon([(px - ux * 44 - nx * 6, py - uy * 44 - ny * 6), (px + ux * 50 - nx * 6, py + uy * 50 - ny * 6),
+                   (px + ux * 40 + nx * 8, py + uy * 40 + ny * 8), (px - ux * 34 + nx * 8, py - uy * 34 + ny * 8)], fill=sh)
         for k in range(4):
-            L = (1.0 + 0.16 * (k in (1, 2))) * ln
-            fx0 = px - 24 + k * 15; fy0 = py - 26 + k * 12
-            _taper_limb(d, [(fx0, fy0), (fx0 - 36 * L, fy0 + 14 * L), (fx0 - 30 * L, fy0 + 46 * L)], 15, 8, col, sh, side=1, n=12, bump=0)
-            tx, ty = fx0 - 30 * L, fy0 + 46 * L
-            d.ellipse((tx - 4, ty - 4, tx + 5, ty + 5), fill=(80, 76, 74, 255))
+            L = (1.0 + 0.12 * (k in (1, 2))) * ln
+            a = -24 + k * 15                                                           # packed along the handle (gaps read as bone stripes)
+            fx0, fy0 = bx0 + ux * a, by0 + uy * a
+            mid = (fx0 - nx * 30 * L + ux * 6, fy0 - ny * 30 * L + uy * 6)             # over the top of the handle...
+            tip = (fx0 - nx * 52 * L - ux * 4, fy0 - ny * 52 * L - uy * 4)             # ...and curled round under it
+            _taper_limb(d, [(fx0, fy0), mid, tip], 20, 12, col, col, side=1, n=12, bump=0)
+        tx_, ty_ = px - ux * 50 - nx * 30, py - uy * 50 - ny * 30                      # thumb along the far side
+        _taper_limb(d, [(px - ux * 20 + nx * 10, py - uy * 20 + ny * 10), (px - ux * 46 - nx * 6, py - uy * 46 - ny * 6), (tx_, ty_)], 20, 11, sh, sh, side=-1, n=12, bump=0)
 
 def sc_shovel(P, t):
     C = _sv_static()

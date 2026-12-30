@@ -1787,3 +1787,7 @@ wide|close|dad). The name `driveway` was taken by the old Two Honks scene, hence
 impactBell_heavy pitched +5 st, trimmed 0.45 s, band 700-6,000 Hz, plastic knock under it) and `scrape` (gritty band noise
 300-2,400 Hz with a 30 Hz grain per 0.7 s push + a CC0 snow footstep, every 1.1 s for the shot). Lesson from stills r1: a pure-white
 oval of snow in a shovel blade reads as an egg / cloud at phone size; use a greyer lumpy heap.
+
+## shovel grey hands r3 + snow mound r4 (2026-12-30 22:29 run)
+- `_sv_grey`: the hands now WRAP the handle. Fingers are built in the handle's own frame (unit vector along it + its normal), packed 15 px apart, 20 -> 12 px tapered, curling over the top and round under it, single fill (no shade band on fingers) on a solid back-of-hand + thumb. Greys darkened to 104/90/70. Lesson: on a bright snow background, light-grey fingers with gaps + shade stripes read as a white skeleton claw; packed darker fingers read as a hand holding something.
+- `_sv_mine` snow: one low smooth mound polygon (37 points, small slow wobble) + a thin lit rim line + packed edge on the blade lip. Stacked ellipses read as a cartoon cloud; 12 sharp points read as a mountain range.
