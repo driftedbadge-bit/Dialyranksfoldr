@@ -3076,3 +3076,7 @@
 - ENGINE: holdsupdate.py HOLD STANDOUT line (posts >= 1.25x the median watch of the last 10, after 1 h, flagged as the shape to spin off even before the views bar). This run: Chair Count 16.9 s (1.64x), Feet Up 13.8 s (1.34x). README "holdsupdate HOLD STANDOUT".
 - Trend scan (07:40, web: NYE horror story shorts): evergreen only (shortoftheweek horror auteur, bloody-disgusting viral shorts, "New Fears Eve" anthology). No accelerating premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/91-marco-part5.mp4 at the ~08:29 run (caption captions/91-marco-part5.txt; first comment + YT title in projects/91-marco-part5/score.md). 2) videos/79-first-foot-part1.mp4 (NYE) -> Dec 31 ~02:29 UTC. Built, not rendered: Chair Count P2, Thumbs Up P1 #105. YouTube rows 127-128 at the 08:29 run. Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-30 08:31 UTC | Instagram | REEL | Marco Part 5 | videos/91-marco-part5.mp4 raw@5b5fc33 | media 18106706897397858, is_ai_generated false, thumb_offset 1500 | first comment 18126122989977061
+- 2026-12-30 08:33 UTC | YouTube | UPLOAD | High Five Part 1 | videos/103-high-five-part1.mp4 | UGUXIX1VGYI public cat 24
+- 2026-12-30 08:33 UTC | YouTube | UPLOAD | Chair Count Part 1 | videos/104-chair-count-part1.mp4 | dfdaYRwn_6I public cat 24
+- 2026-12-30 08:33 UTC | YouTube | UPLOAD | Marco Part 5 | videos/91-marco-part5.mp4 | awb6EkSWJbU public cat 24
