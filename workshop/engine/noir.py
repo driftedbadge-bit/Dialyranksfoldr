@@ -20080,7 +20080,7 @@ SCENES["bucketsill"] = sc_bucketsill
 SR_SUN = (470, 820)          # sun centre at sun=1 (it rises behind the far ridge, y = 800)
 SR_ME = (405, 1012)          # my head centre (seen from behind)
 SR_GP = (175, 1104)          # Grandpa's feet on the lower trail (left shoulder)
-SR_HAND = (330, 866)         # grey palm, just right of my head
+SR_HAND = (600, 905)         # grey fist, up and right of my head (r2: forearm + finger now line up toward the sun)
 _SR = {}
 
 def _sr_static():
@@ -20132,21 +20132,44 @@ def _sr_arm(o, P, t, tl):
     hx = SR_HAND[0] + (1 - e) * 470 - 20 * a; hy = SR_HAND[1] + 14 * a + 1.5 * math.sin(tl * 2.1)
     tgt_sun = math.atan2(SR_SUN[1] - 40 - hy, SR_SUN[0] - hx); tgt_gp = math.atan2(SR_GP[1] - 150 - hy, SR_GP[0] - hx)
     ang = tgt_sun + (tgt_gp - tgt_sun) * a
-    col = (92, 96, 106, 255); sh = (66, 70, 80, 255)
-    ca, sa = math.cos(ang), math.sin(ang)
+    # r2 (22:29): backlit like everything else (r1 read as a pale pipe / wrench: the forearm came in from the right while the finger
+    # pointed back up-right, so it folded on itself). Now the fist sits up-right of my head, the forearm enters at the BACK of the fist,
+    # the fist is an oriented rounded block with 3 curled fingers on its underside, thumb on top, tapered index with crease + nail glint,
+    # and a sun rim runs along the arm's whole top edge.
+    col = (66, 70, 82, 255); sh = (46, 50, 60, 255)
+    ca, sa = math.cos(ang), math.sin(ang); px_, py_ = -sa, ca
+    if py_ < 0: px_, py_ = -px_, -py_                    # (px_, py_) = the fist's UNDERSIDE (screen-down side)
+    L = 175 * ln; bx, by = hx + ca * 26, hy + sa * 26
+    jx, jy = bx + ca * L * 0.5, by + sa * L * 0.5; fx, fy = bx + ca * L, by + sa * L
+    wx, wy = hx - ca * 34, hy - sa * 34                  # wrist = back of the fist
+    sx0 = CW + 90; sy0 = 1180
+    elbow = ((sx0 + wx) / 2 + 30, (sy0 + wy) / 2 + 40)
+    def R(u, v): return (hx + ca * u + px_ * v, hy + sa * u + py_ * v)
     def arm(d):
-        _taper_limb(d, [(CW + 80, 1150), (640 + (1 - e) * 260, 905), (hx + 30, hy + 10)], 84, 38, col, sh, side=-1, n=36, bump=4)
-        d.ellipse((hx - 34, hy - 26, hx + 34, hy + 30), fill=col)                                                   # palm
-        for k in range(3):                                                                                         # curled knuckles
-            px = hx + ca * 22 - sa * (10 + 10 * k); py = hy + sa * 22 + ca * (10 + 10 * k)
-            d.ellipse((px - 11, py - 11, px + 11, py + 11), fill=sh)
-        L = 190 * ln; jx, jy = hx + ca * L * 0.55, hy + sa * L * 0.55                                              # index finger, extra knuckle
-        fx, fy = hx + ca * L, hy + sa * L
-        d.line((hx + ca * 20, hy + sa * 20, jx, jy), fill=col, width=26); d.line((jx, jy, fx, fy), fill=col, width=21)
-        d.ellipse((jx - 14, jy - 14, jx + 14, jy + 14), fill=sh); d.ellipse((fx - 11, fy - 11, fx + 11, fy + 11), fill=col)
+        _taper_limb(d, [(sx0, sy0), elbow, (wx, wy)], 86, 40, col, sh, side=1, n=36, bump=4)
+        d.polygon([R(-38, -24), R(30, -24), R(36, -10), R(36, 26), R(-38, 28)], fill=col)                         # fist block
+        for k in range(3):                                                                                         # curled fingers underneath
+            cx_, cy_ = R(24 - 20 * k, 26); d.ellipse((cx_ - 13, cy_ - 13, cx_ + 13, cy_ + 13), fill=sh)
+        tx, ty = R(-6, -26); ux, uy = R(24, -30); d.line((tx, ty, ux, uy), fill=sh, width=16)                      # thumb on top
+        d.ellipse((ux - 8, uy - 8, ux + 8, uy + 8), fill=sh)
+        w0, w1 = 13, 8
+        d.polygon([(bx + px_ * w0, by + py_ * w0), (jx + px_ * 11, jy + py_ * 11), (fx + px_ * w1, fy + py_ * w1), (fx + ca * 10, fy + sa * 10),
+                   (fx - px_ * w1, fy - py_ * w1), (jx - px_ * 11, jy - py_ * 11), (bx - px_ * w0, by - py_ * w0)], fill=col)   # tapered index
+        d.line((jx + px_ * 9, jy + py_ * 9, jx - px_ * 9, jy - py_ * 9), fill=sh, width=3)                         # knuckle creases
+        d.line((jx + ca * 34 + px_ * 7, jy + sa * 34 + py_ * 7, jx + ca * 34 - px_ * 7, jy + sa * 34 - py_ * 7), fill=sh, width=2)
     shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
-    add_layer(o, lambda d: d.line((hx + ca * 20, hy + sa * 20 - 8, hx + ca * 150 * ln, hy + sa * 190 * ln - 6), fill=(255, 160, 90), width=4), 0.55 * P.get("sun", 1.0), blur=2)   # sun rim on the finger's top edge
-    return (hx + ca * 190 * ln, hy + sa * 190 * ln)
+    s_ = P.get("sun", 1.0)
+    def rim(d):                                                                                                    # sun rim on the TOP edge of arm, fist, finger
+        pts = []; (x0, y0), (x1, y1), (x2, y2) = (sx0, sy0), elbow, (wx, wy)
+        for i in range(25):
+            u = i / 24; a_, b_, c_ = (1 - u) ** 2, 2 * u * (1 - u), u * u
+            pts.append((a_ * x0 + b_ * x1 + c_ * x2, a_ * y0 + b_ * y1 + c_ * y2 - (86 + (40 - 86) * (u ** 0.8)) / 2 + 3))
+        d.line(pts, fill=(255, 160, 90), width=5)
+        d.line([R(-38, -22), R(30, -22)], fill=(255, 170, 100), width=4)
+        d.line((bx - px_ * 11, by - py_ * 11, fx - px_ * 6, fy - py_ * 6), fill=(255, 175, 105), width=4)
+    add_layer(o, rim, 0.8 * s_, blur=2)
+    glow(o, fx - ca * 5, fy - sa * 5, 4, (255, 220, 190), 0.6 * s_ * min(1.0, g * 3))                              # nail glint
+    return (fx, fy)
 
 def sc_sunrise(P, t):
     C = _sr_static(); tl = P.get("_tl", t); sun = eio_(P.get("sun", 1.0)); view = P.get("view", "wide")
@@ -20219,7 +20242,7 @@ def sc_sunrise(P, t):
     glow(o, SR_SUN[0], 900, 600, (255, 140, 70), 0.06 * sun, sy=0.8)                                              # atmospheric warmth
     o += C["tex"]; o *= C["v"]
     if view in ("gramps", "hand"):
-        cx, cy, z = (SR_GP[0] + 60, SR_GP[1] - 70, 2.4) if view == "gramps" else (SR_HAND[0] + 10, SR_HAND[1] + 50, 1.8)
+        cx, cy, z = (SR_GP[0] + 60, SR_GP[1] - 70, 2.4) if view == "gramps" else (SR_HAND[0] - 90, SR_HAND[1] - 10, 1.8)   # r2: hand view leans left so the finger + sun lead, creature shoulder only at the edge
         w, h = CW / z, CH / z
         x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
         crop = o[y0:y0 + int(h), x0:x0 + int(w)]

@@ -36,3 +36,11 @@ Stills r1 (bloom toned down) + hookframe OK (card 0.24 / below 0.76 / loop 0.100
 Caption: captions/117-first-sunrise-part1.txt (detect 88.3 PASS, caption.py READY).
 First comment: "The sun's all the way up now and Grandpa just yelled you see her, kiddo? from halfway down. The finger hasn't moved off him, and I can hear it breathing right behind my hat. Stay still or run to Grandpa? Drop one word. Part 2 goes with whatever wins." (detect 80.5 PASS)
 YouTube title: "Only Grandpa points at the 7:12 sunrise. He's still climbing #shorts" (68 chars)
+
+## r2 (2026-12-31 22:29 run)
+- r1 arm read as a pale pipe / wrench: forearm came in from the right while the finger pointed back up-right, so it folded on itself,
+  and it was brighter than every other (backlit) silhouette. Fix: fist moved up-right of my head (SR_HAND 600,905) so forearm + finger
+  line up toward the sun; forearm enters at the BACK of the fist; oriented fist block with 3 curled fingers underneath, thumb on top,
+  tapered index with knuckle creases + nail glint; darker grey-blue body; sun rim along the whole top edge of arm, fist and finger.
+- Cams: hook + loop shot 1.3-1.4 centred 0.50 (Grandpa + hand + sun all in frame 1); shot 4 0.50; shot 6 0.46; hand view leans left.
+- Stills r2 + hookframe OK (card 0.25 / below 0.75 / loop 0.100).
