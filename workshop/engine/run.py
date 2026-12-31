@@ -179,6 +179,20 @@ for S in STORIES:
             for _w in (sh.get("text") or sh.get("say") or "").lower().split():
                 if _w.strip(".,!?") in _soft or _w in _soft: _hits.append("%d:%s" % (_k, _w.strip(".!?")))
         if _hits: lint.append("soft words to trim first: " + ", ".join(_hits[:8]))
+        # 2026-12-31 23:29: phrase-level trims (First Sunrise went 61 -> 57 words with "He points and says... X" ->
+        # "He points... X" and "It's not pointing at the sun" -> "Not at the sun"): name multi-word fillers whose
+        # meaning the shot / the next line already carries, with the shorter form.
+        _ph = [(r"\b(\w+) and (says|said)\b", r"\1..."), (r"\bit'?s not (\w+ing) at\b", "not at"),
+               (r"\b(started|began) to (\w+)", r"\2(ed)"), (r"\bthere (was|is) a\b", "a"), (r"\bi could (see|hear|feel)\b", r"\1 / cut"),
+               (r"\bout of nowhere\b", "cut"), (r"\bfor some reason\b", "cut"), (r"\ball of a sudden\b", "cut")]
+        _phits = []
+        for _k, sh in enumerate(sh_):
+            if _k == 0 or _k == len(sh_) - 1 or sh.get("hook"): continue
+            _tl = (sh.get("text") or sh.get("say") or "").lower()
+            for _pat, _rep in _ph:
+                _m = _re.search(_pat, _tl)
+                if _m: _phits.append("%d:'%s' -> '%s'" % (_k, _m.group(0), _m.expand(_rep) if "\\" in _rep else _rep))
+        if _phits: lint.append("filler phrases: " + ", ".join(_phits[:6]))
     # 2026-12-28 13:29 UTC: POV lint. The hook may talk to the viewer ("you"), but the story body must keep ONE narrator:
     # a body that says both "I/my" and "you/your" makes viewers lose who the narrator is (Goodnight Notes prep had "beside
     # you" in the hook and "I hum" in the body; the hook lost "beside you" and got shorter). Advisory; names the shots.
