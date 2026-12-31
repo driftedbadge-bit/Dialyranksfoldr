@@ -367,3 +367,8 @@ vote WRITE / RUN; NYE 11:50 PM back yard): render at the 02:29 run (backlog = Fi
 NYE story posted on Dec 31 itself). 2. Last Piece P1 (#111, BUILT: puzzle scene, hook 84.4 dont-other, vote TAKE IT / TELL GRANDPA):
 render at the 05:29 run once Sparkler posts -> 08:29. 3. First Foot P1 (#79, rendered): Jan 1 ~02:29 UTC (9:29 PM ET NYE).
 4. Grapes ritual P1: build Dec 31 daytime -> Jan 1 ~05:29 UTC. 5. Other Dec 31 slots (11:29-23:29): fresh P1s or Marco P7 if votes.
+
+### 2026-12-31 09:45 UTC re-plan
+1. 11:29: Grapes P1 (#112, rendered). 2. Selfies P1 (#113, BUILT stills r1: selfies scene, hook 92.6 dont-asleep-but, vote POST IT /
+DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 (9:29 AM ET NYE). 3. 17:29 / 20:29 / 23:29: fresh P1s
+(build one at 12:29-13:29). 4. First Foot P1 (#79, rendered): Jan 1 ~02:29 UTC. Stories: first run after 18:00 UTC.

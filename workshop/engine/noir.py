@@ -19125,3 +19125,229 @@ def sc_grapes(P, t):
     return o
 
 SCENES["grapes"] = sc_grapes
+
+# ------------------------------------------------------------------ selfies (2026-12-31 09:29 run, Reel 113 Selfies)
+# NYE, late, on the couch. Ritual: on the first of every month Mom and I take the SAME flash selfie on this couch, same pose.
+# Tonight I scroll all twelve for my year-end photo dump: a grey figure with flash-lit eyeshine is in every one, a step closer
+# each month (window -> doorway -> room -> behind the couch -> hand on Mom's shoulder in December). Mom is asleep beside me.
+# Then the phone takes a 13th by itself: Mom asleep, and a grey face pressed to my cheek, smiling Mom's smile.
+# ONE motivated source: the phone screen (its colour = the photo on it) on my hands / Mom / the room. DEPTH: hands + phone FG,
+# couch + Mom MG, window with far fireworks BG. MOTION: swipes ease out and settle (hold, slide, settle), grey fingers curl in with
+# a damped overshoot. EFFECTS: dust in the screen light, far NYE fireworks. Params: view "phone" | "grid" | "room"; m (month 0..11,
+# fractional = swipe), new 0..1 (13th photo), touch 0..1 (real grey fingers onto my thumb), shutter 0/1 (white flash pop at 0.1 s).
+SF_SW, SF_SH = 520, 1000
+SF_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+SF_KEYS = [(120, 250, 0.55, "win"), (122, 252, 0.62, "win"), (120, 250, 0.72, "win"), (124, 262, 0.84, "win"),
+           (442, 300, 0.75, "door"), (446, 302, 0.86, "door"), (432, 322, 0.98, "door"), (330, 382, 1.0, "room"),
+           (300, 420, 1.1, "room"), (444, 452, 1.18, "room"), (290, 498, 1.26, "room"), (182, 452, 1.42, "room")]
+SF_MOM, SF_ME = (175, 640), (370, 686)
+
+def _sf_font(sz, bold=True):
+    try: return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % ("-Bold" if bold else ""), sz)
+    except Exception: return None
+
+def _sf_window(d, m):
+    d.rectangle((30, 120, 210, 430), fill=(70, 58, 54)); d.rectangle((42, 132, 198, 418), fill=_sf_glass(m))
+
+def _sf_glass(m):
+    return [(34, 44, 74), (30, 40, 70), (24, 34, 56), (22, 32, 52), (20, 34, 40), (16, 32, 24), (14, 30, 22), (16, 30, 22),
+            (36, 28, 18), (40, 26, 16), (32, 26, 22), (14, 16, 34)][m]
+
+def _sf_grey_fig(d, hx, hy, s, eyes=True, smile=False):
+    g, gs = (118, 122, 124), (84, 88, 92)
+    d.polygon([(hx - 40 * s, hy + 40 * s), (hx + 40 * s, hy + 40 * s), (hx + 58 * s, hy + 90 * s), (hx + 46 * s, hy + 420 * s), (hx - 46 * s, hy + 420 * s), (hx - 58 * s, hy + 90 * s)], fill=gs)
+    for sg in (-1, 1):   # long arms hanging past the knees
+        d.line((hx + sg * 54 * s, hy + 90 * s, hx + sg * 66 * s, hy + 260 * s, hx + sg * 60 * s, hy + 430 * s), fill=gs, width=max(3, int(16 * s)), joint="curve")
+    d.rectangle((hx - 10 * s, hy + 24 * s, hx + 10 * s, hy + 46 * s), fill=gs)
+    d.ellipse((hx - 30 * s, hy - 44 * s, hx + 30 * s, hy + 36 * s), fill=g)                     # long narrow head
+    for sg in (-1, 1): d.ellipse((hx + sg * 12 * s - 8 * s, hy - 10 * s, hx + sg * 12 * s + 8 * s, hy + 4 * s), fill=(22, 24, 28))
+    if smile: d.arc((hx - 22 * s, hy - 4 * s, hx + 22 * s, hy + 26 * s), 15, 165, fill=(24, 24, 28), width=max(2, int(4 * s)))
+    else: d.line((hx - 10 * s, hy + 18 * s, hx + 10 * s, hy + 18 * s), fill=(40, 40, 44), width=max(2, int(3 * s)))
+
+def _sf_person(d, x, y, r, hair, top, mom, mood="smile", closed=False):
+    d.ellipse((x - r * 1.9, y + r * 1.0, x + r * 1.9, y + r * 3.6), fill=top)                   # shoulders / sweater
+    d.rectangle((x - r * 0.3, y + r * 0.7, x + r * 0.3, y + r * 1.2), fill=(214, 172, 148))
+    if mom: d.rounded_rectangle((x - r * 1.18, y - r * 1.12, x + r * 1.18, y + r * 1.7), int(r * 0.9), fill=hair)   # long hair behind
+    d.ellipse((x - r, y - r * 1.2, x + r, y + r * 1.1), fill=(236, 200, 176))                  # flash-lit face
+    if mom: d.chord((x - r * 1.05, y - r * 1.3, x + r * 1.05, y + r * 0.2), 180, 360, fill=hair)
+    else:
+        d.chord((x - r * 1.04, y - r * 1.32, x + r * 1.04, y - r * 0.1), 180, 360, fill=hair)
+        d.polygon([(x - r * 0.95, y - r * 0.5), (x - r * 0.4, y - r * 0.35), (x + r * 0.1, y - r * 0.5), (x + r * 0.6, y - r * 0.32), (x + r * 0.98, y - r * 0.55), (x + r, y - r * 0.8), (x - r, y - r * 0.8)], fill=hair)
+    for sg in (-1, 1):
+        ex, ey = x + sg * r * 0.38, y - r * 0.12
+        if closed: d.arc((ex - r * 0.16, ey - r * 0.1, ex + r * 0.16, ey + r * 0.1), 10, 170, fill=(60, 40, 36), width=3); continue
+        d.line((ex - r * 0.18, ey - r * 0.26, ex + r * 0.16, ey - r * 0.3), fill=tuple(int(c * 0.8) for c in hair), width=4)   # brow
+        w = 0.15 if mood == "smile" else 0.18; hgt = 0.09 if mood == "smile" else 0.15
+        d.ellipse((ex - r * w, ey - r * hgt, ex + r * w, ey + r * hgt), fill=(245, 240, 236))
+        d.ellipse((ex - r * 0.08, ey - r * 0.09, ex + r * 0.08, ey + r * 0.09), fill=(40, 30, 26))
+        d.ellipse((ex - r * 0.02 + 2, ey - r * 0.06, ex + r * 0.02 + 4, ey - r * 0.02), fill=(255, 255, 255))   # flash catchlight
+    d.line((x, y + r * 0.05, x - r * 0.06, y + r * 0.32), fill=(200, 160, 140), width=3)
+    if mood == "smile": d.chord((x - r * 0.38, y + r * 0.28, x + r * 0.38, y + r * 0.72), 0, 180, fill=(120, 50, 50)); d.chord((x - r * 0.32, y + r * 0.3, x + r * 0.32, y + r * 0.5), 0, 180, fill=(240, 236, 230))
+    elif mood == "scared": d.ellipse((x - r * 0.1, y + r * 0.42, x + r * 0.1, y + r * 0.6), fill=(90, 40, 40))
+    else: d.line((x - r * 0.15, y + r * 0.5, x + r * 0.15, y + r * 0.5), fill=(150, 90, 86), width=3)
+
+@lru_cache(maxsize=16)
+def _sf_photo(m, kind="month"):
+    """One selfie as float32 (SF_SH, SF_SW, 3). kind 'month' (Mom + me + the figure at SF_KEYS[m]) or 'new' (the 13th)."""
+    im = Image.new("RGB", (SF_SW, SF_SH), (46, 38, 42)); d = ImageDraw.Draw(im)
+    for y in range(0, SF_SH, 8): d.line((0, y, SF_SW, y), fill=(46 - y // 60, 38 - y // 70, 42 - y // 60))
+    _sf_window(d, m if kind == "month" else 11)
+    if kind == "month":
+        if m <= 3:
+            for i in range(14): d.ellipse((50 + (i * 53) % 140, 140 + (i * 97) % 270, 54 + (i * 53) % 140, 144 + (i * 97) % 270), fill=(200, 210, 230) if m < 2 else (90, 110, 150))
+        elif 5 <= m <= 7:
+            for i in range(6): d.ellipse((56 + (i * 61) % 130, 160 + (i * 89) % 230, 62 + (i * 61) % 130, 166 + (i * 89) % 230), fill=(230, 220, 120))   # fireflies
+        elif 8 <= m <= 10:
+            for i in range(7): d.polygon([(60 + (i * 47) % 130, 150 + (i * 83) % 250), (70 + (i * 47) % 130, 140 + (i * 83) % 250), (78 + (i * 47) % 130, 154 + (i * 83) % 250)], fill=(170, 90, 40))
+    if kind != "month" or m == 11:
+        for i in range(9): d.ellipse((46 + i * 18, 136 + 8 * math.sin(i), 54 + i * 18, 144 + 8 * math.sin(i)), fill=[(230, 60, 60), (60, 200, 90), (240, 200, 70)][i % 3])   # string lights
+    d.rectangle((388, 108, 508, 562), fill=(70, 58, 54)); d.rectangle((398, 118, 498, 562), fill=(8, 8, 10))   # dark doorway
+    fig = Image.new("RGBA", (SF_SW, SF_SH), (0, 0, 0, 0)); fd = ImageDraw.Draw(fig)
+    eyes = []
+    if kind == "month":
+        hx, hy, s, where = SF_KEYS[m]
+        _sf_grey_fig(fd, hx, hy, s); eyes.append((hx, hy, s))
+        if where == "win":   # behind the glass: clip + tint
+            a = np.asarray(fig).copy(); a[:, :, 3][:132] = 0; a[:, :, 3][418:] = 0; a[:, :42, 3] = 0; a[:, 198:, 3] = 0
+            a[..., 3] = (a[..., 3] * 0.8).astype(np.uint8); fig = Image.fromarray(a)
+        elif where == "room":   # standing behind the couch: nothing of it below the couch back
+            a = np.asarray(fig).copy(); a[740:, :, 3] = 0; fig = Image.fromarray(a)
+        elif where == "door":
+            a = np.asarray(fig).copy(); a[:, :398, 3] = 0; a[:, 498:, 3] = 0; fig = Image.fromarray(a)
+    im.paste(fig, (0, 0), fig); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((-20, 540, SF_SW + 20, 760), 40, fill=(78, 56, 64)); d.line((0, 560, SF_SW, 560), fill=(98, 72, 80), width=5)   # couch back
+    if kind == "month":
+        _sf_person(d, *SF_MOM, 92, (70, 44, 30), (46, 96, 70), True)
+        _sf_person(d, *SF_ME, 80, (40, 28, 22), (160, 40, 50), False)
+        if m == 11:   # December: its hand is on Mom's shoulder
+            hx, hy = 70, 772   # r2: arm reaches from behind Mom's head, over her hair, down onto her near shoulder (r1 read as a pole)
+            _taper_limb(d, [(132, 520), (40, 600), (hx - 6, hy - 30)], 30, 20, (118, 122, 124), (84, 88, 92), side=-1, n=20, bump=0)
+            d.ellipse((hx - 30, hy - 40, hx + 30, hy + 10), fill=(118, 122, 124))
+            for k in range(4): _taper_limb(d, [(hx - 8 + k * 14, hy - 12), (hx + 4 + k * 16, hy + 26), (hx + 10 + k * 18, hy + 62 - abs(k - 1.5) * 6)], 12, 6, (118, 122, 124), (84, 88, 92), side=1, n=10, bump=0)
+    else:   # the 13th: Mom asleep, me scared, its face pressed to my cheek
+        _sf_person(d, 150, 660, 82, (70, 44, 30), (46, 96, 70), True, mood="sleep", closed=True)
+        _sf_person(d, 330, 700, 92, (40, 28, 22), (160, 40, 50), False, mood="scared")
+        _sf_grey_fig(d, 450, 640, 1.9, smile=True); eyes.append((450, 640, 1.9))
+        _sf_person(d, 330, 700, 92, (40, 28, 22), (160, 40, 50), False, mood="scared")   # my face in front of its body
+        g = Image.new("RGBA", (SF_SW, SF_SH), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        gd.ellipse((410, 560, 520, 730), fill=(118, 122, 124, 255))
+        for sg in (-1, 1): gd.ellipse((460 + sg * 22 - 15, 610, 460 + sg * 22 + 15, 636), fill=(22, 24, 28, 255))
+        gd.arc((420, 640, 500, 700), 15, 165, fill=(24, 24, 28, 255), width=7)                  # Mom's smile, on its face
+        im.paste(g, (0, 0), g); eyes[-1] = (460, 640, 1.6)
+    a = np.asarray(im, np.float32) / 255
+    a = cv2.GaussianBlur(a, (0, 0), 1.1)
+    yy, xx = np.mgrid[0:SF_SH, 0:SF_SW].astype(np.float32)
+    fl = np.clip(1.25 - ((xx - 270) / 520) ** 2 - ((yy - 700) / 640) ** 2, 0.3, 1.1)            # flash falloff: faces bright, room dim
+    a = a * fl[..., None]
+    for hx, hy, s in eyes:   # eyeshine: the flash catches its eyes in every photo
+        for sg in (-1, 1):
+            ex, ey = hx + sg * 12 * s, hy - 3 * s; r = max(2.2, 4 * s)
+            g_ = np.exp(-(((xx - ex) / r) ** 2 + ((yy - ey) / r) ** 2))
+            a += g_[..., None] * np.array((0.95, 0.98, 1.0), np.float32) * 1.3
+    return np.clip(a, 0, 1.4)
+
+def _sf_eyes(kind, m):
+    if kind == "new": return [(460, 640, 1.6)]
+    hx, hy, s, _ = SF_KEYS[m]; return [(hx, hy, s)]
+
+def _sf_screen(P, t):
+    """The phone screen content (SF_SH, SF_SW, 3) + its mean colour."""
+    view = P.get("view", "phone"); nw = eio_(P.get("new", 0.0))
+    scr = np.zeros((SF_SH, SF_SW, 3), np.float32) + 0.02
+    lay = Image.new("RGBA", (SF_SW, SF_SH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    if view == "grid":
+        d.text((SF_SW / 2, 50), "2026 photo dump", fill=(240, 240, 245, 255), font=_sf_font(30), anchor="mm")
+        d.text((SF_SW / 2, 88), "12 selected", fill=(150, 160, 180, 255), font=_sf_font(20, False), anchor="mm")
+        for i in range(12):
+            c, r = i % 3, i // 3; x, y = 15 + c * 170, 120 + r * 170
+            th = cv2.resize(np.ascontiguousarray(_sf_photo(i)[200:720]), (160, 160), interpolation=cv2.INTER_AREA)
+            scr[y:y + 160, x:x + 160] = th
+            for hx, hy, s in _sf_eyes("month", i):   # keep the eyeshine readable at thumbnail size
+                for sg in (-1, 1):
+                    ex = x + (hx + sg * 12 * s) * 160 / 520; ey = y + (hy - 3 * s - 200) * 160 / 520
+                    yy, xx = np.mgrid[y:y + 160, x:x + 160].astype(np.float32)
+                    scr[y:y + 160, x:x + 160] += np.exp(-(((xx - ex) / 2.2) ** 2 + ((yy - ey) / 2.2) ** 2))[..., None] * 1.1
+            d.text((x + 8, y + 140), SF_MONTHS[i][:3], fill=(255, 255, 255, 230), font=_sf_font(16), anchor="lm")
+        pp = 0.5 + 0.5 * math.sin(t * 3.0)
+        d.rounded_rectangle((150, 860, 370, 930), 30, fill=(40 + int(30 * pp), 110, 230, 255))
+        d.text((260, 895), "Post", fill=(255, 255, 255, 255), font=_sf_font(30), anchor="mm")
+    else:
+        m = P.get("m", 0.0); i = int(min(11, math.floor(m))); f = m - i
+        e = eio_(min(1.0, max(0.0, (f - 0.3) / 0.7))) if i < 11 else 0.0                       # hold, then slide + settle
+        e = e + 0.03 * math.sin(math.pi * e) * (e > 0.85)
+        ph = _sf_photo(i); off = int(round(e * SF_SW))
+        scr[:, :SF_SW - off] = ph[:, off:]
+        if off > 0: scr[:, SF_SW - off:] = _sf_photo(min(11, i + 1))[:, :off]
+        if nw > 0: scr = scr * (1 - nw) + _sf_photo(11, "new") * nw
+        mi = min(11, i + (1 if e > 0.5 else 0))
+        lbl = "Dec 31, 11:58 PM" if nw > 0.5 else "%s 1" % SF_MONTHS[mi]
+        d.rectangle((0, 0, SF_SW, 74), fill=(0, 0, 0, 150))
+        d.text((SF_SW / 2, 30), lbl, fill=(245, 245, 250, 255), font=_sf_font(28), anchor="mm")
+        d.text((SF_SW / 2, 60), "2026", fill=(170, 175, 190, 255), font=_sf_font(18, False), anchor="mm")
+    a = np.asarray(lay, np.float32) / 255
+    scr = scr * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
+    return scr, scr[::20, ::20].reshape(-1, 3).mean(0)
+
+def _sf_touch(img, P, t, dx, dy):
+    k = P.get("touch", 0.0)
+    if k <= 0.01: return
+    g = eio_(k); tl = P.get("_tl", t)
+    ov = 18 * math.exp(-6 * max(0, g - 0.75)) * math.sin(14 * max(0, g - 0.75)) * (g > 0.75)        # damped overshoot as it settles
+    tx = 760 - 120 * g - ov + dx; ty = 1220 + dy + 3 * math.sin(tl * 1.6)
+    def arm(d):
+        _taper_limb(d, [(CW + 80, 1500), (CW - 20, 1330), (tx + 60, ty - 10)], 46, 26, (96, 100, 104, 255), (64, 68, 72, 255), side=1, n=20, bump=0)
+        for j in range(3):
+            _taper_limb(d, [(tx + 50, ty - 20 + j * 18), (tx - 10 - j * 6, ty - 26 + j * 22), (tx - 60 - j * 12, ty - 4 + j * 26)], 15, 7, (104, 108, 112, 255), (70, 74, 78, 255), side=1, n=12, bump=0)
+    shapes(img, arm, alpha=min(1.0, g * 1.4), blur=1.2)
+
+def _sf_room(P, t):
+    """Wide: the dark living room from my seat. Mom asleep at the far end of the couch under a blanket, lit only by my phone."""
+    o = canvas((14, 12, 18), (8, 7, 10))
+    def room(d):
+        d.rectangle((90, 240, 420, 700), fill=(12, 16, 32, 255)); d.rectangle((90, 240, 420, 700), outline=(40, 34, 36, 255), width=12)
+        d.line((255, 240, 255, 700), fill=(40, 34, 36, 255), width=8)
+        d.rounded_rectangle((-40, 820, CW + 60, 1180), 60, fill=(42, 30, 36, 255))             # couch back
+        d.rounded_rectangle((-40, 1080, CW + 60, 1500), 50, fill=(50, 36, 42, 255))           # seat
+        d.rounded_rectangle((-40, 900, 120, 1300), 50, fill=(56, 40, 46, 255))                # far armrest
+    shapes(o, room, blur=1.2)
+    k = int((t + 0.4) / 1.9); ph = ((t + 0.4) % 1.9) / 1.9                                    # far fireworks in the window
+    glow(o, 160 + 50 * (k % 4), 360 + 40 * (k % 3), 30, GQ_BURSTS[k % 5][0], 0.55 * math.sin(math.pi * ph) ** 2)
+    def mom(d):
+        d.ellipse((60, 880, 260, 1060), fill=(60, 40, 30, 255))                               # her hair on the armrest
+        d.ellipse((110, 920, 250, 1060), fill=(150, 120, 108, 255))                           # face turned up, asleep
+        d.arc((140, 970, 180, 990), 10, 170, fill=(60, 40, 36, 255), width=3); d.arc((195, 968, 235, 988), 10, 170, fill=(60, 40, 36, 255), width=3)
+        d.polygon([(200, 1040), (560, 1000), (760, 1080), (760, 1260), (180, 1260)], fill=(40, 70, 64, 255))   # blanket over her
+    shapes(o, mom, blur=1.4)
+    br = 0.5 + 0.5 * math.sin(P.get("_tl", t) * 1.6)                                          # her slow breathing lifts the blanket edge
+    add_layer(o, lambda d: d.line((210, 1036 - 4 * br, 560, 998 - 6 * br, 760, 1078 - 4 * br), fill=(110, 150, 200), width=5), 0.5, blur=3)
+    col = (130, 160, 230)
+    glow(o, 760, 1460, 320, col, 0.42, sy=0.7)                                                 # my phone (bottom right) = the light
+    glow(o, 200, 990, 200, col, 0.16, sy=0.8)
+    shapes(o, lambda d: (d.rounded_rectangle((640, 1340, 860, 1640), 26, fill=(14, 14, 17, 255)), d.rounded_rectangle((652, 1354, 848, 1640), 20, fill=(120, 150, 210, 255))), blur=1.0)
+    particles(o, t, "dust", 22, (420, 1000, 880, 1500), seed=113, col=col, s=0.3)
+    return o
+
+def sc_selfies(P, t):
+    view = P.get("view", "phone")
+    if view == "room":
+        o = _sf_room(P, t); fog(o, t, 0.02, col=(140, 150, 200), speed=5); return o
+    sway = math.sin(t * 0.9) * 4; bob = math.sin(t * 1.3) * 3
+    x0, y0, x1, y1 = 170 + sway, 190 + bob, 730 + sway, 1370 + bob
+    V = _vc_static(); dx, dy = int(round(sway)), int(round(bob))
+    img = V["bg"].copy()
+    scr, mc = _sf_screen(P, t)
+    glow(img, 450, 760, 520, tuple(255 * np.clip(mc * 1.6, 0, 1)), 0.18, sy=1.2)                # screen light into the dark room
+    particles(img, t, "dust", 20, (40, 120, 860, 1500), seed=313, col=tuple(int(255 * c) for c in np.clip(mc * 2, 0, 1)), s=0.3)
+    _vc_over(img, V["body"], dx, dy); img += _vc_shift(V["outline"], dx, dy)
+    sx, sy = int(x0 + 20), int(y0 + 90)
+    img[sy:sy + SF_SH, sx:sx + SF_SW] = scr[:min(SF_SH, CH - sy)]
+    _vc_over(img, V["blanket"], 0, dy); _vc_over(img, V["hands"], dx, dy)
+    img += _vc_shift(V["rims"], dx, dy) * float(np.clip(mc.mean() * 3, 0.4, 1.4))
+    _sf_touch(img, P, t, dx, dy)
+    if P.get("shutter", 0):                                                                    # the phone's own capture flash
+        tl = P.get("_tl", t); fl = math.exp(-((tl - 0.12) / 0.06) ** 2)
+        img += fl * 0.9
+    fog(img, t, 0.015, col=(140, 150, 200), speed=5)
+    return img
+
+SCENES["selfies"] = sc_selfies

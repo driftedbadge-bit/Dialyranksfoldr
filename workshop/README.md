@@ -1828,3 +1828,11 @@ what's on it (`_gq_tv` returns (rgb, strength) from a smooth burst envelope; the
 Params warm, lights, grey, long, drop, dropt (drop on the shot clock: lands 0.40 s, bounce 0.55 s), offer, view wide|close|dad.
 sound.py: `midnight_chime` (bong on the same 1.1 s clock, TV-speaker band) and `grape_drop` (0.40 / 0.55 s). Lesson: run.py refuses
 to render when a new scene reuses a helper name (`_gr_static` already existed): give every new scene a fresh 2-3 letter prefix.
+
+## selfies scene (2026-12-31 09:29 run, Reel 113 Selfies)
+- `selfies`: phone in my hands (reuses videocall's cached phone/hands layers) showing a camera roll of the monthly Mom-and-me flash
+  selfie. Views: phone (m = month 0..11, fractional m = eased swipe: hold 30%, slide, settle), grid (3x4 "2026 photo dump" with the
+  figure's eyeshine re-drawn at thumbnail size so it reads), room (Mom asleep on the couch, phone glow is the only light).
+  Params new (13th photo), touch (real grey fingers onto my thumb), shutter (capture flash pop at 0.12 s). Photos are cached per month
+  (lru_cache 16). The figure path through the year is SF_KEYS (window -> door -> room), clipped to the glass / door / couch back.
+- voice.py EXTRA: selfie, selfies, photobomb(ed).
