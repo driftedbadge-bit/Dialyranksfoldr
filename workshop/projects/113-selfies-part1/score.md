@@ -43,3 +43,9 @@ Caption captions/113-selfies-part1.txt: detect 92.8 PASS / caption.py READY.
 First comment: "It's 11:58 and Mom just shifted on the couch and mumbled one more for the year. Her eyes are still closed. I've got photo 13 open on my screen and I can still feel its cheek, cold, right against mine. Post it or delete it? Drop one word. Part 2 goes with whatever wins." (detect 97.9 PASS)
 YouTube title: "Don't post our selfies. Mom's asleep, but it's in all twelve #shorts" (68 chars)
 directed: yes (prep; render + check_animation + sound.report + spectrogram at the render run)
+
+## r2 (2026-12-31 10:29 UTC run)
+- Faces: shadow-side skin crescent (flash from camera-left), soft jaw shade, cheeks, Mom's hair strands from the parting + side locks, my hair highlight arcs.
+- Room view: now a SOFA (frame back, 3 back cushions with lit tops, seat seams, piped front edge, rolled arm, throw pillow under Mom's head), Mom's shoulder under the blanket, soft folds + hem (r1 = two flat slabs read as a bed).
+- Voice trimmed 59 -> 55 words / est 32.3 s, setup 18 words: "Every month, the same selfie with Mom." / "Tonight's photo dump." / "Its cheek touches mine." DRY clean, no LINT, no GUESSED.
+- Stills r2 + hookframe OK 0.16 / 0.84 / 0.162.

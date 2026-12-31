@@ -3824,8 +3824,8 @@ SELFIES = dict(
     shots=[
         dict(scene="selfies", hook="Don't post our selfies. Mom's asleep, but it's in all twelve.", card="IT'S IN ALL 12 SELFIES", card_y=250,
              cam=[1.32, 1.42, 0.5, 0.42], p=dict(view="grid")),
-        dict(scene="selfies", text="Every month, Mom and I take the same selfie.", cam=[1.05, 1.15, 0.5, 0.55], p=dict(m=0.0)),
-        dict(scene="selfies", text="Tonight, my photo dump.", cam=[1.1, 1.2, 0.5, 0.4], p=dict(view="grid")),
+        dict(scene="selfies", text="Every month, the same selfie with Mom.", cam=[1.05, 1.15, 0.5, 0.55], p=dict(m=0.0)),
+        dict(scene="selfies", text="Tonight's photo dump.", cam=[1.1, 1.2, 0.5, 0.4], p=dict(view="grid")),
         dict(scene="selfies", text="January... something's at the window.", cam=[1.3, 1.6, 0.36, 0.3], p=dict(m=0.0)),
         dict(scene="selfies", text="June... the doorway.", cam=[1.2, 1.35, 0.6, 0.35], sfx=["whoosh"], p=dict(m=[0.0, 5.0])),
         dict(scene="selfies", text="December... its hand is on Mom's shoulder.", cam=[1.35, 1.5, 0.45, 0.45], flash=True, fx=["shake"],
@@ -3833,7 +3833,7 @@ SELFIES = dict(
         dict(scene="selfies", text="Mom's asleep beside me.", cam=[1.05, 1.12, 0.4, 0.6], p=dict(view="room")),
         dict(scene="selfies", text="Then my phone took a thirteenth.", cam=[1.15, 1.3, 0.5, 0.45], sfx=["shutter"], fx=["shake"],
              p=dict(m=11.0, new=[0.0, 1.0], shutter=1)),
-        dict(scene="selfies", text="Its face is against mine.", cam=[1.3, 1.45, 0.62, 0.48], p=dict(m=11.0, new=1.0)),
+        dict(scene="selfies", text="Its cheek touches mine.", cam=[1.3, 1.45, 0.62, 0.48], p=dict(m=11.0, new=1.0)),
         dict(scene="selfies", text="Post it... or delete it?", cam=[1.32, 1.38, 0.55, 0.55], fx=["red"], p=dict(m=11.0, new=1.0, touch=[0.0, 1.0]), hold=0.4),
     ])
 STORIES.append(SELFIES)   # added 2026-12-31 09:29 (selfies scene + story); stills r1; render when the backlog has room (Grapes posts 11:29)

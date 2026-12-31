@@ -19168,11 +19168,22 @@ def _sf_person(d, x, y, r, hair, top, mom, mood="smile", closed=False):
     d.ellipse((x - r * 1.9, y + r * 1.0, x + r * 1.9, y + r * 3.6), fill=top)                   # shoulders / sweater
     d.rectangle((x - r * 0.3, y + r * 0.7, x + r * 0.3, y + r * 1.2), fill=(214, 172, 148))
     if mom: d.rounded_rectangle((x - r * 1.18, y - r * 1.12, x + r * 1.18, y + r * 1.7), int(r * 0.9), fill=hair)   # long hair behind
-    d.ellipse((x - r, y - r * 1.2, x + r, y + r * 1.1), fill=(236, 200, 176))                  # flash-lit face
-    if mom: d.chord((x - r * 1.05, y - r * 1.3, x + r * 1.05, y + r * 0.2), 180, 360, fill=hair)
+    # r2: face = shadow-side skin first, then the flash-lit face offset toward the camera-left flash -> soft crescent on the far side
+    d.ellipse((x - r, y - r * 1.2, x + r, y + r * 1.1), fill=(196, 156, 136))
+    d.ellipse((x - r * 0.98, y - r * 1.19, x + r * 0.84, y + r * 1.06), fill=(236, 200, 176))   # flash-lit face
+    d.chord((x - r * 0.7, y + r * 0.55, x + r * 0.7, y + r * 1.12), 20, 160, fill=(222, 184, 160))   # soft jaw shade
+    for sg in (-1, 1): d.ellipse((x + sg * r * 0.55 - r * 0.17, y + r * 0.22, x + sg * r * 0.55 + r * 0.17, y + r * 0.40), fill=(240, 182, 168))   # cheeks
+    hd = tuple(int(c * 0.62) for c in hair); hl = tuple(min(255, int(c * 1.45 + 12)) for c in hair)
+    if mom:
+        d.chord((x - r * 1.05, y - r * 1.3, x + r * 1.05, y + r * 0.2), 180, 360, fill=hair)
+        for k in range(5):   # strands sweeping from the parting
+            px = x - r * 0.15; ex_ = x - r * 1.0 + k * r * 0.5
+            d.line((px, y - r * 1.25, (px + ex_) / 2, y - r * 1.0, ex_, y - r * 0.62), fill=hd if k % 2 else hl, width=max(2, int(r * 0.04)), joint="curve")
+        for sg in (-1, 1): d.line((x + sg * r * 1.05, y - r * 0.4, x + sg * r * 1.12, y + r * 0.6, x + sg * r * 1.0, y + r * 1.5), fill=hd, width=max(2, int(r * 0.05)), joint="curve")
     else:
         d.chord((x - r * 1.04, y - r * 1.32, x + r * 1.04, y - r * 0.1), 180, 360, fill=hair)
         d.polygon([(x - r * 0.95, y - r * 0.5), (x - r * 0.4, y - r * 0.35), (x + r * 0.1, y - r * 0.5), (x + r * 0.6, y - r * 0.32), (x + r * 0.98, y - r * 0.55), (x + r, y - r * 0.8), (x - r, y - r * 0.8)], fill=hair)
+        for k in range(4): d.arc((x - r * 0.9 + k * r * 0.45, y - r * 1.25, x - r * 0.3 + k * r * 0.45, y - r * 0.45), 200, 300, fill=hl, width=max(2, int(r * 0.035)))
     for sg in (-1, 1):
         ex, ey = x + sg * r * 0.38, y - r * 0.12
         if closed: d.arc((ex - r * 0.16, ey - r * 0.1, ex + r * 0.16, ey + r * 0.1), 10, 170, fill=(60, 40, 36), width=3); continue
@@ -19306,9 +19317,20 @@ def _sf_room(P, t):
     def room(d):
         d.rectangle((90, 240, 420, 700), fill=(12, 16, 32, 255)); d.rectangle((90, 240, 420, 700), outline=(40, 34, 36, 255), width=12)
         d.line((255, 240, 255, 700), fill=(40, 34, 36, 255), width=8)
-        d.rounded_rectangle((-40, 820, CW + 60, 1180), 60, fill=(42, 30, 36, 255))             # couch back
+        # r2: a SOFA, not a bed: frame back, three plump back cushions with seams, seat cushions with a piped front edge,
+        # rolled armrest, a throw pillow by Mom (r1 = two flat slabs read as a mattress)
+        d.rounded_rectangle((-40, 800, CW + 60, 1180), 60, fill=(34, 24, 30, 255))             # frame back
+        for k in range(3):
+            x0 = 100 + k * 270; d.rounded_rectangle((x0, 840, x0 + 262, 1120), 48, fill=(46, 33, 40, 255))
+            d.arc((x0 + 20, 850, x0 + 242, 940), 200, 340, fill=(62, 46, 54, 255), width=6)    # cushion top catches the light
         d.rounded_rectangle((-40, 1080, CW + 60, 1500), 50, fill=(50, 36, 42, 255))           # seat
+        for k in range(1, 3): d.line((100 + k * 270, 1096, 96 + k * 270, 1250), fill=(30, 21, 26, 255), width=6)   # seat cushion seams
+        d.rounded_rectangle((-40, 1236, CW + 60, 1262), 12, fill=(64, 47, 55, 255))           # piped front edge
+        d.rectangle((-40, 1262, CW + 60, 1500), fill=(38, 27, 32, 255))                       # seat front in shadow
         d.rounded_rectangle((-40, 900, 120, 1300), 50, fill=(56, 40, 46, 255))                # far armrest
+        d.ellipse((40, 880, 150, 960), fill=(66, 48, 56, 255))                                # rolled arm top
+        d.polygon([(118, 960), (250, 930), (300, 1080), (150, 1110)], fill=(78, 58, 44, 255))  # throw pillow under her head
+        d.line((140, 975, 260, 950), fill=(96, 74, 56, 255), width=4)
     shapes(o, room, blur=1.2)
     k = int((t + 0.4) / 1.9); ph = ((t + 0.4) % 1.9) / 1.9                                    # far fireworks in the window
     glow(o, 160 + 50 * (k % 4), 360 + 40 * (k % 3), 30, GQ_BURSTS[k % 5][0], 0.55 * math.sin(math.pi * ph) ** 2)
@@ -19316,7 +19338,10 @@ def _sf_room(P, t):
         d.ellipse((60, 880, 260, 1060), fill=(60, 40, 30, 255))                               # her hair on the armrest
         d.ellipse((110, 920, 250, 1060), fill=(150, 120, 108, 255))                           # face turned up, asleep
         d.arc((140, 970, 180, 990), 10, 170, fill=(60, 40, 36, 255), width=3); d.arc((195, 968, 235, 988), 10, 170, fill=(60, 40, 36, 255), width=3)
-        d.polygon([(200, 1040), (560, 1000), (760, 1080), (760, 1260), (180, 1260)], fill=(40, 70, 64, 255))   # blanket over her
+        d.ellipse((230, 1000, 400, 1110), fill=(40, 70, 64, 255))                             # her shoulder under the blanket
+        d.polygon([(200, 1040), (330, 1000), (560, 1000), (760, 1080), (760, 1250), (180, 1250)], fill=(40, 70, 64, 255))   # blanket over her
+        for fx in (360, 480, 610): d.line((fx, 1030, fx + 6, 1140, fx - 4, 1240), fill=(32, 58, 54, 255), width=4, joint="curve")   # soft vertical folds
+        d.line((180, 1248, 760, 1248), fill=(58, 92, 84, 255), width=6)                       # hem
     shapes(o, mom, blur=1.4)
     br = 0.5 + 0.5 * math.sin(P.get("_tl", t) * 1.6)                                          # her slow breathing lifts the blanket edge
     add_layer(o, lambda d: d.line((210, 1036 - 4 * br, 560, 998 - 6 * br, 760, 1078 - 4 * br), fill=(110, 150, 200), width=5), 0.5, blur=3)
