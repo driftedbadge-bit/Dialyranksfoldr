@@ -18601,7 +18601,8 @@ def _sp_mom(img, P, t, porch):
         d.line((x - 14, y + 196, x - 16, y + 250), fill=(20, 20, 24, 255), width=16); d.line((x + 14, y + 196, x + 16, y + 250), fill=(20, 20, 24, 255), width=16)
         d.line((x + 22, y + 50, hx, hy), fill=(70, 34, 52, 255), width=14); d.line((x - 22, y + 54, hx - 10, hy + 6), fill=(70, 34, 52, 255), width=14)
         d.line((hx - 4, hy, hx + 30, hy - 60), fill=(120, 120, 126, 255), width=3)                 # her sparkler wire
-        d.ellipse((x - 24, y - 26, x + 24, y + 26), fill=(150, 110, 92, 255) if (porch > 0.3 or flick > 0.3 or lit > 0.3) else (44, 32, 30, 255))
+        k = min(1.0, max(porch, lit, 0.85 * flick))                                                # face lit smoothly (no hard pop per flick)
+        d.ellipse((x - 24, y - 26, x + 24, y + 26), fill=(int(44 + 106 * k), int(32 + 78 * k), int(30 + 62 * k), 255))
         d.chord((x - 28, y - 34, x + 28, y + 12), 180, 360, fill=(40, 24, 20, 255))                 # dark hair
         d.ellipse((x + 22, y - 6, x + 34, y + 30), fill=(40, 24, 20, 255))
         d.ellipse((x - 2, y + 2, x + 4, y + 7), fill=(20, 16, 16, 255))                             # eyes down at her hands
@@ -18609,6 +18610,11 @@ def _sp_mom(img, P, t, porch):
     shapes(img, mom, blur=1.0)
     if flick > 0.01:
         glow(img, hx + 2, hy - 6, 6, (255, 220, 140), 1.6 * flick); glow(img, hx, hy - 30, 60, (255, 170, 80), 0.35 * flick)
+        glow(img, x + 4, y + 8, 34, (255, 180, 110), 0.28 * flick)                                 # under-light on her face from the flick
+        cyc = int(tl / 0.8)                                                                          # 3 dying flint sparks per flick (it won't catch)
+        for i in range(3):
+            a = -1.9 + 0.5 * i + 0.3 * math.sin(cyc * 7.1 + i); r = 6 + 26 * (1 - flick)
+            glow(img, hx + 2 + r * math.cos(a), hy - 6 + r * math.sin(a) + 10 * (1 - flick) ** 2, 2, (255, 200, 120), 1.2 * flick)
     if lit > 0.01:
         tip = _sp_trail(img, "20", (110, 560, 330, 690), P.get("mw", 0.0), t, core=0.8 * lit, seed=3) or (hx + 30, hy - 60)
         _sp_sparks(img, tip[0], tip[1], t, 0.55 * lit, seed=3)

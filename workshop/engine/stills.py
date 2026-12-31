@@ -55,7 +55,7 @@ ims = []
 for i, sh in enumerate(S["shots"]):
     P = {k: (v[0] + (v[1] - v[0]) * u if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) else v)
          for k, v in sh.get("p", {}).items()}
-    P["_tl"] = 1.0
+    P["_tl"] = float(os.environ.get("STILL_TL", "1.0"))   # STILL_TL=0.82 previews cyclic beats (lighter flick, strobes) mid-cycle
     img = noir.render(sh["scene"], P, 1.0 + i * 0.37)
     if os.environ.get("RAW") != "1": img = _framed(img, sh, u)
     im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); p = os.path.join(out, "still-%02d.jpg" % i)

@@ -1805,3 +1805,7 @@ it. `_sp_sparks` = a burning head with spark rays re-seeded 24/s. Use it for any
 frost finger-writing with a different colour). Lesson from r1: join characters with pen lifts or the trail draws a connecting stroke.
 sound.py: sfx `sparkler` (band-limited crackle, no broadband hiss), `lighter` (3 flint flicks on noir's 0.8 s clock), amb `nyeyard`
 (low wind + far fireworks thumps on the scene's 3.3 s sky-flash clock); SCENE_AMB maps sparklers -> nyeyard.
+
+### 2026-12-31 01:29: cyclic light beats must fade, not pop
+- A light that flicks on a clock (lighter, strobe, blinker) must drive colours through a smooth 0..1 amount, never a threshold (`x if flick > 0.3 else y`): a threshold turns every cycle into a hard pop that reads as a strobe at phone size.
+- `STILL_TL=0.83 python3 engine/stills.py <slug> <dir>` samples the shot's local clock at that time, so a still can catch a beat that only lives mid-cycle.
