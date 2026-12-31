@@ -431,7 +431,8 @@ def frame_at(story, P, total, t, fi):
     out = Image.fromarray((np.clip(fr, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(out, "RGBA")
     if t < total:
-        if sh["scene"] != "black" or seg["kind"] != "text": draw_part(d, story)
+        # 2026-12-31: no series pill under the hook card (the card covered it except a red sliver beside its first letter)
+        if (sh["scene"] != "black" or seg["kind"] != "text") and seg["kind"] != "hook": draw_part(d, story)
         if sh.get("_stage") and seg["kind"] != "hook": draw_stage(d, sh["_stage"][0], t - sh["_stage"][1])
         if sh.get("rank"): draw_rank(d, sh, tl, story)
         if seg["kind"] == "hook": draw_hook(d, sh["card"], tl, sh.get("card_y", 520))

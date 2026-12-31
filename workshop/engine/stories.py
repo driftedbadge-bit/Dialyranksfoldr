@@ -3751,7 +3751,7 @@ SPARKLER = dict(
         dict(scene="sparklers", text="A grey hand wrote it. In Mom's loops.", cam=[1.05, 1.12, 0.5, 0.5], sfx=["sparkler"],
              p=dict(view="close", grey=1, gw=[0.12, 1.0], long=[0.2, 0.7])),
         dict(scene="sparklers", text="Mom's clicking her lighter.", cam=[1.1, 1.2, 0.5, 0.5], sfx=["lighter"], p=dict(view="mom")),
-        dict(scene="sparklers", text="Now it's holding its flame to mine.", cam=[1.15, 1.28, 0.45, 0.62], p=dict(_SPH, offer=[0.0, 1.0], long=0.7)),
+        dict(scene="sparklers", text="Now it holds its flame to mine.", cam=[1.15, 1.28, 0.45, 0.62], p=dict(_SPH, offer=[0.0, 1.0], long=0.7)),
         dict(scene="sparklers", text="Write my half... or run to Mom?", cam=[1.32, 1.38, 0.58, 0.5], fx=["red"], p=dict(_SPH, long=0.8), hold=0.4),
     ])
 STORIES.append(SPARKLER)   # added 2026-12-31 00:29 (sparklers scene + sparkler/lighter sfx + nyeyard amb + story); stills r1; render for Dec 31 evening US
