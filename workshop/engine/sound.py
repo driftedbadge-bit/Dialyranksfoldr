@@ -1668,7 +1668,7 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 t0 = 0.55 + 1.1 * k
                 tt, e = env(1.6, 0.003, 2.6)
                 b_ = sum(np.sin(2 * np.pi * 262 * r_ * tt) * np.exp(-tt * (1.5 + 2.2 * i)) * a_ for i, (r_, a_) in enumerate(((1, 1), (2.0, 0.5), (2.76, 0.35), (4.1, 0.2))))
-                add(_bq(_bq(b_ * e, "lowpass", 2600), "bandpass", [180, 3000]), at + t0, 0.16)
+                add(_bq(_bq(b_ * e, "lowpass", 2600), "bandpass", [180, 3000]), at + t0, 0.11 if k == 0 else 0.085)   # r2: 0.16 peaked -1.9 dB = HOT under the voice (Grapes render 1)
                 im = _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng)
                 if im is not None: add(_bq(_pitch(im, -5), "bandpass", [200, 2400])[:int(0.5 * SR)], at + t0, 0.04)
                 k += 1
