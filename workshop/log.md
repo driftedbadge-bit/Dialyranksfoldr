@@ -3312,3 +3312,5 @@
 - ENGINE: `selfies` _sf_person r2 (shadow-side crescent, jaw shade, cheeks, hair strands/highlights: every photo face had been a flat disc) + _sf_room r2 sofa (cushions, seams, piping, rolled arm, throw pillow, blanket shoulder/folds/hem).
 - Trend scan (10:40, web: viral horror story shorts trend January 2027): evergreen only (bloody-disgusting, shortoftheweek, virlo, hooked.so). No accelerating premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/112-grapes-part1.mp4 (NYE) at the ~11:29 run. 2) videos/79-first-foot-part1.mp4 (NYE midnight) -> Jan 1 ~02:29 UTC. Built, not rendered: Selfies P1 #113 (stills r2; render at 11:29 after Grapes posts -> 14:29). Slots 17:29 / 20:29 / 23:29 Dec 31 still need P1s. YouTube: queue empty. Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-31 11:31 UTC | Instagram | REEL | Grapes Part 1 | videos/112-grapes-part1.mp4 raw@8e6f7f4 | media 17961220254040635, is_ai_generated false, thumb_offset 1500 | first comment 18645551044065352
+- 2026-12-31 11:33 UTC | YouTube | UPLOAD | Grapes Part 1 | zfqHwge5XWc public cat 24
