@@ -145,3 +145,4 @@ Mirrors Instagram: every Instagram post goes to YouTube, in Instagram order. Car
 | 136 | Sparkler Part 1 (horror, NYE, Instagram 2026-12-31 05:30 UTC, media 18344951845274538) | videos/110-sparkler-part1.mp4 | uploaded: e101z0J4TTY (2026-12-31 ~08:31 UTC, public, cat 24) |
 | 137 | Last Piece Part 1 (horror, Instagram 2026-12-31 08:30 UTC, media 18146301136625263) | videos/111-last-piece-part1.mp4 | uploaded: Ub1V3dG9C5g (2026-12-31 ~08:32 UTC, public, cat 24) |
 | 138 | Grapes Part 1 (horror, Instagram 2026-12-31 11:31 UTC, media 17961220254040635) | videos/112-grapes-part1.mp4 | uploaded: zfqHwge5XWc (2026-12-31 ~11:33 UTC, public, cat 24) |
+| 139 | Selfies Part 1 (horror, NYE, Instagram 2026-12-31 14:31 UTC, media 18123377633114055) | videos/113-selfies-part1.mp4 | uploaded: GWjYKnbd9wM (2026-12-31 ~14:32 UTC, public, cat 24) |
