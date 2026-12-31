@@ -40,3 +40,6 @@ Caption captions/111-last-piece-part1.txt: detect 85.0 PASS / caption.py READY.
 First comment: "Grandpa just hung up and said hold on, kiddo, I've got it right here. He's digging in his shirt pocket. The grey hand hasn't moved, still holding the piece an inch over the hole. Take it or tell Grandpa? Drop one word. Part 2 goes with whatever wins." (detect 75.9 PASS)
 YouTube title: "Don't take the last piece. Grandpa still has it in his pocket #shorts" (69 chars)
 directed: yes (prep; render + check_animation + sound.report + spectrogram at the render run)
+Stills r2 (2026-12-31 04:29 run): Grandpa's cardigan no longer one flat plane (shadow half away from the low-left lamp, hanging
+right sleeve + gap, left sleeve seam, ribbed hem band, 2 soft folds under the phone arm, lamp rim down the lit edge); head = grey
+hair + soft bald crown (the r1 chord left a hard diagonal skin wedge). hookframe OK 0.14 / 0.38 / 0.083. Still open: grey palm a bit boxy.

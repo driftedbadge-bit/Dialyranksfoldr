@@ -18798,15 +18798,26 @@ def _pz_gpa(img, P, t, lamp, lights):
     def gpa(d):
         d.polygon([(x - 70, y + 70), (x + 70, y + 70), (x + 128, y + 130), (x + 122, y + 540), (x - 120, y + 540), (x - 128, y + 130)], fill=(86, 56, 44, 255))   # cardigan, back to me
         d.pieslice((x - 128, y + 70, x - 10, y + 190), 180, 270, fill=(86, 56, 44, 255)); d.pieslice((x + 10, y + 70, x + 128, y + 190), 270, 360, fill=(86, 56, 44, 255))   # round shoulders
-        d.line((x - 2, y + 120, x - 2, y + 540), fill=(70, 44, 34, 255), width=5)               # back seam
+        # r3 (2026-12-31 04:29): the cardigan was one flat brown plane. Lamp is low-left, so the right half falls into shadow,
+        # sleeves hang separately from the back (seam + gap), cable-knit ribs at the hem, two soft folds under the raised arm.
+        d.polygon([(x + 20, y + 76), (x + 70, y + 70), (x + 128, y + 130), (x + 122, y + 540), (x + 30, y + 540)], fill=(66, 42, 34, 255))   # shadow half
+        d.polygon([(x + 92, y + 150), (x + 128, y + 130), (x + 122, y + 540), (x + 96, y + 540)], fill=(54, 34, 28, 255))   # right sleeve, hanging
+        d.line((x + 92, y + 150, x + 96, y + 540), fill=(40, 26, 22, 255), width=4)              # sleeve gap
+        d.line((x - 96, y + 160, x - 100, y + 540), fill=(64, 42, 32, 255), width=4)             # left sleeve seam
+        d.rectangle((x - 120, y + 500, x + 122, y + 540), fill=(74, 48, 38, 255))                # ribbed hem band
+        for k in range(-11, 12):
+            d.line((x + 10 * k, y + 502, x + 10 * k, y + 538), fill=(58, 38, 30, 255), width=3)
+        for fx, fy in ((-60, 230), (-40, 330)):                                                   # folds pulled by the phone arm
+            d.arc((x + fx - 60, y + fy - 40, x + fx + 60, y + fy + 40), 200, 330, fill=(70, 46, 36, 255), width=4)
+        d.line((x - 2, y + 120, x - 2, y + 500), fill=(58, 36, 28, 255), width=5)               # back seam
         d.rectangle((x - 22, y + 30 + nod, x + 22, y + 80), fill=(160, 120, 104, 255))           # neck
         d.chord((x - 40, y + 56, x + 40, y + 96), 180, 360, fill=(200, 196, 186, 255))           # shirt collar
         d.line((x - 90, y + 96, x - 150, y + 40 + nod, x - 76, y - 2 + nod), fill=(86, 56, 44, 255), width=34, joint="curve")   # arm up to the receiver
         d.ellipse((x - 88, y - 22 + nod, x - 56, y + 12 + nod), fill=(170, 130, 116, 255))       # hand on the receiver
         d.rounded_rectangle((x - 96, y - 46 + nod, x - 62, y + 30 + nod), radius=12, fill=(196, 188, 170, 255))
         d.ellipse((x - 44, y - 50 + nod, x + 44, y + 50 + nod), fill=(150, 128, 114, 255))       # back of head (skin)
-        d.chord((x - 46, y - 52 + nod, x + 46, y + 52 + nod), 90, 300, fill=(118, 116, 114, 255))   # grey fringe round the back + sides
-        d.chord((x - 46, y - 52 + nod, x + 46, y + 52 + nod), 0, 90, fill=(118, 116, 114, 255))
+        d.ellipse((x - 46, y - 52 + nod, x + 46, y + 52 + nod), fill=(118, 116, 114, 255))       # grey hair, back of head (r3: no hard skin wedge)
+        d.ellipse((x - 28, y - 50 + nod, x + 26, y - 8 + nod), fill=(146, 124, 112, 255))        # bald crown on top
         d.ellipse((x + 38, y - 8 + nod, x + 52, y + 20 + nod), fill=(170, 130, 116, 255))        # ear
     shapes(img, gpa, blur=1.2)
     def cord(d):                                                                                 # curly cord from the wall phone
@@ -18817,6 +18828,7 @@ def _pz_gpa(img, P, t, lamp, lights):
         d.line(pts, fill=(176, 168, 150, 255), width=4)
     shapes(img, cord, blur=0.8)
     add_layer(img, lambda d: d.arc((x - 46, y - 52 + nod, x + 46, y + 52 + nod), 140, 230, fill=(255, 210, 150), width=6), 0.5 * lamp * (1 - 0.5 * lights), blur=4)   # lamp rim
+    add_layer(img, lambda d: d.line((x - 126, y + 140, x - 122, y + 538), fill=(255, 200, 140), width=8), 0.45 * lamp * (1 - 0.5 * lights), blur=6)   # lamp rim down the lit side of the cardigan
 
 def _pz_piece(d, x, y, s=1.0):
     """The loose piece: a lit window with a tiny grey face in it, tabs on two sides."""
