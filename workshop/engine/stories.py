@@ -3866,3 +3866,31 @@ SUITCASE = dict(
              p=dict(run=0.0, heavy=1.0, zip=0.8, grey=1.0, reach=1.0, long=[0.0, 1.0], knock=1), hold=0.4),
     ])
 STORIES.append(SUITCASE)   # added 2026-12-31 12:29 (suitcase scene + suitcaselap amb + story); stills r1; render after Selfies posts (14:29)
+
+# ------------------------------------------------------------------ Pot Bang Part 1 (2026-12-31 15:29 run): NYE pots-and-pans Part 1.
+# Seasonal premise: banging pots and pans at midnight to scare off last year's bad luck (a real NYE tradition people do tonight; our
+# own signal = Grapes drew 16 shares for a real tradition). Winning shape: private family ritual + secret signal (Grandpa and I bang
+# pots on his porch at midnight; our beat = three fast, one slow) + trusted adult visible but ASLEEP (recliner, through the lit window;
+# away/asleep holds better) + the impossibility in frame 1 (a long grey hand banging Grandpa's dented stockpot beside me). New scene
+# `porchpots` + sfx potbang / potbang_big on the picture's beat clock. Hook 85.8 dont-away (alts 84.4 / 80.0 only / 34.2).
+POTBANG = dict(
+    slug="115-pot-bang", part=1, style="noir", title="Pot Bang", series="POT BANG, PART 1", amb="nyeyard", amb_map=True, end=3.0,
+    choice=(("BANG BACK", "bangback"), ("GO INSIDE", "goinside")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment bang back, or go inside. Follow for Part 2.",
+    shots=[
+        dict(scene="porchpots", hook="Don't bang back. Grandpa's asleep, but his pot is banging.", card="GRANDPA'S POT IS BANGING", card_y=250,
+             cam=[1.3, 1.4, 0.52, 0.6], sfx=["potbang_big"], p=dict(grey=1.0, gbang=1.0)),
+        dict(scene="porchpots", text="Every New Year's, Grandpa and I bang pots.", cam=[1.05, 1.15, 0.5, 0.6], sfx=["potbang"],
+             p=dict(warm=1.0, gp="away", bang=1.0)),
+        dict(scene="porchpots", text="Three fast, one slow. Our beat.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["potbang"], p=dict(view="pan", bang=1.0)),
+        dict(scene="porchpots", text="Tonight he fell asleep in his chair.", cam=[1.0, 1.12, 0.5, 0.5], p=dict(view="window")),
+        dict(scene="porchpots", text="At midnight, I banged alone.", cam=[1.1, 1.2, 0.5, 0.6], sfx=["potbang"], p=dict(bang=1.0)),
+        dict(scene="porchpots", text="Then beside me... three fast, one slow.", cam=[1.0, 1.15, 0.5, 0.5], flash=True, sfx=["potbang_big", "sting"],
+             p=dict(view="pot", grey=[0.0, 1.0], gbang=1.0)),
+        dict(scene="porchpots", text="Grandpa's pot. A long grey hand.", cam=[1.4, 1.55, 0.4, 0.45], fx=["shake"], sfx=["potbang_big"],
+             p=dict(view="pot", grey=1.0, gbang=1.0, long=[0.0, 0.6])),
+        dict(scene="porchpots", text="He hasn't moved.", cam=[1.1, 1.2, 0.5, 0.5], p=dict(view="window", grey=1.0)),
+        dict(scene="porchpots", text="Bang back... or go inside?", cam=[1.3, 1.4, 0.52, 0.6], fx=["red"], sfx=["potbang_big"],
+             p=dict(grey=1.0, gbang=1.0, long=[0.6, 1.0]), hold=0.4),
+    ])
+STORIES.append(POTBANG)   # added 2026-12-31 15:29 (porchpots scene + potbang sfx + story); stills r1; render after Suitcase posts (17:29)

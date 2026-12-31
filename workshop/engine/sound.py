@@ -1035,6 +1035,32 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             v = sum(np.sin(2 * np.pi * f * tt + 2 * np.sin(2 * np.pi * 0.7 * tt)) for f in (82, 123, 164.5))
             add(v * np.sin(np.pi * tt / tt[-1]) * lp(np.abs(rng.standard_normal(len(tt))), 400) * 0.6, at, 0.35)
+        elif name in ("potbang", "potbang_big") and _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng) is not None:
+            # 2026-12-31 15:29 Reel 115 Pot Bang: a wooden spoon (potbang: my small saucepan) or a steel ladle (potbang_big: Grandpa's
+            # big dented stockpot) hitting a pot rim on our NYE beat, three fast + one slow, on the SAME clock as noir PP_BEAT (+ the
+            # 0.02 s sfx offset), repeating every 2.0 s for the shot. Each hit = CC0 heavy-bell impact pitched (small pan +3 st, short
+            # 0.5 s; stockpot -4 st, 1.1 s, darker) band-limited 300-5,500 Hz (no hiss block), an inharmonic pot-wall ring
+            # (partials 1 : 2.32 : 4.25 : 6.8 of 410 Hz / 260 Hz, phone band), and the striker: dry CC0 wood tick (spoon) or a light
+            # metal click (ladle). The 4th (slow) hit of each bar is a little louder, like a real beat.
+            big = name == "potbang_big"; base = 260.0 if big else 410.0; cyc = 2.0
+            k = 0.0
+            while k < max(dur - 0.1, 0.5):
+                for j, off in enumerate((0.15, 0.40, 0.65, 1.30)):
+                    tt_ = k + off
+                    if tt_ >= max(dur - 0.05, 0.4): break
+                    acc = 1.2 if j == 3 else 1.0
+                    b = _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng)
+                    b = _pitch(b, -4 if big else 3)[:int((1.1 if big else 0.5) * SR)]
+                    b = _bq(_bq(b, "bandpass", [300, 5500]), "lowpass", 5500); b = b * np.linspace(1, 0, len(b)) ** 2
+                    add(b, at + tt_, (0.36 if big else 0.24) * acc)
+                    tt, e = env(1.0 if big else 0.45, 0.001, 5 if big else 9)
+                    ring = sum(a_ * np.sin(2 * np.pi * base * r_ * tt + rng.uniform(0, 6)) for r_, a_ in ((1, 1.0), (2.32, 0.6), (4.25, 0.35), (6.8, 0.18)))
+                    add(ring * e, at + tt_, (0.10 if big else 0.07) * acc)
+                    st = _cc0("kenney_impactsounds/impactWood_light_*.ogg" if not big else "kenney_rpgaudio/metalClick*.ogg", rng)
+                    if st is not None:   # r1b: cut to 60 ms + two passes (metalClick files hold several clicks; one order-2 pass let 8-10 kHz through)
+                        st = _bq(_bq(st[:int(0.06 * SR)], "bandpass", [500, 4500]), "lowpass", 4500); st = st * np.linspace(1, 0, len(st))
+                        add(st, at + tt_, 0.25 * acc)
+                k += cyc
         elif name == "knock":
             for k_, off in enumerate((0, 0.32, 0.64, 1.25, 1.5)):
                 tt, e = env(0.18, 0.001, 30)

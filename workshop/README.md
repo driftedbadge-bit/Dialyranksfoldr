@@ -1852,3 +1852,8 @@ bone-white after the grade, stay near 98.
 
 ## Shadows vs light layers (2026-12-31 13:29)
 - add_layer() is ADDITIVE light: a dark colour drawn with it changes nothing. Draw cast shadows with shapes(img, fn, alpha=..., blur=...) BEFORE the limb that casts them. Suitcase r3 grey arm = two _taper_limb segments + elbow knob + soft shadow on the lid.
+
+## porchpots scene + potbang sfx (2026-12-31 15:29 run, Reel 115 Pot Bang)
+Rhythm-ritual scenes: put the beat on ONE module constant (PP_BEAT, PP_CYC) and use the same offsets in the sfx loop, so every hit in
+picture and sound lands together (sfx start = shot start + 0.02 s; picture uses the shot-local _tl). Kenney metalClick files hold
+several clicks: trim strikers to ~60 ms and filter twice, or the spectrogram shows 8-10 kHz spikes between hits.

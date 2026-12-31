@@ -19598,3 +19598,211 @@ def sc_suitcase(P, t):
     return o
 
 SCENES["suitcase"] = sc_suitcase
+
+# ------------------------------------------------------------------ porchpots (2026-12-31 15:29 run, Reel 115 Pot Bang)
+# POV on Grandpa's front porch at midnight, New Year's Eve: the family noise ritual (every NYE at midnight Grandpa and I bang pots on
+# the porch with wooden spoons to scare off last year's bad luck; our beat = three fast, one slow). Tonight Grandpa fell asleep in
+# his recliner, visible through the big lit front window on the right. ONE motivated source: that window (his floor lamp inside):
+# a warm slab of light thrown across the porch boards toward the rail, everything else blue night; far NYE fireworks tint the sky.
+# DEPTH: my small saucepan + wooden spoon FG (bottom), porch boards + rail MG, the street + neighbours' porches + roofs BG + haze.
+# MOTION: my spoon swings and hits on the BEAT clock, the pan jolts on each hit; the grey hand at the dark left end of the porch swings
+# Grandpa's big dented stockpot ladle on the SAME clock (gbang) with anticipation (wind-up), hit, overshoot, settle; Grandpa's
+# chest rises and falls; fireworks bloom. Params: warm (memory grade), gp ("asleep" | "away"), bang (my spoon), grey (0..1 the hand
+# and pot slide into the light), gbang (the grey hand strikes), long (fingers lengthen), view "wide" | "window" | "pot" | "pan".
+PP_BEAT = (0.15, 0.40, 0.65, 1.30)   # three fast, one slow (shot-local s; sound.py potbang uses the same offsets)
+PP_CYC = 2.0
+PP_WIN = [(640, 470), (880, 420), (880, 1010), (640, 960)]   # front window on the right wall (perspective quad)
+PP_POT = (300, 960)                                          # centre of the grey hand's stockpot rim
+_PP = {}
+
+def _pp_hit(tl, dly=0.0):
+    """0..1 strike envelope on the beat clock: wind-up before each hit (negative), snap to 1 on the hit, decaying overshoot."""
+    ph = (tl - dly) % PP_CYC; v = 0.0
+    for b in PP_BEAT:
+        d = ph - b
+        if -0.12 < d < 0: v = min(v, -0.35 * math.sin(math.pi * (d + 0.12) / 0.12 * 0.5))     # anticipation: lift
+        elif 0 <= d < 0.22: v = max(v, math.exp(-d * 16) * math.cos(d * 40))                 # hit + overshoot + settle
+    return v
+
+def _pp_static():
+    if "o" in _PP: return _PP
+    o = canvas((8, 10, 26), (20, 22, 36))
+    def world(d):
+        d.rectangle((0, 560, 640, 760), fill=(16, 18, 30, 255))                                                    # far yard dark band
+        for (x0, x1, top, ym) in ((-30, 150, 520, 700), (150, 330, 560, 690), (330, 470, 590, 680), (470, 600, 600, 675)):   # houses across the street
+            d.rectangle((x0, top, x1, ym), fill=(13, 14, 24, 255))
+            d.polygon([(x0 - 8, top), ((x0 + x1) // 2, top - 60), (x1 + 8, top)], fill=(11, 12, 20, 255))
+            d.polygon([(x0 - 8, top), ((x0 + x1) // 2, top - 60), (x1 + 8, top), ((x0 + x1) // 2, top - 46)], fill=(104, 112, 136, 255))
+        d.rectangle((0, 690, 640, 730), fill=(40, 40, 48, 255))                                                    # street
+        d.polygon([(0, 730), (640, 730), (640, 900), (0, 900)], fill=(150, 156, 178, 255))                         # our snowy front yard
+        # porch roof + beam across the top, posts
+        d.rectangle((0, 0, CW, 150), fill=(10, 10, 14, 255)); d.rectangle((0, 140, CW, 176), fill=(20, 18, 20, 255))
+        d.rectangle((40, 150, 92, 1290), fill=(22, 20, 22, 255)); d.rectangle((560, 170, 592, 905), fill=(20, 18, 20, 255))
+        # right wall of the house (siding), window cut later
+        d.polygon([(620, 150), (CW, 60), (CW, 1600), (620, 1120)], fill=(30, 26, 26, 255))
+        for k in range(16):
+            y0 = 200 + k * 62; d.line((620, y0, CW, y0 - 90 + k * 6), fill=(22, 19, 19, 255), width=3)
+        # porch floor boards receding toward the steps
+        d.polygon([(0, 900), (620, 900), (620, 1120), (CW, 1600), (0, 1600)], fill=(52, 44, 40, 255))
+        for k in range(-6, 14):
+            x0 = 300 + k * 60; d.line((300 + k * 18, 900, x0 + (x0 - 300) * 0.9, 1600), fill=(36, 30, 28, 255), width=3)
+        # rail + balusters between the posts (left), snow on the top rail
+        d.rectangle((92, 860, 560, 880), fill=(26, 24, 24, 255)); d.rectangle((92, 852, 560, 862), fill=(190, 196, 214, 255))
+        for k in range(12):
+            x = 112 + k * 38; d.rectangle((x, 880, x + 10, 900), fill=(26, 24, 24, 255))
+        d.rectangle((0, 820, 40, 840), fill=(26, 24, 24, 255))
+        d.ellipse((294, 150, 330, 176), fill=(60, 60, 62, 255))                                                    # dead porch bulb
+        # far porches across the street: small lit windows
+        for (wx, wy, hw) in ((60, 620, 14), (240, 630, 12), (400, 640, 9), (535, 645, 7)):
+            d.rectangle((wx - hw, wy - hw, wx + hw, wy + hw), fill=(120, 84, 44, 255))
+    shapes(o, world, blur=1.0)
+    rng = np.random.default_rng(115)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.2) * 0.03
+    o += tex[..., None]
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _PP.update(o=o, v=np.clip(1.25 - (((xx - 480) / 720) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None])
+    return _PP
+
+def _pp_window(img, P, t, lamp):
+    """The lit front window: Grandpa asleep in his recliner under his floor lamp (or the empty chair in the memory shot)."""
+    tl = P.get("_tl", t); away = P.get("gp", "asleep") == "away"
+    br = math.sin(tl * 2 * math.pi / 3.6)                                                                          # slow sleeping breath
+    def room(d):
+        d.polygon(PP_WIN, fill=(92, 62, 34, 255))                                                                  # warm room behind the glass
+        d.polygon([(640, 820), (880, 800), (880, 1010), (640, 960)], fill=(70, 46, 28, 255))                       # floor/rug inside
+        d.line((850, 520, 850, 820), fill=(40, 28, 20, 255), width=5); d.polygon([(822, 470), (878, 470), (866, 520), (834, 520)], fill=(230, 190, 120, 255))   # floor lamp
+        # recliner (side-on, facing left toward a TV we can't see)
+        d.rounded_rectangle((690, 700, 830, 880), radius=26, fill=(66, 34, 26, 255))
+        d.rounded_rectangle((770, 610, 840, 860), radius=30, fill=(74, 38, 28, 255))                               # tall back
+        d.rounded_rectangle((640, 820, 720, 870), radius=14, fill=(62, 32, 24, 255))                              # footrest up
+        if not away:
+            # Grandpa: head tipped back on the headrest, mouth open, glasses, plaid blanket rising with his breath
+            d.ellipse((738, 618 - 2 * br, 792, 672 - 2 * br), fill=(196, 150, 118, 255))
+            d.chord((736, 612 - 2 * br, 794, 650 - 2 * br), 190, 350, fill=(214, 214, 220, 255))                   # white hair
+            d.ellipse((748, 652 - 2 * br, 760, 664 - 2 * br), fill=(60, 36, 30, 255))                              # open mouth
+            d.line((742, 640 - 2 * br, 766, 638 - 2 * br), fill=(40, 34, 30, 255), width=3)                       # glasses
+            d.polygon([(700, 700 - 4 * br), (790, 680 - 3 * br), (800, 820), (660, 850), (650, 820)], fill=(120, 40, 36, 255))   # blanket
+            for k in range(4): d.line((690 + k * 28, 700 - 4 * br, 676 + k * 30, 848), fill=(150, 120, 60, 255), width=3)        # plaid
+            d.ellipse((646, 826, 676, 846), fill=(70, 70, 80, 255))                                                # sock feet on the footrest
+    shapes(img, room, blur=1.2)
+    # window frame + muntins + a soft reflection band
+    def frame(d):
+        d.line(PP_WIN + [PP_WIN[0]], fill=(200, 196, 186, 255), width=12)
+        d.line(((760, 445), (760, 985)), fill=(200, 196, 186, 255), width=8)
+        d.line(((640, 715), (880, 715)), fill=(200, 196, 186, 255), width=8)
+    shapes(img, frame, blur=0.8)
+    glow(img, 850, 500, 60, (255, 200, 130), 0.9 * lamp)
+    # the light slab thrown out of the window across the porch boards (the one motivated source)
+    add_layer(img, lambda d: d.polygon([(620, 1000), (640, 960), (120, 1180), (40, 1500), (520, 1600), (CW, 1600)], fill=(255, 170, 90)), 0.20 * lamp, blur=30)
+
+def _pp_pan(img, P, t, lamp):
+    """My small saucepan (left mitten on its handle) + the wooden spoon in my right mitten, striking on the beat clock."""
+    tl = P.get("_tl", t); bg = P.get("bang", 0.0)
+    h = _pp_hit(tl) * bg
+    jy = 6 * max(0, h)                                                                                            # pan jolts down on a hit
+    cx, cy = 430, 1360 + jy
+    sa = -0.9 + 0.9 * max(0, min(1, 1 - h)) if bg else -0.2                                                      # spoon angle: up when winding, down on hit
+    sa = -0.2 - 0.9 * (1 - max(0, h)) * bg + (0.25 if h < 0 else 0)
+    def pan(d):
+        d.polygon([(cx - 210, cy + 30), (cx + 210, cy + 30), (cx + 180, cy + 220), (cx - 180, cy + 220)], fill=(58, 60, 66, 255))   # pan body
+        d.ellipse((cx - 214, cy - 40, cx + 214, cy + 70), fill=(92, 94, 102, 255))                                 # rim
+        d.ellipse((cx - 196, cy - 28, cx + 196, cy + 58), fill=(24, 24, 28, 255))                                  # inside, dark
+        d.line((cx - 214, cy + 20, cx - 360, cy + 140), fill=(30, 30, 32, 255), width=30)                          # handle to the left
+        d.rounded_rectangle((-30, cy + 70, 150, cy + 260), radius=60, fill=(40, 84, 140, 255))                     # my blue mitten
+        d.line((10, cy + 140, 130, cy + 110), fill=(64, 110, 170, 255), width=6)
+    shapes(img, pan, blur=1.0)
+    add_layer(img, lambda d: d.arc((cx - 214, cy - 40, cx + 214, cy + 70), 300, 60, fill=(255, 180, 110), width=5), 0.7 * lamp, blur=2)   # window light on the rim
+    # spoon from my right mitten (bottom right) swinging about the wrist
+    wx, wy = 790, 1530
+    L = 430; ex, ey = wx + L * math.cos(math.pi + 0.55 + sa), wy + L * math.sin(math.pi + 0.55 + sa)
+    def spoon(d):
+        d.line((wx, wy, ex, ey), fill=(150, 108, 64, 255), width=16)
+        d.ellipse((ex - 34, ey - 22, ex + 34, ey + 22), fill=(166, 120, 72, 255))
+        d.rounded_rectangle((wx - 80, wy - 60, wx + 110, wy + 90), radius=56, fill=(40, 84, 140, 255))
+    shapes(img, spoon, blur=1.0)
+    if h > 0.3:
+        glow(img, cx + 120, cy - 4, 50, (255, 230, 190), 0.25 * h)                                                 # ping highlight on the rim
+
+def _pp_grey(img, P, t, lamp):
+    g = eio_(P.get("grey", 0.0))
+    if g < 0.01: return
+    tl = P.get("_tl", t); h = _pp_hit(tl) * P.get("gbang", 0.0); ln = 1.0 + 0.5 * eio_(P.get("long", 0.0))
+    hp = max(0, h)
+    px, py = PP_POT[0] - 260 * (1 - g), PP_POT[1]
+    col = (96, 100, 106, 255); sh = (62, 66, 72, 255)
+    jy = 7 * hp; R = 150
+    # r1b: the pot is HELD (floats above the boards with a soft shadow under it), bigger, and the arms are thick enough to read at
+    # phone size; r1 = a small bucket on the floor with a frown-shaped dent and two thin grey sticks.
+    shapes(img, lambda d: d.ellipse((px - 150, py + 330, px + 150, py + 380), fill=(0, 0, 0, 255)), alpha=0.45 * g, blur=16)
+    def pot(d):
+        d.polygon([(px - R, py + jy), (px + R, py + jy), (px + R - 12, py + 250 + jy), (px - R + 12, py + 250 + jy)], fill=(70, 72, 80, 255))
+        d.polygon([(px + 30, py + 60 + jy), (px + 92, py + 50 + jy), (px + 84, py + 140 + jy), (px + 40, py + 128 + jy)], fill=(56, 58, 66, 255))   # dent (shaded patch)
+        d.line((px + 92, py + 52 + jy, px + 86, py + 138 + jy), fill=(150, 150, 160, 255), width=3)               # dent's lit edge
+        for k in range(2): d.line((px - R + 14, py + 90 + 70 * k + jy, px + R - 14, py + 90 + 70 * k + jy), fill=(62, 64, 72, 255), width=4)
+        d.ellipse((px - R - 4, py - 32 + jy, px + R + 4, py + 32 + jy), fill=(124, 126, 134, 255))
+        d.ellipse((px - R + 12, py - 22 + jy, px + R - 12, py + 22 + jy), fill=(18, 18, 22, 255))
+        d.rounded_rectangle((px - R - 46, py + 34 + jy, px - R + 4, py + 56 + jy), radius=8, fill=(40, 40, 44, 255))   # side handle
+    shapes(img, pot, blur=1.0)
+    add_layer(img, lambda d: d.arc((px - R - 4, py - 32 + jy, px + R + 4, py + 32 + jy), 320, 70, fill=(255, 180, 110), width=5), 0.7 * lamp * g, blur=2)
+    add_layer(img, lambda d: d.line((px + R - 8, py + 10 + jy, px + R - 18, py + 240 + jy), fill=(255, 170, 100), width=6), 0.35 * lamp * g, blur=4)
+    def hand(d):
+        hx, hy = px - R - 30, py + 44 + jy
+        _taper_limb(d, [(-80, py - 200), (-10, py + 10), (hx - 20, hy - 6)], 74, 52, col, sh, side=1, n=28, bump=8)
+        d.rounded_rectangle((hx - 50, hy - 42, hx + 34, hy + 30), radius=26, fill=col)
+        d.rounded_rectangle((hx - 46, hy + 10, hx + 30, hy + 30), radius=10, fill=sh)
+        for k in range(4):                                                                                         # long fingers curled over the handle
+            fx = hx - 36 + k * 22; Lf = (58 + 16 * (k in (1, 2))) * ln
+            _taper_limb(d, [(fx, hy + 16), (fx + 22, hy + 16 + Lf * 0.6), (fx + 8, hy + 16 + Lf)], 22, 11, col, sh, side=1, n=14, bump=0)
+        # second arm with Grandpa's ladle, striking the rim on the beat (wind-up lifts, hit snaps down)
+        up = 1 - hp + (0.35 if h < 0 else 0)
+        lx, ly = px - 40, py - 70 - 150 * up
+        mx, my = (lx - 60) / 2 - 30, (py - 520 + ly) / 2 - 60
+        _taper_limb(d, [(-70, py - 540), (mx, my), (lx - 10, ly)], 70, 46, col, sh, side=-1, n=28, bump=8)
+        d.ellipse((lx - 40, ly - 34, lx + 40, ly + 34), fill=col)
+        bx, by = lx + 150, ly + 50 + 30 * hp
+        d.line((lx, ly, bx, by), fill=(150, 152, 160, 255), width=14)                                               # ladle handle
+        d.ellipse((bx - 42, by - 22, bx + 42, by + 30), fill=(160, 162, 170, 255))                                   # ladle bowl
+        for k in range(3):
+            fx = lx - 26 + k * 24
+            _taper_limb(d, [(fx, ly + 10), (fx + 24, ly + 10 + 40 * ln), (fx + 46, ly + 4 + 60 * ln)], 20, 10, col, sh, side=1, n=12, bump=0)
+    shapes(img, hand, alpha=g, blur=1.0)
+    add_layer(img, lambda d: d.line((-40, py - 180, px - R - 60, py + 20), fill=(255, 170, 100), width=4), 0.3 * lamp * g, blur=3)   # window light along the arm
+    if h > 0.3:
+        glow(img, px + 60, py - 10, 80, (255, 230, 200), 0.35 * h * g)
+    for dx in (-14, 14): glow(img, 26 + dx, py - 600, 4, (255, 230, 190), 1.2 * g)                                # eyeshine in the dark past the post
+
+def sc_porchpots(P, t):
+    C = _pp_static()
+    warm = eio_(P.get("warm", 0.0)); tl = P.get("_tl", t)
+    lamp = 0.95 + 0.05 * math.sin(t * 1.7)
+    o = C["o"].copy(); o *= 0.5
+    fw = (tl % 2.7) / 2.7                                                                                          # far fireworks over the roofs
+    if fw < 0.45:
+        k = int(tl / 2.7) + 3; cx = 120 + 380 * (0.5 + 0.5 * math.sin(k * 2.1)); colr = [(255, 120, 150), (140, 200, 255), (255, 210, 120)][k % 3]
+        a = 1 - fw / 0.45
+        glow(o, cx, 330, 200, colr, 0.13 * a, sy=0.7)
+        for j in range(10):
+            ang = j / 10 * 2 * math.pi; r_ = 30 + 90 * fw / 0.45
+            glow(o, cx + r_ * math.cos(ang), 330 + r_ * math.sin(ang) + 20 * fw, 3, colr, 0.8 * a)
+    _pp_window(o, P, t, lamp)
+    _pp_grey(o, P, t, lamp)
+    _pp_pan(o, P, t, lamp)
+    particles(o, t, "snow", 60, (0, 160, 620, 900), seed=115, col=(210, 216, 236), s=0.5)
+    br = (tl % 2.4) / 2.4                                                                                          # my breath
+    if br < 0.5:
+        add_layer(o, lambda d: d.ellipse((330 - 40 * br, 1120 - 200 * br, 520 + 40 * br, 1200 - 160 * br), fill=(210, 214, 230)), 0.09 * (1 - br / 0.5), blur=26)
+    fog(o, t, 0.03, col=(160, 170, 200), speed=5)
+    if warm > 0.01:
+        glow(o, 500, 1000, 700, (255, 180, 90), 0.07 * warm, sy=0.8); o[..., 0] *= 1 + 0.06 * warm
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view != "wide":
+        cx, cy, z = {"window": (760, 720, 2.2), "pot": (PP_POT[0] + 60, PP_POT[1] - 60, 1.7), "pan": (480, 1400, 1.6)}[view]
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["porchpots"] = sc_porchpots
