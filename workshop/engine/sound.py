@@ -1651,6 +1651,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     add(_bq(m_ + 0.5 * _bq(m_, "highpass", 450), "lowpass", 3000), at + t0, 0.55)
                 tt, e = env(0.12, 0.001, 30); add(np.sin(2 * np.pi * 140 * tt) * e, at + t0, 0.22)
                 tt, e = env(0.10, 0.01, 30); add(_bq(rng.standard_normal(len(tt)), "bandpass", [700, 2200]) * e, at + t0 + 0.03, 0.025)
+        elif name == "table_tap":   # 2026-12-31 Reel 111 Last Piece: two fingertip taps on a wooden card table at 0.30 / 0.62 s (same
+            # clock as noir sc_puzzle's tap dip): recorded CC0 light wood impact pitched up 3 st + band 300-5,000 Hz (a nail click, not a
+            # knock) + a 180 Hz table "tok" under it so small phone speakers keep the weight.
+            for t0 in (0.30, 0.62):
+                th = _cc0("kenney_impactsounds/impactWood_light_*.ogg", rng)
+                if th is not None:
+                    add(_bq(_bq(_pitch(th, 3 + rng.uniform(-0.3, 0.3)), "highpass", 300), "lowpass", 5000), at + t0, 0.5)
+                tt, e = env(0.09, 0.001, 45); add(np.sin(2 * np.pi * 180 * tt) * e, at + t0, 0.25)
+        elif name == "piece_snap":   # a cardboard jigsaw piece pressed into place: short dull click (CC0 light wood impact pitched up 7 st,
+            # band 800-4,500 Hz) + a tiny cardboard scuff just before it.
+            tt, e = env(0.08, 0.01, 40); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 3000]) * e, at + 0.05, 0.05)
+            th = _cc0("kenney_impactsounds/impactWood_light_*.ogg", rng)
+            if th is not None: add(_bq(_pitch(th, 7), "bandpass", [800, 4500]), at + 0.14, 0.45)
         elif name == "monitor_cough":   # your sister coughing upstairs, heard through the baby monitor's tiny speaker: the monitor's
             # faint carrier hiss (band 400-3 kHz) under two dry coughs. Each cough = a glottal burst (noise through a 500-2500 Hz band
             # with a fast attack and ~120 ms decay) + a short voiced tail at ~220 Hz, all squeezed through the speaker band.

@@ -3755,3 +3755,29 @@ SPARKLER = dict(
         dict(scene="sparklers", text="Write my half... or run to Mom?", cam=[1.32, 1.38, 0.58, 0.5], fx=["red"], p=dict(_SPH, long=0.8), hold=0.4),
     ])
 STORIES.append(SPARKLER)   # added 2026-12-31 00:29 (sparklers scene + sparkler/lighter sfx + nyeyard amb + story); stills r1; render for Dec 31 evening US
+
+# ------------------------------------------------------------------ Last Piece Part 1 (2026-12-31 03:29 run): fresh non-seasonal Part 1.
+# HOLD STANDOUT steer (Chair Count 16.9 s, Thumbs Up 14.6 s, Marco P5 13.3 s): trusted adult VISIBLE but BUSY (Grandpa at the far
+# window on the kitchen wall phone, back to me, in frame in every wide shot) + the copy's hand SEEN right beside me (a long grey hand
+# from the empty chair on my right) + it does OUR ritual (handing me the last piece, which Grandpa keeps in his shirt pocket).
+# New location (Grandpa's den, card table) + new scene `puzzle` + new sfx `table_tap` / `piece_snap` (CC0 Kenney wood). Hook
+# dont-other 84.4 (alts 87.0 never-rule / 79.3 / 77.8 / 42.0 / 30.0; chose the contradiction over the rule). Vote TAKE IT / TELL GRANDPA.
+_PZH = dict(grey=1, long=0.5)
+LASTPIECE = dict(
+    slug="111-last-piece", part=1, style="noir", title="Last Piece", series="LAST PIECE, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("TAKE IT", "take"), ("TELL GRANDPA", "tell")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment take it, or tell Grandpa. Follow for Part 2.",
+    shots=[
+        dict(scene="puzzle", hook="Don't take the last piece. Grandpa still has it in his pocket.", card="GRANDPA HAS IT. WHO'S HOLDING THIS?",
+             card_y=760, cam=[1.32, 1.42, 0.6, 0.6], p=dict(_PZH)),
+        dict(scene="puzzle", text="Every winter, Grandpa and I do one puzzle.", cam=[1.05, 1.15, 0.5, 0.6], p=dict(warm=1, lights=1)),
+        dict(scene="puzzle", text="He always pockets the last piece.", cam=[1.05, 1.12, 0.5, 0.5], p=dict(view="gpa", warm=1, lights=1)),
+        dict(scene="puzzle", text="The light clicked off.", cam=[1.05, 1.12, 0.5, 0.55], sfx=["click"], p=dict(lights=[1.0, 0.0])),
+        dict(scene="puzzle", text="Then... two taps, beside me.", cam=[1.35, 1.5, 0.62, 0.8], flash=True, fx=["shake"],
+             sfx=["table_tap", "sting"], p=dict(grey=[0.0, 1.0], tap=1)),
+        dict(scene="puzzle", text="A grey hand, holding the last piece.", cam=[1.05, 1.12, 0.5, 0.5], p=dict(view="close", grey=1, long=[0.2, 0.7])),
+        dict(scene="puzzle", text="Grandpa's on the phone.", cam=[1.1, 1.2, 0.5, 0.5], p=dict(view="gpa")),
+        dict(scene="puzzle", text="Now it's over the hole.", cam=[1.15, 1.25, 0.55, 0.7], p=dict(_PZH, offer=[0.0, 1.0], long=0.7)),
+        dict(scene="puzzle", text="Take it... or tell Grandpa?", cam=[1.32, 1.38, 0.6, 0.62], fx=["red"], p=dict(_PZH, long=0.8), hold=0.4),
+    ])
+STORIES.append(LASTPIECE)   # added 2026-12-31 03:29 (puzzle scene + table_tap/piece_snap sfx + story); stills r1; render when backlog has room

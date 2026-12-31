@@ -361,3 +361,9 @@ vote WRITE / RUN; NYE 11:50 PM back yard): render at the 02:29 run (backlog = Fi
 (3:29 PM ET NYE) or 23:29. 3. First Foot P1 (#79, rendered): Jan 1 ~02:29 UTC (9:29 PM ET NYE). 4. Grapes ritual P1: Jan 1 ~05:29 UTC.
 5. Dec 31 05:29-17:29 slots: fresh non-seasonal Part 1s (or Marco P7 if votes) built at 01:29+; if one is not rendered in time for
 05:29, Sparkler may take the earliest free slot instead of leaving a gap.
+
+### 2026-12-31 03:45 UTC re-plan
+1. 05:29: Sparkler P1 (#110, rendered) unless a fresh P1 is rendered by then (backlog is full at 2, so Sparkler likely takes 05:29;
+NYE story posted on Dec 31 itself). 2. Last Piece P1 (#111, BUILT: puzzle scene, hook 84.4 dont-other, vote TAKE IT / TELL GRANDPA):
+render at the 05:29 run once Sparkler posts -> 08:29. 3. First Foot P1 (#79, rendered): Jan 1 ~02:29 UTC (9:29 PM ET NYE).
+4. Grapes ritual P1: build Dec 31 daytime -> Jan 1 ~05:29 UTC. 5. Other Dec 31 slots (11:29-23:29): fresh P1s or Marco P7 if votes.

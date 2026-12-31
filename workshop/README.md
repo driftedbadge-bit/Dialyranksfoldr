@@ -1809,3 +1809,14 @@ sound.py: sfx `sparkler` (band-limited crackle, no broadband hiss), `lighter` (3
 ### 2026-12-31 01:29: cyclic light beats must fade, not pop
 - A light that flicks on a clock (lighter, strobe, blinker) must drive colours through a smooth 0..1 amount, never a threshold (`x if flick > 0.3 else y`): a threshold turns every cycle into a hard pop that reads as a strobe at phone size.
 - `STILL_TL=0.83 python3 engine/stills.py <slug> <dir>` samples the shot's local clock at that time, so a still can catch a beat that only lives mid-cycle.
+
+## puzzle scene + table_tap / piece_snap sfx (2026-12-31 03:29 run, Reel 111 Last Piece)
+New noir scene `puzzle` (Grandpa's den at night: card table, green-shaded lamp at the table's left end = the one source, Grandpa at the
+far window on the kitchen wall phone with a curly cord, back to me). Reusable trick: any printed picture on a surface (a puzzle, a
+photo, a map, a board game) is drawn FLAT with PIL (`_pz_pic`) and placed with cv2.getPerspectiveTransform + warpPerspective into a
+quad, alpha holes included; the same matrix maps flat points (e.g. the hole) to screen coordinates. Params warm, lights, grey, tap
+(2 fingertip dips at 0.30 / 0.62 s on the shot clock), long, offer, view wide|close|gpa. sound.py: sfx `table_tap` (CC0 wood light
++3 st, same 0.30 / 0.62 s clock) and `piece_snap`. Lessons from r1: jigsaw tab circles drawn on every seam read as a grid of symbols
+at phone size (keep seams faint, no tabs); a missing piece needs a dark pit + lit far rim to read as a hole; a back-view figure needs
+round shoulders, a neck and a collar or it reads as a box with a ball on it; a top card (card_y 250) over the busy adult's head hides
+the "adult is busy" proof, put the card over a plain area (cardigan) instead.

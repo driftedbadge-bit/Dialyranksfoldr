@@ -18699,3 +18699,207 @@ def sc_sparklers(P, t):
     return o
 
 SCENES["sparklers"] = sc_sparklers
+
+# ------------------------------------------------------------------ puzzle (2026-12-31 03:29 run, Reel 111 Last Piece)
+# POV from my chair at the card table in Grandpa's den, winter break: we do one big jigsaw every year and Grandpa keeps the last
+# piece in his shirt pocket until the end. Grandpa stands at the far window on the kitchen wall phone, BACK to me (trusted adult
+# visible + busy). ONE motivated source once the ceiling light clicks off: the little green-shaded lamp at the left end of the table
+# (warm), raking across the puzzle. DEPTH: my hands FG, the puzzle (a snowy cabin, one window piece missing) MG, Grandpa / window /
+# bookshelf BG + haze. MOTION: the grey hand slides in from the empty chair on my right with an overshoot settle, two fingertip taps
+# (0.30 / 0.62 s, same clock as sfx table_tap), then eases the piece over the hole. EFFECTS: dust motes in the lamp cone, snow past
+# the window, the lamp's slow breathe. Params: warm, lights, grey 0..1, tap 0/1 (taps on the shot clock), long 0..1, offer 0..1
+# (piece moves over the hole), view "wide" | "close" (hand + piece) | "gpa" (Grandpa on the phone).
+PZ_LAMP = (120, 1005)        # lamp bulb (under the shade)
+PZ_GPA = (610, 470)          # Grandpa's head (back of it)
+PZ_QUAD = np.float32([[170, 1080], [770, 1080], [850, 1470], [70, 1470]])   # puzzle corners on the table (TL, TR, BR, BL)
+PZ_IMG = (600, 400)          # flat puzzle picture size
+PZ_HOLE = (300, 200, 350, 250)   # missing piece cell in the flat picture (a lit cabin window)
+PZ_TAP = (620, 1330)         # where the grey fingertip taps (table, right of the puzzle)
+_PZ = {}
+
+def _pz_pic():
+    """The puzzle picture (flat, PZ_IMG): a snowy log cabin at night with lit windows, piece seams, the hole cut out (alpha 0)."""
+    W, H = PZ_IMG
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    for y in range(H):                                                                   # night sky
+        k = y / H; d.line((0, y, W, y), fill=(int(18 + 30 * k), int(26 + 40 * k), int(70 + 50 * k), 255))
+    rng = np.random.default_rng(111)
+    for _ in range(40):
+        x, y = rng.uniform(0, W), rng.uniform(0, 160); d.ellipse((x - 1.5, y - 1.5, x + 1.5, y + 1.5), fill=(230, 230, 250, 255))
+    d.ellipse((470, 40, 530, 100), fill=(240, 236, 210, 255))                             # moon
+    d.polygon([(0, 270), (180, 230), (420, 250), (W, 220), (W, H), (0, H)], fill=(216, 222, 236, 255))   # snow hills
+    for x in (40, 90, 520, 565):                                                          # pines
+        d.polygon([(x, 150), (x - 34, 280), (x + 34, 280)], fill=(26, 56, 44, 255))
+    d.rectangle((200, 170, 430, 300), fill=(110, 62, 36, 255))                            # cabin logs
+    for y in range(176, 300, 14): d.line((200, y, 430, y), fill=(80, 44, 26, 255), width=3)
+    d.polygon([(186, 176), (315, 100), (444, 176)], fill=(70, 40, 30, 255))               # roof
+    d.polygon([(186, 176), (315, 100), (444, 176), (430, 168), (315, 110), (200, 168)], fill=(236, 240, 248, 255))   # snow on the roof
+    for (x0, y0) in ((230, 205), (300, 200), (380, 205)):                                  # lit windows (middle one = the hole)
+        d.rectangle((x0, y0, x0 + 40, y0 + 40), fill=(255, 210, 110, 255)); d.line((x0 + 20, y0, x0 + 20, y0 + 40), fill=(80, 44, 26, 255), width=3)
+        d.line((x0, y0 + 20, x0 + 40, y0 + 20), fill=(80, 44, 26, 255), width=3)
+    d.rectangle((272, 250, 298, 300), fill=(60, 34, 22, 255))                              # door
+    for c in range(1, 12): d.line((c * 50, 0, c * 50, H), fill=(0, 0, 0, 34), width=2)    # piece seams (r2: faint; r1 tab circles read as a symbol grid)
+    for r in range(1, 8): d.line((0, r * 50, W, r * 50), fill=(0, 0, 0, 34), width=2)
+    x0, y0, x1, y1 = PZ_HOLE                                                              # the hole: one piece missing
+    d.rectangle((x0, y0, x1, y1), fill=(0, 0, 0, 0))
+    d.ellipse((x1 - 8, y0 + 18, x1 + 8, y0 + 32), fill=(0, 0, 0, 0)); d.ellipse((x0 + 18, y1 - 8, x0 + 32, y1 + 8), fill=(0, 0, 0, 0))
+    return np.asarray(im, np.float32) / 255
+
+def _pz_static():
+    if "o" in _PZ: return _PZ
+    o = canvas((30, 26, 22), (24, 20, 18))
+    def room(d):
+        d.rectangle((0, 0, CW, 1000), fill=(40, 46, 38, 255))                              # old green wallpaper
+        for x in range(0, CW, 60): d.line((x, 0, x, 1000), fill=(36, 42, 34, 255), width=3)
+        d.rectangle((470, 190, 780, 650), fill=(12, 18, 36, 255))                          # far window: night
+        d.rectangle((470, 190, 780, 650), outline=(64, 52, 40, 255), width=14)
+        d.line((625, 190, 625, 650), fill=(64, 52, 40, 255), width=8); d.line((470, 420, 780, 420), fill=(64, 52, 40, 255), width=8)
+        d.polygon([(484, 628), (766, 610), (766, 638), (484, 638)], fill=(70, 78, 100, 255))   # snow on the sill outside
+        d.rectangle((30, 240, 280, 960), fill=(46, 30, 22, 255))                           # bookshelf
+        for y in (400, 560, 720, 880): d.rectangle((30, y, 280, y + 14), fill=(60, 40, 28, 255))
+        rng = np.random.default_rng(11)
+        for y in (260, 416, 576, 736):
+            x = 44
+            while x < 262:
+                w = int(rng.uniform(12, 26)); h = int(rng.uniform(100, 136))
+                c = [(90, 40, 36), (40, 60, 80), (110, 96, 60), (60, 70, 50)][int(rng.uniform(0, 4))]
+                d.rectangle((x, y + 140 - h, x + w, y + 138), fill=c + (255,)); x += w + 3
+        d.rectangle((360, 500, 410, 600), fill=(196, 188, 170, 255))                       # wall phone
+        d.rectangle((370, 510, 400, 540), fill=(150, 144, 130, 255))
+        d.rectangle((0, 1000, CW, 1040), fill=(16, 13, 12, 255))                           # floor gap behind the table
+        d.polygon([(0, 1040), (CW, 1040), (CW, CH), (0, CH)], fill=(84, 56, 36, 255))     # card table top
+    shapes(o, room, blur=1.0)
+    rng = np.random.default_rng(111)
+    grain = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW // 6)).astype(np.float32), (0, 0), sigmaX=0.6, sigmaY=8)
+    grain = cv2.resize(grain, (CW, CH)) * 0.025
+    o[1040:] += grain[1040:, :, None] * np.array([1.0, 0.7, 0.45], np.float32)              # wood grain
+    pic = _pz_pic(); W, H = PZ_IMG
+    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [W, 0], [W, H], [0, H]]), PZ_QUAD)
+    wp = cv2.warpPerspective(pic, M, (CW, CH), flags=cv2.INTER_AREA)
+    box = np.zeros((H, W), np.float32) + 1; box = cv2.warpPerspective(box, M, (CW, CH))
+    sh = cv2.GaussianBlur(box, (0, 0), 6)                                                    # soft shadow of the cardboard on the wood
+    o *= 1 - 0.35 * np.roll(sh, 6, axis=0)[..., None]
+    a = wp[..., 3:4]
+    o[:] = o * (1 - a) + wp[..., :3] * 0.85 * a
+    hx0, hy0, hx1, hy1 = PZ_HOLE
+    hole = np.zeros((H, W), np.float32); hole[hy0:hy1, hx0:hx1] = 1
+    hole = cv2.warpPerspective(hole, M, (CW, CH)); ys, xs = np.nonzero(hole > 0.5)
+    hc = (float(xs.mean()), float(ys.mean())) if len(xs) else (460, 1270)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    hm = cv2.GaussianBlur((hole > 0.5).astype(np.float32), (0, 0), 1.0)[..., None]       # r2: the hole reads as a dark pit with a lit far edge
+    o[:] = o * (1 - hm) + np.array([0.10, 0.06, 0.04], np.float32) * hm
+    rim = np.clip(np.roll(hm, -4, axis=0) - hm, 0, 1); o += rim * np.array([0.5, 0.4, 0.25], np.float32)
+    _PZ.update(o=o, hole=hc, M=M, v=np.clip(1.25 - (((xx - 450) / 720) ** 2 + ((yy - 950) / 1050) ** 2), 0.25, 1)[..., None])
+    return _PZ
+
+def _pz_gpa(img, P, t, lamp, lights):
+    x, y = PZ_GPA; tl = P.get("_tl", t)
+    nod = 4 * math.sin(tl * 1.3)                                                           # small listening nods on the phone
+    def gpa(d):
+        d.polygon([(x - 70, y + 70), (x + 70, y + 70), (x + 128, y + 130), (x + 122, y + 540), (x - 120, y + 540), (x - 128, y + 130)], fill=(86, 56, 44, 255))   # cardigan, back to me
+        d.pieslice((x - 128, y + 70, x - 10, y + 190), 180, 270, fill=(86, 56, 44, 255)); d.pieslice((x + 10, y + 70, x + 128, y + 190), 270, 360, fill=(86, 56, 44, 255))   # round shoulders
+        d.line((x - 2, y + 120, x - 2, y + 540), fill=(70, 44, 34, 255), width=5)               # back seam
+        d.rectangle((x - 22, y + 30 + nod, x + 22, y + 80), fill=(160, 120, 104, 255))           # neck
+        d.chord((x - 40, y + 56, x + 40, y + 96), 180, 360, fill=(200, 196, 186, 255))           # shirt collar
+        d.line((x - 90, y + 96, x - 150, y + 40 + nod, x - 76, y - 2 + nod), fill=(86, 56, 44, 255), width=34, joint="curve")   # arm up to the receiver
+        d.ellipse((x - 88, y - 22 + nod, x - 56, y + 12 + nod), fill=(170, 130, 116, 255))       # hand on the receiver
+        d.rounded_rectangle((x - 96, y - 46 + nod, x - 62, y + 30 + nod), radius=12, fill=(196, 188, 170, 255))
+        d.ellipse((x - 44, y - 50 + nod, x + 44, y + 50 + nod), fill=(150, 128, 114, 255))       # back of head (skin)
+        d.chord((x - 46, y - 52 + nod, x + 46, y + 52 + nod), 90, 300, fill=(118, 116, 114, 255))   # grey fringe round the back + sides
+        d.chord((x - 46, y - 52 + nod, x + 46, y + 52 + nod), 0, 90, fill=(118, 116, 114, 255))
+        d.ellipse((x + 38, y - 8 + nod, x + 52, y + 20 + nod), fill=(170, 130, 116, 255))        # ear
+    shapes(img, gpa, blur=1.2)
+    def cord(d):                                                                                 # curly cord from the wall phone
+        pts = []
+        for i in range(41):
+            u = i / 40; bx = 385 + (x - 100 - 385) * u; by = 600 + (y + 20 + nod - 600) * u + 120 * math.sin(math.pi * u)
+            pts.append((bx + 7 * math.cos(u * 60), by + 7 * math.sin(u * 60)))
+        d.line(pts, fill=(176, 168, 150, 255), width=4)
+    shapes(img, cord, blur=0.8)
+    add_layer(img, lambda d: d.arc((x - 46, y - 52 + nod, x + 46, y + 52 + nod), 140, 230, fill=(255, 210, 150), width=6), 0.5 * lamp * (1 - 0.5 * lights), blur=4)   # lamp rim
+
+def _pz_piece(d, x, y, s=1.0):
+    """The loose piece: a lit window with a tiny grey face in it, tabs on two sides."""
+    w = 30 * s
+    d.rectangle((x - w, y - w, x + w, y + w), fill=(110, 62, 36, 255))
+    d.ellipse((x + w - 9 * s, y - 8 * s, x + w + 9 * s, y + 8 * s), fill=(110, 62, 36, 255))
+    d.rectangle((x - 20 * s, y - 20 * s, x + 20 * s, y + 20 * s), fill=(255, 210, 110, 255))
+    d.ellipse((x - 9 * s, y - 13 * s, x + 9 * s, y + 9 * s), fill=(118, 120, 122, 255))      # tiny grey face in the window
+    d.ellipse((x - 5 * s, y - 6 * s, x - 2 * s, y - 2 * s), fill=(20, 20, 22, 255)); d.ellipse((x + 2 * s, y - 6 * s, x + 5 * s, y - 2 * s), fill=(20, 20, 22, 255))
+
+def _pz_grey(img, P, t, hole):
+    g = eio_(P.get("grey", 0.0)); ln = 0.85 + 0.5 * eio_(P.get("long", 0.0)); of = eio_(P.get("offer", 0.0))
+    if g < 0.01: return None
+    tl = P.get("_tl", t)
+    dip = 0.0
+    if P.get("tap", 0):                                                                      # two fingertip taps on the shot clock
+        for t0 in (0.30, 0.62): dip = max(dip, math.exp(-((tl - t0) / 0.05) ** 2))
+    sw = (1 - g) * 520 + 16 * math.exp(-5 * max(0, g - 0.8)) * math.sin(12 * max(0, g - 0.8)) * (g > 0.8)
+    tx = PZ_TAP[0] + (hole[0] - PZ_TAP[0]) * of + sw; ty = PZ_TAP[1] - 40 + 40 * dip + (hole[1] - 70 - (PZ_TAP[1] - 40)) * of
+    tx += 3 * math.sin(tl * 2.1); ty += 2 * math.sin(tl * 1.7)
+    S = 1.6                                                                                   # r2: 1.6x bigger + darker (r1 read as a small pale box)
+    hx, hy = tx + 70 * ln * S, ty - 40 * S
+    col = (92, 96, 100, 255); sh = (64, 68, 72, 255)
+    def grey(d):
+        _taper_limb(d, [(CW + 140 + sw, 1150), (hx + 200 * S, hy - 50), (hx + 30 * S, hy + 4)], 50 * S, 26 * S, (80, 84, 88, 255), sh, side=1)
+        d.polygon([(hx - 30 * S, hy - 26 * S), (hx + 36 * S, hy - 32 * S), (hx + 46 * S, hy + 18 * S), (hx - 26 * S, hy + 30 * S)], fill=col)   # back of the hand
+        d.polygon([(hx - 26 * S, hy + 10 * S), (hx + 44 * S, hy + 8 * S), (hx + 46 * S, hy + 18 * S), (hx - 26 * S, hy + 30 * S)], fill=sh)
+        _taper_limb(d, [(hx - 10 * S, hy - 8 * S), ((hx + tx) / 2, hy - 20 * S), (tx, ty)], 18 * S, 9 * S, col, sh, side=1, n=16, bump=0)   # long pointing finger
+        for k in range(2):                                                                    # two fingers curled under
+            fy0 = hy + (2 + k * 12) * S
+            _taper_limb(d, [(hx - 14 * S, fy0), (hx - 44 * ln * S, fy0 + 6 * S), (hx - 34 * ln * S, fy0 + 28 * S)], 16 * S, 9 * S, col, sh, side=1, n=12, bump=0)
+        d.ellipse((tx - 6, ty - 5, tx + 6, ty + 6), fill=(60, 56, 54, 255))                   # dark nail
+        _taper_limb(d, [(hx + 4 * S, hy + 24 * S), (hx - 20 * S, hy + 44 * S), (hx - 44 * ln * S, hy + 40 * S)], 16 * S, 9 * S, sh, sh, side=-1, n=12, bump=0)   # thumb
+        _pz_piece(d, hx - 44 * ln * S - 22, hy + 52 * S, 1.0)                                  # the piece pinched by the thumb
+    shapes(img, grey, blur=1.1)
+    return (hx - 44 * ln * S - 22, hy + 52 * S)
+
+def _pz_mine(img, P, t):
+    bob = 4 * math.sin(t * 0.9)
+    def mine(d):
+        d.polygon([(30, CH + 20), (150, 1480 + bob), (250, 1500 + bob), (220, CH + 20)], fill=(40, 70, 120, 255))   # blue sweater sleeves
+        d.polygon([(300, CH + 20), (290, 1510 + bob), (380, 1494 + bob), (430, CH + 20)], fill=(40, 70, 120, 255))
+        d.ellipse((150, 1450 + bob, 230, 1514 + bob), fill=(214, 168, 140, 255)); d.ellipse((300, 1462 + bob, 380, 1524 + bob), fill=(214, 168, 140, 255))   # small hands at the edge
+    shapes(img, mine, blur=1.0)
+
+def sc_puzzle(P, t):
+    C = _pz_static()
+    warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", 1.0 if warm > 0.5 else 0.0)
+    lights = eio_(lights) if 0 < lights < 1 else lights
+    lamp = 0.93 + 0.07 * math.sin(t * 1.9)
+    o = C["o"].copy()
+    o *= 0.30 + 0.52 * lights
+    glow(o, 450, 30, 520, (255, 236, 200), 0.12 * lights, sy=0.7)                         # ceiling light
+    lx, ly = PZ_LAMP
+    def lampd(d):
+        d.polygon([(lx - 70, ly - 10), (lx + 70, ly - 10), (lx + 44, ly - 80), (lx - 44, ly - 80)], fill=(30, 80, 50, 255))   # green glass shade
+        d.rectangle((lx - 6, ly - 10, lx + 6, ly + 50), fill=(150, 120, 60, 255)); d.ellipse((lx - 40, ly + 40, lx + 40, ly + 64), fill=(150, 120, 60, 255))
+    shapes(o, lampd, blur=1.0)
+    add_layer(o, lambda d: d.polygon([(lx - 44, ly - 80), (lx + 44, ly - 80), (lx + 30, ly - 50), (lx - 30, ly - 50)], fill=(60, 200, 110)), 0.25 * lamp, blur=6)   # shade glowing through
+    glow(o, lx, ly + 6, 18, (255, 236, 190), 1.5 * lamp); glow(o, lx + 260, ly + 260, 360, (255, 200, 130), 0.30 * lamp, sy=0.55)   # cone over the puzzle
+    if warm > 0.01:
+        glow(o, 450, 800, 700, (255, 180, 90), 0.08 * warm, sy=0.8); o[..., 0] *= 1 + 0.06 * warm
+    particles(o, t, "snow", 24, (484, 200, 766, 620), seed=111, col=(150, 160, 200), s=0.5)
+    _pz_gpa(o, P, t, lamp, lights)
+    particles(o, t, "dust", 30, (100, 1000, 600, 1400), seed=211, col=(255, 230, 180), s=0.35)   # dust in the lamp cone
+    _pz_mine(o, P, t)
+    pc = _pz_grey(o, P, t, C["hole"])
+    if pc is not None:
+        add_layer(o, lambda d: d.arc((pc[0] + 20, pc[1] - 120, pc[0] + 200, pc[1] + 10), 150, 260, fill=(255, 210, 150), width=5), 0.45 * lamp, blur=4)   # lamp rim on the knuckles
+        glow(o, pc[0], pc[1], 30, (255, 200, 110), 0.10)                                      # the piece's lit window glints
+    fog(o, t, 0.025, col=(200, 180, 160), speed=6)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "gpa"):
+        if view == "close":
+            cx, cy, z = (pc[0] + 110, pc[1] - 40, 1.8) if pc is not None else (640, 1300, 1.8)
+        else:
+            cx, cy, z = PZ_GPA[0] - 60, PZ_GPA[1] + 120, 1.7
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["puzzle"] = sc_puzzle
