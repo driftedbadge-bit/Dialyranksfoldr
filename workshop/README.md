@@ -1836,3 +1836,6 @@ to render when a new scene reuses a helper name (`_gr_static` already existed): 
   Params new (13th photo), touch (real grey fingers onto my thumb), shutter (capture flash pop at 0.12 s). Photos are cached per month
   (lru_cache 16). The figure path through the year is SF_KEYS (window -> door -> room), clipped to the glass / door / couch back.
 - voice.py EXTRA: selfie, selfies, photobomb(ed).
+
+## selfies hdr=0: no UI text behind the hook card (2026-12-31 11:29 run)
+The camera-roll header ("2026 photo dump / 12 selected") sat under the hook card on the selfies hook shot; its glyphs showed through the gaps between the card's words in frame 1. `_sf_screen` now takes `hdr` (default 1); the hook shot passes hdr=0. Rule for any scene with on-screen UI text: check frame 1 at full size for text peeking around the card, and hide that UI on the hook shot.

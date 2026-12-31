@@ -49,3 +49,8 @@ directed: yes (prep; render + check_animation + sound.report + spectrogram at th
 - Room view: now a SOFA (frame back, 3 back cushions with lit tops, seat seams, piped front edge, rolled arm, throw pillow under Mom's head), Mom's shoulder under the blanket, soft folds + hem (r1 = two flat slabs read as a bed).
 - Voice trimmed 59 -> 55 words / est 32.3 s, setup 18 words: "Every month, the same selfie with Mom." / "Tonight's photo dump." / "Its cheek touches mine." DRY clean, no LINT, no GUESSED.
 - Stills r2 + hookframe OK 0.16 / 0.84 / 0.162.
+
+## render (2026-12-31 11:29 run)
+- Rendered 32.1 s, 11.9 MB (prepost --fix PASS). check_animation: nothing broken, 16 shots avg 2.00 s (longest 4.63), -15.4 LUFS / peak -0.6. sound.report clipping 0, hush -29 dB at 14.6 s before the sting, HOT only on whoosh/sting/shutter hits, no QUIET / PHONE-INAUDIBLE; spectrogram speech-shaped, no hiss block.
+- r1 render: the phone header "2026 photo dump / 12 selected" sat behind the hook card and its glyphs poked out between IT'S IN ALL / 12 SELFIES in frame 1 -> scene param hdr=0 on the hook shot, re-rendered; frame 1 now clean (card + 12-photo grid with eyeshine + Post button).
+- directed: yes. Sheet render-sheet.jpg.

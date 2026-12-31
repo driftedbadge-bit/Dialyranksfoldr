@@ -19267,8 +19267,9 @@ def _sf_screen(P, t):
     scr = np.zeros((SF_SH, SF_SW, 3), np.float32) + 0.02
     lay = Image.new("RGBA", (SF_SW, SF_SH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     if view == "grid":
-        d.text((SF_SW / 2, 50), "2026 photo dump", fill=(240, 240, 245, 255), font=_sf_font(30), anchor="mm")
-        d.text((SF_SW / 2, 88), "12 selected", fill=(150, 160, 180, 255), font=_sf_font(20, False), anchor="mm")
+        if P.get("hdr", 1):   # hdr=0 on the hook shot: the header sat behind the hook card and its glyphs poked out between the words
+            d.text((SF_SW / 2, 50), "2026 photo dump", fill=(240, 240, 245, 255), font=_sf_font(30), anchor="mm")
+            d.text((SF_SW / 2, 88), "12 selected", fill=(150, 160, 180, 255), font=_sf_font(20, False), anchor="mm")
         for i in range(12):
             c, r = i % 3, i // 3; x, y = 15 + c * 170, 120 + r * 170
             th = cv2.resize(np.ascontiguousarray(_sf_photo(i)[200:720]), (160, 160), interpolation=cv2.INTER_AREA)

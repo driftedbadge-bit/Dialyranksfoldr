@@ -3823,7 +3823,7 @@ SELFIES = dict(
     outro="Comment post it, or delete it. Follow for Part 2.",
     shots=[
         dict(scene="selfies", hook="Don't post our selfies. Mom's asleep, but it's in all twelve.", card="IT'S IN ALL 12 SELFIES", card_y=250,
-             cam=[1.32, 1.42, 0.5, 0.42], p=dict(view="grid")),
+             cam=[1.32, 1.42, 0.5, 0.42], p=dict(view="grid", hdr=0)),
         dict(scene="selfies", text="Every month, the same selfie with Mom.", cam=[1.05, 1.15, 0.5, 0.55], p=dict(m=0.0)),
         dict(scene="selfies", text="Tonight's photo dump.", cam=[1.1, 1.2, 0.5, 0.4], p=dict(view="grid")),
         dict(scene="selfies", text="January... something's at the window.", cam=[1.3, 1.6, 0.36, 0.3], p=dict(m=0.0)),
