@@ -3391,3 +3391,5 @@
 - ENGINE: new `_bu_water` stream renderer (pose-matched mouth, momentum + gravity + perspective, translucent ribbon + core streak + glint + droplets, clipped at an occluding edge) and `_bu_bucket` handle now rotates with tilt. Pattern reusable for any poured/thrown liquid.
 - Trend scan (19:40): evergreen only. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/115-pot-bang-part1.mp4 at the ~20:29 run (caption captions/115-pot-bang-part1.txt; first comment + YT title in projects/115-pot-bang-part1/score.md). 2) videos/79-first-foot-part1.mp4 (NYE midnight) -> Jan 1 ~02:29 UTC. Built, not rendered: Bucket P1 #116 (stills r2; render at 20:29 after Pot Bang posts -> post 23:29 UTC). YouTube: queue clear. Next Story: first run after 04:00 UTC (6 PM HST).
+- 2026-12-31 20:32 UTC | Instagram | REEL | Pot Bang Part 1 | videos/115-pot-bang-part1.mp4 raw@4a17aa9 | media 18086623250424325, is_ai_generated false, thumb_offset 1500 | first comment 18001550199064871
+- 2026-12-31 20:34 UTC | YouTube | UPLOAD | Pot Bang Part 1 | MUEr-p0qH7k public cat 24
