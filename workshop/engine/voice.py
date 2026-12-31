@@ -157,6 +157,9 @@ EXTRA = {"makes": "mˈAks", "takes": "tˈAks", "wakes": "wˈAks", "bakes": "bˈA
          "wanted": "wˈɑntᵻd", "counted": "kˈWntᵻd", "waited": "wˈAɾᵻd", "hunted": "hˈʌntᵻd",
          # 2026-12-25 16:29 UTC: Whiteout P1, the guesser doubled the i in "buries" (bˈɛɹiiz)
          "buries": "bˈɛɹiz", "buried": "bˈɛɹid", "carrying": "kˈɛɹiɪŋ", "tugs": "tˈʌɡz", "tugged": "tˈʌɡd", "untie": "ʌntˈI"}
+# 2026-12-31 05:40 UTC: "pockets" was a stem guess at every DRY check (right, but noisy); confirmed by ear-free check (pocket + s, z after t = s)
+# and fixed here with the other verb forms of pocket, so the GUESSED list stays short enough to read every word in it.
+EXTRA.update({"pockets": "pˈɑkəts", "pocketed": "pˈɑkəɾᵻd", "pocketing": "pˈɑkəɾɪŋ", "jigsaw": "ʤˈɪɡsˌɔ", "jigsaws": "ʤˈɪɡsˌɔz"})
 # FORCE beats the lexicon (EXTRA only fills gaps). 2026-12-16 18:45 UTC: solstice was sˈOlstəs (British "sole"), US says "sol".
 FORCE = {"solstice": "sˈɑlstɪs", "solstices": "sˈɑlstɪsᵻz"}
 
