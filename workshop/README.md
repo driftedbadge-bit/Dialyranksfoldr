@@ -1820,3 +1820,11 @@ quad, alpha holes included; the same matrix maps flat points (e.g. the hole) to 
 at phone size (keep seams faint, no tabs); a missing piece needs a dark pit + lit far rim to read as a hole; a back-view figure needs
 round shoulders, a neck and a collar or it reads as a box with a ball on it; a top card (card_y 250) over the busy adult's head hides
 the "adult is busy" proof, put the card over a plain area (cardigan) instead.
+
+## grapes scene + midnight_chime / grape_drop sfx (2026-12-31 06:29 run, Reel 112 Grapes)
+New noir scene `grapes` (dining room on New Year's Eve, POV from my chair: plate with a ring of 12 grapes, Dad at the TV with his back
+to me counting with a raised finger on a 1.1 s clock). Reusable trick: a SCREEN as the one motivated light, whose light colour follows
+what's on it (`_gq_tv` returns (rgb, strength) from a smooth burst envelope; the room glow, rim lights and dust all take that colour).
+Params warm, lights, grey, long, drop, dropt (drop on the shot clock: lands 0.40 s, bounce 0.55 s), offer, view wide|close|dad.
+sound.py: `midnight_chime` (bong on the same 1.1 s clock, TV-speaker band) and `grape_drop` (0.40 / 0.55 s). Lesson: run.py refuses
+to render when a new scene reuses a helper name (`_gr_static` already existed): give every new scene a fresh 2-3 letter prefix.

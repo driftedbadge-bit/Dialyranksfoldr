@@ -1659,6 +1659,28 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if th is not None:
                     add(_bq(_bq(_pitch(th, 3 + rng.uniform(-0.3, 0.3)), "highpass", 300), "lowpass", 5000), at + t0, 0.5)
                 tt, e = env(0.09, 0.001, 45); add(np.sin(2 * np.pi * 180 * tt) * e, at + t0, 0.25)
+        elif name == "midnight_chime":   # 2026-12-31 Reel 112 Grapes: the TV's midnight countdown clock, one deep bong per chime on noir
+            # sc_grapes' 1.1 s counting clock (Dad's finger peaks at shot-local 0.55 + 1.1 k). Each bong = inharmonic bell partials on a
+            # 262 Hz strike (x1, 2.0, 2.76, 4.1, decaying faster as they rise) low-passed at 2.6 kHz, through a small TV-speaker band
+            # (180-3,000 Hz) so it reads as "on the TV", not in the room; a faint CC0 heavy bell impact pitched down gives the metal attack.
+            k = 0
+            while 0.55 + 1.1 * k < dur:
+                t0 = 0.55 + 1.1 * k
+                tt, e = env(1.6, 0.003, 2.6)
+                b_ = sum(np.sin(2 * np.pi * 262 * r_ * tt) * np.exp(-tt * (1.5 + 2.2 * i)) * a_ for i, (r_, a_) in enumerate(((1, 1), (2.0, 0.5), (2.76, 0.35), (4.1, 0.2))))
+                add(_bq(_bq(b_ * e, "lowpass", 2600), "bandpass", [180, 3000]), at + t0, 0.16)
+                im = _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng)
+                if im is not None: add(_bq(_pitch(im, -5), "bandpass", [200, 2400])[:int(0.5 * SR)], at + t0, 0.04)
+                k += 1
+        elif name == "grape_drop":   # a peeled grape dropping onto a china plate at shot-local 0.40 s (noir sc_grapes dropt clock) with one
+            # small bounce at 0.55 s: a soft wet tick (CC0 light soft impact pitched up 9 st, band 900-4,000 Hz) + a tiny china ring
+            # (2.9 / 4.4 kHz sines, 0.25 s, very quiet so it never reads as hiss) + a 200 Hz body thump for phone speakers.
+            for t0, g_ in ((0.40, 1.0), (0.55, 0.45)):
+                th = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if th is not None: add(_bq(_pitch(th, 9), "bandpass", [900, 4000])[:int(0.2 * SR)], at + t0, 0.45 * g_)
+                tt, e = env(0.25, 0.001, 18)
+                add((np.sin(2 * np.pi * 2900 * tt) + 0.5 * np.sin(2 * np.pi * 4400 * tt)) * e, at + t0, 0.025 * g_)
+                tt, e = env(0.08, 0.001, 40); add(np.sin(2 * np.pi * 200 * tt) * e, at + t0, 0.22 * g_)
         elif name == "piece_snap":   # a cardboard jigsaw piece pressed into place: short dull click (CC0 light wood impact pitched up 7 st,
             # band 800-4,500 Hz) + a tiny cardboard scuff just before it.
             tt, e = env(0.08, 0.01, 40); add(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 3000]) * e, at + 0.05, 0.05)

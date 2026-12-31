@@ -18915,3 +18915,202 @@ def sc_puzzle(P, t):
     return o
 
 SCENES["puzzle"] = sc_puzzle
+
+# ------------------------------------------------------------------ grapes (2026-12-31 06:29 run, Reel 112 Grapes)
+# POV from my chair at the dining table on New Year's Eve: every year Dad lays out twelve green grapes in a ring on my little plate,
+# one per midnight chime, and counts them off with the TV. Dad stands by the TV at the back left, BACK to me, bowl in one hand and
+# counting with the other raised finger (trusted adult visible + busy). ONE motivated source once the ceiling light goes out: the TV,
+# whose colour follows the fireworks on its screen (smooth envelope, never a threshold pop). DEPTH: my hands FG, the white tablecloth
+# + plate with its ring of 12 MG, Dad / TV / dark window BG + haze. MOTION: the grey arm slides in from the empty chair on my right
+# with a damped overshoot; on `dropt` the peeled 13th grape falls from its fingertips into the middle of the ring at shot-local
+# 0.40 s with one small bounce (same clock as sfx grape_drop); `offer` eases the grape up toward my mouth (the camera).
+# EFFECTS: fireworks flicker on the TV and in the window, dust in the TV light, Dad's slow counting bob.
+# Params: warm, lights, grey 0..1, long 0..1, drop 0..1 (13th lying in the ring), dropt 0/1 (drop on the shot clock), offer 0..1,
+# view "wide" | "close" (hand + plate) | "dad".
+GQ_PLATE = (410, 1280)       # plate centre
+GQ_DAD = (590, 455)          # Dad's head (back of it)
+GQ_TV = (40, 300, 400, 570)  # TV screen box
+GQ_BURSTS = [((255, 200, 90), 0.30, 0.35), ((255, 90, 110), 0.70, 0.45), ((120, 200, 255), 0.50, 0.30), ((140, 255, 150), 0.22, 0.55), ((255, 160, 230), 0.78, 0.30)]
+GQ_BT = 1.3                  # one firework burst on the TV every 1.3 s
+_GQ = {}
+
+def _gq_static():
+    if "o" in _GQ: return _GQ
+    o = canvas((40, 22, 26), (30, 18, 20))
+    def room(d):
+        d.rectangle((0, 0, CW, 990), fill=(62, 30, 36, 255))                               # deep red damask wallpaper
+        for x in range(0, CW, 72):
+            for y in range(30, 990, 96):
+                d.ellipse((x + 22, y, x + 50, y + 40), outline=(74, 38, 44, 255), width=3)
+        d.rectangle((0, 900, CW, 990), fill=(54, 34, 30, 255)); d.line((0, 900, CW, 900), fill=(84, 56, 44, 255), width=6)   # wainscot rail
+        d.rectangle((690, 170, 880, 560), fill=(10, 14, 30, 255)); d.rectangle((690, 170, 880, 560), outline=(70, 50, 44, 255), width=12)   # dark window
+        d.line((785, 170, 785, 560), fill=(70, 50, 44, 255), width=7)
+        d.rectangle((20, 600, 420, 960), fill=(46, 30, 24, 255))                           # TV cabinet
+        d.line((220, 620, 220, 950), fill=(34, 22, 18, 255), width=4)
+        for cx in (200, 240): d.ellipse((cx - 6, 760, cx + 6, 772), fill=(150, 120, 70, 255))
+        x0, y0, x1, y1 = GQ_TV
+        d.rounded_rectangle((x0 - 16, y0 - 16, x1 + 16, y1 + 16), radius=10, fill=(16, 16, 18, 255))   # TV bezel
+        d.rectangle((190, y1 + 16, 250, 600), fill=(20, 20, 22, 255))
+        d.polygon([(0, 990), (CW, 990), (CW, CH), (0, CH)], fill=(206, 200, 188, 255))    # white tablecloth
+    shapes(o, room, blur=1.0)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    lace = (np.sin((xx - 450) / np.maximum(yy - 900, 60) * 260) > 0.92) & (yy > 1000)          # faint lace lines in perspective
+    o[lace] *= 0.92
+    px, py = GQ_PLATE
+    def plate(d):
+        d.ellipse((px - 230, py - 92, px + 230, py + 96), fill=(150, 146, 140, 255))       # plate shadow side
+        d.ellipse((px - 224, py - 96, px + 224, py + 88), fill=(236, 234, 228, 255))       # plate
+        d.ellipse((px - 170, py - 66, px + 170, py + 58), fill=(222, 220, 214, 255))       # well
+        d.ellipse((px - 224, py - 96, px + 224, py + 88), outline=(180, 160, 110, 255), width=4)   # gold rim
+    shapes(o, plate, blur=1.0)
+    _GQ.update(o=o, v=np.clip(1.25 - (((xx - 450) / 720) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None])
+    return _GQ
+
+def _gq_grape(d, x, y, r=21, col=(110, 170, 70), peeled=False):
+    if peeled:
+        d.ellipse((x - r, y - r * 1.1, x + r, y + r * 1.05), fill=(170, 182, 160, 255))      # peeled: pale, glassy grey-green
+        d.ellipse((x - r * 0.5, y - r * 0.7, x + r * 0.2, y - r * 0.1), fill=(214, 222, 206, 255))
+        d.arc((x - r, y - r * 1.1, x + r, y + r * 1.05), 200, 340, fill=(120, 130, 116, 255), width=3)
+        return
+    sh = tuple(int(c * 0.62) for c in col)
+    d.ellipse((x - r, y - r * 1.1, x + r, y + r * 1.05), fill=sh + (255,))
+    d.ellipse((x - r * 0.92, y - r * 1.06, x + r * 0.8, y + r * 0.8), fill=col + (255,))
+    d.ellipse((x - r * 0.55, y - r * 0.75, x - r * 0.1, y - r * 0.3), fill=(220, 240, 190, 255))   # highlight
+
+def _gq_tv(img, t, lights):
+    """Fireworks on the TV screen + the TV's light colour (smooth burst envelope). Returns (rgb 0..1, strength)."""
+    x0, y0, x1, y1 = GQ_TV; W, H = x1 - x0, y1 - y0
+    k = int(t / GQ_BT); ph = (t % GQ_BT) / GQ_BT
+    col, fx, fy = GQ_BURSTS[k % len(GQ_BURSTS)]
+    env = math.sin(math.pi * min(1, ph / 0.9)) ** 0.8                                         # rises and fades, never pops
+    img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * 0 + np.array([0.04, 0.05, 0.14], np.float32)
+    img[y1 - 50:y1, x0:x1] = np.array([0.03, 0.03, 0.05], np.float32)                           # skyline strip
+    for i, bx in enumerate(range(x0, x1, 28)):
+        hgt = 20 + (i * 37 % 45); img[y1 - 50 - hgt:y1 - 50, bx:bx + 22] = np.array([0.05, 0.05, 0.08], np.float32)
+    cx, cy = x0 + fx * W, y0 + fy * H; rr = 20 + 90 * ph
+    def fw(d):
+        for a in range(16):
+            ang = a / 16 * 2 * math.pi
+            d.line((cx + math.cos(ang) * rr * 0.35, cy + math.sin(ang) * rr * 0.35, cx + math.cos(ang) * rr, cy + math.sin(ang) * rr + 10 * ph), fill=col, width=4)
+    add_layer(img, fw, 1.4 * env, blur=1.5)
+    glow(img, cx, cy, 30, col, 0.8 * env)
+    img[y0:y1, x0:x1] = np.clip(img[y0:y1, x0:x1], 0, 1.6)
+    c = np.array(col, np.float32) / 255
+    return 0.55 * c + 0.45 * np.array([0.6, 0.7, 1.0], np.float32), 0.55 + 0.45 * env
+
+def _gq_dad(img, P, t, tvc, tvs, lights):
+    x, y = GQ_DAD; tl = P.get("_tl", t)
+    bob = 5 * abs(math.sin(math.pi * tl / 1.1))                                                # counts a chime every 1.1 s with his finger
+    def dad(d):
+        d.polygon([(x - 66, y + 70), (x + 66, y + 70), (x + 120, y + 130), (x + 112, y + 560), (x - 112, y + 560), (x - 120, y + 130)], fill=(36, 48, 74, 255))   # navy sweater, back to me
+        d.pieslice((x - 120, y + 70, x - 10, y + 190), 180, 270, fill=(36, 48, 74, 255)); d.pieslice((x + 10, y + 70, x + 120, y + 190), 270, 360, fill=(36, 48, 74, 255))
+        d.polygon([(x + 20, y + 76), (x + 66, y + 70), (x + 120, y + 130), (x + 112, y + 560), (x + 30, y + 560)], fill=(26, 34, 54, 255))   # shadow half (TV is left)
+        d.line((x - 2, y + 120, x - 2, y + 540), fill=(28, 36, 58, 255), width=5)
+        d.rectangle((x - 20, y + 30, x + 20, y + 80), fill=(160, 120, 100, 255))             # neck
+        d.line((x - 100, y + 120, x - 180, y + 60 - bob, x - 196, y - 40 - bob), fill=(36, 48, 74, 255), width=32, joint="curve")   # arm raised toward the TV
+        d.ellipse((x - 214, y - 70 - bob, x - 178, y - 30 - bob), fill=(186, 140, 116, 255))  # fist
+        d.rounded_rectangle((x - 204, y - 120 - bob, x - 190, y - 60 - bob), radius=6, fill=(186, 140, 116, 255))   # counting finger up
+        d.ellipse((x + 80, y + 250, x + 160, y + 290), fill=(200, 206, 210, 255))             # his own grape bowl, right hand
+        for gx in (100, 120, 140): d.ellipse((x + gx - 9, y + 246, x + gx + 9, y + 264), fill=(90, 140, 60, 255))
+        d.ellipse((x - 44, y - 50, x + 44, y + 50), fill=(62, 44, 34, 255))                  # dark hair, back of head
+        d.ellipse((x + 36, y - 8, x + 50, y + 20), fill=(170, 126, 106, 255))                # ear
+        d.polygon([(x - 34, y - 36), (x + 22, y - 44), (x - 18, y - 140)], fill=(200, 160, 40, 255))   # gold paper party hat
+        d.line((x - 18, y - 140, x - 22, y - 154), fill=(240, 220, 160, 255), width=5)
+        d.line((x - 28, y - 70, x + 8, y - 76), fill=(150, 40, 50, 255), width=5)
+    shapes(img, dad, blur=1.2)
+    add_layer(img, lambda d: d.arc((x - 46, y - 52, x + 46, y + 52), 130, 230, fill=tuple(int(255 * c) for c in tvc)), 0.55 * tvs * (1 - 0.6 * lights), blur=4)   # TV rim on his head
+    add_layer(img, lambda d: d.line((x - 118, y + 140, x - 110, y + 556), fill=tuple(int(255 * c) for c in tvc), width=8), 0.45 * tvs * (1 - 0.6 * lights), blur=6)
+
+def _gq_ring(img, drop, dropt, tl):
+    px, py = GQ_PLATE
+    def ring(d):
+        for i in range(12):                                                                   # twelve grapes, one per chime
+            a = math.pi / 2 + i / 12 * 2 * math.pi
+            _gq_grape(d, px + 150 * math.cos(a), py - 4 + 52 * math.sin(a), 20 + 2 * math.sin(a))
+    shapes(img, ring, blur=0.9)
+    if dropt:
+        u = min(1.0, max(0.0, (tl - 0.15) / 0.25)); dy = -150 * (1 - u * u)                    # falls, lands at 0.40 s
+        if u >= 1: dy = -14 * math.sin(math.pi * min(1, (tl - 0.40) / 0.15)) if tl < 0.55 else 0   # one small bounce
+        if tl < 0.15: return None
+        g = (px, py - 6 + dy)
+    elif drop > 0.5:
+        g = (px, py - 6)
+    else:
+        return None
+    shapes(img, lambda d: _gq_grape(d, g[0], g[1], 22, peeled=True), blur=0.8)
+    return g
+
+def _gq_grey(img, P, t):
+    g = eio_(P.get("grey", 0.0)); ln = 0.85 + 0.5 * eio_(P.get("long", 0.0)); of = eio_(P.get("offer", 0.0))
+    if g < 0.01: return None
+    tl = P.get("_tl", t); held = (not P.get("dropt", 0) and P.get("drop", 0.0) <= 0.5) or of > 0.3
+    sw = (1 - g) * 520 + 16 * math.exp(-5 * max(0, g - 0.8)) * math.sin(12 * max(0, g - 0.8)) * (g > 0.8)
+    px, py = GQ_PLATE
+    tx = px + 10 + (470 - px - 10) * of + sw; ty = py - 170 + (1420 - (py - 170)) * of           # fingertip / grape position
+    tx += 3 * math.sin(tl * 2.1); ty += 2 * math.sin(tl * 1.7)
+    S = 2.0 + 0.5 * of                                   # r1 1.6 read small in the wide frame
+    hx, hy = tx + 80 * ln * S, ty - 30 * S
+    col = (92, 96, 100, 255); sh = (64, 68, 72, 255)
+    def grey(d):
+        _taper_limb(d, [(CW + 140 + sw, 1080), (hx + 200 * S, hy - 60), (hx + 30 * S, hy + 4)], 50 * S, 26 * S, (80, 84, 88, 255), sh, side=1)
+        d.polygon([(hx - 30 * S, hy - 26 * S), (hx + 36 * S, hy - 32 * S), (hx + 46 * S, hy + 18 * S), (hx - 26 * S, hy + 30 * S)], fill=col)
+        d.polygon([(hx - 26 * S, hy + 10 * S), (hx + 44 * S, hy + 8 * S), (hx + 46 * S, hy + 18 * S), (hx - 26 * S, hy + 30 * S)], fill=sh)
+        _taper_limb(d, [(hx - 10 * S, hy - 10 * S), ((hx + tx) / 2, hy - 24 * S), (tx + 6, ty - 18)], 18 * S, 9 * S, col, sh, side=1, n=16, bump=0)   # long finger over the grape
+        _taper_limb(d, [(hx + 4 * S, hy + 22 * S), (hx - 30 * ln * S, hy + 40 * S), (tx + 8, ty + 22)], 16 * S, 9 * S, sh, sh, side=-1, n=12, bump=0)   # thumb under it
+        for k in range(2):
+            fy0 = hy + (4 + k * 12) * S
+            _taper_limb(d, [(hx - 14 * S, fy0), (hx - 34 * ln * S, fy0 + 10 * S), (hx - 22 * ln * S, fy0 + 30 * S)], 15 * S, 8 * S, col, sh, side=1, n=12, bump=0)
+        if held: _gq_grape(d, tx, ty, 26 * S / 1.6, peeled=True)                                 # the peeled 13th, pinched
+        d.ellipse((tx - 2, ty - 30, tx + 12, ty - 18), fill=(60, 56, 54, 255))                  # dark nail
+    shapes(img, grey, blur=1.1)
+    return (tx, ty)
+
+def _gq_mine(img, P, t):
+    bob = 4 * math.sin(t * 0.9)
+    def mine(d):
+        d.polygon([(20, CH + 20), (120, 1500 + bob), (220, 1520 + bob), (200, CH + 20)], fill=(150, 40, 60, 255))   # red holiday sweater
+        d.polygon([(560, CH + 20), (580, 1520 + bob), (680, 1500 + bob), (720, CH + 20)], fill=(150, 40, 60, 255))
+        d.ellipse((120, 1470 + bob, 200, 1534 + bob), fill=(214, 168, 140, 255)); d.ellipse((590, 1474 + bob, 670, 1536 + bob), fill=(214, 168, 140, 255))
+    shapes(img, mine, blur=1.0)
+
+def sc_grapes(P, t):
+    C = _gq_static()
+    warm = eio_(P.get("warm", 0.0)); lights = P.get("lights", 1.0 if warm > 0.5 else 0.0)
+    lights = eio_(lights) if 0 < lights < 1 else lights
+    tl = P.get("_tl", t)
+    o = C["o"].copy()
+    o *= 0.26 + 0.56 * lights
+    glow(o, 450, 20, 520, (255, 230, 190), 0.12 * lights, sy=0.7)                         # ceiling light (memory shots)
+    tvc, tvs = _gq_tv(o, t, lights)
+    x0, y0, x1, y1 = GQ_TV
+    glow(o, (x0 + x1) / 2, (y0 + y1) / 2, 300, tuple(255 * tvc), 0.22 * tvs, sy=0.9)       # TV light spill into the room
+    glow(o, 330, 1150, 380, tuple(255 * tvc), 0.12 * tvs, sy=0.5)                          # ... and across the tablecloth
+    k = int((t + 0.6) / 2.1); ph = ((t + 0.6) % 2.1) / 2.1                                  # far fireworks in the window (smooth)
+    glow(o, 740 + 90 * ((k * 37) % 5) / 5, 260 + 30 * (k % 3), 40, GQ_BURSTS[(k + 2) % 5][0], 0.5 * math.sin(math.pi * ph) ** 2)
+    if warm > 0.01:
+        glow(o, 450, 800, 700, (255, 180, 90), 0.08 * warm, sy=0.8); o[..., 0] *= 1 + 0.05 * warm
+    particles(o, t, "snow", 16, (700, 180, 870, 550), seed=112, col=(150, 160, 200), s=0.45)
+    _gq_dad(o, P, t, tvc, tvs, lights)
+    particles(o, t, "dust", 26, (60, 620, 520, 1150), seed=212, col=tuple(int(255 * c) for c in tvc), s=0.3)
+    g13 = _gq_ring(o, P.get("drop", 0.0) if P.get("offer", 0.0) < 0.3 else 0.0, P.get("dropt", 0), tl)
+    pc = _gq_grey(o, P, t)
+    if pc is not None:
+        add_layer(o, lambda d: d.arc((pc[0] + 30, pc[1] - 140, pc[0] + 220, pc[1] + 10), 150, 260, fill=tuple(int(255 * c) for c in tvc)), 0.45 * tvs, blur=4)
+    _gq_mine(o, P, t)
+    fog(o, t, 0.025, col=(180, 170, 200), speed=6)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "dad"):
+        if view == "close":
+            fx_, fy_ = pc if pc is not None else (g13 or GQ_PLATE)
+            cx, cy, z = fx_ + 60, fy_ + 10, 1.75
+        else:
+            cx, cy, z = GQ_DAD[0] - 120, GQ_DAD[1] + 120, 1.6
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["grapes"] = sc_grapes
