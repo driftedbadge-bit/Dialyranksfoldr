@@ -1849,3 +1849,6 @@ go quiet the moment the story stops. Params warm, run, heavy, knock, zip, grey, 
 Lessons from r1: a hand that is only fingertips at a seam is unreadable in frame 1 (make the impossible thing a solid back-of-hand +
 4 long fingers, ~100 px wide at 1x); a long reach arm needs width 50 -> 36 or it reads as a pole with a claw; light greys (112+) glow
 bone-white after the grade, stay near 98.
+
+## Shadows vs light layers (2026-12-31 13:29)
+- add_layer() is ADDITIVE light: a dark colour drawn with it changes nothing. Draw cast shadows with shapes(img, fn, alpha=..., blur=...) BEFORE the limb that casts them. Suitcase r3 grey arm = two _taper_limb segments + elbow knob + soft shadow on the lid.

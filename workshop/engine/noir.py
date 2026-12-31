@@ -19449,8 +19449,11 @@ def _su_dad(img, P, t, lamp):
     def dad(d):
         d.polygon([(x - 18, y + 12), (x + 18, y + 12), (x + 22, y + 82), (x - 20, y + 82)], fill=(14, 14, 20, 255))   # coat (silhouette)
         d.line((x - 9, y + 82, x - 11, y + 118), fill=(12, 12, 16, 255), width=10); d.line((x + 9, y + 82, x + 11, y + 118), fill=(12, 12, 16, 255), width=10)
-        d.line((x + 14, y + 22, hx, hy), fill=(14, 14, 20, 255), width=8)                                          # waving arm
-        d.ellipse((hx - 7, hy - 7, hx + 7, hy + 7), fill=(14, 14, 20, 255))
+        elx, ely = x + 30 + 6 * wv * a, y + 4 - 6 * wv                                                            # r3: elbow (r2 = one stick + ball)
+        d.line((x + 14, y + 22, elx, ely), fill=(14, 14, 20, 255), width=10)                                       # upper arm (coat sleeve)
+        d.line((elx, ely, hx, hy), fill=(14, 14, 20, 255), width=8)                                                # forearm, swings from the elbow
+        d.ellipse((hx - 8, hy - 9, hx + 8, hy + 7), fill=(14, 14, 20, 255))                                        # mitten
+        d.ellipse((hx - 12, hy - 4, hx - 4, hy + 4), fill=(14, 14, 20, 255))                                       # mitten thumb
         d.line((x - 16, y + 26, x - 34, y + 66), fill=(14, 14, 20, 255), width=8)                                  # other hand on his handle
         d.line((x - 36, y + 66, x - 36, y + 86), fill=(60, 64, 74, 255), width=3)
         d.rounded_rectangle((x - 62, y + 84, x - 12, y + 122), radius=5, fill=(30, 56, 110, 255))                  # his blue suitcase
@@ -19527,9 +19530,19 @@ def _su_grey(img, P, t, L):
     my = fl[1] + 10
     # r2: wrist path out of the gap, across the lid, down the handle onto my mitten (r1 = thin pole + claw: thicker forearm now)
     wx = mx + (450 - mx) * r; wy = my + 70 * g + (CH - 175 - my - 70 * g) * r + sett
+    # r3: the arm bends at a bony elbow that lifts off the lid (two tapered segments, elbow knob) and casts a soft shadow onto the
+    # red shell toward me (the streetlight is behind it); r2 was one straight even strip that read as a flat grey ribbon.
+    ex_, ey_ = mx + (wx - mx) * 0.45 - 70 * r, my + (wy - my) * 0.42
+    if r > 0.02:
+        shapes(img, lambda d: d.line(((mx + 10, my + 30), (ex_ + 34, ey_ + 40), (wx + 26, wy + 10)), fill=(30, 0, 6, 255), width=int(44 + 20 * r), joint="curve"),
+               alpha=0.55 * g, blur=14)
     def hand(d):
         if r > 0.02:
-            _taper_limb(d, [(mx, my), (mx + (wx - mx) * 0.5 - 24 * r, my + (wy - my) * 0.5), (wx, wy - 30)], 50, 36, col, sh, side=1, n=40, bump=5)
+            _taper_limb(d, [(mx, my), (mx + (ex_ - mx) * 0.5 - 8, my + (ey_ - my) * 0.5), (ex_, ey_)], 54, 44, col, sh, side=1, n=24, bump=0)
+            _taper_limb(d, [(ex_, ey_), (ex_ + (wx - ex_) * 0.45 - 14, ey_ + (wy - ey_) * 0.55), (wx, wy - 30)], 44, 32, col, sh, side=1, n=30, bump=7)
+            d.ellipse((ex_ - 26, ey_ - 22, ex_ + 22, ey_ + 24), fill=col); d.ellipse((ex_ - 24, ey_ - 4, ex_ + 4, ey_ + 22), fill=sh)   # elbow knob
+            for k in range(3):                                                                                     # tendon lines on the forearm
+                u = 0.55 + 0.12 * k; d.line((ex_ + (wx - ex_) * u - 6, ey_ + (wy - ey_) * u - 8, ex_ + (wx - ex_) * (u + 0.08) - 6, ey_ + (wy - ey_) * (u + 0.08) - 8), fill=sh, width=3)
         else:
             _taper_limb(d, [(mx, my - 6), (mx + 4, my + 30 * g), (wx, wy - 30)], 46, 38, col, sh, side=1, n=16, bump=0)
         d.rounded_rectangle((wx - 50, wy - 40, wx + 50, wy + 22), radius=24, fill=col)                             # back of the hand
@@ -19540,6 +19553,8 @@ def _su_grey(img, P, t, L):
         _taper_limb(d, [(wx - 46, wy - 10), (wx - 74, wy + 16), (wx - 78, wy + 50 * ln)], 22, 12, sh, sh, side=-1, n=12, bump=0)   # thumb
     shapes(img, hand, blur=1.0)
     add_layer(img, lambda d: d.arc((wx - 50, wy - 42, wx + 50, wy + 20), 200, 340, fill=(255, 180, 100), width=4), 0.55, blur=2)   # rim from the streetlight
+    if r > 0.02:                                                                                                   # r3: rim along the elbow's lit side
+        add_layer(img, lambda d: d.line(((mx + 24, my + 4), (ex_ + 18, ey_ - 16)), fill=(255, 175, 95), width=3), 0.35 * g, blur=2)   # upper arm only
 
 def sc_suitcase(P, t):
     C = _su_static()

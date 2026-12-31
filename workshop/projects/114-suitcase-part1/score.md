@@ -41,3 +41,9 @@ Caption captions/114-suitcase-part1.txt: detect 85.6 PASS / caption.py READY.
 First comment: "It's 11:58. Dad just yelled come on, kiddo, we'll miss it, and now he's walking back up the block toward me. The grey hand hasn't moved off my mitten, and the lid keeps lifting a little, like it's breathing. Let go or keep running? Drop one word. Part 2 goes with whatever wins." (detect 93.5 PASS)
 YouTube title: "Don't run the lap. Dad's ahead, but my suitcase is knocking #shorts" (66 chars)
 directed: yes (prep; render + check_animation + sound.report + spectrogram at the render run)
+
+## r3 (2026-12-31 13:29 UTC run)
+Grey arm r2 was one straight, evenly lit strip (read as a flat ribbon at phone size). r3: two tapered segments with a bony elbow knob
+that lifts off the lid toward the left, three tendon lines on the forearm, a soft cast shadow on the red shell toward me (streetlight
+behind it), rim light on the upper arm only. Dad's waving arm: shoulder -> elbow -> forearm + mitten with thumb (r2 = one stick + ball).
+hookframe OK 0.16 / 0.84 / loop 0.10. Still render at 14:29 after Selfies posts.
