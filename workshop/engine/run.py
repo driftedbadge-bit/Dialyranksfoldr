@@ -234,3 +234,11 @@ for S in STORIES:
         from film import render        # engine v1 (old cartoon style), kept only so old stories still render
     total = render(S, os.path.join(out, S["slug"] + "-part" + str(S.get("part", 1))))
     print("done", S["slug"], round(total, 1), "s", flush=True)
+    # 2026-12-31 20:29: renders come out ~23 MB (Bucket P1 23.5 MB); the task wants media under 20 MB, so every run had a manual
+    # prepost --fix step. Now automatic when the file is over 20 MB (AUTOFIX=0 skips); prepost re-encodes to ~2.8 Mbps + faststart.
+    _mp4 = os.path.join(out, S["slug"] + "-part" + str(S.get("part", 1)) + ".mp4")
+    if os.environ.get("AUTOFIX", "1") != "0" and os.path.exists(_mp4) and os.path.getsize(_mp4) > 20e6:
+        import subprocess
+        print("autofix: %.1f MB > 20 MB -> prepost --fix" % (os.path.getsize(_mp4) / 1e6), flush=True)
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prepost.py"), _mp4, "--fix"])
+        print("autofix: now %.1f MB" % (os.path.getsize(_mp4) / 1e6), flush=True)

@@ -3914,7 +3914,7 @@ BUCKET = dict(
         dict(scene="bucketsill", text="Tonight she fell asleep.", cam=[1.0, 1.12, 0.5, 0.55], p=dict(view="room")),
         dict(scene="bucketsill", text="At midnight, I threw it alone.", cam=[1.1, 1.2, 0.5, 0.55], sfx=["bucket_throw"], p=dict(throw=[0.0, 1.0])),
         dict(scene="bucketsill", text="No splash.", cam=[1.25, 1.4, 0.55, 0.45], p=dict(throw=1.0)),
-        dict(scene="bucketsill", text="Then it came back up... full.", cam=[1.0, 1.15, 0.5, 0.58], flash=True, sfx=["sting"],
+        dict(scene="bucketsill", text="It came back up... full.", cam=[1.0, 1.15, 0.5, 0.58], flash=True, sfx=["sting"],
              p=dict(grey=[0.0, 1.0])),
         dict(scene="bucketsill", text="Long grey fingers on the rim.", cam=[1.3, 1.45, 0.5, 0.5], fx=["shake"], sfx=["bucket_set"],
              p=dict(view="bucket", grey=1.0, long=[0.0, 0.6])),
