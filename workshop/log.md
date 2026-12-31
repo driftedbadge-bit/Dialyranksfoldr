@@ -3364,3 +3364,5 @@
 - ENGINE: shared `_mitten()` helper (knit body + thumb + seam + ribbed cuff, rotatable) for every scene with mittens; README rule: check action stills at two STILL_TL phases (rest + hit).
 - Trend scan (16:40): evergreen only. New premise logged for the 23:29 slot: NYE bucket of water out the window at midnight (Cuban / Puerto Rican custom; trends.md). comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/114-suitcase-part1.mp4 at the ~17:29 run. 2) videos/79-first-foot-part1.mp4 (NYE midnight) -> Jan 1 ~02:29 UTC. Built, not rendered: Pot Bang P1 #115 (stills r2; render at 17:29 after Suitcase posts -> 20:29). Slot 23:29 Dec 31: build the Bucket (water out the window) P1 at 17:29-19:29, render at 20:29. YouTube: queue clear. Next Story: first run after 18:00 UTC (8 AM HST).
+- 2026-12-31 17:33 UTC | Instagram | REEL | Suitcase Part 1 | videos/114-suitcase-part1.mp4 raw@b1f1b27 | media 18163653670523433, is_ai_generated false, thumb_offset 1500 | first comment 17934741561179805
+- 2026-12-31 17:35 UTC | YouTube | UPLOAD | Suitcase Part 1 | gSJkx4D5iRE public cat 24
