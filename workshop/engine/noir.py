@@ -19002,16 +19002,27 @@ def _gq_dad(img, P, t, tvc, tvs, lights):
     x, y = GQ_DAD; tl = P.get("_tl", t)
     bob = 5 * abs(math.sin(math.pi * tl / 1.1))                                                # counts a chime every 1.1 s with his finger
     def dad(d):
-        d.polygon([(x - 66, y + 70), (x + 66, y + 70), (x + 120, y + 130), (x + 112, y + 560), (x - 112, y + 560), (x - 120, y + 130)], fill=(36, 48, 74, 255))   # navy sweater, back to me
-        d.pieslice((x - 120, y + 70, x - 10, y + 190), 180, 270, fill=(36, 48, 74, 255)); d.pieslice((x + 10, y + 70, x + 120, y + 190), 270, 360, fill=(36, 48, 74, 255))
-        d.polygon([(x + 20, y + 76), (x + 66, y + 70), (x + 120, y + 130), (x + 112, y + 560), (x + 30, y + 560)], fill=(26, 34, 54, 255))   # shadow half (TV is left)
-        d.line((x - 2, y + 120, x - 2, y + 540), fill=(28, 36, 58, 255), width=5)
+        nv, sd, dk = (36, 48, 74, 255), (26, 34, 54, 255), (22, 28, 46, 255)
+        # r2: shaped torso (sloped shoulders, slight waist taper) instead of a tall flat box; stops at the table edge (y 990)
+        d.polygon([(x - 60, y + 68), (x + 60, y + 68), (x + 112, y + 112), (x + 124, y + 170), (x + 104, y + 520), (x - 104, y + 520), (x - 124, y + 170), (x - 112, y + 112)], fill=nv)
+        d.polygon([(x + 18, y + 72), (x + 60, y + 68), (x + 112, y + 112), (x + 124, y + 170), (x + 104, y + 520), (x + 26, y + 520)], fill=sd)   # shadow half (TV is left)
+        d.rectangle((x - 104, y + 490, x + 104, y + 535), fill=dk)                            # ribbed hem band
+        for rx in range(int(x - 96), int(x + 100), 14): d.line((rx, y + 494, rx, y + 532), fill=(30, 38, 60, 255), width=3)
+        d.line((x - 2, y + 120, x - 2, y + 488), fill=(28, 36, 58, 255), width=5)               # back seam
+        d.arc((x - 90, y + 300, x + 10, y + 380), 200, 330, fill=(30, 40, 64, 255), width=4)     # folds pulled by the raised arm
+        d.arc((x - 100, y + 220, x - 10, y + 300), 200, 320, fill=(30, 40, 64, 255), width=4)
         d.rectangle((x - 20, y + 30, x + 20, y + 80), fill=(160, 120, 100, 255))             # neck
-        d.line((x - 100, y + 120, x - 180, y + 60 - bob, x - 196, y - 40 - bob), fill=(36, 48, 74, 255), width=32, joint="curve")   # arm raised toward the TV
+        d.line((x - 100, y + 120, x - 180, y + 60 - bob, x - 196, y - 40 - bob), fill=nv, width=32, joint="curve")   # arm raised toward the TV
+        d.line((x - 196, y - 36 - bob, x - 196, y - 28 - bob), fill=dk, width=34)                 # cuff
         d.ellipse((x - 214, y - 70 - bob, x - 178, y - 30 - bob), fill=(186, 140, 116, 255))  # fist
         d.rounded_rectangle((x - 204, y - 120 - bob, x - 190, y - 60 - bob), radius=6, fill=(186, 140, 116, 255))   # counting finger up
-        d.ellipse((x + 80, y + 250, x + 160, y + 290), fill=(200, 206, 210, 255))             # his own grape bowl, right hand
-        for gx in (100, 120, 140): d.ellipse((x + gx - 9, y + 246, x + gx + 9, y + 264), fill=(90, 140, 60, 255))
+        # r2: right arm hangs down the shadow side and actually holds his bowl (r1 bowl floated by his hip)
+        d.line((x + 112, y + 130, x + 134, y + 210, x + 128, y + 268), fill=sd, width=30, joint="curve")
+        d.line((x + 128, y + 262, x + 128, y + 272), fill=dk, width=32)                          # cuff
+        d.ellipse((x + 110, y + 268, x + 146, y + 300), fill=(150, 112, 94, 255))                # hand (in shadow)
+        d.ellipse((x + 84, y + 284, x + 170, y + 318), fill=(176, 182, 188, 255))                # his grape bowl, rim lit
+        d.chord((x + 84, y + 284, x + 170, y + 330), 0, 180, fill=(140, 146, 152, 255))
+        for gx in (104, 124, 146): d.ellipse((x + gx - 9, y + 280, x + gx + 9, y + 298), fill=(90, 140, 60, 255))
         d.ellipse((x - 44, y - 50, x + 44, y + 50), fill=(62, 44, 34, 255))                  # dark hair, back of head
         d.ellipse((x + 36, y - 8, x + 50, y + 20), fill=(170, 126, 106, 255))                # ear
         d.polygon([(x - 34, y - 36), (x + 22, y - 44), (x - 18, y - 140)], fill=(200, 160, 40, 255))   # gold paper party hat
@@ -19019,7 +19030,7 @@ def _gq_dad(img, P, t, tvc, tvs, lights):
         d.line((x - 28, y - 70, x + 8, y - 76), fill=(150, 40, 50, 255), width=5)
     shapes(img, dad, blur=1.2)
     add_layer(img, lambda d: d.arc((x - 46, y - 52, x + 46, y + 52), 130, 230, fill=tuple(int(255 * c) for c in tvc)), 0.55 * tvs * (1 - 0.6 * lights), blur=4)   # TV rim on his head
-    add_layer(img, lambda d: d.line((x - 118, y + 140, x - 110, y + 556), fill=tuple(int(255 * c) for c in tvc), width=8), 0.45 * tvs * (1 - 0.6 * lights), blur=6)
+    add_layer(img, lambda d: d.line((x - 122, y + 170, x - 104, y + 520), fill=tuple(int(255 * c) for c in tvc), width=8), 0.45 * tvs * (1 - 0.6 * lights), blur=6)
 
 def _gq_ring(img, drop, dropt, tl):
     px, py = GQ_PLATE

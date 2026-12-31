@@ -3796,7 +3796,7 @@ GRAPES = dict(
     outro="Comment eat it, or drop it. Follow for Part 2.",
     shots=[
         dict(scene="grapes", hook="Don't eat the thirteenth grape. Dad only gave me twelve.", card="DAD GAVE 12. WHO GAVE 13?",
-             card_y=1450, cam=[1.32, 1.42, 0.45, 0.68], sfx=["midnight_chime"], p=dict(_GRH)),
+             card_y=1060, cam=[1.32, 1.42, 0.45, 0.5], sfx=["midnight_chime"], p=dict(_GRH)),
         dict(scene="grapes", text="Every New Year's, Dad lays out twelve grapes.", cam=[1.05, 1.15, 0.45, 0.7], p=dict(warm=1, lights=1)),
         dict(scene="grapes", text="One per chime, with the TV.", cam=[1.05, 1.12, 0.5, 0.5], sfx=["midnight_chime"],
              p=dict(view="dad", warm=1, lights=1)),
@@ -3805,7 +3805,7 @@ GRAPES = dict(
              sfx=["grape_drop", "sting"], p=dict(grey=[0.0, 1.0], dropt=1)),
         dict(scene="grapes", text="From the empty chair beside me.", cam=[1.05, 1.12, 0.5, 0.5], p=dict(view="close", grey=1, drop=1, long=[0.2, 0.7])),
         dict(scene="grapes", text="Dad keeps counting.", cam=[1.1, 1.2, 0.5, 0.5], sfx=["midnight_chime"], p=dict(view="dad")),
-        dict(scene="grapes", text="Now it's holding it to my mouth.", cam=[1.15, 1.25, 0.55, 0.75], p=dict(_GRH, drop=1, offer=[0.0, 1.0], long=0.7)),
-        dict(scene="grapes", text="Eat it... or drop it?", cam=[1.32, 1.38, 0.45, 0.68], fx=["red"], p=dict(_GRH, long=0.8), hold=0.4),
+        dict(scene="grapes", text="Now it holds it to my lips.", cam=[1.15, 1.25, 0.55, 0.75], p=dict(_GRH, drop=1, offer=[0.0, 1.0], long=0.7)),
+        dict(scene="grapes", text="Eat it... or drop it?", cam=[1.32, 1.38, 0.45, 0.5], fx=["red"], p=dict(_GRH, long=0.8), hold=0.4),
     ])
 STORIES.append(GRAPES)   # added 2026-12-31 06:29 (grapes scene + midnight_chime/grape_drop sfx + story); stills r1; render for Jan 1

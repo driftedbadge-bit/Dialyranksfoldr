@@ -40,3 +40,14 @@ Caption captions/112-grapes-part1.txt: detect 75.9 PASS / caption.py READY.
 First comment: "Dad just said six without turning around. The grey hand is still holding the grape an inch from my lips, and it smells like the grapes in Dad's bowl. Eat it or drop it? Drop one word. Part 2 goes with whatever wins." (detect 78.9 PASS)
 YouTube title: "Don't eat the thirteenth grape. Dad only gave me twelve. #shorts" (64 chars)
 directed: yes (prep; render + check_animation + sound.report + spectrogram at the render run)
+
+## r2 (2026-12-31 07:29 run)
+- Dad: shaped torso (sloped shoulders, waist taper), ribbed hem band, back seam + 2 folds pulled by the raised arm, cuff on the counting arm;
+  right arm now hangs down the shadow side with a hand under his grape bowl (r1 bowl floated by his hip); sweater stops at the table edge.
+- Hook + vote cam cy 0.68 -> 0.5 so Dad's head, party hat and counting finger are in frame 1; card moved 1450 -> 1060 (over his lower
+  sweater, above the grape). Tried 1450/1700/1740/1560/1600: those hid the grape or fell off the bottom under the IG caption UI.
+  hookframe OK card 0.13 / below 0.31 / loop 0.080; frame 1 shows Dad + card + grey hand with the peeled 13th + the ring of 12.
+- Shot 7 line "Now it's holding it to my mouth." -> "Now it holds it to my lips." (tighter; "the grape" version tripped the 3x-repeat LINT).
+  Voice DRY: 9 lines, 55 words, est 32.3 s, no GUESSED words, no LINT.
+- sound.report test mix (house amb): midnight_chime -7.0 pk / -21.7 RMS / phone -25.9 ok; grape_drop -11.1 / -22.3 ok, china ring lands at
+  +0.40 s (2.9 + 4.4 kHz partials) = the picture's drop clock; click HOT -1.6 (shared click, same as earlier Reels). No hiss block.
