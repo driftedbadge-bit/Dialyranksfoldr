@@ -44,3 +44,8 @@ First comment: "It's 12:02 and the street is still popping, but the water in the
 YouTube title: "Don't throw the water. Abuela's asleep, but it came back full #shorts" (69 chars)
 Open for render: check the water sheet reads at phone size in motion; bucket_throw pour level vs voice in sound.report.
 directed: yes (prep)
+
+## r2 (19:29 UTC run)
+- Water r1 = chain of blurred grey ellipses arcing RIGHT while the pail mouth tipped LEFT: read as a grey ghost, not water. New `_bu_water`: same pose maths as the throw, the stream leaves the pail's real mouth (outward normal + upward throw momentum), gravity + perspective shrink, translucent blue ribbon with rippling edges + bright core streak + lamp glint + droplets breaking off the head; path cut where it drops past the outer sill edge (it falls outside, no splash). water-r2.jpg = throw 0.50..0.95.
+- Wire handle now tips WITH the pail (was always upright). stills-sheet-r2.jpg, hookframe OK 0.11 / 0.89 / 0.090.
+- Still open at render: confirm the pour reads at phone size in motion (shots 2 + 4).

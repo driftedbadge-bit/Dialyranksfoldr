@@ -19882,7 +19882,49 @@ def _bu_bucket(d, cx, by, s=1.0, tilt=0.0, fill=1.0, slosh=0.0, col=(138, 144, 1
         wl = -H + 8 * s + (1 - fill) * 60 * s
         wat = [R((W1 - 14 * s) * math.cos(a), wl + 17 * s * math.sin(a) + slosh * 14 * s * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 40)]
         d.polygon(wat, fill=(40, 62, 88, 255))
-    d.arc([cx - W1 * 1.02, by - H - 150 * s, cx + W1 * 1.02, by - H + 60 * s], 190, 350, fill=(120, 122, 130, 255), width=max(2, int(7 * s)))   # wire handle
+    hcx, hcy, hrx, hry = 0.0, -H - 45 * s, W1 * 1.02, 105 * s                                                     # wire handle, tips WITH the pail (r2: was always upright)
+    d.line([R(hcx + hrx * math.cos(a), hcy + hry * math.sin(a)) for a in np.linspace(math.radians(190), math.radians(350), 24)], fill=(120, 122, 130, 255), width=max(2, int(7 * s)), joint="curve")
+
+def _bu_water(o, th, tl):
+    """The thrown water (r2). r1 was a chain of blurred grey ellipses arcing the wrong way (read as a ghost, not water). Now: same pail
+    pose maths as the throw, stream leaves the mouth along its outward normal plus the throw's upward momentum, gravity pulls it
+    down, perspective shrinks it as it travels away; translucent ribbon + bright core streak + lamp glint + droplets breaking off the
+    head; the path is cut where it drops below the outer sill edge (it falls outside)."""
+    e = eio_(th); dip = -0.25 * math.sin(math.pi * min(1, th / 0.25)) if th < 0.25 else 0.0
+    lift = max(0, e + dip); tilt = -1.9 * eio_(max(0, (th - 0.35) / 0.45))
+    s_ = 0.95 - 0.15 * lift; cx_, by_ = BU_BKT[0], BU_BKT[1] - 190 * lift + 40 * (1 - lift)
+    H = 250 * s_; sa, ca = math.sin(tilt), math.cos(tilt)
+    mx, my = cx_ + H * sa, by_ - H * ca                                   # mouth centre
+    nx, ny = sa, -ca                                                      # mouth outward normal
+    u = (th - 0.42) / 0.57
+    head = min(1.0, u * 1.7); tail = max(0.0, u * 1.5 - 0.55)             # visible slice of the stream (it detaches from the pail at the end)
+    if head - tail < 0.02: return
+    def P_(q):
+        tau = 0.9 * q; k = 1.0 / (1 + 1.1 * tau)                         # perspective: further away = smaller + closer to the vanishing point
+        x = mx + (nx * 420 - 220) * tau * k; y = my + (ny * 300 - 760) * tau * k + 1700 * tau * tau * k
+        return x, y, k
+    qs = [tail + (head - tail) * i / 30 for i in range(31)]
+    pts = [P_(q) for q in qs]
+    cut = next((i for i, p_ in enumerate(pts) if i > 2 and p_[1] > BU_SILL - 4), len(pts))
+    pts = pts[:cut]; qs = qs[:cut]
+    if len(pts) < 3: return
+    n_ = len(pts) - 1
+    left, right = [], []
+    for i, (x, y, k) in enumerate(pts):
+        x2, y2, _ = pts[min(n_, i + 1)]; x1, y1, _ = pts[max(0, i - 1)]
+        dx, dy = x2 - x1, y2 - y1; L = math.hypot(dx, dy) or 1; px, py = -dy / L, dx / L
+        w = (100 * s_ * (1 - 0.45 * qs[i]) + 10 * math.sin(qs[i] * 19 + tl * 11)) * k   # ripples along the sheet edge
+        left.append((x + px * w, y + py * w)); right.append((x - px * w, y - py * w))
+    fade = 1.0 - max(0, (u - 0.75) / 0.25)
+    add_layer(o, lambda d: d.polygon(left + right[::-1], fill=(120, 160, 200)), 0.48 * fade, blur=3)          # translucent body
+    add_layer(o, lambda d: d.line([(x, y) for x, y, _ in pts], fill=(210, 232, 255), width=9, joint="curve"), 0.45 * fade, blur=2)   # core streak
+    add_layer(o, lambda d: d.line([(x + 18 * k, y - 6) for x, y, k in pts[:12]], fill=(255, 205, 150), width=6), 0.35 * fade, blur=3)  # lamp glint near the mouth
+    rnd = np.random.default_rng(116)
+    for j in range(18):                                                   # droplets breaking off the head
+        q = min(1.0, head + 0.02 + 0.10 * rnd.random()); x, y, k = P_(q)
+        x += (rnd.random() - 0.5) * 90 * k; y += (rnd.random() - 0.5) * 60 * k
+        if y > BU_SILL - 4: continue
+        glow(o, x, y, max(2, 6 * k), (200, 225, 255), 0.8 * fade)
 
 def _bu_grey_arm(d, hx, hy, ln, col, sh, base=(800, 984)):
     """Long grey arm coming up over the outer sill edge, hand gripping the bucket rim at (hx, hy)."""
@@ -19993,14 +20035,7 @@ def sc_bucketsill(P, t):
                     d.rounded_rectangle((hx - 14 - (60 if side > 0 else 0) * 0 + side * 6 - 30, hy - 50, hx + side * 6 + 30, hy + 50), radius=26, fill=(176, 130, 100, 255))   # hand
                     for k in range(3): d.line((hx - side * 22, hy - 30 + k * 22, hx - side * 44, hy - 26 + k * 22), fill=(150, 108, 84, 255), width=12)   # fingers wrapping the rim side
             shapes(o, throw, blur=1.0)
-            if 0.45 < th < 0.98:                                                                                    # the water sheet arcing out into the dark, no splash
-                u = (th - 0.45) / 0.53
-                def water(d):
-                    for i in range(26):
-                        q = i / 25 * u; x = cx_ + 40 + 380 * q; y = by_ - 260 * s_ - 260 * q + 900 * q * q
-                        r = 30 + 50 * q; d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(170, 200, 230))
-                add_layer(o, water, 0.55 * (1 - u * 0.5), blur=5)
-                add_layer(o, lambda d: d.ellipse((cx_ + 60, by_ - 330 * s_, cx_ + 260, by_ - 230 * s_), fill=(255, 190, 130)), 0.20 * (1 - u), blur=10)   # lamp glint on the sheet
+            if 0.42 < th < 0.99: _bu_water(o, th, tl)   # r2 water: from the pail's real MOUTH, arcs out, clipped where it drops past the outer sill edge
         elif P.get("bucket", 1.0) > 0.5 and not rising:
             sl_ = 0.0
             if g >= 0.99 or slide >= 1.0: sl_ = 0.8 * math.exp(-tl * 2.2) * math.sin(tl * 9)                    # slosh settles after it lands
