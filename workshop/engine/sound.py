@@ -803,6 +803,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, rng.uniform(-3, -1)), "lowpass", 2400), k * 0.55, 0.11 * (0.85 + 0.3 * rng.random()))
                 k += 1
+        elif kind == "nyeyard":  # (2026-12-31 00:29, Reel 110 Sparkler) our snowy back yard minutes before midnight on New Year's Eve:
+            # soft low wind (nothing above ~1.3 kHz), and the neighbourhood's early fireworks FAR away: a muffled thump every ~3.3 s on
+            # noir.sparklers' sky-flash clock (60-160 Hz + harmonics 150-600 Hz so phones play it, quiet), a faint crackle after some.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 1.2 * np.sin(2 * np.pi * 0.017 * t)), 0, 1)
+            o += (_bq(rng.standard_normal(n), "lowpass", 240) * 0.7 + _bq(rng.standard_normal(n), "bandpass", [500, 1300]) * 0.10 * gust ** 2) * (0.5 + 0.5 * gust) * 0.14
+            k = 0
+            while k * 3.3 < total:
+                tt, e = env(0.7, 0.006, 6)
+                bm = np.sin(2 * np.pi * (60 + 25 * rng.random()) * tt) * e
+                addo(bm * 0.06, k * 3.3 + 0.05, 1.0); addo(_bq(np.tanh(bm * 4) * e, "bandpass", [150, 600]), k * 3.3 + 0.05, 0.02)
+                if k % 2 == 1:
+                    for c in range(int(rng.integers(3, 7))):
+                        ct, ce = env(0.02, 0.0005, 200)
+                        addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3000]), k * 3.3 + 0.4 + rng.uniform(0, 0.5), 0.025)
+                k += 1
         elif kind == "chairlift":  # (2026-12-23 16:29, Reel 69 Last Chair) a stopped chairlift high over the trees at night: open
             # mountain wind (low body + a gust-swept whistle band, nothing above ~1.6 kHz), the chair's hanger creaking on slow swings,
             # and now and then a far, small metal tick from the next tower (cable settling). No hum: the lift is stopped.
@@ -1391,6 +1406,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             add(flare + crack * 0.8, at + 0.33, 0.20)
             tt = np.arange(int(1.2 * SR)) / SR
             add(_bq(rng.standard_normal(len(tt)), "lowpass", 250) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * tt)) * np.exp(-tt * 2), at + 0.6, 0.12)
+        elif name == "sparkler":   # (2026-12-31 00:29, Reel 110 Sparkler) a sparkler catching and burning beside you: a soft "fff"
+            # ignition swell, then ~1.8 s of dense tiny crackles (sparse impulses, band 1.5-5.5 kHz, never a hiss carpet above 6 kHz) over a
+            # quiet low fizz (band 400-1800 Hz) so phones hear it; fades out. Band-limited on purpose: a broadband hiss reads as a harsh block.
+            tt = np.arange(int(2.2 * SR)) / SR
+            env_ = np.minimum(1, tt / 0.18) * np.clip((2.2 - tt) / 0.5, 0, 1)
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [400, 1800]) * env_ * (0.8 + 0.2 * np.sin(2 * np.pi * 9 * tt)), at, 0.05)
+            cr = rng.standard_normal(len(tt)) * (rng.random(len(tt)) > 0.992) * env_
+            add(_bq(cr, "bandpass", [1500, 5500]), at + 0.05, 0.30)
+            tt2, e2 = env(0.25, 0.04, 9)
+            add(_bq(rng.standard_normal(len(tt2)), "bandpass", [600, 2500]) * e2, at, 0.10)   # the "fff" as it catches
+        elif name == "lighter":   # a cheap lighter that won't catch: three flint-wheel flicks 0.8 s apart (gritty scratch + tiny click),
+            # the last one with a weak puff of flame. Matches noir.sparklers' 0.8 s lighter flash clock.
+            for j in range(3):
+                tt, e = env(0.06, 0.001, 40)
+                add(_bq(rng.standard_normal(len(tt)) * (rng.random(len(tt)) > 0.5), "bandpass", [1800, 5000]) * e, at + j * 0.8, 0.14)
+                tt, e = env(0.01, 0.0005, 300); add(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 4500]) * e, at + j * 0.8 + 0.05, 0.10)
+            tt = np.arange(int(0.3 * SR)) / SR
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [250, 1500]) * np.minimum(1, tt / 0.03) * np.exp(-tt * 10), at + 1.66, 0.08)
         elif name in ("ice_thump", "ice_thump1"):   # stomps from UNDER the ice: a deep muffled boom through solid ice (no air click on
             # top, it is under you), a short wood-like knock, and the dispersive pew that runs off across the pond. Two stomps 0.55 s apart.
             for j in range(1 if name == "ice_thump1" else 2):

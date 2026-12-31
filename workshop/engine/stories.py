@@ -3727,3 +3727,31 @@ CLINK = dict(
         dict(scene="shovel", text="Clink back... or run to Dad?", cam=[1.32, 1.38, 0.64, 0.64], fx=["red"], p=dict(_SVH, long=0.8), hold=0.4),
     ])
 STORIES.append(CLINK)   # added 2026-12-30 21:29 (shovel scene + clink/scrape sfx + story); stills r1; render after Coin Dumpling posts (23:29+) for ~05:30 Dec 31
+
+# ------------------------------------------------------------------ Sparkler Part 1 (2026-12-31 00:29 run): NYE Part 1 for Dec 31 evening US.
+# HOLD STANDOUT steer (Chair Count 16.8 s, Thumbs Up 14.4 s, Marco P5 13.3 s): trusted adult VISIBLE but BUSY (Mom on the bottom back
+# step, flicking a lighter that won't catch, in frame in every wide shot) + the copy's hand SEEN right beside me, doing OUR ritual
+# (writing Mom's half of the year, "20", in the air with a sparkler, in her loopy handwriting). New location (back yard) + new scene
+# `sparklers` + new sfx `sparkler` / `lighter` + new amb `nyeyard`. Hook dont-other 100.0 (alts 92.6 / 80.2 / 76.4 / 66.2).
+# Vote WRITE / RUN (one word each, matches the caption).
+_SPH = dict(grey=1, gw=1, long=0.5)
+SPARKLER = dict(
+    slug="110-sparkler", part=1, style="noir", title="Sparkler", series="SPARKLER, PART 1", amb="nyeyard", amb_map=True, end=3.0,
+    choice=(("WRITE", "write"), ("RUN", "run")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment write, or run. Follow for Part 2.",
+    shots=[
+        dict(scene="sparklers", hook="Don't write your half. Mom can't light hers. Who wrote twenty?", card="MOM'S IS DARK. WHO WROTE 20?",
+             card_y=250, cam=[1.32, 1.42, 0.58, 0.5], sfx=["sparkler"], p=dict(_SPH)),
+        dict(scene="sparklers", text="Every New Year's, Mom writes twenty in sparks.", cam=[1.05, 1.15, 0.5, 0.5],
+             sfx=["sparkler"], p=dict(view="mom", warm=1, porch=1, momlit=1, mw=[0.0, 1.0], mine=1, myw=[0.0, 0.45])),
+        dict(scene="sparklers", text="I write twenty-seven.", cam=[1.12, 1.22, 0.62, 0.45], p=dict(warm=1, porch=1, momlit=1, mw=1, mine=1, myw=[0.45, 1.0])),
+        dict(scene="sparklers", text="Her lighter wouldn't catch.", cam=[1.05, 1.12, 0.45, 0.55], sfx=["lighter"], p=dict(porch=0)),
+        dict(scene="sparklers", text="Then... a sparkler hissed beside me.", cam=[1.3, 1.45, 0.6, 0.5], flash=True, fx=["shake"],
+             sfx=["sparkler", "sting"], p=dict(grey=[0.0, 1.0], gw=[0.0, 0.12])),
+        dict(scene="sparklers", text="A grey hand wrote it. In Mom's loops.", cam=[1.05, 1.12, 0.5, 0.5], sfx=["sparkler"],
+             p=dict(view="close", grey=1, gw=[0.12, 1.0], long=[0.2, 0.7])),
+        dict(scene="sparklers", text="Mom's clicking her lighter.", cam=[1.1, 1.2, 0.5, 0.5], sfx=["lighter"], p=dict(view="mom")),
+        dict(scene="sparklers", text="Now it's holding its flame to mine.", cam=[1.15, 1.28, 0.45, 0.62], p=dict(_SPH, offer=[0.0, 1.0], long=0.7)),
+        dict(scene="sparklers", text="Write my half... or run to Mom?", cam=[1.32, 1.38, 0.58, 0.5], fx=["red"], p=dict(_SPH, long=0.8), hold=0.4),
+    ])
+STORIES.append(SPARKLER)   # added 2026-12-31 00:29 (sparklers scene + sparkler/lighter sfx + nyeyard amb + story); stills r1; render for Dec 31 evening US

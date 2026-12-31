@@ -18493,3 +18493,203 @@ def sc_shovel(P, t):
     return o
 
 SCENES["shovel"] = sc_shovel
+
+# ------------------------------------------------------------------ sparklers (2026-12-31 00:29 run, Reel 110 Sparkler)
+# POV in our snowy back yard a few minutes before midnight on New Year's Eve. Ritual: Mom and I write the new year in the air with
+# sparklers, she writes "20", I write "27". Tonight the porch light is off and Mom is on the bottom back step (left, BG), flicking a
+# lighter that won't catch: visible + busy in every wide shot. ONE motivated source: the grey's sparkler (white-gold, crackling) on
+# the right, close beside me; it lights its own grey hand and leaves a lingering light-trail "20" in the air. Mom's lighter gives
+# a tiny warm flash on her hands/face every ~0.8 s. DEPTH: my red mitten + unlit sparkler FG left, the trail + grey arm MG right,
+# Mom / back steps / fence / bare trees BG, haze. MOTION: the writing tip follows the digit path on an ease (slow at corners), the
+# arm swings in from the right edge with a small overshoot, spark rays flicker, snow falls. EFFECTS: sparks, falling snow, far
+# fireworks flashes low over the trees.
+# Params: warm 0..1 (memory grade), porch 0..1 (porch light), momlit 0..1 (Mom's sparkler lit) + mw 0..1 (her small "20"),
+# mine 0..1 (my sparkler lit) + myw 0..1 (my "27" in the big box), grey 0..1 (its arm swings in), gw 0..1 (it writes "20"),
+# offer 0..1 (its burning tip reaches over to my unlit one), long 0..1 (grey fingers lengthen), view "wide" | "close" | "mom".
+SP_MOM = (232, 812)          # Mom's head
+SP_PORCH = (318, 520)        # porch light
+SP_BOX = (380, 520, 780, 860)   # big writing box (right, beside me)
+SP_MYTIP = (352, 1100)       # my unlit sparkler's tip
+_SP = {}
+_DIG = {   # digit strokes in a unit box (x right, y down), loopy "Mom" handwriting
+    "2": [(0.05, 0.30), (0.10, 0.12), (0.30, 0.0), (0.62, 0.0), (0.86, 0.14), (0.90, 0.34), (0.74, 0.55), (0.40, 0.78), (0.05, 1.0),
+          (0.18, 0.96), (0.55, 0.97), (0.98, 1.0)],
+    "0": [(0.52, 0.0), (0.18, 0.10), (0.04, 0.45), (0.14, 0.86), (0.50, 1.0), (0.86, 0.86), (0.97, 0.45), (0.84, 0.10), (0.50, 0.0), (0.40, 0.06)],
+    "7": [(0.0, 0.04), (0.45, 0.0), (0.98, 0.02), (0.70, 0.40), (0.45, 0.72), (0.32, 1.0)],
+}
+
+def _sp_path(txt, box):
+    """Dense polyline per digit for txt written in box (pen lifts between digits); returns (strokes, cumulative arclength 0..1)."""
+    x0, y0, x1, y1 = box; n = len(txt); gw = (x1 - x0) / n
+    strokes = []
+    for i, ch in enumerate(txt):
+        P = np.array(_DIG[ch], np.float32)
+        q = np.stack([x0 + gw * i + gw * 0.08 + P[:, 0] * gw * 0.84, y0 + P[:, 1] * (y1 - y0)], 1)
+        dense = []   # Catmull-Rom resample so the loops read as handwriting, not polygons
+        for k in range(len(q) - 1):
+            a, b = q[max(0, k - 1)], q[k]; c, e = q[k + 1], q[min(len(q) - 1, k + 2)]
+            for s_ in np.linspace(0, 1, 10, endpoint=False):
+                s2, s3 = s_ * s_, s_ * s_ * s_
+                dense.append(0.5 * ((2 * b) + (-a + c) * s_ + (2 * a - 5 * b + 4 * c - e) * s2 + (-a + 3 * b - 3 * c + e) * s3))
+        dense.append(q[-1]); strokes.append(np.array(dense, np.float32))
+    lens = [float(np.hypot(*np.diff(st, axis=0).T).sum()) for st in strokes]
+    tot = sum(lens) or 1; Ls = []; acc = 0.0
+    for st, ln in zip(strokes, lens):
+        seg = np.r_[0, np.cumsum(np.hypot(*np.diff(st, axis=0).T))]
+        Ls.append((acc + seg) / tot); acc += ln
+    return strokes, Ls
+
+def _sp_trail(img, txt, box, p, t, col=(255, 214, 150), core=1.0, seed=0):
+    """Light-painting trail of txt up to progress p (pen lifts between digits); returns the tip (x, y)."""
+    if p <= 0.001: return None
+    strokes, Ls = _sp_path(txt, box)
+    subs = []
+    for st, L in zip(strokes, Ls):
+        if L[0] >= p: break
+        k = max(2, min(len(st), int(np.searchsorted(L, p))))
+        subs.append([tuple(map(float, v)) for v in st[:k]])
+    fl = 0.92 + 0.08 * math.sin(t * 23 + seed)
+    add_layer(img, lambda d: [d.line(sb, fill=col, width=14, joint="curve") for sb in subs], 0.55 * core * fl, blur=9)       # glow
+    add_layer(img, lambda d: [d.line(sb, fill=(255, 244, 220), width=5, joint="curve") for sb in subs], 0.85 * core * fl, blur=1.2)   # hot core
+    return subs[-1][-1]
+
+def _sp_sparks(img, x, y, t, s=1.0, seed=0):
+    """A burning sparkler head: hot glow + short flickering spark rays (re-seeded ~24 times a second)."""
+    glow(img, x, y, 9, (255, 250, 230), 2.2 * s); glow(img, x, y, 60, (255, 200, 120), 0.45 * s); glow(img, x, y, 220, (255, 180, 100), 0.10 * s)
+    rng = np.random.default_rng(int(t * 24) * 31 + seed)
+    rays = [(x, y, x + math.cos(a) * r, y + math.sin(a) * r) for a, r in zip(rng.uniform(0, 2 * math.pi, 16), rng.uniform(18, 70, 16))]
+    add_layer(img, lambda d: [d.line(rr, fill=(255, 236, 190), width=2) for rr in rays], 0.9 * s, blur=0.8)
+
+def _sp_static():
+    if "o" in _SP: return _SP
+    o = canvas((6, 8, 20), (16, 18, 30))
+    def world(d):
+        for k in range(9):                                                                                          # bare trees past the fence
+            x = 40 + k * 110 + (k % 3) * 17; top = 300 + (k * 53) % 140
+            d.line((x, 760, x, top), fill=(10, 11, 18, 255), width=10 + k % 3 * 3)
+            for j in range(5):
+                yy = top + 40 + j * 70; dx = (60 + 20 * (j % 2)) * (1 if (j + k) % 2 else -1)
+                d.line((x, yy, x + dx, yy - 50), fill=(10, 11, 18, 255), width=4)
+        d.rectangle((0, 700, CW, 790), fill=(30, 26, 26, 255))                                                     # wooden back fence
+        for x in range(0, CW, 34): d.line((x, 700, x, 790), fill=(22, 19, 20, 255), width=3)
+        d.polygon([(0, 690), (CW, 690), (CW, 702), (0, 702)], fill=(160, 166, 184, 255))                           # snow on the fence top
+        d.polygon([(0, 790), (CW, 790), (CW, CH), (0, CH)], fill=(164, 170, 190, 255))                             # yard snow
+        d.polygon([(0, 380), (330, 380), (330, 960), (0, 960)], fill=(26, 24, 30, 255))                            # back of the house
+        d.rectangle((190, 470, 290, 700), fill=(18, 16, 20, 255)); d.rectangle((200, 480, 280, 560), fill=(36, 40, 54, 255))   # back door + glass
+        d.polygon([(0, 360), (360, 360), (350, 384), (0, 384)], fill=(150, 156, 176, 255))                         # snowy eave
+        for j, y in enumerate((700, 750, 800, 850)):                                                                # back steps, door down to the snow
+            x1 = 330 + 22 * j
+            d.rectangle((160, y, x1, y + 16), fill=(170, 174, 192, 255)); d.rectangle((160, y + 16, x1, y + 50), fill=(48, 46, 52, 255))
+        d.polygon([(150, 900), (420, 900), (440, 920), (140, 920)], fill=(150, 156, 176, 255))                    # snow drift at the foot
+        d.line((SP_PORCH[0], 470, SP_PORCH[0], SP_PORCH[1] - 14), fill=(30, 30, 34, 255), width=4)
+        d.rounded_rectangle((SP_PORCH[0] - 14, SP_PORCH[1] - 16, SP_PORCH[0] + 14, SP_PORCH[1] + 16), radius=6, fill=(60, 58, 50, 255))
+    shapes(o, world, blur=1.0)
+    rng = np.random.default_rng(110)
+    sn = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.5) * 0.035
+    o[790:] += sn[790:, :, None]
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _SP.update(o=o, v=np.clip(1.25 - (((xx - 470) / 720) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None])
+    return _SP
+
+def _sp_mom(img, P, t, porch):
+    x, y = SP_MOM; tl = P.get("_tl", t)
+    lit = eio_(P.get("momlit", 0.0))
+    fc = (tl % 0.8) / 0.8; flick = (1 - lit) * (fc < 0.15) * (1 - fc / 0.15)                 # lighter: a short flame every 0.8 s
+    hx, hy = x + 30, y + 92
+    def mom(d):
+        d.polygon([(x - 30, y + 26), (x + 30, y + 26), (x + 42, y + 196), (x - 40, y + 196)], fill=(70, 34, 52, 255))   # plum coat
+        d.line((x - 14, y + 196, x - 16, y + 250), fill=(20, 20, 24, 255), width=16); d.line((x + 14, y + 196, x + 16, y + 250), fill=(20, 20, 24, 255), width=16)
+        d.line((x + 22, y + 50, hx, hy), fill=(70, 34, 52, 255), width=14); d.line((x - 22, y + 54, hx - 10, hy + 6), fill=(70, 34, 52, 255), width=14)
+        d.line((hx - 4, hy, hx + 30, hy - 60), fill=(120, 120, 126, 255), width=3)                 # her sparkler wire
+        d.ellipse((x - 24, y - 26, x + 24, y + 26), fill=(150, 110, 92, 255) if (porch > 0.3 or flick > 0.3 or lit > 0.3) else (44, 32, 30, 255))
+        d.chord((x - 28, y - 34, x + 28, y + 12), 180, 360, fill=(40, 24, 20, 255))                 # dark hair
+        d.ellipse((x + 22, y - 6, x + 34, y + 30), fill=(40, 24, 20, 255))
+        d.ellipse((x - 2, y + 2, x + 4, y + 7), fill=(20, 16, 16, 255))                             # eyes down at her hands
+        d.ellipse((x + 10, y + 2, x + 16, y + 7), fill=(20, 16, 16, 255))
+    shapes(img, mom, blur=1.0)
+    if flick > 0.01:
+        glow(img, hx + 2, hy - 6, 6, (255, 220, 140), 1.6 * flick); glow(img, hx, hy - 30, 60, (255, 170, 80), 0.35 * flick)
+    if lit > 0.01:
+        tip = _sp_trail(img, "20", (110, 560, 330, 690), P.get("mw", 0.0), t, core=0.8 * lit, seed=3) or (hx + 30, hy - 60)
+        _sp_sparks(img, tip[0], tip[1], t, 0.55 * lit, seed=3)
+
+def _sp_mine(img, P, t):
+    lit = eio_(P.get("mine", 0.0)); bob = 5 * math.sin(t * 1.7)
+    tx, ty = SP_MYTIP[0], SP_MYTIP[1] + bob
+    def mine(d):
+        d.line((210, 1460 + bob, tx, ty), fill=(130, 130, 136, 255), width=6)                        # wire
+        d.line((tx - 8, ty + 30, tx + 2, ty - 4), fill=(70, 66, 64, 255), width=13)                  # unlit grey coating at the tip
+        d.polygon([(40, CH), (90, 1500 + bob), (200, 1470 + bob), (250, 1540 + bob), (220, CH)], fill=(40, 70, 120, 255))   # blue sleeve
+        d.polygon([(96, 1504 + bob), (206, 1474 + bob), (222, 1500 + bob), (110, 1534 + bob)], fill=(220, 220, 228, 255))  # white cuff
+        d.rounded_rectangle((140, 1400 + bob, 250, 1490 + bob), radius=38, fill=(170, 30, 36, 255))   # red mitten round the wire
+        d.ellipse((222, 1420 + bob, 262, 1466 + bob), fill=(150, 24, 30, 255))                       # mitten thumb
+    shapes(img, mine, blur=1.0)
+    if lit > 0.01:
+        tip = _sp_trail(img, "27", SP_BOX, P.get("myw", 0.0), t, core=lit, seed=7) or (tx, ty)
+        _sp_sparks(img, tip[0], tip[1], t, lit, seed=7)
+
+def _sp_grey(img, P, t):
+    g = eio_(P.get("grey", 0.0)); ln = 0.85 + 0.5 * eio_(P.get("long", 0.0))
+    if g < 0.01: return None
+    tl = P.get("_tl", t)
+    of = eio_(P.get("offer", 0.0))
+    tip = _sp_trail(img, "20", SP_BOX, P.get("gw", 0.0), t, core=1.0, seed=11)
+    if tip is None: tip = (720, 700)
+    tx, ty = tip
+    tx += (SP_MYTIP[0] + 26 - tx) * of; ty += (SP_MYTIP[1] - 30 - ty) * of                         # reaches its flame over to mine
+    tx += 4 * math.sin(tl * 3.1); ty += 3 * math.sin(tl * 2.3)
+    sw = (1 - g) * 480 + 18 * math.exp(-5 * max(0, g - 0.8)) * math.sin(12 * max(0, g - 0.8)) * (g > 0.8)
+    hx, hy = tx + 46 + sw, ty + 150                                                                  # hand holds the wire ~170 px below the tip
+    col = (78, 82, 86, 255); sh = (52, 55, 60, 255)   # r2: darker; r1 greys glowed white next to the sparkler
+    def grey(d):
+        d.line((hx, hy, tx, ty), fill=(130, 130, 136, 255), width=5)
+        _taper_limb(d, [(CW + 160 + sw, 1460), (hx + 220, hy + 170), (hx + 26, hy + 18)], 46, 24, (66, 70, 74, 255), sh, side=-1)
+        d.ellipse((hx - 34, hy - 28, hx + 40, hy + 36), fill=col)                                    # fist round the wire
+        d.chord((hx - 34, hy - 28, hx + 40, hy + 36), 20, 160, fill=sh)                              # underside shade
+        for k in range(4):                                                                           # long fingers curled round it
+            L = (1.0 + 0.15 * (k in (1, 2))) * ln
+            fy0 = hy - 16 + k * 12
+            _taper_limb(d, [(hx + 20, fy0), (hx - 34 * L, fy0 - 8), (hx - 52 * L, fy0 + 14)], 17, 9, col, sh, side=1, n=12, bump=0)
+        _taper_limb(d, [(hx + 8, hy - 20), (hx - 18, hy - 34), (hx - 34 * ln, hy - 26)], 15, 9, sh, sh, side=-1, n=12, bump=0)
+    shapes(img, grey, blur=1.1)
+    add_layer(img, lambda d: d.arc((hx - 40, hy - 34, hx + 40, hy + 40), 190, 330, fill=(255, 220, 160), width=5), 0.55, blur=3)   # sparkler light on the knuckles
+    _sp_sparks(img, tx, ty, t, 1.0, seed=11)
+    return (tx, ty)
+
+def sc_sparklers(P, t):
+    C = _sp_static()
+    warm = eio_(P.get("warm", 0.0)); porch = P.get("porch", 1.0 if warm > 0.5 else 0.0)
+    porch = eio_(porch) if 0 < porch < 1 else porch
+    o = C["o"].copy()
+    o *= 0.42 + 0.25 * porch
+    if porch > 0.01:
+        glow(o, SP_PORCH[0], SP_PORCH[1], 10, (255, 220, 160), 1.6 * porch); glow(o, SP_PORCH[0] - 60, SP_PORCH[1] + 260, 260, (255, 190, 120), 0.22 * porch, sy=0.9)
+    tl = P.get("_tl", t)
+    fw = (tl % 3.3) / 3.3                                                                            # far fireworks low over the trees
+    if fw < 0.4:
+        k = int(tl / 3.3); cx = 520 + 260 * math.sin(k * 2.7); colr = [(255, 120, 140), (140, 200, 255), (255, 210, 120)][k % 3]
+        glow(o, cx, 330, 160, colr, 0.10 * (1 - fw / 0.4), sy=0.7)
+    if warm > 0.01:
+        glow(o, 450, 900, 700, (255, 180, 90), 0.06 * warm, sy=0.8); o[..., 0] *= 1 + 0.05 * warm
+    _sp_mom(o, P, t, porch)
+    _sp_mine(o, P, t)
+    tip = _sp_grey(o, P, t)
+    if tip is not None:                                                                              # its sparkler lights the snow under it
+        glow(o, tip[0] - 40, 1120, 260, (255, 190, 120), 0.10, sy=0.45)
+    particles(o, t, "snow", 70, (0, 0, CW, CH), seed=110, col=(220, 224, 240), s=0.6)
+    fog(o, t, 0.03, col=(170, 176, 200), speed=5)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "mom"):
+        if view == "close":
+            cx, cy, z = (tip[0] - 20, tip[1] + 60, 1.6) if tip is not None else (600, 760, 1.6)
+        else:
+            cx, cy, z = SP_MOM[0] + 30, SP_MOM[1] - 40, 2.4   # r2: up, so her "20" trail is in frame
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["sparklers"] = sc_sparklers

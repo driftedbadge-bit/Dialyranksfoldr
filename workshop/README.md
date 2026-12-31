@@ -1796,3 +1796,12 @@ oval of snow in a shovel blade reads as an egg / cloud at phone size; use a grey
 - The `shovel` view "close" used to centre between my blade and its blade (+150 px), so the grey hands sat at the right edge, small, on the shot whose line is "Long grey fingers, beside me". Now it centres on the grey hands (SV_GREY + (130, -135), zoom 1.75): hands big mid-right, my blue blade still peeking in at the left edge for "beside me".
 - Lesson for every new scene: the "close" view's centre must be the impossible thing itself, not the midpoint of the two subjects. Check the render-sheet frame of the shot whose line names the monster: if the monster isn't the biggest thing in it, re-centre.
 - Hook and end (loop) shot cams in Clink moved to x 0.64 so the hands sit nearer the middle in frame 1.
+
+## sparklers scene + sparkler / lighter sfx + nyeyard amb (2026-12-31 00:29 run, Reel 110 Sparkler)
+New noir scene `sparklers` (back yard before midnight, Mom on the back steps with a dead lighter, grey hand writing with a sparkler).
+Reusable piece: `_sp_trail(img, txt, box, p, t)` = LIGHT-PAINTING text: digits from `_DIG` (unit-box strokes, Catmull-Rom resampled,
+pen lifts between characters) drawn up to progress p as a blurred glow line + hot core, returns the tip so a hand/sparkler can follow
+it. `_sp_sparks` = a burning head with spark rays re-seeded 24/s. Use it for anything written in light (flashlight, glow stick,
+frost finger-writing with a different colour). Lesson from r1: join characters with pen lifts or the trail draws a connecting stroke.
+sound.py: sfx `sparkler` (band-limited crackle, no broadband hiss), `lighter` (3 flint flicks on noir's 0.8 s clock), amb `nyeyard`
+(low wind + far fireworks thumps on the scene's 3.3 s sky-flash clock); SCENE_AMB maps sparklers -> nyeyard.

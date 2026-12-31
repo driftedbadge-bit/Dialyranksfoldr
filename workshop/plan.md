@@ -353,3 +353,11 @@ Mix for the week (8 Reels/day, user cadence): ONE running serial at a time takes
 
 ### 2026-12-30 21:45 UTC re-plan
 1. Coin Dumpling P1 (#108, rendered): 23:29. 2. First Foot P1 (#79, rendered, NYE): Dec 31 ~02:29. 3. Clink P1 (#109, BUILT: shovel scene + clink/scrape sfx, hook never-rule 85.8, vote CLINK BACK / RUN TO DAD): render at 23:29 after Coin Dumpling posts -> Dec 31 05:29. 4. Dec 31 08:29+: Marco P7 if P6 votes arrive, else fresh P1s; Jan 1 grapes ritual story (build Dec 31 daytime, post Jan 1 ~05:29 UTC = just after midnight US Eastern).
+
+### 2026-12-31 00:29 UTC re-plan (NYE timing fix)
+First Foot (#79) says "this year the fireworks started right on time" at midnight on New Year's Eve; 02:29 UTC Dec 31 is 9:29 PM ET on
+Dec 30, a day early. Moved: 1. Clink P1 (#109, rendered): 02:29 Dec 31. 2. Sparkler P1 (#110, BUILT: sparklers scene, hook 100.0,
+vote WRITE / RUN; NYE 11:50 PM back yard): render at the 02:29 run (backlog = First Foot + Sparkler) -> post ~20:29 UTC Dec 31
+(3:29 PM ET NYE) or 23:29. 3. First Foot P1 (#79, rendered): Jan 1 ~02:29 UTC (9:29 PM ET NYE). 4. Grapes ritual P1: Jan 1 ~05:29 UTC.
+5. Dec 31 05:29-17:29 slots: fresh non-seasonal Part 1s (or Marco P7 if votes) built at 01:29+; if one is not rendered in time for
+05:29, Sparkler may take the earliest free slot instead of leaving a gap.
