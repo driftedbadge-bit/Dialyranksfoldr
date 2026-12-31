@@ -900,7 +900,8 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             sub = np.sin(2 * np.pi * (40 + 70 * np.exp(-tt * 15)) * tt) * e
             add(sub, at, 0.75); add(_bq(np.tanh(sub * 5), "bandpass", [140, 900]), at, 0.55)               # saturated copy: harmonics phones can play
             tt2, e2 = env(0.4, 0.001, 10)
-            add(np.diff(rng.standard_normal(len(tt2)), prepend=0) * e2, at, 0.25)
+            # 2026-12-31: the differentiated (blue) noise crack ran to 12 kHz; band-limit it to 6 kHz (phones still hear the crack)
+            add(_bq(_bq(np.diff(rng.standard_normal(len(tt2)), prepend=0), "lowpass", 6000), "lowpass", 6000) * 1.3 * e2, at, 0.25)
             # pre-hit reverse swell (0.45 s of rising filtered noise that stops ON the hit) + a short high screech layer
             ts = np.arange(int(0.45 * SR)) / SR; sw = _bq(rng.standard_normal(len(ts)), "bandpass", [400, 3000]) * (ts / ts[-1]) ** 3
             add(sw, at - 0.45, 0.35)
@@ -1110,7 +1111,9 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 off = 1.4 * (j / n_) ** 0.8; tt, e = env(0.012, 0.0003, 260)
                 # 2026-12-19: teeth noise band-passed 700-4,500 Hz (lp(.., 2) left it white: 70 clicks in 1.4 s drew a solid block to
                 # 12 kHz on the Three Zips P3 spectrogram = harsh hiss on phones); a little louder to keep the same phone-band level.
-                add((_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 4500) * 1.6 + 0.5 * np.sin(2 * np.pi * 2400 * tt)) * e, at + off, 0.18)
+                # 2026-12-31 14:29 (Suitcase P1): one order-2 lowpass still leaked a 1.4 s block to 12 kHz on the spectrogram
+                # (70 clicks stacked); cascade the lowpass twice (order 4, per the README periodic-noise lesson).
+                add((_bq(_bq(_bq(rng.standard_normal(len(tt)), "highpass", 700), "lowpass", 4500), "lowpass", 4500) * 1.9 + 0.5 * np.sin(2 * np.pi * 2400 * tt)) * e, at + off, 0.18)
         elif name == "zip3":    # 2026-12-18 Reel 54: Dad's ritual = three SHORT zipper tugs (zip, zip, zip): three quick bursts of
             # teeth clicks (each ~0.18 s, 14 teeth, fast then slowing), 0.42 s apart, band-limited so they read on phone speakers,
             # each ending in a tiny metal tick of the pull tab; meant to land on the tug frames of the tent scene (period 1.6 s / 3).

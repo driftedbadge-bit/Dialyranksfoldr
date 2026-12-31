@@ -47,3 +47,8 @@ Grey arm r2 was one straight, evenly lit strip (read as a flat ribbon at phone s
 that lifts off the lid toward the left, three tendon lines on the forearm, a soft cast shadow on the red shell toward me (streetlight
 behind it), rim light on the upper arm only. Dad's waving arm: shoulder -> elbow -> forearm + mitten with thumb (r2 = one stick + ball).
 hookframe OK 0.16 / 0.84 / loop 0.10. Still render at 14:29 after Selfies posts.
+
+## render (2026-12-31 14:29 UTC run)
+- DRY voice clean (9 lines, 57 words). Rendered 31.1 s; prepost --fix PASS, 11.5 MB. check_animation: nothing broken, 17 shots avg 1.83 s (longest 4.67), -15.2 LUFS / peak -0.6. Sheet render-sheet.jpg: card MY EMPTY SUITCASE KNOCKED over the suitcase with the grey hand in frame 1; Dad waving at the corner; knock / zipper / hand on handle; ends on LET GO / KEEP RUNNING.
+- r1 spectrogram: a 1.4 s bright block to 12 kHz at 17-18.4 s (zip teeth through one order-2 lowpass + the sting's blue-noise crack). Fixed in sound.py (order-4 lowpass on zip, sting crack band-limited to 6 kHz), AUDIO_ONLY re-mix: block now fades above ~7 kHz, clipping 0, hush -21.8, HOT only on the hit.
+- directed: yes.
