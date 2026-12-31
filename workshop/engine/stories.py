@@ -3923,3 +3923,34 @@ BUCKET = dict(
              p=dict(grey=1.0, long=[0.6, 1.0]), hold=0.4),
     ])
 STORIES.append(BUCKET)   # added 2026-12-31 18:29 (bucketsill scene + bucket sfx + story); stills r1
+
+# ------------------------------------------------------------------ First Sunrise Part 1 (2026-12-31 21:29 run): Jan 1 first-sunrise hike.
+# Seasonal premise: climbing a hill for the first sunrise of the year (New Year's Day tradition, posts Jan 1 morning US time). Top-3
+# shape (Chair Count / Thumbs Up / Marco P5): the grey thing DOES the trusted person's ritual right beside you (Grandpa's point +
+# "there she is") while he is visibly elsewhere (still climbing the lower trail, headlamp on). Twist: it is not pointing at the sun,
+# it is pointing at Grandpa. New scene `sunrise` = our first DAWN look (warm backlight, after a week of night scenes). Hook 93.8
+# only-knows (alts 92.6 dont-other / 84.4 / 54.4); hookvariety OK (breaks a dont-asleep-but run).
+FIRSTSUN = dict(
+    slug="117-first-sunrise", part=1, style="noir", title="First Sunrise", series="FIRST SUNRISE, PART 1", amb="snowpath", amb_map=True, end=3.0,
+    choice=(("STAY STILL", "staystill"), ("RUN TO GRANDPA", "runtograndpa")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment stay still, or run to Grandpa. Follow for Part 2.",
+    shots=[
+        dict(scene="sunrise", hook="Only your grandpa points at the 7:12 sunrise. He's still climbing.", card="GRANDPA'S STILL CLIMBING", card_y=250,
+             cam=[1.35, 1.45, 0.42, 0.56], sfx=["whoosh"], p=dict(sun=1.0, grey=1.0, aim=0.0)),
+        dict(scene="sunrise", text="Every New Year's, we climb Cooper Hill.", cam=[1.0, 1.1, 0.5, 0.6],
+             sfx=["steps_snow"], p=dict(sun=[0.1, 0.25])),
+        dict(scene="sunrise", text="He points and says... there she is.", cam=[1.0, 1.08, 0.5, 0.5],
+             p=dict(view="gramps", sun=0.3, gwave=[0.0, 1.0])),
+        dict(scene="sunrise", text="I got up first.", cam=[1.05, 1.15, 0.45, 0.62], sfx=["steps_snow"], p=dict(sun=[0.35, 0.6])),
+        dict(scene="sunrise", text="At 7:12... a grey finger slid past me.", cam=[1.15, 1.3, 0.42, 0.55], flash=True, sfx=["sting"],
+             p=dict(sun=[0.7, 1.0], grey=[0.0, 1.0], aim=0.0)),
+        dict(scene="sunrise", text="There she is... in Grandpa's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],
+             p=dict(view="hand", sun=1.0, grey=1.0, aim=0.0)),
+        dict(scene="sunrise", text="It's not pointing at the sun...", cam=[1.2, 1.3, 0.38, 0.58], sfx=["cloth"],
+             p=dict(sun=1.0, grey=1.0, aim=[0.0, 1.0])),
+        dict(scene="sunrise", text="It's pointing at Grandpa.", cam=[1.0, 1.12, 0.5, 0.5], fx=["shake"],
+             p=dict(view="hand", sun=1.0, grey=1.0, aim=1.0, long=[0.0, 0.7])),
+        dict(scene="sunrise", text="Stay still... or run to Grandpa?", cam=[1.35, 1.45, 0.42, 0.56], fx=["red"],
+             p=dict(sun=1.0, grey=1.0, aim=1.0, long=0.7, gwave=1.0), hold=0.4),
+    ])
+STORIES.append(FIRSTSUN)   # added 2026-12-31 21:29 (sunrise scene + story); stills r1; render once a backlog slot frees (after Bucket posts 23:29)

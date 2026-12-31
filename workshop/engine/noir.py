@@ -20067,3 +20067,164 @@ def sc_bucketsill(P, t):
     return o
 
 SCENES["bucketsill"] = sc_bucketsill
+
+
+# ------------------------------------------------------------------ scene `sunrise` (2026-12-31 21:29 run, Reel 117 First Sunrise P1)
+# Jan 1 first-sunrise hike: Grandpa and I sit on the summit bench of Cooper Hill; he points at the rising sun and says "there she is".
+# LIGHT: ONE source = the sun rising dead ahead (backlight): orange rim on every silhouette's top edge, sky warming with `sun`.
+# TEXTURE: film grain + frost glints on the foreground grass. DEPTH: far ridge (haze) / mid ridge / valley mist + town lights /
+# Grandpa on the lower left shoulder / me on the bench / the bench BACK crossing in front of me / frosted grass right at the lens.
+# MOTION: grey arm slides in with anticipation + overshoot + settle (`grey`), swings its aim from the sun to Grandpa (`aim`, eased);
+# Grandpa bobs on a 1.1 s step clock; my breath puffs on a 2.6 s clock. EFFECTS: breath steam, thermos steam, drifting valley mist.
+# Params: sun 0..1, grey 0..1, aim 0..1, long 0..1 (extra reach), gwave 0..1 (Grandpa waves), view wide/gramps/hand.
+SR_SUN = (470, 820)          # sun centre at sun=1 (it rises behind the far ridge, y = 800)
+SR_ME = (405, 1012)          # my head centre (seen from behind)
+SR_GP = (175, 1104)          # Grandpa's feet on the lower trail (left shoulder)
+SR_HAND = (330, 866)         # grey palm, just right of my head
+_SR = {}
+
+def _sr_static():
+    if "o" in _SR: return _SR
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(117)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.1) * 0.035
+    vig = np.clip(1.3 - (((xx - 450) / 720) ** 2 + ((yy - 860) / 1000) ** 2), 0.3, 1)[..., None]
+    _SR.update(tex=tex[..., None], v=vig, yy=yy, xx=xx)
+    return _SR
+
+def _sr_sky(sun):
+    C = _sr_static(); yy, xx = C["yy"], C["xx"]
+    top = np.array((14, 18, 46), np.float32) / 255; mid = np.array((60, 52, 96), np.float32) / 255
+    hor = np.array((150 + 90 * sun, 80 + 60 * sun, 70), np.float32) / 255
+    k = np.clip(yy / 800, 0, 1)[..., None]
+    o = np.where(k < 0.6, top + (mid - top) * (k / 0.6), mid + (hor - mid) * ((k - 0.6) / 0.4))
+    d = np.sqrt(((xx - SR_SUN[0]) / 1.6) ** 2 + (yy - 800) ** 2)[..., None]          # warm bloom around the sunrise point
+    o = o + np.exp(-(d / (220 + 160 * sun)) ** 2) * np.array((1.0, 0.55, 0.25), np.float32) * (0.18 + 0.36 * sun)
+    return o.astype(np.float32).copy()
+
+def _sr_grandpa(o, P, t, tl, s=1.45):
+    gx, gy = SR_GP; step = (tl % 1.1) / 1.1; bob = 4 * abs(math.sin(step * math.pi)) * s
+    wv = eio_(P.get("gwave", 0.0)); ang = -0.4 - 1.8 * wv + 0.35 * wv * math.sin(tl * 6)
+    def gp(d):
+        k = s
+        d.ellipse((gx - 13 * k, gy - 108 * k - bob, gx + 13 * k, gy - 82 * k - bob), fill=(30, 26, 34, 255))       # head
+        d.chord((gx - 15 * k, gy - 116 * k - bob, gx + 15 * k, gy - 92 * k - bob), 180, 360, fill=(120, 40, 36, 255))   # red wool cap
+        d.polygon([(gx - 20 * k, gy - 84 * k - bob), (gx + 20 * k, gy - 84 * k - bob), (gx + 24 * k, gy - 30 * k), (gx - 24 * k, gy - 30 * k)], fill=(34, 32, 40, 255))   # coat
+        d.line((gx - 8 * k, gy - 32 * k, gx - 12 * k, gy), fill=(26, 24, 30, 255), width=int(8 * k))           # legs
+        d.line((gx + 8 * k, gy - 32 * k, gx + 12 * k, gy - 4 * k), fill=(26, 24, 30, 255), width=int(8 * k))
+        d.line((gx - 22 * k, gy - 70 * k - bob, gx - 34 * k, gy + 2 * k), fill=(70, 54, 40, 255), width=int(4 * k))   # walking stick
+        ex, ey = gx + 20 * k, gy - 78 * k - bob                                                                    # waving arm
+        d.line((ex, ey, ex + 34 * k * math.cos(ang), ey + 34 * k * math.sin(ang)), fill=(34, 32, 40, 255), width=int(7 * k))
+    shapes(o, gp, blur=0.8)
+    add_layer(o, lambda d: d.arc((gx - 15 * s, gy - 116 * s - bob, gx + 15 * s, gy - 82 * s - bob), 200, 340, fill=(255, 170, 90), width=3), 0.7, blur=1)   # sun rim on his cap
+    glow(o, gx - 4 * s, gy - 98 * s - bob, 5 * s, (255, 240, 200), 1.4)                                           # headlamp
+    add_layer(o, lambda d: d.polygon([(gx - 4 * s, gy - 98 * s - bob), (gx + 150 * s, gy - 40 * s), (gx + 120 * s, gy + 10 * s)], fill=(255, 230, 180)), 0.10, blur=8)   # beam up the trail
+
+def _sr_arm(o, P, t, tl):
+    g = P.get("grey", 0.0)
+    if g <= 0.005: return
+    # slide-in with anticipation (a small pull back first), overshoot and settle
+    if g < 1.0:
+        e = eio_(g); e = e - 0.06 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.08 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    else:
+        e = 1.0
+    a = eio_(P.get("aim", 0.0)); ln = 1.0 + 0.35 * eio_(P.get("long", 0.0))
+    hx = SR_HAND[0] + (1 - e) * 470 - 20 * a; hy = SR_HAND[1] + 14 * a + 1.5 * math.sin(tl * 2.1)
+    tgt_sun = math.atan2(SR_SUN[1] - 40 - hy, SR_SUN[0] - hx); tgt_gp = math.atan2(SR_GP[1] - 150 - hy, SR_GP[0] - hx)
+    ang = tgt_sun + (tgt_gp - tgt_sun) * a
+    col = (92, 96, 106, 255); sh = (66, 70, 80, 255)
+    ca, sa = math.cos(ang), math.sin(ang)
+    def arm(d):
+        _taper_limb(d, [(CW + 80, 1150), (640 + (1 - e) * 260, 905), (hx + 30, hy + 10)], 84, 38, col, sh, side=-1, n=36, bump=4)
+        d.ellipse((hx - 34, hy - 26, hx + 34, hy + 30), fill=col)                                                   # palm
+        for k in range(3):                                                                                         # curled knuckles
+            px = hx + ca * 22 - sa * (10 + 10 * k); py = hy + sa * 22 + ca * (10 + 10 * k)
+            d.ellipse((px - 11, py - 11, px + 11, py + 11), fill=sh)
+        L = 190 * ln; jx, jy = hx + ca * L * 0.55, hy + sa * L * 0.55                                              # index finger, extra knuckle
+        fx, fy = hx + ca * L, hy + sa * L
+        d.line((hx + ca * 20, hy + sa * 20, jx, jy), fill=col, width=26); d.line((jx, jy, fx, fy), fill=col, width=21)
+        d.ellipse((jx - 14, jy - 14, jx + 14, jy + 14), fill=sh); d.ellipse((fx - 11, fy - 11, fx + 11, fy + 11), fill=col)
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    add_layer(o, lambda d: d.line((hx + ca * 20, hy + sa * 20 - 8, hx + ca * 150 * ln, hy + sa * 190 * ln - 6), fill=(255, 160, 90), width=4), 0.55 * P.get("sun", 1.0), blur=2)   # sun rim on the finger's top edge
+    return (hx + ca * 190 * ln, hy + sa * 190 * ln)
+
+def sc_sunrise(P, t):
+    C = _sr_static(); tl = P.get("_tl", t); sun = eio_(P.get("sun", 1.0)); view = P.get("view", "wide")
+    o = _sr_sky(sun)
+    for k in range(40):                                                                                            # last stars, fading with the sun
+        rng = np.random.default_rng(k); x, y = rng.uniform(0, CW), rng.uniform(20, 520)
+        glow(o, x, y, 1.6, (220, 220, 255), (0.9 - 0.8 * sun) * (0.7 + 0.3 * math.sin(tl * 2 + k)))
+    sy_ = 860 - 75 * sun                                                                                           # the sun's rim rising behind the far ridge
+    glow(o, SR_SUN[0], sy_, 62, (255, 220, 150), 0.6 + 0.5 * sun); glow(o, SR_SUN[0], sy_, 160, (255, 150, 70), 0.22 + 0.22 * sun)
+    shapes(o, lambda d: d.ellipse((SR_SUN[0] - 58, sy_ - 58, SR_SUN[0] + 58, sy_ + 58), fill=(255, 236, 190, 255)), alpha=0.95, blur=2)
+    def ridges(d):
+        far = [(0, 790), (120, 760), (260, 785), (380, 770), (520, 800), (650, 765), (780, 790), (CW, 775), (CW, 1600), (0, 1600)]
+        d.polygon(far, fill=(84, 66, 96, 255))
+    shapes(o, ridges, blur=1.6)
+    add_layer(o, lambda d: d.line([(0, 790), (120, 760), (260, 785), (380, 770), (520, 800), (650, 765), (780, 790), (CW, 775)], fill=(255, 150, 80), width=3), 0.5 * sun, blur=2)
+    shapes(o, lambda d: d.polygon([(0, 880), (200, 850), (420, 890), (640, 860), (CW, 900), (CW, 1600), (0, 1600)], fill=(52, 44, 66, 255)), blur=1.2)   # mid ridge
+    rng = np.random.default_rng(5)
+    for _ in range(26):                                                                                            # town lights in the valley
+        x = rng.uniform(80, 820); y = rng.uniform(925, 980); glow(o, x, y, 3, (255, 190, 120), 0.6 * (1 - 0.5 * sun))
+    fog(o, t, 0.09, col=(200, 160, 170), speed=6)                                                                  # valley mist (drifts)
+    shapes(o, lambda d: d.polygon([(0, 1020), (90, 1060), (230, 1100), (300, 1130), (300, 1600), (0, 1600)], fill=(34, 30, 42, 255)), blur=1.0)   # lower left shoulder + trail
+    shapes(o, lambda d: d.line([(300, 1132), (220, 1104), (120, 1086), (40, 1060)], fill=(70, 62, 70, 255), width=8), blur=1.5)
+    _sr_grandpa(o, P, t, tl)
+    shapes(o, lambda d: d.polygon([(0, 1250), (160, 1190), (420, 1170), (700, 1180), (CW, 1210), (CW, CH), (0, CH)], fill=(24, 22, 30, 255)), blur=1.0)   # summit ground
+    add_layer(o, lambda d: d.line([(160, 1190), (420, 1170), (700, 1180), (CW, 1210)], fill=(255, 150, 90), width=3), 0.35 * sun, blur=2)
+    def post(d):                                                                                                   # summit marker post
+        d.rectangle((752, 1020, 770, 1200), fill=(40, 32, 30, 255)); d.rectangle((716, 1030, 820, 1070), fill=(66, 50, 40, 255))
+    shapes(o, post, blur=0.8)
+    # me on the bench, seen from behind (rim-lit by the sun)
+    mx, my = SR_ME; br = math.sin(tl * 2 * math.pi / 2.6)
+    def me(d):
+        d.polygon([(mx - 92, 1250), (mx + 92, 1250), (mx + 74, my + 52), (mx - 74, my + 52)], fill=(40, 54, 78, 255))   # puffer coat
+        for k in range(4): d.line((mx - 84 + k * 4, 1100 + k * 40, mx + 84 - k * 4, 1100 + k * 40), fill=(30, 42, 62, 255), width=4)
+        d.ellipse((mx - 50, my - 52 + br, mx + 50, my + 56 + br), fill=(46, 32, 28, 255))                          # head / hair
+        d.chord((mx - 54, my - 66 + br, mx + 54, my + 20 + br), 180, 360, fill=(200, 170, 60, 255))                 # yellow beanie
+        d.rectangle((mx - 54, my - 24 + br, mx + 54, my - 4 + br), fill=(170, 140, 46, 255))                      # cuff
+        d.ellipse((mx - 20, my - 90 + br, mx + 20, my - 50 + br), fill=(230, 210, 120, 255))                       # pompom
+        d.rounded_rectangle((mx - 120, my + 70, mx - 60, my + 150), radius=20, fill=(120, 40, 46, 255))           # scarf tail
+    shapes(o, me, blur=0.8)
+    add_layer(o, lambda d: d.arc((mx - 54, my - 66 + br, mx + 54, my + 20 + br), 205, 335, fill=(255, 190, 110), width=5), 0.8 * sun, blur=2)
+    add_layer(o, lambda d: d.line([(mx - 74, my + 52), (mx + 74, my + 52)], fill=(255, 160, 90), width=4), 0.5 * sun, blur=3)
+    ph = (tl % 2.6) / 2.6                                                                                          # breath puff, rising into the sun
+    if ph < 0.5:
+        k = ph / 0.5; glow(o, mx + 10 + 40 * k, my - 40 - 90 * k, 22 + 40 * k, (255, 220, 200), 0.18 * (1 - k))
+    def bench(d):
+        d.rectangle((210, 1250, 640, 1282), fill=(58, 40, 30, 255))                                                # seat edge
+        for y0 in (1140, 1190): d.rectangle((200, y0, 650, y0 + 26), fill=(72, 50, 36, 255))                     # back slats IN FRONT of me
+        for x0 in (232, 600): d.rectangle((x0, 1130, x0 + 22, 1420), fill=(50, 36, 28, 255))
+        d.rounded_rectangle((560, 1196, 600, 1250), radius=8, fill=(140, 40, 40, 255))                             # Grandpa's thermos on the seat
+    shapes(o, bench, blur=0.8)
+    for k in range(3):                                                                                             # thermos steam
+        p2 = ((tl * 0.6) + k / 3) % 1.0; glow(o, 580 + 14 * math.sin(p2 * 6 + k), 1190 - 120 * p2, 10 + 14 * p2, (255, 230, 210), 0.16 * (1 - p2))
+    gE = eio_(min(1.0, P.get("grey", 0.0) * 1.4))
+    if gE > 0.01:   # the crouched grey thing the arm belongs to: a bald crown + shoulder past the bench end, rim-lit, eyeshine
+        sx_ = 820 + (1 - gE) * 160
+        shapes(o, lambda d: (d.ellipse((sx_ - 70, 1010, sx_ + 80, 1180), fill=(56, 58, 68, 255)), d.ellipse((sx_ - 120, 1120, sx_ + 160, 1330), fill=(46, 48, 58, 255))), alpha=gE, blur=1.6)
+        add_layer(o, lambda d: d.arc((sx_ - 70, 1010, sx_ + 80, 1180), 200, 320, fill=(255, 160, 90), width=4), 0.6 * gE * sun, blur=2)
+        blink = 0.0 if (tl % 3.7) < 0.12 else 1.0
+        for dx in (-26, 18): glow(o, sx_ + dx, 1088, 6, (255, 235, 200), 2.0 * gE * blink); glow(o, sx_ + dx, 1088, 18, (255, 200, 150), 0.25 * gE * blink)
+    tip = _sr_arm(o, P, t, tl)
+    def grass(d):                                                                                                  # frosted grass right at the lens
+        r = np.random.default_rng(3)
+        for _ in range(70):
+            x = r.uniform(-20, CW + 20); h = r.uniform(80, 210); lean = r.uniform(-30, 30) + 6 * math.sin(tl * 1.3 + x)
+            d.line((x, CH + 10, x + lean, CH - h), fill=(18, 16, 22, 255), width=int(r.uniform(4, 9)))
+    shapes(o, grass, blur=2.5)
+    r = np.random.default_rng(9)
+    for k in range(30):
+        x, y = r.uniform(0, CW), r.uniform(1300, 1580); glow(o, x, y, 2, (255, 230, 200), max(0, math.sin(tl * 3 + k * 1.7)) * 0.8 * sun)
+    glow(o, SR_SUN[0], 900, 600, (255, 140, 70), 0.06 * sun, sy=0.8)                                              # atmospheric warmth
+    o += C["tex"]; o *= C["v"]
+    if view in ("gramps", "hand"):
+        cx, cy, z = (SR_GP[0] + 60, SR_GP[1] - 70, 2.4) if view == "gramps" else (SR_HAND[0] + 10, SR_HAND[1] + 50, 1.8)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["sunrise"] = sc_sunrise
