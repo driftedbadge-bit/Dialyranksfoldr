@@ -161,6 +161,7 @@ EXTRA = {"makes": "mˈAks", "takes": "tˈAks", "wakes": "wˈAks", "bakes": "bˈA
 # and fixed here with the other verb forms of pocket, so the GUESSED list stays short enough to read every word in it.
 EXTRA.update({"pockets": "pˈɑkəts", "pocketed": "pˈɑkəɾᵻd", "pocketing": "pˈɑkəɾɪŋ", "jigsaw": "ʤˈɪɡsˌɔ", "jigsaws": "ʤˈɪɡsˌɔz"})
 EXTRA.update({"selfie": "sˈɛlfi", "selfies": "sˈɛlfiz", "photobomb": "fˈoʊɾoʊbˌɑm", "photobombed": "fˈoʊɾoʊbˌɑmd"})   # 2026-12-31 09:29: Selfies #113 (selfies was GUESSED)
+EXTRA.update({"suitcases": "sˈutkˌAsɪz"})   # 2026-12-31 12:29: Suitcase #114 (GUESSED form was right; pinned so it never drifts)
 # FORCE beats the lexicon (EXTRA only fills gaps). 2026-12-16 18:45 UTC: solstice was sˈOlstəs (British "sole"), US says "sol".
 FORCE = {"solstice": "sˈɑlstɪs", "solstices": "sˈɑlstɪsᵻz"}
 

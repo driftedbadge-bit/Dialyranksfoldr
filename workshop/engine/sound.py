@@ -818,6 +818,33 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                         ct, ce = env(0.02, 0.0005, 200)
                         addo(_bq(rng.standard_normal(len(ct)) * ce, "bandpass", [1200, 3000]), k * 3.3 + 0.4 + rng.uniform(0, 0.5), 0.025)
                 k += 1
+        elif kind == "suitcaselap":  # (2026-12-31 12:29, Reel 114 Suitcase) rolling a hard-shell spinner suitcase down a shoveled
+            # sidewalk at a jog, minutes before midnight: the nyeyard bed (soft low wind + far fireworks thumps, quiet) under a wheel
+            # rumble with harmonics phones can play (60-180 Hz body + 180-700 Hz band, nothing above ~1.5 kHz), a double clack at each
+            # expansion joint on noir.suitcase's joint clock (1 / (1.6 * run) s, run 0.8 = every 0.78 s: front wheels, rear wheels
+            # 0.07 s later, band 250-1500 Hz), and my CC0 snow footsteps at a jog (0.34 s) low-passed and quiet.
+            gust = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 1.2 * np.sin(2 * np.pi * 0.017 * t)), 0, 1)
+            o += _bq(rng.standard_normal(n), "lowpass", 240) * 0.7 * (0.5 + 0.5 * gust) * 0.12
+            jit = 0.85 + 0.15 * np.sin(2 * np.pi * 9.0 * t) * np.sin(2 * np.pi * 3.1 * t)
+            o += (_bq(rng.standard_normal(n), "lowpass", 180) * 0.9 + _bq(rng.standard_normal(n), "bandpass", [180, 700]) * 0.30) * jit * 0.16
+            k = 0
+            while k * 0.78 < total:
+                for dd, gg in ((0.0, 1.0), (0.07, 0.7)):
+                    tt, e = env(0.06, 0.001, 70)
+                    hit = _bq(rng.standard_normal(len(tt)), "bandpass", [250, 1500]) * e + 0.6 * np.sin(2 * np.pi * 140 * tt) * e
+                    addo(hit, 0.2 + k * 0.78 + dd, 0.10 * gg)
+                k += 1
+            k = 0
+            while k * 0.34 < total:
+                cr = _cc0("kenney_impactsounds/footstep_snow_*.ogg", rng)
+                if cr is not None: addo(_bq(cr, "lowpass", 2200), 0.1 + k * 0.34, 0.05 * (0.8 + 0.4 * rng.random()))
+                k += 1
+            k = 0
+            while k * 3.3 < total:
+                tt, e = env(0.7, 0.006, 6)
+                bm = np.sin(2 * np.pi * (60 + 25 * rng.random()) * tt) * e
+                addo(bm * 0.05, k * 3.3 + 0.05, 1.0); addo(_bq(np.tanh(bm * 4) * e, "bandpass", [150, 600]), k * 3.3 + 0.05, 0.018)
+                k += 1
         elif kind == "chairlift":  # (2026-12-23 16:29, Reel 69 Last Chair) a stopped chairlift high over the trees at night: open
             # mountain wind (low body + a gust-swept whistle band, nothing above ~1.6 kHz), the chair's hanger creaking on slow swings,
             # and now and then a far, small metal tick from the next tower (cable settling). No hum: the lift is stopped.

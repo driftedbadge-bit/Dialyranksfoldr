@@ -1839,3 +1839,13 @@ to render when a new scene reuses a helper name (`_gr_static` already existed): 
 
 ## selfies hdr=0: no UI text behind the hook card (2026-12-31 11:29 run)
 The camera-roll header ("2026 photo dump / 12 selected") sat under the hook card on the selfies hook shot; its glyphs showed through the gaps between the card's words in frame 1. `_sf_screen` now takes `hdr` (default 1); the hook shot passes hdr=0. Rule for any scene with on-screen UI text: check frame 1 at full size for text peeking around the card, and hide that UI on the hook shot.
+
+## suitcase scene + suitcaselap amb (2026-12-31 12:29 run, Reel 114 Suitcase)
+New noir scene `suitcase` (POV pushing my red spinner suitcase down a shoveled sidewalk toward a streetlit corner; Dad waits there,
+waving). Reusable tricks: (1) MOTION FROM THE GROUND: sidewalk joints placed by depth (y = vp + k / z, phase scrolled by run) flow toward
+the camera, so a "we are moving" shot needs no camera move; the amb's joint clack uses the same clock (1 / (1.6 * run) s). (2) Per-shot
+amb: a moving shot sets amb="suitcaselap" in the story, the stopped shots fall back to SCENE_AMB["suitcase"] = "nyeyard", so the wheels
+go quiet the moment the story stops. Params warm, run, heavy, knock, zip, grey, reach, long, wave, view wide|close|dad.
+Lessons from r1: a hand that is only fingertips at a seam is unreadable in frame 1 (make the impossible thing a solid back-of-hand +
+4 long fingers, ~100 px wide at 1x); a long reach arm needs width 50 -> 36 or it reads as a pole with a claw; light greys (112+) glow
+bone-white after the grade, stay near 98.

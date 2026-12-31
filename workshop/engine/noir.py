@@ -19377,3 +19377,209 @@ def sc_selfies(P, t):
     return img
 
 SCENES["selfies"] = sc_selfies
+
+# ------------------------------------------------------------------ suitcase (2026-12-31 12:29 run, Reel 114 Suitcase)
+# POV on our sidewalk minutes before midnight, New Year's Eve: the family suitcase lap (every NYE Dad and I roll EMPTY suitcases
+# round the block for a year of travel). I push my little red spinner suitcase ahead of me; Dad has run ahead with his blue one and
+# waits at the corner under the streetlight, waving me on (trusted adult visible + busy + far). ONE motivated source: the sodium
+# streetlight at the corner AHEAD, so everything is back-lit: rim on the suitcase's far edge, Dad a silhouette with an orange rim,
+# long shadows running TOWARD me on the snow. DEPTH: my mitten + handle FG, suitcase MG, sidewalk joints receding, Dad / corner /
+# houses BG + haze. MOTION: sidewalk joints flow toward me while we roll (run 0..1, eased), suitcase bob + wheel judder over each
+# joint, knock = lid bump on the shot clock (0.30 / 0.62 s, same clock as sfx knock's first two hits), zipper slider travels along the
+# far seam (zip 0..1) and the lid gap opens dark, grey fingers come out of the gap (grey 0..1) and the hand slides across the lid
+# and down the handle onto my mitten (reach 0..1, damped settle). EFFECTS: snow, far NYE fireworks tinting the sky on a 3.3 s clock,
+# my breath fog. Params: warm (memory grade), run, heavy (suitcase lags + tilts), knock, zip, grey, reach, long, wave (Dad's arm),
+# view "wide" | "close" (the lid gap) | "dad" (Dad at the corner).
+SU_LAMP = (600, 430)        # streetlight head at the corner
+SU_DAD = (512, 690)         # Dad's head
+SU_VP = (470, 760)          # vanishing point of the sidewalk
+SU_LID = [(318, 1050), (582, 1050), (640, 1370), (260, 1370)]   # suitcase lid (far-left, far-right, near-right, near-left)
+_SU = {}
+
+def _su_static():
+    if "o" in _SU: return _SU
+    o = canvas((10, 10, 24), (22, 22, 34))
+    def world(d):
+        for (x0, x1, top, ym) in ((-40, 170, 540, 800), (170, 330, 600, 790), (330, 420, 650, 780)):          # houses across the street (left)
+            d.rectangle((x0, top, x1, ym), fill=(14, 15, 24, 255))
+            d.polygon([(x0 - 8, top), ((x0 + x1) // 2, top - 70), (x1 + 8, top)], fill=(12, 13, 20, 255))
+            d.polygon([(x0 - 8, top), ((x0 + x1) // 2, top - 70), (x1 + 8, top), ((x0 + x1) // 2, top - 54)], fill=(112, 120, 142, 255))
+        for (x0, x1, top, ym) in ((560, 660, 600, 790), (660, 940, 470, 860)):                                    # houses on our side (right)
+            d.rectangle((x0, top, x1, ym), fill=(16, 16, 26, 255))
+            d.polygon([(x0 - 10, top), ((x0 + x1) // 2, top - 90), (x1 + 10, top)], fill=(13, 13, 21, 255))
+            d.polygon([(x0 - 10, top), ((x0 + x1) // 2, top - 90), (x1 + 10, top), ((x0 + x1) // 2, top - 72)], fill=(118, 124, 146, 255))
+        d.rectangle((0, 780, CW, 800), fill=(40, 38, 44, 255))                                                      # cross street at the corner
+        d.polygon([(0, 800), (380, 800), (40, 1600), (0, 1600)], fill=(44, 42, 50, 255))                            # our street (left), plowed
+        d.polygon([(330, 800), (420, 800), (180, 1600), (40, 1600)], fill=(196, 200, 216, 255))                     # plowed snow ridge between street + walk
+        d.polygon([(420, 800), (520, 800), (860, 1600), (180, 1600)], fill=(120, 120, 132, 255))                    # shoveled sidewalk
+        d.polygon([(520, 800), (CW, 800), (CW, 1600), (860, 1600)], fill=(178, 184, 204, 255))                      # front lawns, snow
+        d.line((604, 440, 604, 800), fill=(28, 28, 32, 255), width=10); d.line((604, 440, 574, 432), fill=(28, 28, 32, 255), width=7)   # streetlight pole
+        d.polygon([(556, 424), (596, 424), (590, 440), (562, 440)], fill=(40, 40, 44, 255))
+        for (wx, wy) in ((720, 640), (600, 680)):                                                                  # dark windows
+            d.rectangle((wx - 22, wy - 26, wx + 22, wy + 26), fill=(26, 26, 34, 255))
+        for (wx, wy, hw) in ((820, 640, 24), (90, 640, 18), (250, 680, 14), (380, 710, 9)):                          # r2: a few dim lit windows (people up for midnight)
+            d.rectangle((wx - hw, wy - hw - 4, wx + hw, wy + hw + 4), fill=(120, 84, 44, 255))
+            d.line((wx, wy - hw - 4, wx, wy + hw + 4), fill=(40, 30, 24, 255), width=3)
+    shapes(o, world, blur=1.0)
+    rng = np.random.default_rng(114)
+    sn = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.3) * 0.035
+    o[800:] += sn[800:, :, None]
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _SU.update(o=o, v=np.clip(1.25 - (((xx - 470) / 700) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None])
+    return _SU
+
+def _su_joints(img, P, t, lamp):
+    """Sidewalk expansion joints receding to the corner; they flow toward me while we roll (perspective-correct spacing)."""
+    run = P.get("run", 0.6); tl = P.get("_tl", t)
+    ph = (tl * 1.6 * run) % 1.0
+    def j(d):
+        for k in range(14):
+            z = 1.0 / (0.08 + (k + ph) * 0.075)                                        # depth -> screen y
+            y = SU_VP[1] + 40 + 840 / z * 1.0
+            if y < 805 or y > CH: continue
+            u = (y - 800) / 800.0
+            xl = 420 - 240 * u; xr = 520 + 340 * u
+            d.line((xl, y, xr, y), fill=(70, 70, 80, 255), width=max(1, int(1 + 4 * u)))
+    shapes(img, j, blur=0.8)
+
+def _su_dad(img, P, t, lamp):
+    x, y = SU_DAD; tl = P.get("_tl", t)
+    wv = P.get("wave", 1.0); a = math.sin(tl * 5.0) * 0.5 + 0.5
+    hx, hy = x + 26 + 18 * wv * a, y - 40 - 26 * wv
+    def dad(d):
+        d.polygon([(x - 18, y + 12), (x + 18, y + 12), (x + 22, y + 82), (x - 20, y + 82)], fill=(14, 14, 20, 255))   # coat (silhouette)
+        d.line((x - 9, y + 82, x - 11, y + 118), fill=(12, 12, 16, 255), width=10); d.line((x + 9, y + 82, x + 11, y + 118), fill=(12, 12, 16, 255), width=10)
+        d.line((x + 14, y + 22, hx, hy), fill=(14, 14, 20, 255), width=8)                                          # waving arm
+        d.ellipse((hx - 7, hy - 7, hx + 7, hy + 7), fill=(14, 14, 20, 255))
+        d.line((x - 16, y + 26, x - 34, y + 66), fill=(14, 14, 20, 255), width=8)                                  # other hand on his handle
+        d.line((x - 36, y + 66, x - 36, y + 86), fill=(60, 64, 74, 255), width=3)
+        d.rounded_rectangle((x - 62, y + 84, x - 12, y + 122), radius=5, fill=(30, 56, 110, 255))                  # his blue suitcase
+        d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=(14, 14, 20, 255))
+        d.chord((x - 15, y - 18, x + 15, y + 8), 180, 360, fill=(40, 40, 52, 255))                                 # beanie
+    shapes(img, dad, blur=0.9)
+    add_layer(img, lambda d: (d.line((x + 18, y + 14, x + 22, y + 80), fill=(255, 170, 80), width=3),
+                              d.arc((x - 14, y - 16, x + 14, y + 14), 270, 30, fill=(255, 180, 90), width=3)), 0.8 * lamp, blur=2)
+
+def _su_case(img, P, t, lamp):
+    tl = P.get("_tl", t); run = P.get("run", 0.6); hv = eio_(P.get("heavy", 0.0))
+    kn = 0.0
+    if P.get("knock", 0):
+        for tk in (0.30, 0.62):
+            dt = tl - tk
+            if 0 <= dt < 0.25: kn = max(kn, math.exp(-dt * 18) * math.sin(min(math.pi, dt * 40)))
+    jud = 3 * math.sin(tl * 1.6 * run * 2 * math.pi * 1.0) * run * (1 - hv)                                      # wheel judder over joints
+    dy = jud - 16 * kn; tilt = 10 * hv
+    L = [(px + (tilt if i in (0, 1) else 0), py + dy) for i, (px, py) in enumerate(SU_LID)]
+    (fl, fr, nr, nl) = L
+    sd = [nl, nr, (nr[0] - 8, nr[1] + 86), (nl[0] + 8, nl[1] + 86)]                                               # near side face
+    zg = eio_(P.get("zip", 0.0))
+    def case(d):
+        d.polygon([(nl[0] + 20, nl[1] + 96), (nr[0] - 20, nr[1] + 96), (nr[0] + 90, CH), (nl[0] - 90, CH)], fill=(0, 0, 0, 90))   # shadow toward me
+        d.polygon(sd, fill=(88, 16, 22, 255))
+        d.polygon(L, fill=(150, 28, 36, 255))
+        d.polygon([fl, fr, (fr[0] + (nr[0] - fr[0]) * 0.35, fr[1] + (nr[1] - fr[1]) * 0.35),
+                   (fl[0] + (nl[0] - fl[0]) * 0.35, fl[1] + (nl[1] - fl[1]) * 0.35)], fill=(166, 34, 42, 255))          # r2: far third catches the lamp
+        cx_ = (nl[0] + nr[0]) / 2; cy_ = nl[1] - 54
+        d.rounded_rectangle((cx_ - 60, cy_ - 12, cx_ + 60, cy_ + 12), radius=10, fill=(40, 12, 16, 255))              # r2: carry handle on the lid
+        d.rounded_rectangle((cx_ - 52, cy_ - 7, cx_ + 52, cy_ + 5), radius=7, fill=(70, 22, 26, 255))
+        for k in range(1, 5):                                                                                     # moulded ridges on the shell
+            u = k / 5.0
+            d.line((fl[0] + (nl[0] - fl[0]) * 0.12 + (fr[0] - fl[0]) * u, fl[1] + (nl[1] - fl[1]) * 0.12,
+                    nl[0] + (nr[0] - nl[0]) * u, nl[1] - 18), fill=(140, 22, 30, 255), width=5)
+        for (wx, wy) in ((sd[3][0] + 24, sd[3][1] + 6), (sd[2][0] - 24, sd[2][1] + 6)):                         # spinner wheels
+            d.ellipse((wx - 20, wy - 12, wx + 20, wy + 18), fill=(16, 16, 18, 255))
+        # zipper seam round the lid (light line), slider travelling along the far seam from left to right
+        d.line((fl[0] - 4, fl[1] + 6, fr[0] + 4, fr[1] + 6), fill=(60, 14, 18, 255), width=5)
+        if zg > 0.01:                                                                                              # open gap: dark mouth along the far seam
+            gx0 = fl[0] + 10; gx1 = fl[0] + 10 + (fr[0] - fl[0] - 20) * zg
+            gh = 10 + 46 * zg                                                                                      # r2: the lid lifts, a real dark mouth
+            d.polygon([(gx0, fl[1] + 2), (gx1, fl[1] + 2), (gx1 - 8, fl[1] + 4 + gh * 0.45), (gx0 + 8, fl[1] + 4 + gh)], fill=(4, 4, 6, 255))
+        sx = fl[0] + 10 + (fr[0] - fl[0] - 20) * zg
+        d.rounded_rectangle((sx - 9, fl[1] - 2, sx + 9, fl[1] + 16), radius=4, fill=(170, 170, 178, 255))           # zipper slider
+        d.line((sx, fl[1] + 16, sx + 2, fl[1] + 34), fill=(150, 150, 158, 255), width=4)                          # pull tab
+        # telescoping handle from the near edge down to my mitten
+        for ox in (-32, 32):
+            d.line((450 + ox, nl[1] + 70, 450 + ox * 0.9, CH - 70), fill=(150, 152, 160, 255), width=10)
+        d.rounded_rectangle((380, CH - 96, 520, CH - 58), radius=12, fill=(30, 30, 34, 255))                        # grip
+        d.rounded_rectangle((372, CH - 118, 528, CH - 24), radius=40, fill=(150, 26, 36, 255))                     # my red mitten on the grip
+        d.ellipse((350, CH - 92, 410, CH - 40), fill=(140, 24, 34, 255))                                          # r2: thumb wrapped round the left side
+        d.line((390, CH - 112, 510, CH - 112), fill=(186, 50, 58, 255), width=6)                                  # knit cuff highlight
+        d.rectangle((372, CH - 30, 528, CH), fill=(60, 60, 70, 255))                                              # coat sleeve
+    shapes(img, case, blur=1.0)
+    add_layer(img, lambda d: d.line((fl[0], fl[1] - 2, fr[0], fr[1] - 2), fill=(255, 180, 100), width=5), 0.85 * lamp, blur=3)   # rim on the far edge
+    if kn > 0.02:
+        glow(img, (fl[0] + fr[0]) / 2, fl[1] + 120, 110, (255, 120, 120), 0.12 * kn, sy=0.5)                       # the lid flexing out
+    return L
+
+def _su_grey(img, P, t, L):
+    g = eio_(P.get("grey", 0.0)); rc = P.get("reach", 0.0); ln = 0.9 + 0.5 * eio_(P.get("long", 0.0))
+    zg = eio_(P.get("zip", 0.0))
+    (fl, fr, nr, nl) = L
+    if zg > 0.55:                                                                                                  # eyeshine deep in the gap
+        ex = fl[0] + 70 + (fr[0] - fl[0] - 20) * zg * 0.55; ey = fl[1] + 18
+        e = min(1, (zg - 0.55) / 0.2)
+        for dx in (-16, 16): glow(img, ex + dx, ey, 4, (255, 230, 190), 1.4 * e); glow(img, ex + dx, ey, 14, (255, 200, 150), 0.25 * e)
+    if g < 0.01: return
+    zg = max(0.35, zg)
+    r = eio_(rc); sett = math.exp(-7 * max(0, rc - 0.8)) * math.sin(16 * max(0, rc - 0.8)) * 8 if rc > 0.8 else 0
+    col = (98, 102, 106, 255); sh = (66, 70, 76, 255)   # r2b: darker, r2 glowed bone-white under the grade
+    mx = fl[0] + 60 + (fr[0] - fl[0] - 80) * zg * 0.25                                                             # where the hand comes out of the gap
+    my = fl[1] + 10
+    # r2: wrist path out of the gap, across the lid, down the handle onto my mitten (r1 = thin pole + claw: thicker forearm now)
+    wx = mx + (450 - mx) * r; wy = my + 70 * g + (CH - 175 - my - 70 * g) * r + sett
+    def hand(d):
+        if r > 0.02:
+            _taper_limb(d, [(mx, my), (mx + (wx - mx) * 0.5 - 24 * r, my + (wy - my) * 0.5), (wx, wy - 30)], 50, 36, col, sh, side=1, n=40, bump=5)
+        else:
+            _taper_limb(d, [(mx, my - 6), (mx + 4, my + 30 * g), (wx, wy - 30)], 46, 38, col, sh, side=1, n=16, bump=0)
+        d.rounded_rectangle((wx - 50, wy - 40, wx + 50, wy + 22), radius=24, fill=col)                             # back of the hand
+        d.rounded_rectangle((wx - 46, wy + 4, wx + 46, wy + 22), radius=10, fill=sh)                               # knuckle shade
+        for k in range(4):                                                                                         # long fingers draping forward
+            fx = wx - 39 + k * 26; Lf = (78 + 16 * (k in (1, 2))) * ln * (0.45 + 0.55 * g)
+            _taper_limb(d, [(fx, wy + 10), (fx + (k - 1.5) * 4, wy + 10 + Lf * 0.6), (fx + (k - 1.5) * 8, wy + 10 + Lf)], 22, 12, col, sh, side=1, n=14, bump=0)
+        _taper_limb(d, [(wx - 46, wy - 10), (wx - 74, wy + 16), (wx - 78, wy + 50 * ln)], 22, 12, sh, sh, side=-1, n=12, bump=0)   # thumb
+    shapes(img, hand, blur=1.0)
+    add_layer(img, lambda d: d.arc((wx - 50, wy - 42, wx + 50, wy + 20), 200, 340, fill=(255, 180, 100), width=4), 0.55, blur=2)   # rim from the streetlight
+
+def sc_suitcase(P, t):
+    C = _su_static()
+    warm = eio_(P.get("warm", 0.0))
+    lamp = 0.94 + 0.06 * math.sin(t * 2.1)
+    o = C["o"].copy()
+    o *= 0.48
+    lx, ly = SU_LAMP
+    glow(o, lx, ly, 14, (255, 200, 130), 1.6 * lamp); glow(o, lx - 60, ly + 330, 320, (255, 160, 80), 0.32 * lamp, sy=0.5)   # sodium pool at the corner
+    glow(o, 470, 1150, 520, (255, 170, 90), 0.06 * lamp, sy=0.9)                                                  # its spill down the walk
+    tl = P.get("_tl", t)
+    fw = (tl % 3.3) / 3.3                                                                                          # far NYE fireworks over the roofs
+    if fw < 0.4:
+        k = int(tl / 3.3); cx = 300 + 300 * math.sin(k * 2.3 + 1); colr = [(140, 200, 255), (255, 120, 140), (255, 210, 120)][k % 3]
+        glow(o, cx, 360, 180, colr, 0.12 * (1 - fw / 0.4), sy=0.7)
+        glow(o, cx, 360, 6, colr, 0.9 * (1 - fw / 0.4))
+    if warm > 0.01:
+        glow(o, 450, 900, 700, (255, 180, 90), 0.07 * warm, sy=0.8); o[..., 0] *= 1 + 0.06 * warm
+    _su_joints(o, P, t, lamp)
+    _su_dad(o, P, t, lamp)
+    L = _su_case(o, P, t, lamp)
+    _su_grey(o, P, t, L)
+    particles(o, t, "snow", 70, (0, 0, CW, CH), seed=114, col=(220, 224, 240), s=0.6)
+    particles(o, t, "snow", 28, (430, 380, 780, 820), seed=214, col=(255, 200, 140), s=0.5)                       # flakes in the streetlight cone
+    br = (tl % 2.6) / 2.6                                                                                          # my breath, puffing out ahead
+    if br < 0.5:
+        add_layer(o, lambda d: d.ellipse((380 - 40 * br, 1480 - 260 * br, 540 + 40 * br, 1560 - 200 * br), fill=(210, 214, 230)), 0.10 * (1 - br / 0.5), blur=26)
+    fog(o, t, 0.03, col=(170, 176, 200), speed=5)
+    o *= C["v"]
+    view = P.get("view", "wide")
+    if view in ("close", "dad"):
+        if view == "close":
+            cx, cy, z = (L[0][0] + L[1][0]) / 2, L[0][1] + 90, 1.55
+        else:
+            cx, cy, z = SU_DAD[0] - 10, SU_DAD[1] + 40, 2.4
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["suitcase"] = sc_suitcase

@@ -3837,3 +3837,32 @@ SELFIES = dict(
         dict(scene="selfies", text="Post it... or delete it?", cam=[1.32, 1.38, 0.55, 0.55], fx=["red"], p=dict(m=11.0, new=1.0, touch=[0.0, 1.0]), hold=0.4),
     ])
 STORIES.append(SELFIES)   # added 2026-12-31 09:29 (selfies scene + story); stills r1; render when the backlog has room (Grapes posts 11:29)
+
+# ------------------------------------------------------------------ Suitcase Part 1 (2026-12-31 12:29 run): NYE suitcase-lap Part 1.
+# Seasonal premise (trends.md 12-27, upworthy NYE traditions): the empty-suitcase lap round the block at midnight for a year of
+# travel. Winning shape: private family ritual (Dad and I roll EMPTY suitcases round the block every NYE) + trusted adult visible but
+# far/busy (Dad waiting at the corner, waving me on; dont-away formula) + the impossibility in frame 1 (grey fingers out of the
+# zipper gap of my empty red suitcase). New scene `suitcase` + amb `suitcaselap`. Hook 84.4 "Don't run the lap. Dad's ahead, but my
+# empty suitcase is knocking." (alts 84.4 dont-other / 79.4 only / 49.8). Vote LET GO / KEEP RUNNING.
+SUITCASE = dict(
+    slug="114-suitcase", part=1, style="noir", title="Suitcase", series="SUITCASE, PART 1", amb="suitcaselap", amb_map=True, end=3.0,
+    choice=(("LET GO", "letgo"), ("KEEP RUNNING", "keeprunning")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment let go, or keep running. Follow for Part 2.",
+    shots=[
+        dict(scene="suitcase", hook="Don't run the lap. Dad's ahead, but my empty suitcase is knocking.", card="MY EMPTY SUITCASE KNOCKED", card_y=250,
+             cam=[1.4, 1.5, 0.5, 0.6], p=dict(run=0.0, zip=0.7, grey=0.8, knock=1)),
+        dict(scene="suitcase", text="Every New Year's Eve, Dad and I roll empty suitcases round the block.", amb="suitcaselap", cam=[1.05, 1.15, 0.5, 0.5],
+             p=dict(warm=1.0, run=0.8)),
+        dict(scene="suitcase", text="Tonight Dad ran ahead.", amb="suitcaselap", cam=[1.25, 1.5, 0.52, 0.42], p=dict(run=0.8, view="dad")),
+        dict(scene="suitcase", text="Halfway... mine got heavy.", amb="suitcaselap", cam=[1.1, 1.25, 0.5, 0.7], p=dict(run=[0.8, 0.1], heavy=[0.0, 1.0])),
+        dict(scene="suitcase", text="It knocked. From inside.", cam=[1.6, 1.75, 0.5, 0.7], sfx=["knock"], fx=["shake"],
+             p=dict(run=0.0, heavy=1.0, knock=1)),
+        dict(scene="suitcase", text="The zipper opened... by itself.", cam=[1.35, 1.5, 0.5, 0.5], flash=True, sfx=["zip", "sting"],
+             p=dict(run=0.0, heavy=1.0, zip=[0.0, 0.8], view="close")),
+        dict(scene="suitcase", text="A grey hand slid onto mine.", cam=[1.15, 1.3, 0.5, 0.7], fx=["shake"],
+             p=dict(run=0.0, heavy=1.0, zip=0.8, grey=1.0, reach=[0.0, 1.0])),
+        dict(scene="suitcase", text="Dad's waving me on.", cam=[1.25, 1.4, 0.52, 0.42], p=dict(run=0.0, view="dad", zip=0.8, grey=1.0, reach=1.0)),
+        dict(scene="suitcase", text="Let go... or keep running?", cam=[1.32, 1.4, 0.5, 0.62], fx=["red"],
+             p=dict(run=0.0, heavy=1.0, zip=0.8, grey=1.0, reach=1.0, long=[0.0, 1.0], knock=1), hold=0.4),
+    ])
+STORIES.append(SUITCASE)   # added 2026-12-31 12:29 (suitcase scene + suitcaselap amb + story); stills r1; render after Selfies posts (14:29)
