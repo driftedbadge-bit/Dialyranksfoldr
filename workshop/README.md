@@ -1865,3 +1865,14 @@ its bowl lands on the rim on every hit (checked at STILL_TL=1.0 rest and 0.15 hi
 col)` (body + thumb + seam + ribbed cuff, rotatable) replaces rounded-rectangle mitten blobs; use it in new scenes. Rule: when a
 shot's line names an action ("I banged", "I threw"), check the still at TWO clock phases (STILL_TL rest + hit) and confirm the object
 doing the action is actually in frame.
+
+## bucketsill scene + bucket_throw / bucket_set sfx (2026-12-31 18:29 run, Reel 116 Bucket)
+- New noir scene `bucketsill`: POV at an open upper-floor window at night, sill FG, street + palms + far blocks + fireworks BG. Params:
+  view "wide" | "bucket" (close on the pail) | "room" (Abuela asleep in her armchair, the window + pail behind her), throw 0..1 (my red
+  sleeves lift, tip and empty the pail; water sheet arcs out), empty, bucket (0 = nothing on the sill), grey 0..1 (pail rises from
+  behind the outer sill edge held by a long grey arm, then slides onto the sill), long, warm, eyes (grey crown + eyeshine behind the sill).
+  Reusable for any window / ledge / balcony story.
+- Occlusion trick without layers: anything coming up from OUTSIDE is drawn BEFORE the sill shapes, so the sill hides its lower part;
+  once it lands it is drawn AFTER the sill.
+- New sfx `bucket_throw` (slosh + cloth + 1.1 s pour moving away, no splash) and `bucket_set` (pail set down full + drips).
+- Helper prefixes must be unique across noir.py (run.py dupcheck STOPs otherwise): grep `def _xx_` before picking one.

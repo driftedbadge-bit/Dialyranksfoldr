@@ -1035,6 +1035,33 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
             tt = np.arange(int(max(dur, 1.0) * SR)) / SR
             v = sum(np.sin(2 * np.pi * f * tt + 2 * np.sin(2 * np.pi * 0.7 * tt)) for f in (82, 123, 164.5))
             add(v * np.sin(np.pi * tt / tt[-1]) * lp(np.abs(rng.standard_normal(len(tt))), 400) * 0.6, at, 0.35)
+        elif name == "bucket_throw":   # 2026-12-31 18:29 Reel 116 Bucket: I lift Abuela's full pail (slosh at ~0.35 s), swing it out the
+            # window and the water sheet leaves the bucket (~1.0-1.9 s on noir.bucketsill's throw tween), falling away into the dark: a
+            # pour = band 250-2,200 Hz noise with a slow 1.1 s swell + downward band sweep (moving away), and NO splash after it (the
+            # story beat). A tiny CC0 cloth rustle for the sleeves. All under ~2.5 kHz (phone band, no hiss block).
+            tt, e = env(0.45, 0.03, 7)
+            add(_bq(_bq(rng.standard_normal(len(tt)), "bandpass", [180, 1100], 4) * e, "lowpass", 1600), at + 0.3, 0.16)
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [700, 1800], 4) * e * np.exp(-tt * 8), at + 0.36, 0.05)
+            cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+            if cl is not None: add(_bq(cl[:int(0.4 * SR)], "lowpass", 2400, 4), at + 0.15, 0.10)
+            n_ = int(1.1 * SR); tt = np.arange(n_) / SR
+            sw = np.sin(np.pi * np.minimum(1, tt / 1.1)) ** 1.5
+            lo = _bq(rng.standard_normal(n_), "bandpass", [250, 1400], 4); hi = _bq(rng.standard_normal(n_), "bandpass", [1000, 2200], 4)
+            mix = lo * (0.7 + 0.3 * (tt / 1.1)) + hi * (1 - tt / 1.1) * 0.6
+            add(_bq(mix * sw, "lowpass", 2500, 4), at + 0.95, 0.20)
+        elif name == "bucket_set":   # 2026-12-31 18:29 Reel 116 Bucket: the pail set back down on the wooden sill, FULL: a CC0 heavy wood
+            # impact pitched down 3 st (base on the sill) + a dull galvanised ring (partials of 220 Hz, short) + a slosh 0.08 s later +
+            # three drips off the grey fingers on noir.bucketsill's drip clock (~0.37 s apart). Under ~3 kHz.
+            w = _cc0("kenney_impactsounds/impactWood_heavy_*.ogg", rng)
+            if w is not None: add(_bq(_pitch(w, -3)[:int(0.5 * SR)], "lowpass", 2600, 4), at + 0.05, 0.40)
+            tt, e = env(0.6, 0.001, 9)
+            add(sum(a_ * np.sin(2 * np.pi * 220 * r_ * tt) for r_, a_ in ((1, 1.0), (2.4, 0.5), (4.1, 0.25))) * e, at + 0.05, 0.06)
+            tt, e = env(0.5, 0.02, 8)
+            add(_bq(rng.standard_normal(len(tt)), "bandpass", [200, 1200], 4) * e, at + 0.13, 0.14)
+            for k in range(3):
+                tt = np.arange(int(0.09 * SR)) / SR
+                fr = 800 + 700 * np.minimum(1, tt / 0.025); ph_ = 2 * np.pi * np.cumsum(fr) / SR
+                add(np.sin(ph_) * np.minimum(1, tt / 0.002) * np.exp(-tt * 45), at + 0.55 + k * 0.37, 0.05)
         elif name in ("potbang", "potbang_big") and _cc0("kenney_impactsounds/impactBell_heavy_*.ogg", rng) is not None:
             # 2026-12-31 15:29 Reel 115 Pot Bang: a wooden spoon (potbang: my small saucepan) or a steel ladle (potbang_big: Grandpa's
             # big dented stockpot) hitting a pot rim on our NYE beat, three fast + one slow, on the SAME clock as noir PP_BEAT (+ the

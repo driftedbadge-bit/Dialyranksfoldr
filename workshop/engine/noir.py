@@ -19828,3 +19828,207 @@ def sc_porchpots(P, t):
     return o
 
 SCENES["porchpots"] = sc_porchpots
+
+# ------------------------------------------------------------------ bucketsill (2026-12-31 18:29 run, Reel 116 Bucket)
+# POV at Abuela's open second-floor window at midnight on New Year's Eve: the family custom of throwing a bucket of water out the
+# window at midnight to throw out last year's bad luck (Cuban / Puerto Rican NYE tradition). Tonight Abuela fell asleep in her
+# armchair (view="room"). ONE motivated source: her reading lamp BEHIND me (right): warm light on the sill, the bucket's right side,
+# the water surface and the grey fingers; outside is cool moon-blue night with far lit windows, palms and NYE fireworks.
+# DEPTH: sill + bucket + my sleeves FG, window frame MG, street, palms, far apartment blocks + fireworks BG, haze.
+# MOTION: throw 0..1 = my arms lift + tip the bucket out (anticipation dip, eased swing, water sheet arcs into the dark, settle);
+# grey 0..1 = the bucket rises from BELOW the outer sill edge (behind it) held by a long grey arm, then slides onto the sill (overshoot
+# + settle); water sloshes (surface tilt decays), drips fall from the grey fingers; Abuela's shawl rises with a 3.8 s breath.
+# Params: view "wide" | "bucket" | "room", throw, empty (bucket empty), bucket (0 = no bucket on the sill), grey, long, warm, eyes.
+BU_SILL = 1000          # outer edge of the sill (y); top surface 1000..1052, front face 1052..1096
+BU_BKT = (450, 1036)    # bucket base centre on the sill
+_BU = {}
+
+def _bu_static():
+    if "o" in _BU: return _BU
+    o = canvas((10, 14, 34), (26, 30, 52))
+    def world(d):
+        for (x0, x1, top) in ((-20, 170, 360), (170, 330, 300), (330, 520, 420), (520, 700, 340), (700, 920, 390)):   # far apartment blocks
+            d.rectangle((x0, top, x1, 900), fill=(16, 18, 32, 255))
+        d.rectangle((0, 880, CW, 1000), fill=(30, 30, 38, 255))                                                    # street far below
+        d.line((0, 940, CW, 930), fill=(70, 70, 70, 255), width=3)                                                 # kerb line
+        for (px, ph) in ((120, 520), (770, 470)):                                                                  # palm silhouettes
+            d.line((px, 1000, px + 18, 1000 - ph), fill=(8, 9, 16, 255), width=14)
+            for a in np.linspace(-2.6, -0.5, 6):
+                d.line((px + 18, 1000 - ph, px + 18 + 120 * math.cos(a), 1000 - ph + 60 + 70 * math.sin(a) * 0.4), fill=(8, 9, 16, 255), width=10)
+    shapes(o, world, blur=1.2)
+    rng = np.random.default_rng(116)
+    for _ in range(46):                                                                                            # far lit windows
+        x = rng.uniform(0, CW); y = rng.uniform(330, 860)
+        if rng.random() < 0.5: glow(o, x, y, 5, (255, 190, 110), 0.5)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.2) * 0.03
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    _BU.update(o=o, tex=tex[..., None], v=np.clip(1.25 - (((xx - 450) / 760) ** 2 + ((yy - 900) / 1050) ** 2), 0.25, 1)[..., None])
+    return _BU
+
+def _bu_bucket(d, cx, by, s=1.0, tilt=0.0, fill=1.0, slosh=0.0, col=(138, 144, 154, 255)):   # r1b darker zinc (r1 blew out in the lamp spill)
+    """Galvanised pail: base centre (cx, by), scale s, tilt (rad, + = tipping away from us/up-screen), water level fill 0..1."""
+    W0, W1, H = 108 * s, 132 * s, 250 * s
+    ca, sa_ = math.cos(tilt), math.sin(tilt)
+    def R(x, y): return (cx + x * ca - y * sa_, by + x * sa_ + y * ca)
+    d.polygon([R(-W0, 0), R(W0, 0), R(W1, -H), R(-W1, -H)], fill=col)
+    d.polygon([R(W0 * 0.45, 0), R(W0, 0), R(W1, -H), R(W1 * 0.45, -H)], fill=tuple(int(c * 0.78) for c in col[:3]) + (255,))
+    for k in (0.3, 0.68):                                                                                          # ribs
+        w = W0 + (W1 - W0) * k; d.line([R(-w, -H * k), R(w, -H * k)], fill=(130, 134, 144, 255), width=max(2, int(6 * s)))
+    rim = [R(W1 * math.cos(a), -H + 26 * s * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+    d.polygon(rim, fill=(200, 204, 212, 255))
+    inner = [R((W1 - 10 * s) * math.cos(a), -H + 20 * s * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+    d.polygon(inner, fill=(26, 28, 34, 255))
+    if fill > 0.05:
+        wl = -H + 8 * s + (1 - fill) * 60 * s
+        wat = [R((W1 - 14 * s) * math.cos(a), wl + 17 * s * math.sin(a) + slosh * 14 * s * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+        d.polygon(wat, fill=(40, 62, 88, 255))
+    d.arc([cx - W1 * 1.02, by - H - 150 * s, cx + W1 * 1.02, by - H + 60 * s], 190, 350, fill=(120, 122, 130, 255), width=max(2, int(7 * s)))   # wire handle
+
+def _bu_grey_arm(d, hx, hy, ln, col, sh, base=(800, 984)):
+    """Long grey arm coming up over the outer sill edge, hand gripping the bucket rim at (hx, hy)."""
+    bx, by = base
+    _taper_limb(d, [(bx + 40, by + 16), (bx - 10, hy + 40), (hx + 40, hy + 6)], 76, 50, col, sh, side=1, n=28, bump=8)   # r1b: starts AT the outer sill edge (comes up from outside)
+    d.rounded_rectangle((hx - 10, hy - 30, hx + 66, hy + 30), radius=24, fill=col)
+    for k in range(4):                                                                                             # long fingers over the rim, into the water
+        fx = hx + 4 + k * 18; Lf = (64 + 18 * (k in (1, 2))) * ln
+        _taper_limb(d, [(fx, hy - 10), (fx - 30, hy - 10 + Lf * 0.25), (fx - 44, hy + Lf * 0.55)], 20, 10, col, sh, side=-1, n=14, bump=0)
+
+def _bu_room(P, t, lamp):
+    """Abuela asleep in her armchair under the reading lamp; the open window behind her with the bucket on the sill."""
+    tl = P.get("_tl", t); br = math.sin(tl * 2 * math.pi / 3.8)
+    o = canvas((44, 30, 24), (30, 20, 16))
+    g = eio_(P.get("grey", 0.0))
+    def win(d):
+        d.rectangle((560, 230, 860, 760), fill=(16, 20, 40, 255))
+        d.rectangle((560, 230, 860, 760), outline=(150, 136, 116, 255), width=14)
+        d.rectangle((540, 760, 880, 790), fill=(170, 154, 130, 255))                                               # sill
+        d.rectangle((560, 230, 860, 330), fill=(40, 44, 64, 255))                                                  # raised sash glass
+    shapes(o, win, blur=1.0)
+    for k in range(9): glow(o, 600 + 30 * k, 520 + 40 * math.sin(k * 2.3), 3, (255, 190, 110), 0.5)
+    if P.get("bucket", 1.0) > 0.5:
+        shapes(o, lambda d: _bu_bucket(d, 720, 762, 0.34, 0.0, 0.0 if P.get("empty", 0) else 1.0), blur=0.8)
+    if g > 0.01:
+        shapes(o, lambda d: _bu_grey_arm(d, 700, 690, 1.0 + 0.4 * eio_(P.get("long", 0.0)), (110, 114, 120, 255), (80, 84, 90, 255), base=(800, 740)), alpha=g, blur=0.8)
+        for dx in (-8, 8): glow(o, 830 + dx, 722, 3, (255, 230, 190), 1.0 * g)
+    def room(d):
+        d.rectangle((0, 1180, CW, CH), fill=(58, 40, 30, 255))                                                     # floor
+        d.line((140, 420, 140, 1180), fill=(40, 30, 22, 255), width=8)                                             # floor lamp pole
+        d.polygon([(70, 330), (210, 330), (180, 430), (100, 430)], fill=(230, 196, 140, 255))                      # lamp shade
+        d.rounded_rectangle((200, 760, 640, 1240), radius=60, fill=(90, 52, 46, 255))                              # armchair back
+        d.rounded_rectangle((170, 980, 300, 1260), radius=40, fill=(80, 46, 40, 255))                              # left arm
+        d.rounded_rectangle((540, 980, 670, 1260), radius=40, fill=(80, 46, 40, 255))                              # right arm
+        d.rounded_rectangle((250, 1060, 610, 1280), radius=30, fill=(96, 56, 48, 255))                             # seat
+        # Abuela: head tipped to her shoulder, grey bun, glasses, shawl rising with her breath, hands folded
+        hy = 860 - 4 * br
+        d.ellipse((370, hy, 470, hy + 116), fill=(186, 140, 110, 255))
+        d.ellipse((440, hy - 10, 486, hy + 34), fill=(150, 150, 158, 255))                                         # bun (r1b: small, at the back)
+        d.chord((366, hy - 6, 474, hy + 60), 180, 360, fill=(160, 160, 168, 255))                                  # grey hair
+        d.line((382, hy + 58, 458, hy + 54), fill=(50, 40, 34, 255), width=4)                                      # glasses
+        d.arc((402, hy + 80, 436, hy + 96), 200, 340, fill=(90, 50, 44, 255), width=3)                             # mouth, asleep
+        d.polygon([(310, 980 - 6 * br), (530, 980 - 6 * br), (580, 1200), (270, 1200)], fill=(60, 92, 110, 255))   # shawl
+        for k in range(6): d.line((300 + k * 44, 990 - 6 * br, 290 + k * 50, 1196), fill=(80, 116, 132, 255), width=4)
+        d.ellipse((360, 1090, 470, 1150), fill=(186, 140, 110, 255))                                               # folded hands
+        d.rectangle((680, 1100, 820, 1300), fill=(70, 46, 32, 255))                                                # side table
+        d.rectangle((706, 1040, 770, 1100), fill=(170, 150, 110, 255)); d.rectangle((716, 1050, 760, 1090), fill=(90, 80, 70, 255))   # framed photo
+    shapes(o, room, blur=1.0)
+    glow(o, 140, 380, 90, (255, 200, 130), 0.9 * lamp)
+    glow(o, 330, 900, 420, (255, 170, 90), 0.16 * lamp, sy=1.1)
+    return o
+
+def sc_bucketsill(P, t):
+    C = _bu_static(); tl = P.get("_tl", t); lamp = 0.95 + 0.05 * math.sin(t * 1.7)
+    warm = eio_(P.get("warm", 0.0)); view = P.get("view", "wide")
+    if view == "room":
+        o = _bu_room(P, t, lamp)
+    else:
+        o = C["o"].copy(); o *= 0.55
+        fw = (tl % 2.9) / 2.9                                                                                      # far fireworks
+        if fw < 0.45:
+            k = int(tl / 2.9) + 5; cx = 140 + 620 * (0.5 + 0.5 * math.sin(k * 2.3)); colr = [(255, 120, 150), (140, 200, 255), (255, 210, 120)][k % 3]
+            a = 1 - fw / 0.45; glow(o, cx, 260, 200, colr, 0.14 * a, sy=0.7)
+            for j in range(12):
+                ang = j / 12 * 2 * math.pi; r_ = 30 + 100 * fw / 0.45
+                glow(o, cx + r_ * math.cos(ang), 260 + r_ * math.sin(ang) + 24 * fw, 3, colr, 0.8 * a)
+        fog(o, t, 0.035, col=(140, 160, 210), speed=5)
+        g = P.get("grey", 0.0); ge = eio_(min(1, g / 0.7)); slide = eio_(max(0, (g - 0.7) / 0.3)) if g < 1 else 1.0
+        th = P.get("throw", 0.0); ln = 1.0 + 0.45 * eio_(P.get("long", 0.0))
+        col = (112, 116, 122, 255); sh = (78, 82, 88, 255)
+        bx, by = BU_BKT
+        rising = 0.01 < g < 1.0 and slide < 1.0
+        # rising phase: bucket + arm come up from BELOW the outer sill edge (drawn before the sill so the sill hides them)
+        if rising:
+            ry = BU_SILL + 60 + (1 - ge) * 340 - 40 * slide; rx = bx + 140 * (1 - slide)
+            sl_ = 0.6 * math.sin(tl * 9) * (1 - slide)
+            shapes(o, lambda d: (_bu_bucket(d, rx, ry, 0.92, -0.05, 1.0, sl_), _bu_grey_arm(d, rx + 70, ry - 236, ln, col, sh, base=(rx + 260, ry + 300))), blur=1.0)
+            glow(o, rx, ry - 230, 120, (90, 130, 190), 0.10 * ge)
+        ea = max(P.get("eyes", 0.0), 1.0 if g >= 0.99 else 0.0)
+        if ea > 0.01:   # r1b: a big grey crown peeking over the outer sill edge (behind it), eyeshine just above the edge
+            shapes(o, lambda d: (d.ellipse((130, 915, 330, 1120), fill=(84, 88, 96, 255)), d.ellipse((130, 915, 190, 1010), fill=(62, 66, 74, 255))), alpha=0.95 * ea, blur=2)
+            for dx in (-30, 30):
+                glow(o, 236 + dx, 978, 7, (255, 230, 190), 2.2 * ea); glow(o, 236 + dx, 978, 22, (255, 200, 150), 0.25 * ea)
+        def sill(d):
+            d.polygon([(0, BU_SILL), (CW, BU_SILL), (CW, 1052), (0, 1052)], fill=(176, 160, 134, 255))            # sill top
+            d.rectangle((0, 1052, CW, 1096), fill=(140, 124, 102, 255))                                            # front face
+            d.rectangle((0, 1096, CW, CH), fill=(78, 58, 46, 255))                                                 # inside wall below the window
+            d.rectangle((0, 0, 60, BU_SILL), fill=(120, 106, 88, 255)); d.rectangle((CW - 60, 0, CW, BU_SILL), fill=(120, 106, 88, 255))   # frame sides
+            d.rectangle((0, 0, CW, 110), fill=(120, 106, 88, 255))
+            d.rectangle((60, 110, CW - 60, 210), fill=(44, 50, 70, 255)); d.rectangle((60, 200, CW - 60, 214), fill=(120, 106, 88, 255))   # raised sash
+        shapes(o, sill, blur=0.8)
+        if P.get("wet", 0.0) > 0: add_layer(o, lambda d: d.ellipse((bx - 220, 1010, bx + 260, 1048), fill=(110, 140, 170)), 0.25 * P["wet"], blur=10)
+        # my arms (sweater sleeves) for the throw
+        if th > 0.001:
+            e = eio_(th); dip = -0.25 * math.sin(math.pi * min(1, th / 0.25)) if th < 0.25 else 0.0
+            lift = max(0, e + dip); tilt = -1.9 * eio_(max(0, (th - 0.35) / 0.45))
+            cx_, by_ = bx, BU_BKT[1] - 190 * lift + 40 * (1 - lift)
+            s_ = 0.95 - 0.15 * lift
+            emp = th > 0.6
+            def throw(d):
+                _bu_bucket(d, cx_, by_, s_, tilt, 0.0 if emp else 1.0)
+                ca, sa_ = math.cos(tilt), math.sin(tilt)
+                for side in (-1, 1):   # r1b: thick tapered sleeves from the frame bottom to hands gripping the pail's SIDES (mid-height)
+                    lx, ly = side * 122 * s_, -120 * s_
+                    hx, hy = cx_ + lx * ca - ly * sa_, by_ + lx * sa_ + ly * ca
+                    sx = 450 + side * 260
+                    _taper_limb(d, [(sx, CH + 40), (sx + side * 40, (CH + hy) / 2 + 60), (hx + side * 30, hy + 10)], 190, 110, (150, 40, 46, 255), (112, 28, 34, 255), side=side, n=28, bump=0)
+                    d.rounded_rectangle((hx - 14 - (60 if side > 0 else 0) * 0 + side * 6 - 30, hy - 50, hx + side * 6 + 30, hy + 50), radius=26, fill=(176, 130, 100, 255))   # hand
+                    for k in range(3): d.line((hx - side * 22, hy - 30 + k * 22, hx - side * 44, hy - 26 + k * 22), fill=(150, 108, 84, 255), width=12)   # fingers wrapping the rim side
+            shapes(o, throw, blur=1.0)
+            if 0.45 < th < 0.98:                                                                                    # the water sheet arcing out into the dark, no splash
+                u = (th - 0.45) / 0.53
+                def water(d):
+                    for i in range(26):
+                        q = i / 25 * u; x = cx_ + 40 + 380 * q; y = by_ - 260 * s_ - 260 * q + 900 * q * q
+                        r = 30 + 50 * q; d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(170, 200, 230))
+                add_layer(o, water, 0.55 * (1 - u * 0.5), blur=5)
+                add_layer(o, lambda d: d.ellipse((cx_ + 60, by_ - 330 * s_, cx_ + 260, by_ - 230 * s_), fill=(255, 190, 130)), 0.20 * (1 - u), blur=10)   # lamp glint on the sheet
+        elif P.get("bucket", 1.0) > 0.5 and not rising:
+            sl_ = 0.0
+            if g >= 0.99 or slide >= 1.0: sl_ = 0.8 * math.exp(-tl * 2.2) * math.sin(tl * 9)                    # slosh settles after it lands
+            hand = g >= 0.7
+            def bk(d):
+                _bu_bucket(d, bx, BU_BKT[1], 1.0, 0.0, 0.0 if P.get("empty", 0) else 1.0, sl_)
+                if hand: _bu_grey_arm(d, bx + 70, BU_BKT[1] - 236, ln, col, sh)
+            shapes(o, bk, alpha=1.0, blur=1.0)
+            if not P.get("empty", 0):                                                                              # lamp light on the water + rim (the motivated source, behind-right)
+                add_layer(o, lambda d: d.arc((bx - 130, BU_BKT[1] - 262, bx + 130, BU_BKT[1] - 212), 290, 70, fill=(255, 180, 110), width=6), 0.6 * lamp, blur=2)
+                add_layer(o, lambda d: d.ellipse((bx - 30, BU_BKT[1] - 250, bx + 70, BU_BKT[1] - 232), fill=(255, 200, 150)), 0.25 * lamp, blur=6)
+            if hand:                                                                                               # drips off the grey fingers onto the sill
+                for k in range(3):
+                    ph = (tl * 0.9 + k * 0.37) % 1.0
+                    glow(o, bx + 40 + k * 22, BU_BKT[1] - 180 + 220 * ph * ph, 3, (170, 200, 230), 0.9 * (1 - ph))
+        add_layer(o, lambda d: d.polygon([(CW, 1000), (CW, CH), (300, CH), (520, 1000)], fill=(255, 170, 90)), 0.10 * lamp, blur=40)   # lamp spill from behind-right
+        add_layer(o, lambda d: d.rectangle((0, BU_SILL, CW, 1052)), 0.0)
+    o += C["tex"]
+    if warm > 0.01:
+        glow(o, 450, 1000, 700, (255, 180, 90), 0.07 * warm, sy=0.8); o[..., 0] *= 1 + 0.06 * warm
+    o *= C["v"]
+    if view == "bucket":
+        cx, cy, z = (BU_BKT[0] + 60, BU_BKT[1] - 180, 1.7)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.6 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["bucketsill"] = sc_bucketsill

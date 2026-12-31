@@ -3894,3 +3894,32 @@ POTBANG = dict(
              p=dict(grey=1.0, gbang=1.0, long=[0.6, 1.0]), hold=0.4),
     ])
 STORIES.append(POTBANG)   # added 2026-12-31 15:29 (porchpots scene + potbang sfx + story); stills r1; render after Suitcase posts (17:29)
+
+# ------------------------------------------------------------------ Bucket Part 1 (2026-12-31 18:29 run): NYE bucket-of-water Part 1.
+# Seasonal premise: throwing a bucket of water out the window at midnight to throw out last year's bad luck (Cuban / Puerto Rican NYE
+# custom; trends.md 12-31 16:40; real traditions get shared: Grapes 16 shares). Winning shape: private family ritual (Abuela and I
+# throw it together from her second-floor window) + trusted adult visible but ASLEEP (her armchair) + the impossibility in frame 1
+# (the pail back on the sill, full, a long grey arm up over the outer sill edge, a grey crown with eyeshine peeking). New scene
+# `bucketsill` + sfx bucket_throw (pour, NO splash) / bucket_set. Hook 84.4 dont-away (alts 78.8 / 75.1 only / 42.0 statement).
+BUCKET = dict(
+    slug="116-bucket", part=1, style="noir", title="Bucket", series="BUCKET, PART 1", amb="nyeyard", amb_map=True, end=3.0,
+    choice=(("THROW IT", "throwit"), ("WAKE ABUELA", "wakeabuela")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment throw it, or wake Abuela. Follow for Part 2.",
+    shots=[
+        dict(scene="bucketsill", hook="Don't throw the water. Abuela's asleep, but it came back full.", card="THE BUCKET CAME BACK FULL", card_y=250,
+             cam=[1.35, 1.45, 0.48, 0.57], sfx=["bucket_set"], p=dict(grey=1.0)),
+        dict(scene="bucketsill", text="Every New Year's, we throw water out her window.", cam=[1.05, 1.15, 0.5, 0.58],
+             p=dict(warm=1.0)),
+        dict(scene="bucketsill", text="Out goes the bad luck.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["bucket_throw"], p=dict(warm=1.0, throw=[0.0, 1.0])),
+        dict(scene="bucketsill", text="Tonight she fell asleep.", cam=[1.0, 1.12, 0.5, 0.55], p=dict(view="room")),
+        dict(scene="bucketsill", text="At midnight, I threw it alone.", cam=[1.1, 1.2, 0.5, 0.55], sfx=["bucket_throw"], p=dict(throw=[0.0, 1.0])),
+        dict(scene="bucketsill", text="No splash.", cam=[1.25, 1.4, 0.55, 0.45], p=dict(throw=1.0)),
+        dict(scene="bucketsill", text="Then it came back up... full.", cam=[1.0, 1.15, 0.5, 0.58], flash=True, sfx=["sting"],
+             p=dict(grey=[0.0, 1.0])),
+        dict(scene="bucketsill", text="Long grey fingers on the rim.", cam=[1.3, 1.45, 0.5, 0.5], fx=["shake"], sfx=["bucket_set"],
+             p=dict(view="bucket", grey=1.0, long=[0.0, 0.6])),
+        dict(scene="bucketsill", text="She hasn't moved.", cam=[1.1, 1.2, 0.5, 0.5], p=dict(view="room", grey=1.0)),
+        dict(scene="bucketsill", text="Throw it again... or wake Abuela?", cam=[1.35, 1.45, 0.48, 0.57], fx=["red"],
+             p=dict(grey=1.0, long=[0.6, 1.0]), hold=0.4),
+    ])
+STORIES.append(BUCKET)   # added 2026-12-31 18:29 (bucketsill scene + bucket sfx + story); stills r1
