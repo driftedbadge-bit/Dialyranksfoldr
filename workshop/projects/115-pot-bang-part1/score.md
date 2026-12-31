@@ -40,4 +40,6 @@ check the bang levels vs voice in sound.report (bang hits should be HOT only on 
 Caption captions/115-pot-bang-part1.txt: detect 90.0 PASS / caption.py READY.
 First comment: "It's 12:01 and the street just went quiet, but the ladle is still up, waiting for my turn. Grandpa just snored and rolled over toward the window. My spoon hand won't stop shaking. Bang back or go inside? Drop one word. Part 2 goes with whatever wins." (detect 88.8 PASS)
 YouTube title: "Don't bang back. Grandpa's asleep, but his pot is banging #shorts" (65 chars)
+Stills r2 (16:29 run): spoon was off-frame in r1/r1b (sign error) -> now raised at rest, bowl lands on the rim on each hit (checked at
+STILL_TL 1.0 and 0.15); both mittens are the new knit `_mitten` (thumb + cuff). Still open for render: bang levels vs voice in sound.report.
 directed: yes (prep)

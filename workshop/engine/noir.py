@@ -19695,6 +19695,24 @@ def _pp_window(img, P, t, lamp):
     # the light slab thrown out of the window across the porch boards (the one motivated source)
     add_layer(img, lambda d: d.polygon([(620, 1000), (640, 960), (120, 1180), (40, 1500), (520, 1600), (CW, 1600)], fill=(255, 170, 90)), 0.20 * lamp, blur=30)
 
+def _mitten(d, cx, cy, w, h, ang, col, cuff=(220, 220, 228, 255)):
+    """r2 knit mitten (2026-12-31 16:29 run): rounded body + separate thumb + ribbed cuff + seam, rotated by ang (rad, 0 = fingers up).
+    Replaces flat rounded-rectangle blobs that read as 'crude blobs' at phone size."""
+    ca, sa_ = math.cos(ang), math.sin(ang)
+    def R(x, y): return (cx + x * ca - y * sa_, cy + x * sa_ + y * ca)
+    dk = tuple(max(0, int(c * 0.72)) for c in col[:3]) + (255,)
+    lt = tuple(min(255, int(c * 1.25)) for c in col[:3]) + (255,)
+    body = [R(w * 0.5 * math.cos(a), -h * 0.12 - h * 0.42 * math.sin(a)) for a in np.linspace(0, math.pi, 16)] + [R(-w * 0.5, h * 0.25), R(w * 0.5, h * 0.25)]
+    d.polygon(body[:16] + [R(-w * 0.48, h * 0.28), R(w * 0.48, h * 0.28)][::-1][::-1], fill=col)
+    d.polygon([R(-w * 0.5, -h * 0.12), R(-w * 0.5, h * 0.28), R(w * 0.5, h * 0.28), R(w * 0.5, -h * 0.12)], fill=col)
+    th = [R(-w * 0.5 - w * 0.28 * math.cos(a) * 0.9, h * 0.05 - h * 0.26 * math.sin(a)) for a in np.linspace(-0.3, math.pi * 0.85, 10)]
+    d.polygon(th + [R(-w * 0.42, h * 0.18)], fill=dk)
+    d.line([R(0, -h * 0.5), R(0, h * 0.2)], fill=dk, width=max(2, int(w * 0.04)))
+    d.line([R(-w * 0.3, -h * 0.3), R(w * 0.3, -h * 0.3)], fill=lt, width=max(2, int(w * 0.03)))
+    d.polygon([R(-w * 0.52, h * 0.26), R(w * 0.52, h * 0.26), R(w * 0.5, h * 0.5), R(-w * 0.5, h * 0.5)], fill=cuff)
+    for k in range(7):
+        x = -w * 0.45 + k * w * 0.15; d.line([R(x, h * 0.28), R(x, h * 0.48)], fill=(170, 170, 180, 255), width=max(2, int(w * 0.03)))
+
 def _pp_pan(img, P, t, lamp):
     """My small saucepan (left mitten on its handle) + the wooden spoon in my right mitten, striking on the beat clock."""
     tl = P.get("_tl", t); bg = P.get("bang", 0.0)
@@ -19702,23 +19720,27 @@ def _pp_pan(img, P, t, lamp):
     jy = 6 * max(0, h)                                                                                            # pan jolts down on a hit
     cx, cy = 430, 1360 + jy
     sa = -0.9 + 0.9 * max(0, min(1, 1 - h)) if bg else -0.2                                                      # spoon angle: up when winding, down on hit
-    sa = -0.2 - 0.9 * (1 - max(0, h)) * bg + (0.25 if h < 0 else 0)
+    sa = -0.2 - 1.15 * (1 - max(0, h)) * bg + (0.32 if h < 0 else 0)                                            # r2: bigger swing so it reads in the wide
     def pan(d):
         d.polygon([(cx - 210, cy + 30), (cx + 210, cy + 30), (cx + 180, cy + 220), (cx - 180, cy + 220)], fill=(58, 60, 66, 255))   # pan body
         d.ellipse((cx - 214, cy - 40, cx + 214, cy + 70), fill=(92, 94, 102, 255))                                 # rim
         d.ellipse((cx - 196, cy - 28, cx + 196, cy + 58), fill=(24, 24, 28, 255))                                  # inside, dark
         d.line((cx - 214, cy + 20, cx - 360, cy + 140), fill=(30, 30, 32, 255), width=30)                          # handle to the left
-        d.rounded_rectangle((-30, cy + 70, 150, cy + 260), radius=60, fill=(40, 84, 140, 255))                     # my blue mitten
-        d.line((10, cy + 140, 130, cy + 110), fill=(64, 110, 170, 255), width=6)
+        _mitten(d, 70, cy + 170, 190, 230, -1.05, (40, 84, 140, 255))                                              # my blue mitten (r2) gripping the handle
     shapes(img, pan, blur=1.0)
     add_layer(img, lambda d: d.arc((cx - 214, cy - 40, cx + 214, cy + 70), 300, 60, fill=(255, 180, 110), width=5), 0.7 * lamp, blur=2)   # window light on the rim
     # spoon from my right mitten (bottom right) swinging about the wrist
-    wx, wy = 790, 1530
-    L = 430; ex, ey = wx + L * math.cos(math.pi + 0.55 + sa), wy + L * math.sin(math.pi + 0.55 + sa)
+    # r2 fix: r1/r1b pointed the spoon DOWN out of frame between beats (sign error: sa < 0 rotated it below the wrist), so the spoon
+    # never showed. Now: raised up-left at rest/wind-up, snaps down so the bowl lands on the rim (550, cy) on each hit.
+    wx, wy = 790, 1500
+    rz = (1 - max(0, h)) * bg + (0.3 if h < 0 else 0) if bg else 0.4
+    ang = math.pi + 0.62 + 0.7 * rz
+    L = 300; ex, ey = wx + L * math.cos(ang), wy + L * math.sin(ang)
+    sa = -0.6 - 0.6 * rz
     def spoon(d):
         d.line((wx, wy, ex, ey), fill=(150, 108, 64, 255), width=16)
         d.ellipse((ex - 34, ey - 22, ex + 34, ey + 22), fill=(166, 120, 72, 255))
-        d.rounded_rectangle((wx - 80, wy - 60, wx + 110, wy + 90), radius=56, fill=(40, 84, 140, 255))
+        _mitten(d, wx + 30, wy + 40, 190, 230, sa, (40, 84, 140, 255))                                             # right mitten (r2) turns with the swing
     shapes(img, spoon, blur=1.0)
     if h > 0.3:
         glow(img, cx + 120, cy - 4, 50, (255, 230, 190), 0.25 * h)                                                 # ping highlight on the rim

@@ -1857,3 +1857,11 @@ bone-white after the grade, stay near 98.
 Rhythm-ritual scenes: put the beat on ONE module constant (PP_BEAT, PP_CYC) and use the same offsets in the sfx loop, so every hit in
 picture and sound lands together (sfx start = shot start + 0.02 s; picture uses the shot-local _tl). Kenney metalClick files hold
 several clicks: trim strikers to ~60 ms and filter twice, or the spectrogram shows 8-10 kHz spikes between hits.
+
+## porchpots r2: the spoon was never on screen + knit mittens (2026-12-31 16:29 run)
+Pot Bang stills r1/r1b had no visible spoon: `_pp_pan` rotated it by a NEGATIVE angle, which pointed it below the wrist and out of
+frame between beats, so "I banged alone" showed a pan and two blobs. Fixed: the spoon rests raised up-left, winds up, and snaps down so
+its bowl lands on the rim on every hit (checked at STILL_TL=1.0 rest and 0.15 hit). New shared helper `_mitten(d, cx, cy, w, h, ang,
+col)` (body + thumb + seam + ribbed cuff, rotatable) replaces rounded-rectangle mitten blobs; use it in new scenes. Rule: when a
+shot's line names an action ("I banged", "I threw"), check the still at TWO clock phases (STILL_TL rest + hit) and confirm the object
+doing the action is actually in frame.
