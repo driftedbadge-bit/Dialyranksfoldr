@@ -51,18 +51,23 @@ def _framed(img, sh, u):
         if kb[3] - kb[1] <= hh: y0 = max(min(max(min(y0, kb[1]), kb[3] - hh), noir.CH - hh), 0)
     M = np.float32([[W / ww, 0, -x0 * W / ww], [0, H / hh, -y0 * H / hh]])
     return cv2.warpAffine(img.astype(np.float32), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-ims = []
-for i, sh in enumerate(S["shots"]):
-    P = {k: (v[0] + (v[1] - v[0]) * u if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) else v)
-         for k, v in sh.get("p", {}).items()}
-    P["_tl"] = float(os.environ.get("STILL_TL", "1.0"))   # STILL_TL=0.82 previews cyclic beats (lighter flick, strobes) mid-cycle
-    img = noir.render(sh["scene"], P, 1.0 + i * 0.37)
-    if os.environ.get("RAW") != "1": img = _framed(img, sh, u)
-    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); p = os.path.join(out, "still-%02d.jpg" % i)
-    im.save(p, quality=80); ims.append(im.resize((225, 400)))
-sheet = Image.new("RGB", (225 * 7, 400 * ((len(ims) + 6) // 7)))
-for i, im in enumerate(ims): sheet.paste(im, ((i % 7) * 225, (i // 7) * 400))
-sheet.save(os.path.join(out, "stills-sheet.jpg"), quality=80); print("stills", len(ims))
+# 2026-12-31 17:29: STILL_TL may be a comma list (e.g. STILL_TL=1.0,0.3) so one call checks an action at rest AND mid-hit
+# (README rule after the Pot Bang spoon was invisible in r1). The first phase writes still-NN.jpg + stills-sheet.jpg as before;
+# each extra phase writes still-NN-tl<phase>.jpg + stills-sheet-tl<phase>.jpg.
+_tls = [float(x) for x in os.environ.get("STILL_TL", "1.0").split(",") if x.strip()] or [1.0]
+for _ti, _tl in enumerate(_tls):
+    ims = []; _sfx = "" if _ti == 0 else "-tl%g" % _tl
+    for i, sh in enumerate(S["shots"]):
+        P = {k: (v[0] + (v[1] - v[0]) * u if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) else v)
+             for k, v in sh.get("p", {}).items()}
+        P["_tl"] = _tl   # STILL_TL=0.82 previews cyclic beats (lighter flick, strobes) mid-cycle
+        img = noir.render(sh["scene"], P, 1.0 + i * 0.37)
+        if os.environ.get("RAW") != "1": img = _framed(img, sh, u)
+        im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); p = os.path.join(out, "still-%02d%s.jpg" % (i, _sfx))
+        im.save(p, quality=80); ims.append(im.resize((225, 400)))
+    sheet = Image.new("RGB", (225 * 7, 400 * ((len(ims) + 6) // 7)))
+    for i, im in enumerate(ims): sheet.paste(im, ((i % 7) * 225, (i // 7) * 400))
+    sheet.save(os.path.join(out, "stills-sheet%s.jpg" % _sfx), quality=80); print("stills", len(ims), "at _tl", _tl)
 # Frame-1 check at the stills stage (2026-12-11): exact hook frame with card, card cover / subject / loop numbers.
 try:
     import hookframe, cv2 as _cv
