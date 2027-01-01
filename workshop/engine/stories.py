@@ -3954,3 +3954,29 @@ FIRSTSUN = dict(
              p=dict(sun=1.0, grey=1.0, aim=1.0, long=0.7, gwave=1.0), hold=0.4),
     ])
 STORIES.append(FIRSTSUN)   # added 2026-12-31 21:29 (sunrise scene + story); stills r1; render once a backlog slot frees (after Bucket posts 23:29)
+
+# ------------------------------------------------------------------ Popcorn Part 1 (2027-01-01 02:29 run): New Year's Day first movie.
+# Fresh Part 1 in the top-3 shape (grey thing DOES the trusted person's ritual beside you while he is visibly elsewhere): Dad's two
+# popcorn shakes + "your turn", done by a grey hand over my shoulder from BEHIND the back row while Dad stands in the lit lobby doorway
+# by the screen, both hands full. Twist: the back row has nothing behind it but the wall. New location (movie theater) + new scene
+# `cinema` (one source = the screen; projector beam + dust over our head) + new sfx `popcorn_shake2` + new ambience `cinema`.
+# Hook 88.0 dont-other (alts 85.6 only-knows / 50.8 question); hookvariety OK.
+POPCORN = dict(
+    slug="118-popcorn", part=1, style="noir", title="Popcorn", series="POPCORN, PART 1", amb="cinema", amb_map=True, end=3.0,
+    choice=(("TAKE A HANDFUL", "takeahandful"), ("TURN AROUND", "turnaround")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment take a handful, or turn around. Follow for Part 2.",
+    shots=[
+        dict(scene="cinema", hook="Don't take a handful. Dad's by the door, but your popcorn shook twice.", card="DAD'S STILL BY THE DOOR", card_y=250,
+             cam=[1.3, 1.4, 0.5, 0.52], sfx=["whoosh"], p=dict(grey=1.0, dad=1.0)),
+        dict(scene="cinema", text="New Year's movie. Dad shakes the popcorn twice... your turn.", cam=[1.05, 1.2, 0.6, 0.66], sfx=["popcorn_shake2"],
+             p=dict(dadoffer=1.0, shk=1, scr=[0.7, 1.0])),
+        dict(scene="cinema", text="I saved the back row. He's by the door, hands full.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="door", dad=1.0)),
+        dict(scene="cinema", text="Then... shake, shake. Behind my ear.", cam=[1.15, 1.3, 0.55, 0.6], flash=True, sfx=["sting", "popcorn_shake2"],
+             p=dict(grey=1.0, shk=1, dad=1.0)),
+        dict(scene="cinema", text="Your turn... in Dad's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"], p=dict(view="hand", grey=1.0)),
+        dict(scene="cinema", text="There's nothing behind me. Just the wall.", cam=[1.05, 1.2, 0.55, 0.5], sfx=["cloth"],
+             p=dict(view="back", eyes=[0.0, 1.0])),
+        dict(scene="cinema", text="Take a handful... or turn around?", cam=[1.3, 1.4, 0.5, 0.52], fx=["red"],
+             p=dict(grey=1.0, dad=1.0), hold=0.4),
+    ])
+STORIES.append(POPCORN)   # added 2027-01-01 02:29 (cinema scene + popcorn_shake2 sfx + cinema amb + story); stills r1

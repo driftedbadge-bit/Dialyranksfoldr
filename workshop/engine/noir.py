@@ -20266,3 +20266,295 @@ def sc_sunrise(P, t):
     return o
 
 SCENES["sunrise"] = sc_sunrise
+
+
+# ------------------------------------------------------------------ cinema (2027-01-01 02:29 run, Reel 118 "Popcorn")
+# POV from the BACK ROW of a nearly empty movie theater on New Year's Day. ONE motivated source: the big screen, far ahead (cool
+# blue-white, flickering with the trailer's cuts); its light rims the tops of every seat row and the side curtains, and the
+# projector beam crosses over our head from the booth behind us with dust drifting in it. Far left, beside the screen, the lit
+# lobby doorway: Dad stands in it, silhouetted, a popcorn bucket in one hand and two drinks in the other (the proof: both hands
+# full), turning his head looking for me. Aisle step lights run down the left. Foreground: the row in front, my knees, the
+# armrest cup holder, Dad's jacket on the saved seat to my right. Params: dad (0..1 Dad in the doorway), dadoffer (0..1 the ritual:
+# Dad's plaid sleeve + hand holding our bucket out from the seat on my right), grey (0..1 a red-striped bucket lowered over my right
+# shoulder by long grey fingers from above/behind: anticipation, overshoot, settle), shk (1 = the bucket shakes twice at shot-local
+# CN_SHAKE, sound popcorn_shake2 uses the same clock), scr (screen level), view wide|door|hand|back (back = turned round: the rear
+# wall, the booth window blazing at us, nothing but wall behind the back row; eyes 0..1 = eyeshine beside the window, the grey arm
+# coming out of the wall's dark).
+CN_SHAKE = (0.30, 0.62)
+CN_SCR = (250, 330, 840, 700)        # screen rect
+CN_DOOR = (150, 540, 222, 706)       # lobby doorway (left of the screen)
+CN_BUCKET = (640, 1010)              # bucket centre when lowered (right of my head, close to the lens)
+_CN = {}
+
+def _cn_shake(tl):
+    """Vertical jolt of a shaken bucket at the CN_SHAKE moments: quick down (anticipation), up past rest, settle."""
+    off = 0.0
+    for t0 in CN_SHAKE:
+        u = (tl - t0) / 0.22
+        if 0 <= u <= 1: off += -26 * math.sin(u * math.pi * 2) * (1 - u) ** 1.5
+    return off
+
+def _cn_static():
+    if "s" in _CN: return _CN
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(118)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.32 - (((xx - 460) / 700) ** 2 + ((yy - 760) / 980) ** 2), 0.28, 1)[..., None]
+    img = canvas((14, 12, 20), (7, 7, 11))
+    x0, y0, x1, y1 = CN_SCR
+    def walls(d):
+        d.polygon([(0, 180), (x0 - 20, 300), (x0 - 20, 760), (0, 900)], fill=(26, 14, 20, 255))            # left wall (curtain)
+        d.polygon([(CW, 180), (x1 + 20, 300), (x1 + 20, 760), (CW, 900)], fill=(26, 14, 20, 255))          # right wall
+        for k in range(14):                                                                                  # curtain folds
+            u = k / 13
+            xa = u * (x0 - 20); d.line((xa, 180 + u * 120, xa, 900 - u * 140), fill=(16, 8, 12, 255), width=5)
+            xb = CW - u * (CW - x1 - 20); d.line((xb, 180 + u * 120, xb, 900 - u * 140), fill=(16, 8, 12, 255), width=5)
+        d.rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), fill=(4, 4, 6, 255))                              # screen masking
+    shapes(img, walls, blur=1.4)
+    # the lobby doorway (warm) + its spill on the floor
+    dx0, dy0, dx1, dy1 = CN_DOOR
+    shapes(img, lambda d: d.rectangle((dx0, dy0, dx1, dy1), fill=(236, 170, 96, 255)), blur=1.0)
+    glow(img, (dx0 + dx1) / 2, dy1, 60, (255, 170, 90), 0.35, sy=0.35)
+    shapes(img, lambda d: d.polygon([(dx0, dy1), (dx1, dy1), (dx1 + 60, dy1 + 40), (dx0 - 20, dy1 + 40)], fill=(120, 80, 50, 255)), alpha=0.5, blur=6)
+    glow(img, dx0 + 30, dy0 - 14, 8, (255, 60, 50), 1.2); glow(img, dx0 + 30, dy0 - 14, 22, (255, 60, 50), 0.25)   # EXIT sign glow
+    # seat rows: far (small, top) -> near (big, bottom). Each row = rounded seat tops right of the aisle, rim-lit by the screen.
+    rows = []
+    for i in range(9):
+        u = i / 8.0
+        y = 735 + 560 * u ** 1.35; h = 26 + 120 * u ** 1.4; w = 46 + 150 * u ** 1.3
+        ax = 235 - 175 * u                                                                                 # aisle edge moves left as rows come closer
+        rows.append((y, h, w, ax))
+    _CN["rows"] = rows
+    for (y, h, w, ax) in rows:
+        def row(d, y=y, h=h, w=w, ax=ax):
+            x = ax
+            while x < CW + w:
+                d.rounded_rectangle((x + 3, y - h, x + w - 3, y + h * 0.9), radius=int(w * 0.32), fill=(12, 11, 16, 255))
+                x += w
+            d.rectangle((ax, y, CW, y + h * 1.2), fill=(9, 8, 12, 255))
+        shapes(img, row, blur=1.0)
+        def rim(d, y=y, h=h, w=w, ax=ax):
+            x = ax
+            while x < CW + w:
+                d.arc((x + 5, y - h, x + w - 5, y - h + w * 0.6), 200, 340, fill=(150, 175, 230), width=max(2, int(h * 0.05)))
+                x += w
+        add_layer(img, rim, 0.55 - 0.25 * (h / 146), blur=1.2)
+    # aisle step lights
+    for k in range(10):
+        u = k / 9; x = 205 - 150 * u ** 1.2; y = 712 + 640 * u ** 1.35
+        glow(img, x, y, 2 + 5 * u, (255, 180, 90), 1.2)
+        glow(img, x + 8 + 20 * u, y + 2, 10 + 24 * u, (255, 160, 80), 0.10, sy=0.3)
+    # two far heads (a couple, rows 2-3) so the room is not dead empty
+    for (hx, hy, r) in ((520, 790, 15), (548, 792, 14)):
+        shapes(img, lambda d, hx=hx, hy=hy, r=r: (d.ellipse((hx - r, hy - r * 1.2, hx + r, hy + r), fill=(6, 6, 9, 255)), d.rectangle((hx - r * 1.5, hy + r * 0.6, hx + r * 1.5, hy + r * 2.2), fill=(6, 6, 9, 255))), blur=0.8)
+        add_layer(img, lambda d, hx=hx, hy=hy, r=r: d.arc((hx - r, hy - r * 1.2, hx + r, hy + r), 200, 340, fill=(160, 180, 230), width=2), 0.5, blur=1)
+    _CN.update(s=img, tex=tex[..., None], v=vig)
+    return _CN
+
+def _cn_screen(o, tl, scr):
+    """The trailer on the screen: a wide horizon image that changes every ~2.4 s (cut), with a slow drift; flickers a little."""
+    x0, y0, x1, y1 = CN_SCR; cut = int(tl // 2.4) % 4; ph = (tl % 2.4) / 2.4
+    pal = [((40, 60, 110), (170, 200, 240)), ((20, 30, 50), (120, 150, 210)), ((60, 70, 100), (210, 220, 240)), ((30, 40, 70), (150, 170, 220))][cut]
+    fl = scr * (0.92 + 0.08 * math.sin(tl * 23) * math.sin(tl * 7.3))
+    def sc(d):
+        a, b = pal
+        for k in range(12):
+            u = k / 11; c = tuple(int(a[j] + (b[j] - a[j]) * u) for j in range(3))
+            d.rectangle((x0, y0 + (y1 - y0) * u * 0.9, x1, y0 + (y1 - y0) * (u * 0.9 + 0.1)), fill=c + (255,))
+        hx = x0 + (x1 - x0) * (0.25 + 0.5 * ph)
+        if cut in (0, 2): d.polygon([(x0, y1 - 80), (hx - 120, y1 - 130), (hx, y1 - 170), (hx + 160, y1 - 120), (x1, y1 - 90), (x1, y1), (x0, y1)], fill=(18, 20, 34, 255))
+        else: d.ellipse((hx - 60, y0 + 90, hx + 60, y0 + 210), fill=(230, 235, 250, 255))
+    lay = np.zeros_like(o); shapes(lay, sc, blur=1.5)
+    o[y0:y1, x0:x1] = lay[y0:y1, x0:x1] * fl
+    glow(o, (x0 + x1) / 2, (y0 + y1) / 2, 330, (140, 165, 230), 0.16 * fl, sy=0.6)                      # screen light on the room
+    glow(o, (x0 + x1) / 2, y1 + 90, 380, (120, 145, 210), 0.05 * fl, sy=0.5)
+    return fl
+
+def _cn_beam(o, t, fl):
+    x0, y0, x1, y1 = CN_SCR
+    add_layer(o, lambda d: d.polygon([(430, -60), (470, -60), (x1, y1), (x0, y0)], fill=(150, 170, 220)), 0.045 * fl, blur=18)
+    rng = np.random.default_rng(31)
+    for k in range(34):                                                                                    # dust drifting in the beam
+        u = rng.uniform(0.05, 0.95); v = rng.uniform(0, 1)
+        y = -60 + (y0 + 60) * u + 18 * math.sin(t * 0.4 + k); x = 450 + (rng.uniform(x0, x1) - 450) * u + 14 * math.sin(t * 0.3 + k * 1.7)
+        glow(o, x, y, 1.6, (220, 230, 255), 0.5 * fl * (0.5 + 0.5 * math.sin(t * 1.3 + k)))
+
+def _cn_dad(o, P, tl):
+    k = P.get("dad", 0.0)
+    if k <= 0.01: return
+    dx0, dy0, dx1, dy1 = CN_DOOR; x = (dx0 + dx1) / 2 + 2 * math.sin(tl * 0.9); fy = dy1
+    look = math.sin(tl * 1.3) * 0.9                                                                         # head turning, looking for me
+    def dad(d):
+        d.ellipse((x - 12 + look * 4, fy - 150, x + 12 + look * 4, fy - 124), fill=(8, 7, 10, 255))         # head
+        d.polygon([(x - 20, fy - 122), (x + 20, fy - 122), (x + 24, fy - 62), (x - 24, fy - 62)], fill=(8, 7, 10, 255))   # coat
+        d.line((x - 9, fy - 64, x - 11, fy), fill=(8, 7, 10, 255), width=9); d.line((x + 9, fy - 64, x + 11, fy), fill=(8, 7, 10, 255), width=9)
+        d.line((x - 20, fy - 116, x - 30, fy - 84), fill=(8, 7, 10, 255), width=7)                          # left arm -> bucket
+        d.line((x + 20, fy - 116, x + 30, fy - 84), fill=(8, 7, 10, 255), width=7)                          # right arm -> drinks
+        d.polygon([(x - 44, fy - 104), (x - 18, fy - 104), (x - 22, fy - 74), (x - 40, fy - 74)], fill=(150, 30, 34, 255))   # popcorn bucket
+        for j in range(3): d.line((x - 40 + j * 8, fy - 104, x - 38 + j * 7, fy - 74), fill=(230, 220, 210, 255), width=2)
+        d.ellipse((x - 46, fy - 114, x - 16, fy - 100), fill=(240, 220, 150, 255))                           # popcorn heap
+        for j in (0, 1): d.rectangle((x + 22 + j * 14, fy - 98, x + 33 + j * 14, fy - 76), fill=(30, 60, 140, 255))   # two drinks
+        for j in (0, 1): d.line((x + 27 + j * 14, fy - 98, x + 29 + j * 14, fy - 110), fill=(230, 230, 230, 255), width=2)
+    shapes(o, dad, alpha=min(1.0, k), blur=0.6)
+
+def _cn_bucket(d, cx, cy, s, hand_col, grey=True):
+    """Striped popcorn bucket (tapered) with a popcorn heap; long fingers over the rim if grey else a human hand."""
+    w0, w1, h = 118 * s, 84 * s, 190 * s
+    d.polygon([(cx - w0, cy - h / 2), (cx + w0, cy - h / 2), (cx + w1, cy + h / 2), (cx - w1, cy + h / 2)], fill=(150, 28, 32, 255))
+    for j in range(-3, 4):
+        u = j / 3.5
+        d.polygon([(cx + u * w0 - 11 * s, cy - h / 2), (cx + u * w0 + 11 * s, cy - h / 2), (cx + u * w1 + 8 * s, cy + h / 2), (cx + u * w1 - 8 * s, cy + h / 2)], fill=(214, 204, 196, 255))
+    d.ellipse((cx - w0 - 6 * s, cy - h / 2 - 26 * s, cx + w0 + 6 * s, cy - h / 2 + 22 * s), fill=(206, 176, 96, 255))   # heap base
+    r = np.random.default_rng(int(cx))
+    for _ in range(34):
+        kx = cx + r.uniform(-w0, w0); ky = cy - h / 2 - r.uniform(0, 44) * s * (1 - abs(kx - cx) / (w0 * 1.15))
+        rr = r.uniform(9, 15) * s; d.ellipse((kx - rr, ky - rr * 0.8, kx + rr, ky + rr * 0.8), fill=(228, 206, 140, 255))
+
+def _cn_finger(d, pts, w0, w1, col):
+    """A bony finger along a polyline: tapering width, a knuckle bulge at every joint, round tip."""
+    n = len(pts) - 1
+    for i in range(n):
+        wa = w0 + (w1 - w0) * i / n; wb = w0 + (w1 - w0) * (i + 1) / n
+        (xa, ya), (xb, yb) = pts[i], pts[i + 1]
+        L = math.hypot(xb - xa, yb - ya) or 1; px, py = -(yb - ya) / L, (xb - xa) / L
+        d.polygon([(xa + px * wa / 2, ya + py * wa / 2), (xb + px * wb / 2, yb + py * wb / 2), (xb - px * wb / 2, yb - py * wb / 2), (xa - px * wa / 2, ya - py * wa / 2)], fill=col)
+        r = (wa * 0.62) if i else wa * 0.55; d.ellipse((xa - r, ya - r, xa + r, ya + r), fill=col)
+    xt, yt = pts[-1]; r = w1 * 0.55; d.ellipse((xt - r, yt - r, xt + r, yt + r), fill=col)
+
+def _cn_greybucket(o, P, tl, fl):
+    # r2 (same run): r1 read as a rake on a pole floating mid-room. Now the bucket is BIG and close (right behind my right ear: s=1.35,
+    # partly off the right edge), the arm is a tapered limb with an elbow bend from the top-right corner, the hand is a palm cupping the
+    # back of the rim with 4 long jointed fingers curling OVER the front rim and down the stripes (knuckle bulges, nail glints) + a thumb
+    # down the right side. Rim light (screen) only on the left edges.
+    g = P.get("grey", 0.0)
+    if g <= 0.005: return None
+    if g < 1.0:
+        e = eio_(g); e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.07 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    else: e = 1.0
+    s = 1.35
+    cx = CN_BUCKET[0] + 30; cy = CN_BUCKET[1] + 90 - (1 - e) * 1200 + 4 * math.sin(tl * 1.7) + (_cn_shake(tl) if P.get("shk", 0) > 0.5 else 0)
+    w0, h = 118 * s, 190 * s; top = cy - h / 2
+    col = (46, 47, 56, 255); sh = (30, 31, 38, 255)
+    wx, wy = cx + 70, top - 70
+    fingers = []
+    for j, ox in enumerate((-120, -70, -22, 24)):
+        a = (cx + ox + 40, top - 40); b = (cx + ox - 4, top - 18 - 6 * (j == 1)); c = (cx + ox - 16, top + 40); dd = (cx + ox - 22, top + 95 + 14 * (j in (1, 2)))
+        fingers.append([(wx - 20 + j * 12, wy + 10), a, b, c, dd])
+    def arm(d):
+        _taper_limb(d, [(CW - 150, -170), (CW + 40, (wy - 60) * 0.42), (wx + 30, wy - 10)], 118, 50, col, sh, side=-1, n=36, bump=7)
+        _cn_bucket(d, cx, cy, s, col)
+        d.polygon([(wx - 70, wy + 30), (wx - 20, wy - 40), (wx + 60, wy - 36), (wx + 70, wy + 20), (wx + 10, wy + 60)], fill=col)   # palm behind the rim
+        for f in fingers: _cn_finger(d, f, 26, 15, col)
+        _cn_finger(d, [(wx + 50, wy + 10), (cx + w0 - 8, top + 10), (cx + w0 - 22, top + 80)], 26, 18, col)                            # thumb down the right side
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    def shade(d):                                                                                          # finger shadows on the bucket
+        for f in fingers: d.line([(x + 7, y + 5) for x, y in f[2:]], fill=(0, 0, 0), width=16)
+    shapes(o, lambda d: [d.line([(x + 8, y + 6) for x, y in f[2:]], fill=(10, 4, 6, 255), width=14) for f in fingers], alpha=0.35 * min(1.0, g * 3), blur=5)
+    shapes(o, lambda d: [_cn_finger(d, f[1:], 24, 14, col) for f in fingers], alpha=min(1.0, g * 3), blur=0.8)   # redraw fingers over their shadows
+    def rim(d):                                                                                            # screen light: cool rim on LEFT edges only
+        d.line([(cx - w0, top + 4), (cx - 84 * s, cy + h / 2)], fill=(150, 175, 235), width=3)
+        for f in fingers: d.line([(x - 9, y) for x, y in f[2:4]], fill=(150, 175, 235), width=2)
+    add_layer(o, rim, 0.55 * fl, blur=1.5)
+    for f in fingers: glow(o, f[-1][0] - 3, f[-1][1] + 2, 3.5, (220, 225, 240), 0.5 * fl * min(1.0, g * 3))   # nail glints
+    if P.get("shk", 0) > 0.5:                                                                              # kernels hopping on each shake
+        for t0 in CN_SHAKE:
+            u = (tl - t0) / 0.45
+            if 0 <= u <= 1:
+                r = np.random.default_rng(int(t0 * 100))
+                for k in range(8):
+                    vx = r.uniform(-90, 60); vy = r.uniform(90, 170)
+                    kx = cx + vx * u * 1.2; ky = top - 30 - vy * u + 340 * u * u
+                    shapes(o, lambda d, kx=kx, ky=ky: d.ellipse((kx - 12, ky - 9, kx + 12, ky + 9), fill=(228, 206, 140, 255)), blur=0.8)
+    return (cx, cy)
+
+def _cn_dadoffer(o, P, tl, fl):
+    k = P.get("dadoffer", 0.0)
+    if k <= 0.01: return
+    e = eio_(min(1.0, k)); cx = 700 + (1 - e) * 360; cy = 1170 + (_cn_shake(tl) if P.get("shk", 0) > 0.5 else 0)
+    def arm(d):
+        d.polygon([(CW + 40, cy + 120), (CW + 40, cy + 20), (cx + 90, cy - 10), (cx + 90, cy + 70)], fill=(120, 34, 30, 255))   # plaid sleeve
+        for j in range(5): d.line((cx + 100 + j * 40, cy - 10, cx + 100 + j * 40, cy + 110), fill=(60, 20, 18, 255), width=6)
+        d.line((cx + 90, cy + 30, CW + 40, cy + 60), fill=(60, 20, 18, 255), width=5)
+        _cn_bucket(d, cx, cy, 0.8, None, grey=False)
+        d.rounded_rectangle((cx + 46, cy - 40, cx + 118, cy + 50), radius=24, fill=(150, 110, 90, 255))     # Dad's hand on the bucket
+        for j in range(4): d.rounded_rectangle((cx + 30, cy - 34 + j * 20, cx + 70, cy - 18 + j * 20), radius=8, fill=(160, 118, 96, 255))   # fingers wrapped round
+        d.rounded_rectangle((cx + 60, cy - 56, cx + 84, cy - 20), radius=10, fill=(160, 118, 96, 255))    # thumb over the rim
+    shapes(o, arm, blur=1.0)
+    add_layer(o, lambda d: d.line([(cx - 94, cy - 76), (cx - 67, cy + 76)], fill=(150, 175, 235), width=3), 0.5 * fl, blur=1.5)
+
+def _cn_foreground(o, tl, fl, jacket=True):
+    def fg(d):
+        d.rounded_rectangle((-40, 1280, CW + 40, 1470), radius=60, fill=(10, 9, 13, 255))                  # the row in front (seat backs)
+        for x in (150, 450, 750): d.line((x, 1290, x, 1470), fill=(5, 5, 8, 255), width=6)
+        d.rounded_rectangle((-60, 1440, 170, 1620), radius=40, fill=(20, 18, 24, 255))                     # left armrest
+        d.rounded_rectangle((700, 1440, CW + 60, 1620), radius=40, fill=(20, 18, 24, 255))                 # right armrest + cup holder
+        d.ellipse((760, 1450, 850, 1490), fill=(6, 6, 8, 255))
+        d.rectangle((772, 1370, 838, 1470), fill=(30, 60, 140, 255)); d.line((812, 1370, 820, 1320), fill=(220, 220, 220, 255), width=4)   # my soda
+        d.rounded_rectangle((250, 1480, 420, 1660), radius=70, fill=(26, 34, 56, 255))                     # my knees (jeans)
+        d.rounded_rectangle((440, 1480, 610, 1660), radius=70, fill=(26, 34, 56, 255))
+        if jacket: d.polygon([(CW - 40, 1150), (CW + 20, 1130), (CW + 20, 1440), (CW - 110, 1440), (CW - 90, 1240)], fill=(110, 30, 28, 255))   # Dad's jacket on his seat
+    shapes(o, fg, blur=1.2)
+    def rim(d):
+        d.line([(40, 1286), (CW - 40, 1286)], fill=(150, 175, 235), width=4)
+        d.arc((250, 1480, 420, 1620), 200, 340, fill=(150, 175, 235), width=3); d.arc((440, 1480, 610, 1620), 200, 340, fill=(150, 175, 235), width=3)
+        d.line([(772, 1372), (838, 1372)], fill=(180, 200, 240), width=2)
+    add_layer(o, rim, 0.45 * fl, blur=1.5)
+
+def _cn_back(P, t, tl):
+    """Turned round in the back-row seat: the rear wall, the projection booth window blazing at us, nothing behind the seat but wall."""
+    o = canvas((10, 10, 14), (6, 6, 9)); wx, wy = 450, 560
+    def wall(d):
+        for i in range(6):
+            for j in range(9): d.rectangle((i * 160 - 30, 180 + j * 150, i * 160 + 120, 180 + j * 150 + 130), fill=(15, 14, 20, 255))   # acoustic panels
+        d.rectangle((wx - 80, wy - 45, wx + 80, wy + 45), fill=(3, 3, 5, 255))
+    shapes(o, wall, blur=1.5)
+    shapes(o, lambda d: d.rectangle((wx - 70, wy - 36, wx + 70, wy + 36), fill=(150, 160, 190, 255)), blur=1.5)
+    fl = 0.9 + 0.1 * math.sin(tl * 23) * math.sin(tl * 7.3)
+    glow(o, wx, wy, 26, (255, 255, 255), 2.0 * fl); glow(o, wx, wy, 120, (160, 180, 240), 0.5 * fl); glow(o, wx, wy, 420, (120, 140, 210), 0.12 * fl)
+    for k in range(6):                                                                                     # lens streak
+        glow(o, wx - 300 + k * 120, wy, 20, (170, 190, 255), 0.10 * fl, sy=0.15)
+    rng = np.random.default_rng(32)
+    for k in range(40):
+        x = rng.uniform(0, CW); y = rng.uniform(300, 1200)
+        if abs(x - wx) < 80 + 0.9 * abs(y - wy): glow(o, x + 10 * math.sin(t * 0.4 + k), y, 1.6, (220, 230, 255), 0.5 * fl * (0.5 + 0.5 * math.sin(t * 1.3 + k)))
+    shapes(o, lambda d: d.rounded_rectangle((-60, 1240, CW + 60, CH + 80), radius=120, fill=(12, 11, 16, 255)), blur=1.5)   # MY seat back (nothing behind it)
+    add_layer(o, lambda d: d.arc((-60, 1240, CW + 60, 1700), 190, 350, fill=(150, 170, 230), width=4), 0.35, blur=2)
+    ey = P.get("eyes", 0.0)
+    g = eio_(min(1.0, ey * 1.3))
+    if g > 0.01:                                                                                           # the grey arm out of the wall's dark, right of the window
+        col = (40, 42, 50, 255); sh = (28, 29, 36, 255)
+        hy_ = 1262 + 60 * (1 - g)
+        def barm(d):
+            d.ellipse((600, 520, 700, 640), fill=(24, 25, 31, 255))                                          # its head, flat to the wall
+            _taper_limb(d, [(660, 640), (760, 1000), (600, hy_ - 30)], 96, 46, col, sh, side=1, n=36, bump=7)
+            d.polygon([(560, hy_ - 60), (650, hy_ - 70), (670, hy_ - 10), (560, hy_)], fill=col)
+            for j in range(4): _cn_finger(d, [(570 + j * 24, hy_ - 20), (560 + j * 26, hy_ + 10), (556 + j * 27, hy_ + 60)], 22, 14, col)   # fingers over MY seat back
+        shapes(o, barm, alpha=g, blur=1.2)
+        add_layer(o, lambda d: d.arc((600, 560, 760, 1100), 250, 330, fill=(150, 175, 235), width=3), 0.5 * g, blur=1.5)
+        blink = 0.0 if (tl % 3.1) < 0.12 else 1.0
+        for dx in (-18, 18): glow(o, 650 + dx, 560, 5, (255, 245, 225), 2.2 * g * blink); glow(o, 650 + dx, 560, 16, (230, 220, 200), 0.25 * g * blink)
+    return o
+
+def sc_cinema(P, t):
+    C = _cn_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    if view == "back":
+        o = _cn_back(P, t, tl)
+    else:
+        o = C["s"].copy(); scr = P.get("scr", 1.0)
+        fl = _cn_screen(o, tl, scr)
+        _cn_dad(o, P, tl)
+        _cn_beam(o, t, fl)
+        _cn_foreground(o, tl, fl, jacket=P.get("dadoffer", 0.0) < 0.5)
+        _cn_dadoffer(o, P, tl, fl)
+        _cn_greybucket(o, P, tl, fl)
+    o += C["tex"]; o *= C["v"]
+    if view in ("door", "hand"):
+        cx, cy, z = ((CN_DOOR[0] + CN_DOOR[2]) / 2 + 40, CN_DOOR[3] - 90, 2.6) if view == "door" else (CN_BUCKET[0] - 60, CN_BUCKET[1] - 40, 1.7)
+        w, h = CW / z, CH / z
+        x0 = int(np.clip(cx - w / 2, 0, CW - w)); y0 = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0:y0 + int(h), x0:x0 + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["cinema"] = sc_cinema

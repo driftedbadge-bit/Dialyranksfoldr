@@ -683,6 +683,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 cr = _cc0("kenney_rpgaudio/creak*.ogg", rng)
                 if cr is not None: addo(_bq(_pitch(cr, -6)[:int(0.5 * SR)], "bandpass", [150, 1200]), 2.0 + k * 5.5 + rng.uniform(-0.7, 0.7), 0.03)
             o[:] = _bq(o, "lowpass", 2800)
+        elif kind == "cinema":  # (2027-01-01 02:29, Reel 118 Popcorn) the back row of a nearly empty movie theater during the trailers
+            # (scene `cinema`): a big quiet room's air handling (lowpass 200 Hz + a faint 250-600 Hz band phones hear), the projector
+            # booth fan behind us (120/240 Hz hum, very low), and the trailer's soundtrack far away through the room = low-passed
+            # (<800 Hz) rumble swells that change every ~2.4 s like the picture's cuts, with a soft low "braam" hit on some cuts.
+            # Low-passed at 2.0 kHz overall: a muffled, distant soundtrack, never hiss, never in the way of the narration.
+            o += _bq(rng.standard_normal(n), "lowpass", 200) * 0.08 + _bq(rng.standard_normal(n), "bandpass", [250, 600]) * 0.008
+            o += (np.sin(2 * np.pi * 120 * t) + 0.4 * np.sin(2 * np.pi * 240 * t)) * 0.004
+            cutp = (t % 2.4) / 2.4
+            sw = (0.35 + 0.65 * np.sin(np.pi * cutp) ** 2) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.13 * t))
+            o += _bq(rng.standard_normal(n), "bandpass", [90, 800], 2) * sw * 0.045
+            k = 0
+            while k * 2.4 < total:
+                if k % 2 == 1:
+                    tt, e = env(1.6, 0.02, 2.5)
+                    br = sum(np.sin(2 * np.pi * f * tt) for f in (55, 110, 165, 220)) / 4 * e
+                    addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
+                k += 1
+            o[:] = _bq(o, "lowpass", 2000)
         elif kind == "mall":  # (2026-12-29 20:29, Reel 103 High Five) an empty two-level mall atrium after closing, riding the
             # escalator (scene `escalator`): the escalator drive (a 50 Hz motor + 100 Hz harmonic with a slow wobble), the step chain's
             # soft comb clacks every 0.42 s (band 200-900 Hz, short), a big empty-room HVAC air bed (lowpass 220 Hz + a quiet 250-700 Hz
@@ -1734,6 +1752,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     add(_bq(m_ + 0.5 * _bq(m_, "highpass", 450), "lowpass", 3000), at + t0, 0.55)
                 tt, e = env(0.12, 0.001, 30); add(np.sin(2 * np.pi * 140 * tt) * e, at + t0, 0.22)
                 tt, e = env(0.10, 0.01, 30); add(_bq(rng.standard_normal(len(tt)), "bandpass", [700, 2200]) * e, at + t0 + 0.03, 0.025)
+        elif name == "popcorn_shake2":   # 2027-01-01 Reel 118 Popcorn: a paper popcorn bucket shaken twice at noir CN_SHAKE (0.30 / 0.62 s,
+            # the picture's jolt clock): each shake = a dull cardboard bump (CC0 soft impact pitched down 3 st, < 900 Hz) + a dense rattle of
+            # ~45 tiny kernel ticks over ~0.2 s (band 1.2-5.5 kHz, decaying) + a short paper rustle (500-1800 Hz) so phones hear the body.
+            for t0 in (0.30, 0.62):
+                th = _cc0("kenney_impactsounds/impactSoft_medium_*.ogg", rng)
+                if th is not None: add(_bq(_pitch(th, -3), "lowpass", 900), at + t0, 0.35)
+                for j in range(45):
+                    u = rng.uniform(0, 1) ** 1.6 * 0.22
+                    tt, e = env(rng.uniform(0.004, 0.012), 0.0002, rng.uniform(300, 700))
+                    add(_bq(rng.standard_normal(len(tt)), "bandpass", [1200, 5500]) * e, at + t0 + 0.01 + u, 0.11 * (1 - u / 0.3))
+                tt, e = env(0.16, 0.005, 18)
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", [500, 1800]) * e, at + t0, 0.10)
         elif name == "table_tap":   # 2026-12-31 Reel 111 Last Piece: two fingertip taps on a wooden card table at 0.30 / 0.62 s (same
             # clock as noir sc_puzzle's tap dip): recorded CC0 light wood impact pitched up 3 st + band 300-5,000 Hz (a nail click, not a
             # knock) + a 180 Hz table "tok" under it so small phone speakers keep the weight.
