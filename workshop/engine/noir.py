@@ -21913,12 +21913,23 @@ def _tl_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
     park, psh, jean, dark = (128, 44, 40, 255), (86, 28, 28, 255), (46, 56, 80, 255), (20, 18, 20, 255)
     br = 0.8 * math.sin(tl * 1.7)
     def body(d):
+        # r3 (2027-01-01 18:29): was a box (straight-sided parka to the knees, stubby legs). Now a human build: longer legs with
+        # a knee bend + jean shade, parka that ends at the hip with sloped shoulders, a fuller chest, a cinched hem band, a zipper,
+        # pocket flaps and a fur hood ruff behind the head.
+        kn = 1.5 * rum * 0.3
         for sx in (-1, 1):
-            poly(d, [(sx * 2, -40), (sx * 12, -40), (sx * 11, -4), (sx * 3, -4)], jean)       # legs
-            ell(d, sx * 8, -2, 9, 4, dark)                                                    # boots
-        poly(d, [(-17, -98 - br), (17, -98 - br), (20, -60), (18, -36), (-18, -36), (-20, -60)], park)   # puffy parka
-        poly(d, [(-17, -98 - br), (-4, -100 - br), (-6, -36), (-18, -36), (-20, -60)], psh)
-        for y in (-50, -64, -78): d.line([T(-19, y), T(0, y + 2), T(19, y)], fill=psh, width=max(1, int(1.2 * z)))   # baffles
+            poly(d, [(sx * 2.5, -52), (sx * 12.5, -52), (sx * 12 + kn, -26), (sx * 11, -5), (sx * 3.5, -5), (sx * 3 + kn, -26)], jean)   # legs with a knee
+            poly(d, [(sx * 2.5, -52), (sx * 5.5, -52), (sx * 5 + kn, -26), (sx * 5, -5), (sx * 3.5, -5), (sx * 3 + kn, -26)], (36, 44, 64, 255))   # inner-leg shade
+            ell(d, sx * 9, -3, 9.5, 4.2, dark)                                                # boots
+            poly(d, [(sx * 3.5, -9), (sx * 12, -9), (sx * 12.5, -4), (sx * 3, -4)], dark)     # boot shafts
+        ell(d, -3 + 7 * look, -106 - br, 15, 9, (150, 128, 104, 255))                          # fur hood ruff (down, behind the neck)
+        sh_ = [(-8, -104 - br), (-19, -97 - br), (-22, -86), (-21, -70), (-19, -56), (-20, -48)]
+        poly(d, sh_ + [(20, -48), (19, -56), (21, -70), (22, -86), (19, -97 - br), (8, -104 - br)], park)   # parka: sloped shoulders, full chest, hip length
+        poly(d, sh_ + [(-13, -48), (-13, -80), (-11, -100 - br)], psh)                          # shade side (away from the bulb)
+        for y in (-62, -76, -89): d.line([T(-21, y), T(0, y + 2.4), T(21, y)], fill=psh, width=max(1, int(1.2 * z)), joint="curve")   # baffles
+        d.rounded_rectangle([T(-20.5, -52), T(20.5, -46.5)], radius=max(1, int(2 * z)), fill=(96, 32, 30, 255))   # cinched hem band
+        d.line([T(1, -102 - br), T(0.5, -47)], fill=(60, 20, 20, 255), width=max(1, int(1.3 * z)))   # zipper
+        for sx in (-1, 1): d.line([T(sx * 6, -60), T(sx * 17, -61)], fill=(74, 24, 24, 255), width=max(1, int(1.6 * z)))   # pocket flaps
         ell(d, 0, -100 - br, 12, 5, (104, 36, 34, 255))                                        # hood roll
         hx = -3 + 7 * look
         ell(d, hx, -113 - br, 9.5, 11, (190, 146, 120, 255))                                   # face / head
@@ -21930,12 +21941,12 @@ def _tl_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
         ell(d, hx, -122 - br, 10.5, 6.5, (40, 60, 92, 255))                                    # navy beanie
         d.rounded_rectangle([T(hx - 11, -120 - br), T(hx + 11, -115 - br)], radius=max(1, int(2 * z)), fill=(34, 50, 80, 255))
         # rummaging arm toward the bench drawer (left), the other hand on the bench edge
-        _taper_limb(d, [T(-14, -94 - br), T(-28, -74), T(-40 + 4 * rum, -60 + 3 * rum)], 7.5 * s * z, 5 * s * z, park, psh, side=-1, bump=0)
+        _taper_limb(d, [T(-17, -95 - br), T(-30, -74), T(-40 + 4 * rum, -60 + 3 * rum)], 9 * s * z, 6 * s * z, park, psh, side=-1, bump=0)
         ex, ey = T(-40 + 4 * rum, -60 + 3 * rum); r_ = 3.8 * s * z; d.ellipse((ex - r_, ey - r_, ex + r_, ey + r_), fill=(40, 36, 34, 255))
-        _taper_limb(d, [T(14, -94 - br), T(24, -74), T(26, -56)], 7.5 * s * z, 5 * s * z, psh, (70, 24, 24, 255), side=1, bump=0)
+        _taper_limb(d, [T(17, -95 - br), T(27, -75), T(27, -56)], 9 * s * z, 6 * s * z, psh, (70, 24, 24, 255), side=1, bump=0)
         ex, ey = T(26, -56); d.ellipse((ex - r_, ey - r_, ex + r_, ey + r_), fill=(40, 36, 34, 255))
     shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
-    add_layer(o, lambda d: [d.line([T(-19, -60), T(-17, -96)], fill=(255, 210, 150), width=max(1, int(1.6 * z))),
+    add_layer(o, lambda d: [d.line([T(-21, -56), T(-22, -86), T(-19, -97)], fill=(255, 210, 150), width=max(1, int(1.6 * z))),
                             d.arc([T(-3 + 7 * look - 11, -129), T(-3 + 7 * look + 11, -115)], 180, 270, fill=(255, 210, 150), width=max(1, int(1.4 * z)))], 0.55 * k, blur=1.2 * z)   # bulb rim
     (bx, by) = T(0, -150); glow(o, bx, by - 6 * z, 7 * z, (255, 236, 190), 1.6 * k); glow(o, bx, by, 60 * z, (255, 190, 120), 0.3 * k)   # the bare bulb
     for j in range(6):                                                                         # his breath in the cold garage
