@@ -1,0 +1,192 @@
+{
+ "file": "/tmp/claude-0/claw_out2/120-claw-part1.mp4",
+ "info": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 29.8,
+  "channels": 2,
+  "sample_rate": 48000,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "frames": 894,
+  "codec": "h264"
+ },
+ "blank_frames": [],
+ "flashes": [],
+ "frozen": [],
+ "low_motion": [],
+ "cuts": [
+  44,
+  87,
+  130,
+  175,
+  219,
+  263,
+  309,
+  356,
+  395,
+  434,
+  474,
+  528,
+  583,
+  640,
+  697,
+  751
+ ],
+ "shots": [
+  [
+   0,
+   43
+  ],
+  [
+   44,
+   86
+  ],
+  [
+   87,
+   129
+  ],
+  [
+   130,
+   174
+  ],
+  [
+   175,
+   218
+  ],
+  [
+   219,
+   262
+  ],
+  [
+   263,
+   308
+  ],
+  [
+   309,
+   355
+  ],
+  [
+   356,
+   394
+  ],
+  [
+   395,
+   433
+  ],
+  [
+   434,
+   473
+  ],
+  [
+   474,
+   527
+  ],
+  [
+   528,
+   582
+  ],
+  [
+   583,
+   639
+  ],
+  [
+   640,
+   696
+  ],
+  [
+   697,
+   750
+  ],
+  [
+   751,
+   893
+  ]
+ ],
+ "look_hints": [
+  {
+   "frame": 0,
+   "tonal_range": 210.9,
+   "flat_fill": 0.001,
+   "saturation": 0.485
+  },
+  {
+   "frame": 81,
+   "tonal_range": 249.1,
+   "flat_fill": 0.004,
+   "saturation": 0.482
+  },
+  {
+   "frame": 162,
+   "tonal_range": 191.4,
+   "flat_fill": 0.008,
+   "saturation": 0.503
+  },
+  {
+   "frame": 244,
+   "tonal_range": 201.0,
+   "flat_fill": 0.008,
+   "saturation": 0.488
+  },
+  {
+   "frame": 325,
+   "tonal_range": 197.2,
+   "flat_fill": 0.004,
+   "saturation": 0.426
+  },
+  {
+   "frame": 406,
+   "tonal_range": 181.7,
+   "flat_fill": 0.004,
+   "saturation": 0.503
+  },
+  {
+   "frame": 487,
+   "tonal_range": 149.9,
+   "flat_fill": 0.006,
+   "saturation": 0.497
+  },
+  {
+   "frame": 568,
+   "tonal_range": 151.8,
+   "flat_fill": 0.002,
+   "saturation": 0.445
+  },
+  {
+   "frame": 649,
+   "tonal_range": 185.7,
+   "flat_fill": 0.001,
+   "saturation": 0.454
+  },
+  {
+   "frame": 731,
+   "tonal_range": 115.3,
+   "flat_fill": 0.003,
+   "saturation": 0.655
+  },
+  {
+   "frame": 812,
+   "tonal_range": 211.4,
+   "flat_fill": 0.22,
+   "saturation": 0.529
+  },
+  {
+   "frame": 893,
+   "tonal_range": 251.1,
+   "flat_fill": 0.198,
+   "saturation": 0.523
+  }
+ ],
+ "sound": {
+  "present": true,
+  "peak_db": -0.6,
+  "loudness_lufs": -15.0,
+  "silent_start_s": 0.0,
+  "silent_end_s": 0.0,
+  "silent_stretches": [],
+  "clipped_samples": 0
+ },
+ "problems": [],
+ "failed": []
+}

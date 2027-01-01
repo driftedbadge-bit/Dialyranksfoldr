@@ -1,0 +1,13 @@
+FILE       120-claw-part1.mp4: 1080x1920, 30 fps, 894 frames, 29.80 s
+BLANK      none
+FLASHES    none
+FROZEN     none
+LOW MOTION none
+CUTS       16 cuts, 17 shots, average shot 1.75 s (shortest 1.30, longest 4.77)
+           cut frames: f44, f87, f130, f175, f219, f263, f309, f356, f395, f434, f474, f528, f583, f640, f697, f751
+MOTION     average change per frame 2.56 (0 = still, above 3 = busy), busiest f356
+LOOK HINTS tonal range 194 of 255 (under about 110 on most frames often means flat light); 0% of the frame is perfectly flat fill (over about 35% often means no texture)
+           these are hints. Look at the sheet before deciding.
+SOUND      present, loudness -15.0 LUFS (about -14 is the usual target), peak -0.6 dB
+
+RESULT     nothing broken was found. Now look at the sheet and the frames around each action.

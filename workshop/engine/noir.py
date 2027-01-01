@@ -20870,3 +20870,257 @@ def sc_haircut(P, t):
     return o
 
 SCENES["haircut"] = sc_haircut
+
+# ------------------------------------------------------------------ arcade (2027-01-01 08:29 run, Reel 120 "Claw")
+# Friday night claw machine at Galaxy Pizza's arcade, POV standing at the machine. Mom's ritual: her hand over mine on the stick,
+# "three, two, drop". LIGHT: ONE source = the claw cabinet's own interior light (cool pink-white tube at the top of the glass) that
+# spills out over the control panel and my hands; the rest of the arcade is dark except far away (left) the warm prize counter
+# where Mom counts our tickets = the proof she is elsewhere. TEXTURE: grain, scratched glass, plush fuzz, panel scuffs. DEPTH:
+# prize counter (far, haze) / dark arcade cabinets / claw cabinet + plush pile / control panel + my hand / token cup at the lens.
+# MOTION: marquee chase lights, claw sways on its cable, descends/closes/rises on params (eased), grey hand settles with
+# anticipation + overshoot, Mom's counting hand bobs. EFFECTS: dust in the cabinet light, reflections on the glass (a grey face
+# behind my shoulder), blinking cabinet bulbs. SOUND: claw_drop sfx (motor whir + latch clunk) + arcade amb.
+# Params: mom (0..1 Mom at the counter), momturn (0..1 she turns toward us), momhand (0..1 ritual flashback: her warm hand on mine),
+# grey (0..1 grey hand over mine + face in the glass), clawy (0 = up at the top .. 1 = down in the pile), grab (0..1 prongs closed),
+# doll (0..1 the claw holds a grey doll in MY red jacket), view wide|counter|claw.
+AR_GLASS = (390, 330, 850, 1110)     # cabinet glass
+AR_CTR = (20, 600, 320, 760)         # lit prize counter far away (left)
+AR_STICK = (560, 1232)               # joystick ball
+AR_BTN = (760, 1262)                 # drop button
+AR_CLX = 640                         # claw x
+_AR = {}
+
+def _ar_static():
+    if "s" in _AR: return _AR
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(120)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.032
+    vig = np.clip(1.35 - (((xx - 560) / 660) ** 2 + ((yy - 900) / 950) ** 2), 0.25, 1)[..., None]
+    img = canvas((10, 9, 16), (7, 6, 10))
+    cx0, cy0, cx1, cy1 = AR_CTR
+    def far(d):
+        d.rectangle((0, 520, 360, 600), fill=(16, 14, 22, 255))                                          # back wall band
+        for k, x in enumerate((-40, 60)):                                                                 # dark arcade cabinets between us and the counter
+            d.rectangle((x + 250, 640, x + 330, 980), fill=(12, 11, 16, 255))
+        d.rectangle((cx0, cy0, cx1, cy1), fill=(92, 66, 44, 255))                                        # warm counter back (lit)
+        for k in range(6): d.rectangle((cx0 + 10 + k * 48, cy0 + 12, cx0 + 44 + k * 48, cy0 + 50), fill=(120, 80, 60, 255))   # prize shelves (plush blobs)
+        for k in range(6): d.ellipse((cx0 + 14 + k * 48, cy0 + 56, cx0 + 40 + k * 48, cy0 + 82), fill=(110, 70, 90, 255))
+        d.rectangle((cx0 - 10, cy1 - 40, cx1 + 10, cy1 + 40), fill=(40, 30, 28, 255))                    # counter top + front
+        d.rectangle((cx0 - 10, cy1 - 44, cx1 + 10, cy1 - 36), fill=(150, 120, 90, 255))
+        d.polygon([(cx0 - 30, cy1 + 40), (cx1 + 30, cy1 + 40), (cx1 + 90, cy1 + 120), (cx0 - 60, cy1 + 120)], fill=(40, 30, 26, 255))   # spill on the carpet
+    shapes(img, far, blur=2.2)
+    glow(img, (cx0 + cx1) / 2, cy0 + 10, 120, (255, 190, 120), 0.25, sy=0.5)                                # counter lamp falloff
+    r = np.random.default_rng(7)
+    for k in range(14):                                                                                    # other machines: dim coloured screen glows, out of focus
+        x = r.uniform(0, 360); y = r.uniform(780, 1080); c = [(80, 120, 255), (255, 80, 160), (80, 255, 180)][k % 3]
+        glow(img, x, y, r.uniform(6, 16), c, 0.12)
+    gx0, gy0, gx1, gy1 = AR_GLASS
+    def cab(d):
+        d.rectangle((gx0 - 40, 150, gx1 + 60, CH), fill=(36, 22, 48, 255))                              # cabinet body (purple)
+        d.rectangle((gx0 - 20, 170, gx1 + 40, 300), fill=(20, 12, 28, 255))                              # marquee box
+        d.rectangle((gx0, gy0, gx1, gy1), fill=(44, 40, 60, 255))                                        # inside back wall
+        for k in range(12): d.line((gx0 + k * 40, gy0, gx0 + k * 40, gy1), fill=(50, 46, 68, 255), width=3)   # back panel ribs
+        d.rectangle((gx0 + 6, 860, gx0 + 120, gy1), fill=(12, 10, 16, 255))                              # prize chute hole
+        d.rectangle((gx0 + 4, 852, gx0 + 124, 862), fill=(170, 170, 185, 255))                           # chute rim
+    shapes(img, cab, blur=1.0)
+    def plush(d):                                                                                         # the pile: round plush blobs, generic
+        r = np.random.default_rng(31)
+        cols = [(200, 90, 120), (90, 150, 210), (230, 200, 90), (120, 200, 140), (210, 140, 80), (160, 110, 200)]
+        for j in range(46):
+            x = r.uniform(gx0 + 150, gx1 - 10); y = r.uniform(900, gy1 + 30) + (x - gx0) * -0.02
+            rr = r.uniform(34, 56); c = cols[j % len(cols)]
+            d.ellipse((x - rr, y - rr * 0.85, x + rr, y + rr * 0.85), fill=c + (255,))
+            d.ellipse((x - rr * 0.35 - 5, y - 10, x - rr * 0.35 + 5, y), fill=(20, 20, 24, 255))
+            d.ellipse((x + rr * 0.35 - 5, y - 10, x + rr * 0.35 + 5, y), fill=(20, 20, 24, 255))
+    shapes(img, plush, blur=1.3)
+    # inner light falloff on the plush (top bright, bottom darker) + the tube
+    yy2 = np.clip((yy[gy0:gy1, gx0:gx1] - gy0) / (gy1 - gy0), 0, 1)
+    img[gy0:gy1, gx0:gx1] *= (1.15 - 0.55 * yy2)[..., None]
+    glow(img, (gx0 + gx1) / 2, gy0 + 8, 200, (255, 225, 245), 0.55, sy=0.08)
+    glow(img, (gx0 + gx1) / 2, gy0 + 60, 260, (240, 180, 230), 0.14, sy=1.6)
+    def rail(d):
+        d.rectangle((gx0, gy0 + 20, gx1, gy0 + 34), fill=(120, 120, 135, 255))                           # gantry rail
+        d.rectangle((gx0 - 50, 1120, gx1 + 70, 1160), fill=(28, 18, 38, 255))                            # sill under the glass
+    shapes(img, rail, blur=0.8)
+    # control panel (slanted), joystick base, drop button, coin slot
+    def panel(d):
+        d.polygon([(300, 1160), (CW + 20, 1160), (CW + 20, 1380), (240, 1380)], fill=(30, 22, 40, 255))
+        d.polygon([(240, 1380), (CW + 20, 1380), (CW + 20, CH + 10), (250, CH + 10)], fill=(20, 14, 28, 255))
+        d.ellipse((AR_STICK[0] - 46, 1282, AR_STICK[0] + 46, 1312), fill=(12, 10, 14, 255))               # stick base
+        bx, by = AR_BTN; d.ellipse((bx - 52, by - 30, bx + 52, by + 30), fill=(140, 20, 24, 255))          # drop button
+        d.ellipse((bx - 44, by - 34, bx + 44, by + 18), fill=(210, 40, 40, 255))
+        d.rectangle((820, 1420, 846, 1470), fill=(10, 10, 12, 255))                                       # coin slot
+        for k in range(6): d.line((320 + k * 90, 1200 + k * 4, 350 + k * 90, 1205 + k * 4), fill=(44, 34, 56, 255), width=2)   # scuffs
+    shapes(img, panel, blur=1.0)
+    add_layer(img, lambda d: d.line([(300, 1160), (CW + 20, 1160)], fill=(255, 190, 240), width=4), 0.6, blur=2)
+    add_layer(img, lambda d: d.text((AR_BTN[0] - 26, AR_BTN[1] - 16), "DROP", fill=(255, 235, 235)), 0.9, blur=0.3)
+    _AR.update(s=img, tex=tex[..., None], v=vig)
+    return _AR
+
+def _ar_mom(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Mom behind the far prize counter: backlit silhouette (long hair, coat), one hand counting tickets off a long folded strip."""
+    k = P.get("mom", 0.0)
+    if k <= 0.01: return
+    cx0, cy0, cx1, cy1 = AR_CTR
+    fx, fy = cx0 + 120 + 2 * math.sin(tl * 0.6), cy1 - 40
+    turn = eio_(P.get("momturn", 0.0)); cnt = math.sin(tl * 7.0) * (1 - turn)
+    def T(lx, ly): return ((fx + lx - ox) * z, (fy + ly - oy) * z)
+    def ell(d, cx, cy, rx, ry, col):
+        (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    S = (16, 12, 14, 255)
+    def body(d):
+        d.polygon([T(-26, 0), T(-24, -52), T(-18, -66), T(18, -66), T(24, -52), T(26, 0)], fill=S)        # coat shoulders (to the counter top)
+        d.polygon([T(-5, -74), T(5, -74), T(6, -64), T(-6, -64)], fill=S)                                 # neck
+        hx = turn * 0 + (1 - turn) * -2
+        ell(d, hx, -86, 11, 13, S)                                                                        # head
+        d.polygon([T(hx - 12, -92), T(hx + 12, -92), T(hx + 16, -58), T(hx - 16, -58)], fill=S)           # long hair down her back
+        _cn_finger(d, [T(18, -60), T(28, -36), T(22 + 3 * cnt, -12)], 7 * z, 5.5 * z, S)                  # counting arm
+        _cn_finger(d, [T(-18, -60), T(-26, -36), T(-14, -14)], 7 * z, 5.5 * z, S)
+    shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
+    add_layer(o, lambda d: [d.arc([T(-13, -100), T(13, -72)], 190, 350, fill=(255, 210, 160), width=max(1, int(1.4 * z))),
+                            d.line([T(-24, -52), T(-18, -66), T(18, -66), T(24, -52)], fill=(255, 200, 150), width=max(1, int(1.4 * z)))], 0.6 * min(1.0, k), blur=1.2 * z)
+    # the ticket strip: a long orange zigzag hanging off the counter from her hand
+    def tix(d):
+        x, y = T(22 + 3 * cnt, -12)
+        pts = [(x, y)]
+        for j in range(8): pts.append((x + (6 if j % 2 else -6) * z, y + (j + 1) * 7 * z))
+        d.line(pts, fill=(230, 140, 50), width=max(2, int(4 * z)))
+    shapes(o, tix, alpha=min(1.0, k) * (1 - 0.7 * turn), blur=0.4 * z)
+
+def _ar_claw(o, P, tl):
+    """The claw on its cable: hub + three jointed prongs; y by clawy, prongs closed by grab; holds the doll when doll > 0."""
+    gx0, gy0, gx1, gy1 = AR_GLASS
+    cy_ = gy0 + 110 + eio_(P.get("clawy", 0.0)) * 520
+    cx_ = AR_CLX + 8 * math.sin(tl * 1.7) * (1 - 0.5 * P.get("grab", 0.0))
+    g = eio_(P.get("grab", 0.0))
+    col = (196, 196, 210, 255); dk = (90, 90, 104, 255)
+    def claw(d):
+        d.line((cx_, gy0 + 34, cx_, cy_ - 30), fill=(150, 150, 160, 255), width=3)                        # cable
+        d.rounded_rectangle((cx_ - 30, cy_ - 34, cx_ + 30, cy_ + 4), radius=8, fill=dk)                    # motor housing
+        d.rectangle((cx_ - 22, cy_ - 30, cx_ + 22, cy_ - 24), fill=col)
+        for sgn in (-1, 0, 1):                                                                            # three prongs, opening / closing
+            a = sgn * (0.75 - 0.55 * g)
+            kx, ky = cx_ + sgn * 30 * (1 - 0.35 * g), cy_ + 38
+            tx, ty = kx + math.sin(a) * 40 - sgn * 22 * g, ky + math.cos(a) * 40
+            w = 8 if sgn else 6
+            d.line((cx_ + sgn * 8, cy_, kx, ky), fill=col, width=w)
+            d.line((kx, ky, tx, ty), fill=col, width=w)
+            d.ellipse((kx - 6, ky - 6, kx + 6, ky + 6), fill=dk)
+            d.line((tx, ty, tx - sgn * 12, ty + 6), fill=col, width=w - 2)                                 # hooked tip
+    dl = P.get("doll", 0.0)
+    if dl > 0.01:                                                                                          # the prize: a grey rag doll wearing MY red jacket
+        def doll(d):
+            hx, hy = cx_, cy_ + 76
+            d.ellipse((hx - 30, hy - 34, hx + 30, hy + 26), fill=(120, 120, 128, 255))                    # grey head
+            d.polygon([(hx - 30, hy - 8), (hx, hy - 44), (hx + 30, hy - 8), (hx + 34, hy + 14), (hx - 34, hy + 14)], fill=(170, 30, 34, 255))   # red hood
+            d.ellipse((hx - 22, hy - 22, hx + 22, hy + 20), fill=(120, 120, 128, 255))                    # face in the hood
+            d.polygon([(hx - 34, hy + 16), (hx + 34, hy + 16), (hx + 44, hy + 100), (hx - 44, hy + 100)], fill=(170, 30, 34, 255))   # red jacket
+            d.line((hx, hy + 20, hx, hy + 98), fill=(90, 16, 20, 255), width=3)                            # zipper
+            for sgn in (-1, 1):
+                d.line((hx + sgn * 36, hy + 26, hx + sgn * 56, hy + 86), fill=(170, 30, 34, 255), width=14)  # sleeves
+                d.ellipse((hx + sgn * 56 - 8, hy + 82, hx + sgn * 56 + 8, hy + 98), fill=(120, 120, 128, 255))
+                d.line((hx + sgn * 14, hy + 100, hx + sgn * 16, hy + 140), fill=(110, 110, 118, 255), width=14)  # legs
+            d.line((hx - 12, hy + 10, hx + 12, hy + 10), fill=(40, 40, 46, 255), width=3)                  # stitched mouth
+            for j in range(-10, 12, 5): d.line((hx + j, hy + 6, hx + j, hy + 14), fill=(40, 40, 46, 255), width=2)
+        shapes(o, doll, alpha=min(1.0, dl * 2), blur=0.8)
+        for dx in (-10, 10): glow(o, cx_ + dx, cy_ + 68, 3.5, (255, 240, 240), 1.6 * min(1.0, dl * 2))      # button-eye glints
+    shapes(o, claw, blur=0.7)
+    add_layer(o, lambda d: d.line((cx_ - 30, cy_ - 34, cx_ + 30, cy_ - 34), fill=(255, 230, 250), width=3), 0.7, blur=1.2)
+
+def _ar_hands(o, P, tl):
+    """My hand on the stick (red sleeve from bottom-left), Mom's warm hand over it (ritual), or the grey hand over it."""
+    sx, sy = AR_STICK; br = 2 * math.sin(tl * 2.1)
+    def stick(d):
+        d.line((sx, 1296, sx, sy + 10), fill=(30, 30, 34, 255), width=12)
+        d.ellipse((sx - 26, sy - 26, sx + 26, sy + 26), fill=(200, 30, 36, 255))
+    shapes(o, stick, blur=0.6)
+    def mine(d):
+        d.polygon([(-60, CH + 20), (140, CH + 20), (sx - 10, sy + 70 + br), (sx - 80, sy + 20 + br)], fill=(170, 30, 34, 255))   # MY red jacket sleeve
+        d.rounded_rectangle((sx - 50, sy - 20 + br, sx + 40, sy + 48 + br), radius=22, fill=(178, 132, 106, 255))                  # my small hand round the ball
+        for j in range(3): d.line((sx - 30 + j * 20, sy - 14 + br, sx - 28 + j * 20, sy + 30 + br), fill=(140, 100, 80, 255), width=3)
+        d.polygon([(40, CH + 20), (140, CH + 20), (sx - 10, sy + 70 + br), (sx - 40, sy + 52 + br)], fill=(120, 18, 24, 255))    # r1b: sleeve underside shade (round, not a flat bar)
+        d.polygon([(sx - 96, sy + 14 + br), (sx - 70, sy + 2 + br), (sx - 2, sy + 60 + br), (sx - 20, sy + 80 + br)], fill=(110, 16, 22, 255))   # ribbed cuff
+        for j in range(3): d.line((160 + j * 90, 1560 - j * 70, 200 + j * 90, 1500 - j * 70), fill=(130, 20, 26, 255), width=4)   # fold creases
+    shapes(o, mine, blur=0.9)
+    add_layer(o, lambda d: d.arc((sx - 50, sy - 20 + br, sx + 40, sy + 48 + br), 200, 330, fill=(255, 190, 235), width=3), 0.6, blur=1.4)
+    mh = P.get("momhand", 0.0)
+    if mh > 0.01:
+        e = eio_(mh); hx, hy = sx + (1 - e) * -260, sy - 24
+        def mom(d):
+            d.polygon([(-80, 900), (-80, 1040), (hx - 30, hy + 40), (hx - 10, hy - 30)], fill=(60, 70, 110, 255))   # Mom's blue coat sleeve from the left
+            d.rounded_rectangle((hx - 56, hy - 30, hx + 52, hy + 30), radius=24, fill=(196, 150, 124, 255))          # her hand over mine
+            d.ellipse((hx + 10, hy - 20, hx + 26, hy - 10), fill=(230, 210, 200, 255))                              # ring glint
+        shapes(o, mom, alpha=min(1.0, mh * 2), blur=1.0)
+        add_layer(o, lambda d: d.arc((hx - 56, hy - 30, hx + 52, hy + 30), 200, 330, fill=(255, 210, 230), width=3), 0.5 * min(1.0, mh * 2), blur=1.5)
+    g = P.get("grey", 0.0)
+    if g > 0.005:
+        e = eio_(min(1.0, g)); e = e + 0.06 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+        col = (48, 49, 58, 255); sh = (30, 31, 38, 255)
+        wx, wy = sx + 40 + (1 - e) * 360, sy - 10 + (1 - e) * 380
+        def arm(d):
+            _taper_limb(d, [(CW + 160, CH + 120), (CW - 40, 1420), (wx + 50, wy + 10)], 120, 48, col, sh, side=1, n=36, bump=7)
+            d.polygon([(wx - 20, wy - 36), (wx + 60, wy - 30), (wx + 70, wy + 30), (wx + 10, wy + 46), (wx - 30, wy + 20)], fill=col)   # palm over my knuckles
+        shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+        def fingers(d):                                                                                    # long fingers wrapping OVER my hand, uneven (not a fork)
+            for j, (lx, ln, lean) in enumerate(((-10, 96, -0.35), (-4, 112, -0.15), (6, 104, 0.05), (16, 80, 0.22))):
+                bx, by = wx - 18 + lx, wy - 20 + j * 14
+                _cn_finger(d, [(bx, by), (bx - ln * 0.5, by + 8 + lean * 40), (bx - ln, by + 30 + lean * 70)], 20 - j, 13 - j * 0.6, col)
+            _cn_finger(d, [(wx + 10, wy + 40), (wx - 10, wy + 76), (wx - 36, wy + 92)], 20, 14, col)         # thumb under
+        shapes(o, fingers, alpha=min(1.0, g * 3), blur=0.8)
+        add_layer(o, lambda d: [d.arc((wx - 30, wy - 36, wx + 70, wy + 46), 190, 300, fill=(255, 200, 240), width=3)], 0.5 * min(1.0, g * 3), blur=1.5)
+        # the thing itself: reflected in the cabinet glass, a long grey face right behind my shoulder, eyeshine
+        fE = eio_(min(1.0, g * 1.3))
+        if fE > 0.01:
+            fx, fy = 560, 700
+            shapes(o, lambda d: d.ellipse((fx - 70, fy - 120, fx + 70, fy + 110), fill=(70, 70, 84, 255)), alpha=0.55 * fE, blur=5)
+            shapes(o, lambda d: d.polygon([(fx - 140, fy + 90), (fx + 140, fy + 90), (fx + 220, fy + 420), (fx - 220, fy + 420)], fill=(60, 60, 74, 255)), alpha=0.4 * fE, blur=7)
+            blink = 0.0 if (tl % 3.1) < 0.12 else 1.0
+            for dx in (-24, 20): glow(o, fx + dx, fy - 12, 5, (255, 245, 250), 2.0 * fE * blink); glow(o, fx + dx, fy - 12, 16, (255, 190, 230), 0.22 * fE * blink)
+
+def _ar_fore(o, tl):
+    def fg(d):
+        d.polygon([(0, 1500), (230, 1470), (260, CH + 20), (0, CH + 20)], fill=(18, 14, 22, 255))         # ledge of the next machine
+        d.rounded_rectangle((40, 1380, 190, 1520), radius=10, fill=(200, 200, 210, 255))                  # paper token cup
+        d.rectangle((40, 1380, 190, 1396), fill=(170, 30, 60, 255))
+    shapes(o, fg, blur=3.0)
+    r = np.random.default_rng(5)
+    for k in range(7):                                                                                    # tokens glinting in the cup
+        glow(o, 70 + k * 18, 1390 + r.uniform(-4, 4), 3, (255, 220, 140), 0.6)
+
+def sc_arcade(P, t):
+    C = _ar_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    gx0, gy0, gx1, gy1 = AR_GLASS
+    fl = 0.97 + 0.03 * math.sin(tl * 29) * math.sin(tl * 4.3)
+    glow(o, (AR_CTR[0] + AR_CTR[2]) / 2, AR_CTR[1] + 60, 100, (255, 190, 130), 0.08, sy=0.7)
+    if view != "counter": _ar_mom(o, P, tl)
+    for k in range(18):                                                                                    # marquee + frame chase lights
+        on = 0.35 + 0.65 * (((int(tl * 8) - k) % 6) == 0)
+        x = gx0 - 14 + k * ((gx1 + 40 - gx0) / 17)
+        glow(o, x, 160, 4, (255, 200, 120), 1.2 * on); glow(o, x, 160, 12, (255, 160, 90), 0.12 * on)
+    add_layer(o, lambda d: d.text((gx0 + 190, 220), "C L A W", fill=(255, 120, 200)), 1.0, blur=0.4)
+    glow(o, (gx0 + gx1) / 2, 228, 120, (255, 100, 190), 0.18 * fl, sy=0.3)
+    _ar_claw(o, P, tl)
+    r = np.random.default_rng(45)
+    for k in range(34):                                                                                    # dust in the cabinet light
+        u = ((tl * 0.04 + r.uniform(0, 1)) % 1.0)
+        x = r.uniform(gx0 + 10, gx1 - 10) + 8 * math.sin(tl * 0.6 + k); y = gy0 + 40 + 700 * u
+        glow(o, x, y, 1.5, (255, 235, 250), 0.5 * (0.5 + 0.5 * math.sin(tl * 1.4 + k)))
+    add_layer(o, lambda d: [d.line([(gx0 + 40, gy0 + 20), (gx0 + 200, gy1 - 60)], fill=(120, 110, 150), width=26),
+                            d.line([(gx1 - 90, gy0 + 60), (gx1 - 30, gy0 + 300)], fill=(120, 110, 150), width=10)], 0.05 * fl, blur=12)   # glass sheen
+    glow(o, 600, 1250, 320, (240, 170, 230), 0.12, sy=0.5)                                                  # cabinet light spilling over the panel
+    _ar_hands(o, P, tl)
+    _ar_fore(o, tl)
+    o += C["tex"]; o *= C["v"]
+    if view in ("counter", "claw"):
+        if view == "counter": cx, cy, z = (AR_CTR[0] + AR_CTR[2]) / 2, AR_CTR[1] + 60, 2.6
+        else: cx, cy, z = AR_CLX, gy0 + 110 + eio_(P.get("clawy", 0.0)) * 520 + 90, 1.9
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+        if view == "counter": _ar_mom(o, P, tl, ox=x0_, oy=y0_, z=CW / int(w))                              # Mom crisp after the zoom
+    return o
+
+SCENES["arcade"] = sc_arcade

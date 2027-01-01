@@ -703,6 +703,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "arcade":  # (2027-01-01 08:29, Reel 120 Claw) a pizza-place arcade at night, standing at the claw machine (scene
+            # `arcade`): the cabinet's fluorescent/ballast hum right in front of us (60/120/180 Hz, very low), a room air bed (lowpass 220 Hz
+            # + a quiet 250-700 Hz band phones hear), far diners' murmur (band 250-900 Hz, slow swells), and other machines' attract-mode
+            # bleeps far across the room (short soft sine blips 600-1,400 Hz every ~0.7-1.8 s at very low level, low-passed). Low-passed at
+            # 2.6 kHz overall: busy but distant, no hiss block, never over the narration.
+            o += (np.sin(2 * np.pi * 60 * t) + 0.5 * np.sin(2 * np.pi * 120 * t) + 0.2 * np.sin(2 * np.pi * 180 * t)) * 0.005
+            o += _bq(rng.standard_normal(n), "lowpass", 220) * 0.07 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.008
+            o += _bq(rng.standard_normal(n), "bandpass", [250, 900]) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.09 * t)) * 0.012
+            at = rng.uniform(0.3, 1.0)
+            while at < total:
+                f = rng.choice([660, 784, 880, 988, 1175, 1319]); tt, e = env(0.09, 0.004, 30)
+                addo(np.sin(2 * np.pi * f * tt) * e, at, 0.006)
+                if rng.random() < 0.4: addo(np.sin(2 * np.pi * f * 1.5 * tt) * e, at + 0.1, 0.005)
+                at += rng.uniform(0.7, 1.8)
+            o[:] = _bq(o, "lowpass", 2600)
         elif kind == "mall":  # (2026-12-29 20:29, Reel 103 High Five) an empty two-level mall atrium after closing, riding the
             # escalator (scene `escalator`): the escalator drive (a 50 Hz motor + 100 Hz harmonic with a slow wobble), the step chain's
             # soft comb clacks every 0.42 s (band 200-900 Hz, short), a big empty-room HVAC air bed (lowpass 220 Hz + a quiet 250-700 Hz
@@ -1763,6 +1778,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "claw_drop":   # 2027-01-01 Reel 120 Claw: the claw machine drops on "drop": a latch clunk at 0.30 s (CC0 metalClick
+            # pitched down 5 st, band 300-3,000 Hz, + a 140 Hz cabinet thump), then the winch motor whine lowering for 0.9 s (a 210 -> 150 Hz
+            # buzz with odd harmonics, band 200-2,400 Hz, soft attack/release) and the prongs closing at 1.25 s (second click, lighter).
+            mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
+            if mc is not None: add(_bq(_pitch(mc, -5), "bandpass", [300, 3000])[:int(0.15 * SR)], at + 0.30, 0.13)   # r2: 0.22 peaked -2.7 dB = HOT under the voice
+            tt, e = env(0.14, 0.001, 30); add(np.sin(2 * np.pi * 140 * tt) * e, at + 0.30, 0.11)
+            if dur > 0.5:
+                L = min(0.9, dur - 0.4); tg = np.arange(int(L * SR)) / SR
+                fq = 210 - 60 * tg / L; ph = 2 * np.pi * np.cumsum(fq) / SR
+                bz = np.sin(ph) + 0.33 * np.sin(3 * ph) + 0.2 * np.sin(5 * ph)
+                bz *= np.minimum(1, tg / 0.06) * np.minimum(1, (L - tg) / 0.1)
+                add(_bq(bz, "bandpass", [200, 2400]), at + 0.36, 0.045)
+            if dur > 1.35 and mc is not None: add(_bq(_pitch(mc, -1), "bandpass", [600, 4000])[:int(0.1 * SR)], at + 1.25, 0.12)
         elif name == "popcorn_shake2":   # 2027-01-01 Reel 118 Popcorn: a paper popcorn bucket shaken twice at noir CN_SHAKE (0.30 / 0.62 s,
             # the picture's jolt clock): each shake = a dull cardboard bump (CC0 soft impact pitched down 3 st, < 900 Hz) + a dense rattle of
             # ~45 tiny kernel ticks over ~0.2 s (band 1.2-5.5 kHz, decaying) + a short paper rustle (500-1800 Hz) so phones hear the body.

@@ -4007,3 +4007,31 @@ HAIRCUT = dict(
              p=dict(grey=1.0, dad=1.0, dsc=1.0), hold=0.4),
     ])
 STORIES.append(HAIRCUT)   # added 2027-01-01 05:29 (haircut scene + snip2 sfx + story); stills r1
+
+# ------------------------------------------------------------------ Claw Part 1 (2027-01-01 08:29 run)
+# Fresh Part 1 in the top-3 shape (grey thing DOES the trusted person's ritual beside you while she is visibly elsewhere): every
+# Friday at Galaxy Pizza, Mom puts her hand over mine on the claw machine's stick and counts "three, two, drop". Tonight she is at
+# the far prize counter counting our tickets (visible in frame 1). A cold grey hand closes over mine and counts it in Mom's voice;
+# the claw drops by itself. Twist: it comes up holding a grey doll wearing MY red jacket. New location (arcade claw machine) + new
+# scene `arcade` (one source = the cabinet light) + new sfx `claw_drop` + new ambience `arcade`. Hook 83.0 dont-other
+# (alts 84.4 "Don't press drop..." = less visible in frame 1, 62.6 only-knows, 39.2 question).
+CLAW = dict(
+    slug="120-claw", part=1, style="noir", title="Claw", series="CLAW, PART 1", amb="arcade", amb_map=True, end=3.0,
+    choice=(("TAKE THE DOLL", "takethedoll"), ("RUN TO MOM", "runtomom")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment take the doll, or run to Mom. Follow for Part 2.", pov_ok=("three, two, drop",),
+    shots=[
+        dict(scene="arcade", hook="Don't let go. Mom's at the counter, but her hand is on yours.", card="MOM'S AT THE COUNTER", card_y=820,
+             cam=[1.3, 1.4, 0.44, 0.62], sfx=["whoosh"], p=dict(grey=1.0, mom=1.0)),
+        dict(scene="arcade", text="Fridays, Mom's hand on mine... three, two, drop.", cam=[1.05, 1.2, 0.55, 0.62],
+             sfx=["claw_drop"], p=dict(momhand=[0.0, 1.0], mom=0.0, clawy=[0.0, 0.6])),
+        dict(scene="arcade", text="Tonight she's at the counter, counting tickets.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="counter", mom=1.0)),
+        dict(scene="arcade", text="Then... a cold hand closed over mine.", cam=[1.15, 1.3, 0.55, 0.72], flash=True, sfx=["sting"],
+             p=dict(grey=[0.0, 1.0], mom=1.0)),
+        dict(scene="arcade", text="Three, two, drop... in Mom's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"], sfx=["claw_drop"],
+             p=dict(grey=1.0, mom=1.0, clawy=[0.0, 1.0], grab=[0.0, 1.0])),
+        dict(scene="arcade", text="Up came a grey doll... in my red jacket.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             p=dict(view="claw", doll=1.0, grab=1.0, clawy=[0.9, 0.3])),
+        dict(scene="arcade", text="Take the doll... or run to Mom?", cam=[1.3, 1.4, 0.44, 0.62], fx=["red"],
+             p=dict(grey=1.0, mom=1.0, doll=1.0, grab=1.0, clawy=0.3), hold=0.4),
+    ])
+STORIES.append(CLAW)   # added 2027-01-01 08:29 (arcade scene + claw_drop sfx + arcade amb + story); stills r1
