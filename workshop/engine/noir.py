@@ -20462,8 +20462,11 @@ def _cn_greybucket(o, P, tl, fl):
     col = (46, 47, 56, 255); sh = (30, 31, 38, 255)
     wx, wy = cx + 70, top - 70
     fingers = []
-    for j, ox in enumerate((-120, -70, -22, 24)):
-        a = (cx + ox + 40, top - 40); b = (cx + ox - 4, top - 18 - 6 * (j == 1)); c = (cx + ox - 16, top + 40); dd = (cx + ox - 22, top + 95 + 14 * (j in (1, 2)))
+    # 2027-01-01 07:29 run: 4 equal parallel fingers at even spacing read as a FORK / rake at phone size (render-sheet f468-f561).
+    # Now a hand: uneven spacing, a fan (each finger leans a different way), pinky short and index long, tips at different depths.
+    for j, (ox, lean, ln) in enumerate(((-128, -26, 0.70), (-74, -10, 1.12), (-20, 6, 1.0), (30, 20, 0.86))):
+        a = (cx + ox + 40, top - 40 - 8 * (j == 1)); b = (cx + ox - 4, top - 18 - 8 * (j == 1) + 6 * (j == 0))
+        c = (cx + ox - 16 + lean * 0.5, top + 40 * ln); dd = (cx + ox - 22 + lean, top + 95 * ln + 10 * (j == 1))
         fingers.append([(wx - 20 + j * 12, wy + 10), a, b, c, dd])
     def arm(d):
         _taper_limb(d, [(CW - 150, -170), (CW + 40, (wy - 60) * 0.42), (wx + 30, wy - 10)], 118, 50, col, sh, side=-1, n=36, bump=7)
@@ -20480,6 +20483,14 @@ def _cn_greybucket(o, P, tl, fl):
         d.line([(cx - w0, top + 4), (cx - 84 * s, cy + h / 2)], fill=(150, 175, 235), width=3)
         for f in fingers: d.line([(x - 9, y) for x, y in f[2:4]], fill=(150, 175, 235), width=2)
     add_layer(o, rim, 0.55 * fl, blur=1.5)
+    def creases(d):                                                                                        # knuckle creases + dark pointed nails
+        for f in fingers:
+            for (kx, ky) in f[2:4]:
+                d.line((kx - 9, ky - 3, kx + 6, ky + 4), fill=(18, 18, 24, 255), width=3); d.line((kx - 7, ky + 5, kx + 8, ky + 11), fill=(18, 18, 24, 255), width=3)
+            (px, py), (tx, ty) = f[-2], f[-1]
+            vx, vy = tx - px, ty - py; n = math.hypot(vx, vy) or 1; vx, vy = vx / n, vy / n
+            d.polygon([(tx - vy * 7 - vx * 12, ty + vx * 7 - vy * 12), (tx + vx * 12, ty + vy * 12), (tx + vy * 7 - vx * 12, ty - vx * 7 - vy * 12)], fill=(28, 26, 24, 255))
+    shapes(o, creases, alpha=min(1.0, g * 3), blur=0.6)
     for f in fingers: glow(o, f[-1][0] - 3, f[-1][1] + 2, 3.5, (220, 225, 240), 0.5 * fl * min(1.0, g * 3))   # nail glints
     if P.get("shk", 0) > 0.5:                                                                              # kernels hopping on each shake
         for t0 in CN_SHAKE:
