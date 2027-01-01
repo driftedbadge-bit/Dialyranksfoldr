@@ -82,6 +82,7 @@ def report(path, events, png=None):
 _CC0_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sfx_cc0")
 _CC0_CACHE = {}
 HC_SNIP_SFX = (0.30, 0.62)   # = noir.HC_SNIP (Reel 119 Haircut)
+DW_TAP_SFX = (0.30, 0.62)    # = noir.DW_TAP (Reel 121 Dishes)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -703,6 +704,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "sink":  # (2027-01-01 11:29, Reel 121 Dishes) Grandma's kitchen sink at night: a room air bed (lowpass 220 Hz + a quiet
+            # 250-700 Hz band phones hear), the fridge compressor hum (60/120 Hz, very low), wind pressing on the window over the sink
+            # (band 200-600 Hz, slow swells), the faucet's slow drip into the dishwater (a 35 ms sine chirp 650 -> 1,400 Hz every 1.3-2.8 s,
+            # very low) and a soft suds crackle (sparse 2-4 kHz ticks at very low level). Low-passed at 3 kHz overall: no hiss block.
+            o += (np.sin(2 * np.pi * 60 * t) + 0.5 * np.sin(2 * np.pi * 120 * t)) * 0.004
+            o += _bq(rng.standard_normal(n), "lowpass", 220) * 0.07 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.008
+            o += _bq(rng.standard_normal(n), "bandpass", [200, 600]) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t + 1.0)) * 0.010
+            at = rng.uniform(0.4, 1.2)
+            while at < total:
+                L = int(0.035 * SR); tt = np.arange(L) / SR
+                addo(np.sin(2 * np.pi * np.cumsum(650 + 750 * tt / 0.035) / SR) * np.sin(np.pi * tt / 0.035), at, 0.012)
+                at += rng.uniform(1.3, 2.8)
+            for _ in range(int(total * 6)):
+                tt, e = env(0.004, 0.0005, 900); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 4000]) * e, rng.uniform(0, total), 0.004)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "arcade":  # (2027-01-01 08:29, Reel 120 Claw) a pizza-place arcade at night, standing at the claw machine (scene
             # `arcade`): the cabinet's fluorescent/ballast hum right in front of us (60/120/180 Hz, very low), a room air bed (lowpass 220 Hz
             # + a quiet 250-700 Hz band phones hear), far diners' murmur (band 250-900 Hz, slow swells), and other machines' attract-mode
@@ -1778,6 +1794,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "plate_tap2":   # 2027-01-01 Reel 121 Dishes: two taps on a wet ceramic plate rim at noir DW_TAP (0.30 / 0.62 s, the
+            # picture's nail/ring clock). Each tap = a CC0 light-glass impact pitched DOWN 3 st (thicker ceramic, not glass), band 900-5,500 Hz,
+            # trimmed to 0.22 s with a fast fade, + a short 1,480 Hz ring (0.18 s decay: the plate's own note, phone-audible) and a single
+            # water drip 0.2 s later (a 30 ms sine chirp rising 700 -> 1,500 Hz, very low) so it sounds wet.
+            for t0 in DW_TAP_SFX:
+                g_ = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                if g_ is not None:
+                    g_ = _bq(_pitch(g_, -3 + rng.uniform(-0.3, 0.3))[:int(0.22 * SR)], "bandpass", [900, 5500]); g_ = g_ * np.linspace(1, 0, len(g_)) ** 2
+                    add(g_, at + t0, 0.14)   # r1: 0.20 peaked -2.1 dB under the voice = HOT
+                tt, e = env(0.18, 0.001, 22); add((np.sin(2 * np.pi * 1480 * tt) + 0.3 * np.sin(2 * np.pi * 3950 * tt)) * e, at + t0, 0.035)
+                tt = np.arange(int(0.03 * SR)) / SR; ch = np.sin(2 * np.pi * np.cumsum(700 + 800 * tt / 0.03) / SR) * np.sin(np.pi * tt / 0.03)
+                add(ch, at + t0 + 0.2, 0.025)
         elif name == "claw_drop":   # 2027-01-01 Reel 120 Claw: the claw machine drops on "drop": a latch clunk at 0.30 s (CC0 metalClick
             # pitched down 5 st, band 300-3,000 Hz, + a 140 Hz cabinet thump), then the winch motor whine lowering for 0.9 s (a 210 -> 150 Hz
             # buzz with odd harmonics, band 200-2,400 Hz, soft attack/release) and the prongs closing at 1.25 s (second click, lighter).

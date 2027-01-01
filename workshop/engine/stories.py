@@ -4035,3 +4035,32 @@ CLAW = dict(
              p=dict(grey=1.0, mom=1.0, doll=1.0, grab=1.0, clawy=0.3), hold=0.4),
     ])
 STORIES.append(CLAW)   # added 2027-01-01 08:29 (arcade scene + claw_drop sfx + arcade amb + story); stills r1
+
+# ------------------------------------------------------------------ Dishes Part 1 (2027-01-01 11:29 run)
+# Fresh Part 1 in the top-3 shape (grey thing DOES the trusted person's ritual beside you while she is visibly elsewhere): after
+# dinner at Grandma Nell's she washes and I dry, and she hands me every plate with two taps of her ring on the rim and "here you
+# go, sweet pea". Tonight the cat got out and she is in the snowy back yard with a flashlight (visible through the window over the
+# sink in frame 1). A wet grey hand rises out of the suds, taps the plate twice and says it in her voice. Twist: in the black
+# window's reflection there is only me at the sink. New location (kitchen sink at night) + new scene `dishes` (one source = the
+# bare bulb over the sink) + new sfx `plate_tap2` + new ambience `sink`. Hook 85.6 dont-other (alts 86.8 = vaguer "it just tapped
+# twice", 62.6 only-knows, 43.4 question).
+DISHES = dict(
+    slug="121-dishes", part=1, style="noir", title="Dishes", series="DISHES, PART 1", amb="sink", amb_map=True, end=3.0,
+    choice=(("DRY IT", "dryit"), ("RUN OUTSIDE", "runoutside")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment dry it, or run outside. Follow for Part 2.", pov_ok=("here you go, sweet pea",),
+    shots=[
+        dict(scene="dishes", hook="Don't take the plate. Grandma's outside, but someone's handing you dishes.", card="GRANDMA'S IN THE YARD", card_y=1380,
+             cam=[1.3, 1.4, 0.5, 0.5], sfx=["whoosh"], p=dict(grey=1.0, gma=1.0)),
+        dict(scene="dishes", text="Grandma washes, I dry. Tap, tap... here you go, sweet pea.", cam=[1.05, 1.2, 0.5, 0.6],
+             sfx=["plate_tap2"], p=dict(gmahand=[0.0, 1.0], gma=0.0)),
+        dict(scene="dishes", text="Tonight she's in the yard, calling the cat.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="yard", gma=1.0)),
+        dict(scene="dishes", text="Then... tap, tap. Beside me.", cam=[1.15, 1.3, 0.55, 0.6], flash=True, sfx=["sting", "plate_tap2"],
+             p=dict(grey=[0.0, 1.0], tap=1, gma=1.0)),
+        dict(scene="dishes", text="Here you go, sweet pea... in Grandma's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],
+             sfx=["plate_tap2"], p=dict(view="hand", grey=1.0, tap=1)),
+        dict(scene="dishes", text="In the window... it's just me at the sink.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             p=dict(view="reflect", grey=1.0, gma=1.0, refl=[0.0, 1.0])),
+        dict(scene="dishes", text="Dry it... or run outside?", cam=[1.3, 1.4, 0.5, 0.5], fx=["red"],
+             p=dict(grey=1.0, gma=1.0), hold=0.4),
+    ])
+STORIES.append(DISHES)   # added 2027-01-01 11:29 (dishes scene + plate_tap2 sfx + sink amb + story); stills r1

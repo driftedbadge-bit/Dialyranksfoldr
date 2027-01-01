@@ -21164,3 +21164,331 @@ def sc_arcade(P, t):
     return o
 
 SCENES["arcade"] = sc_arcade
+
+
+# ------------------------------------------------------------------ dishes (2027-01-01 11:29 run, Reel 121 "Dishes")
+# After dinner at Grandma Nell's, she washes and I dry; she hands me every plate with two taps of her ring on the rim and "here you
+# go, sweet pea". First person at the sink, looking at the black window over it. LIGHT: ONE source = the bare bulb in a glass
+# shade above the sink (warm cone onto the suds and my hands); outside, the only other light is Grandma's own flashlight in the
+# snowy back yard (the proof she is elsewhere). TEXTURE: grain, beadboard wall, suds, wet ceramic sheen, knit sleeves, towel check.
+# DEPTH: tree line + shed (far, haze) / Grandma + beam / window + faucet / basin, water, plate / my sleeves + towel at the lens.
+# MOTION: pull chain sways, beam sweeps (eased sine), grey arm rises from the suds with anticipation + overshoot + settle, the
+# nail lifts and taps on DW_TAP, the plate jiggles on each tap, Grandma's head turns while she calls the cat.
+# EFFECTS: steam off the hot water, bubbles glinting, drips falling from the plate, snow flecks in the flashlight beam.
+# Params: gma (0..1 Grandma in the yard), gmahand (0..1 the ritual: Grandma's hand + ring holding the plate out), grey (0..1 grey
+# arm + plate out of the suds), tap (1 = taps at DW_TAP), eyes (0..1 grey face peeking over the water), refl (0..1 the window
+# reflection: only me at the sink), view wide|yard|hand|reflect.
+DW_TAP = (0.30, 0.62)
+DW_WIN = (150, 250, 750, 740)       # window glass over the sink
+DW_GMA = (300, 728)                 # Grandma's feet in the yard (seen through the window)
+DW_PL = (470, 905)                  # plate centre (held out to me)
+_DW = {}
+
+def _dw_static():
+    if "s" in _DW: return _DW
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(121)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.032
+    vig = np.clip(1.35 - (((xx - 450) / 620) ** 2 + ((yy - 860) / 900) ** 2), 0.25, 1)[..., None]
+    img = canvas((18, 15, 16), (9, 8, 9))
+    x0, y0, x1, y1 = DW_WIN
+    def wall(d):
+        for i in range(-1, 20): d.line((i * 48, 0, i * 48, 800), fill=(24, 21, 21, 255), width=3)        # beadboard grooves
+        d.rectangle((x0 - 26, y0 - 26, x1 + 26, y1 + 30), fill=(44, 38, 34, 255))                          # window frame + sill
+        d.rectangle((x0, y0, x1, y1), fill=(9, 12, 24, 255))                                              # night glass
+    shapes(img, wall, blur=1.2)
+    def outside(d):
+        d.rectangle((x0, 540, x1, y1), fill=(34, 40, 56, 255))                                            # snowy yard (moonlit)
+        for k in range(9):                                                                                # far tree line
+            tx = x0 + 20 + k * 70; d.polygon([(tx - 40, 548), (tx, 430 + (k % 3) * 24), (tx + 40, 548)], fill=(14, 16, 24, 255))
+        d.rectangle((560, 470, 720, 600), fill=(20, 20, 26, 255))                                         # shed
+        d.polygon([(548, 474), (640, 420), (732, 474)], fill=(14, 14, 20, 255))
+        d.rectangle((612, 520, 660, 600), fill=(12, 12, 16, 255))                                         # shed door
+        for k in range(12): d.line((x0 + k * 52, 620 + (k % 2) * 4, x0 + k * 52, 650), fill=(22, 24, 32, 255), width=4)   # fence posts
+        d.line((x0, 628, x1, 622), fill=(22, 24, 32, 255), width=3)
+    shapes(img, outside, blur=1.5)
+    add_layer(img, lambda d: d.rectangle((x0, 540, x1, 600), fill=(30, 36, 60)), 0.35, blur=18)          # haze over the far yard
+    def mull(d):
+        d.rectangle((x0, 374, x1, 386), fill=(44, 38, 34, 255)); d.rectangle((444, y0, 456, y1), fill=(44, 38, 34, 255))
+        d.rectangle((-10, 762, CW + 10, 800), fill=(52, 46, 42, 255))                                     # backsplash ledge
+        d.polygon([(-10, 800), (CW + 10, 800), (CW + 10, 1200), (-10, 1200)], fill=(40, 36, 34, 255))    # counter top (toward me)
+        d.rounded_rectangle((170, 850, 780, 1120), radius=60, fill=(14, 15, 18, 255))                     # sink basin
+        d.rounded_rectangle((184, 862, 766, 1108), radius=52, outline=(70, 72, 78, 255), width=6)         # steel lip
+        d.rectangle((-10, 1200, CW + 10, CH + 10), fill=(20, 17, 16, 255))                               # cabinet front (dark)
+    shapes(img, mull, blur=1.0)
+    add_layer(img, lambda d: [d.line([(x0 - 26, y1 + 30), (x1 + 26, y1 + 30)], fill=(150, 110, 70), width=3),
+                              d.line([(-10, 1200), (CW + 10, 1200)], fill=(170, 120, 80), width=4)], 0.5, blur=1.5)
+    _DW.update(s=img, tex=tex[..., None], v=vig)
+    return _DW
+
+def _dw_gma(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Grandma in the snowy back yard in her pale quilted coat and knit hat, sweeping her flashlight along the shed, calling the cat."""
+    k = P.get("gma", 0.0)
+    if k <= 0.01: return
+    s = 2.0                                                                                   # r2: 1.55 = trusted person too small in frame 1
+    fx, fy = DW_GMA[0] + 4 * math.sin(tl * 0.6), DW_GMA[1]
+    br = 1.0 * math.sin(tl * 1.6); look = 0.5 + 0.5 * math.sin(tl * 0.9)
+    ang = -0.12 + 0.22 * math.sin(tl * 0.8)                                                  # beam sweep (radians, 0 = right)
+    def T(lx, ly): return ((fx + lx * s - ox) * z, (fy + ly * s - oy) * z)
+    def poly(d, pts, col): d.polygon([T(*q) for q in pts], fill=col)
+    def ell(d, cx, cy, rx, ry, col):
+        (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    coat, sh, dark = (116, 96, 104, 255), (78, 64, 72, 255), (16, 16, 20, 255)
+    hx, hy = 34 + 6 * math.cos(ang), -90 + 6 * math.sin(ang)                                # flashlight hand (arm out to the right)
+    def body(d):
+        for sx in (-1, 1): ell(d, sx * 8, -3, 8, 4, dark)                                    # boots
+        poly(d, [(-12, -30), (12, -30), (10, -4), (-10, -4)], dark)                          # legs under the coat
+        poly(d, [(-22, -24), (-18, -84), (-14, -100 - br), (-6, -106 - br), (6, -106 - br), (14, -100 - br), (18, -84), (24, -24)], coat)   # long coat
+        poly(d, [(-22, -24), (-18, -84), (-12, -100 - br), (-6, -70), (-8, -24)], sh)       # coat shade side
+        for j in range(5): d.line([T(-20, -34 - j * 14), T(22, -34 - j * 14)], fill=sh, width=max(1, int(1.2 * z)))   # quilting
+        poly(d, [(-4, -116), (4, -116), (5, -106 - br), (-5, -106 - br)], (150, 120, 110, 255))   # neck
+        hx_ = look * 2.5; ell(d, hx_, -124, 9, 10.5, (168, 132, 118, 255))                   # face (turned a little toward the beam)
+        ell(d, hx_ - 2, -133, 11, 7, (120, 40, 46, 255))                                     # red knit hat
+        ell(d, hx_ - 2, -142, 3.5, 3.5, (150, 60, 66, 255))                                  # pom
+        d.rectangle([T(hx_ - 11, -129), T(hx_ + 9, -126)], fill=(96, 30, 36, 255))           # hat band
+        ell(d, hx_ - 9, -121, 3, 4, (200, 200, 205, 255))                                    # white hair at the temple
+        _cn_finger(d, [T(12, -96 - br), T(24, -92), T(hx, hy)], 8 * s * z, 6 * s * z, coat)  # arm out with the flashlight
+        _cn_finger(d, [T(-12, -96 - br), T(-24, -70), T(-16, -52)], 8 * s * z, 6 * s * z, sh)   # other arm, hand at her mouth? (calling)
+        ex, ey = T(hx, hy); d.ellipse((ex - 4 * s * z, ey - 4 * s * z, ex + 4 * s * z, ey + 4 * s * z), fill=(150, 116, 104, 255))   # hand
+        ca, sa = math.cos(ang), math.sin(ang)
+        d.line([T(hx, hy), T(hx + 12 * ca, hy + 12 * sa)], fill=dark, width=max(2, int(4 * s * z)))   # flashlight body
+    shapes(o, lambda d: d.ellipse([T(-24, -4), T(30, 8)], fill=(18, 20, 28, 255)), alpha=0.6 * min(1.0, k), blur=3 * z)   # shadow on snow
+    shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
+    lx_, ly_ = T(hx + 12 * math.cos(ang), hy + 12 * math.sin(ang))
+    ex_, ey_ = T(hx + 260 * math.cos(ang), hy + 260 * math.sin(ang) + 40)
+    nx_, ny_ = -math.sin(ang), math.cos(ang)
+    add_layer(o, lambda d: d.polygon([(lx_, ly_), (ex_ + nx_ * 70 * z, ey_ + ny_ * 70 * z), (ex_ - nx_ * 70 * z, ey_ - ny_ * 70 * z)], fill=(255, 236, 190)), 0.16 * k, blur=9 * z)   # beam
+    glow(o, ex_, ey_ + 8 * z, 48 * z, (255, 230, 180), 0.35 * k, sy=0.35)                  # lit patch on the snow / shed
+    glow(o, lx_, ly_, 3 * z, (255, 250, 230), 1.6 * k); glow(o, lx_, ly_, 14 * z, (255, 220, 160), 0.3 * k)   # lens
+    add_layer(o, lambda d: [d.line([T(18, -84), T(14, -100 - br), T(6, -106 - br)], fill=(255, 220, 170), width=max(1, int(1.6 * z))),
+                            d.line([T(24, -24), T(18, -84)], fill=(255, 220, 170), width=max(1, int(1.4 * z)))], 0.55 * k, blur=1.2 * z)   # beam spill rim
+    r = np.random.default_rng(7)
+    for j in range(14):                                                                     # snow flecks drifting through the beam
+        u = r.uniform(0.15, 1.0); v = r.uniform(-0.6, 0.6)
+        x = lx_ + (ex_ - lx_) * u + nx_ * 60 * z * v * u; y = ly_ + (ey_ - ly_) * u + ny_ * 60 * z * v * u + ((tl * 14 + j * 9) % 30 - 15) * z
+        glow(o, x, y, 1.3 * z, (255, 245, 225), 0.8 * k)
+
+def _dw_sleeve(d, pts, w0, w1, col, sh, rib, side=1):
+    """A knit sleeve: tapered limb + rib lines CLIPPED to the sleeve (pattern on its own layer, masked by a second limb pass)."""
+    import PIL.Image as _I, PIL.ImageDraw as _D
+    _taper_limb(d, pts, w0, w1, col, sh, side=side, bump=0)
+    L_ = d._image; m = _I.new("L", L_.size, 0); md = _D.Draw(m)
+    _taper_limb(md, pts, w0 - 4, w1 - 4, 255, 255, side=side, bump=0)
+    pl = _I.new("RGBA", L_.size, (0, 0, 0, 0)); pd = _D.Draw(pl)
+    (ax, ay), _, (bx, by) = pts; L = math.hypot(bx - ax, by - ay) or 1; ux, uy = (bx - ax) / L, (by - ay) / L
+    for j in range(-40, 40):                                                                # ribs run along the sleeve
+        ox_, oy_ = -uy * j * 9, ux * j * 9
+        pd.line((ax + ox_ - ux * 200, ay + oy_ - uy * 200, bx + ox_ + ux * 200, by + oy_ + uy * 200), fill=rib, width=3)
+    a_ = _I.composite(pl.getchannel("A"), _I.new("L", L_.size, 0), m); pl.putalpha(a_); L_.alpha_composite(pl)
+
+def _dw_me(o, P, tl):
+    br = 3 * math.sin(tl * 2 * math.pi / 2.9)
+    shake = 2.5 * math.sin(tl * 23) if P.get("grey", 0) > 0.5 else 0.0                       # my hands tremble once it is here
+    skin, sk2 = (178, 130, 104, 255), (140, 100, 80, 255)
+    def arms(d):
+        _dw_sleeve(d, [(-120, CH + 60), (90, 1420 + br), (270 + shake, 1262 + br)], 230, 110, (46, 74, 58, 255), (32, 52, 40, 255), (30, 50, 38, 150), side=1)
+        _dw_sleeve(d, [(CW + 120, CH + 60), (810, 1440 + br), (650 - shake, 1300 + br)], 230, 110, (46, 74, 58, 255), (32, 52, 40, 255), (30, 50, 38, 150), side=-1)
+        for (cx, cy, sg) in ((270 + shake, 1262 + br, 1), (650 - shake, 1300 + br, -1)):     # ribbed cuffs
+            d.ellipse((cx - 62, cy - 40, cx + 62, cy + 40), fill=(54, 84, 66, 255))
+            for j in range(-5, 6): d.line((cx + j * 10, cy - 36, cx + j * 10 + 4 * sg, cy + 36), fill=(36, 60, 46, 255), width=3)
+        hx, hy = 330 + shake, 1205 + br                                                       # left hand under the towel
+        d.ellipse((hx - 56, hy - 40, hx + 50, hy + 46), fill=skin)
+        for j, (dx, dy, l) in enumerate([(30, -30, 44), (42, -8, 50), (40, 16, 44), (28, 36, 34)]):
+            _cn_finger(d, [(hx + dx - 20, hy + dy), (hx + dx + l * 0.5, hy + dy - 4 + j), (hx + dx + l, hy + dy + 6)], 22 - j, 17 - j, skin)
+        # blue-check dish towel draped over the left hand, hanging down
+        tw = [(hx - 70, hy - 50), (hx + 80, hy - 66), (hx + 96, hy + 180), (hx + 20, hy + 240), (hx - 80, hy + 200)]
+        d.polygon(tw, fill=(170, 178, 196, 255))
+        hx2, hy2 = 590 - shake, 1240 + br                                                     # right hand, open, empty, waiting
+        d.ellipse((hx2 - 52, hy2 - 44, hx2 + 52, hy2 + 44), fill=skin)
+        for j, (dx, dy, l, a) in enumerate([(-34, -34, 52, -2.0), (-10, -44, 60, -1.75), (14, -44, 56, -1.5), (34, -30, 44, -1.25)]):
+            _cn_finger(d, [(hx2 + dx, hy2 + dy), (hx2 + dx + l * 0.55 * math.cos(a), hy2 + dy + l * 0.55 * math.sin(a)), (hx2 + dx + l * math.cos(a + 0.15), hy2 + dy + l * math.sin(a + 0.15))], 21, 16, skin)
+            d.line((hx2 + dx + l * 0.5 * math.cos(a) - 6, hy2 + dy + l * 0.5 * math.sin(a), hx2 + dx + l * 0.5 * math.cos(a) + 6, hy2 + dy + l * 0.5 * math.sin(a)), fill=sk2, width=2)
+        d.polygon([(hx2 - 50, hy2 + 4), (hx2 - 96, hy2 - 30), (hx2 - 104, hy2 - 14), (hx2 - 60, hy2 + 30)], fill=sk2)   # thumb
+    shapes(o, arms, blur=2.0)
+    hx, hy = 330 + shake, 1205 + br
+    import PIL.Image as _I
+    def check(d):                                                                             # the towel's blue check, inside the towel
+        for j in range(-6, 10):
+            d.line((hx - 90 + j * 22, hy - 80, hx - 60 + j * 22, hy + 260), fill=(70, 90, 150, 255), width=6)
+            d.line((hx - 110, hy - 40 + j * 24, hx + 120, hy - 50 + j * 24), fill=(70, 90, 150, 255), width=6)
+    lay = _I.new("RGBA", (CW, CH), (0, 0, 0, 0)); check(ImageDraw.Draw(lay))
+    msk = _I.new("L", (CW, CH), 0); ImageDraw.Draw(msk).polygon([(hx - 66, hy - 46), (hx + 76, hy - 62), (hx + 92, hy + 176), (hx + 20, hy + 234), (hx - 76, hy + 196)], fill=170)
+    lay.putalpha(_I.composite(lay.getchannel("A"), _I.new("L", (CW, CH), 0), msk))
+    shapes(o, lambda d: d._image.alpha_composite(lay), blur=1.6)
+    add_layer(o, lambda d: [d.line([(hx - 70, hy - 50), (hx + 80, hy - 66)], fill=(255, 200, 140), width=4),
+                            d.arc((560 - shake, 1196 + br, 640 - shake, 1270 + br), 200, 320, fill=(255, 200, 150), width=3)], 0.5, blur=2.0)   # bulb on top edges
+
+def _dw_plate(d, px, py, tilt=0.0):
+    """Grandma's blue-rim plate held edge-up toward me: cream face, blue band, wet sheen handled by the caller."""
+    rx, ry = 112, 100
+    d.ellipse((px - rx, py - ry + tilt, px + rx, py + ry + tilt), fill=(196, 188, 170, 255))
+    d.ellipse((px - rx + 10, py - ry + 10 + tilt, px + rx - 10, py + ry - 10 + tilt), outline=(60, 86, 150, 255), width=9)   # blue band
+    d.ellipse((px - 60, py - 52 + tilt, px + 60, py + 52 + tilt), outline=(170, 162, 146, 255), width=3)                 # well ring
+
+def _dw_tapk(tl, on):
+    if not on: return 1.0
+    k = 1.0
+    for t0 in DW_TAP:
+        u = (tl - t0 + 0.08) / 0.16
+        if 0 <= u <= 1: k = min(k, abs(math.cos(u * math.pi)))
+    return k                                                                                  # 1 = nail raised, 0 = touching the rim
+
+def _dw_jig(tl, on):
+    if not on: return 0.0
+    j = 0.0
+    for t0 in DW_TAP:
+        u = tl - t0
+        if 0 <= u <= 0.25: j += 3.0 * math.exp(-u * 18) * math.cos(u * 60)
+    return j
+
+def _dw_grey(o, P, tl):
+    g = P.get("grey", 0.0)
+    if g <= 0.005: return
+    if g < 1.0:
+        e = eio_(g); e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.07 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    else: e = 1.0
+    px, py = DW_PL[0] + 4 * math.sin(tl * 1.1), DW_PL[1] + (1 - e) * 260 + 2 * math.sin(tl * 1.7)
+    tk = _dw_tapk(tl, P.get("tap", 0) > 0.5); jg = _dw_jig(tl, P.get("tap", 0) > 0.5)
+    col = (52, 54, 62, 255); sh = (32, 33, 40, 255)
+    wx, wy = px + 150, py + 20
+    def arm(d):
+        _taper_limb(d, [(720, 1150), (720, (1150 + wy) / 2 + 30), (wx + 10, wy + 30)], 96, 50, col, sh, side=-1, n=36, bump=6)   # up out of the suds
+        d.polygon([(wx - 30, wy - 30), (wx + 36, wy - 20), (wx + 44, wy + 44), (wx - 14, wy + 60), (wx - 40, wy + 20)], fill=col)   # palm behind the plate's right rim
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    shapes(o, lambda d: _dw_plate(d, px, py + jg), alpha=min(1.0, g * 3), blur=0.8)
+    add_layer(o, lambda d: [d.arc((px - 112, py - 100 + jg, px + 112, py + 100 + jg), 205, 300, fill=(255, 230, 190), width=5),
+                            d.line((px - 60, py - 70 + jg, px - 20, py - 30 + jg), fill=(255, 240, 220), width=3)], 0.55 * min(1.0, g * 3), blur=1.6)   # wet sheen
+    def fingers(d):                                                                           # 4 uneven grey fingers fanned over the FRONT of the rim
+        rim = [(px + 90, py - 60), (px + 108, py - 12), (px + 100, py + 40), (px + 80, py + 76)]
+        spec = [(36, 30, -0.35, 0), (30, 27, -0.05, 1), (32, 25, 0.25, 2), (22, 20, 0.55, 3)]
+        for (ln, w, lean, j), (rx_, ry_) in zip(spec, rim):
+            bx, by = wx - 6, wy - 18 + j * 24
+            if j == 0:                                                                        # index: the tapping nail, lifts + drops
+                tipx, tipy = rx_ - 44, ry_ - 20 - 34 * tk
+                _cn_finger(d, [(bx, by - 10), (rx_ + 6, ry_ - 30 - 20 * tk), (tipx, tipy)], w, w * 0.62, col)
+                d.polygon([(tipx - 8, tipy - 4), (tipx - 22, tipy + 4), (tipx - 6, tipy + 10)], fill=(20, 20, 24, 255))   # dark nail
+            else:
+                tipx, tipy = rx_ - ln * math.cos(lean) - 14, ry_ + ln * math.sin(lean)
+                _cn_finger(d, [(bx, by), (rx_ + 4, ry_), (tipx, tipy)], w, w * 0.6, col)
+                d.line((rx_ - 6, ry_ - 8, rx_ + 6, ry_ + 8), fill=sh, width=2)                  # knuckle crease
+    shapes(o, fingers, alpha=min(1.0, g * 3), blur=0.8)
+    add_layer(o, lambda d: d.line([(720, 1150), (wx + 10, wy + 30 - 60)], fill=(255, 190, 130), width=3), 0.35 * min(1.0, g * 3), blur=2.0)   # bulb rim on the arm
+    if tk < 0.2: glow(o, px + 46, py - 80, 10, (255, 245, 220), 0.8 * (1 - tk / 0.2))          # tap glint on the rim
+    for j in range(5):                                                                        # water dripping off the plate + wrist
+        u = ((tl * 0.9 + j * 0.23) % 1.0)
+        glow(o, px - 60 + j * 38, py + 104 + 180 * u * u, 2.6, (230, 235, 245), 0.9 * (1 - u))
+
+def _dw_gmahand(o, P, tl):
+    k = P.get("gmahand", 0.0)
+    if k <= 0.01: return
+    e = eio_(min(1.0, k)); px, py = DW_PL[0], DW_PL[1] + 2 * math.sin(tl * 1.5)
+    tk = _dw_tapk(tl, True); jg = _dw_jig(tl, True)
+    off = (1 - e) * 420; hx, hy = px - 150 - off, py + 10
+    skin, sk2 = (196, 160, 140, 255), (160, 124, 108, 255)
+    def arm(d):
+        _dw_sleeve(d, [(-140 - off, 1180), (hx - 160, hy + 80), (hx - 30, hy + 10)], 170, 70, (150, 76, 92, 255), (110, 52, 66, 255), (120, 60, 76, 140), side=1)   # rose cardigan
+        d.ellipse((hx - 46, hy - 40, hx + 36, hy + 44), fill=skin)                            # palm behind the left rim
+    shapes(o, arm, alpha=e, blur=1.0)
+    shapes(o, lambda d: _dw_plate(d, px + (-off * 0.3), py + jg), alpha=e, blur=0.8)
+    add_layer(o, lambda d: d.arc((px - 112 - off * 0.3, py - 100 + jg, px + 112 - off * 0.3, py + 100 + jg), 205, 300, fill=(255, 230, 190), width=5), 0.55 * e, blur=1.6)
+    def fingers(d):
+        for j, (dy, ln, lean) in enumerate([(-46, 40, -0.35), (-16, 54, -0.05), (16, 46, 0.2), (46, 30, 0.5)]):   # r2: uneven fan, not parallel sticks
+            bx, by = hx + 10, hy + dy; kx, ky = px - 96 - off * 0.3, py + dy * 1.1 - 4 * j
+            _cn_finger(d, [(bx, by), (kx, ky), (kx + ln * math.cos(lean), ky + ln * math.sin(lean))], 26 - 2 * j, 19 - 2 * j, skin)
+            d.line((px - 100 - off * 0.3, py + dy * 1.1 - 8, px - 92 - off * 0.3, py + dy * 1.1 + 6), fill=sk2, width=2)
+        rx_, ry_ = px - 74 - off * 0.3, py - 60 - 26 * tk                                    # the ring finger lifts and taps the rim
+        d.ellipse((rx_ - 11, ry_ - 7, rx_ + 11, ry_ + 7), outline=(210, 210, 220, 255), width=4)
+    shapes(o, fingers, alpha=e, blur=0.8)
+    rx_, ry_ = px - 74 - off * 0.3, py - 60 - 26 * tk
+    glow(o, rx_ + 6, ry_ - 4, 4, (255, 255, 245), 1.2 * e)                                    # ring glint
+    if tk < 0.2: glow(o, rx_, ry_ + 6, 12, (255, 245, 220), 0.7 * (1 - tk / 0.2) * e)
+
+def _dw_face(o, P, tl):
+    k = eio_(min(1.0, P.get("eyes", P.get("grey", 0.0)) * 1.3))
+    if k <= 0.01: return
+    fx, fy = 690, 905 + (1 - k) * 120
+    shapes(o, lambda d: d.ellipse((fx - 58, fy - 86, fx + 58, fy + 90), fill=(34, 35, 42, 255)), alpha=k, blur=1.5)
+    add_layer(o, lambda d: d.arc((fx - 58, fy - 86, fx + 58, fy + 90), 200, 320, fill=(255, 180, 120), width=3), 0.45 * k, blur=2)
+    blink = 0.0 if (tl % 3.1) < 0.12 else 1.0
+    for dx in (-20, 16): glow(o, fx + dx, fy - 24, 5, (255, 240, 215), 2.0 * k * blink); glow(o, fx + dx, fy - 24, 16, (255, 200, 150), 0.22 * k * blink)
+
+def _dw_water(o, tl):
+    def water(d):
+        d.rounded_rectangle((190, 930, 760, 1104), radius=46, fill=(38, 44, 54, 255))          # grey dishwater
+        r = np.random.default_rng(31)
+        for _ in range(70):                                                                   # suds clumps
+            x = r.uniform(200, 750); y = r.uniform(925, 1060); rr = r.uniform(12, 34)
+            d.ellipse((x - rr, y - rr * 0.6, x + rr, y + rr * 0.6), fill=(118, 116, 118, 255))
+        d.rounded_rectangle((184, 1060, 766, 1120), radius=30, fill=(50, 50, 56, 255))         # front steel wall of the basin
+    shapes(o, water, blur=1.6)
+    r = np.random.default_rng(32)
+    for k in range(26):                                                                       # bubble glints twinkling
+        x = r.uniform(210, 740); y = r.uniform(925, 1040)
+        glow(o, x, y, 2.2, (255, 240, 215), 0.7 * (0.5 + 0.5 * math.sin(tl * 2.4 + k * 1.7)))
+    add_layer(o, lambda d: d.line([(200, 1062), (750, 1062)], fill=(255, 200, 140), width=4), 0.5, blur=2)
+    def faucet(d):
+        d.rectangle((432, 780, 468, 850), fill=(70, 72, 80, 255))
+        d.arc((380, 650, 520, 860), 180, 360, fill=(80, 82, 90, 255), width=22)
+        d.rectangle((370, 750, 394, 800), fill=(80, 82, 90, 255))
+    shapes(o, faucet, blur=1.0)
+    add_layer(o, lambda d: d.arc((386, 656, 514, 854), 200, 330, fill=(255, 220, 170), width=3), 0.6, blur=1.2)
+    for k in range(8):                                                                        # steam rising off the hot water
+        u = ((tl * 0.08 + k / 8) % 1.0)
+        glow(o, 260 + k * 60 + 20 * math.sin(tl * 0.5 + k), 940 - 300 * u, 40 + 40 * u, (200, 190, 180), 0.05 * math.sin(math.pi * u))
+
+def _dw_reflect(o, P, tl, ox, oy, z):
+    """The window reflection (drawn after the zoom): the lit kitchen behind me and ME alone at the sink, no grey arm, no face."""
+    k = P.get("refl", 0.0)
+    if k <= 0.01: return
+    def T(x, y): return ((x - ox) * z, (y - oy) * z)
+    cx, cy = 590, 600
+    def me(d):
+        (a, b), (c, e) = T(cx - 30, cy - 44), T(cx + 30, cy + 20); d.ellipse((a, b, c, e), fill=(120, 96, 80))      # face
+        (a, b), (c, e) = T(cx - 34, cy - 56), T(cx + 34, cy - 10); d.chord((a, b, c, e), 180, 360, fill=(70, 50, 36))   # hair
+        d.polygon([T(cx - 80, 740), T(cx - 60, cy + 36), T(cx - 14, cy + 24), T(cx + 14, cy + 24), T(cx + 60, cy + 36), T(cx + 80, 740)], fill=(40, 70, 52))   # sweater
+        d.polygon([T(cx - 74, 700), T(cx - 30, 690), T(cx - 24, 740), T(cx - 80, 740)], fill=(80, 90, 120))   # towel
+        (a, b), (c, e) = T(420, 330), T(460, 370); d.ellipse((a, b, c, e), fill=(255, 220, 160))                      # the bulb behind me
+    add_layer(o, me, 0.8 * k, blur=1.4 * z)                                                   # r2: 0.42 / blur 2.4 read as a ghost blob
+    for dx in (-11, 11):
+        ex, ey = T(cx + dx, cy - 14); glow(o, ex, ey, 2.2 * z, (60, 40, 30), -0.6 * k)        # my eyes (dark), so it reads as a face
+
+def sc_dishes(P, t):
+    C = _dw_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    x0, y0, x1, y1 = DW_WIN
+    if view != "yard": _dw_gma(o, P, tl)
+    glow(o, 450, 330, 120, (255, 180, 100), 0.10, sy=0.6)                                     # the bulb reflected in the glass
+    add_layer(o, lambda d: d.line([(x0 + 40, y0 + 20), (x0 + 170, y1 - 40)], fill=(90, 100, 130), width=22), 0.05, blur=14)   # glass sheen
+    sw = 10 * math.sin(tl * 2 * math.pi / 3.0)
+    def bulb(d):
+        d.rectangle((440, -10, 460, 90), fill=(30, 28, 26, 255))
+        d.polygon([(420, 90), (480, 90), (500, 150), (400, 150)], fill=(60, 54, 46, 255))    # glass shade (frosted, dark rim)
+        d.line((470, 150, 470 + sw, 236), fill=(120, 110, 90, 255), width=2)                  # pull chain, swaying
+        d.ellipse((464 + sw, 232, 476 + sw, 244), fill=(140, 126, 100, 255))
+    shapes(o, bulb, blur=1.0)
+    glow(o, 450, 150, 28, (255, 236, 200), 1.6); glow(o, 450, 160, 110, (255, 180, 110), 0.32)
+    add_layer(o, lambda d: d.polygon([(400, 150), (500, 150), (880, 1500), (20, 1500)], fill=(255, 190, 120)), 0.07, blur=30)   # warm cone
+    glow(o, 470, 1000, 380, (255, 170, 100), 0.14, sy=0.7)
+    r = np.random.default_rng(55)
+    for k in range(30):                                                                       # dust in the cone
+        v = r.uniform(0.1, 1.0); u = ((tl * 0.04 + r.uniform(0, 1)) % 1.0)
+        glow(o, 450 + r.uniform(-1, 1) * 300 * v + 8 * math.sin(tl * 0.6 + k), 160 + 700 * u, 1.5, (255, 230, 190), 0.5 * (0.5 + 0.5 * math.sin(tl * 1.4 + k)))
+    _dw_face(o, P, tl)
+    _dw_water(o, tl)
+    _dw_gmahand(o, P, tl)
+    _dw_grey(o, P, tl)
+    _dw_me(o, P, tl)
+    o += C["tex"]; o *= C["v"]
+    if view in ("yard", "hand", "reflect"):
+        cx, cy, z = {"yard": (DW_GMA[0] + 110, DW_GMA[1] - 160, 2.2), "hand": (DW_PL[0] + 60, DW_PL[1], 1.8), "reflect": (560, 560, 2.3)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+        zz = CW / int(w)
+        if view == "yard": _dw_gma(o, P, tl, ox=x0_, oy=y0_, z=zz)                             # Grandma crisp after the zoom
+        if view == "reflect": _dw_reflect(o, P, tl, x0_, y0_, zz)
+    return o
+
+SCENES["dishes"] = sc_dishes
