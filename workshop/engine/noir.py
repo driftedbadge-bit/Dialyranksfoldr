@@ -21682,6 +21682,16 @@ def _ts_train(o, P, tl, t):
             if eng: d.ellipse((x + ux * L_ * 0.5 - 4 * s_, y - 24 * s_, x + ux * L_ * 0.5 + 4 * s_, y - 12 * s_), fill=(20, 20, 22, 255))   # chimney
         shapes(o, car, blur=0.6)
         if eng:
+            on = (P.get("tap", 0) > 0.5 and P.get("grey", 0) > 0.9) or P.get("gpahand", 0) > 0.9
+            if on:                                                                             # r3: the whistle you HEAR is also SEEN: a white
+                for t0 in TS_TOOT:                                                             # steam jet shoots up from the engine on each press
+                    u = (tl - t0) / 0.55
+                    if 0 <= u <= 1:
+                        wx, wy = x + ux * L_ * 0.1, y - 24 * s_
+                        for q in range(7):
+                            f = u * (0.3 + 0.12 * q)
+                            glow(o, wx + (28 * math.sin(q * 2.3) - 40) * s_ * f, wy - 150 * f * s_, (10 + 46 * f) * s_, (228, 228, 224), 0.32 * (1 - u) ** 1.1)   # billow: rises, widens, drifts back
+                        glow(o, wx, wy - 6 * s_, 12 * s_, (255, 255, 250), 0.8 * (1 - u) ** 2)
             hx, hy = x + ux * 24 * s_, y - 4 * s_
             glow(o, hx, hy, 3 * s_, (255, 246, 210), 1.6); glow(o, hx + ux * 30 * s_, hy + uy * 30 * s_ + 6, 34 * s_, (255, 220, 150), 0.22, sy=0.5)   # headlamp + pool
         else:
