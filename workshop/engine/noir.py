@@ -21736,7 +21736,13 @@ def _ts_hand(o, P, tl, key, col, sh, skin, sleeve=None):
         if sleeve:
             _dw_sleeve(d, [(CW + 160 + off, 1320), (760 + off, 1090), (px + 30, py + 14)], 200, 84, sleeve[0], sleeve[1], sleeve[2], side=-1)
         else:
-            _taper_limb(d, [(790 + off, 1150), (700 + off * 0.9, 1010), (px + 20, py + 12)], 74, 34, col, sh, side=-1, n=40, bump=5)
+            # r2 (2027-01-01 15:29): a hunched shoulder + bony back rising from below-right, so the arm reads as a BODY, not a hose
+            sx, sy = 860 + off, 1215
+            d.ellipse((sx - 150, sy - 70, sx + 170, sy + 190), fill=sh)                                      # back / shoulder mass
+            d.ellipse((sx - 118, sy - 96, sx + 62, sy + 60), fill=col)                                       # the raised shoulder ball
+            for j in range(4):                                                                              # knobbly spine bumps
+                d.ellipse((sx + 60 + j * 26, sy - 40 + j * 38, sx + 84 + j * 26, sy - 18 + j * 38), fill=col)
+            _taper_limb(d, [(sx - 60, sy - 40), (700 + off * 0.9, 1010), (px + 20, py + 12)], 74, 34, col, sh, side=-1, n=40, bump=5)
         d.ellipse((px - 30, py - 24, px + 34, py + 26), fill=skin)                                         # back of the hand
         for j in range(3):                                                                                  # curled fingers resting on the lid
             _cn_finger(d, [(px - 6 + j * 12, py + 6), (px - 10 + j * 12, py + 24), (px - 20 + j * 12, py + 30)], 13, 10, skin)

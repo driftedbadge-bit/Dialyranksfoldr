@@ -4076,7 +4076,7 @@ TRAINSET = dict(
     choice=(("PUSH IT", "pushit"), ("RUN UPSTAIRS", "runupstairs")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment push it, or run upstairs. Follow for Part 2.", pov_ok=("all aboard, kiddo",),
     shots=[
-        dict(scene="trainset", hook="Don't push the lever. Grandpa's upstairs, but his train whistle just blew twice.", card="GRANDPA'S UPSTAIRS", card_y=1660,   # r2 TODO (next render): 1500 touched the grey finger
+        dict(scene="trainset", hook="Don't push the lever. Grandpa's upstairs, but his train whistle just blew twice.", card="GRANDPA'S UPSTAIRS", card_y=1660,   # r2 (rendered 2027-01-01 15:29): 1500 touched the grey finger
              cam=[1.3, 1.4, 0.62, 0.4], sfx=["whoosh"], p=dict(grey=1.0, gpa=1.0)),
         dict(scene="trainset", text="Grandpa and I run his trains. Toot, toot... all aboard, kiddo.", cam=[1.05, 1.2, 0.5, 0.6],
              sfx=["toot2"], p=dict(gpahand=[0.0, 1.0], gpa=0.0)),
