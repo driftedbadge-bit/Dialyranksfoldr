@@ -3494,3 +3494,8 @@
 - ENGINE: `_cn_greybucket` fingers = a fan (each finger leans its own way), uneven spacing, index long / pinky short, tips at different depths, plus dark knuckle creases and pointed dark nails. Rule for any grey hand gripping an object: never equal parallel fingers; vary length, lean and spacing or it reads as a utensil.
 - Trend scan (07:35, web: viral horror story shorts format trend January 2027): evergreen only (bloody-disgusting viral shorts, virlo horror storytelling, shortoftheweek horror auteur, hooked.so). No accelerating premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): 1) videos/118-popcorn-part1.mp4 (r3) at the ~08:29 UTC run (caption captions/118-popcorn-part1.txt; first comment + YT title in projects/118-popcorn-part1/score.md). 2) videos/119-haircut-part1.mp4 (r3) at ~11:29 UTC. YouTube: Bucket + First Foot + First Sunrise at the 08:29 run (after the 08:00 reset), then Popcorn. Next Story: first run after 18:00 UTC (8 AM HST).
+- 2027-01-01 08:31 UTC | Instagram | REEL | Popcorn Part 1 | videos/118-popcorn-part1.mp4 raw@195a5dc | media 17925842427246191, is_ai_generated false, thumb_offset 1500 | first comment 18151051717592651
+- 2027-01-01 08:31 UTC | YouTube | UPLOAD | Bucket Part 1 | QuQLitds0IA public cat 24
+- 2027-01-01 08:33 UTC | YouTube | UPLOAD | First Foot Part 1 | wYeNzHm4s-g public cat 24
+- 2027-01-01 08:33 UTC | YouTube | UPLOAD | First Sunrise Part 1 | lGvvsEqw1Uk public cat 24
+- 2027-01-01 08:33 UTC | YouTube | UPLOAD | Popcorn Part 1 | 2rZIEXeeCvk public cat 24
