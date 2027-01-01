@@ -4091,3 +4091,30 @@ TRAINSET = dict(
              p=dict(grey=1.0, gpa=1.0), hold=0.4),
     ])
 STORIES.append(TRAINSET)   # added 2027-01-01 14:29 (trainset scene + toot2 sfx + basement amb + story)
+
+
+# 2027-01-01 17:29 run, Reel 123 Stargazing (fresh Part 1, top-3 shape): on every clear night Dad and I find Saturn with his telescope
+# in the back yard; when he has it he taps the tube twice and says "there she is, kiddo". Tonight he's in the lit garage across the
+# yard hunting for a lens (frame 1). Tap, tap beside me: a long grey finger on the tube, "there she is, kiddo" in Dad's voice. Twist:
+# I look in the eyepiece and Saturn... blinks (an eye). New location (snowy back yard + telescope), new monster look (crouched grey
+# thing on the dark side of the tripod), new twist (the planet is an eye). Scene `telescope`, sfx `scope_tap2`, amb `stargaze`.
+STARGAZE = dict(
+    slug="123-stargazing", part=1, style="noir", title="Stargazing", series="STARGAZING, PART 1", amb="stargaze", amb_map=True, end=3.0,
+    choice=(("LOOK AGAIN", "lookagain"), ("RUN TO THE GARAGE", "runtothegarage")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment look again, or run to the garage. Follow for Part 2.", pov_ok=("there she is, kiddo",),
+    shots=[
+        dict(scene="telescope", hook="Don't look through the telescope. Dad's in the garage, but someone's tapping it.", card="DAD'S IN THE GARAGE", card_y=1430,
+             cam=[1.3, 1.4, 0.5, 0.52], sfx=["whoosh"], p=dict(grey=1.0, dad=1.0, tap=1, eyes=1.0)),
+        dict(scene="telescope", text="Every clear night, Dad finds Saturn. Tap, tap... there she is, kiddo.", cam=[1.05, 1.2, 0.6, 0.55],
+             sfx=["scope_tap2"], p=dict(dadhand=1.0, dad=0.0)),   # r2: [0,1] over the whole shot meant the taps (0.30 / 0.62 s) sounded before his hand arrived
+        dict(scene="telescope", text="Tonight he's digging in the garage.", cam=[1.0, 1.1, 0.5, 0.5], keep=(80, 560, 360, 920), p=dict(view="garage", dad=1.0)),
+        dict(scene="telescope", text="Then... tap, tap. Beside me.", cam=[1.15, 1.3, 0.6, 0.55], flash=True, sfx=["sting", "scope_tap2"],
+             p=dict(grey=[0.0, 1.0], tap=1, dad=1.0)),
+        dict(scene="telescope", text="There she is, kiddo... in Dad's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],
+             sfx=["scope_tap2"], p=dict(view="hand", grey=1.0, tap=1, eyes=1.0)),
+        dict(scene="telescope", text="I looked in. Saturn... blinked.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             p=dict(view="eyepiece", eye=[0.0, 1.0])),
+        dict(scene="telescope", text="Look again... or run to the garage?", cam=[1.3, 1.4, 0.5, 0.52], fx=["red"],
+             p=dict(grey=1.0, dad=1.0, eyes=1.0), hold=0.4),
+    ])
+STORIES.append(STARGAZE)   # added 2027-01-01 17:29 (telescope scene + scope_tap2 sfx + stargaze amb + story); stills r1

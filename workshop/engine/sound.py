@@ -84,6 +84,7 @@ _CC0_CACHE = {}
 HC_SNIP_SFX = (0.30, 0.62)   # = noir.HC_SNIP (Reel 119 Haircut)
 DW_TAP_SFX = (0.30, 0.62)    # = noir.DW_TAP (Reel 121 Dishes)
 TS_TOOT_SFX = (0.30, 0.62)   # = noir.TS_TOOT (Reel 122 Train Set)
+TL_TAP_SFX = (0.30, 0.62)    # = noir.TL_TAP (Reel 123 Stargazing)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -705,6 +706,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "stargaze":  # (2027-01-01 17:29, Reel 123 Stargazing) a snowy back yard on a still, clear winter night by the
+            # telescope: an outdoor air bed (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), soft wind swells (band 200-600 Hz), and
+            # Dad rummaging in the open garage across the yard: sparse tool clinks (CC0 metalClick pitched down 5-8 st, band 700-2,800 Hz,
+            # very low, every 1.8-3.6 s) + a drawer slide now and then (band 300-1,200 Hz, 0.35 s, very low). Low-passed at 3 kHz: no hiss.
+            o += _bq(rng.standard_normal(n), "lowpass", 180) * 0.06 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.007
+            o += _bq(rng.standard_normal(n), "bandpass", [200, 600]) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 0.4)) * 0.010
+            mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
+            at = rng.uniform(0.6, 1.4)
+            while at < total:
+                if mc is not None and rng.random() < 0.75:
+                    addo(_bq(_pitch(mc, -rng.uniform(5, 8)), "bandpass", [700, 2800])[:int(0.12 * SR)], at, 0.018)
+                else:
+                    tt, e = env(0.35, 0.05, 6); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 1200]) * e, at, 0.010)
+                at += rng.uniform(1.8, 3.6)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "basement":  # (2027-01-01 14:29, Reel 122 Train Set) Grandpa's basement at night by the train table: a furnace
             # rumble (lowpass 120 Hz noise), a room air band phones hear (250-700 Hz, quiet), the train transformer's hum (60/120 Hz, very
             # low), and the model train going round: rail-joint clicks in pairs every ~0.42 s (band 1-3 kHz, very low) that swell as it
@@ -1808,6 +1824,14 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "scope_tap2":   # 2027-01-01 Reel 123 Stargazing: two fingertip taps on the aluminium telescope tube at noir TL_TAP
+            # (0.30 / 0.62 s, the picture's finger clock). Each tap = CC0 metalClick pitched DOWN 2 st (band 900-6,000 Hz, 0.1 s) + the tube's
+            # hollow ring (1,870 + 4,300 Hz, 0.25 s decay, phone-audible) + a low 310 Hz body knock (40 ms) so it sounds like a tube, not a bell.
+            mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
+            for t0 in TL_TAP_SFX:
+                if mc is not None: add(_bq(_pitch(mc, -2 + rng.uniform(-0.3, 0.3)), "bandpass", [900, 6000])[:int(0.10 * SR)], at + t0, 0.12)
+                tt, e = env(0.25, 0.001, 16); add((np.sin(2 * np.pi * 1870 * tt) + 0.3 * np.sin(2 * np.pi * 4300 * tt)) * e, at + t0, 0.03)
+                tt, e = env(0.04, 0.001, 60); add(np.sin(2 * np.pi * 310 * tt) * e, at + t0, 0.05)
         elif name == "toot2":   # 2027-01-01 Reel 122 Train Set: Grandpa's model-train whistle pressed twice at noir TS_TOOT (0.30 / 0.62 s,
             # the picture's button clock). Each toot = a small steam-whistle chord (520 / 655 / 780 Hz + soft 2nd harmonics, a 3 % pitch
             # scoop up over the first 40 ms, 20 ms attack, 50 ms release; the 2nd toot longer) + breath noise (band 900-3,200 Hz, low), all

@@ -21813,3 +21813,302 @@ def sc_trainset(P, t):
     return o
 
 SCENES["trainset"] = sc_trainset
+
+
+# ------------------------------------------------------------------ telescope (2027-01-01 17:29 run, Reel 123 "Stargazing")
+# Dad and I find Saturn in the back yard on every clear night; when he has it in the eyepiece he taps the tube twice and says "there
+# she is, kiddo". Tonight he's in the garage hunting for a lens. LIGHT: ONE source = the bare bulb inside the open garage (warm spill
+# across the snow; the proof Dad is elsewhere), the starlit sky is only fill; a tiny red astronomy flashlight in my mitten is an accent.
+# TEXTURE: grain, siding, snow crust, anodised tube sheen. DEPTH: stars + Milky Way / tree line + garage with Dad / yard + telescope /
+# my mitten + red pool at the lens, the grey thing crouched in the dark on the right. MOTION: Dad rummages + turns his head, stars
+# twinkle, the grey arm reaches in (anticipation, overshoot, settle), the finger lifts before each tap and lands ON TL_TAP, the tube
+# rings (a small shiver), the eye in the eyepiece blinks. EFFECTS: breath vapour, snow sparkle, falling flecks in the garage light.
+# Params: dad (0..1 Dad in the garage), dadhand (0..1 the ritual: Dad's gloved hand taps the tube), grey (0..1 grey arm), tap (1 =
+# taps at TL_TAP), eyes (0..1 grey face by the tripod), eye (0..1 eyepiece: Saturn -> an eye), view wide|garage|hand|eyepiece.
+TL_TAP = (0.30, 0.62)
+TL_E = (455, 1035)                  # eyepiece end of the tube
+TL_O = (770, 745)                   # objective end
+TL_SPOT = (600, 870)                # (r2: tap point is now computed along the tube, see _tl_arm)
+TL_DAD = (215, 905)                 # Dad's feet in the garage
+TL_SAT = (862, 640)
+_TL = {}
+
+def _tl_static():
+    if "s" in _TL: return _TL
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(123)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.35 - (((xx - 450) / 640) ** 2 + ((yy - 820) / 920) ** 2), 0.28, 1)[..., None]
+    img = canvas((4, 6, 18), (20, 24, 40))
+    add_layer(img, lambda d: d.polygon([(0, 260), (CW, -80), (CW, 90), (0, 430)], fill=(60, 60, 90)), 0.16, blur=60)   # Milky Way haze
+    def land(d):
+        for k in range(14):                                                                    # far tree line (right of the garage)
+            tx = 380 + k * 40; h = 90 + (k * 37) % 70
+            d.polygon([(tx - 34, 800), (tx, 800 - h), (tx + 34, 800)], fill=(8, 10, 16, 255))
+        d.rectangle((-10, 790, CW + 10, CH + 10), fill=(58, 64, 84, 255))                      # snowy yard
+        d.polygon([(20, 560), (230, 462), (440, 560)], fill=(16, 15, 20, 255))                 # garage roof
+        d.rectangle((40, 556, 420, 905), fill=(30, 28, 32, 255))                               # garage wall
+        for y in range(570, 905, 18): d.line((40, y, 420, y), fill=(24, 22, 26, 255), width=2)   # siding
+        d.rectangle((96, 590, 336, 906), fill=(120, 86, 56, 255))                              # open door: lit interior (r2: taller so Dad can be bigger)
+        d.rectangle((96, 590, 336, 626), fill=(70, 56, 46, 255))                               # rolled-up door
+        d.rectangle((112, 690, 320, 780), fill=(96, 70, 48, 255))                              # pegboard
+        for j in range(18): d.ellipse((120 + (j % 9) * 22, 700 + (j // 9) * 34, 124 + (j % 9) * 22, 704 + (j // 9) * 34), fill=(70, 50, 36, 255))
+        for (x, y, w, h) in [(140, 716, 10, 44), (190, 706, 36, 8), (250, 712, 8, 50), (280, 730, 24, 24)]:
+            d.rectangle((x, y, x + w, y + h), fill=(50, 44, 40, 255))                          # hanging tools
+        d.rectangle((104, 812, 330, 832), fill=(64, 44, 30, 255))                              # workbench top
+        d.rectangle((110, 832, 126, 904), fill=(50, 36, 26, 255)); d.rectangle((308, 832, 324, 904), fill=(50, 36, 26, 255))
+        d.rectangle((96, 900, 336, 910), fill=(90, 80, 74, 255))                               # slab edge
+    shapes(img, land, blur=1.1)
+    add_layer(img, lambda d: d.polygon([(96, 908), (336, 908), (560, 1320), (-60, 1320)], fill=(255, 190, 120)), 0.13, blur=26)   # spill on the snow
+    add_layer(img, lambda d: d.rectangle((96, 590, 336, 906), fill=(255, 200, 130)), 0.16, blur=8)
+    r = np.random.default_rng(5)
+    def crust(d):
+        for _ in range(260):                                                                   # snow crust ripples + footprints
+            x = r.uniform(0, CW); y = r.uniform(800, CH); w = r.uniform(10, 40) * (0.5 + (y - 800) / 800)
+            d.arc((x - w, y - w * 0.2, x + w, y + w * 0.2), 200, 340, fill=(74, 80, 102, 255), width=2)
+        for k in range(8):
+            x = 330 + k * 40 + 10 * (k % 2); y = 930 + k * 38
+            d.ellipse((x - 14, y - 6, x + 14, y + 6), fill=(44, 48, 66, 255))
+    shapes(img, crust, blur=1.4)
+    _TL.update(s=img, tex=tex[..., None], v=vig)
+    return _TL
+
+def _tl_tapk(tl, on):
+    if not on: return 1.0
+    k = 1.0
+    for t0 in TL_TAP:
+        u = (tl - t0 + 0.08) / 0.16
+        if 0 <= u <= 1: k = min(k, abs(math.cos(u * math.pi)))
+    return k
+
+def _tl_ring(tl, on):
+    if not on: return 0.0
+    j = 0.0
+    for t0 in TL_TAP:
+        u = tl - t0
+        if 0 <= u <= 0.3: j += 2.2 * math.exp(-u * 14) * math.cos(u * 80)
+    return j
+
+def _tl_stars(o, tl):
+    r = np.random.default_rng(77)
+    for k in range(210):
+        x = r.uniform(0, CW); y = r.uniform(0, 760) ** 1.0; m = r.uniform(0.2, 1.0) ** 2
+        if 40 < x < 440 and y > 450: continue                                                  # behind the garage roof
+        tw = 0.6 + 0.4 * math.sin(tl * r.uniform(1.5, 4.0) + k)
+        glow(o, x, y, 1.1 + 1.4 * m, (220, 228, 255), (0.5 + 1.2 * m) * tw)
+    sx, sy = TL_SAT
+    glow(o, sx, sy, 3.2, (255, 236, 190), 2.2); glow(o, sx, sy, 16, (255, 210, 140), 0.25)    # Saturn, golden, steady
+
+def _tl_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Dad at the workbench inside the lit garage: parka, jeans, beanie; he rummages in a drawer and turns his head."""
+    k = P.get("dad", 0.0)
+    if k <= 0.01: return
+    s = 2.35                                                                                  # r2: 2.15 read as a tiny doll in frame 1
+    fx, fy = TL_DAD
+    rum = math.sin(tl * 3.1); look = eio_(0.5 + 0.9 * math.sin(tl * 0.55))                  # 0 = at the bench, 1 = over his shoulder
+    def T(lx, ly): return ((fx + lx * s - ox) * z, (fy + ly * s - oy) * z)
+    def poly(d, pts, col): d.polygon([T(*q) for q in pts], fill=col)
+    def ell(d, cx, cy, rx, ry, col):
+        (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    park, psh, jean, dark = (128, 44, 40, 255), (86, 28, 28, 255), (46, 56, 80, 255), (20, 18, 20, 255)
+    br = 0.8 * math.sin(tl * 1.7)
+    def body(d):
+        for sx in (-1, 1):
+            poly(d, [(sx * 2, -40), (sx * 12, -40), (sx * 11, -4), (sx * 3, -4)], jean)       # legs
+            ell(d, sx * 8, -2, 9, 4, dark)                                                    # boots
+        poly(d, [(-17, -98 - br), (17, -98 - br), (20, -60), (18, -36), (-18, -36), (-20, -60)], park)   # puffy parka
+        poly(d, [(-17, -98 - br), (-4, -100 - br), (-6, -36), (-18, -36), (-20, -60)], psh)
+        for y in (-50, -64, -78): d.line([T(-19, y), T(0, y + 2), T(19, y)], fill=psh, width=max(1, int(1.2 * z)))   # baffles
+        ell(d, 0, -100 - br, 12, 5, (104, 36, 34, 255))                                        # hood roll
+        hx = -3 + 7 * look
+        ell(d, hx, -113 - br, 9.5, 11, (190, 146, 120, 255))                                   # face / head
+        ell(d, hx + 8 * look - 2, -112 - br, 2.2, 2.0, (170, 124, 100, 255))                   # nose turns toward us
+        ell(d, hx, -106 - br, 8, 4, (110, 80, 60, 255))                                        # beard
+        for ex_ in (-3.4, 3.4): ell(d, hx + ex_ + 2 * look, -115 - br, 1.3, 1.5, (40, 30, 28, 255))   # r2b: eyes (a blank face read as a mask)
+        d.line([T(hx - 5 + 2 * look, -119 - br), T(hx - 1.5 + 2 * look, -119.5 - br)], fill=(70, 50, 40, 255), width=max(1, int(1.2 * z)))
+        d.line([T(hx + 1.5 + 2 * look, -119.5 - br), T(hx + 5 + 2 * look, -119 - br)], fill=(70, 50, 40, 255), width=max(1, int(1.2 * z)))
+        ell(d, hx, -122 - br, 10.5, 6.5, (40, 60, 92, 255))                                    # navy beanie
+        d.rounded_rectangle([T(hx - 11, -120 - br), T(hx + 11, -115 - br)], radius=max(1, int(2 * z)), fill=(34, 50, 80, 255))
+        # rummaging arm toward the bench drawer (left), the other hand on the bench edge
+        _taper_limb(d, [T(-14, -94 - br), T(-28, -74), T(-40 + 4 * rum, -60 + 3 * rum)], 7.5 * s * z, 5 * s * z, park, psh, side=-1, bump=0)
+        ex, ey = T(-40 + 4 * rum, -60 + 3 * rum); r_ = 3.8 * s * z; d.ellipse((ex - r_, ey - r_, ex + r_, ey + r_), fill=(40, 36, 34, 255))
+        _taper_limb(d, [T(14, -94 - br), T(24, -74), T(26, -56)], 7.5 * s * z, 5 * s * z, psh, (70, 24, 24, 255), side=1, bump=0)
+        ex, ey = T(26, -56); d.ellipse((ex - r_, ey - r_, ex + r_, ey + r_), fill=(40, 36, 34, 255))
+    shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
+    add_layer(o, lambda d: [d.line([T(-19, -60), T(-17, -96)], fill=(255, 210, 150), width=max(1, int(1.6 * z))),
+                            d.arc([T(-3 + 7 * look - 11, -129), T(-3 + 7 * look + 11, -115)], 180, 270, fill=(255, 210, 150), width=max(1, int(1.4 * z)))], 0.55 * k, blur=1.2 * z)   # bulb rim
+    (bx, by) = T(0, -150); glow(o, bx, by - 6 * z, 7 * z, (255, 236, 190), 1.6 * k); glow(o, bx, by, 60 * z, (255, 190, 120), 0.3 * k)   # the bare bulb
+    for j in range(6):                                                                         # his breath in the cold garage
+        u = ((tl * 0.35 + j / 6) % 1.0); (vx, vy) = T(-3 + 7 * look + 12 * look + 14 * u, -112 - 10 * u)
+        glow(o, vx, vy, (4 + 10 * u) * z, (230, 225, 220), 0.10 * k * math.sin(math.pi * u))
+
+def _tl_tube(o, tl, ring):
+    ex, ey = TL_E; ox_, oy_ = TL_O
+    ux, uy = ox_ - ex, oy_ - ey; L = math.hypot(ux, uy); ux, uy = ux / L, uy / L; nx, ny = -uy, ux
+    rg = ring
+    def P_(t, w): return (ex + ux * t + nx * w, ey + uy * t + ny * w + rg * (t / L))
+    def tube(d):
+        tx, ty = 612, 960                                                                     # r2: tripod head under the tube's middle (was detached)
+        d.rectangle((tx - 10, 890, tx + 10, ty), fill=(40, 42, 48, 255))                        # post up to the tube
+        for (fx, fy) in [(470, 1500), (770, 1520), (650, 1440)]:
+            d.line((tx, ty, fx, fy), fill=(40, 42, 48, 255), width=16)                          # tripod legs
+            d.line((tx + 4, ty, fx + 4, fy), fill=(70, 72, 80, 255), width=4)
+        d.rectangle((tx - 30, ty - 30, tx + 30, ty + 10), fill=(36, 36, 42, 255))               # mount
+        d.polygon([P_(-10, -30), P_(L, -40), P_(L, 40), P_(-10, 30)], fill=(188, 190, 196, 255))   # white tube
+        d.polygon([P_(-10, 8), P_(L, 12), P_(L, 40), P_(-10, 30)], fill=(120, 122, 132, 255))     # underside shade
+        d.polygon([P_(L - 50, -44), P_(L + 6, -46), P_(L + 6, 46), P_(L - 50, 44)], fill=(30, 30, 36, 255))   # dew shield
+        d.polygon([P_(60, -36), P_(120, -37), P_(120, 38), P_(60, 37)], fill=(44, 46, 54, 255))    # tube ring
+        a, b = P_(0, -30), P_(-6, -74); d.line((a, b), fill=(34, 34, 40, 255), width=30)          # eyepiece (diagonal up)
+        d.ellipse((b[0] - 18, b[1] - 10, b[0] + 18, b[1] + 10), fill=(20, 20, 24, 255))
+        c_ = P_(34, 36); d.ellipse((c_[0] - 16, c_[1] - 16, c_[0] + 16, c_[1] + 16), fill=(60, 60, 66, 255))   # focus knob
+    shapes(o, tube, blur=1.0)
+    add_layer(o, lambda d: d.line([P_(-6, -28), P_(L - 52, -38)], fill=(255, 210, 160), width=4), 0.45, blur=1.6)   # garage light along the top
+    add_layer(o, lambda d: d.line([P_(-6, -20), P_(L - 52, -28)], fill=(170, 190, 255), width=2), 0.25, blur=1.0)   # starlight sheen
+    return P_
+
+def _tl_geo():
+    ex, ey = TL_E; ox_, oy_ = TL_O
+    ux, uy = ox_ - ex, oy_ - ey; L = math.hypot(ux, uy); ux, uy = ux / L, uy / L; nx, ny = -uy, ux
+    return lambda t, w: (ex + ux * t + nx * w, ey + uy * t + ny * w)
+
+def _tl_arm(o, P, tl, key, col, sh, skin, sleeve=None):
+    """r2: the hand lies ON the tube (palm over its top, three long fingers draped over the far side, the index stretched along the
+    top toward the eyepiece; it lifts before each tap and lands ON the tube at TL_TAP). The arm comes up from the lower right; the
+    grey one grows out of a hunched shoulder + knobbly spine at the right edge. r1 read as a ball on a stick."""
+    g = P.get(key, 0.0)
+    if g <= 0.005: return
+    e = eio_(min(1.0, g)) if g < 1 else 1.0
+    if g < 1: e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.06 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    tk = _tl_tapk(tl, P.get("tap", 0) > 0.5 or key == "dadhand")
+    Q = _tl_geo(); off = (1 - e) * 380
+    def S(t, w): x, y = Q(t, w); return (x + off, y + off * 0.7 + 2 * math.sin(tl * 1.3))
+    px, py = S(330, -8)                                                                          # palm on top of the tube
+    tip = S(225, -40); tip = (tip[0] - 22 * tk * 0.68, tip[1] - 22 * tk * 0.74 - 14 * tk)        # index tip lifts off the tube (up-left)
+    def arm(d):
+        if sleeve is None:
+            d.ellipse((800 + off, 1040 + off * 0.4, 1000 + off, 1230 + off * 0.4), fill=col)      # hunched shoulder
+            for j in range(4): d.ellipse((840 + j * 18 + off, 1050 + j * 36 + off * 0.4, 868 + j * 18 + off, 1074 + j * 36 + off * 0.4), fill=sh)
+            _taper_limb(d, [(880 + off, 1110 + off * 0.4), (860 + off * 0.5, 960), S(375, 40)], 70, 38, col, sh, side=-1, n=36, bump=6)
+        else:
+            _dw_sleeve(d, [(CW + 160, 1320), (880, 1060), S(385, 40)], 180, 96, sleeve[0], sleeve[1], sleeve[2], side=-1)
+        d.polygon([S(300, -34), S(360, -30), S(385, 30), S(350, 44), S(305, 20)], fill=skin)      # back of the hand over the tube
+        for j, (t0, t1, t2, w) in enumerate([(318, 300, 282, 19), (336, 322, 306, 18), (352, 342, 330, 16)]):   # fingers draped over the far side
+            _cn_finger(d, [S(t0, -34), S(t1, -60), S(t2, -70 + 4 * j)], w, w * 0.62, skin)
+        _cn_finger(d, [S(300, -30), S(262, -40 - 10 * tk), tip], 19, 12, skin)                    # index along the top
+        _cn_finger(d, [S(350, 40), S(328, 46), S(306, 38)], 18, 12, skin)                         # thumb under the tube
+        if sleeve is None: d.polygon([(tip[0] + 6, tip[1] - 8), (tip[0] - 12, tip[1] + 2), (tip[0] + 4, tip[1] + 10)], fill=(14, 14, 18, 255))   # dark nail
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    if sleeve is None:                                                                           # r2b: warm garage rim along the arm's top edge (it vanished on the sky)
+        add_layer(o, lambda d: d.line([(846 + off, 1048 + off * 0.4), (832 + off * 0.5, 950), S(372, 22), S(340, -30)], fill=(255, 196, 136), width=4, joint="curve"), 0.5 * min(1.0, g * 3), blur=1.4)
+    add_layer(o, lambda d: [d.line([S(300, -36), S(262, -46 - 10 * tk), tip], fill=(255, 200, 140), width=3),
+                            d.line([S(318, -36), S(300, -62)], fill=(255, 200, 140), width=2)], 0.4 * min(1.0, g * 3), blur=1.2)   # garage rim light
+    if tk < 0.2: glow(o, tip[0], tip[1], 12, (255, 245, 225), 0.9 * (1 - tk / 0.2))            # tap glint on the tube
+
+def _tl_face(o, P, tl):
+    """r2: a long dark head peeking round the right tripod leg (brow ridge, no ears), eyeshine; r1 was a pale egg."""
+    k = eio_(min(1.0, P.get("eyes", 0.0) * 1.3))
+    if k <= 0.01: return
+    fx, fy = 740 + (1 - k) * 60, 1200
+    def head(d):
+        d.ellipse((fx - 50, fy - 96, fx + 50, fy + 90), fill=(40, 42, 50, 255))
+        d.polygon([(fx - 50, fy - 10), (fx - 40, fy + 80), (fx - 10, fy + 150), (fx + 30, fy + 140), (fx + 50, fy + 40)], fill=(40, 42, 50, 255))   # long jaw
+        d.arc((fx - 44, fy - 50, fx + 44, fy - 4), 190, 350, fill=(26, 26, 32, 255), width=9)         # brow ridge
+    shapes(o, head, alpha=k, blur=1.5)
+    add_layer(o, lambda d: d.arc((fx - 50, fy - 96, fx + 50, fy + 90), 160, 250, fill=(255, 190, 130), width=3), 0.45 * k, blur=2)
+    blink = 0.0 if (tl % 2.9) < 0.12 else 1.0
+    for dx in (-20, 16): glow(o, fx + dx, fy - 14, 5, (255, 240, 215), 2.0 * k * blink); glow(o, fx + dx, fy - 14, 16, (255, 200, 150), 0.22 * k * blink)
+
+def _tl_me(o, P, tl):
+    """My mitten at the bottom left holding the little red astronomy flashlight, pointed at the snow."""
+    br = 3 * math.sin(tl * 2 * math.pi / 2.9)
+    shake = 2.5 * math.sin(tl * 23) if P.get("grey", 0) > 0.5 else 0.0
+    def arm(d):
+        _dw_sleeve(d, [(-160, CH + 60), (60, 1440 + br), (210 + shake, 1350 + br)], 230, 120, (52, 66, 96, 255), (34, 44, 66, 255), (36, 46, 70, 150), side=1)
+        d.ellipse((170 + shake, 1290 + br, 300 + shake, 1400 + br), fill=(150, 44, 50, 255))    # red mitten
+        d.ellipse((246 + shake, 1276 + br, 290 + shake, 1320 + br), fill=(130, 36, 42, 255))    # thumb
+        d.line((260 + shake, 1330 + br, 330 + shake, 1300 + br), fill=(30, 30, 34, 255), width=22)   # flashlight
+    shapes(o, arm, blur=1.6)
+    glow(o, 336 + shake, 1298 + br, 5, (255, 60, 50), 1.4)
+    add_layer(o, lambda d: d.ellipse((300, 1380, 560, 1480), fill=(255, 40, 30)), 0.10, blur=22)  # red pool on the snow
+    for j in range(5):                                                                          # my breath
+        u = ((tl * 0.34 + j / 5) % 1.0)
+        glow(o, 470 + 30 * u, 1240 - 80 * u, 10 + 24 * u, (220, 220, 230), 0.08 * math.sin(math.pi * u))
+
+def _tl_eyepiece(P, tl):
+    """What I see in the eyepiece: Saturn -> an eye that blinks (full-frame view)."""
+    e = P.get("eye", 0.0)
+    o = canvas((2, 2, 4), (2, 2, 4))
+    cx, cy, R = 450, 760, 360
+    inner = np.zeros((CH, CW, 3), np.float32)
+    for k in range(90):
+        r = np.random.default_rng(k); glow(inner, r.uniform(90, 810), r.uniform(400, 1120), 1.2, (210, 220, 255), 0.5 + 0.5 * r.random())
+    sat = 1.0 - eio_(min(1.0, e * 1.6))
+    if sat > 0.01:
+        shapes(inner, lambda d: [d.ellipse((cx - 250, cy - 44, cx + 250, cy + 44), outline=(200, 170, 120, 255), width=14),
+                                 d.ellipse((cx - 120, cy - 110, cx + 120, cy + 110), fill=(196, 160, 104, 255)),
+                                 d.rectangle((cx - 120, cy - 20, cx + 120, cy - 8), fill=(170, 136, 90, 255)),
+                                 d.chord((cx - 250, cy - 44, cx + 250, cy + 44), 0, 180, outline=(210, 180, 130, 255), width=14)], alpha=sat, blur=3)
+    ek = eio_(max(0.0, min(1.0, (e - 0.35) / 0.5)))
+    if ek > 0.01:
+        blink = 0.0
+        u = (tl % 2.4)
+        if 1.2 < u < 1.5: blink = math.sin(math.pi * (u - 1.2) / 0.3)                         # one slow blink per cycle
+        look = 20 * math.sin(tl * 0.9)
+        def eye(d):
+            d.ellipse((cx - 330, cy - 200, cx + 330, cy + 200), fill=(176, 168, 140, 255))      # sclera (yellowed)
+            for j in range(9):
+                a = j * 0.7; d.line((cx + 320 * math.cos(a), cy + 190 * math.sin(a), cx + 190 * math.cos(a + 0.2), cy + 120 * math.sin(a + 0.1)), fill=(150, 70, 60, 255), width=3)
+            d.ellipse((cx - 150 + look, cy - 150, cx + 150 + look, cy + 150), fill=(110, 116, 64, 255))   # iris
+            for j in range(24):
+                a = j * math.pi / 12; d.line((cx + look + 70 * math.cos(a), cy + 70 * math.sin(a), cx + look + 146 * math.cos(a), cy + 146 * math.sin(a)), fill=(80, 86, 44, 255), width=4)
+            d.ellipse((cx - 64 + look, cy - 64, cx + 64 + look, cy + 64), fill=(6, 6, 8, 255))    # pupil
+            lid = 200 * blink
+            d.rectangle((cx - 400, cy - 420, cx + 400, cy - 200 + lid * 2), fill=(70, 66, 72, 255))   # upper lid comes down
+            d.rectangle((cx - 400, cy + 200, cx + 400, cy + 420), fill=(64, 60, 66, 255))
+            d.arc((cx - 340, cy - 230 + lid * 2 - 30, cx + 340, cy - 170 + lid * 2 + 60), 180, 360, fill=(40, 38, 42, 255), width=14)
+        shapes(inner, eye, alpha=ek, blur=2.5)
+        glow(inner, cx - 60 + look, cy - 60, 14, (255, 255, 250), 1.5 * ek * (1 - blink))          # catchlight
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    d2 = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+    m = np.clip((R - d2) / 14, 0, 1)[..., None] * np.clip(1.15 - (d2 / R) ** 4 * 0.6, 0, 1)[..., None]
+    o = o * (1 - m) + inner * m
+    add_layer(o, lambda d: d.ellipse((cx - R - 8, cy - R - 8, cx + R + 8, cy + R + 8), outline=(60, 60, 70), width=10), 0.6, blur=3)   # barrel edge
+    return o
+
+def sc_telescope(P, t):
+    C = _tl_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    if view == "eyepiece":
+        o = _tl_eyepiece(P, tl)
+        o += C["tex"]
+        return o
+    o = C["s"].copy()
+    _tl_stars(o, tl)
+    if view != "garage": _tl_dad(o, P, tl)
+    glow(o, 216, 660, 60, (255, 200, 130), 0.35)
+    r = np.random.default_rng(58)
+    for k in range(26):                                                                         # flecks falling through the garage light
+        u = ((tl * 0.12 + r.uniform(0, 1)) % 1.0)
+        glow(o, r.uniform(60, 380) + 10 * math.sin(tl + k), 620 + 520 * u, 1.4, (255, 235, 200), 0.6 * (1 - u))
+    ring = _tl_ring(tl, P.get("tap", 0) > 0.5 or P.get("dadhand", 0) > 0.5)
+    _tl_face(o, P, tl)
+    _tl_tube(o, tl, ring)
+    _tl_arm(o, P, tl, "dadhand", None, None, (44, 40, 40, 255), sleeve=((128, 44, 40, 255), (86, 28, 28, 255), (96, 32, 32, 150)))
+    _tl_arm(o, P, tl, "grey", (50, 52, 60, 255), (34, 35, 42, 255), (56, 58, 66, 255))   # r2: dark silhouette on the bright snow
+    _tl_me(o, P, tl)
+    r = np.random.default_rng(91)
+    for k in range(40):                                                                         # snow sparkle
+        x = r.uniform(0, CW); y = r.uniform(920, CH)
+        glow(o, x, y, 1.6, (230, 240, 255), 0.9 * max(0, math.sin(tl * 1.7 + k * 2.3)) ** 6)
+    o += C["tex"]; o *= C["v"]
+    if view in ("garage", "hand"):
+        cx, cy, z = {"garage": (216, 760, 2.3), "hand": (660, 900, 1.9)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+        zz = CW / int(w)
+        if view == "garage": _tl_dad(o, P, tl, ox=x0_, oy=y0_, z=zz)
+    return o
+
+SCENES["telescope"] = sc_telescope
