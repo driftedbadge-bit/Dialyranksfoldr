@@ -20379,23 +20379,48 @@ def _cn_beam(o, t, fl):
         y = -60 + (y0 + 60) * u + 18 * math.sin(t * 0.4 + k); x = 450 + (rng.uniform(x0, x1) - 450) * u + 14 * math.sin(t * 0.3 + k * 1.7)
         glow(o, x, y, 1.6, (220, 230, 255), 0.5 * fl * (0.5 + 0.5 * math.sin(t * 1.3 + k)))
 
-def _cn_dad(o, P, tl):
+def _cn_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Dad in the lit lobby doorway: a backlit human SILHOUETTE (round head + ears + neck, sloped shoulders, coat with a flared
+    hem, trouser legs with a gap, shoes, bent arms holding the bucket and two sodas at chest height), warm light wrap from the
+    door on his edges, a soft shadow thrown toward us. Drawn in full-frame coords mapped through (ox, oy, z) so the door
+    close-up draws him AFTER the zoom at full resolution (2027-01-01 03:29: he was an upscaled 70-px pictogram)."""
     k = P.get("dad", 0.0)
     if k <= 0.01: return
-    dx0, dy0, dx1, dy1 = CN_DOOR; x = (dx0 + dx1) / 2 + 2 * math.sin(tl * 0.9); fy = dy1
+    dx0, dy0, dx1, dy1 = CN_DOOR
+    fx = (dx0 + dx1) / 2 + 2 * math.sin(tl * 0.9); fy = dy1 - 2
     look = math.sin(tl * 1.3) * 0.9                                                                         # head turning, looking for me
-    def dad(d):
-        d.ellipse((x - 12 + look * 4, fy - 150, x + 12 + look * 4, fy - 124), fill=(8, 7, 10, 255))         # head
-        d.polygon([(x - 20, fy - 122), (x + 20, fy - 122), (x + 24, fy - 62), (x - 24, fy - 62)], fill=(8, 7, 10, 255))   # coat
-        d.line((x - 9, fy - 64, x - 11, fy), fill=(8, 7, 10, 255), width=9); d.line((x + 9, fy - 64, x + 11, fy), fill=(8, 7, 10, 255), width=9)
-        d.line((x - 20, fy - 116, x - 30, fy - 84), fill=(8, 7, 10, 255), width=7)                          # left arm -> bucket
-        d.line((x + 20, fy - 116, x + 30, fy - 84), fill=(8, 7, 10, 255), width=7)                          # right arm -> drinks
-        d.polygon([(x - 44, fy - 104), (x - 18, fy - 104), (x - 22, fy - 74), (x - 40, fy - 74)], fill=(150, 30, 34, 255))   # popcorn bucket
-        for j in range(3): d.line((x - 40 + j * 8, fy - 104, x - 38 + j * 7, fy - 74), fill=(230, 220, 210, 255), width=2)
-        d.ellipse((x - 46, fy - 114, x - 16, fy - 100), fill=(240, 220, 150, 255))                           # popcorn heap
-        for j in (0, 1): d.rectangle((x + 22 + j * 14, fy - 98, x + 33 + j * 14, fy - 76), fill=(30, 60, 140, 255))   # two drinks
-        for j in (0, 1): d.line((x + 27 + j * 14, fy - 98, x + 29 + j * 14, fy - 110), fill=(230, 230, 230, 255), width=2)
-    shapes(o, dad, alpha=min(1.0, k), blur=0.6)
+    br = 1.2 * math.sin(tl * 1.6)                                                                           # breathing lifts the shoulders
+    def T(lx, ly): return ((fx + lx - ox) * z, (fy + ly - oy) * z)
+    def poly(d, pts, col): d.polygon([T(*q) for q in pts], fill=col)
+    def ell(d, cx, cy, rx, ry, col):
+        (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    S = (9, 7, 10, 255)
+    def body(d):
+        for sx in (-1, 1): ell(d, sx * 10 + sx * 2, -3, 9, 4.5, S)                                             # shoes
+        poly(d, [(-17, -66), (-1, -66), (-3, -5), (-15, -5)], S); poly(d, [(1, -66), (17, -66), (15, -5), (3, -5)], S)   # trouser legs
+        poly(d, [(-25, -58), (-23, -98), (-21, -113 - br), (-14, -120 - br), (-6, -122 - br), (6, -122 - br), (14, -120 - br),
+                 (21, -113 - br), (23, -98), (25, -58), (8, -61), (-8, -61)], S)                              # coat, sloped shoulders, flared hem
+        poly(d, [(-5, -131), (5, -131), (6, -120 - br), (-6, -120 - br)], S)                                   # neck
+        hx = look * 3; ell(d, hx, -141, 10.5, 12.5, S); ell(d, hx - 10, -139, 1.8, 3, S); ell(d, hx + 10, -139, 1.8, 3, S)   # head + small ears
+        ell(d, hx + 0.6, -147.5, 10.2, 5.5, S)                                                                  # hair (flush with the skull)
+        _cn_finger(d, [T(-19, -112 - br), T(-27, -88), T(-34, -96)], 9 * z, 7 * z, S)                            # left arm bent -> bucket
+        _cn_finger(d, [T(19, -112 - br), T(27, -88), T(33, -95)], 9 * z, 7 * z, S)                               # right arm bent -> drinks
+        # popcorn bucket (lit a little by the screen from the front)
+        poly(d, [(-47, -110), (-23, -110), (-26, -82), (-44, -82)], (120, 24, 28, 255))
+        for j in range(3):
+            u = (j + 0.5) / 3; poly(d, [(-47 + 24 * u - 1.6, -110), (-47 + 24 * u + 1.6, -110), (-44 + 18 * u + 1.2, -82), (-44 + 18 * u - 1.2, -82)], (196, 184, 172, 255))
+        r = np.random.default_rng(7)
+        for _ in range(14): ell(d, -35 + r.uniform(-11, 11), -112 - r.uniform(0, 5), 3.4, 2.8, (226, 204, 140, 255))
+        for j in (0, 1):                                                                                           # two sodas with lids + straws
+            poly(d, [(26 + j * 12, -104), (36 + j * 12, -104), (35 + j * 12, -80), (27 + j * 12, -80)], (28, 54, 120, 255))
+            ell(d, 31 + j * 12, -104, 5.5, 1.8, (200, 205, 215, 255)); poly(d, [(31 + j * 12, -104), (32.5 + j * 12, -104), (34.5 + j * 12, -116), (33 + j * 12, -116)], (220, 220, 225, 255))
+    # soft shadow thrown toward us across the aisle, then the body, then the door light wrapping over his edges
+    shapes(o, lambda d: d.polygon([T(-16, 0), T(16, 0), T(34, 44), T(-30, 44)], fill=(4, 3, 5, 255)), alpha=0.45 * min(1.0, k), blur=5 * z)
+    shapes(o, body, alpha=min(1.0, k), blur=0.55 * z)
+    wrap = lambda d: [d.line([T(-23, -98), T(-21, -113 - br), T(-14, -120 - br), T(-6, -122 - br)], fill=(255, 190, 110), width=max(1, int(1.6 * z))),
+                      d.line([T(6, -122 - br), T(14, -120 - br), T(21, -113 - br), T(23, -98)], fill=(255, 190, 110), width=max(1, int(1.6 * z))),
+                      d.arc([T(look * 3 - 10.5, -153.5), T(look * 3 + 10.5, -128.5)], 190, 350, fill=(255, 190, 110), width=max(1, int(1.6 * z)))]
+    add_layer(o, wrap, 0.55 * min(1.0, k), blur=1.6 * z)
 
 def _cn_bucket(d, cx, cy, s, hand_col, grey=True):
     """Striped popcorn bucket (tapered) with a popcorn heap; long fingers over the rim if grey else a human hand."""
@@ -20542,7 +20567,7 @@ def sc_cinema(P, t):
     else:
         o = C["s"].copy(); scr = P.get("scr", 1.0)
         fl = _cn_screen(o, tl, scr)
-        _cn_dad(o, P, tl)
+        if view != "door": _cn_dad(o, P, tl)
         _cn_beam(o, t, fl)
         _cn_foreground(o, tl, fl, jacket=P.get("dadoffer", 0.0) < 0.5)
         _cn_dadoffer(o, P, tl, fl)
@@ -20555,6 +20580,7 @@ def sc_cinema(P, t):
         crop = o[y0:y0 + int(h), x0:x0 + int(w)]
         o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
         o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+        if view == "door": _cn_dad(o, P, tl, ox=x0, oy=y0, z=CW / int(w))                                 # Dad drawn at full res after the zoom
     return o
 
 SCENES["cinema"] = sc_cinema

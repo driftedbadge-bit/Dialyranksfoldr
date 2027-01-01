@@ -43,3 +43,11 @@ directed: yes
   longest 4.33, tonal range 241, -15.3 LUFS peak -0.6). sound.report clipping 0, hush 13.48 before the 14.1 sting + shake, HOT only on
   whoosh/sting/cloth hits, no QUIET / PHONE-INAUDIBLE; spectrogram speech-shaped + the shake tick bursts, no hiss block.
   Sheet render-sheet.jpg. Watch item (optional polish): back-view arm is long and thin (reads as a creepy limb, fine at phone size).
+
+## r2 (2027-01-01 03:29 run)
+- Dad in the lobby doorway was a flat pictogram (round dot head, box coat, stick legs), and in the door close-up an upscaled 70-px blob.
+  Now a backlit human silhouette (head + small ears + neck, sloped breathing shoulders, coat with flared hem, trouser legs, shoes,
+  bent arms, lidded sodas with straws, bucket with a kernel heap), door-light wrap on shoulders + head, a soft shadow toward us; the
+  door view draws him AFTER the zoom at full resolution.
+- Voice trimmed 58 -> 54 words: "Back row. Dad's by the door, hands full." / "Nothing behind me. Just the wall." DRY read all correct.
+- Render 29.7 s / 11.0 MB; check_animation nothing broken (22 shots avg 1.35 s, -15.2 LUFS peak -0.5); sound clipping 0, no hiss block.
