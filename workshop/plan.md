@@ -384,3 +384,6 @@ DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 
 
 ### 2027-01-01 11:45 UTC re-plan
 1. 14:29: Claw P1 (#120, rendered r3). 2. 17:29: Dishes P1 (#121, rendered r1: dishes scene, hook 85.6 dont-other, vote DRY IT / RUN OUTSIDE; r2 polish at 12:29-13:29: plate blow-out, yard auto-cut crop). 3. 20:29+: fresh P1s (new locations, top-3 shape, trusted person BIG in frame 1) or a Part 2 if votes / 2x arrive; build when backlog < 2. Stories: first run after 18:00 UTC (Claw or Dishes, newest Reel).
+
+### 2027-01-01 14:45 UTC re-plan
+1. 17:29: Dishes P1 (#121, rendered r3). 2. 20:29: Train Set P1 (#122, rendered r1: trainset scene, hook 86.8 dont-other, vote PUSH IT / RUN UPSTAIRS; r2 re-render at 15:29-16:29: card_y, toot2 gain, grey arm shoulder). 3. 23:29+: fresh P1s (new locations, top-3 shape, trusted person BIG in frame 1) or a Part 2 if votes / 2x arrive; build when backlog < 2. Stories: first run after 18:00 UTC (newest Reel).

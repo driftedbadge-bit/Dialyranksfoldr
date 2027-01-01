@@ -4064,3 +4064,30 @@ DISHES = dict(
              p=dict(grey=1.0, gma=1.0), hold=0.4),
     ])
 STORIES.append(DISHES)   # added 2027-01-01 11:29 (dishes scene + plate_tap2 sfx + sink amb + story); stills r1
+
+# Fresh Part 1 in the top-3 shape (grey thing DOES the trusted person's ritual beside you while he is visibly elsewhere): every Sunday
+# Grandpa and I run his model trains in the basement; I push the red lever, he presses the whistle twice and says "all aboard,
+# kiddo". Tonight the doorbell rang and he's up at the top of the stairs in the lit doorway (frame 1). A long grey finger presses the
+# whistle twice and says it in his voice. Twist: the tiny painted people on the station platform turn round to face me. New location
+# (basement train table) + new scene `trainset` (one source = a green enamel shop lamp) + new sfx `toot2` + new ambience `basement`.
+# Hook 86.8 dont-other (alts 84.4 / 83.0 / 62.6 only-knows / 28.6 question).
+TRAINSET = dict(
+    slug="122-trainset", part=1, style="noir", title="Train Set", series="TRAIN SET, PART 1", amb="basement", amb_map=True, end=3.0,
+    choice=(("PUSH IT", "pushit"), ("RUN UPSTAIRS", "runupstairs")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment push it, or run upstairs. Follow for Part 2.", pov_ok=("all aboard, kiddo",),
+    shots=[
+        dict(scene="trainset", hook="Don't push the lever. Grandpa's upstairs, but his train whistle just blew twice.", card="GRANDPA'S UPSTAIRS", card_y=1660,   # r2 TODO (next render): 1500 touched the grey finger
+             cam=[1.3, 1.4, 0.62, 0.4], sfx=["whoosh"], p=dict(grey=1.0, gpa=1.0)),
+        dict(scene="trainset", text="Grandpa and I run his trains. Toot, toot... all aboard, kiddo.", cam=[1.05, 1.2, 0.5, 0.6],
+             sfx=["toot2"], p=dict(gpahand=[0.0, 1.0], gpa=0.0)),
+        dict(scene="trainset", text="Tonight the doorbell rang. He went up.", cam=[1.0, 1.1, 0.5, 0.5], keep=(300, 0, 900, 700), p=dict(view="door", gpa=1.0)),
+        dict(scene="trainset", text="Then... toot, toot. Beside me.", cam=[1.15, 1.3, 0.55, 0.6], flash=True, sfx=["sting", "toot2"],
+             p=dict(grey=[0.0, 1.0], tap=1, gpa=1.0)),
+        dict(scene="trainset", text="All aboard, kiddo... in Grandpa's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],
+             sfx=["toot2"], p=dict(view="hand", grey=1.0, tap=1)),
+        dict(scene="trainset", text="At the station... every tiny person turned to face me.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             keep=(120, 500, 780, 1100), p=dict(view="station", turn=[0.0, 1.0], gpa=1.0)),
+        dict(scene="trainset", text="Push the lever... or run upstairs?", cam=[1.3, 1.4, 0.62, 0.4], fx=["red"],
+             p=dict(grey=1.0, gpa=1.0), hold=0.4),
+    ])
+STORIES.append(TRAINSET)   # added 2027-01-01 14:29 (trainset scene + toot2 sfx + basement amb + story)

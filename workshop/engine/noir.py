@@ -21522,3 +21522,278 @@ def sc_dishes(P, t):
     return o
 
 SCENES["dishes"] = sc_dishes
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# 2027-01-01 14:29 run, Reel 122 Train Set: Grandpa's basement model railway at night. ONE source = a green enamel shop lamp over
+# the train table (warm cone); the lit hallway doorway at the top of the stairs is where Grandpa stands (the proof he's elsewhere).
+# Views: wide / door (Grandpa at the top of the stairs, crisp after the zoom) / hand (the grey finger on the whistle button) /
+# station (the tiny platform people turn to face me, crisp after the zoom).
+TS_TOOT = (0.30, 0.62)               # whistle presses (shot-local s) = sound.TS_TOOT_SFX
+TS_DOOR = (690, 40, 860, 420)        # lit hallway doorway at the top of the stairs
+TS_GPA = (772, 416)                  # Grandpa's feet in the doorway
+TS_BTN = (525, 940)                  # whistle button on the transformer
+TS_KNOB = (392, 905)                 # red lever knob (my hand)
+TS_TRK = (430, 790, 340, 150)        # track ellipse cx, cy, rx, ry
+_TS = {}
+
+def _ts_static():
+    if "s" in _TS: return _TS
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(122)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.032
+    vig = np.clip(1.38 - (((xx - 440) / 640) ** 2 + ((yy - 760) / 900) ** 2), 0.22, 1)[..., None]
+    img = canvas((22, 17, 14), (9, 8, 8))
+    x0, y0, x1, y1 = TS_DOOR
+    def wall(d):
+        for i in range(0, 18): d.line((i * 56, 0, i * 56, 600), fill=(30, 23, 19, 255), width=3)          # knotty pine panelling
+        d.rectangle((-10, 470, CW + 10, 482), fill=(44, 34, 26, 255))                                       # chair rail
+        d.rectangle((20, 300, 250, 312), fill=(58, 44, 32, 255))                                            # shelf
+        for k, (jx, jw, jh, c) in enumerate([(34, 30, 48, (60, 70, 60)), (74, 26, 38, (80, 64, 44)), (110, 34, 56, (54, 60, 72)), (160, 40, 30, (70, 50, 40)), (210, 26, 44, (66, 66, 56))]):
+            d.rectangle((jx, 300 - jh, jx + jw, 300), fill=c + (255,))                                       # paint cans + jars
+        d.rectangle((x0 - 14, y0 - 12, x1 + 14, y1 + 4), fill=(46, 36, 28, 255))                          # door frame
+        d.rectangle((x0, y0, x1, y1), fill=(196, 176, 146, 255))                                           # lit hallway
+        d.rectangle((x0, y0 + 250, x1, y1), fill=(150, 124, 96, 255))                                      # hallway floor
+        d.rectangle((736, 96, 800, 160), fill=(120, 100, 80, 255)); d.rectangle((744, 104, 792, 152), fill=(150, 140, 120, 255))   # framed picture
+        for i in range(6):                                                                                  # stair treads down toward the table
+            ty = y1 + i * 28; lx, rx = x0 - i * 20, x1 - i * 6
+            d.rectangle((lx, ty, rx, ty + 10), fill=(96, 74, 54, 255)); d.rectangle((lx, ty + 10, rx, ty + 28), fill=(34, 26, 20, 255))
+        d.line((x0 - 6, y1 - 50, x0 - 130, 580), fill=(70, 52, 38, 255), width=8)                          # handrail
+        for i in range(5): d.line((x0 - 20 - i * 24, y1 - 30 + i * 30, x0 - 20 - i * 24, y1 + 40 + i * 30), fill=(50, 38, 28, 255), width=4)
+    shapes(img, wall, blur=1.2)
+    add_layer(img, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 - 30, 560), (x0 - 110, 560)], fill=(255, 220, 170)), 0.10, blur=16)   # hall light down the stairs
+    def table(d):
+        d.polygon([(-10, 560), (CW + 10, 560), (CW + 10, 1000), (-10, 1000)], fill=(30, 46, 32, 255))        # green felt
+        d.rectangle((-10, 1000, CW + 10, 1052), fill=(52, 38, 28, 255))                                     # table front edge (wood)
+        d.rectangle((-10, 1052, CW + 10, CH + 10), fill=(12, 10, 10, 255))                                  # dark below the table
+        cx, cy, rx, ry = TS_TRK
+        for k in range(84):                                                                                 # sleepers
+            a = 2 * math.pi * k / 84; px, py = cx + rx * math.cos(a), cy + ry * math.sin(a)
+            nx, ny = math.cos(a) / rx, math.sin(a) / ry; L = math.hypot(nx, ny); nx, ny = nx / L, ny / L
+            s_ = 0.75 + 0.5 * (py - (cy - ry)) / (2 * ry)
+            d.line((px - nx * 13 * s_, py - ny * 13 * s_, px + nx * 13 * s_, py + ny * 13 * s_), fill=(58, 40, 28, 255), width=max(2, int(4 * s_)))
+        for dr in (-7, 7):
+            d.ellipse((cx - rx - dr, cy - ry - dr * 0.45, cx + rx + dr, cy + ry + dr * 0.45), outline=(120, 112, 104, 255), width=2)   # rails
+        d.rectangle((140, 560, 336, 604), fill=(104, 74, 56, 255)); d.polygon([(130, 562), (238, 530), (346, 562)], fill=(48, 34, 30, 255))   # station
+        d.rectangle((126, 604, 352, 630), fill=(92, 90, 86, 255)); d.line((126, 604, 352, 604), fill=(130, 126, 118, 255), width=2)   # platform
+        for (hx, hy, c) in [(300, 770, (120, 96, 80)), (420, 744, (90, 100, 120)), (540, 776, (130, 110, 90))]:   # village inside the loop
+            d.rectangle((hx - 26, hy - 30, hx + 26, hy + 6), fill=c + (255,)); d.polygon([(hx - 32, hy - 28), (hx, hy - 56), (hx + 32, hy - 28)], fill=(50, 36, 34, 255))
+        r = np.random.default_rng(8)
+        for (tx, ty) in [(70, 900), (110, 940), (60, 700), (830, 940), (360, 860), (480, 850), (620, 700), (200, 690)]:   # fir trees
+            h_ = r.uniform(40, 64); d.polygon([(tx - h_ * 0.35, ty), (tx, ty - h_), (tx + h_ * 0.35, ty)], fill=(18, 38, 26, 255))
+        d.ellipse((716, 700, 920, 880), fill=(56, 60, 52, 255)); d.chord((740, 760, 800, 840), 180, 360, fill=(8, 8, 8, 255))   # tunnel mound + arch
+    shapes(img, table, blur=1.0)
+    add_layer(img, lambda d: [d.line([(-10, 1000), (CW + 10, 1000)], fill=(255, 190, 120), width=3), d.line([(126, 604), (352, 604)], fill=(255, 220, 160), width=2)], 0.5, blur=1.5)
+    _TS.update(s=img, tex=tex[..., None], v=vig)
+    return _TS
+
+def _ts_tk(tl, on):
+    """r2: 0 = fingertip resting on the button (default, so a still finger never reads as a raised '1'); before each press in
+    TS_TOOT it lifts (anticipation) and comes down ON the press time."""
+    if not on: return 0.0
+    k = 0.0
+    for t0 in TS_TOOT:
+        u = (tl - t0 + 0.2) / 0.2
+        if 0 <= u <= 1: k = max(k, math.sin(u * math.pi) ** 0.7)
+    return k                                                                                  # 0 = on the button, 1 = lifted
+
+def _ts_pressed(tl, on):
+    return on and any(0 <= tl - t0 < 0.14 for t0 in TS_TOOT)
+
+def _ts_gpa(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Grandpa at the top of the basement stairs, backlit by the hall, one hand on the door frame, the other talking."""
+    k = P.get("gpa", 0.0)
+    if k <= 0.01: return
+    fx, fy = TS_GPA; nod = 2.0 * math.sin(tl * 2.3); cal = 0.5 + 0.5 * math.sin(tl * 1.7)
+    def T(lx, ly): return ((fx + lx - ox) * z, (fy + ly - oy) * z)
+    def poly(d, pts, col): d.polygon([T(*q) for q in pts], fill=col)
+    def ell(d, cx, cy, rx, ry, col):
+        (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    card, csh, pants, skin = (84, 62, 48, 255), (58, 42, 34, 255), (58, 58, 64, 255), (150, 112, 96, 255)
+    def body(d):
+        for sx in (-1, 1):
+            poly(d, [(sx * 4, -132), (sx * 22, -132), (sx * 20, -8), (sx * 6, -8)], pants)                 # trouser legs
+            ell(d, sx * 14 + sx * 3, -4, 15, 6, (40, 30, 26, 255))                                          # slippers
+        poly(d, [(-40, -246), (-8, -256), (8, -256), (42, -244), (40, -124), (-38, -124)], card)             # cardigan
+        poly(d, [(-40, -246), (-8, -256), (-4, -124), (-38, -124)], csh)                                    # shade side
+        for j in range(5): ell(d, 2, -236 + j * 24, 2.6, 2.6, (150, 130, 100, 255))                         # buttons
+        poly(d, [(-6, -262), (10, -262), (10, -250), (-6, -250)], skin)                                      # neck
+        hy = -282 + nod
+        ell(d, 6, hy, 24, 28, skin)                                                                          # head, turned toward the door
+        ell(d, 30, hy + 2, 4, 5, (140, 102, 88, 255))                                                        # nose
+        ell(d, -16, hy + 4, 8, 14, (196, 196, 200, 255)); ell(d, -8, hy + 18, 12, 7, (186, 186, 190, 255))  # white fringe round the back
+        ell(d, -2, hy + 2, 5, 7, (136, 100, 86, 255))                                                        # ear
+        d.line([T(10, hy - 4), T(28, hy - 4)], fill=(40, 36, 36, 255), width=max(1, int(2 * z)))            # glasses arm
+        _taper_limb(d, [T(38, -238), T(64, -196), T(80, -214)], 24 * z, 15 * z, card, csh, side=1, bump=0)   # arm to the door frame
+        ell(d, 82, -216, 9, 10, skin)
+        gx, gy = -24 + 14 * cal, -178 - 26 * cal                                                           # the talking hand
+        _taper_limb(d, [T(-36, -238), T(-52, -186), T(gx, gy)], 24 * z, 15 * z, csh, (44, 32, 26, 255), side=-1, bump=0)
+        ell(d, gx, gy, 9, 10, skin)
+    shapes(o, body, alpha=min(1.0, k), blur=0.6 * z)
+    add_layer(o, lambda d: [d.line([T(-8, -256), T(-40, -246), T(-40, -130)], fill=(255, 226, 180), width=max(1, int(2 * z))),
+                            d.arc([T(-18, -310 + nod), T(30, -254 + nod)], 180, 300, fill=(255, 230, 190), width=max(1, int(2.2 * z)))], 0.6 * k, blur=1.2 * z)   # hall rim light
+    gx_, gy_ = T(20, -286 + nod); glow(o, gx_, gy_, 2.2 * z, (255, 250, 230), 0.9 * k)                  # glasses glint
+
+def _ts_people(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Five tiny painted people on the station platform; `turn` 0..1 swings their heads round to face me, one after another."""
+    tn = P.get("turn", 0.0)
+    def T(x, y): return ((x - ox) * z, (y - oy) * z)
+    coats = [(120, 60, 50), (60, 70, 110), (96, 92, 60), (110, 100, 120), (70, 92, 80)]
+    def ppl(d):
+        for i, (px, c) in enumerate(zip((166, 204, 240, 278, 316), coats)):
+            ti = float(np.clip(tn * 1.7 - i * 0.16, 0, 1)); ti = ti * ti * (3 - 2 * ti)
+            (a, b), (c_, e) = T(px - 7, 588), T(px + 7, 612); d.rectangle((a, b, c_, e), fill=c + (255,))      # coat
+            for sx in (-4, 2): (a, b), (c_, e) = T(px + sx, 612), T(px + sx + 3, 622); d.rectangle((a, b, c_, e), fill=(30, 28, 30, 255))   # legs
+            (a, b), (c_, e) = T(px - 6, 574), T(px + 6, 588); d.ellipse((a, b, c_, e), fill=(40, 30, 26, 255))   # hair (back of head)
+            if ti > 0.02:
+                w = 5.5 * ti; sx = (1 - ti) * 4
+                (a, b), (c_, e) = T(px + sx - w, 575), T(px + sx + w, 588); d.ellipse((a, b, c_, e), fill=(206, 178, 150, 255))   # painted face
+    shapes(o, ppl, blur=0.5 * z)
+    for i, px in enumerate((166, 204, 240, 278, 316)):
+        ti = float(np.clip(tn * 1.7 - i * 0.16, 0, 1))
+        if ti > 0.75:
+            for dx in (-2.2, 2.2):
+                ex, ey = T(px + dx, 580.5); glow(o, ex, ey, 0.9 * z, (20, 14, 12), -1.2 * (ti - 0.75) * 4)   # dot eyes
+
+def _ts_train(o, P, tl, t):
+    cx, cy, rx, ry = TS_TRK
+    base = 0.9 + 0.42 * t + P.get("trainoff", 0.0)
+    cars = [(0.0, (30, 30, 34), True), (-0.2, (120, 40, 36), False), (-0.4, (40, 76, 56), False), (-0.6, (130, 46, 40), False)]
+    def pos(a):
+        x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        tx, ty = -rx * math.sin(a), ry * math.cos(a); L = math.hypot(tx, ty) or 1
+        return x, y, tx / L, ty / L, 0.75 + 0.5 * (y - (cy - ry)) / (2 * ry)
+    for j in range(8):                                                                         # smoke puffs from the chimney
+        tau = ((t * 1.3 + j / 8) % 1.0) * 1.6
+        x, y, ux, uy, s_ = pos(base - 0.42 * tau)
+        if x > 730 and abs(y - cy) < 70: continue
+        glow(o, x - ux * 8 * s_, y - 20 * s_ - 34 * tau, (6 + 12 * tau) * s_, (150, 146, 140), 0.16 * (1 - tau / 1.6))
+    for (da, col, eng) in sorted(cars, key=lambda c: pos(base + c[0])[1]):
+        x, y, ux, uy, s_ = pos(base + da)
+        if x > 735 and abs(y - cy) < 70: continue                                             # inside the tunnel
+        L_, W_ = 22 * s_, 10 * s_
+        top = [(x + ux * L_ - uy * W_, y + uy * L_ + ux * W_ * 0.5), (x + ux * L_ + uy * W_, y + uy * L_ - ux * W_ * 0.5),
+               (x - ux * L_ + uy * W_, y - uy * L_ - ux * W_ * 0.5), (x - ux * L_ - uy * W_, y - uy * L_ + ux * W_ * 0.5)]
+        low = max(top, key=lambda q: q[1])[1]
+        def car(d, top=top, col=col, s_=s_, x=x, y=y, eng=eng, ux=ux, uy=uy, L_=L_):
+            xs = [q[0] for q in top]
+            d.rectangle((min(xs), y - 4 * s_, max(xs), y + 10 * s_), fill=tuple(int(c * 0.6) for c in col) + (255,))   # side
+            d.polygon([(qx, qy - 12 * s_) for qx, qy in top], fill=col + (255,))                                     # roof
+            if eng: d.ellipse((x + ux * L_ * 0.5 - 4 * s_, y - 24 * s_, x + ux * L_ * 0.5 + 4 * s_, y - 12 * s_), fill=(20, 20, 22, 255))   # chimney
+        shapes(o, car, blur=0.6)
+        if eng:
+            hx, hy = x + ux * 24 * s_, y - 4 * s_
+            glow(o, hx, hy, 3 * s_, (255, 246, 210), 1.6); glow(o, hx + ux * 30 * s_, hy + uy * 30 * s_ + 6, 34 * s_, (255, 220, 150), 0.22, sy=0.5)   # headlamp + pool
+        else:
+            for w in (-0.4, 0.0, 0.4): glow(o, x + ux * L_ * w, y + 1 * s_, 1.8 * s_, (255, 210, 140), 0.7)   # lit car windows
+
+def _ts_me(o, P, tl):
+    br = 3 * math.sin(tl * 2 * math.pi / 2.9)
+    shake = 2.5 * math.sin(tl * 23) if P.get("grey", 0) > 0.5 else 0.0
+    skin, sk2 = (168, 122, 98, 255), (126, 88, 70, 255)
+    kx, ky = TS_KNOB[0] + shake, TS_KNOB[1] + br * 0.3
+    def arm(d):
+        # r2: r1's round palm + round thumb under the red knob read as a bald head in a red hat. Now a FIST round the lever stem
+        # below the knob: wider than tall, 4 finger bands with creases on the front, thumb wrapped across the top.
+        _dw_sleeve(d, [(-150, CH + 80), (110, 1270 + br), (kx - 50, ky + 90)], 270, 116, (40, 52, 80, 255), (28, 36, 58, 255), (30, 40, 64, 150), side=1)
+        d.ellipse((kx - 104, ky + 46, kx - 6, ky + 136), fill=(48, 62, 94, 255))                            # ribbed cuff
+        for j in range(-4, 5): d.line((kx - 56 + j * 10, ky + 52, kx - 52 + j * 10, ky + 130), fill=(32, 42, 66, 255), width=3)
+        d.rounded_rectangle((kx - 46, ky + 14, kx + 30, ky + 74), radius=20, fill=sk2)                      # fist body (back of hand, shaded)
+        for j in range(4):                                                                                  # finger bands round the stem
+            fx0 = kx - 30 + j * 15
+            d.rounded_rectangle((fx0, ky + 26 + j * 2, fx0 + 15, ky + 70 + j * 2), radius=7, fill=skin)
+            d.line((fx0 + 2, ky + 48 + j * 2, fx0 + 13, ky + 48 + j * 2), fill=sk2, width=2)                 # middle knuckle crease
+        d.polygon([(kx - 44, ky + 30), (kx - 10, ky + 12), (kx + 14, ky + 20), (kx + 10, ky + 32), (kx - 16, ky + 34), (kx - 40, ky + 46)], fill=skin)   # thumb across the top
+        d.ellipse((kx + 4, ky + 14, kx + 20, ky + 30), fill=(196, 150, 128, 255))                          # thumbnail
+    shapes(o, arm, blur=1.4)
+    add_layer(o, lambda d: d.line([(kx - 40, ky + 28), (kx - 10, ky + 12), (kx + 14, ky + 18)], fill=(255, 210, 160), width=3), 0.55, blur=1.6)
+
+def _ts_ctrl(o, P, tl):
+    on = (P.get("tap", 0) > 0.5 and P.get("grey", 0) > 0.9) or P.get("gpahand", 0) > 0.9
+    bx, by = TS_BTN; dn = 4 if _ts_pressed(tl, on) else 0
+    def box(d):
+        d.polygon([(340, 930), (560, 930), (584, 962), (316, 962)], fill=(58, 52, 48, 255))
+        d.rectangle((316, 962, 584, 1060), fill=(30, 27, 26, 255))
+        d.rectangle((400, 990, 500, 1020), fill=(120, 96, 56, 255))                                         # brass plate
+        d.line((400, 945, 392, 905), fill=(40, 38, 36, 255), width=8)                                       # lever stem
+        d.ellipse((376, 888, 408, 918), fill=(170, 40, 34, 255))                                            # red knob
+        d.ellipse((bx - 20, by - 4, bx + 20, by + 12), fill=(22, 20, 20, 255))                              # button collar
+        d.ellipse((bx - 14, by - 10 + dn, bx + 14, by + 6 + dn), fill=(206, 196, 170, 255))                 # ivory whistle button
+    shapes(o, box, blur=0.8)
+    add_layer(o, lambda d: [d.line([(340, 930), (560, 930)], fill=(255, 200, 140), width=3), d.arc((bx - 14, by - 10 + dn, bx + 14, by + 6 + dn), 200, 330, fill=(255, 240, 210), width=2)], 0.6, blur=1.2)
+
+def _ts_hand(o, P, tl, key, col, sh, skin, sleeve=None):
+    """The hand on the whistle: from my right, index finger presses the button on TS_TOOT. key='grey' (the thing) or 'gpahand'."""
+    g = P.get(key, 0.0)
+    if g <= 0.005: return
+    e = eio_(min(1.0, g)) if g < 1 else 1.0
+    if 0 < g < 1: e = e + 0.06 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)            # overshoot + settle
+    off = (1 - e) * 520
+    tk = _ts_tk(tl, P.get("tap", 0) > 0.5 or key == "gpahand")
+    bx, by = TS_BTN[0] + off * 0.8, TS_BTN[1] + off * 0.35
+    px, py = bx + 44, by + 22
+    def arm(d):
+        if sleeve:
+            _dw_sleeve(d, [(CW + 160 + off, 1320), (760 + off, 1090), (px + 30, py + 14)], 200, 84, sleeve[0], sleeve[1], sleeve[2], side=-1)
+        else:
+            _taper_limb(d, [(790 + off, 1150), (700 + off * 0.9, 1010), (px + 20, py + 12)], 74, 34, col, sh, side=-1, n=40, bump=5)
+        d.ellipse((px - 30, py - 24, px + 34, py + 26), fill=skin)                                         # back of the hand
+        for j in range(3):                                                                                  # curled fingers resting on the lid
+            _cn_finger(d, [(px - 6 + j * 12, py + 6), (px - 10 + j * 12, py + 24), (px - 20 + j * 12, py + 30)], 13, 10, skin)
+        tipx, tipy = bx + 2, by - 6 - 22 * tk
+        _cn_finger(d, [(px - 18, py - 10), (bx + 22, by - 26 - 14 * tk), (tipx, tipy)], 15, 11, skin)       # index finger on the button
+        if key == "grey": d.polygon([(tipx - 5, tipy - 7), (tipx + 6, tipy - 8), (tipx + 1, tipy + 1)], fill=(18, 18, 22, 255))   # dark nail
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=0.9)
+    add_layer(o, lambda d: d.arc((px - 30, py - 24, px + 34, py + 26), 190, 300, fill=(255, 196, 140), width=3), 0.45 * min(1.0, g * 3), blur=1.6)
+
+def _ts_face(o, P, tl):
+    k = eio_(min(1.0, P.get("grey", 0.0) * 1.3))
+    if k <= 0.01: return
+    fx, fy = 800, 1130 + (1 - k) * 160
+    shapes(o, lambda d: d.ellipse((fx - 62, fy - 88, fx + 62, fy + 96), fill=(64, 66, 74, 255)), alpha=k, blur=1.6)
+    add_layer(o, lambda d: d.arc((fx - 62, fy - 88, fx + 62, fy + 96), 190, 300, fill=(255, 180, 120), width=3), 0.4 * k, blur=2)
+    blink = 0.0 if (tl % 3.3) < 0.12 else 1.0
+    for dx in (-24, 14): glow(o, fx + dx, fy - 26, 5, (255, 240, 215), 2.0 * k * blink); glow(o, fx + dx, fy - 26, 16, (255, 200, 150), 0.22 * k * blink)
+
+def sc_trainset(P, t):
+    C = _ts_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    x0, y0, x1, y1 = TS_DOOR
+    glow(o, (x0 + x1) / 2, 240, 150, (255, 226, 180), 0.16)
+    if view != "door": _ts_gpa(o, P, tl)
+    if view != "station": _ts_people(o, P, tl)
+    _ts_train(o, P, tl, t)
+    sw = 6 * math.sin(tl * 2 * math.pi / 3.2)
+    def lamp(d):
+        d.line((430, -10, 430 + sw * 0.3, 84), fill=(30, 28, 26, 255), width=3)
+        d.polygon([(405 + sw, 84), (455 + sw, 84), (486 + sw, 142), (374 + sw, 142)], fill=(40, 72, 52, 255))   # green enamel shade
+        d.line((374 + sw, 142, 486 + sw, 142), fill=(200, 200, 190, 255), width=3)
+    shapes(o, lamp, blur=1.0)
+    glow(o, 430 + sw, 146, 20, (255, 240, 205), 1.6); glow(o, 430 + sw, 150, 90, (255, 190, 120), 0.3)
+    add_layer(o, lambda d: d.polygon([(380 + sw, 144), (480 + sw, 144), (840, 1010), (20, 1010)], fill=(255, 196, 126)), 0.07, blur=30)   # warm cone
+    glow(o, 430, 830, 400, (255, 180, 110), 0.15, sy=0.45)
+    r = np.random.default_rng(56)
+    for k in range(28):                                                                       # dust in the cone
+        v = r.uniform(0.1, 1.0); u = ((tl * 0.04 + r.uniform(0, 1)) % 1.0)
+        glow(o, 430 + r.uniform(-1, 1) * 300 * v * u + 8 * math.sin(tl * 0.6 + k), 160 + 760 * u, 1.5, (255, 230, 190), 0.5 * (0.5 + 0.5 * math.sin(tl * 1.4 + k)))
+    for (wx, wy) in [(300, 752), (420, 726), (540, 758), (190, 580), (286, 580)]:
+        glow(o, wx, wy, 4, (255, 214, 140), 0.9); glow(o, wx, wy, 14, (255, 190, 110), 0.18)    # lit windows in the village + station
+    _ts_face(o, P, tl)
+    _ts_ctrl(o, P, tl)
+    _ts_hand(o, P, tl, "gpahand", None, None, (190, 150, 128, 255), sleeve=((130, 52, 44, 255), (94, 36, 32, 255), (60, 30, 30, 170)))
+    _ts_hand(o, P, tl, "grey", (96, 100, 108, 255), (62, 64, 72, 255), (104, 108, 116, 255))   # r2: 52-grey vanished against the dark under the table
+    _ts_me(o, P, tl)
+    o += C["tex"]; o *= C["v"]
+    if view in ("door", "hand", "station"):
+        cx, cy, z = {"door": (770, 250, 2.4), "hand": (480, 960, 1.9), "station": (240, 600, 3.2)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+        zz = CW / int(w)
+        if view == "door": _ts_gpa(o, P, tl, ox=x0_, oy=y0_, z=zz)
+        if view == "station": _ts_people(o, P, tl, x0_, y0_, zz)
+    return o
+
+SCENES["trainset"] = sc_trainset

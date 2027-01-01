@@ -83,6 +83,7 @@ _CC0_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 _CC0_CACHE = {}
 HC_SNIP_SFX = (0.30, 0.62)   # = noir.HC_SNIP (Reel 119 Haircut)
 DW_TAP_SFX = (0.30, 0.62)    # = noir.DW_TAP (Reel 121 Dishes)
+TS_TOOT_SFX = (0.30, 0.62)   # = noir.TS_TOOT (Reel 122 Train Set)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -704,6 +705,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "basement":  # (2027-01-01 14:29, Reel 122 Train Set) Grandpa's basement at night by the train table: a furnace
+            # rumble (lowpass 120 Hz noise), a room air band phones hear (250-700 Hz, quiet), the train transformer's hum (60/120 Hz, very
+            # low), and the model train going round: rail-joint clicks in pairs every ~0.42 s (band 1-3 kHz, very low) that swell as it
+            # comes round the near side and fade at the back (14 s loop, same as the picture). Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 120) * 0.08 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.007
+            o += (np.sin(2 * np.pi * 60 * t) + 0.5 * np.sin(2 * np.pi * 120 * t)) * 0.004
+            at = 0.2
+            while at < total:
+                sw = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(2 * np.pi * at / 14.0 + 0.9))
+                for dt in (0.0, 0.07):
+                    tt, e = env(0.012, 0.0005, 300); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1000, 3000]) * e, at + dt, 0.010 * sw)
+                at += 0.42
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "sink":  # (2027-01-01 11:29, Reel 121 Dishes) Grandma's kitchen sink at night: a room air bed (lowpass 220 Hz + a quiet
             # 250-700 Hz band phones hear), the fridge compressor hum (60/120 Hz, very low), wind pressing on the window over the sink
             # (band 200-600 Hz, slow swells), the faucet's slow drip into the dishwater (a 35 ms sine chirp 650 -> 1,400 Hz every 1.3-2.8 s,
@@ -1794,6 +1808,19 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "toot2":   # 2027-01-01 Reel 122 Train Set: Grandpa's model-train whistle pressed twice at noir TS_TOOT (0.30 / 0.62 s,
+            # the picture's button clock). Each toot = a small steam-whistle chord (520 / 655 / 780 Hz + soft 2nd harmonics, a 3 % pitch
+            # scoop up over the first 40 ms, 20 ms attack, 50 ms release; the 2nd toot longer) + breath noise (band 900-3,200 Hz, low), all
+            # band-passed 400-4,000 Hz like a toy speaker, + the button's plastic click 20 ms before (CC0 metalClick up 6 st, very low).
+            mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
+            for i, t0 in enumerate(TS_TOOT_SFX):
+                L = 0.20 if i == 0 else 0.32; tt = np.arange(int(L * SR)) / SR
+                sc = 1 - 0.03 * np.exp(-tt / 0.04)
+                e = np.minimum(1, tt / 0.02) * np.minimum(1, (L - tt) / 0.05)
+                ch = sum(np.sin(2 * np.pi * np.cumsum(f * sc) / SR) + 0.25 * np.sin(4 * np.pi * np.cumsum(f * sc) / SR) for f in (520, 655, 780)) / 3
+                br = _bq(rng.standard_normal(len(tt)), "bandpass", [900, 3200]) * 0.25
+                add(_bq((ch + br) * e, "bandpass", [400, 4000]), at + t0, 0.08)   # r1: 0.11 peaked -1.6 dB under the voice = HOT
+                if mc is not None: add(_bq(_pitch(mc, 6), "bandpass", [1500, 6000])[:int(0.05 * SR)], at + t0 - 0.02, 0.05)
         elif name == "plate_tap2":   # 2027-01-01 Reel 121 Dishes: two taps on a wet ceramic plate rim at noir DW_TAP (0.30 / 0.62 s, the
             # picture's nail/ring clock). Each tap = a CC0 light-glass impact pitched DOWN 3 st (thicker ceramic, not glass), band 900-5,500 Hz,
             # trimmed to 0.22 s with a fast fade, + a short 1,480 Hz ring (0.18 s decay: the plate's own note, phone-audible) and a single
