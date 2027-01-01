@@ -11714,7 +11714,10 @@ def _ff_dad(out, P, t, fc, fl):
 def _ff_fingers(img, P, t, fc, fl):
     f = eio_(P.get("fingers", 0.0)); c = eio_(P.get("coal", 0.0))
     if f < 0.02 and c < 0.02: return
-    grey, dk, nail = (118, 122, 128, 255), (20, 22, 26, 255), (190, 188, 180, 255)
+    # 2027-01-01 01:29 run: at phone size the pale (118) fingers read as cartoon bones / pipes pasted on the floor. Now darker grey,
+    # a soft contact shadow under every finger (grounds them on the boards) and the knuckle end fades into the gap's darkness, so the
+    # hand EMERGES from under the door instead of lying on top of the picture.
+    grey, dk, nail = (62, 65, 70, 255), (10, 11, 14, 255), (190, 188, 180, 255)
     # 12-29 18:29 run: tapered fingers (wide at the knuckle, thin at the tip) with knuckle bumps, creases, a dark pointed nail and a
     # firework-coloured top-edge highlight. The old even-width strokes read as grey pipes in stills r3. The creep is stepped, one
     # knuckle at a time (floor + eased fraction), as in the shoulders scene.
@@ -11738,7 +11741,7 @@ def _ff_fingers(img, P, t, fc, fl):
             _pw_taper(d, pts, 40, 24, dk)                                                                # dark outline
             _pw_taper(d, pts, 31, 16, grey)
             for (kx, ky) in pts[1:-1]:
-                d.ellipse((kx - 15, ky - 12, kx + 15, ky + 12), fill=(108, 112, 118, 255))               # knuckle bump
+                d.ellipse((kx - 13, ky - 10, kx + 13, ky + 10), fill=(57, 60, 65, 255))                  # knuckle bump
                 d.line((kx - 9, ky - 4, kx + 3, ky + 6), fill=dk, width=3); d.line((kx - 3, ky - 7, kx + 9, ky + 3), fill=dk, width=3)
             if len(pts) == 4:                                                                            # pointed dark nail at the curled tip
                 (px, py), (tx, ty) = pts[-2], pts[-1]
@@ -11749,8 +11752,13 @@ def _ff_fingers(img, P, t, fc, fl):
             if len(pts) >= 2: d.line([(px, py - 9) for (px, py) in pts], fill=tuple(int(c) for c in fc), width=4, joint="curve")
     if f > 0.02:
         shapes(img, lambda d: d.polygon([(700, 1336), (885, 1560), (885, 1600), (690, 1360)], fill=(1, 1, 2, 255)), blur=3)   # the gap widens
+        def shadow(d):                                                                                    # contact shadow on the boards
+            for pts in fingers:
+                if len(pts) >= 2: d.line([(px + 6, py + 16) for (px, py) in pts], fill=(0, 0, 0, 255), width=34, joint="curve")
+        shapes(img, shadow, alpha=0.55 * f, blur=9)
         shapes(img, hand, blur=1.0)
         add_layer(img, rim, 0.45 * fl, blur=2)                                                            # firework light along the top edges
+        shapes(img, lambda d: d.polygon([(690, 1330), (885, 1562), (850, 1600), (640, 1372)], fill=(1, 1, 2, 255)), alpha=0.8, blur=16)  # base fades into the gap
     if c > 0.02:                                                                                          # the coal, pushed out onto the boards
         kx, ky = 700 - 150 * c, 1440 + 30 * c
         shapes(img, lambda d: d.polygon([(kx - 34, ky), (kx - 10, ky - 26), (kx + 26, ky - 18), (kx + 36, ky + 10), (kx + 4, ky + 24), (kx - 26, ky + 18)], fill=(4, 4, 6, 255)), blur=1.2)
