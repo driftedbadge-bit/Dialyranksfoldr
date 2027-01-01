@@ -4145,3 +4145,32 @@ HOOPS = dict(
              p=dict(grey=1.0, dad=1.0, tap=1, eyes=1.0), hold=0.4),
     ])
 STORIES.append(HOOPS)   # added 2027-01-01 20:29 (hoops scene + bounce2 sfx + hoopyard amb + story); stills r1
+
+# ------------------------------------------------------------------ Reel 79 First Foot, Part 2 (2027-01-01 23:29 run). DUE by the 2x rule
+# (P1 248 v vs median 117.5 -> bar 235, holdsync DUE CHECK). No votes, so it takes KEEP IT SHUT (what Dad asked) without claiming a vote.
+# Same front hall at 12:01 (serial look, new beats): the cellar fingers slide back; Dad knocks on the FRONT glass, three slow, a sharp
+# fist on the frost (new `gknock`); he holds up his hand and it's EMPTY (new `coalhand` 0 = open palm); his coal is the one on my
+# floor; FLASH: the cellar knocks back the same three; Dad's voice from the CELLAR: "Kiddo, don't. That's not me out there."
+# Vote FRONT DOOR / CELLAR DOOR (which one is Dad). Hook other 100.0. sfx glassknock3 (new) vs slowknock3 = two doors, two sounds.
+FF2_KEEP = (330, 560, 885, 1560)
+FIRSTFOOT2 = dict(
+    slug="79-first-foot", part=2, style="noir", title="First Foot, Part 2", series="FIRST FOOT, PART 2", amb="nyehall", amb_map=True, end=3.0,
+    choice=(("FRONT DOOR", "front"), ("CELLAR DOOR", "cellar")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment front door, or cellar door. Follow for Part 3.",
+    shots=[
+        dict(scene="firstfoot", hook="Don't let Dad in. His coal is already on your floor.", card="DAD'S COAL IS ON YOUR FLOOR", card_y=1150,
+             cam=[1.32, 1.38, 0.62, 0.62], keep=FF2_KEEP, sfx=["glassknock3"], p=dict(dad=1, gknock=1, coalhand=0, coal=1, coalk=1.5, eyes=1, fw=1.0)),
+        dict(scene="firstfoot", text="I kept the cellar shut.", cam=[1.6, 1.75, 0.72, 0.86],
+             p=dict(dad=1, fingers=[1.0, 0.0], coal=1, coalk=1.5, fw=0.9)),
+        dict(scene="firstfoot", text="Twelve oh one. Dad knocked. Three, slow.", cam=[1.5, 1.6, 0.5, 0.45], sfx=["glassknock3"],
+             p=dict(dad=1, gknock=1, coal=1, coalk=1.5, fw=1.0)),
+        dict(scene="firstfoot", text="He held up his hand... empty.", cam=[1.9, 2.0, 0.52, 0.42], p=dict(dad=1, coalhand=[1.0, 0.0], coal=1, coalk=1.5, fw=1.1)),
+        dict(scene="firstfoot", text="His coal was on my floor.", cam=[1.6, 1.75, 0.5, 0.86], p=dict(dad=1, coalhand=0, coal=1, coalk=1.5, fw=0.9)),
+        dict(scene="firstfoot", text="Then... the cellar knocked back.", cam=[1.45, 1.55, 0.78, 0.6], flash=True, fx=["shake"],
+             sfx=["slowknock3", "sting"], p=dict(dad=1, coalhand=0, knock=1, coal=1, coalk=1.5, eyes=1, fw=1.0)),
+        dict(scene="firstfoot", say="Kiddo, don't. That's not me out there.", voice="dad", cam=[1.6, 1.75, 0.72, 0.86], fx=["red"],
+             p=dict(dad=1, coalhand=0, coal=1, coalk=1.5, eyes=1, fw=0.8)),
+        dict(scene="firstfoot", text="Front door... or cellar door?", cam=[1.32, 1.38, 0.62, 0.62], keep=FF2_KEEP, fx=["red"], sfx=["glassknock3"],
+             p=dict(dad=1, gknock=1, coalhand=0, coal=1, coalk=1.5, eyes=1, fw=1.0), hold=0.4),
+    ])
+STORIES.append(FIRSTFOOT2)   # added 2027-01-01 23:29 (Part 2 due by the 2x rule; gknock + coalhand + glassknock3); stills r1

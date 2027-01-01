@@ -1988,6 +1988,20 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     tt, e = env(0.16, 0.001, 30)
                     add(np.sin(2 * np.pi * 90 * tt) * e, at + c + t0, 0.35)
                 c += 2.6
+        elif name == "glassknock3":   # 2027-01-01 Reel 79 First Foot P2: Dad's three slow knocks on the FRONT DOOR's frosted glass, on
+            # noir.FF_KNOCK (0.30 / 1.00 / 1.70 s in a 2.6 s cycle, shot-local; the sharp fist lands on the same frames). Each = recorded
+            # CC0 light glass impact -4 st, low-passed 3 kHz (a thick pane, heard from down the hall), a dry frame thock (CC0 plank, LP
+            # 1.2 kHz) and a 140 Hz door body; quieter + darker than the cellar's slowknock3 so the two doors sound different.
+            c = 0.0
+            while c < max(dur - 0.3, 0.3):
+                for t0 in (0.30, 1.00, 1.70):
+                    if c + t0 >= dur: break
+                    gl = _cc0("kenney_impactsounds/impactGlass_light_*.ogg", rng)
+                    if gl is not None: add(_bq(_pitch(gl, -4 + rng.uniform(-0.3, 0.3)), "lowpass", 3000), at + c + t0, 0.30)
+                    pl = _cc0("kenney_impactsounds/impactPlank_medium_*.ogg", rng)
+                    if pl is not None: add(_bq(pl, "lowpass", 1200)[:int(0.25 * SR)], at + c + t0, 0.22)
+                    tt, e = env(0.14, 0.001, 30); add(np.sin(2 * np.pi * 140 * tt) * e, at + c + t0, 0.18)
+                c += 2.6
         elif name == "roof_press":   # 2026-12-29 Reel 102 Feet Up: two palms slapped flat on the cab's felt headliner, right above us, at
             # shot-local 0.25 and 0.40 s: a CC0 soft impact pitched way down and low-passed (a padded roof flexing, a thump you feel), then
             # the sheet-metal roof answering (CC0 light metal-ish glass impact pitched -9 st, low-passed 1.8 kHz), then a dry felt drag.

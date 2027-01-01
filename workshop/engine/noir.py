@@ -11707,8 +11707,20 @@ def _ff_dad(out, P, t, fc, fl):
     add_layer(out, lambda d: d.arc((cx - 42, top - 2, cx + 42, top + 94), 200, 340, fill=tuple(int(c) for c in fc), width=5), 0.5 * fl * a, blur=2)
     # the lump of coal held up in his fist, against the bright sky: dark lump + firework glints
     K = 1.6                                                                                                # 12-26 18:29: coal 1.6x (was a speck at phone size)
-    shapes(out, lambda d: d.polygon([(hx - 24 * K, hy + 4 * K), (hx - 10 * K, hy - 20 * K), (hx + 16 * K, hy - 18 * K), (hx + 26 * K, hy + 4 * K), (hx + 8 * K, hy + 22 * K), (hx - 18 * K, hy + 18 * K)], fill=(2, 2, 4, 255)), alpha=a, blur=1.2)
-    glow(out, hx + 8, hy - 16, 7, fc, 1.3 * fl * a); glow(out, hx - 14, hy - 3, 4, fc, 0.8 * fl * a); glow(out, hx + 20, hy + 8, 3, fc, 0.6 * fl * a)
+    ch = max(0.0, min(1.0, P.get("coalhand", 1.0)))                                                       # 2027-01-01 23:29 (First Foot P2): coal in his fist 0..1
+    if ch > 0.02:
+        shapes(out, lambda d: d.polygon([(hx - 24 * K, hy + 4 * K), (hx - 10 * K, hy - 20 * K), (hx + 16 * K, hy - 18 * K), (hx + 26 * K, hy + 4 * K), (hx + 8 * K, hy + 22 * K), (hx - 18 * K, hy + 18 * K)], fill=(2, 2, 4, 255)), alpha=a * ch, blur=1.2)
+        glow(out, hx + 8, hy - 16, 7, fc, 1.3 * fl * a * ch); glow(out, hx - 14, hy - 3, 4, fc, 0.8 * fl * a * ch); glow(out, hx + 20, hy + 8, 3, fc, 0.6 * fl * a * ch)
+    if ch < 0.98:                                                                                          # the EMPTY hand: an open palm, four spread fingers + thumb
+        op = eio_(1.0 - ch)
+        def palm(d):
+            d.ellipse((hx - 26, hy - 8, hx + 26, hy + 40), fill=dk)
+            for j, an in enumerate((-58, -78, -98, -118)):
+                r = math.radians(an); L = 62 - 6 * abs(j - 1.5)
+                d.line((hx, hy + 6, hx + math.cos(r) * L, hy + math.sin(r) * L), fill=dk, width=13)
+            d.line((hx - 18, hy + 20, hx - 52, hy - 2), fill=dk, width=13)                               # thumb
+        shapes(out, palm, alpha=a * op, blur=1.0)
+        glow(out, hx, hy - 50, 48, fc, 0.35 * fl * a * op)                                                 # sky glow between the fingers: they read as a hand
     if w > 0.3: glow(out, cx - 20 + 10 * w, top + 250 - 170 * w, 4, (200, 230, 255), 0.7 * w * a)        # his watch face catches the light
 
 def _ff_fingers(img, P, t, fc, fl):
@@ -11761,8 +11773,12 @@ def _ff_fingers(img, P, t, fc, fl):
         shapes(img, lambda d: d.polygon([(690, 1330), (885, 1562), (850, 1600), (640, 1372)], fill=(1, 1, 2, 255)), alpha=0.8, blur=16)  # base fades into the gap
     if c > 0.02:                                                                                          # the coal, pushed out onto the boards
         kx, ky = 700 - 150 * c, 1440 + 30 * c
-        shapes(img, lambda d: d.polygon([(kx - 34, ky), (kx - 10, ky - 26), (kx + 26, ky - 18), (kx + 36, ky + 10), (kx + 4, ky + 24), (kx - 26, ky + 18)], fill=(4, 4, 6, 255)), blur=1.2)
-        glow(img, kx + 6, ky - 14, 5, fc, 0.9 * fl); glow(img, kx - 14, ky - 4, 3, fc, 0.6 * fl)
+        Q = P.get("coalk", 1.0)                                                                            # 2027-01-01 23:29: P2 sets 1.5 (the coal IS the hook)
+        if Q > 1.01:                                                                                       # r2: a firework-lit patch of boards behind it, so the dark lump
+            glow(img, kx - 10, ky - 6, 120 * Q, fc, 0.55 * fl, sy=0.45)                                    # silhouettes (r1 hook: coal near-black on near-black floor)
+        shapes(img, lambda d: d.ellipse((kx - 50 * Q, ky + 8 * Q, kx + 50 * Q, ky + 34 * Q), fill=(0, 0, 0, 255)), alpha=0.5, blur=8)   # contact shadow
+        shapes(img, lambda d: d.polygon([(kx + Q * x, ky + Q * y) for (x, y) in ((-34, 0), (-10, -26), (26, -18), (36, 10), (4, 24), (-26, 18))], fill=(4, 4, 6, 255)), blur=1.2)
+        glow(img, kx + 6 * Q, ky - 14 * Q, 5 * Q, fc, 0.9 * fl); glow(img, kx - 14 * Q, ky - 4 * Q, 3 * Q, fc, 0.6 * fl)
 
 def sc_firstfoot(P, t):
     C = _ff_static()
@@ -11788,6 +11804,20 @@ def sc_firstfoot(P, t):
     _ff_dad(out, P, t, fc, fl)
     frost = cv2.GaussianBlur(out[y0:y1, x0:x1], (0, 0), 2.0)                                               # frosted glass
     img[y0:y1, x0:x1] = frost * 0.85 + 0.03
+    # 2027-01-01 23:29 (First Foot P2): Dad knocks on the GLASS on the FF_KNOCK clock. Whatever touches frosted glass turns sharp, so
+    # his fist is drawn AFTER the frost: soft + faint while it draws back, crisp and dark on each contact frame, with a cold shimmer
+    # across the pane and a glint at the knuckles. The knock the narrator names has a visible cause on the same frame (glassknock3).
+    if P.get("gknock", 0.0) > 0.5 and P.get("dad", 0.0) > 0.5:
+        gk = _ff_knock(tl)
+        fx_, fy_ = 420, 700                                                                                 # his free (left) hand, high on the left pane
+        def fist(d):
+            d.line((fx_ - 6, fy_ + 20, fx_ - 40, fy_ + 120), fill=(4, 4, 7, 255), width=34)              # forearm back to his shoulder
+            d.rounded_rectangle((fx_ - 30, fy_ - 24, fx_ + 30, fy_ + 30), 16, fill=(4, 4, 7, 255))
+            for k in range(4): d.ellipse((fx_ - 32 + 16 * k, fy_ - 34, fx_ - 14 + 16 * k, fy_ - 14), fill=(4, 4, 7, 255))   # the knuckle row
+        shapes(img, fist, alpha=0.30 + 0.70 * gk, blur=6.0 - 5.0 * gk)
+        if gk > 0.05:
+            add_layer(img, lambda d: [d.arc((fx_ - 32 + 16 * k, fy_ - 34, fx_ - 14 + 16 * k, fy_ - 14), 200, 330, fill=(150, 160, 200), width=3) for k in range(4)], 0.6 * gk, blur=1.0)  # frost light on the knuckles
+            add_layer(img, lambda d: d.rectangle((x0, y0, x1, y1), fill=(200, 210, 240)), 0.05 * gk, blur=10)   # the pane shivers
     shapes(img, lambda d: (d.line(((x0 + x1) / 2, y0, (x0 + x1) / 2, y1), fill=(52, 40, 34, 255), width=10),
                            d.line((x0, (y0 + y1) / 2, x1, (y0 + y1) / 2), fill=(52, 40, 34, 255), width=10)), blur=0.8)
     # the firework light spilling down the hall: a pool on the boards and a wash on both walls (the one source)
