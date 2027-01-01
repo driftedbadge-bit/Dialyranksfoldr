@@ -20652,40 +20652,50 @@ def _hc_static():
 def _hc_sway(tl): return 14 * math.sin(tl * 2 * math.pi / 3.4)
 
 def _hc_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
-    """Dad in the lit garage across the driveway, backlit by the tube: digging on the shelf (bob), or turning to hold up the scissors."""
+    """Dad in the lit garage across the driveway, backlit by the tube: digging on the shelf (bob), or turning to hold up the scissors.
+    r3 (2027-01-01 06:29): was a block pictogram (flat shoulder bar, square torso, stick legs). Now a human SILHOUETTE like _cn_dad:
+    ball cap with a brim (turns with his head), neck, sloped shoulders that lift with breathing, work jacket with a flared hem,
+    trouser legs with a gap, boots; the raised arm has an elbow; OUR scissors are the real _hc_scissors shape, opening a little."""
     k = P.get("dad", 0.0)
     if k <= 0.01: return
     gx0, gy0, gx1, gy1 = HC_GAR
     fx = gx0 + 150 + 3 * math.sin(tl * 0.8); fy = gy1 - 2
-    dig = math.sin(tl * 4.0) * (1 - eio_(P.get("dsc", 0.0)))
     up = eio_(P.get("dsc", 0.0))
+    dig = math.sin(tl * 4.0) * (1 - up)
+    br = 1.1 * math.sin(tl * 1.5)
+    look = (1 - up) * (-0.9 + 0.25 * math.sin(tl * 0.7)) + up * 0.6                  # facing the shelf (left), then toward us
     def T(lx, ly): return ((fx + lx - ox) * z, (fy + ly - oy) * z)
     def poly(d, pts, col): d.polygon([T(*q) for q in pts], fill=col)
     def ell(d, cx, cy, rx, ry, col):
         (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
-    S = (12, 12, 16, 255)
+    S = (10, 11, 14, 255)
+    ax, ay = 19, -108 - br
+    hx = 30 + 6 * dig + 4 * up; hy = -152 + 4 * dig + 2 * up                          # r3b: scissors held UP beside his head, not at his chest
+    ex_, ey_ = (ax + hx) / 2 + 12 + 6 * up, (ay + hy) / 2 + 6
     def body(d):
-        poly(d, [(-14, -62), (-2, -62), (-3, -3), (-13, -3)], S); poly(d, [(2, -62), (14, -62), (13, -3), (3, -3)], S)   # legs
-        for sx in (-1, 1): ell(d, sx * 9, -2, 8, 4, S)
-        poly(d, [(-21, -60), (-20, -100), (-12, -110), (12, -110), (20, -100), (21, -60)], S)                   # shirt / torso
-        ell(d, 0, -124, 10, 12, S); ell(d, -10, -122, 1.8, 3, S); ell(d, 10, -122, 1.8, 3, S)                      # head + ears
-        # right arm: up to the shelf (dig) or holding the scissors out toward the window (dsc)
-        ax, ay = 18, -104
-        hx = 30 + 6 * dig - 8 * up; hy = -150 + 4 * dig + 46 * up
-        _cn_finger(d, [T(ax, ay), T((ax + hx) / 2 + 8, (ay + hy) / 2), T(hx, hy)], 8 * z, 6 * z, S)
-        _cn_finger(d, [T(-18, -104), T(-24, -80), T(-20, -58)], 8 * z, 6 * z, S)                                 # left arm down
-        if up > 0.02:                                                                                              # OUR scissors, silver, held up
-            (px, py) = T(hx, hy - 4)
-            s_ = z * (1.2 + 0.6 * up)   # r2: big enough to read as scissors at phone size
-            for sg in (-1, 1): d.line((px, py, px + sg * 7 * s_, py - 26 * s_), fill=(200, 205, 215, 255), width=max(1, int(3 * s_)))
-            for sg in (-1, 1): d.ellipse((px + sg * 5 * s_ - 5 * s_, py + 2 * s_, px + sg * 5 * s_ + 5 * s_, py + 12 * s_), outline=(200, 205, 215, 255), width=max(1, int(2 * s_)))
-    shapes(o, lambda d: d.polygon([T(-14, 0), T(14, 0), T(40, 40), T(-24, 40)], fill=(40, 44, 44, 255)), alpha=0.5 * min(1.0, k), blur=4 * z)   # shadow on the snow
+        for sx in (-1, 1): ell(d, sx * 10 + sx * 2, -3, 9.5, 4.5, S)                                           # boots
+        poly(d, [(-16, -64), (-1, -64), (-3, -5), (-15, -5)], S); poly(d, [(1, -64), (16, -64), (15, -5), (3, -5)], S)   # trouser legs, gap
+        poly(d, [(-24, -56), (-22, -96), (-20, -109 - br), (-13, -116 - br), (-5, -118 - br), (5, -118 - br), (13, -116 - br),
+                 (20, -109 - br), (22, -96), (24, -56), (8, -59), (-8, -59)], S)                              # work jacket, sloped shoulders
+        poly(d, [(-5, -127), (5, -127), (6, -116 - br), (-6, -116 - br)], S)                                   # neck
+        hx_ = look * 3; ell(d, hx_, -137, 10, 12, S); ell(d, hx_ - 9.6, -135, 1.8, 3, S); ell(d, hx_ + 9.6, -135, 1.8, 3, S)   # head + ears
+        ell(d, hx_, -145, 10.6, 6.2, S)                                                                        # cap crown
+        bx0 = hx_ + look * 9; poly(d, [(bx0 - 9, -144), (bx0 + 9, -144), (bx0 + 9 + look * 7, -141), (bx0 - 9 + look * 7, -141)], S)   # brim
+        _cn_finger(d, [T(ax, ay), T(ex_, ey_), T(hx, hy)], 8.5 * z, 6.5 * z, S)                                # right arm with elbow
+        ell(d, hx, hy, 4.2, 4.2, S)                                                                             # fist
+        _cn_finger(d, [T(-18, -106 - br), T(-25, -82), T(-21, -60)], 8.5 * z, 6.5 * z, S)                      # left arm down
+    shapes(o, lambda d: d.polygon([T(-15, 0), T(15, 0), T(40, 40), T(-24, 40)], fill=(40, 44, 44, 255)), alpha=0.5 * min(1.0, k), blur=4 * z)   # shadow on the snow
     shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
-    add_layer(o, lambda d: [d.line([T(-20, -100), T(-12, -110), T(12, -110), T(20, -100)], fill=(190, 235, 215), width=max(1, int(1.5 * z))),
-                            d.arc([T(-10, -136), T(10, -112)], 200, 340, fill=(190, 235, 215), width=max(1, int(1.5 * z)))], 0.6 * min(1.0, k), blur=1.4 * z)
-    if up > 0.02:
-        (px, py) = T(30 - 8 * up, -150 + 46 * up - 14)
-        glow(o, px, py, 3 * z, (255, 255, 255), 1.2 * up)                                                         # glint on the blades
+    hx_ = look * 3
+    add_layer(o, lambda d: [d.line([T(-22, -96), T(-20, -109 - br), T(-13, -116 - br), T(-5, -118 - br)], fill=(190, 235, 215), width=max(1, int(1.5 * z))),
+                            d.line([T(5, -118 - br), T(13, -116 - br), T(20, -109 - br), T(22, -96)], fill=(190, 235, 215), width=max(1, int(1.5 * z))),
+                            d.arc([T(hx_ - 10.6, -151), T(hx_ + 10.6, -139)], 190, 350, fill=(190, 235, 215), width=max(1, int(1.5 * z)))], 0.6 * min(1.0, k), blur=1.4 * z)
+    if up > 0.02:                                                                                              # OUR scissors, held up, blades opening a little
+        px, py = T(hx + 1, hy - 5)
+        sc_ = 0.19 * z * (0.6 + 0.4 * up)                                                                      # r3b: backlit = DARK steel silhouette (silver vanished on the pale garage)
+        shapes(o, lambda d: _hc_scissors(d, px, py, -math.pi / 2 - 0.12, 0.45 + 0.2 * math.sin(tl * 2.2) * up, sc_, col=(18, 19, 24, 255)), alpha=min(1.0, up * 1.5), blur=0.4 * z)
+        add_layer(o, lambda d: d.line((px + 3 * z, py - 4 * z, px + 8 * z, py - 100 * sc_), fill=(235, 245, 240), width=max(1, int(1.2 * z))), 0.7 * up, blur=0.8 * z)   # tube glint along one blade
+        glow(o, px + 6 * z, py - 95 * sc_, 3 * z, (255, 255, 255), 0.9 * up)                           # glint on the blades
 
 def _hc_me(o, P, tl, lx):
     mx, my = HC_ME; br = 2 * math.sin(tl * 2 * math.pi / 2.8)
