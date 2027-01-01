@@ -20136,38 +20136,45 @@ def _sr_arm(o, P, t, tl):
     # pointed back up-right, so it folded on itself). Now the fist sits up-right of my head, the forearm enters at the BACK of the fist,
     # the fist is an oriented rounded block with 3 curled fingers on its underside, thumb on top, tapered index with crease + nail glint,
     # and a sun rim runs along the arm's whole top edge.
-    col = (66, 70, 82, 255); sh = (46, 50, 60, 255)
+    # r3 (2027-01-01 00:29): the r2 render still read as a pale pole in the wide shots: a mid-grey arm against the bright sky plus a
+    # sun-rim line down BOTH long edges of the finger = two parallel highlights = a lit pipe. Now a near-black BACKLIT SILHOUETTE
+    # (like Grandpa), read by its OUTLINE: knuckle bumps on the fist's top edge, a thumb sticking up, two bulging joints on a long bony
+    # index finger, a visible elbow bend. Rim only on the arm's upper curve, the knuckles and the finger tip (never a full-length stripe).
+    col = (30, 31, 38, 255); sh = (22, 22, 28, 255)
     ca, sa = math.cos(ang), math.sin(ang); px_, py_ = -sa, ca
     if py_ < 0: px_, py_ = -px_, -py_                    # (px_, py_) = the fist's UNDERSIDE (screen-down side)
-    L = 175 * ln; bx, by = hx + ca * 26, hy + sa * 26
-    jx, jy = bx + ca * L * 0.5, by + sa * L * 0.5; fx, fy = bx + ca * L, by + sa * L
+    L = 185 * ln; bx, by = hx + ca * 26, hy + sa * 26
+    fx, fy = bx + ca * L, by + sa * L
+    j1 = (bx + ca * L * 0.36, by + sa * L * 0.36); j2 = (bx + ca * L * 0.68, by + sa * L * 0.68)
     wx, wy = hx - ca * 34, hy - sa * 34                  # wrist = back of the fist
     sx0 = CW + 90; sy0 = 1180
-    elbow = ((sx0 + wx) / 2 + 30, (sy0 + wy) / 2 + 40)
+    elbow = ((sx0 + wx) / 2 + 55, (sy0 + wy) / 2 + 70)   # deeper bend: reads as an elbow, not a straight rod
     def R(u, v): return (hx + ca * u + px_ * v, hy + sa * u + py_ * v)
     def arm(d):
-        _taper_limb(d, [(sx0, sy0), elbow, (wx, wy)], 86, 40, col, sh, side=1, n=36, bump=4)
-        d.polygon([R(-38, -24), R(30, -24), R(36, -10), R(36, 26), R(-38, 28)], fill=col)                         # fist block
+        _taper_limb(d, [(sx0, sy0), elbow, (wx, wy)], 80, 34, col, sh, side=1, n=36, bump=6)
+        d.polygon([R(-38, -22), R(30, -22), R(38, -8), R(38, 26), R(-38, 28)], fill=col)                          # fist block
+        for k in range(3):                                                                                         # knuckle bumps on TOP (outline)
+            cx_, cy_ = R(22 - 18 * k, -22); d.ellipse((cx_ - 12, cy_ - 12, cx_ + 12, cy_ + 12), fill=col)
         for k in range(3):                                                                                         # curled fingers underneath
-            cx_, cy_ = R(24 - 20 * k, 26); d.ellipse((cx_ - 13, cy_ - 13, cx_ + 13, cy_ + 13), fill=sh)
-        tx, ty = R(-6, -26); ux, uy = R(24, -30); d.line((tx, ty, ux, uy), fill=sh, width=16)                      # thumb on top
-        d.ellipse((ux - 8, uy - 8, ux + 8, uy + 8), fill=sh)
-        w0, w1 = 13, 8
-        d.polygon([(bx + px_ * w0, by + py_ * w0), (jx + px_ * 11, jy + py_ * 11), (fx + px_ * w1, fy + py_ * w1), (fx + ca * 10, fy + sa * 10),
-                   (fx - px_ * w1, fy - py_ * w1), (jx - px_ * 11, jy - py_ * 11), (bx - px_ * w0, by - py_ * w0)], fill=col)   # tapered index
-        d.line((jx + px_ * 9, jy + py_ * 9, jx - px_ * 9, jy - py_ * 9), fill=sh, width=3)                         # knuckle creases
-        d.line((jx + ca * 34 + px_ * 7, jy + sa * 34 + py_ * 7, jx + ca * 34 - px_ * 7, jy + sa * 34 - py_ * 7), fill=sh, width=2)
+            cx_, cy_ = R(24 - 20 * k, 28); d.ellipse((cx_ - 13, cy_ - 13, cx_ + 13, cy_ + 13), fill=col)
+        tx, ty = R(-10, -26); ux, uy = R(14, -46); d.line((tx, ty, ux, uy), fill=col, width=17)                    # thumb sticking UP
+        d.ellipse((ux - 9, uy - 9, ux + 9, uy + 9), fill=col)
+        w0, w1 = 12, 6
+        d.polygon([(bx + px_ * w0, by + py_ * w0), (fx + px_ * w1, fy + py_ * w1), (fx + ca * 9, fy + sa * 9),
+                   (fx - px_ * w1, fy - py_ * w1), (bx - px_ * w0, by - py_ * w0)], fill=col)                      # long bony index
+        for (qx, qy), r_ in ((j1, 14), (j2, 11)): d.ellipse((qx - r_, qy - r_, qx + r_, qy + r_), fill=col)       # bulging joints
     shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
     s_ = P.get("sun", 1.0)
-    def rim(d):                                                                                                    # sun rim on the TOP edge of arm, fist, finger
+    def rim(d):                                                                                                    # sun rim: arm curve + knuckles + tip only
         pts = []; (x0, y0), (x1, y1), (x2, y2) = (sx0, sy0), elbow, (wx, wy)
         for i in range(25):
             u = i / 24; a_, b_, c_ = (1 - u) ** 2, 2 * u * (1 - u), u * u
-            pts.append((a_ * x0 + b_ * x1 + c_ * x2, a_ * y0 + b_ * y1 + c_ * y2 - (86 + (40 - 86) * (u ** 0.8)) / 2 + 3))
-        d.line(pts, fill=(255, 160, 90), width=5)
-        d.line([R(-38, -22), R(30, -22)], fill=(255, 170, 100), width=4)
-        d.line((bx - px_ * 11, by - py_ * 11, fx - px_ * 6, fy - py_ * 6), fill=(255, 175, 105), width=4)
-    add_layer(o, rim, 0.8 * s_, blur=2)
+            pts.append((a_ * x0 + b_ * x1 + c_ * x2, a_ * y0 + b_ * y1 + c_ * y2 - (80 + (34 - 80) * (u ** 0.8)) / 2 + 3))
+        d.line(pts[:20], fill=(255, 160, 90), width=3)
+        for k in range(3):
+            cx_, cy_ = R(22 - 18 * k, -22); d.arc((cx_ - 12, cy_ - 12, cx_ + 12, cy_ + 12), 200, 340, fill=(255, 175, 105), width=3)
+        d.line((j2[0] - px_ * 9, j2[1] - py_ * 9, fx - px_ * 5, fy - py_ * 5), fill=(255, 180, 110), width=2)
+    add_layer(o, rim, 0.75 * s_, blur=1.5)
     glow(o, fx - ca * 5, fy - sa * 5, 4, (255, 220, 190), 0.6 * s_ * min(1.0, g * 3))                              # nail glint
     return (fx, fy)
 
@@ -20225,7 +20232,7 @@ def sc_sunrise(P, t):
     gE = eio_(min(1.0, P.get("grey", 0.0) * 1.4))
     if gE > 0.01:   # the crouched grey thing the arm belongs to: a bald crown + shoulder past the bench end, rim-lit, eyeshine
         sx_ = 820 + (1 - gE) * 160
-        shapes(o, lambda d: (d.ellipse((sx_ - 70, 1010, sx_ + 80, 1180), fill=(56, 58, 68, 255)), d.ellipse((sx_ - 120, 1120, sx_ + 160, 1330), fill=(46, 48, 58, 255))), alpha=gE, blur=1.6)
+        shapes(o, lambda d: (d.ellipse((sx_ - 70, 1010, sx_ + 80, 1180), fill=(34, 35, 42, 255)), d.ellipse((sx_ - 120, 1120, sx_ + 160, 1330), fill=(28, 29, 36, 255))), alpha=gE, blur=1.6)
         add_layer(o, lambda d: d.arc((sx_ - 70, 1010, sx_ + 80, 1180), 200, 320, fill=(255, 160, 90), width=4), 0.6 * gE * sun, blur=2)
         blink = 0.0 if (tl % 3.7) < 0.12 else 1.0
         for dx in (-26, 18): glow(o, sx_ + dx, 1088, 6, (255, 235, 200), 2.0 * gE * blink); glow(o, sx_ + dx, 1088, 18, (255, 200, 150), 0.25 * gE * blink)

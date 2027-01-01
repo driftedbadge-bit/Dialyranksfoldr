@@ -44,3 +44,7 @@ YouTube title: "Only Grandpa points at the 7:12 sunrise. He's still climbing #sh
   tapered index with knuckle creases + nail glint; darker grey-blue body; sun rim along the whole top edge of arm, fist and finger.
 - Cams: hook + loop shot 1.3-1.4 centred 0.50 (Grandpa + hand + sun all in frame 1); shot 4 0.50; shot 6 0.46; hand view leans left.
 - Stills r2 + hookframe OK (card 0.25 / below 0.75 / loop 0.100).
+
+## r3 (2027-01-01 00:29 run): re-rendered with the arm as a backlit silhouette
+- Watch item fixed: the r2 render's arm still read as a pale pole in wide shots (mid-grey against the bright sky + a sun-rim stripe down both finger edges = a lit pipe). Now near-black like Grandpa, read by its outline: knuckle bumps, thumb up, two bony finger joints, deeper elbow bend; rim only on the arm curve, knuckles and finger tip. Crouched body darkened to match.
+- Re-render 31.2 s / 11.5 MB; check_animation nothing broken (17 shots avg 1.84 s, tonal 240, -15.5 LUFS peak -1.0); sound clipping 0, spectrogram speech + steps, no hiss block. Voice unchanged (DRY checked at r2).
