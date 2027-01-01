@@ -3,11 +3,11 @@ BLANK      none
 FLASHES    none
 FROZEN     none
 LOW MOTION none
-CUTS       17 cuts, 18 shots, average shot 1.72 s (shortest 0.17, longest 4.70)
-           cut frames: f51, f102, f152, f193, f234, f275, f315, f357, f399, f404, f451, f503, f565, f627, f682, f737, f789
-MOTION     average change per frame 2.82 (0 = still, above 3 = busy), busiest f399
-LOOK HINTS tonal range 234 of 255 (under about 110 on most frames often means flat light); 2% of the frame is perfectly flat fill (over about 35% often means no texture)
+CUTS       18 cuts, 19 shots, average shot 1.63 s (shortest 0.17, longest 4.70)
+           cut frames: f51, f102, f152, f193, f234, f275, f315, f357, f388, f399, f404, f451, f503, f565, f627, f682, f737, f789
+MOTION     average change per frame 2.81 (0 = still, above 3 = busy), busiest f399
+LOOK HINTS tonal range 205 of 255 (under about 110 on most frames often means flat light); 0% of the frame is perfectly flat fill (over about 35% often means no texture)
            these are hints. Look at the sheet before deciding.
-SOUND      present, loudness -14.4 LUFS (about -14 is the usual target), peak -0.6 dB
+SOUND      present, loudness -15.0 LUFS (about -14 is the usual target), peak -0.7 dB
 
 RESULT     nothing broken was found. Now look at the sheet and the frames around each action.

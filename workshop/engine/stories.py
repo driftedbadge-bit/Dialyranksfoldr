@@ -4049,11 +4049,11 @@ DISHES = dict(
     choice=(("DRY IT", "dryit"), ("RUN OUTSIDE", "runoutside")), ask_foot="THE WINNER DECIDES PART 2",
     outro="Comment dry it, or run outside. Follow for Part 2.", pov_ok=("here you go, sweet pea",),
     shots=[
-        dict(scene="dishes", hook="Don't take the plate. Grandma's outside, but someone's handing you dishes.", card="GRANDMA'S IN THE YARD", card_y=1380,
+        dict(scene="dishes", hook="Don't take the plate. Grandma's outside, but someone's handing you dishes.", card="GRANDMA'S IN THE YARD", card_y=1430,
              cam=[1.3, 1.4, 0.5, 0.5], sfx=["whoosh"], p=dict(grey=1.0, gma=1.0)),
         dict(scene="dishes", text="Grandma washes, I dry. Tap, tap... here you go, sweet pea.", cam=[1.05, 1.2, 0.5, 0.6],
              sfx=["plate_tap2"], p=dict(gmahand=[0.0, 1.0], gma=0.0)),
-        dict(scene="dishes", text="Tonight she's in the yard, calling the cat.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="yard", gma=1.0)),
+        dict(scene="dishes", text="Tonight she's in the yard, calling the cat.", cam=[1.0, 1.1, 0.5, 0.5], keep=(260, 760, 760, 1320), p=dict(view="yard", gma=1.0)),   # r2: keep Grandma + beam in every auto-cut sub-shot
         dict(scene="dishes", text="Then... tap, tap. Beside me.", cam=[1.15, 1.3, 0.55, 0.6], flash=True, sfx=["sting", "plate_tap2"],
              p=dict(grey=[0.0, 1.0], tap=1, gma=1.0)),
         dict(scene="dishes", text="Here you go, sweet pea... in Grandma's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],

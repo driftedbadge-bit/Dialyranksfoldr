@@ -21321,7 +21321,9 @@ def _dw_me(o, P, tl):
 def _dw_plate(d, px, py, tilt=0.0):
     """Grandma's blue-rim plate held edge-up toward me: cream face, blue band, wet sheen handled by the caller."""
     rx, ry = 112, 100
-    d.ellipse((px - rx, py - ry + tilt, px + rx, py + ry + tilt), fill=(196, 188, 170, 255))
+    d.ellipse((px - rx, py - ry + tilt, px + rx, py + ry + tilt), fill=(150, 143, 128, 255))   # r2: ceramic toned down ~24 % (was 196,188,170 -> clipped white under the bulb)
+    d.chord((px - rx, py - ry + tilt, px + rx, py + ry + tilt), 20, 160, fill=(118, 112, 102, 255))   # r2: lower half in its own shadow = reads as a curved dish, not a disc
+    d.ellipse((px - rx * 0.78, py - ry * 0.86 + tilt, px + rx * 0.5, py + ry * 0.3 + tilt), fill=(160, 153, 138, 255))   # upper-left lit face toward the bulb
     d.ellipse((px - rx + 10, py - ry + 10 + tilt, px + rx - 10, py + ry - 10 + tilt), outline=(60, 86, 150, 255), width=9)   # blue band
     d.ellipse((px - 60, py - 52 + tilt, px + 60, py + 52 + tilt), outline=(170, 162, 146, 255), width=3)                 # well ring
 
@@ -21480,7 +21482,7 @@ def sc_dishes(P, t):
     _dw_me(o, P, tl)
     o += C["tex"]; o *= C["v"]
     if view in ("yard", "hand", "reflect"):
-        cx, cy, z = {"yard": (DW_GMA[0] + 110, DW_GMA[1] - 160, 2.2), "hand": (DW_PL[0] + 60, DW_PL[1], 1.8), "reflect": (560, 560, 2.3)}[view]
+        cx, cy, z = {"yard": (DW_GMA[0] + 40, DW_GMA[1] - 150, 2.0), "hand": (DW_PL[0] + 60, DW_PL[1], 1.8), "reflect": (560, 560, 2.3)}[view]
         w, h = CW / z, CH / z
         x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
         crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
