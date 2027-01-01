@@ -202,7 +202,13 @@ for S in STORIES:
         if _ws & {"i", "my", "me", "i'm", "i've", "we", "our", "us"}: _fp.append(_k)
         _ln_ = voice.clean(sh.get("text") or sh.get("say") or "").lower()
         if _re.search(r"\b(said|says|whispered|whispers|asked|asks|called|calls|told|tells|hissed|answered)\b.*\byou", _ln_): continue  # quoted speech
-        if _ws & {"you", "your", "you're", "yours"}: _sp.append(_k)
+        # 2027-01-01 04:29: the trusted person's RITUAL LINE is speech, not the narrator ("Dad shakes twice... your turn",
+        # "Your turn... in Dad's voice" flagged Popcorn). Skip a line tagged "in X's voice", drop quoted spans and the
+        # story's pov_ok=("your turn", ...) phrases, then check what's left. The vote line (last shot) may address the viewer.
+        if _k == len(sh_) - 1 or _re.search(r"\bin (\w+'s|her|his|my|our) (own )?voice\b", _ln_): continue
+        _ln2 = _re.sub(r'["\u201c][^"\u201d]*["\u201d]', " ", (sh.get("text") or sh.get("say") or "")).lower()
+        for _ph_ in S.get("pov_ok", ()): _ln2 = _ln2.replace(_ph_.lower(), " ")
+        if set(_re.findall(r"[a-z']+", _ln2)) & {"you", "your", "you're", "yours"}: _sp.append(_k)
     if _fp and _sp: lint.append("body mixes first person (shots %s) and second person (shots %s): pick one narrator" % (_fp, _sp))
     # 2026-12-29 12:29 UTC: over-explain lint. Duck P1 said "duck" in three body lines ("Duck!" / "At my door, he says duck." /
     # "Dad said duck..."): the ritual was explained twice, ~1.5 s of setup nobody needed. A lowercase content word (not a name,

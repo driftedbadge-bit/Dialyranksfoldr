@@ -3964,7 +3964,7 @@ STORIES.append(FIRSTSUN)   # added 2026-12-31 21:29 (sunrise scene + story); sti
 POPCORN = dict(
     slug="118-popcorn", part=1, style="noir", title="Popcorn", series="POPCORN, PART 1", amb="cinema", amb_map=True, end=3.0,
     choice=(("TAKE A HANDFUL", "takeahandful"), ("TURN AROUND", "turnaround")), ask_foot="THE WINNER DECIDES PART 2",
-    outro="Comment take a handful, or turn around. Follow for Part 2.",
+    outro="Comment take a handful, or turn around. Follow for Part 2.", pov_ok=("your turn",),
     shots=[
         dict(scene="cinema", hook="Don't take a handful. Dad's by the door, but your popcorn shook twice.", card="DAD'S STILL BY THE DOOR", card_y=250,
              cam=[1.3, 1.4, 0.5, 0.52], sfx=["whoosh"], p=dict(grey=1.0, dad=1.0)),
