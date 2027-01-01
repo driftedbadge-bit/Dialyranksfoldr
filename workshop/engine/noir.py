@@ -21648,12 +21648,17 @@ def _ts_people(o, P, tl, ox=0.0, oy=0.0, z=1.0):
             if ti > 0.02:
                 w = 5.5 * ti; sx = (1 - ti) * 4
                 (a, b), (c_, e) = T(px + sx - w, 575), T(px + sx + w, 588); d.ellipse((a, b, c_, e), fill=(206, 178, 150, 255))   # painted face
+                if ti > 0.6:                                                                   # r4: painted eyes that READ at phone size once turned
+                    k = min(1.0, (ti - 0.6) / 0.3)
+                    for dx in (-2.4, 2.4):
+                        (a, b), (c_, e) = T(px + sx + dx - 1.3 * k, 579.2), T(px + sx + dx + 1.3 * k, 582.6); d.ellipse((a, b, c_, e), fill=(18, 12, 10, 255))
+                    (a, b), (c_, e) = T(px + sx - 2.2 * k, 584.6), T(px + sx + 2.2 * k, 585.6); d.rectangle((a, b, c_, e), fill=(96, 56, 48, 255))   # flat painted mouth
     shapes(o, ppl, blur=0.5 * z)
     for i, px in enumerate((166, 204, 240, 278, 316)):
         ti = float(np.clip(tn * 1.7 - i * 0.16, 0, 1))
-        if ti > 0.75:
-            for dx in (-2.2, 2.2):
-                ex, ey = T(px + dx, 580.5); glow(o, ex, ey, 0.9 * z, (20, 14, 12), -1.2 * (ti - 0.75) * 4)   # dot eyes
+        if ti > 0.9:
+            for dx in (-2.4, 2.4):
+                ex, ey = T(px + dx + 0.5, 580.2); glow(o, ex, ey, 0.35 * z, (255, 236, 200), 0.9 * (ti - 0.9) * 10)   # lamp glint in each painted eye
 
 def _ts_train(o, P, tl, t):
     cx, cy, rx, ry = TS_TRK
