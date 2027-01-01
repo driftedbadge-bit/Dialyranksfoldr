@@ -22007,6 +22007,15 @@ def _tl_arm(o, P, tl, key, col, sh, skin, sleeve=None):
             _taper_limb(d, [(880 + off, 1110 + off * 0.4), (860 + off * 0.5, 960), S(375, 40)], 70, 38, col, sh, side=-1, n=36, bump=6)
         else:
             _dw_sleeve(d, [(CW + 160, 1320), (880, 1060), S(385, 40)], 180, 96, sleeve[0], sleeve[1], sleeve[2], side=-1)
+            # r4: a ribbed cuff closes the sleeve end (it read as a cut-off red slab with the glove floating beside it) + a glove
+            # wrist that tucks into the cuff, so sleeve -> wrist -> hand is one arm
+            ex_, ey_ = S(385, 40); bx_, by_ = 880, 1060; L_ = math.hypot(ex_ - bx_, ey_ - by_) or 1
+            ux_, uy_ = (ex_ - bx_) / L_, (ey_ - by_) / L_; nx_, ny_ = -uy_, ux_
+            def P_(a, b): return (ex_ + ux_ * a + nx_ * b, ey_ + uy_ * a + ny_ * b)
+            d.polygon([P_(-6, -40), P_(40, -30), P_(40, 30), P_(-6, 40)], fill=skin)               # glove wrist into the cuff
+            d.polygon([P_(-44, -56), P_(-4, -52), P_(-4, 52), P_(-44, 56)], fill=sleeve[1])         # cuff band
+            for j in range(-5, 6): d.line([P_(-42, j * 10), P_(-6, j * 9.4)], fill=(70, 22, 22, 255), width=3)
+            d.line([P_(-4, -52), P_(-4, 52)], fill=(150, 56, 50, 255), width=3)                     # cuff lip catches the light
         d.polygon([S(300, -34), S(360, -30), S(385, 30), S(350, 44), S(305, 20)], fill=skin)      # back of the hand over the tube
         for j, (t0, t1, t2, w) in enumerate([(318, 300, 282, 19), (336, 322, 306, 18), (352, 342, 330, 16)]):   # fingers draped over the far side
             _cn_finger(d, [S(t0, -34), S(t1, -60), S(t2, -70 + 4 * j)], w, w * 0.62, skin)
