@@ -21235,23 +21235,50 @@ def _dw_gma(o, P, tl, ox=0.0, oy=0.0, z=1.0):
         (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
     coat, sh, dark = (116, 96, 104, 255), (78, 64, 72, 255), (16, 16, 20, 255)
     hx, hy = 34 + 6 * math.cos(ang), -90 + 6 * math.sin(ang)                                # flashlight hand (arm out to the right)
+    # r3 (2027-01-01 13:29): was a pictogram (trapezoid coat, stick arms, ball hand). Now a HUMAN figure: A-line quilted coat with
+    # sloped shoulders, a cinched waist tie and a hem that sways, scarf wrapped at the neck with a tail, tapered arms with elbows
+    # (_taper_limb), mittens with thumbs, knit hat with a folded brim + pom, white curls under it, a nose toward the beam; the free
+    # hand rises to her mouth on a slow cycle (calling the cat) instead of hanging.
+    sw = 1.6 * math.sin(tl * 1.3)
+    cal = eio_(float(np.clip(0.5 + 1.4 * math.sin(tl * 0.7), 0, 1)))                        # 0 = hand down, 1 = cupped at her mouth
+    hx_ = look * 2.5
+    def hw(y):                                                                                # coat half-width at height y (A-line)
+        return float(np.interp(-y, [24, 60, 74, 88, 98], [25, 21, 15.5, 16.5, 14]))
     def body(d):
-        for sx in (-1, 1): ell(d, sx * 8, -3, 8, 4, dark)                                    # boots
-        poly(d, [(-12, -30), (12, -30), (10, -4), (-10, -4)], dark)                          # legs under the coat
-        poly(d, [(-22, -24), (-18, -84), (-14, -100 - br), (-6, -106 - br), (6, -106 - br), (14, -100 - br), (18, -84), (24, -24)], coat)   # long coat
-        poly(d, [(-22, -24), (-18, -84), (-12, -100 - br), (-6, -70), (-8, -24)], sh)       # coat shade side
-        for j in range(5): d.line([T(-20, -34 - j * 14), T(22, -34 - j * 14)], fill=sh, width=max(1, int(1.2 * z)))   # quilting
+        for sx in (-1, 1):
+            poly(d, [(sx * 3, -20), (sx * 12, -20), (sx * 12, -5), (sx * 3, -5)], dark)       # boot shafts
+            ell(d, sx * 8 + sx * 2, -3, 9, 4, dark)                                           # boot feet
+        L = [(-hw(y) - (sw if y > -40 else 0) * 0.5, y) for y in (-98 - br, -88, -74, -60, -40)]
+        R = [(hw(y) + (sw if y > -40 else 0) * 0.5, y) for y in (-98 - br, -88, -74, -60, -40)]
+        hem = [(-25 + sw, -24), (-12 + sw, -21), (0 + sw, -20), (12 + sw, -21), (25 + sw, -24)]
+        top = [(-8, -104 - br), (-3, -106 - br), (3, -106 - br), (8, -104 - br)]
+        poly(d, [L[0]] + top + R + hem[::-1] + L[::-1][:-1], coat)                             # coat, sloped shoulders, A-line
+        poly(d, [L[0], (-8, -104 - br), (-6, -70), (-9, -40), (-6 + sw, -20), (-25 + sw, -24)] + L[::-1][:-1], sh)   # shade side
+        for y in (-34, -46, -58, -84, -94):                                                  # quilting: slightly curved channels
+            w_ = hw(y) - 1.0
+            d.line([T(-w_, y), T(0, y + 2.2), T(w_, y)], fill=sh, width=max(1, int(1.1 * z)), joint="curve")
+        d.line([T(-15, -73), T(15, -73)], fill=(70, 56, 64, 255), width=max(2, int(2.4 * z)))   # waist tie
+        poly(d, [(5, -73), (8, -73), (10 + sw * 0.6, -56), (7 + sw * 0.6, -56)], (70, 56, 64, 255))   # tie end hanging
         poly(d, [(-4, -116), (4, -116), (5, -106 - br), (-5, -106 - br)], (150, 120, 110, 255))   # neck
-        hx_ = look * 2.5; ell(d, hx_, -124, 9, 10.5, (168, 132, 118, 255))                   # face (turned a little toward the beam)
-        ell(d, hx_ - 2, -133, 11, 7, (120, 40, 46, 255))                                     # red knit hat
-        ell(d, hx_ - 2, -142, 3.5, 3.5, (150, 60, 66, 255))                                  # pom
-        d.rectangle([T(hx_ - 11, -129), T(hx_ + 9, -126)], fill=(96, 30, 36, 255))           # hat band
-        ell(d, hx_ - 9, -121, 3, 4, (200, 200, 205, 255))                                    # white hair at the temple
-        _cn_finger(d, [T(12, -96 - br), T(24, -92), T(hx, hy)], 8 * s * z, 6 * s * z, coat)  # arm out with the flashlight
-        _cn_finger(d, [T(-12, -96 - br), T(-24, -70), T(-16, -52)], 8 * s * z, 6 * s * z, sh)   # other arm, hand at her mouth? (calling)
-        ex, ey = T(hx, hy); d.ellipse((ex - 4 * s * z, ey - 4 * s * z, ex + 4 * s * z, ey + 4 * s * z), fill=(150, 116, 104, 255))   # hand
+        ell(d, 0, -106 - br, 10, 4.5, (46, 70, 66, 255))                                      # scarf wrap
+        poly(d, [(-6, -106 - br), (-1, -106 - br), (-3 + sw * 0.5, -86), (-8 + sw * 0.5, -87)], (40, 62, 58, 255))   # scarf tail
+        ell(d, hx_, -124, 9, 10.5, (168, 132, 118, 255))                                      # face
+        ell(d, hx_ + 8 * (look - 0.2), -123, 2.2, 2.0, (150, 112, 100, 255))                  # nose toward the beam
+        for sx in (-1, 1): ell(d, hx_ + sx * 8.6, -118, 2.4, 3.2, (172, 170, 176, 255))       # grey-white curls under the hat (r3b: 3.2 bright read as earmuffs)
+        ell(d, hx_ - 1, -133, 11, 7.5, (120, 40, 46, 255))                                    # knit hat crown
+        d.rounded_rectangle([T(hx_ - 11.5, -130), T(hx_ + 10.5, -125)], radius=max(1, int(2 * z)), fill=(96, 30, 36, 255))   # folded brim
+        for j in range(5): d.line([T(hx_ - 8 + j * 4, -139), T(hx_ - 8 + j * 4, -131)], fill=(100, 32, 38, 255), width=max(1, int(z)))   # knit ribs
+        ell(d, hx_ - 1, -142, 3.6, 3.6, (150, 60, 66, 255))                                   # pom
+        _taper_limb(d, [T(12, -97 - br), T(25, -88), T(hx - 1, hy)], 8.5 * s * z, 5.5 * s * z, coat, sh, side=1, bump=0)   # flashlight arm, elbow
+        ex, ey = T(hx, hy); r_ = 4.2 * s * z
+        d.ellipse((ex - r_, ey - r_ * 0.85, ex + r_, ey + r_ * 0.85), fill=(60, 74, 70, 255))   # mitten
+        tx_, ty_ = T(hx - 1, hy - 4); d.ellipse((tx_ - r_ * 0.45, ty_ - r_ * 0.55, tx_ + r_ * 0.45, ty_ + r_ * 0.55), fill=(50, 62, 58, 255))   # thumb
         ca, sa = math.cos(ang), math.sin(ang)
         d.line([T(hx, hy), T(hx + 12 * ca, hy + 12 * sa)], fill=dark, width=max(2, int(4 * s * z)))   # flashlight body
+        mhx, mhy = -16 + (hx_ - 7 + 16) * cal, -56 + (-121 + 56) * cal                        # free hand: down at her side -> cupped at her mouth
+        elx, ely = -22 + 2 * cal, -78 + 6 * cal
+        _taper_limb(d, [T(-12, -97 - br), T(elx, ely), T(mhx, mhy)], 8.5 * s * z, 5.5 * s * z, sh, (60, 48, 56, 255), side=-1, bump=0)
+        ex, ey = T(mhx, mhy); d.ellipse((ex - r_, ey - r_ * 0.9, ex + r_, ey + r_ * 0.9), fill=(54, 68, 64, 255))   # other mitten
     shapes(o, lambda d: d.ellipse([T(-24, -4), T(30, 8)], fill=(18, 20, 28, 255)), alpha=0.6 * min(1.0, k), blur=3 * z)   # shadow on snow
     shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
     lx_, ly_ = T(hx + 12 * math.cos(ang), hy + 12 * math.sin(ang))
@@ -21260,8 +21287,9 @@ def _dw_gma(o, P, tl, ox=0.0, oy=0.0, z=1.0):
     add_layer(o, lambda d: d.polygon([(lx_, ly_), (ex_ + nx_ * 70 * z, ey_ + ny_ * 70 * z), (ex_ - nx_ * 70 * z, ey_ - ny_ * 70 * z)], fill=(255, 236, 190)), 0.16 * k, blur=9 * z)   # beam
     glow(o, ex_, ey_ + 8 * z, 48 * z, (255, 230, 180), 0.35 * k, sy=0.35)                  # lit patch on the snow / shed
     glow(o, lx_, ly_, 3 * z, (255, 250, 230), 1.6 * k); glow(o, lx_, ly_, 14 * z, (255, 220, 160), 0.3 * k)   # lens
-    add_layer(o, lambda d: [d.line([T(18, -84), T(14, -100 - br), T(6, -106 - br)], fill=(255, 220, 170), width=max(1, int(1.6 * z))),
-                            d.line([T(24, -24), T(18, -84)], fill=(255, 220, 170), width=max(1, int(1.4 * z)))], 0.55 * k, blur=1.2 * z)   # beam spill rim
+    add_layer(o, lambda d: [d.line([T(16.5, -88), T(14, -98 - br), T(8, -104 - br)], fill=(255, 220, 170), width=max(1, int(1.6 * z))),
+                            d.line([T(25 + sw, -24), T(21 + sw * 0.5, -40), T(21, -60), T(15.5, -74)], fill=(255, 220, 170), width=max(1, int(1.4 * z))),
+                            d.arc([T(hx_ - 12, -141), T(hx_ + 10, -125)], 280, 360, fill=(255, 220, 170), width=max(1, int(1.4 * z)))], 0.55 * k, blur=1.2 * z)   # beam spill rim
     r = np.random.default_rng(7)
     for j in range(14):                                                                     # snow flecks drifting through the beam
         u = r.uniform(0.15, 1.0); v = r.uniform(-0.6, 0.6)

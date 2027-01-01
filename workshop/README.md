@@ -1876,3 +1876,10 @@ doing the action is actually in frame.
   once it lands it is drawn AFTER the sill.
 - New sfx `bucket_throw` (slosh + cloth + 1.1 s pour moving away, no splash) and `bucket_set` (pail set down full + drips).
 - Helper prefixes must be unique across noir.py (run.py dupcheck STOPs otherwise): grep `def _xx_` before picking one.
+
+## dishes r3: Grandma is a person, not a pictogram (2027-01-01 13:29 run)
+`_dw_gma` r3: A-line quilted coat (half-width interpolated by height: sloped shoulders, cinched waist tie with a hanging end, flared
+hem that sways), curved quilting channels, scarf wrap + tail, tapered arms with elbows via _taper_limb, mittens with thumbs, knit hat
+with a folded brim + ribs + pom, grey curls (bright white curls read as earmuffs), a nose toward her beam, and the free hand rising to
+her mouth on a slow cycle (calling the cat) instead of hanging. Rule: a trusted person seen at distance still gets human ACTING
+(one gesture that matches the narration), not just a standing shape.
