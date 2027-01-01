@@ -21054,20 +21054,41 @@ def _ar_hands(o, P, tl):
         d.ellipse((sx - 26, sy - 26, sx + 26, sy + 26), fill=(200, 30, 36, 255))
     shapes(o, stick, blur=0.6)
     def mine(d):
-        d.polygon([(-60, CH + 20), (140, CH + 20), (sx - 10, sy + 70 + br), (sx - 80, sy + 20 + br)], fill=(170, 30, 34, 255))   # MY red jacket sleeve
-        d.rounded_rectangle((sx - 50, sy - 20 + br, sx + 40, sy + 48 + br), radius=22, fill=(178, 132, 106, 255))                  # my small hand round the ball
-        for j in range(3): d.line((sx - 30 + j * 20, sy - 14 + br, sx - 28 + j * 20, sy + 30 + br), fill=(140, 100, 80, 255), width=3)
-        d.polygon([(40, CH + 20), (140, CH + 20), (sx - 10, sy + 70 + br), (sx - 40, sy + 52 + br)], fill=(120, 18, 24, 255))    # r1b: sleeve underside shade (round, not a flat bar)
-        d.polygon([(sx - 96, sy + 14 + br), (sx - 70, sy + 2 + br), (sx - 2, sy + 60 + br), (sx - 20, sy + 80 + br)], fill=(110, 16, 22, 255))   # ribbed cuff
-        for j in range(3): d.line((160 + j * 90, 1560 - j * 70, 200 + j * 90, 1500 - j * 70), fill=(130, 20, 26, 255), width=4)   # fold creases
+        # r3 (10:29 run): tapered puffer sleeve (shoulder thick -> cuff) with quilted baffle seams CLIPPED to the sleeve, ribbed
+        # cuff, and a real small fist round the ball (knuckle row + thumb over the top) instead of a flat red wedge + rounded box.
+        import PIL.Image as _I, PIL.ImageDraw as _D
+        P3 = [(10, CH + 80), (sx - 250, sy + 330 + br), (sx - 46, sy + 40 + br)]
+        _taper_limb(d, P3, 230, 96, (170, 30, 34, 255), (118, 18, 24, 255), side=1, bump=0)
+        L_ = d._image; m = _I.new("L", L_.size, 0); _taper_limb(_D.Draw(m), P3, 226, 92, 255, 255, side=1, bump=0)
+        pl = _I.new("RGBA", L_.size, (0, 0, 0, 0)); pd = _D.Draw(pl)
+        for j in range(7):                                                          # quilted baffles: curved seams across the sleeve
+            u = 0.12 + j * 0.12; x = (1 - u) ** 2 * P3[0][0] + 2 * u * (1 - u) * P3[1][0] + u * u * P3[2][0]
+            y = (1 - u) ** 2 * P3[0][1] + 2 * u * (1 - u) * P3[1][1] + u * u * P3[2][1]; r = 150 - 60 * u
+            pd.arc((x - r, y - r * 0.9, x + r, y + r * 0.9), 200, 340, fill=(96, 12, 18, 230), width=5)
+            pd.arc((x - r, y - r * 0.9 + 8, x + r, y + r * 0.9 + 8), 215, 325, fill=(214, 70, 70, 90), width=3)   # puff highlight
+        pl.putalpha(_I.composite(pl.getchannel("A"), _I.new("L", L_.size, 0), m)); L_.alpha_composite(pl)
+        cx, cy = sx - 52, sy + 44 + br                                              # ribbed cuff round the wrist
+        d.polygon([(cx - 58, cy - 6), (cx - 14, cy - 44), (cx + 20, cy - 8), (cx - 24, cy + 32)], fill=(108, 14, 20, 255))
+        for j in range(5): d.line((cx - 46 + j * 12, cy - 4 - j * 8, cx - 18 + j * 12, cy + 24 - j * 8), fill=(84, 8, 14, 255), width=2)
+        sk, sk2 = (178, 132, 106, 255), (136, 96, 78, 255)
+        d.ellipse((sx - 48, sy - 10 + br, sx + 30, sy + 56 + br), fill=sk)          # back of my fist
+        for j in range(4):                                                          # curled fingers round the ball: knuckle row
+            fx = sx - 40 + j * 20; fy = sy - 16 + br + abs(j - 1.5) * 3
+            d.ellipse((fx - 11, fy - 12, fx + 11, fy + 14), fill=sk)
+            d.arc((fx - 9, fy - 2, fx + 9, fy + 16), 20, 160, fill=sk2, width=2)
+        d.polygon([(sx - 50, sy + 20 + br), (sx - 20, sy - 6 + br), (sx + 4, sy - 2 + br), (sx - 30, sy + 30 + br)], fill=(164, 120, 96, 255))   # thumb
     shapes(o, mine, blur=0.9)
     add_layer(o, lambda d: d.arc((sx - 50, sy - 20 + br, sx + 40, sy + 48 + br), 200, 330, fill=(255, 190, 235), width=3), 0.6, blur=1.4)
     mh = P.get("momhand", 0.0)
     if mh > 0.01:
         e = eio_(mh); hx, hy = sx + (1 - e) * -260, sy - 24
         def mom(d):
-            d.polygon([(-80, 900), (-80, 1040), (hx - 30, hy + 40), (hx - 10, hy - 30)], fill=(60, 70, 110, 255))   # Mom's blue coat sleeve from the left
-            d.rounded_rectangle((hx - 56, hy - 30, hx + 52, hy + 30), radius=24, fill=(196, 150, 124, 255))          # her hand over mine
+            _taper_limb(d, [(-90, 960), (hx - 300, hy - 90), (hx - 34, hy + 2)], 150, 70, (62, 72, 114, 255), (42, 50, 84, 255), side=1, bump=0)   # r3: Mom's coat sleeve, tapered
+            d.polygon([(hx - 70, hy - 34), (hx - 40, hy - 40), (hx - 28, hy + 36), (hx - 58, hy + 40)], fill=(48, 56, 92, 255))   # her cuff
+            d.ellipse((hx - 50, hy - 30, hx + 40, hy + 32), fill=(196, 150, 124, 255))                             # r3: her palm over mine
+            for j, fl in enumerate((54, 64, 60, 44)):                                                             # 4 fingers, uneven, draping over
+                fy = hy - 24 + j * 15; d.rounded_rectangle((hx + 10, fy, hx + 10 + fl, fy + 15), radius=7, fill=(200, 154, 128, 255))
+                d.line((hx + 10 + fl - 6, fy + 2, hx + 10 + fl - 6, fy + 13), fill=(150, 108, 88, 255), width=2)
             d.ellipse((hx + 10, hy - 20, hx + 26, hy - 10), fill=(230, 210, 200, 255))                              # ring glint
         shapes(o, mom, alpha=min(1.0, mh * 2), blur=1.0)
         add_layer(o, lambda d: d.arc((hx - 56, hy - 30, hx + 52, hy + 30), 200, 330, fill=(255, 210, 230), width=3), 0.5 * min(1.0, mh * 2), blur=1.5)
