@@ -81,6 +81,8 @@ def report(path, events, png=None):
 # creaks and cloth; synthesis stays for tonal/abstract things (stings, drones, bells, radio).
 _CC0_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sfx_cc0")
 _CC0_CACHE = {}
+HC_SNIP_SFX = (0.30, 0.62)   # = noir.HC_SNIP (Reel 119 Haircut)
+
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
     import glob, subprocess
@@ -1752,6 +1754,15 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     add(_bq(m_ + 0.5 * _bq(m_, "highpass", 450), "lowpass", 3000), at + t0, 0.55)
                 tt, e = env(0.12, 0.001, 30); add(np.sin(2 * np.pi * 140 * tt) * e, at + t0, 0.22)
                 tt, e = env(0.10, 0.01, 30); add(_bq(rng.standard_normal(len(tt)), "bandpass", [700, 2200]) * e, at + t0 + 0.03, 0.025)
+        elif name == "snip2":   # 2027-01-01 Reel 119 Haircut: two barber-scissor snips at noir HC_SNIP (0.30 / 0.62 s, the picture's
+            # blade-close clock). Each snip = a short steel shear (noise band 2.5-7 kHz, 45 ms, fast decay: blades sliding) ending in a
+            # CC0 metal click pitched up 4 st (band 1.2-6 kHz) as the blades meet, + a 900 Hz ring tick (0.06 s) so phone speakers keep it.
+            for t0 in HC_SNIP_SFX:
+                tt, e = env(0.045, 0.004, 60)
+                add(_bq(rng.standard_normal(len(tt)), "bandpass", [2500, 7000]) * e, at + t0 - 0.045, 0.05)
+                mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
+                if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
+                tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
         elif name == "popcorn_shake2":   # 2027-01-01 Reel 118 Popcorn: a paper popcorn bucket shaken twice at noir CN_SHAKE (0.30 / 0.62 s,
             # the picture's jolt clock): each shake = a dull cardboard bump (CC0 soft impact pitched down 3 st, < 900 Hz) + a dense rattle of
             # ~45 tiny kernel ticks over ~0.2 s (band 1.2-5.5 kHz, decaying) + a short paper rustle (500-1800 Hz) so phones hear the body.

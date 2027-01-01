@@ -20584,3 +20584,268 @@ def sc_cinema(P, t):
     return o
 
 SCENES["cinema"] = sc_cinema
+
+
+# ------------------------------------------------------------------ haircut (2027-01-01 05:29 run, Reel 119 "Haircut")
+# First Sunday haircut in our kitchen at night. I sit on the step stool in Dad's black barber cape, seen from behind; Dad always
+# finishes with two snips behind my right ear, two puffs on my neck and "all done, champ". LIGHT: ONE source = the pendant lamp
+# right above my head (warm cone, swaying a little on its cord); everything else is dark. Through the kitchen window across the
+# driveway: the open garage (cool fluorescent practical) with Dad digging on his shelf for the clipper charger = the proof he is
+# elsewhere. TEXTURE: grain, tile backsplash, cape sheen, hair strands. DEPTH: garage (far, haze) / window + counter / me + cape /
+# table edge, spray bottle, comb and clipper cord at the lens. MOTION: lamp sway (eased sine), grey arm lowers with anticipation +
+# overshoot + settle, scissors open/close on HC_SNIP, Dad bobs while digging, raises the scissors (dsc) in the twist.
+# EFFECTS: cut hair drifting down through the lamp cone, dust in the cone, a cold breath mist on my neck (puff).
+# Params: dad (0..1 Dad in the garage), dsc (0..1 Dad holds our scissors up to the window), dadhand (0..1 the ritual: Dad's plaid
+# arm with comb + scissors at my head), grey (0..1 grey arm + scissors behind my ear), snip (1 = blades close at HC_SNIP),
+# puff (0..1 cold breath on my neck), view wide|garage|hand.
+HC_SNIP = (0.30, 0.62)
+HC_WIN = (210, 300, 690, 720)       # kitchen window (glass)
+HC_GAR = (330, 470, 570, 640)       # lit garage opening seen through the window
+HC_ME = (450, 1010)                 # my head centre (from behind)
+HC_SC = (560, 935)                  # grey scissors pivot, behind my right ear (r2: left so hand + face sit inside the 1.3 hook crop)
+_HC = {}
+
+def _hc_static():
+    if "s" in _HC: return _HC
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(119)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.032
+    vig = np.clip(1.35 - (((xx - 450) / 640) ** 2 + ((yy - 820) / 900) ** 2), 0.25, 1)[..., None]
+    img = canvas((16, 14, 18), (9, 8, 10))
+    x0, y0, x1, y1 = HC_WIN
+    def wall(d):
+        for j in range(14):                                                                              # tile backsplash under the window
+            for i in range(10):
+                d.rectangle((i * 96 - 20 + (j % 2) * 48, 720 + j * 26, i * 96 + 70 + (j % 2) * 48, 720 + j * 26 + 22), fill=(30, 27, 28, 255))
+        d.rectangle((x0 - 22, y0 - 22, x1 + 22, y1 + 22), fill=(40, 34, 30, 255))                         # window frame
+        d.rectangle((x0, y0, x1, y1), fill=(8, 12, 24, 255))                                             # night glass
+        _HC["mull"] = True
+        d.rectangle((0, 760, CW, 790), fill=(46, 40, 38, 255))                                           # counter top
+        d.rectangle((0, 790, CW, 1100), fill=(22, 19, 20, 255))                                          # cabinets
+        for x in (10, 230, 450, 670): d.rectangle((x, 810, x + 200, 1080), outline=(14, 12, 13, 255), width=5)
+        for x in (200, 420, 640): d.rounded_rectangle((x, 900, x + 14, 960), radius=6, fill=(60, 54, 48, 255))   # handles
+    shapes(img, wall, blur=1.2)
+    # outside: snowy driveway, the garage across it
+    gx0, gy0, gx1, gy1 = HC_GAR
+    def outside(d):
+        d.polygon([(x0, 600), (x1, 585), (x1, y1), (x0, y1)], fill=(38, 44, 60, 255))                    # snowy driveway (moonlit)
+        d.rectangle((gx0 - 40, gy0 - 90, gx1 + 40, gy1), fill=(20, 20, 28, 255))                          # garage wall
+        d.polygon([(gx0 - 60, gy0 - 90), ((gx0 + gx1) / 2, gy0 - 160), (gx1 + 60, gy0 - 90)], fill=(14, 14, 20, 255))   # roof
+        d.rectangle((gx0, gy0, gx1, gy1), fill=(104, 120, 114, 255))                                     # lit garage opening (r2: 150/170/160 blew out to white in the 2.7x garage view)
+        for k in range(8): d.rectangle((gx0 + k * 30, gy0 + 50, gx0 + k * 30 + 26, gy0 + 52), fill=(80, 92, 88, 255))   # pegboard rows: texture on the back wall
+        d.rectangle((gx0 + 10, gy0 + 14, gx1 - 10, gy0 + 40), fill=(90, 96, 90, 255))                     # shelf
+        for k in range(6): d.rectangle((gx0 + 20 + k * 36, gy0 + 2, gx0 + 44 + k * 36, gy0 + 14), fill=(70, 60, 50, 255))   # boxes
+        d.rectangle((gx0 + 14, gy0 + 60, gx0 + 60, gy1), fill=(80, 60, 50, 255))                          # workbench leg / bike
+        d.polygon([(gx0, gy1), (gx1, gy1), (gx1 + 80, gy1 + 60), (gx0 - 60, gy1 + 60)], fill=(84, 96, 94, 255))   # light spill on snow
+    shapes(img, outside, blur=1.4)
+    def mull(d):                                                                                          # r2: window mullions so it reads as a window, not a framed picture
+        d.rectangle((x0, 420, x1, 432), fill=(40, 34, 30, 255))
+        for mx_ in (300, 600): d.rectangle((mx_ - 6, y0, mx_ + 6, y1), fill=(40, 34, 30, 255))
+    shapes(img, mull, blur=1.0)
+    add_layer(img, lambda d: [d.line([(x0, 420), (x1, 420)], fill=(120, 90, 60), width=2), d.line([(x0 - 22, y1 + 22), (x1 + 22, y1 + 22)], fill=(150, 110, 70), width=3)], 0.5, blur=1.5)
+    glow(img, (gx0 + gx1) / 2, gy0 + 4, 60, (200, 235, 220), 0.5, sy=0.2)                                 # fluorescent tube
+    glow(img, (gx0 + gx1) / 2, gy0 + 10, 130, (170, 210, 190), 0.18, sy=0.9)                               # r2: tube falloff (bright top, darker floor)
+    for (sx, sy) in ((290, 540), (630, 520)): glow(img, sx, sy, 3, (255, 210, 150), 1.0)                  # far porch lights
+    _HC.update(s=img, tex=tex[..., None], v=vig)
+    return _HC
+
+def _hc_sway(tl): return 14 * math.sin(tl * 2 * math.pi / 3.4)
+
+def _hc_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Dad in the lit garage across the driveway, backlit by the tube: digging on the shelf (bob), or turning to hold up the scissors."""
+    k = P.get("dad", 0.0)
+    if k <= 0.01: return
+    gx0, gy0, gx1, gy1 = HC_GAR
+    fx = gx0 + 150 + 3 * math.sin(tl * 0.8); fy = gy1 - 2
+    dig = math.sin(tl * 4.0) * (1 - eio_(P.get("dsc", 0.0)))
+    up = eio_(P.get("dsc", 0.0))
+    def T(lx, ly): return ((fx + lx - ox) * z, (fy + ly - oy) * z)
+    def poly(d, pts, col): d.polygon([T(*q) for q in pts], fill=col)
+    def ell(d, cx, cy, rx, ry, col):
+        (ax, ay), (bx, by) = T(cx - rx, cy - ry), T(cx + rx, cy + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    S = (12, 12, 16, 255)
+    def body(d):
+        poly(d, [(-14, -62), (-2, -62), (-3, -3), (-13, -3)], S); poly(d, [(2, -62), (14, -62), (13, -3), (3, -3)], S)   # legs
+        for sx in (-1, 1): ell(d, sx * 9, -2, 8, 4, S)
+        poly(d, [(-21, -60), (-20, -100), (-12, -110), (12, -110), (20, -100), (21, -60)], S)                   # shirt / torso
+        ell(d, 0, -124, 10, 12, S); ell(d, -10, -122, 1.8, 3, S); ell(d, 10, -122, 1.8, 3, S)                      # head + ears
+        # right arm: up to the shelf (dig) or holding the scissors out toward the window (dsc)
+        ax, ay = 18, -104
+        hx = 30 + 6 * dig - 8 * up; hy = -150 + 4 * dig + 46 * up
+        _cn_finger(d, [T(ax, ay), T((ax + hx) / 2 + 8, (ay + hy) / 2), T(hx, hy)], 8 * z, 6 * z, S)
+        _cn_finger(d, [T(-18, -104), T(-24, -80), T(-20, -58)], 8 * z, 6 * z, S)                                 # left arm down
+        if up > 0.02:                                                                                              # OUR scissors, silver, held up
+            (px, py) = T(hx, hy - 4)
+            s_ = z * (1.2 + 0.6 * up)   # r2: big enough to read as scissors at phone size
+            for sg in (-1, 1): d.line((px, py, px + sg * 7 * s_, py - 26 * s_), fill=(200, 205, 215, 255), width=max(1, int(3 * s_)))
+            for sg in (-1, 1): d.ellipse((px + sg * 5 * s_ - 5 * s_, py + 2 * s_, px + sg * 5 * s_ + 5 * s_, py + 12 * s_), outline=(200, 205, 215, 255), width=max(1, int(2 * s_)))
+    shapes(o, lambda d: d.polygon([T(-14, 0), T(14, 0), T(40, 40), T(-24, 40)], fill=(40, 44, 44, 255)), alpha=0.5 * min(1.0, k), blur=4 * z)   # shadow on the snow
+    shapes(o, body, alpha=min(1.0, k), blur=0.5 * z)
+    add_layer(o, lambda d: [d.line([T(-20, -100), T(-12, -110), T(12, -110), T(20, -100)], fill=(190, 235, 215), width=max(1, int(1.5 * z))),
+                            d.arc([T(-10, -136), T(10, -112)], 200, 340, fill=(190, 235, 215), width=max(1, int(1.5 * z)))], 0.6 * min(1.0, k), blur=1.4 * z)
+    if up > 0.02:
+        (px, py) = T(30 - 8 * up, -150 + 46 * up - 14)
+        glow(o, px, py, 3 * z, (255, 255, 255), 1.2 * up)                                                         # glint on the blades
+
+def _hc_me(o, P, tl, lx):
+    mx, my = HC_ME; br = 2 * math.sin(tl * 2 * math.pi / 2.8)
+    def me(d):
+        d.polygon([(mx - 330, CH + 20), (mx + 330, CH + 20), (mx + 150, my + 120), (mx + 60, my + 70), (mx - 60, my + 70), (mx - 150, my + 120)], fill=(14, 14, 18, 255))   # black cape
+        d.rounded_rectangle((mx - 64, my + 40, mx + 64, my + 100), radius=20, fill=(160, 120, 96, 255))           # neck
+        d.rectangle((mx - 70, my + 74, mx + 70, my + 96), fill=(200, 200, 205, 255))                             # paper neck strip
+        d.ellipse((mx - 92, my - 110 + br, mx + 92, my + 86 + br), fill=(64, 42, 28, 255))                       # head of hair
+        d.ellipse((mx - 102, my - 20 + br, mx - 80, my + 30 + br), fill=(150, 108, 86, 255))                     # ears
+        d.ellipse((mx + 80, my - 20 + br, mx + 102, my + 30 + br), fill=(150, 108, 86, 255))
+        d.polygon([(mx - 88, my + 10 + br), (mx + 88, my + 10 + br), (mx + 70, my + 60 + br), (mx - 70, my + 60 + br)], fill=(92, 66, 48, 255))   # short-cut nape (lighter)
+    shapes(o, me, blur=0.9)
+    def strands(d):
+        r = np.random.default_rng(12)
+        for _ in range(70):
+            a = r.uniform(-2.6, -0.5); rr = r.uniform(40, 92); x = mx + rr * math.cos(a); y = my - 10 + br + rr * math.sin(a) * 1.05
+            d.line((x, y, x + r.uniform(-10, 10), y + r.uniform(8, 20)), fill=(40, 26, 18, 255), width=2)
+    shapes(o, strands, blur=0.6)
+    add_layer(o, lambda d: d.arc((mx - 92 + lx * 0.3, my - 110 + br, mx + 92 + lx * 0.3, my + 86 + br), 200, 340, fill=(255, 190, 120), width=6), 0.85, blur=2.5)   # lamp on my crown
+    add_layer(o, lambda d: [d.line([(mx - 150, my + 120), (mx - 60, my + 70), (mx + 60, my + 70), (mx + 150, my + 120)], fill=(255, 170, 100), width=4),
+                            d.line([(mx + 150, my + 120), (mx + 300, 1500)], fill=(160, 110, 70), width=3)], 0.45, blur=3)   # cape sheen
+    # cut hair lying on the cape shoulders
+    r = np.random.default_rng(21)
+    def clumps(d):
+        for _ in range(40):
+            x = mx + r.uniform(-260, 260); y = my + 160 + r.uniform(0, 300) + abs(x - mx) * 0.5
+            d.line((x, y, x + r.uniform(-14, 14), y + r.uniform(-6, 6)), fill=(70, 48, 32, 255), width=2)
+    shapes(o, clumps, blur=0.5)
+
+def _hc_dadhand(o, P, tl):
+    k = P.get("dadhand", 0.0)
+    if k <= 0.01: return
+    e = eio_(min(1.0, k)); mx, my = HC_ME
+    hx = mx - 150 - (1 - e) * 300; hy = my - 40 + 3 * math.sin(tl * 1.9)
+    def arm(d):
+        d.polygon([(-60, my + 260), (-60, my + 140), (hx - 30, hy - 30), (hx + 10, hy + 40)], fill=(120, 38, 34, 255))   # plaid sleeve
+        for j in range(4): d.line((hx - 60 - j * 50, hy - 20 + j * 40, hx - 20 - j * 50, hy + 50 + j * 40), fill=(60, 20, 18, 255), width=6)
+        d.rounded_rectangle((hx - 20, hy - 40, hx + 50, hy + 30), radius=22, fill=(168, 124, 100, 255))                   # Dad's hand
+        d.rectangle((hx + 40, hy - 70, hx + 56, hy + 4), fill=(30, 30, 36, 255))                                           # black comb in his fingers
+        for j in range(8): d.line((hx + 56, hy - 66 + j * 9, hx + 70, hy - 66 + j * 9), fill=(30, 30, 36, 255), width=3)
+    shapes(o, arm, blur=1.0)
+    add_layer(o, lambda d: d.arc((hx - 20, hy - 40, hx + 50, hy + 30), 200, 330, fill=(255, 190, 130), width=3), 0.6, blur=1.5)
+
+def _hc_scissors(d, px, py, ang, op, s, col=(196, 200, 210, 255)):
+    """Open barber scissors: two long blades from a pivot (opening op 0..1) + two finger loops, rotated by ang."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    def R(u, v): return (px + (ca * u - sa * v) * s, py + (sa * u + ca * v) * s)
+    a = 0.05 + 0.32 * op
+    for sg in (-1, 1):
+        tip = (110 * math.cos(sg * a), 110 * math.sin(sg * a))
+        d.polygon([R(0, 0), R(tip[0] * 0.3 - sg * 0 + 0, tip[1] * 0.3 + sg * 7), R(*tip), R(tip[0] * 0.3, tip[1] * 0.3 - sg * 2)], fill=col)
+        lo = (-38 * math.cos(sg * a * 1.2), -38 * math.sin(sg * a * 1.2) - sg * 8)
+        d.line((R(0, 0), R(*lo)), fill=col, width=int(7 * s))
+        cx, cy = R(lo[0] - 14, lo[1] - sg * 6); r_ = 15 * s
+        d.ellipse((cx - r_, cy - r_, cx + r_, cy + r_), outline=col, width=int(6 * s))
+    ex, ey = R(0, 0); d.ellipse((ex - 5 * s, ey - 5 * s, ex + 5 * s, ey + 5 * s), fill=(120, 120, 130, 255))
+
+def _hc_grey(o, P, tl, lx):
+    g = P.get("grey", 0.0)
+    if g <= 0.005: return
+    if g < 1.0:
+        e = eio_(g); e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.07 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    else: e = 1.0
+    op = 0.85
+    if P.get("snip", 0) > 0.5:
+        for t0 in HC_SNIP:
+            u = (tl - t0 + 0.06) / 0.2
+            if 0 <= u <= 1: op = min(op, 0.85 * abs(math.cos(u * math.pi)))   # close fast, reopen
+    px = HC_SC[0] + 12 * math.sin(tl * 1.3); py = HC_SC[1] - (1 - e) * 900 + 2 * math.sin(tl * 2.2)
+    col = (48, 49, 58, 255); sh = (30, 31, 38, 255)
+    wx, wy = px + 96, py - 86                                                                                           # the hand sits up-right of the pivot
+    def arm(d):
+        _taper_limb(d, [(CW + 120, -160), (CW + 30, (wy - 80) * 0.5), (wx + 34, wy - 24)], 112, 46, col, sh, side=-1, n=36, bump=7)
+        d.polygon([(wx - 40, wy - 30), (wx + 40, wy - 48), (wx + 62, wy + 6), (wx + 10, wy + 44), (wx - 44, wy + 20)], fill=col)   # palm
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    shapes(o, lambda d: _hc_scissors(d, px, py, math.radians(122), op, 1.15), alpha=min(1.0, g * 3), blur=0.7)          # blades point down-left at my ear
+    def fingers(d):                                                                                                     # long grey fingers through the loops
+        for j, (fx_, fy_) in enumerate(((px + 60, py - 20), (px + 44, py - 54))):
+            _cn_finger(d, [(wx - 10 + j * 14, wy + 10), ((wx + fx_) / 2, (wy + fy_) / 2 - 10), (fx_, fy_)], 24, 16, col)
+        _cn_finger(d, [(wx + 30, wy + 30), (wx + 20, wy + 80), (wx - 6, wy + 118)], 22, 14, col)                           # a third finger curling under
+    shapes(o, fingers, alpha=min(1.0, g * 3), blur=0.8)
+    add_layer(o, lambda d: [d.arc((wx - 44, wy - 48, wx + 62, wy + 44), 190, 300, fill=(255, 180, 120), width=3),
+                            d.line([(CW + 30, (wy - 80) * 0.5), (wx + 34, wy - 24 - 40)], fill=(255, 170, 110), width=3)], 0.55 * min(1.0, g * 3), blur=1.5)   # lamp rim on top edges only
+    tipx = px + 126 * math.cos(math.radians(122)); tipy = py + 126 * math.sin(math.radians(122))
+    glow(o, tipx, tipy, 4, (255, 240, 220), 0.9 * min(1.0, g * 3))                                                      # blade glint
+    # the thing itself: a long grey face leaning in from the top-right dark, eyeshine
+    fE = eio_(min(1.0, g * 1.3))
+    if fE > 0.01:
+        fx, fy = 735 + (1 - fE) * 150, 730
+        shapes(o, lambda d: d.ellipse((fx - 64, fy - 110, fx + 64, fy + 96), fill=(30, 31, 38, 255)), alpha=fE, blur=1.6)
+        add_layer(o, lambda d: d.arc((fx - 64, fy - 110, fx + 64, fy + 96), 200, 300, fill=(255, 170, 110), width=3), 0.45 * fE, blur=2)
+        blink = 0.0 if (tl % 3.3) < 0.12 else 1.0
+        for dx in (-22, 16): glow(o, fx + dx, fy - 10, 5, (255, 240, 215), 2.0 * fE * blink); glow(o, fx + dx, fy - 10, 16, (255, 200, 150), 0.22 * fE * blink)
+    if P.get("snip", 0) > 0.5:                                                                                          # snipped hair falling from my ear
+        for t0 in HC_SNIP:
+            u = (tl - t0) / 1.2
+            if 0 <= u <= 1:
+                r = np.random.default_rng(int(t0 * 100))
+                for k in range(9):
+                    x = HC_ME[0] + 92 + r.uniform(-14, 14) + 30 * math.sin(u * 5 + k); y = HC_ME[1] - 10 + 420 * u * u + r.uniform(0, 30)
+                    shapes(o, lambda d, x=x, y=y, k=k: d.line((x, y, x + 8 * math.cos(k), y + 12), fill=(80, 54, 36, 255), width=3), blur=0.5)
+
+def _hc_puff(o, P, tl):
+    k = P.get("puff", 0.0)
+    if k <= 0.01: return
+    mx, my = HC_ME
+    for t0 in HC_SNIP:                                                                                                  # two cold puffs on my neck
+        u = (tl - t0 - 0.35) / 0.9
+        if 0 <= u <= 1:
+            glow(o, mx + 60 - 50 * u, my + 70 - 20 * u, 30 + 60 * u, (190, 210, 235), 0.28 * k * (1 - u))
+
+def _hc_fore(o, tl, lx):
+    def fg(d):
+        d.polygon([(-40, 1440), (CW + 40, 1400), (CW + 40, CH + 20), (-40, CH + 20)], fill=(34, 24, 18, 255))          # kitchen table edge
+        d.rounded_rectangle((720, 1250, 800, 1430), radius=14, fill=(40, 90, 110, 255))                               # spray bottle
+        d.rectangle((738, 1200, 784, 1254), fill=(200, 200, 205, 255)); d.rectangle((784, 1206, 820, 1222), fill=(200, 200, 205, 255))
+        d.rounded_rectangle((80, 1400, 250, 1470), radius=18, fill=(26, 26, 30, 255))                                 # clippers
+        d.line([(250, 1434), (340, 1470), (420, 1560), (380, CH + 20)], fill=(18, 18, 20, 255), width=8)               # cord (unplugged, no charger)
+        d.rectangle((460, 1440, 640, 1454), fill=(30, 30, 36, 255))                                                    # spare comb
+        for j in range(18): d.line((466 + j * 10, 1454, 466 + j * 10, 1474), fill=(30, 30, 36, 255), width=3)
+    shapes(o, fg, blur=2.2)
+    add_layer(o, lambda d: [d.line([(-40, 1440), (CW + 40, 1400)], fill=(255, 170, 100), width=4),
+                            d.line([(722, 1260), (722, 1420)], fill=(255, 200, 150), width=3)], 0.45, blur=2.5)
+
+def sc_haircut(P, t):
+    C = _hc_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy(); lx = _hc_sway(tl)
+    x0, y0, x1, y1 = HC_WIN
+    fl = 0.96 + 0.04 * math.sin(tl * 31) * math.sin(tl * 5.7)                                                           # garage tube flutter
+    glow(o, (HC_GAR[0] + HC_GAR[2]) / 2, HC_GAR[1] + 80, 110, (170, 210, 190), 0.10 * fl, sy=0.7)
+    if view != "garage": _hc_dad(o, P, tl)
+    glow(o, 450 + lx, 90, 180, (255, 170, 90), 0.10, sy=0.5)                                                            # lamp reflection in the glass
+    add_layer(o, lambda d: d.line([(x0 + 30, y0 + 20), (x0 + 150, y1 - 40)], fill=(90, 100, 130), width=20), 0.05, blur=14)   # glass sheen
+    # the pendant lamp: cord, shade, bulb, and its warm cone down over me
+    def lamp(d):
+        d.line((450, -10, 450 + lx, 150), fill=(20, 18, 18, 255), width=4)
+        d.polygon([(450 + lx - 20, 150), (450 + lx + 20, 150), (450 + lx + 86, 236), (450 + lx - 86, 236)], fill=(40, 36, 30, 255))
+    shapes(o, lamp, blur=1.0)
+    glow(o, 450 + lx, 238, 30, (255, 236, 200), 1.6); glow(o, 450 + lx, 250, 100, (255, 180, 110), 0.35)
+    add_layer(o, lambda d: d.polygon([(450 + lx - 80, 236), (450 + lx + 80, 236), (HC_ME[0] + 380 + lx * 0.5, 1500), (HC_ME[0] - 380 + lx * 0.5, 1500)], fill=(255, 190, 120)), 0.08, blur=30)
+    glow(o, HC_ME[0] + lx * 0.4, HC_ME[1] + 40, 360, (255, 170, 100), 0.16, sy=0.8)
+    r = np.random.default_rng(45)
+    for k in range(40):                                                                                                 # dust + loose hairs floating in the cone
+        v = r.uniform(0.1, 1.0); u = ((tl * 0.05 + r.uniform(0, 1)) % 1.0)
+        x = 450 + lx + (r.uniform(-1, 1) * 320) * v + 10 * math.sin(tl * 0.7 + k); y = 250 + 1100 * u
+        glow(o, x, y, 1.6, (255, 230, 190), 0.55 * (0.5 + 0.5 * math.sin(tl * 1.5 + k)))
+    _hc_me(o, P, tl, lx)
+    _hc_puff(o, P, tl)
+    _hc_dadhand(o, P, tl)
+    _hc_grey(o, P, tl, lx)
+    _hc_fore(o, tl, lx)
+    o += C["tex"]; o *= C["v"]
+    if view in ("garage", "hand"):
+        cx, cy, z = ((HC_GAR[0] + HC_GAR[2]) / 2, HC_GAR[1] + 70, 2.7) if view == "garage" else (HC_SC[0] - 40, HC_SC[1] + 10, 1.8)
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+        if view == "garage": _hc_dad(o, P, tl, ox=x0_, oy=y0_, z=CW / int(w))                                           # Dad crisp after the zoom
+    return o
+
+SCENES["haircut"] = sc_haircut

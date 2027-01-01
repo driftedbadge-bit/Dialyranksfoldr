@@ -375,3 +375,6 @@ DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 
 
 ### 2027-01-01 02:45 UTC re-plan
 1. 05:29: First Sunrise P1 (#117, rendered r3). 2. 08:29: Popcorn P1 (#118, rendered: cinema scene, hook 88.0 dont-other, vote TAKE A HANDFUL / TURN AROUND). 3. 11:29+: fresh P1s (new locations, top-3 shape) or a Part 2 if votes / 2x arrive; build at 05:29-07:29, render when backlog < 2. YouTube: Bucket + First Foot after 08:00 UTC (cap). Stories: first run after 04:00 UTC.
+
+### 2027-01-01 05:45 UTC re-plan
+1. 08:29: Popcorn P1 (#118, rendered r2). 2. 11:29: Haircut P1 (#119, rendered r2: haircut scene, hook 85.6, vote SIT STILL / CALL DAD). 3. 14:29+: fresh P1s (new locations, top-3 shape) or a Part 2 if votes / 2x arrive; build at 08:29-10:29. YouTube: Bucket + First Foot + First Sunrise after 08:00 UTC. Stories: first run after 18:00 UTC.

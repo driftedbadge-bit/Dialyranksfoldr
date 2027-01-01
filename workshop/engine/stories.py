@@ -3980,3 +3980,30 @@ POPCORN = dict(
              p=dict(grey=1.0, dad=1.0), hold=0.4),
     ])
 STORIES.append(POPCORN)   # added 2027-01-01 02:29 (cinema scene + popcorn_shake2 sfx + cinema amb + story); stills r1
+
+# ------------------------------------------------------------------ Haircut Part 1 (2027-01-01 05:29 run)
+# Fresh Part 1 in the top-3 shape (grey thing DOES the trusted person's ritual beside you while he is visibly elsewhere): Dad's
+# First Sunday kitchen haircut always ends with two snips behind my ear, two puffs on my neck and "all done, champ". Dad went out
+# to the garage for the clipper charger; I can see him through the kitchen window. Then two snips + two cold puffs + "all done,
+# champ" behind me. Twist: Dad turns in the garage and holds up OUR scissors. New location (kitchen haircut at night) + new
+# scene `haircut` (pendant lamp = one source) + new sfx `snip2`. Hook 85.6 dont-asleep-style (alts 78.6 only-knows / 36.4 question).
+HAIRCUT = dict(
+    slug="119-haircut", part=1, style="noir", title="Haircut", series="HAIRCUT, PART 1", amb="house", amb_map=True, end=3.0,
+    choice=(("SIT STILL", "sitstill"), ("CALL DAD", "calldad")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment sit still, or call Dad. Follow for Part 2.", pov_ok=("all done, champ",),
+    shots=[
+        dict(scene="haircut", hook="Don't move. Dad's in the garage, but someone's cutting your hair.", card="DAD'S IN THE GARAGE", card_y=250,
+             cam=[1.3, 1.4, 0.5, 0.5], sfx=["whoosh"], p=dict(grey=1.0, dad=1.0, snip=1)),
+        dict(scene="haircut", text="Dad's Sunday haircut. Two snips, two puffs... all done, champ.", cam=[1.05, 1.2, 0.45, 0.6],
+             sfx=["snip2"], p=dict(dadhand=[0.0, 1.0], dad=0.0)),
+        dict(scene="haircut", text="He went to the garage for the charger.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="garage", dad=1.0)),
+        dict(scene="haircut", text="Then... snip, snip. Behind my ear.", cam=[1.15, 1.3, 0.58, 0.55], flash=True, sfx=["sting", "snip2"],
+             p=dict(grey=[0.0, 1.0], snip=1, dad=1.0)),
+        dict(scene="haircut", text="Two cold puffs. All done, champ... in Dad's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],
+             sfx=["breath_back"], p=dict(view="hand", grey=1.0, puff=1.0, snip=1)),
+        dict(scene="haircut", text="Dad's holding up our scissors. In the garage.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             p=dict(view="garage", dad=1.0, dsc=[0.0, 1.0])),
+        dict(scene="haircut", text="Sit still... or call Dad?", cam=[1.3, 1.4, 0.5, 0.5], fx=["red"],
+             p=dict(grey=1.0, dad=1.0, dsc=1.0), hold=0.4),
+    ])
+STORIES.append(HAIRCUT)   # added 2027-01-01 05:29 (haircut scene + snip2 sfx + story); stills r1
