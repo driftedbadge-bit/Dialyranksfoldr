@@ -22309,12 +22309,31 @@ def _bp_arm(o, P, tl, key, col, sh, skin, sleeve=None):
             _dw_sleeve(d, [(CW + 160, 860), (820 + off, 930), (hx + 44, hy - 6)], 170, 96, sleeve[0], sleeve[1], sleeve[2], side=1)
         d.ellipse((hx - 52, hy - 32, hx + 56, hy + 26), fill=skin)                              # back of the hand over the ball (r2: x1.3)
         L = 1.55 if sleeve is None else 1.0                                                     # the grey fingers are too long
-        for j in range(4):
+        if sleeve is None:
+            # r3 (2027-01-01 21:29): the grey fingers hung straight down IN FRONT of the ball as thin dark lines, so at phone size
+            # the hand read as a jellyfish / cage over the ball. Now they WRAP the ball: each long finger leaves the palm edge,
+            # follows the ball's curve and ends past its equator (cupped even in the air between bounces), knuckle bumps on top.
+            cxb, cyb, rb = hx, hy + 64, 60
+            fc = (88, 92, 104, 255)                                                             # fingers lighter than the ball's shade
+            for j, a in enumerate((-58, -20, 16, 54)):
+                ar = math.radians(a); outer = abs(a) > 40
+                p0 = (hx + 46 * math.sin(ar), hy + 4 + 6 * abs(math.sin(ar)))
+                if outer:                                                                       # outer fingers hug the sides
+                    sg = math.copysign(1, a)
+                    pts = [p0] + [(cxb + sg * rb * 1.06 * math.sin(math.radians(q)), cyb - rb * 1.06 * math.cos(math.radians(q))) for q in (62, 86, 108)]
+                else:                                                                           # inner fingers lie down the front face
+                    sx_ = math.copysign(24, a); pts = [p0, (hx + sx_, cyb - 24), (hx + sx_ * 1.05, cyb + 6), (hx + sx_ * 0.9, cyb + 30)]   # spaced apart, no overlap
+                _cn_finger(d, pts, 17, 10, fc)
+                t_ = pts[-1]; d.ellipse((t_[0] - 6, t_[1] - 4, t_[0] + 6, t_[1] + 8), fill=(14, 14, 18, 255))   # dark nails
+                d.ellipse((p0[0] - 9, p0[1] - 7, p0[0] + 9, p0[1] + 5), fill=sh)               # knuckle bump
+        for j in range(4 if sleeve is not None else 0):
             p1 = (hx - 44 + j * 26, hy + 12 + 20 * L); p2 = (hx - 56 + j * 34, hy + 30 + 42 * L)
             _cn_finger(d, [(hx - 36 + j * 26, hy + 4), p1, p2], 21 if sleeve else 19, 14 if sleeve else 10, skin)
             if sleeve is None: d.ellipse((p2[0] - 6, p2[1] - 2, p2[0] + 6, p2[1] + 12), fill=(14, 14, 18, 255))   # dark nails
-        _cn_finger(d, [(hx + 40, hy + 8), (hx + 44, hy + 38), (hx + 26, hy + 58)], 22, 15, skin)   # thumb
+        if sleeve is not None: _cn_finger(d, [(hx + 40, hy + 8), (hx + 44, hy + 38), (hx + 26, hy + 58)], 22, 15, skin)   # thumb
     shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    if sleeve is None:                                                                          # r3: flood light on the back of the grey hand
+        add_layer(o, lambda d: d.ellipse((hx - 40, hy - 30, hx + 30, hy + 4), fill=(200, 214, 240)), 0.16 * min(1.0, g * 3), blur=6)
     add_layer(o, lambda d: d.arc((hx - 52, hy - 32, hx + 56, hy + 26), 200, 330, fill=(220, 232, 255), width=3), 0.45 * min(1.0, g * 3), blur=1.2)   # flood rim
     if sq > 0: glow(o, bx, BP_GROUND + 40, 30, (230, 240, 255), 0.25 * sq)                   # the slap puffs salt dust
 
