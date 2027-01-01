@@ -85,6 +85,7 @@ HC_SNIP_SFX = (0.30, 0.62)   # = noir.HC_SNIP (Reel 119 Haircut)
 DW_TAP_SFX = (0.30, 0.62)    # = noir.DW_TAP (Reel 121 Dishes)
 TS_TOOT_SFX = (0.30, 0.62)   # = noir.TS_TOOT (Reel 122 Train Set)
 TL_TAP_SFX = (0.30, 0.62)    # = noir.TL_TAP (Reel 123 Stargazing)
+BP_B_SFX = (0.30, 0.62)      # = noir.BP_B (Reel 124 Bounce Pass)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -706,6 +707,21 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "hoopyard":  # (2027-01-01 20:29, Reel 124 Bounce Pass) a shoveled driveway on a still winter night under the garage
+            # floodlight: an outdoor air bed (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), the floodlight's ballast buzz (120/240/
+            # 360 Hz, very low, a slight flutter), soft snow-wind swells (band 200-600 Hz), a far highway swell now and then (band 150-500 Hz,
+            # 4-6 s) and Dad's muffled phone voice from the upstairs window (band 250-900 Hz noise with a talking envelope, very low).
+            # Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 180) * 0.06 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.006
+            o += (np.sin(2 * np.pi * 120 * t) + 0.6 * np.sin(2 * np.pi * 240 * t) + 0.3 * np.sin(2 * np.pi * 360 * t)) * 0.0035 * (0.9 + 0.1 * np.sin(2 * np.pi * 7.3 * t))
+            o += _bq(rng.standard_normal(n), "bandpass", [200, 600]) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t + 1.1)) * 0.009
+            at = rng.uniform(1.0, 3.0)
+            while at < total:
+                tt, e = env(5.0, 2.0, 0.6); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [150, 500]) * e, at, 0.010)
+                at += rng.uniform(9.0, 14.0)
+            talk = (np.abs(np.sin(2 * np.pi * 2.6 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.31 * t)) > 0.45).astype(float)
+            o += _bq(_bq(rng.standard_normal(n), "bandpass", [250, 900]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.006
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "stargaze":  # (2027-01-01 17:29, Reel 123 Stargazing) a snowy back yard on a still, clear winter night by the
             # telescope: an outdoor air bed (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), soft wind swells (band 200-600 Hz), and
             # Dad rummaging in the open garage across the yard: sparse tool clinks (CC0 metalClick pitched down 5-8 st, band 700-2,800 Hz,
@@ -1824,6 +1840,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "bounce2":   # 2027-01-01 Reel 124 Bounce Pass: a basketball dribbled twice on a cold concrete driveway at noir HP_B
+            # (0.30 / 0.62 s, the picture's squash frames). Each bounce = CC0 impactSoft_heavy pitched UP 3 st (the rubber slap, band
+            # 180-3,500 Hz, 0.16 s) + the ball's hollow "pang" (the air cavity: 430 + 1,150 Hz, 0.11 s decay, phone-audible) + a 12 ms
+            # concrete grit tick (band 2-5 kHz, very low). The 2nd bounce a touch softer.
+            for i, t0 in enumerate(BP_B_SFX):
+                g_ = 1.0 if i == 0 else 0.85
+                im = _cc0("kenney_impactsounds/impactSoft_heavy_00%d.ogg" % (i % 5), rng)
+                if im is not None: add(_bq(_pitch(im, 3 + rng.uniform(-0.4, 0.4)), "bandpass", [180, 3500])[:int(0.16 * SR)], at + t0, 0.20 * g_)
+                tt, e = env(0.11, 0.001, 30); add((np.sin(2 * np.pi * 430 * tt) + 0.45 * np.sin(2 * np.pi * 1150 * tt)) * e, at + t0, 0.05 * g_)
+                tt, e = env(0.012, 0.0005, 300); add(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 5000]) * e, at + t0, 0.02 * g_)
         elif name == "scope_tap2":   # 2027-01-01 Reel 123 Stargazing: two fingertip taps on the aluminium telescope tube at noir TL_TAP
             # (0.30 / 0.62 s, the picture's finger clock). Each tap = CC0 metalClick pitched DOWN 2 st (band 900-6,000 Hz, 0.1 s) + the tube's
             # hollow ring (1,870 + 4,300 Hz, 0.25 s decay, phone-audible) + a low 310 Hz body knock (40 ms) so it sounds like a tube, not a bell.

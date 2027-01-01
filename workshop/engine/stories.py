@@ -4118,3 +4118,30 @@ STARGAZE = dict(
              p=dict(grey=1.0, dad=1.0, eyes=1.0), hold=0.4),
     ])
 STORIES.append(STARGAZE)   # added 2027-01-01 17:29 (telescope scene + scope_tap2 sfx + stargaze amb + story); stills r1
+
+# 2027-01-01 20:29 run, Reel 124 Bounce Pass (fresh Part 1, top-3 shape): every night after dinner Dad and I shoot hoops in the
+# shoveled driveway under the garage floodlight; before every pass he bounces the ball twice and says "your shot, Bean". Tonight his
+# phone rang and he took it upstairs (lit bedroom window, frame 1). Bounce, bounce beside me: a long grey hand dribbling our ball,
+# "your shot, Bean" in Dad's voice. Twist: I shoot and something on the garage roof catches it on the rim. New location (driveway
+# hoop), new monster look (crouched thing in the dark past the light + a roof thing behind the backboard), new twist (the catch).
+# Scene `hoops`, sfx `bounce2`, amb `hoopyard`. Hook 93.8 dont-away (breaks a 4x dont-other run; dont-away holds best, 38.5 %).
+HOOPS = dict(
+    slug="124-bouncepass", part=1, style="noir", title="Bounce Pass", series="BOUNCE PASS, PART 1", amb="hoopyard", amb_map=True, end=3.0,
+    choice=(("ASK FOR IT", "askforit"), ("RUN INSIDE", "runinside")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment ask for it, or run inside. Follow for Part 2.", pov_ok=("your shot, bean",),
+    shots=[
+        dict(scene="hoops", hook="Don't take your pass. Dad's upstairs, but someone just bounced it twice.", card="DAD'S UPSTAIRS", card_y=1500,
+             cam=[1.3, 1.4, 0.46, 0.47], sfx=["whoosh"], p=dict(grey=1.0, dad=1.0, tap=1, eyes=1.0)),
+        dict(scene="hoops", text="Every night, Dad and I shoot hoops. Bounce, bounce... your shot, Bean.", cam=[1.05, 1.2, 0.62, 0.62],
+             sfx=["bounce2"], p=dict(dadhand=1.0, dad=0.0)),
+        dict(scene="hoops", text="Tonight his phone rang. He took it upstairs.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="window", dad=1.0)),
+        dict(scene="hoops", text="Then... bounce, bounce. Beside me.", cam=[1.15, 1.3, 0.62, 0.6], flash=True, sfx=["sting", "bounce2"],
+             p=dict(grey=[0.0, 1.0], tap=1, dad=1.0)),
+        dict(scene="hoops", text="Your shot, Bean... in Dad's voice.", cam=[1.0, 1.1, 0.5, 0.5], fx=["shake"],
+             sfx=["bounce2"], p=dict(view="hand", grey=1.0, tap=1, eyes=1.0)),
+        dict(scene="hoops", text="I threw it. Something on the roof... caught it.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             p=dict(view="hoop", catch=[0.0, 1.0])),
+        dict(scene="hoops", text="Ask for it... or run inside?", cam=[1.3, 1.4, 0.46, 0.47], fx=["red"],
+             p=dict(grey=1.0, dad=1.0, tap=1, eyes=1.0), hold=0.4),
+    ])
+STORIES.append(HOOPS)   # added 2027-01-01 20:29 (hoops scene + bounce2 sfx + hoopyard amb + story); stills r1

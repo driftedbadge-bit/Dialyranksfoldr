@@ -22128,3 +22128,299 @@ def sc_telescope(P, t):
     return o
 
 SCENES["telescope"] = sc_telescope
+
+
+# ------------------------------------------------------------------ hoops (2027-01-01 20:29 run, Reel 124 "Bounce Pass")
+# Every night after dinner Dad and I shoot hoops in the shoveled driveway under the garage floodlight; before every pass he bounces
+# the ball twice and says "your shot, Bean". Tonight his phone rang and he took it upstairs (lit bedroom window, frame 1). LIGHT: ONE
+# source = the cold white floodlight on the garage eave (a cone down onto the driveway, rim light on the ball, the backboard and the
+# grey arm); Dad's warm window is the proof-of-elsewhere accent. TEXTURE: grain, siding, garage door panels, concrete cracks + salt,
+# snowbank crust, the ball's pebble grain + seams. DEPTH: sky + roofline / house + Dad's window / garage, hoop + backboard / driveway +
+# snowbanks / the ball + hands / my mittens in the foreground; the thing crouched in the dark beyond the light on the right.
+# MOTION: Dad talks + gestures; the dribble hand lifts (anticipation) before each push, the ball squashes on the ground ON BP_B and
+# rebounds with a settle; the grey arm reaches in (anticipation, overshoot, settle); the shot arcs to the rim and a long hand from
+# the roof closes on it. EFFECTS: snow drifting through the flood cone, breath vapour, a fine salt sparkle on the concrete.
+# Params: dad (0..1 Dad at the window), dadhand (0..1 the ritual: Dad's gloved hand dribbles twice), grey (0..1 grey arm), tap (1 =
+# bounces at BP_B), eyes (0..1 eyeshine beyond the light), catch (0..1 the shot flies to the rim and a roof hand catches it),
+# view wide|window|hand|hoop.
+BP_B = (0.30, 0.62)
+BP_FLOOD = (812, 612)
+BP_RIM = (652, 588)
+BP_WIN = (120, 300, 372, 560)          # upstairs window (x0, y0, x1, y1)
+BP_GROUND = 1232                       # where the ball hits the driveway
+BP_HAND = (470, 1000)                  # ball centre when held at the top of the dribble
+_BP = {}
+
+def _bp_static():
+    if "s" in _BP: return _BP
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(124)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.4 - (((xx - 560) / 680) ** 2 + ((yy - 900) / 900) ** 2), 0.26, 1)[..., None]
+    img = canvas((5, 7, 16), (14, 16, 26))
+    def build(d):
+        d.rectangle((0, 230, 420, 1010), fill=(34, 34, 42, 255))                                # house wall (two storeys)
+        for y in range(240, 1010, 22): d.line((0, y, 420, y), fill=(28, 28, 35, 255), width=2)   # siding
+        d.polygon([(-40, 240), (230, 100), (470, 240)], fill=(18, 18, 24, 255))                  # house roof
+        d.polygon([(-40, 240), (230, 100), (470, 240), (470, 252), (230, 114), (-40, 252)], fill=(150, 156, 176, 255))   # snow on the roof edge
+        d.rectangle((BP_WIN[0] - 12, BP_WIN[1] - 12, BP_WIN[2] + 12, BP_WIN[3] + 14), fill=(210, 206, 198, 255))   # window trim
+        d.rectangle(BP_WIN, fill=(150, 112, 70, 255))                                            # lit bedroom behind Dad
+        d.rectangle((BP_WIN[0], BP_WIN[1], BP_WIN[2], BP_WIN[1] + 18), fill=(120, 86, 52, 255))  # ceiling shade
+        d.rectangle((BP_WIN[0] + 150, BP_WIN[1] + 40, BP_WIN[0] + 230, BP_WIN[1] + 150), fill=(120, 90, 60, 255))   # a poster on the far wall
+        d.rectangle((BP_WIN[0] - 16, BP_WIN[3] + 10, BP_WIN[2] + 16, BP_WIN[3] + 24), fill=(150, 156, 176, 255))   # snowy sill
+        d.rectangle((40, 760, 190, 1010), fill=(22, 22, 28, 255))                                # side door
+        d.rectangle((410, 640, CW + 10, 1020), fill=(40, 40, 48, 255))                           # garage front
+        d.polygon([(390, 650), (650, 540), (CW + 20, 640), (CW + 20, 660), (650, 556), (390, 668)], fill=(150, 156, 176, 255))   # snowy garage roof edge
+        d.polygon([(390, 650), (650, 540), (CW + 20, 640), (CW + 20, 600), (650, 470), (390, 610)], fill=(16, 16, 22, 255))   # garage roof
+        d.rectangle((470, 700, 860, 1020), fill=(70, 72, 82, 255))                               # garage door
+        for j in range(5):
+            y = 700 + j * 64; d.line((470, y, 860, y), fill=(50, 52, 60, 255), width=4)
+            for k in range(4): d.rectangle((486 + k * 94, y + 12, 562 + k * 94, y + 52), outline=(58, 60, 68, 255), width=3)
+        d.rectangle((640, 470, 664, 560), fill=(30, 30, 36, 255))                                # hoop mount on the roof
+        d.rectangle((560, 380, 744, 500), fill=(170, 174, 182, 255))                             # backboard
+        d.rectangle((560, 380, 744, 500), outline=(40, 40, 46, 255), width=6)
+        d.rectangle((622, 440, 682, 490), outline=(200, 70, 40, 255), width=5)                   # shooting square
+        d.rectangle((-10, 1010, CW + 10, CH + 10), fill=(58, 60, 68, 255))                       # driveway concrete
+        d.polygon([(-10, 1010), (70, 1010), (10, CH + 10), (-10, CH + 10)], fill=(140, 146, 166, 255))   # snowbank left
+        d.polygon([(CW + 10, 1010), (860, 1010), (760, 1200), (700, CH + 10), (CW + 10, CH + 10)], fill=(110, 116, 136, 255))   # snowbank right (in shade)
+    shapes(img, build, blur=1.0)
+    r = np.random.default_rng(9)
+    def conc(d):
+        for _ in range(16):                                                                     # cracks + expansion joints
+            x = r.uniform(80, 760); y = r.uniform(1040, CH)
+            d.line([(x, y), (x + r.uniform(-60, 60), y + r.uniform(10, 40)), (x + r.uniform(-90, 90), y + r.uniform(30, 80))], fill=(44, 46, 54, 255), width=2)
+        for j in range(3): d.line((0, 1120 + j * 170, CW, 1100 + j * 190), fill=(46, 48, 56, 255), width=3)
+        d.ellipse((260, 1440, 470, 1500), fill=(48, 50, 58, 255))                              # oil stain
+        for _ in range(120):                                                                    # bank crust
+            x = r.uniform(0, 80); y = r.uniform(1010, CH); d.arc((x - 20, y - 6, x + 20, y + 6), 200, 340, fill=(160, 166, 186, 255), width=2)
+            x = r.uniform(740, CW); y = r.uniform(1050, CH); d.arc((x - 20, y - 6, x + 20, y + 6), 200, 340, fill=(124, 130, 150, 255), width=2)
+    shapes(img, conc, blur=1.2)
+    fx, fy = BP_FLOOD
+    add_layer(img, lambda d: d.polygon([(fx - 10, fy), (fx + 10, fy), (CW + 200, CH), (80, CH), (240, 1020)], fill=(200, 214, 240)), 0.10, blur=40)   # flood cone
+    add_layer(img, lambda d: d.ellipse((160, 1060, 1000, 1500), fill=(220, 230, 255)), 0.13, blur=60)   # pool on the driveway
+    add_layer(img, lambda d: d.rectangle((560, 380, 744, 500), fill=(220, 230, 255)), 0.08, blur=6)       # backboard lit
+    add_layer(img, lambda d: d.rectangle(BP_WIN, fill=(255, 200, 130)), 0.22, blur=10)                    # window glow
+    add_layer(img, lambda d: d.polygon([(BP_WIN[0], BP_WIN[3] + 30), (BP_WIN[2], BP_WIN[3] + 30), (BP_WIN[2] + 60, 900), (BP_WIN[0] - 40, 900)], fill=(255, 190, 120)), 0.05, blur=30)
+    _BP.update(s=img, tex=tex[..., None], v=vig)
+    return _BP
+
+def _bp_bk(tl, on):
+    """Ball height 0 (in the hand) .. 1 (on the ground) for the dribble; each bounce lands exactly ON BP_B."""
+    if not on: return 0.0
+    for t0 in BP_B:
+        u = (tl - t0 + 0.13) / 0.26
+        if 0 <= u <= 1: return math.sin(math.pi * u) ** 0.8
+    return 0.0
+
+def _bp_lift(tl, on):
+    """The dribble hand lifts a little just before each push (anticipation)."""
+    if not on: return 0.0
+    k = 0.0
+    for t0 in BP_B:
+        u = (tl - t0 + 0.26) / 0.13
+        if 0 <= u <= 1: k = max(k, math.sin(math.pi * u))
+    return k
+
+def _bp_ball(o, bx, by, r=60, squash=0.0, lit=1.0, shadow=True):
+    if shadow:
+        sk = max(0.2, 1 - (BP_GROUND - by) / 420)
+        add_layer(o, lambda d: d.ellipse((bx - r * 1.2, BP_GROUND + r - 10, bx + r * 1.2, BP_GROUND + r + 12), fill=(255, 255, 255)), -0.22 * sk, blur=8)
+    sx, sy = r * (1 + 0.18 * squash), r * (1 - 0.2 * squash)
+    cy = by + r * 0.2 * squash
+    def ball(d):
+        d.ellipse((bx - sx, cy - sy, bx + sx, cy + sy), fill=(196, 86, 34, 255))
+        d.chord((bx - sx, cy - sy, bx + sx, cy + sy), 100, 280, fill=(142, 58, 24, 255))      # shade side (away from the flood)
+        d.line((bx - sx, cy, bx + sx, cy), fill=(30, 16, 10, 255), width=3)                     # seams
+        d.line((bx, cy - sy, bx, cy + sy), fill=(30, 16, 10, 255), width=3)
+        d.arc((bx - sx * 1.6, cy - sy, bx - sx * 0.35, cy + sy), 300, 60, fill=(30, 16, 10, 255), width=3)
+        d.arc((bx + sx * 0.35, cy - sy, bx + sx * 1.6, cy + sy), 120, 240, fill=(30, 16, 10, 255), width=3)
+    shapes(o, ball, blur=0.8)
+    add_layer(o, lambda d: d.arc((bx - sx, cy - sy, bx + sx, cy + sy), 280, 30, fill=(255, 230, 200), width=4), 0.55 * lit, blur=1.5)   # flood rim
+    glow(o, bx + sx * 0.35, cy - sy * 0.45, r * 0.25, (255, 210, 170), 0.35 * lit)
+
+def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+    """Dad at the upstairs window, waist up: plaid flannel, phone at his left ear, talking; his free hand gestures, then waves down
+    at me. A human silhouette (neck, sloped shoulders, chest), eyes + brows + a moving mouth so he reads as Dad at phone size."""
+    k = P.get("dad", 0.0)
+    if k <= 0.01: return
+    cx, cy = 244, 470; s = 1.0
+    talk = abs(math.sin(tl * 9.0)) * (0.5 + 0.5 * math.sin(tl * 1.3))
+    wave = max(0.0, math.sin(tl * 0.9)) ** 2
+    def T(x, y): return ((cx + x * s - ox) * z, (cy + y * s - oy) * z)
+    def ell(d, x, y, rx, ry, col):
+        (ax, ay), (bx, by) = T(x - rx, y - ry), T(x + rx, y + ry); d.ellipse((ax, ay, bx, by), fill=col)
+    fl, fls, skin, hair = (70, 96, 70, 255), (46, 64, 48, 255), (200, 150, 120, 255), (60, 44, 34, 255)
+    def body(d):
+        d.polygon([T(-100, 100), T(-92, 40), T(-66, 14), T(-22, 0), T(22, 0), T(66, 14), T(92, 40), T(100, 100)], fill=fl)   # shoulders + chest
+        d.polygon([T(-100, 100), T(-92, 40), T(-66, 14), T(-40, 8), T(-56, 100)], fill=fls)      # shade side
+        for j in range(-4, 5): d.line([T(j * 22, 6), T(j * 22, 100)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))   # plaid
+        for j in range(3): d.line([T(-98, 40 + j * 26), T(98, 40 + j * 26)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))
+        d.polygon([T(-14, 0), T(0, 22), T(14, 0)], fill=(230, 226, 214, 255))                    # collar / undershirt
+        d.rectangle([T(-13, -20), T(13, 4)], fill=skin)                                         # neck
+        ell(d, 0, -52, 33, 40, skin)                                                             # head
+        ell(d, 0, -86, 34, 16, hair)                                                             # hair
+        d.polygon([T(-34, -82), T(-30, -58), T(-26, -80)], fill=hair)                            # sideburn
+        for ex in (-12, 12): ell(d, ex + 3, -56, 3.6, 4.2, (36, 26, 22, 255))                  # eyes (looking down at the driveway)
+        for ex in (-12, 12): d.line([T(ex - 7, -66), T(ex + 7, -67)], fill=hair, width=max(1, int(3 * z)))   # brows
+        ell(d, 2, -42, 5, 3, (170, 120, 96, 255))                                               # nose
+        ell(d, 2, -28, 8, 2 + 4 * talk, (90, 40, 36, 255))                                      # mouth talking
+        ell(d, -36, -50, 7, 11, (190, 140, 112, 255))                                           # ear
+        # phone hand at the left ear
+        _taper_limb(d, [T(-84, 40), T(-74, -20), T(-46, -50)], 30 * z, 22 * z, fl, fls, side=-1, bump=0)
+        ell(d, -42, -52, 13, 16, skin); d.rounded_rectangle([T(-50, -82), T(-34, -30)], radius=max(1, int(4 * z)), fill=(24, 24, 28, 255))
+        # free hand: gestures while he talks, then waves down at me
+        hx, hy = 70 + 10 * math.sin(tl * 2.2), 40 - 80 * wave
+        _taper_limb(d, [T(84, 40), T(96, 30 - 20 * wave), T(hx, hy)], 30 * z, 22 * z, fl, fls, side=1, bump=0)
+        ell(d, hx, hy - 10, 14, 18, skin)
+        for j in range(4): d.line([T(hx - 9 + j * 6, hy - 22), T(hx - 11 + j * 7 + 6 * math.sin(tl * 6) * wave, hy - 40)], fill=skin, width=max(1, int(5 * z)))
+    shapes(o, body, alpha=min(1.0, k), blur=0.6 * z)
+    add_layer(o, lambda d: d.arc([T(-34, -102), T(34, -68)], 190, 350, fill=(255, 210, 150), width=max(1, int(3 * z))), 0.5 * k, blur=1.2 * z)   # lamp rim behind him
+
+def _bp_sash(o, ox=0.0, oy=0.0, z=1.0):
+    def T(x, y): return ((x - ox) * z, (y - oy) * z)
+    def sash(d):
+        d.rectangle([T(BP_WIN[0], 488), T(BP_WIN[2], 500)], fill=(200, 196, 188, 255))          # lower sash rail, chest height
+        d.rectangle([T(BP_WIN[0] - 4, BP_WIN[1]), T(BP_WIN[0] + 14, BP_WIN[3])], fill=(170, 60, 50, 255))   # curtain edges
+        d.rectangle([T(BP_WIN[2] - 14, BP_WIN[1]), T(BP_WIN[2] + 4, BP_WIN[3])], fill=(170, 60, 50, 255))
+    shapes(o, sash, blur=0.6 * z)
+    add_layer(o, lambda d: d.line([T(BP_WIN[0] + 30, BP_WIN[1] + 10), T(BP_WIN[0] + 120, BP_WIN[3] - 10)], fill=(255, 255, 255), width=max(1, int(6 * z))), 0.05, blur=4 * z)   # glass sheen
+
+def _bp_arm(o, P, tl, key, col, sh, skin, sleeve=None):
+    """A hand dribbling the ball from the right: palm over the ball, four fingers spread, it lifts before each push and the ball
+    lands ON BP_B. The grey one grows out of a hunched shoulder + knobbly spine crouched in the dark right of the light."""
+    g = P.get(key, 0.0)
+    if g <= 0.005: return
+    e = eio_(min(1.0, g)) if g < 1 else 1.0
+    if g < 1: e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.06 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    on = P.get("tap", 0) > 0.5 or key == "dadhand"
+    off = (1 - e) * 420
+    bk = _bp_bk(tl, on); lf = _bp_lift(tl, on)
+    hx, hy = BP_HAND[0] + off, BP_HAND[1] - 64 - 26 * lf + 40 * bk + 2 * math.sin(tl * 1.3)     # palm follows the push a little
+    bx, by = BP_HAND[0] + off, BP_HAND[1] + (BP_GROUND - BP_HAND[1]) * bk
+    sq = max(0.0, (bk - 0.9) / 0.1)
+    _bp_ball(o, bx, by, squash=sq)
+    def arm(d):
+        if sleeve is None:
+            d.ellipse((650 + off, 880, 850 + off, 1060), fill=col)                              # r2: hunched shoulder INSIDE the hook frame
+            d.polygon([(760 + off, 900), (CW + 40, 860), (CW + 40, 1120), (820 + off, 1060)], fill=col)   # crouched back running off right
+            for j in range(5): d.ellipse((770 + j * 30 + off, 872 + j * 10, 798 + j * 30 + off, 896 + j * 10), fill=sh)   # spine bumps
+            _taper_limb(d, [(700 + off, 960), (600 + off, 930 + 30 * lf), (hx + 50, hy - 10)], 84, 40, col, sh, side=1, n=36, bump=7)
+        else:
+            _dw_sleeve(d, [(CW + 160, 860), (820 + off, 930), (hx + 44, hy - 6)], 170, 96, sleeve[0], sleeve[1], sleeve[2], side=1)
+        d.ellipse((hx - 52, hy - 32, hx + 56, hy + 26), fill=skin)                              # back of the hand over the ball (r2: x1.3)
+        L = 1.55 if sleeve is None else 1.0                                                     # the grey fingers are too long
+        for j in range(4):
+            p1 = (hx - 44 + j * 26, hy + 12 + 20 * L); p2 = (hx - 56 + j * 34, hy + 30 + 42 * L)
+            _cn_finger(d, [(hx - 36 + j * 26, hy + 4), p1, p2], 21 if sleeve else 19, 14 if sleeve else 10, skin)
+            if sleeve is None: d.ellipse((p2[0] - 6, p2[1] - 2, p2[0] + 6, p2[1] + 12), fill=(14, 14, 18, 255))   # dark nails
+        _cn_finger(d, [(hx + 40, hy + 8), (hx + 44, hy + 38), (hx + 26, hy + 58)], 22, 15, skin)   # thumb
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=1.0)
+    add_layer(o, lambda d: d.arc((hx - 52, hy - 32, hx + 56, hy + 26), 200, 330, fill=(220, 232, 255), width=3), 0.45 * min(1.0, g * 3), blur=1.2)   # flood rim
+    if sq > 0: glow(o, bx, BP_GROUND + 40, 30, (230, 240, 255), 0.25 * sq)                   # the slap puffs salt dust
+
+def _bp_face(o, P, tl):
+    """A long dark head low behind the right snowbank, beyond the light; eyeshine blinks."""
+    k = eio_(min(1.0, P.get("eyes", 0.0) * 1.3))
+    if k <= 0.01: return
+    fx, fy = 716 + (1 - k) * 60, 826
+    def head(d):
+        d.ellipse((fx - 46, fy - 90, fx + 46, fy + 70), fill=(24, 26, 32, 255))
+        d.polygon([(fx - 46, fy - 10), (fx - 36, fy + 70), (fx - 6, fy + 130), (fx + 30, fy + 120), (fx + 46, fy + 30)], fill=(24, 26, 32, 255))
+        d.arc((fx - 40, fy - 50, fx + 40, fy - 8), 190, 350, fill=(14, 14, 18, 255), width=8)
+    shapes(o, head, alpha=k, blur=1.5)
+    add_layer(o, lambda d: d.arc((fx - 46, fy - 90, fx + 46, fy + 70), 170, 250, fill=(200, 214, 240), width=3), 0.35 * k, blur=2)
+    blink = 0.0 if (tl % 3.1) < 0.12 else 1.0
+    for dx in (-18, 14): glow(o, fx + dx, fy - 14, 5, (230, 255, 220), 2.0 * k * blink); glow(o, fx + dx, fy - 14, 15, (170, 230, 170), 0.22 * k * blink)
+
+def _bp_me(o, P, tl):
+    """My two mittens at the bottom left, held out for the pass (puffy navy coat sleeves)."""
+    br = 3 * math.sin(tl * 2 * math.pi / 2.9)
+    shake = 2.5 * math.sin(tl * 23) if P.get("grey", 0) > 0.5 else 0.0
+    def arms(d):
+        _dw_sleeve(d, [(-180, CH + 80), (70, 1470 + br), (230 + shake, 1380 + br)], 230, 124, (52, 66, 96, 255), (34, 44, 66, 255), (36, 46, 70, 150), side=1)
+        _dw_sleeve(d, [(140, CH + 160), (330, 1520 + br), (420 + shake, 1430 + br)], 210, 116, (52, 66, 96, 255), (34, 44, 66, 255), (36, 46, 70, 150), side=-1)
+        for (mx, my) in ((236, 1366), (430, 1414)):
+            d.ellipse((mx - 66 + shake, my - 52 + br, mx + 66 + shake, my + 52 + br), fill=(150, 44, 50, 255))   # red mittens, open for the ball
+            d.ellipse((mx - 10 + shake, my - 70 + br, mx + 34 + shake, my - 24 + br), fill=(130, 36, 42, 255))   # thumbs
+    shapes(o, arms, blur=1.6)
+    add_layer(o, lambda d: [d.arc((170, 1314, 302, 1418), 250, 350, fill=(220, 232, 255), width=4), d.arc((364, 1362, 496, 1466), 250, 350, fill=(220, 232, 255), width=4)], 0.35, blur=2)
+    for j in range(5):                                                                          # my breath
+        u = ((tl * 0.34 + j / 5) % 1.0)
+        glow(o, 360 + 30 * u, 1270 - 80 * u, 10 + 24 * u, (220, 220, 230), 0.08 * math.sin(math.pi * u))
+
+def _bp_catch(o, P, tl):
+    """The shot: the ball arcs from my mittens to the rim, and a long grey hand reaching down over the backboard from the roof
+    closes on it and holds it ON the rim; a head rises behind the backboard with eyeshine."""
+    c = P.get("catch", 0.0)
+    if c <= 0.0: return
+    rx, ry = BP_RIM
+    u = min(1.0, c / 0.35)
+    bx = 330 + (rx - 330) * u; by = 1300 + (ry - 30 - 1300) * u - 520 * math.sin(math.pi * u) * 0.6
+    if c >= 0.35: bx, by = rx, ry - 30 + 4 * math.sin(tl * 2)
+    h = eio_(max(0.0, min(1.0, (c - 0.25) / 0.2)))
+    hd = eio_(max(0.0, min(1.0, (c - 0.55) / 0.35)))
+    if hd > 0.01:                                                                               # head rising behind the backboard
+        def head(d):
+            d.ellipse((600, 380 - 90 * hd, 704, 380 + 60 - 90 * hd), fill=(24, 26, 32, 255))
+        shapes(o, head, blur=1.5)
+        for dx in (-20, 16): glow(o, 652 + dx, 352 - 90 * hd + 30, 5, (230, 255, 220), 2.0 * hd); glow(o, 652 + dx, 352 - 90 * hd + 30, 15, (170, 230, 170), 0.22 * hd)
+        _bp_static()                                                                             # backboard drawn again over the neck
+        shapes(o, lambda d: [d.rectangle((560, 380, 744, 500), fill=(170, 174, 182, 255)), d.rectangle((560, 380, 744, 500), outline=(40, 40, 46, 255), width=6),
+                             d.rectangle((622, 440, 682, 490), outline=(200, 70, 40, 255), width=5)], blur=1.0)
+        add_layer(o, lambda d: d.rectangle((560, 380, 744, 500), fill=(220, 230, 255)), 0.08, blur=6)
+    _bp_ball(o, bx, by, r=30, shadow=False)
+    if h > 0.01:
+        def arm(d):
+            sx_, sy_ = 760, 300 - 40 * (1 - h)
+            hx, hy = bx + 10, by - 30 - 60 * (1 - h)
+            _taper_limb(d, [(sx_, sy_), (760, 420), (hx + 20, hy - 10)], 40, 22, (50, 52, 60, 255), (34, 35, 42, 255), side=1, n=36, bump=4)
+            d.ellipse((hx - 26, hy - 20, hx + 30, hy + 12), fill=(56, 58, 66, 255))
+            for j in range(4):
+                a = -0.4 + j * 0.5
+                _cn_finger(d, [(hx - 16 + j * 14, hy), (hx - 30 + j * 18, hy + 24), (hx - 34 + j * 22, hy + 46 * h)], 11, 7, (56, 58, 66, 255))
+        shapes(o, arm, alpha=min(1.0, h * 2), blur=1.0)
+        add_layer(o, lambda d: d.line([(760, 310), (760, 420), (bx + 20, by - 50)], fill=(220, 232, 255), width=3, joint="curve"), 0.35 * h, blur=1.4)
+
+def _bp_rim(o):
+    rx, ry = BP_RIM
+    def rim(d):
+        d.ellipse((rx - 50, ry - 10, rx + 50, ry + 12), outline=(200, 80, 30, 255), width=6)
+        for j in range(7):                                                                      # net
+            x0 = rx - 46 + j * 15; d.line((x0, ry + 6, rx - 26 + j * 9, ry + 70), fill=(200, 200, 206, 255), width=2)
+        for k in range(3): d.line((rx - 44 + k * 7, ry + 20 + k * 20, rx + 44 - k * 7, ry + 20 + k * 20), fill=(180, 180, 188, 255), width=2)
+    shapes(o, rim, blur=0.8)
+
+def sc_hoops(P, t):
+    C = _bp_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    _bp_dad(o, P, tl)
+    _bp_sash(o)
+    fx, fy = BP_FLOOD
+    shapes(o, lambda d: d.rectangle((fx - 22, fy - 14, fx + 22, fy + 10), fill=(30, 30, 36, 255)), blur=0.8)   # floodlight housing
+    glow(o, fx, fy + 8, 8, (240, 246, 255), 2.2); glow(o, fx, fy + 8, 70, (200, 214, 240), 0.35)
+    _bp_rim(o)
+    _bp_catch(o, P, tl)
+    r = np.random.default_rng(71)
+    for k in range(60):                                                                         # snow drifting through the flood cone
+        u = ((tl * 0.08 + r.uniform(0, 1)) % 1.0); x = r.uniform(300, CW) + 20 * math.sin(tl * 0.7 + k)
+        y = 560 + 900 * u
+        if x > fx - (y - fy) * 0.55: glow(o, x, y, 1.6, (235, 240, 255), 0.7 * (1 - u))
+    _bp_face(o, P, tl)
+    _bp_arm(o, P, tl, "dadhand", None, None, (40, 36, 34, 255), sleeve=((150, 40, 36, 255), (100, 26, 24, 255), (110, 30, 28, 150)))
+    _bp_arm(o, P, tl, "grey", (50, 52, 60, 255), (34, 35, 42, 255), (60, 62, 70, 255))
+    _bp_me(o, P, tl)
+    r = np.random.default_rng(33)
+    for k in range(40):                                                                         # salt sparkle on the concrete
+        x = r.uniform(80, 760); y = r.uniform(1060, CH)
+        glow(o, x, y, 1.4, (230, 240, 255), 0.8 * max(0, math.sin(tl * 1.9 + k * 2.1)) ** 6)
+    o += C["tex"]; o *= C["v"]
+    if view in ("window", "hand", "hoop"):
+        cx, cy, z = {"window": (246, 440, 2.4), "hand": (540, 1020, 1.9), "hoop": (652, 520, 2.2)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["hoops"] = sc_hoops

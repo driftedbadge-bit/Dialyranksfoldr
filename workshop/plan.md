@@ -390,3 +390,6 @@ DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 
 
 ### 2027-01-01 17:50 UTC re-plan
 1. 20:29: Train Set P1 (#122, rendered r3). 2. 23:29: Stargazing P1 (#123, rendered r2: telescope scene, hook 83.0 dont-other, vote LOOK AGAIN / RUN TO THE GARAGE). 3. Jan 2 02:29+: fresh P1s (new locations, top-3 shape, trusted person BIG in frame 1) or a Part 2 if votes / 2x arrive (First Foot 225 v and climbing: watch for the 2x bar). In-between runs polish the next Reel. Stories: 18:29 run (Dishes), then first run after 04:00 UTC.
+
+### 2027-01-01 20:50 UTC re-plan
+1. 23:29: Stargazing P1 (#123, rendered r3). 2. Jan 2 02:29: Bounce Pass P1 (#124, rendered r2: hoops scene, hook 93.8 dont-away, vote ASK FOR IT / RUN INSIDE). 3. 05:29+: fresh P1s (new locations, top-3 shape, trusted person BIG in frame 1; rotate hook formula: dont-away / only-knows, not a 5th dont-other) or a Part 2 if votes / 2x arrive (First Foot 233 v: watch the 2x bar). In-between runs polish #124. Stories: first run after 04:00 UTC.
