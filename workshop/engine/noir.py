@@ -20742,11 +20742,30 @@ def _hc_dadhand(o, P, tl):
     e = eio_(min(1.0, k)); mx, my = HC_ME
     hx = mx - 150 - (1 - e) * 300; hy = my - 40 + 3 * math.sin(tl * 1.9)
     def arm(d):
-        d.polygon([(-60, my + 260), (-60, my + 140), (hx - 30, hy - 30), (hx + 10, hy + 40)], fill=(120, 38, 34, 255))   # plaid sleeve
-        for j in range(4): d.line((hx - 60 - j * 50, hy - 20 + j * 40, hx - 20 - j * 50, hy + 50 + j * 40), fill=(60, 20, 18, 255), width=6)
-        d.rounded_rectangle((hx - 20, hy - 40, hx + 50, hy + 30), radius=22, fill=(168, 124, 100, 255))                   # Dad's hand
-        d.rectangle((hx + 40, hy - 70, hx + 56, hy + 4), fill=(30, 30, 36, 255))                                           # black comb in his fingers
-        for j in range(8): d.line((hx + 56, hy - 66 + j * 9, hx + 70, hy - 66 + j * 9), fill=(30, 30, 36, 255), width=3)
+        # r4 (09:29 run): tapered flannel sleeve (shoulder thick -> cuff), plaid crosshatch clipped to the sleeve, rolled cuff,
+        # a real hand (palm + thumb + 3 curled fingers round the comb) instead of a red bar + rounded-rectangle blob.
+        cx, cy = hx - 26, hy + 4
+        _taper_limb(d, [(-90, my + 250), (hx - 200, hy + 90), (cx, cy)], 150, 64, (122, 40, 36, 255), (84, 26, 24, 255), side=-1, bump=0)
+        import PIL.Image as _I, PIL.ImageDraw as _D
+        L_ = d._image; m = _I.new("L", L_.size, 0); md = _D.Draw(m)
+        _taper_limb(md, [(-90, my + 250), (hx - 200, hy + 90), (cx, cy)], 146, 60, 255, 255, side=-1, bump=0)
+        pl = _I.new("RGBA", L_.size, (0, 0, 0, 0)); pd = _D.Draw(pl)
+        for j in range(-12, 14):                                                   # plaid: dark bands both ways + thin light thread
+            x0 = hx - 420 + j * 46
+            pd.line((x0, hy - 200, x0 + 420, hy + 420), fill=(54, 16, 16, 150), width=11)
+            pd.line((x0 + 420, hy - 200, x0, hy + 420), fill=(54, 16, 16, 120), width=9)
+            pd.line((x0 + 18, hy - 200, x0 + 438, hy + 420), fill=(190, 120, 96, 70), width=2)
+        a_ = _I.composite(pl.getchannel("A"), _I.new("L", L_.size, 0), m); pl.putalpha(a_); L_.alpha_composite(pl)
+        d.polygon([(cx - 34, cy - 38), (cx + 4, cy - 44), (cx + 14, cy + 34), (cx - 26, cy + 40)], fill=(150, 46, 40, 255))   # rolled cuff
+        d.line((cx - 30, cy - 4, cx + 10, cy - 8), fill=(84, 26, 24, 255), width=4)
+        skin, sk2 = (170, 126, 102, 255), (132, 94, 76, 255)
+        d.ellipse((hx - 14, hy - 34, hx + 46, hy + 30), fill=skin)                                                   # palm
+        d.rectangle((hx + 40, hy - 74, hx + 56, hy + 4), fill=(30, 30, 36, 255))                                     # black comb
+        for j in range(8): d.line((hx + 56, hy - 70 + j * 9, hx + 70, hy - 70 + j * 9), fill=(30, 30, 36, 255), width=3)
+        for j, (fy, fl) in enumerate([(-30, 30), (-12, 34), (6, 30)]):                                               # fingers curled over the comb
+            d.rounded_rectangle((hx + 30, hy + fy - 8, hx + 30 + fl, hy + fy + 9), radius=8, fill=skin if j != 1 else (176, 132, 106, 255))
+            d.line((hx + 44, hy + fy - 6, hx + 44, hy + fy + 7), fill=sk2, width=2)                                  # knuckle crease
+        d.polygon([(hx + 4, hy + 16), (hx + 40, hy + 30), (hx + 52, hy + 42), (hx + 38, hy + 48), (hx, hy + 32)], fill=sk2)   # thumb underneath
     shapes(o, arm, blur=1.0)
     add_layer(o, lambda d: d.arc((hx - 20, hy - 40, hx + 50, hy + 30), 200, 330, fill=(255, 190, 130), width=3), 0.6, blur=1.5)
 

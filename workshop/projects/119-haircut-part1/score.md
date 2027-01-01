@@ -35,3 +35,9 @@ read as a framed picture, Dad's raised scissors 1.7x bigger). hookframe OK (card
 Caption: captions/119-haircut-part1.txt (detect 88.0 PASS, caption.py READY).
 First comment: "The clippers are still dead on the table and Dad's waving the scissors at me through the window like a question. Something behind me is breathing slow against my ear, and it smells like his aftershave. Sit still or call Dad? Drop one word. Part 2 goes with whatever wins." (detect 79.1 PASS)
 YouTube title: "Don't move. Dad's in the garage, but it's cutting your hair #shorts"
+
+## Render r4 (2027-01-01 09:29 run)
+- Dad's hand in the "all done, champ" ritual shot was a flat red bar + a rounded-rectangle blob. Now a tapered flannel sleeve
+  (_taper_limb, underside shade), plaid crosshatch clipped to the sleeve, rolled cuff, palm + 3 curled fingers round the comb + thumb.
+- 31.0 s, 11.4 MB; check_animation nothing broken (18 shots avg 1.72 s, tonal range 213, -15.0 LUFS peak -0.9); sound clipping 0,
+  HOT only on whoosh/snip/sting/cloth hits, no QUIET/INAUDIBLE, spectrogram speech + snips, no hiss block. Voice DRY 7 lines / 57 words all correct.
