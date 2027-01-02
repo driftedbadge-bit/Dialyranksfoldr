@@ -23168,7 +23168,7 @@ SCENES["shoehall"] = sc_shoehall
 OV_K = (0.30, 0.62)
 OV_GLASS = (392, 1060, 752, 1322)       # oven window
 OV_DOOR = (332, 990, 812, 1470)         # oven door
-OV_HAND = (580, 1190)                   # palm centre on the glass
+OV_HAND = (580, 1268)                   # palm centre on the glass
 OV_MOM = (196, 676)                     # Mom's head on the couch arm
 _OVC = {}
 
@@ -23264,14 +23264,15 @@ def _ov_glass(o, P, tl):
             d.rounded_rectangle((hx - 62 * sc, hy - 58 * sc, hx + 58 * sc, hy + 60 * sc), radius=int(34 * sc), fill=col)   # palm (broad, squared: a hand, not a ball)
             spread = 1.0 + 0.25 * k
             for j, ang in enumerate((-32, -11, 10, 31)):                                                 # four long fingers, spread on the glass
-                a = math.radians(ang * spread - 90); L_ = (150 if j in (1, 2) else 128) * sc
+                a = math.radians(ang * spread - 90); L_ = (132 if j in (1, 2) else 112) * sc
                 p1 = (hx + 30 * sc * math.cos(a), hy - 30 * sc + 30 * sc * math.sin(a) * 0.3)
                 p2 = (hx + L_ * 0.55 * math.cos(a), hy - 40 * sc + L_ * 0.55 * math.sin(a))
                 p3 = (hx + L_ * math.cos(a), hy - 40 * sc + L_ * math.sin(a))
                 _cn_finger(d, [p1, p2, p3], 30 * sc, 20 * sc, col)
                 d.ellipse((p3[0] - 11 * sc, p3[1] - 11 * sc, p3[0] + 11 * sc, p3[1] + 11 * sc), fill=(96, 98, 104, 255))   # flattened pad
-            _cn_finger(d, [(hx - 40 * sc, hy + 10 * sc), (hx - 90 * sc, hy - 6 * sc), (hx - 118 * sc, hy - 40 * sc)], 30 * sc, 20 * sc, col)   # thumb
-        shapes(o, hand, alpha=min(1.0, h * 3), blur=1.0)
+            _cn_finger(d, [(hx - 30 * sc, hy + 24 * sc), (hx - 78 * sc, hy + 2 * sc), (hx - 100 * sc, hy - 34 * sc)], 34 * sc, 22 * sc, col)   # thumb (root inside the palm)
+        o2 = o.copy(); shapes(o2, hand, alpha=min(1.0, h * 3), blur=1.0)                                # r2: the hand is INSIDE the oven:
+        o[y0:y1, x0:x1] = o2[y0:y1, x0:x1]                                                               # clip it to the glass (fingers no longer cross the frame)
         if k > 0.02:                                                                                     # the glass flares where it hits
             glow(o, hx, hy - 60, 140, (255, 190, 120), 0.18 * k)
     def haze(d):                                                                                         # baked-on haze + streaks on the glass
