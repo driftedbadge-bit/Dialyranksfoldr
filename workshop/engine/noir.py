@@ -22433,9 +22433,22 @@ def _bp_catch(o, P, tl):
     c = P.get("catch", 0.0)
     if c <= 0.0: return
     rx, ry = BP_RIM
-    u = min(1.0, c / 0.35)
-    bx = 330 + (rx - 330) * u; by = 1300 + (ry - 30 - 1300) * u - 520 * math.sin(math.pi * u) * 0.6
+    # r5: the throw starts INSIDE the hoop-view crop (x ~430-875, y ~120-920): my red mittens push the ball up from the bottom
+    # of frame on the word "threw" (was launched from 330/1300, off-frame, so the ball only appeared half a second late).
+    u = eio_(min(1.0, c / 0.35))
+    x0, y0 = 610, 770
+    def _arc(v): return x0 + (rx - x0) * v, y0 + (ry - 30 - y0) * v - 300 * math.sin(math.pi * v)
+    bx, by = _arc(u)
     if c >= 0.35: bx, by = rx, ry - 30 + 4 * math.sin(tl * 2)
+    mt = max(0.0, 1.0 - c / 0.22)                                                               # my mittens release, then drop away
+    if mt > 0.01:
+        dy = 60 * (1 - mt)
+        for mx in (x0 - 56, x0 + 56):
+            shapes(o, lambda d, mx=mx: [d.ellipse((mx - 34, 790 + dy, mx + 34, 858 + dy), fill=(176, 36, 34, 255)),
+                                        d.ellipse((mx - 24, 834 + dy, mx + 24, 880 + dy), fill=(150, 28, 28, 255))], alpha=mt, blur=1.2)
+    if 0.02 < u < 0.98:                                                                         # short motion trail (smear frames)
+        for k, a in ((0.06, 0.22), (0.12, 0.12)):
+            tx, ty = _arc(max(0.0, u - k)); glow(o, tx, ty, 26, (230, 120, 50), a)
     h = eio_(max(0.0, min(1.0, (c - 0.25) / 0.2)))
     hd = eio_(max(0.0, min(1.0, (c - 0.55) / 0.35)))
     if hd > 0.01:                                                                               # head rising behind the backboard
