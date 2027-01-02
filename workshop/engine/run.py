@@ -260,7 +260,16 @@ for S in STORIES:
     _hk = next((sh.get("hook") for sh in sh_ if sh.get("hook")), None)
     if _hk:
         _yt = _hk.rstrip(".") + " #shorts"
-        if len(_yt) >= 70:
+        _sc_yt = None                                                                          # 2027-01-02 17:29: a title already
+        try:                                                                                   # settled in the score satisfies the lint
+            _scp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "projects", "%s-part%d" % (S["slug"], S.get("part", 1)), "score.md")
+            for _ln in open(_scp):
+                if _re.match(r"\s*(YouTube|YT) title", _ln):
+                    _q = _re.findall(r'"([^"]+)"', _ln)
+                    if _q and _q[-1].endswith(" #shorts") and len(_q[-1]) < 70: _sc_yt = _q[-1]
+        except OSError: pass
+        if _sc_yt: print("  YT title (score.md, %d chars): %s" % (len(_sc_yt), _sc_yt))
+        elif len(_yt) >= 70:
             _parts = _re.split(r"(?<=[.?!])\s+", _hk); _fit = None
             for _n in range(len(_parts), 0, -1):
                 _c = " ".join(_parts[:_n]).rstrip(".") + " #shorts"
