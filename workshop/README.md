@@ -1883,3 +1883,8 @@ hem that sways), curved quilting channels, scarf wrap + tail, tapered arms with 
 with a folded brim + ribs + pom, grey curls (bright white curls read as earmuffs), a nose toward her beam, and the free hand rising to
 her mouth on a slow cycle (calling the cat) instead of hanging. Rule: a trusted person seen at distance still gets human ACTING
 (one gesture that matches the narration), not just a standing shape.
+
+## firstfoot r3: a knock on the peak beat must be SEEN (2027-01-02 00:29 run)
+- `firstfoot` knock=1 now draws a 14 px jolt, a soft impact ripple + dent on the lower panel, a rattling knob with a glint and firework-lit
+  dust puffs from the jamb/gap on each FF_KNOCK frame. The flash shot frames the whole hall (Dad + cellar door + coal). Rule: an off-screen
+  knock on the scare shot gets at least 3 visible effects at phone size; keep a dent soft (alpha <= 0.3, blur 12) or it reads as a bullet hole.

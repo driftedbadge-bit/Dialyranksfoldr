@@ -11831,10 +11831,24 @@ def sc_firstfoot(P, t):
     # the cellar door jolts on the knock clock + cold dark gap under it
     kv = _ff_knock(tl) if P.get("knock", 0.0) > 0.5 else 0.0
     if kv > 0.01:
+        # 2027-01-02 00:29 r3: the old 6 px roll was invisible at phone size, so the peak beat ("the cellar knocked back") had no cause
+        # on screen. Now every knock READS: bigger jolt, a dark impact ripple on the lower panel where the fist lands from behind,
+        # the knob rattling with a glint, and lit dust puffing out of the jamb + the gap, all on the same FF_KNOCK frame as slowknock3.
         jolt = img[150:1570, 680:900].copy()
-        img[150:1570, 680 + 0:900] = np.roll(jolt, int(-6 * kv), axis=1)
-        glow(img, 790, 860, 80, (255, 255, 255), 0.03 * kv)
-        particles(img, tl * 3, "dust", 10, (700, 1300, 880, 1560), seed=793 + int(tl / FF_CYC * 3), col=(180, 170, 160), s=0.5 * kv)   # dust shaken out of the gap
+        img[150:1570, 680 + 0:900] = np.roll(jolt, int(-14 * kv), axis=1)
+        ph = tl % FF_CYC; age = min([ph - c for c in FF_KNOCK if ph >= c] or [9.0])
+        if age < 0.45:
+            rr = 20 + 190 * age; ra = (1 - age / 0.45) ** 1.5
+            add_layer(img, lambda d: d.ellipse((790 - rr * 0.55, 1120 - rr, 790 + rr * 0.55, 1120 + rr), outline=(255, 255, 255), width=12), -0.35 * ra, blur=7)   # impact ripple
+            shapes(img, lambda d: d.ellipse((772, 1100, 808, 1140), fill=(6, 5, 5, 255)), alpha=0.30 * ra, blur=12)                                             # the dent where it hits
+        kx = 717 + 7 * kv * math.sin(tl * 95.0); ky = 880 + 4 * kv * math.cos(tl * 71.0)
+        shapes(img, lambda d: d.ellipse((kx - 14, ky - 21, kx + 14, ky + 21), fill=(150, 124, 80, 255)), alpha=0.9 * kv, blur=1.0)   # the knob rattles
+        glow(img, kx - 4, ky - 8, 10, (255, 230, 170), 0.9 * kv)
+        colk = tuple(int(min(255, 90 + 0.6 * c)) for c in fc)
+        for (bx, by) in ((698, 420), (698, 900), (698, 1280), (800, 1460)):                                    # puffs out of the jamb + gap
+            glow(img, bx, by, 34 + 40 * (1 - kv), colk, 0.60 * kv, sy=1.6 if by < 1400 else 0.5)
+        glow(img, 790, 860, 80, (255, 255, 255), 0.05 * kv)
+        particles(img, tl * 3, "dust", 22, (690, 1280, 890, 1580), seed=793 + int(tl / FF_CYC * 3), col=(210, 196, 180), s=0.9 * kv)   # dust shaken out of the gap
     shapes(img, lambda d: d.line((690, 1334, 885, 1566), fill=(2, 2, 3, 255), width=14), blur=1.5)        # the gap under the cellar door
     e = eio_(P.get("eyes", 0.0))
     if e > 0.02:

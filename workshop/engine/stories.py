@@ -4166,11 +4166,11 @@ FIRSTFOOT2 = dict(
              p=dict(dad=1, gknock=1, coal=1, coalk=1.5, fw=1.0)),
         dict(scene="firstfoot", text="He held up his hand... empty.", cam=[1.9, 2.0, 0.52, 0.42], p=dict(dad=1, coalhand=[1.0, 0.0], coal=1, coalk=1.5, fw=1.1)),
         dict(scene="firstfoot", text="His coal was on my floor.", cam=[1.6, 1.75, 0.5, 0.86], p=dict(dad=1, coalhand=0, coal=1, coalk=1.5, fw=0.9)),
-        dict(scene="firstfoot", text="Then... the cellar knocked back.", cam=[1.45, 1.55, 0.78, 0.6], flash=True, fx=["shake"],
+        dict(scene="firstfoot", text="Then... the cellar knocked back.", cam=[1.45, 1.6, 0.74, 0.70], flash=True, fx=["shake"],
              sfx=["slowknock3", "sting"], p=dict(dad=1, coalhand=0, knock=1, coal=1, coalk=1.5, eyes=1, fw=1.0)),
         dict(scene="firstfoot", say="Kiddo, don't. That's not me out there.", voice="dad", cam=[1.6, 1.75, 0.72, 0.86], fx=["red"],
              p=dict(dad=1, coalhand=0, coal=1, coalk=1.5, eyes=1, fw=0.8)),
         dict(scene="firstfoot", text="Front door... or cellar door?", cam=[1.32, 1.38, 0.62, 0.62], keep=FF2_KEEP, fx=["red"], sfx=["glassknock3"],
              p=dict(dad=1, gknock=1, coalhand=0, coal=1, coalk=1.5, eyes=1, fw=1.0), hold=0.4),
     ])
-STORIES.append(FIRSTFOOT2)   # added 2027-01-01 23:29 (Part 2 due by the 2x rule; gknock + coalhand + glassknock3); stills r1
+STORIES.append(FIRSTFOOT2)   # added 2027-01-01 23:29 (Part 2 due by the 2x rule; gknock + coalhand + glassknock3); r3 00:29 peak shot reframed + visible cellar knock
