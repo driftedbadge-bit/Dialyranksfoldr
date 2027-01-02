@@ -4244,18 +4244,18 @@ THREEKINGS = dict(
     shots=[
         dict(scene="shoehall", hook="Don't open the gift. Abuela's in the car, but someone filled your shoe.", card="ABUELA'S IN THE CAR",
              card_y=740, cam=[1.45, 1.50, 0.50, 0.60], p=dict(_TKP)),
-        dict(scene="shoehall", text="Every Three Kings night, Abuela and I leave my shoes out.", cam=[1.1, 1.25, 0.5, 0.6],
+        dict(scene="shoehall", text="Three Kings night, Abuela sets out my shoes.", cam=[1.1, 1.25, 0.5, 0.6],
              p=dict(abuela=1.0, view="hall")),
         dict(scene="shoehall", text="And grass for the camels.", cam=[1.0, 1.1, 0.5, 0.6], p=dict(view="box")),
-        dict(scene="shoehall", text="Tonight she went out to warm the car.", cam=[1.0, 1.1, 0.5, 0.45], p=dict(view="door", car=1.0)),
+        dict(scene="shoehall", text="Tonight she's out warming the car.", cam=[1.0, 1.1, 0.5, 0.45], p=dict(view="door", car=1.0)),
         dict(scene="shoehall", text="Then the grass... crunched.", cam=[1.0, 1.12, 0.5, 0.6], sfx=["grasscrunch@0.32s"], p=dict(view="box", chew=1)),
-        dict(scene="shoehall", text="A long grey hand... slid a gift into my shoe.", cam=[1.25, 1.45, 0.5, 0.62], flash=True, fx=["shake"],
-             sfx=["sting", "giftdrop@0.8"], p=dict(abuela=1.0, car=1.0, arm=[0.0, 1.0], gift=[0.0, 1.0])),
-        dict(scene="shoehall", text="The wet tracks... were four camels. Not three.", cam=[1.0, 1.12, 0.5, 0.7],
+        dict(scene="shoehall", text="A grey hand... slid a gift into my shoe.", cam=[1.25, 1.45, 0.5, 0.62], flash=True, fx=["shake"],
+             sfx=["sting", "giftdrop@0.8"], p=dict(abuela=1.0, car=1.0, arm=[0.55, 1.0], gift=[0.25, 1.0])),
+        dict(scene="shoehall", text="The wet tracks... four camels. Not three.", cam=[1.0, 1.12, 0.5, 0.7],
              p=dict(view="tracks")),
         dict(scene="shoehall", text="Open it... or run to Abuela?", cam=[1.45, 1.48, 0.50, 0.60], fx=["red"], p=dict(_TKP), hold=0.4),
     ])
-# STORIES.append(THREEKINGS)  # enable once scene `shoehall` + amb exist (build by Jan 4)
+STORIES.append(THREEKINGS)  # enabled 2027-01-02 11:29 (scene+amb built); was: enable once scene `shoehall` + amb exist (build by Jan 4)
 
 # 128 Oven Knock, Part 1 (2027-01-02 09:29 UTC run; fresh P1 for the ~11:29 slot unless Bounce Pass P1 earns its Part 2 first)
 # Top-3 shape: Mom's real snow-day ritual (she knocks twice on the oven glass when the cinnamon rolls are ready: "they're ready,

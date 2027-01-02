@@ -254,6 +254,19 @@ for S in STORIES:
             for _k, _v in {**dupcheck.duplicates(), **dupcheck.dup_globals()}.items():
                 stop.append("noir.py defines %s more than once (lines %s): older scenes now use the newer one; rename (engine/dupcheck.py)" % (_k, _v))
         except Exception as _e: lint.append("dupcheck failed: %r" % _e)
+    # 2027-01-02 11:29 UTC: YouTube title lint. The YT title is the hook + " #shorts" and must be < 70 chars; Three Kings'
+    # hook made a 78-char title that was only caught at upload-prep time. Now the DRY check prints the title length and,
+    # when too long, the longest sentence-boundary cut that fits, so the title is settled with the script.
+    _hk = next((sh.get("hook") for sh in sh_ if sh.get("hook")), None)
+    if _hk:
+        _yt = _hk.rstrip(".") + " #shorts"
+        if len(_yt) >= 70:
+            _parts = _re.split(r"(?<=[.?!])\s+", _hk); _fit = None
+            for _n in range(len(_parts), 0, -1):
+                _c = " ".join(_parts[:_n]).rstrip(".") + " #shorts"
+                if len(_c) < 70: _fit = _c; break
+            lint.append("YouTube title %r is %d chars (need < 70); %s" % (_yt, len(_yt),
+                        ("sentence cut that fits: %r (or write one in the score)" % _fit) if _fit else "write a shorter one in the score"))
     for m in lint: print("  LINT:", m)
     if stop and not os.environ.get("LINT_OK"):
         print("STOP:", "; ".join(stop), "(LINT_OK=1 to force)"); sys.exit(3)

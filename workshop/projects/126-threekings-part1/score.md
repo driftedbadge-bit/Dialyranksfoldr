@@ -34,3 +34,9 @@ Voice DRY (r0): 8 lines / 65 words, est 35.6 s (est runs ~2 s long vs real); NAM
 7. VOTE "Open it... or run to Abuela?" = hook framing (loop), red.
 
 TODO next runs: (done 10:29: amb shoehall, grasscrunch + giftdrop sfx, hook cam r3) trim ~8 words, STORIES.append, render, caption, first comment, YT title.
+
+## 2027-01-02 11:29 run
+Trimmed to 58 words (est 33.3 s): shots 1/3/5/6 shortened ("Three Kings night, Abuela sets out my shoes." / "Tonight she's out warming the car." / "A grey hand... slid a gift into my shoe." / "The wet tracks... four camels. Not three."). STORIES.append enabled. DRY voice ok (Three, Kings, Abuela checked).
+Caption: captions/126-threekings-part1.txt (detect 90.1 PASS, caption.py READY)
+First comment (detect 82.7 PASS): "It's 10:52 and Abuela's still out there scraping the windshield and humming like nothing's wrong. The gift in my shoe just moved. The fourth set of tracks stops right behind me, and the boards behind me are dripping. Open it or run to Abuela? Drop one word. Part 2 goes with whatever wins."
+YT title: "Don't open the gift. Abuela's in the car, but someone filled your shoe" is 70+ -> use "Don't open the gift. Abuela's outside. Who filled my shoe? #shorts"
