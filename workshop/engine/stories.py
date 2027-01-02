@@ -4243,7 +4243,7 @@ THREEKINGS = dict(
     outro="Comment open it, or run to Abuela. Follow for Part 2.",
     shots=[
         dict(scene="shoehall", hook="Don't open the gift. Abuela's in the car, but someone filled your shoe.", card="ABUELA'S IN THE CAR",
-             card_y=300, cam=[1.30, 1.36, 0.50, 0.50], p=dict(_TKP)),
+             card_y=740, cam=[1.30, 1.36, 0.50, 0.50], p=dict(_TKP)),
         dict(scene="shoehall", text="Every Three Kings night, Abuela and I leave my shoes out.", cam=[1.1, 1.25, 0.5, 0.6],
              p=dict(abuela=1.0, view="hall")),
         dict(scene="shoehall", text="And grass for the camels.", cam=[1.0, 1.1, 0.5, 0.6], p=dict(view="box")),

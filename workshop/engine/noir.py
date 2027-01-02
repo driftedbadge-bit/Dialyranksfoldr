@@ -22907,3 +22907,246 @@ def sc_busstop(P, t):
     return o
 
 SCENES["busstop"] = sc_busstop
+
+# ------------------------------------------------------------------ shoehall (2027-01-02 08:29 run, Reel 126 "Three Kings")
+# Three Kings' Eve: Abuela and I leave my shoes by the front door with a shoebox of grass for the camels. She steps out to warm the
+# car (seen through the door glass: headlights on, her red scarf, scraping the windshield). The grass crunches; a long grey arm out
+# of the dark side doorway lowers a gold-wrapped gift into my shoe. Twist: the wet tracks across the hall are FOUR camels, not three.
+# LIGHT: ONE warm key = the low hall lamp on the side table (amber pool on the shoes); cold blue-white headlight spill through the
+# door glass = proof-of-elsewhere. TEXTURE: grain, floor boards, doormat bristle, cardboard + dry grass, wet melt, frost on the glass.
+# DEPTH: driveway + car + Abuela (BG through glass) / hall + shoes + box (subject) / banister post (near frame, left).
+# MOTION: Abuela scrapes (eased strokes), exhaust puffs; tufts twitch (chew); the arm slides in with anticipation/overshoot/settle;
+# the gift lowers into the shoe. EFFECTS: dust in the lamp cone, exhaust fog, drips on the tracks, frost breathing on the glass.
+# Params: abuela (0..1), car (0..1 headlights), arm (0..1), gift (0..1 gift lowered into my shoe), chew (1 = tufts twitch),
+# view wide|hall|box|door|tracks.
+TK_DOOR = (318, 250, 582, 990)          # front door
+TK_GLASS = (346, 300, 554, 690)         # its glass panel
+TK_SHOE = ((330, 1330), (590, 1345))    # my two sneakers (centres); the gift goes in the RIGHT one
+TK_BOX = (660, 1170, 850, 1282)         # shoebox of grass
+TK_LAMP = (120, 770)
+_TKC = {}
+
+def _tk_static():
+    if "s" in _TKC: return _TKC
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(126)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.40 - (((xx - 450) / 680) ** 2 + ((yy - 900) / 900) ** 2), 0.26, 1)[..., None]
+    img = canvas((22, 16, 14), (40, 28, 22))
+    r = np.random.default_rng(7)
+    def room(d):
+        for x in range(0, CW, 46): d.rectangle((x, 0, x + 22, 990), fill=(30, 22, 19, 255))          # faint wallpaper stripes
+        d.rectangle((0, 940, CW, 990), fill=(52, 36, 28, 255))                                          # baseboard
+        d.rectangle((TK_DOOR[0] - 22, TK_DOOR[1] - 24, TK_DOOR[2] + 22, TK_DOOR[3]), fill=(150, 130, 110, 255))   # door casing
+        d.rectangle(TK_DOOR, fill=(70, 40, 26, 255))                                                     # door
+        d.rectangle((TK_DOOR[0] + 30, 740, TK_DOOR[2] - 30, 950), outline=(52, 28, 18, 255), width=6)   # lower panel
+        d.ellipse((TK_DOOR[2] - 46, 720, TK_DOOR[2] - 30, 736), fill=(200, 170, 96, 255))               # knob
+        d.rectangle((700, 240, CW + 10, 1010), fill=(6, 5, 6, 255))                                      # the dark side doorway
+        d.rectangle((690, 230, 706, 1010), fill=(120, 100, 84, 255))                                     # its jamb
+        d.rectangle((30, 860, 210, 884), fill=(60, 38, 26, 255)); d.rectangle((44, 884, 58, 1040), fill=(48, 30, 22, 255)); d.rectangle((182, 884, 196, 1040), fill=(48, 30, 22, 255))   # side table
+        d.rectangle((TK_LAMP[0] - 8, TK_LAMP[1] + 20, TK_LAMP[0] + 8, 860), fill=(120, 100, 70, 255))    # lamp stem
+        d.polygon([(TK_LAMP[0] - 56, TK_LAMP[1] + 30), (TK_LAMP[0] - 34, TK_LAMP[1] - 40), (TK_LAMP[0] + 34, TK_LAMP[1] - 40), (TK_LAMP[0] + 56, TK_LAMP[1] + 30)], fill=(200, 150, 90, 255))   # shade
+        d.rectangle((60, 836, 100, 860), fill=(160, 40, 40, 255))                                        # a red candle on the table
+        d.polygon([(-10, 990), (CW + 10, 990), (CW + 10, CH + 10), (-10, CH + 10)], fill=(74, 48, 32, 255))   # floor
+        for j in range(-9, 12):                                                                          # boards in perspective
+            x0 = 450 + j * 40; x1 = 450 + j * 150
+            d.line((x0, 990, x1, CH), fill=(58, 36, 24, 255), width=3)
+        for y in (1060, 1160, 1290, 1450): d.line((-10, y, CW + 10, y), fill=(64, 42, 28, 255), width=2)
+        d.polygon([(300, 996), (600, 996), (640, 1100), (260, 1100)], fill=(84, 66, 50, 255))           # doormat
+        for k in range(40): x = 270 + k * 9; d.line((x, 1000, x + (x - 450) * 0.08, 1096), fill=(70, 54, 40, 255), width=2)
+        d.rectangle((0, 0, 60, CH), fill=(40, 26, 18, 255)); d.rectangle((46, 0, 60, CH), fill=(60, 40, 28, 255))   # banister post, near frame
+    shapes(img, room, blur=1.0)
+    add_layer(img, lambda d: d.polygon([(TK_LAMP[0] - 56, TK_LAMP[1] + 30), (TK_LAMP[0] + 56, TK_LAMP[1] + 30), (700, CH), (-300, CH)], fill=(255, 180, 100)), 0.09, blur=50)   # lamp cone
+    add_layer(img, lambda d: d.ellipse((150, 1130, 760, 1460), fill=(255, 180, 110)), 0.16, blur=70)   # warm pool on my shoes
+    _TKC.update(s=img, tex=tex[..., None], v=vig)
+    return _TKC
+
+def _tk_glass(o, P, tl):
+    """Outside, through the door glass: navy night, snowy drive, Abuela's car with the headlights on, Abuela in a red scarf scraping
+    the windshield (eased strokes), exhaust puffing. Frost breathes at the glass corners."""
+    x0, y0, x1, y1 = TK_GLASS
+    car = P.get("car", 1.0); ab = P.get("abuela", 1.0)
+    def out(d):
+        d.rectangle(TK_GLASS, fill=(18, 26, 48, 255))
+        d.rectangle((x0, 560, x1, y1), fill=(120, 130, 156, 255))                                      # snowy drive
+        d.polygon([(x0, 560), (x0 + 60, 520), (x1 - 40, 530), (x1, 560)], fill=(30, 36, 58, 255))      # far hedge
+        d.rounded_rectangle((372, 552, 534, 620), radius=14, fill=(60, 64, 80, 255))                   # car body (front on)
+        d.polygon([(390, 552), (408, 516), (498, 516), (516, 552)], fill=(36, 44, 62, 255))            # windshield
+        d.rectangle((372, 604, 534, 612), fill=(40, 40, 50, 255))
+        d.rectangle((x0, y1 - 20, x1, y1), fill=(150, 160, 186, 255))                                   # snow on the step
+    shapes(o, out, blur=0.8)
+    if car > 0.01:
+        for hx in (392, 514):
+            glow(o, hx, 590, 8, (240, 246, 255), 2.2 * car); glow(o, hx, 592, 40, (190, 210, 255), 0.5 * car)
+        add_layer(o, lambda d: d.polygon([(x0, 620), (x1, 620), (x1 + 20, y1), (x0 - 20, y1)], fill=(190, 210, 255)), 0.20 * car, blur=14)
+    if ab > 0.01:                                                                                       # Abuela, left of the car, scraping
+        ax, ay = 398, 548
+        s = 0.5 - 0.5 * math.cos(tl * 2 * math.pi / 1.3)                                                # eased back-and-forth stroke
+        def abuela(d):
+            d.polygon([(ax - 22, ay + 64), (ax - 18, ay + 6), (ax + 18, ay + 6), (ax + 24, ay + 64)], fill=(36, 30, 40, 255))   # dark coat
+            d.ellipse((ax - 13, ay - 24, ax + 13, ay + 4), fill=(196, 150, 120, 255))                   # face
+            d.ellipse((ax - 15, ay - 30, ax + 15, ay - 12), fill=(210, 210, 214, 255))                  # white hair
+            d.rectangle((ax - 16, ay + 2, ax + 16, ay + 12), fill=(196, 40, 44, 255))                   # red scarf
+            d.polygon([(ax + 10, ay + 10), (ax + 16, ay + 12), (ax + 6, ay + 40), (ax, ay + 38)], fill=(196, 40, 44, 255))   # scarf tail
+            hx, hy = ax + 30 + 40 * s, ay - 6 - 10 * s
+            d.line((ax + 12, ay + 14, hx, hy), fill=(36, 30, 40, 255), width=9)                          # arm to the windshield
+            d.line((hx, hy, hx + 10, hy - 14), fill=(220, 200, 80, 255), width=5)                       # yellow scraper
+        shapes(o, abuela, alpha=min(1.0, ab), blur=0.6)
+        add_layer(o, lambda d: d.arc((ax - 15, ay - 30, ax + 15, ay + 4), 300, 60, fill=(200, 220, 255), width=2), 0.5 * ab * car, blur=1.0)
+    for j in range(3):                                                                                  # exhaust behind the car
+        u = ((tl * 0.35 + j / 3) % 1.0)
+        glow(o, 536 + 14 * u, 600 - 60 * u, 10 + 20 * u, (200, 210, 230), 0.10 * math.sin(math.pi * u) * car)
+    fr = 0.10 + 0.03 * math.sin(tl * 0.9)                                                               # frost breathing at the corners
+    for (cx_, cy_) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)): glow(o, cx_, cy_, 60, (210, 220, 240), fr)
+    shapes(o, lambda d: [d.rectangle(TK_GLASS, outline=(52, 28, 18, 255), width=10), d.line((450, y0, 450, y1), fill=(52, 28, 18, 255), width=6)], blur=0.6)
+
+def _tk_box(o, P, tl):
+    """The shoebox of dry grass; with chew the tufts twitch (anticipation) and a few blades vanish as if eaten."""
+    x0, y0, x1, y1 = TK_BOX
+    chew = P.get("chew", 0) > 0.5
+    shapes(o, lambda d: [d.polygon([(x0, y0), (x1, y0), (x1 + 8, y1), (x0 - 8, y1)], fill=(170, 130, 86, 255)),
+                         d.rectangle((x0 - 8, y1 - 16, x1 + 8, y1), fill=(140, 104, 66, 255)),
+                         d.text((x0 + 56, y0 + 50), "ZAPATOS", fill=(110, 80, 50, 255))], blur=0.8)
+    r = np.random.default_rng(9)
+    gone = int(max(0, (tl - 0.5) * 10)) if chew else 0
+    def grass(d):
+        for k in range(46):
+            if chew and k % 5 == 0 and k // 5 < gone: continue                                          # eaten blades
+            bx = x0 + 10 + r.uniform(0, x1 - x0 - 20); h = r.uniform(30, 70)
+            tw = (10 * math.sin(tl * 17 + k) * max(0, math.sin(tl * 3.1)) ** 4) if chew else 2 * math.sin(tl * 0.7 + k)
+            d.line((bx, y0 + 6, bx + tw + r.uniform(-14, 14), y0 - h), fill=(150 + int(r.uniform(0, 40)), 150, 80, 255), width=3)
+    shapes(o, grass, blur=0.7)
+
+def _tk_shoes(o, P, tl):
+    """r2: my two sneakers in side view (they read as plates from the top): red sole, white upper rising to a padded heel collar,
+    dark opening at the heel, laces, red stripe, toe cap; left shoe faces left, right shoe faces right (set down as a pair)."""
+    def shoe(d, sx, sy, f):
+        X = lambda dx: sx + f * dx
+        d.polygon([(X(-110), sy + 10), (X(104), sy + 10), (X(112), sy + 34), (X(-104), sy + 40)], fill=(186, 52, 52, 255))   # red sole
+        d.polygon([(X(-104), sy + 12), (X(-100), sy - 24), (X(-40), sy - 50), (X(30), sy - 70), (X(84), sy - 80), (X(104), sy - 56),
+                   (X(104), sy + 12)], fill=(232, 228, 222, 255))                                       # white upper (toe at -X)
+        d.polygon([(X(-104), sy + 12), (X(-100), sy - 24), (X(-60), sy - 40), (X(-56), sy + 12)], fill=(212, 206, 198, 255))   # toe cap shade
+        d.ellipse((X(44) - 30, sy - 92, X(44) + 30, sy - 62), fill=(34, 26, 22, 255))                  # heel opening
+        d.arc((X(44) - 34, sy - 96, X(44) + 34, sy - 58), 0, 360, fill=(200, 194, 186, 255), width=5)  # padded collar
+        for j in range(4): d.line((X(-30 + j * 16), sy - 46 - j * 5, X(-22 + j * 16), sy - 26 - j * 5), fill=(120, 110, 100, 255), width=5)   # laces
+        d.line((X(-20), sy - 6, X(70), sy - 40), fill=(190, 60, 60, 255), width=8)                     # red stripe
+    shapes(o, lambda d: [shoe(d, TK_SHOE[0][0], TK_SHOE[0][1], 1), shoe(d, TK_SHOE[1][0], TK_SHOE[1][1], -1)], blur=0.8)
+    add_layer(o, lambda d: [d.ellipse((x - 120, y + 20, x + 120, y + 60), fill=(0, 0, 0)) for x, y in TK_SHOE], -0.15, blur=12)   # contact shadow
+
+def _tk_arm(o, P, tl):
+    """r2: the long grey arm comes low across the floor out of the dark side doorway (it read as a hose from the wall), a big grey
+    hand holds the gold gift (gold paper, red ribbon) over my RIGHT shoe and lowers it into the heel opening (gift 0->1)."""
+    g = P.get("arm", 0.0)
+    if g <= 0.005: return
+    e = eio_(min(1.0, g))
+    if g < 1: e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.06 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    gk = eio_(min(1.0, P.get("gift", 0.0)))
+    ox, oy = TK_SHOE[1][0] - 44, TK_SHOE[1][1] - 77                                                     # right shoe's heel opening
+    sx_, sy_ = 940, 1090
+    bx = sx_ + (ox - sx_) * e; by = sy_ + (oy - 120 - sy_) * e + 96 * gk                                # gift centre
+    hx, hy = bx + 70, by - 40                                                                           # palm, up-right of the gift
+    pc, pc2 = (178, 180, 186, 255), (120, 122, 130, 255)
+    def arm(d):
+        _taper_limb(d, [(sx_ + 40, sy_ + 40), ((sx_ + hx) / 2 + 40, max(sy_, hy) - 20), (hx + 30, hy)], 56, 34, pc, pc2, side=-1, n=44, bump=6)
+        for k in range(3):                                                                              # gold paper scraps stuck to the wrist
+            wx = hx + 80 + k * 60; wy = hy + 6 + k * 14
+            d.polygon([(wx - 12, wy - 8), (wx + 14, wy - 12), (wx + 10, wy + 10), (wx - 10, wy + 12)], fill=(210, 170, 64, 255))
+        d.ellipse((hx - 46, hy - 40, hx + 46, hy + 36), fill=pc)                                        # big palm
+        d.rectangle((bx - 52, by - 40, bx + 52, by + 44), fill=(226, 184, 66, 255))                     # the gift
+        d.rectangle((bx - 52, by + 30, bx + 52, by + 44), fill=(190, 150, 50, 255))
+        d.rectangle((bx - 9, by - 40, bx + 9, by + 44), fill=(200, 40, 44, 255)); d.rectangle((bx - 52, by - 6, bx + 52, by + 8), fill=(200, 40, 44, 255))
+        d.ellipse((bx - 30, by - 62, bx, by - 36), outline=(200, 40, 44, 255), width=7); d.ellipse((bx, by - 62, bx + 30, by - 36), outline=(200, 40, 44, 255), width=7)
+        for j in range(4):                                                                              # four long fingers over the gift's top + side
+            p1 = (hx - 30, hy - 26 + j * 16); p2 = (bx + 10 - j * 6, by - 46 + j * 10); p3 = (bx - 36 + j * 4, by - 30 + j * 22)
+            _cn_finger(d, [p1, p2, p3], 20, 13, pc if j % 2 == 0 else (166, 168, 174, 255))
+            d.ellipse((p3[0] - 7, p3[1] - 5, p3[0] + 6, p3[1] + 6), fill=(214, 214, 218, 255))
+        _cn_finger(d, [(hx - 10, hy + 28), (bx + 50, by + 40), (bx + 20, by + 50)], 20, 14, pc2)       # thumb under it
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=0.9)
+    add_layer(o, lambda d: d.arc((hx - 46, hy - 40, hx + 46, hy + 36), 160, 280, fill=(255, 200, 130), width=4), 0.5 * min(1.0, g * 3), blur=1.4)
+    glow(o, bx, by, 50, (255, 210, 120), 0.22 * min(1.0, g * 3))                                         # gold paper catching the lamp
+
+def _tk_tracks_wide(o, P, tl):
+    """Wet prints on the boards in the wide (subtle): three rows from the mat to the box, a fourth from the dark doorway."""
+    def prints(d):
+        for row, (ax, ay, bx, by) in enumerate(((330, 1100, 600, 1250), (420, 1100, 640, 1220), (520, 1100, 680, 1190), (760, 1030, 700, 1180))):
+            for k in range(5):
+                u = k / 4; x = ax + (bx - ax) * u; y = ay + (by - ay) * u; s = 0.7 + 0.5 * (y - 1000) / 600
+                for dx in (-5, 5): d.ellipse((x + dx * s - 5 * s, y - 7 * s, x + dx * s + 5 * s, y + 7 * s), fill=(54, 34, 24, 255))
+    shapes(o, prints, alpha=0.8, blur=1.0)
+
+def _tk_tracks(P, tl):
+    """The 'four camels' shot = its own composition: a low view across the hall boards toward the front door; three rows of wet
+    cloven prints come in from under the door, a FOURTH, bigger row comes out of the dark side doorway, and all four lead to my
+    shoes at the bottom of frame. Each print glints in the lamp light; drips fall into the nearest ones."""
+    if "tracks" not in _TKC:
+        img = canvas((20, 14, 12), (70, 46, 30))
+        def floor(d):
+            d.rectangle((-10, -10, CW + 10, 520), fill=(28, 20, 16, 255))                               # wall band
+            d.rectangle((300, 40, 600, 540), fill=(70, 40, 26, 255))                                    # the door, far
+            d.rectangle((330, 80, 570, 300), fill=(36, 46, 72, 255))                                    # its glass (cold)
+            d.rectangle((650, 0, CW + 10, 560), fill=(6, 5, 6, 255))                                    # dark side doorway
+            d.polygon([(-10, 540), (CW + 10, 540), (CW + 10, CH + 10), (-10, CH + 10)], fill=(80, 52, 34, 255))
+            for j in range(-10, 13): d.line((450 + j * 30, 540, 450 + j * 170, CH), fill=(60, 38, 26, 255), width=3)
+            d.polygon([(290, 548), (610, 548), (660, 650), (240, 650)], fill=(84, 66, 50, 255))          # mat
+            for (sx, sy) in ((330, 1500), (560, 1510)):                                                # my shoe toes at frame bottom
+                d.ellipse((sx - 130, sy - 60, sx + 130, sy + 110), fill=(228, 224, 218, 255))
+                d.ellipse((sx - 130, sy + 40, sx + 130, sy + 130), fill=(190, 60, 60, 255))
+        shapes(img, floor, blur=1.0)
+        add_layer(img, lambda d: d.polygon([(330, 300), (570, 300), (700, 900), (200, 900)], fill=(170, 200, 255)), 0.08, blur=40)   # headlight spill
+        add_layer(img, lambda d: d.ellipse((-100, 1100, 1000, CH + 200), fill=(255, 180, 110)), 0.16, blur=80)   # lamp pool near me
+        rng = np.random.default_rng(127)
+        _TKC["tracks"] = img
+        _TKC["trtex"] = (cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03)[..., None]
+    o = _TKC["tracks"].copy()
+    rows = [((360, 600), (300, 1380), 1.0), ((450, 600), (430, 1380), 1.0), ((540, 600), (560, 1380), 1.0), ((720, 560), (660, 1390), 1.35)]
+    for ri, ((ax, ay), (bx, by), big) in enumerate(rows):
+        n = 7
+        for k in range(n):
+            u = k / (n - 1); u2 = u ** 1.6
+            x = ax + (bx - ax) * u2 + (8 if k % 2 else -8) * (0.5 + u2); y = ay + (by - ay) * u2
+            s = (0.5 + 2.2 * u2) * big
+            dark = (40, 26, 18, 255) if ri < 3 else (30, 20, 16, 255)
+            shapes(o, lambda d, x=x, y=y, s=s, dark=dark: [d.ellipse((x - 12 * s, y - 9 * s, x - 1 * s, y + 9 * s), fill=dark),
+                                                          d.ellipse((x + 1 * s, y - 9 * s, x + 12 * s, y + 9 * s), fill=dark)], alpha=0.9, blur=1.0)
+            gl = 0.5 + 0.5 * math.sin(tl * 2.2 + k * 1.3 + ri)                                          # wet glint
+            glow(o, x - 4 * s, y - 4 * s, 2 + 1.5 * s, (255, 220, 170), 0.5 * gl)
+    if tl > 0.6:                                                                                        # the 4th row: a slow glint runs up it
+        u = ((tl - 0.6) * 0.6) % 1.0; (ax, ay), (bx, by), _ = rows[3]; u2 = (1 - u) ** 1.6
+        glow(o, ax + (bx - ax) * u2, ay + (by - ay) * u2, 18, (255, 210, 150), 0.35)
+    for j in range(3):                                                                                  # drips into the nearest prints
+        ph = ((tl * 0.8 + j / 3) % 1.0)
+        glow(o, 300 + j * 130, 1200 + 180 * ph, 3, (200, 220, 255), 0.6 * (1 - ph))
+    r = np.random.default_rng(74)
+    for k in range(40):                                                                                 # dust in the lamp light
+        u = ((tl * 0.03 + r.uniform(0, 1)) % 1.0); x = r.uniform(0, CW) + 20 * math.sin(tl * 0.4 + k)
+        glow(o, x, 1500 - 900 * u, 1.3, (255, 220, 170), 0.35 * math.sin(math.pi * u))
+    o += _TKC["trtex"]; o *= np.clip(1.40 - (((np.mgrid[0:CH, 0:CW][1] - 450) / 700.0) ** 2 + ((np.mgrid[0:CH, 0:CW][0] - 1000) / 900.0) ** 2), 0.3, 1)[..., None].astype(np.float32)
+    return o
+
+def sc_shoehall(P, t):
+    C = _tk_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    if view == "tracks": return _tk_tracks(P, tl)
+    o = C["s"].copy()
+    _tk_glass(o, P, tl)
+    if P.get("car", 1.0) > 0.01:                                                                        # headlight spill on the mat + floor
+        add_layer(o, lambda d: d.polygon([(TK_GLASS[0], TK_GLASS[3]), (TK_GLASS[2], TK_GLASS[3]), (700, 1200), (200, 1200)], fill=(170, 200, 255)), 0.06 * P.get("car", 1.0), blur=40)
+    glow(o, TK_LAMP[0], TK_LAMP[1] + 10, 20, (255, 220, 160), 1.6); glow(o, TK_LAMP[0], TK_LAMP[1], 120, (255, 180, 100), 0.30)   # lamp
+    _tk_tracks_wide(o, P, tl)
+    _tk_shoes(o, P, tl)
+    _tk_box(o, P, tl)
+    _tk_arm(o, P, tl)
+    r = np.random.default_rng(75)
+    for k in range(50):                                                                                 # dust drifting in the lamp cone
+        u = ((tl * 0.03 + r.uniform(0, 1)) % 1.0); x = r.uniform(40, 600) + 20 * math.sin(tl * 0.4 + k)
+        glow(o, x, 820 + 700 * u, 1.3, (255, 220, 170), 0.4 * math.sin(math.pi * u))
+    o += C["tex"]; o *= C["v"]
+    if view in ("box", "door"):
+        cx, cy, z = {"box": (700, 1220, 2.3), "door": (450, 520, 2.2)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["shoehall"] = sc_shoehall
