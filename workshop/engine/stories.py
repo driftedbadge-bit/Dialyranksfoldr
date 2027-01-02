@@ -4174,3 +4174,32 @@ FIRSTFOOT2 = dict(
              p=dict(dad=1, gknock=1, coalhand=0, coal=1, coalk=1.5, eyes=1, fw=1.0), hold=0.4),
     ])
 STORIES.append(FIRSTFOOT2)   # added 2027-01-01 23:29 (Part 2 due by the 2x rule; gknock + coalhand + glassknock3); r3 00:29 peak shot reframed + visible cellar knock
+
+# ------------------------------------------------------------------ Reel 125 Porch Light, Part 1 (2027-01-02 04:29 run): fresh Part 1 for ~08:29 UTC.
+# Top-3 shape (Chair Count / First Foot / Thumbs Up): trusted person AWAY but VISIBLE (Mom at the lit kitchen window, frame 1), her own
+# ritual, the copy SEEN beside the ritual object. Every school morning I wait for the bus at the end of our driveway in the dark; when
+# Mom sees the bus lights over the hill she flicks the porch light twice. Today it flicks twice, the road is dark, Mom's holding her
+# coffee with BOTH hands: a long WHITE hand from the dark end of the porch is cupping the lantern. Twist: the streetlight over ME
+# flickers twice, the same white fingers curled over its head. New location (pre-dawn curb + house front + porch), new look (navy
+# pre-dawn sky, sodium streetlight), new monster look (birch-white arm + pale tilted face), new twist (it moves to my light).
+# Scene `busstop`, sfx `lampflick2`, amb `busstop`. Hook 84.2 dont-away. Vote RUN HOME / WAIT FOR THE BUS.
+_PLP = dict(mom=1.0, arm=1.0, cup=1, face=0.6, porch=1.0)
+PORCHLIGHT = dict(
+    slug="125-porchlight", part=1, style="noir", title="Porch Light", series="PORCH LIGHT, PART 1", amb="busstop", amb_map=True, end=3.0,
+    choice=(("RUN HOME", "runhome"), ("WAIT FOR THE BUS", "wait")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment run home, or wait for the bus. Follow for Part 2.",
+    shots=[
+        dict(scene="busstop", hook="Don't run home. Mom's at the window, but someone flicked your porch light.", card="MOM'S AT THE WINDOW",
+             card_y=300, cam=[1.30, 1.36, 0.50, 0.50], sfx=["lampflick2"], p=dict(_PLP)),
+        dict(scene="busstop", text="Every morning, Mom flicks the porch light twice for my bus.", cam=[1.15, 1.3, 0.45, 0.52],
+             sfx=["switch2"], p=dict(mom=1.0, porch=1.0, blink=1)),
+        dict(scene="busstop", text="Today it flicked twice. No bus.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["lampflick2"], p=dict(view="road", porch=1.0, blink=1)),
+        dict(scene="busstop", text="But Mom's hands... were both on her mug.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="window", mom=1.0)),
+        dict(scene="busstop", text="Then... a white hand reached out of the dark.", cam=[1.25, 1.45, 0.64, 0.48], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(mom=1.0, porch=1.0, arm=[0.0, 1.0], face=[0.0, 0.8])),
+        dict(scene="busstop", text="And the streetlight above me... flickered.", cam=[1.0, 1.12, 0.5, 0.5], fx=["shake"], sfx=["lampflick2"],
+             p=dict(view="street", above=[0.0, 1.0], sflick=1, porch=1.0)),
+        dict(scene="busstop", text="Run home... or wait for the bus?", cam=[1.30, 1.34, 0.50, 0.50], fx=["red"],
+             p=dict(_PLP, above=1.0), hold=0.4),
+    ])
+STORIES.append(PORCHLIGHT)   # added 2027-01-02 04:29 (busstop scene + lampflick2 sfx + busstop amb + story); stills r1

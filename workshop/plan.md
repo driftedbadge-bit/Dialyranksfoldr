@@ -396,3 +396,6 @@ DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 
 
 ### 2027-01-02 02:45 UTC re-plan
 1. 02:29: First Foot P2 (#79) POSTED. 2. 05:29: Bounce Pass P1 (#124, r5 re-render this run: the throw now starts in frame). 3. 08:29+: fresh P1s (top-3 shape, new locations) or First Foot P3 if FRONT DOOR / CELLAR DOOR votes arrive or P2 hits 2x. 4. SEASONAL (build by Jan 4, post Jan 5 ~23:29-02:29 UTC = US evening of Three Kings' Eve): "Three Kings" P1 = every Jan 5 night since I was five, Abuela and I leave my shoes by the front door with a shoebox of grass for the camels, and she always whispers "ya vienen" before lights out; she steps out to the car; something crunches the grass in the box and a long grey hand slides a gift into my shoe, "ya vienen" in her voice. New location (front hall + shoes + shoebox), new twist needed (e.g. there are four pairs of wet hoofprints, one more than the camels). Vote: OPEN IT / WAKE ABUELA. Use pron for "ya vienen" (DRY check).
+
+### 2027-01-02 04:45 UTC re-plan
+1. 05:29: Bounce Pass P1 (#124, r5). 2. 08:29: Porch Light P1 (#125, rendered r2: busstop scene, hook 84.2 dont-away, vote RUN HOME / WAIT FOR THE BUS). 3. 11:29+: fresh P1s or First Foot P3 if votes / 2x. 4. Three Kings P1 (Jan 5 night) build by Jan 4. Backlog is full (2): in-between runs polish, no new render until Bounce Pass posts.

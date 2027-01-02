@@ -22516,3 +22516,273 @@ def sc_hoops(P, t):
     return o
 
 SCENES["hoops"] = sc_hoops
+
+# ------------------------------------------------------------------ busstop (2027-01-02 04:29 run, Reel 125 "Porch Light")
+# Every school morning I wait for the bus at the end of our driveway in the dark; when Mom sees the bus lights come over the hill she
+# flicks the porch light twice from the kitchen. Today it flicks twice, the road is dark, and Mom is at the kitchen window holding her
+# coffee with BOTH hands: a long WHITE hand from the dark end of the porch is cupping the lamp. Twist: the streetlight over me flickers
+# twice too, and the same white fingers are curled over its head.
+# LIGHT: ONE key = the sodium streetlight over my stop (warm-orange cone onto the curb + my mittens); the porch lantern is the story
+# light (warm pool on the steps, it BLINKS when the hand cups it); Mom's kitchen window = proof-of-elsewhere accent; a pre-dawn navy
+# sky with a thin teal band at the horizon (a new look: not night-black). TEXTURE: grain, clapboard siding, shingles, snow crust,
+# boot prints down the driveway, the plowed ridge, asphalt grit. DEPTH: sky + hill + bare trees / house + porch / yard + driveway /
+# curb + plow ridge / my mittens + backpack straps in the foreground; the streetlight pole as a near frame on the left.
+# MOTION: Mom sips (anticipation lift, settle), steam curls; the white arm slides out of the porch dark (anticipation, overshoot,
+# settle) and its palm cups the lamp twice ON PL_F; my breath puffs; the straps tremble when it's close. EFFECTS: snow falling
+# through the streetlight cone, breath vapour, mug steam, snow sparkle, the bulb flare + the pool dimming on each cup.
+# Params: mom (0..1 Mom at the kitchen window), porch (0..1 lantern on), arm (0..1 white arm reach), cup (1 = cups the lamp twice
+# at PL_F), above (0..1 white fingers over the streetlight head), sflick (1 = the streetlight blinks twice at PL_F), face (0..1 a
+# pale face tilted in the porch dark), view wide|window|porch|road|street.
+PL_F = (0.30, 0.62)
+PL_LAMP = (606, 752)                    # porch lantern
+PL_WIN = (112, 640, 336, 850)           # kitchen window
+PL_SL = (226, 168)                      # streetlight head
+PL_GROUND = 1010
+_PLC = {}
+
+def _pl_static():
+    if "s" in _PLC: return _PLC
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(125)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.42 - (((xx - 450) / 700) ** 2 + ((yy - 860) / 920) ** 2), 0.28, 1)[..., None]
+    img = canvas((6, 10, 30), (26, 40, 64))
+    add_layer(img, lambda d: d.rectangle((0, 520, CW, 640), fill=(60, 120, 130)), 0.16, blur=40)       # pre-dawn teal band at the horizon
+    r = np.random.default_rng(5)
+    def far(d):
+        d.polygon([(-10, 640), (160, 596), (360, 612), (560, 570), (760, 586), (CW + 10, 560), (CW + 10, 700), (-10, 700)], fill=(30, 38, 58, 255))   # hill
+        d.polygon([(812, 720), (880, 566), (904, 566), (904, 720)], fill=(48, 54, 72, 255))               # the street climbing over the hill (right of the house)
+        d.line((846, 700, 894, 580), fill=(90, 96, 110, 255), width=2)                                   # its centre line, faint
+        for _ in range(26):                                                                              # bare trees on the ridge
+            x = r.uniform(0, CW); base = 640 - 60 * (x > 540) + r.uniform(-20, 10); h = r.uniform(70, 170)
+            d.line((x, base, x + r.uniform(-6, 6), base - h), fill=(14, 18, 30, 255), width=3)
+            for k in range(5):
+                y = base - h * (0.4 + 0.12 * k); s = r.choice([-1, 1]); d.line((x, y, x + s * r.uniform(14, 40), y - r.uniform(10, 34)), fill=(14, 18, 30, 255), width=2)
+    shapes(img, far, blur=1.2)
+    def house(d):
+        d.rectangle((40, 560, 800, PL_GROUND), fill=(44, 44, 54, 255))                                  # house front
+        for y in range(570, PL_GROUND, 20): d.line((40, y, 800, y), fill=(36, 36, 45, 255), width=2)     # clapboard siding
+        d.polygon([(10, 566), (420, 330), (830, 566)], fill=(20, 20, 28, 255))                           # roof
+        for j in range(8): d.line((10 + j * 52, 566 - j * 30, 830 - j * 52, 566 - j * 30), fill=(26, 26, 34, 255), width=2)   # shingle rows
+        d.polygon([(10, 566), (420, 330), (830, 566), (830, 580), (420, 346), (10, 580)], fill=(150, 160, 186, 255))   # snow on the eave
+        d.rectangle((360, 380, 400, 440), fill=(30, 30, 38, 255)); d.rectangle((354, 372, 406, 384), fill=(150, 160, 186, 255))   # chimney
+        d.rectangle((PL_WIN[0] - 12, PL_WIN[1] - 12, PL_WIN[2] + 12, PL_WIN[3] + 16), fill=(206, 202, 194, 255))   # window trim
+        d.rectangle(PL_WIN, fill=(156, 118, 74, 255))                                                    # lit kitchen
+        d.rectangle((PL_WIN[0], PL_WIN[1], PL_WIN[2], PL_WIN[1] + 16), fill=(120, 86, 52, 255))
+        d.rectangle((PL_WIN[0] + 160, PL_WIN[1] + 36, PL_WIN[0] + 214, PL_WIN[1] + 104), fill=(196, 170, 120, 255))   # cabinet + clock
+        d.ellipse((PL_WIN[0] + 24, PL_WIN[1] + 30, PL_WIN[0] + 64, PL_WIN[1] + 70), fill=(220, 210, 180, 255))
+        d.rectangle((PL_WIN[0] - 18, PL_WIN[3] + 8, PL_WIN[2] + 18, PL_WIN[3] + 22), fill=(150, 160, 186, 255))   # snowy sill
+        d.rectangle((400, 612, 820, 640), fill=(26, 26, 34, 255))                                        # porch roof
+        d.rectangle((396, 604, 824, 614), fill=(150, 160, 186, 255))
+        for px in (410, 800): d.rectangle((px, 640, px + 16, 960), fill=(196, 194, 188, 255))            # porch posts
+        d.rectangle((440, 700, 560, 960), fill=(60, 34, 30, 255))                                        # front door (red)
+        d.rectangle((456, 716, 544, 800), outline=(44, 24, 22, 255), width=4); d.rectangle((456, 820, 544, 940), outline=(44, 24, 22, 255), width=4)
+        d.ellipse((530, 842, 542, 854), fill=(190, 160, 90, 255))                                        # knob
+        d.rectangle((640, 640, 800, 960), fill=(18, 18, 24, 255))                                        # the dark end of the porch
+        d.rectangle((390, 960, 830, 990), fill=(70, 70, 80, 255)); d.rectangle((420, 990, 580, 1014), fill=(80, 80, 90, 255))   # porch deck + step
+        d.rectangle((-10, PL_GROUND, CW + 10, CH + 10), fill=(120, 130, 156, 255))                      # snowy yard
+        d.polygon([(440, PL_GROUND), (580, PL_GROUND), (760, 1310), (250, 1310)], fill=(86, 90, 104, 255))   # shoveled driveway
+        d.rectangle((-10, 1310, CW + 10, 1400), fill=(64, 66, 76, 255))                                  # the street
+        d.polygon([(-10, 1400), (CW + 10, 1400), (CW + 10, 1440), (-10, 1450)], fill=(150, 160, 186, 255))   # plow ridge on my side
+        d.rectangle((-10, 1446, CW + 10, CH + 10), fill=(110, 118, 140, 255))                            # the curb snow I stand on
+        d.rectangle((52, 60, 78, CH + 10), fill=(34, 34, 40, 255))                                       # streetlight pole (near frame)
+        d.line((64, 110, PL_SL[0] - 20, PL_SL[1] - 20), fill=(34, 34, 40, 255), width=14)
+        d.rectangle((PL_SL[0] - 46, PL_SL[1] - 28, PL_SL[0] + 46, PL_SL[1] + 4), fill=(40, 40, 46, 255))   # lamp head
+        d.rectangle((PL_SL[0] - 40, PL_SL[1] - 34, PL_SL[0] + 40, PL_SL[1] - 26), fill=(160, 170, 196, 255))   # snow cap
+        d.rectangle((760, 1120, 782, 1310), fill=(40, 40, 46, 255)); d.rectangle((736, 1090, 808, 1128), fill=(50, 56, 70, 255))   # mailbox
+    shapes(img, house, blur=1.0)
+    def crust(d):
+        for _ in range(140):
+            x = r.uniform(0, CW); y = r.uniform(PL_GROUND + 10, 1300)
+            if 250 < x < 760 and y > PL_GROUND + (x - 440) * 0: pass
+            d.arc((x - 18, y - 5, x + 18, y + 5), 200, 340, fill=(150, 160, 184, 255), width=2)
+        for j in range(12):                                                                              # my boot prints down the driveway
+            t_ = j / 11; x = 520 + 60 * t_ + (14 if j % 2 else -14); y = PL_GROUND + 20 + 280 * t_
+            d.ellipse((x - 9 - 5 * t_, y - 5, x + 9 + 5 * t_, y + 5 + 4 * t_), fill=(70, 74, 88, 255))
+        for _ in range(60):
+            x = r.uniform(0, CW); y = r.uniform(1316, 1396); d.point((x, y), fill=(84, 86, 96, 255))    # asphalt grit
+    shapes(img, crust, blur=1.0)
+    sx, sy = PL_SL
+    add_layer(img, lambda d: d.polygon([(sx - 40, sy), (sx + 40, sy), (sx + 420, CH), (sx - 320, CH)], fill=(255, 170, 90)), 0.07, blur=40)   # sodium cone
+    add_layer(img, lambda d: d.ellipse((-160, 1330, 640, CH + 160), fill=(255, 180, 110)), 0.14, blur=60)   # pool on the curb
+    add_layer(img, lambda d: d.rectangle(PL_WIN, fill=(255, 200, 130)), 0.22, blur=10)                  # window glow
+    add_layer(img, lambda d: d.polygon([(PL_WIN[0], PL_WIN[3] + 24), (PL_WIN[2], PL_WIN[3] + 24), (PL_WIN[2] + 60, 1120), (PL_WIN[0] - 40, 1120)], fill=(255, 190, 120)), 0.05, blur=30)
+    _PLC.update(s=img, tex=tex[..., None], v=vig)
+    return _PLC
+
+def _pl_cup(tl, on):
+    """0..1: how closed the white palm is over the lantern; it closes exactly ON PL_F (light out) with an anticipation lift before."""
+    if not on: return 0.0, 0.0
+    k, lift = 0.0, 0.0
+    for t0 in PL_F:
+        u = (tl - t0 + 0.06) / 0.22
+        if 0 <= u <= 1: k = max(k, math.sin(math.pi * u) ** 0.6)
+        v = (tl - t0 + 0.18) / 0.12
+        if 0 <= v <= 1: lift = max(lift, math.sin(math.pi * v))
+    return k, lift
+
+def _pl_blink(tl, on):
+    if not on: return 0.0
+    k = 0.0
+    for t0 in PL_F:
+        u = (tl - t0 + 0.02) / 0.16
+        if 0 <= u <= 1: k = max(k, math.sin(math.pi * u) ** 0.5)
+    return k
+
+def _pl_mom(o, P, tl):
+    """Mom at the kitchen window, waist up: oatmeal sweater, hair in a clip, BOTH hands around a red mug under her chin; she sips
+    (lift + settle) and looks out at me; a slow steam curl. Human silhouette + eyes + brows so she reads as Mom at phone size."""
+    k = P.get("mom", 0.0)
+    if k <= 0.01: return
+    cx, cy = 212, 770
+    sip = max(0.0, math.sin(tl * 0.8 - 0.6)) ** 3
+    sw, sws, skin, hair = (176, 156, 128, 255), (130, 112, 92, 255), (206, 160, 128, 255), (74, 46, 32, 255)
+    def body(d):
+        d.polygon([(cx - 96, cy + 100), (cx - 88, cy + 36), (cx - 60, cy + 12), (cx - 20, cy), (cx + 20, cy), (cx + 60, cy + 12), (cx + 88, cy + 36), (cx + 96, cy + 100)], fill=sw)
+        d.polygon([(cx - 96, cy + 100), (cx - 88, cy + 36), (cx - 60, cy + 12), (cx - 36, cy + 6), (cx - 50, cy + 100)], fill=sws)
+        for j in range(-4, 5): d.line((cx + j * 20, cy + 14, cx + j * 20, cy + 100), fill=(150, 130, 104, 255), width=2)   # cable knit
+        d.rectangle((cx - 12, cy - 22, cx + 12, cy + 4), fill=skin)                                     # neck
+        d.ellipse((cx - 50, cy - 118, cx + 50, cy - 12), fill=hair)                                     # hair behind
+        d.ellipse((cx - 32, cy - 100, cx + 32, cy - 16), fill=skin)                                     # face
+        d.ellipse((cx - 36, cy - 112, cx + 36, cy - 76), fill=hair)                                     # fringe
+        d.ellipse((cx + 22, cy - 136, cx + 58, cy - 100), fill=hair); d.rectangle((cx + 30, cy - 130, cx + 52, cy - 122), fill=(200, 60, 70, 255))   # bun + clip
+        for ex in (-12, 12): d.ellipse((cx + ex - 3, cy - 64, cx + ex + 4, cy - 56), fill=(36, 26, 22, 255))   # eyes out at me
+        for ex in (-12, 12): d.line((cx + ex - 7, cy - 72, cx + ex + 7, cy - 73), fill=hair, width=3)
+        d.arc((cx - 9, cy - 42, cx + 11, cy - 28), 20, 160, fill=(150, 80, 76, 255), width=3)           # a small smile
+        my = cy + 8 - 10 * sip                                                                           # the mug rises for a sip
+        for s_ in (-1, 1):                                                                               # BOTH forearms up to the mug
+            _taper_limb(d, [(cx + s_ * 84, cy + 90), (cx + s_ * 62, my + 56), (cx + s_ * 26, my + 20)], 30, 22, sw, sws, side=s_, bump=0)
+        d.rounded_rectangle((cx - 24, my - 10, cx + 24, my + 44), radius=6, fill=(176, 44, 44, 255))    # red mug
+        d.ellipse((cx - 24, my - 16, cx + 24, my - 4), fill=(120, 28, 30, 255))
+        for s_ in (-1, 1):                                                                               # hands wrapped round it
+            d.ellipse((cx + s_ * 24 - 18, my + 6, cx + s_ * 24 + 18, my + 38), fill=skin)
+            for j in range(3): d.line((cx + s_ * 10, my + 10 + j * 9, cx + s_ * 30, my + 12 + j * 9), fill=(180, 134, 106, 255), width=2)
+    shapes(o, body, alpha=min(1.0, k), blur=0.7)
+    add_layer(o, lambda d: d.arc((cx - 50, cy - 118, cx + 50, cy - 12), 200, 340, fill=(255, 210, 150), width=3), 0.5 * k, blur=1.2)   # kitchen rim light
+    for j in range(4):                                                                                  # mug steam
+        u = ((tl * 0.5 + j / 4) % 1.0); my = cy - 2 - 10 * sip
+        glow(o, cx + 8 * math.sin(tl * 2 + j * 1.7) + 6 * u, my - 20 - 70 * u, 6 + 10 * u, (255, 236, 210), 0.10 * math.sin(math.pi * u) * k)
+
+def _pl_sash(o):
+    def sash(d):
+        d.rectangle((296, PL_WIN[1], 304, PL_WIN[3]), fill=(200, 196, 188, 255))                        # mullion (clear of her face)
+        d.rectangle((PL_WIN[0], PL_WIN[3] - 24, PL_WIN[2], PL_WIN[3]), fill=(140, 104, 66, 255))       # counter edge in front of her
+        d.rectangle((306, PL_WIN[3] - 54, 332, PL_WIN[3] - 24), fill=(90, 120, 80, 255))               # a plant
+    shapes(o, sash, blur=0.6)
+    add_layer(o, lambda d: d.line((PL_WIN[0] + 20, PL_WIN[1] + 10, PL_WIN[0] + 120, PL_WIN[3] - 10), fill=(255, 255, 255), width=6), 0.05, blur=4)
+
+def _pl_lamp(o, P, tl, light):
+    lx, ly = PL_LAMP
+    shapes(o, lambda d: [d.rectangle((lx - 16, ly - 36, lx + 16, ly + 24), fill=(24, 24, 28, 255)), d.rectangle((lx - 10, ly - 28, lx + 10, ly + 16), fill=(120, 96, 60, 255)),
+                         d.polygon([(lx - 22, ly - 36), (lx, ly - 52), (lx + 22, ly - 36)], fill=(24, 24, 28, 255))], blur=0.6)
+    if light > 0.01:
+        glow(o, lx, ly - 6, 10, (255, 230, 170), 2.4 * light); glow(o, lx, ly - 6, 90, (255, 190, 110), 0.40 * light)
+        add_layer(o, lambda d: d.ellipse((360, 900, 860, 1110), fill=(255, 190, 120)), 0.16 * light, blur=40)   # pool on the deck + steps
+        add_layer(o, lambda d: d.rectangle((430, 640, 640, 960), fill=(255, 190, 120)), 0.06 * light, blur=30)   # door lit
+
+def _pl_arm(o, P, tl, c, lift):
+    """The long WHITE arm out of the dark end of the porch: birch-pale, thin, too many knuckles; the palm cups the lantern ON PL_F."""
+    g = P.get("arm", 0.0)
+    if g <= 0.005: return
+    e = eio_(min(1.0, g))
+    if g < 1: e = e - 0.05 * math.sin(math.pi * min(1, g / 0.2)) * (g < 0.2) + 0.07 * math.sin(math.pi * max(0, (g - 0.6) / 0.4)) * (g > 0.6)
+    lx, ly = PL_LAMP
+    sx_, sy_ = 760, 760
+    hx = sx_ + (lx + 26 - sx_) * e; hy = sy_ + (ly - 10 - sy_) * e - 16 * lift
+    hx -= 18 * c                                                                                         # the palm slides over the glass
+    pc, pc2 = (206, 210, 214, 255), (150, 156, 164, 255)
+    def arm(d):
+        # r2: one smooth limb (no knuckle beads: they read as a caterpillar), a BIG palm behind the lantern and four thick fingers
+        # that wrap round the glass from the right; the fingers close over the light ON PL_F (c) and open between.
+        _taper_limb(d, [(sx_ + 40, sy_ + 30), ((sx_ + hx) / 2 + 20, min(sy_, hy) - 30), (hx + 40, hy)], 34, 22, pc, pc2, side=-1, n=40, bump=5)
+        d.ellipse((hx - 4, hy - 38, hx + 62, hy + 30), fill=pc)                                          # palm (behind/right of the lamp)
+        for j in range(4):
+            y0 = hy - 30 + j * 18
+            reach = 44 + 26 * c                                                                          # closed fingers reach across the glass
+            p1 = (hx + 6, y0); p2 = (hx - reach * 0.6, y0 - 6 + 4 * j); p3 = (hx - reach, y0 + 6 + 10 * c)
+            _cn_finger(d, [p1, p2, p3], 17, 11, pc if j % 2 == 0 else (196, 200, 206, 255))
+            d.ellipse((p3[0] - 6, p3[1] - 4, p3[0] + 4, p3[1] + 6), fill=(230, 232, 236, 255))           # pale nail
+        _cn_finger(d, [(hx + 10, hy + 22), (hx - 10, hy + 44), (hx - 34 - 10 * c, hy + 46)], 18, 12, pc2)   # thumb under the lamp
+    shapes(o, arm, alpha=min(1.0, g * 3), blur=0.9)
+    add_layer(o, lambda d: d.arc((hx - 4, hy - 38, hx + 62, hy + 30), 150, 280, fill=(255, 210, 150), width=3), 0.5 * min(1.0, g * 3), blur=1.4)   # lamp rim on the palm
+
+def _pl_face(o, P, tl):
+    k = eio_(min(1.0, P.get("face", 0.0) * 1.2))
+    if k <= 0.01: return
+    fx, fy = 716, 700 + 10 * (1 - k)
+    def head(d):
+        d.ellipse((fx - 34, fy - 60, fx + 34, fy + 56), fill=(120, 124, 132, 255))                     # a pale face, tilted, in the dark
+        for ex in (-14, 14): d.ellipse((fx + ex - 8, fy - 14 + ex * 0.3, fx + ex + 8, fy + 2 + ex * 0.3), fill=(10, 10, 14, 255))
+        d.ellipse((fx - 6, fy + 24, fx + 8, fy + 34), fill=(30, 30, 36, 255))
+    shapes(o, head, alpha=0.55 * k, blur=2.2)
+
+def _pl_above(o, P, tl):
+    """White fingers curled over the streetlight head (seen from below, against the lamp's orange glow)."""
+    k = eio_(min(1.0, P.get("above", 0.0)))
+    if k <= 0.01: return
+    sx, sy = PL_SL
+    pc = (206, 210, 214, 255)
+    def fingers(d):
+        # r2: an arm comes down from the dark above, the back of the hand lies ON the lamp head, four thick fingers hook over its front
+        _taper_limb(d, [(sx + 90, -40), (sx + 70, sy - 110), (sx + 30, sy - 46 - 30 * (1 - k))], 34, 24, pc, (150, 156, 164, 255), side=1, n=36, bump=5)
+        d.ellipse((sx - 40, sy - 64 - 30 * (1 - k), sx + 50, sy - 26 - 30 * (1 - k)), fill=pc)
+        for j, (ln, dx) in enumerate(((0.8, -4), (1.0, 0), (1.05, 2), (0.85, 6))):                  # r2: uneven lengths + knuckle arch
+            x = sx - 36 + j * 24; kt = sy - 52 - 30 * (1 - k) - 6 * math.sin(math.pi * (j + 0.5) / 4)
+            p2 = (x + dx * 0.5, sy - 22); p3 = (x + dx - 6, sy - 22 + 34 * ln * k)
+            _cn_finger(d, [(x + 6, kt), p2, p3], 18, 11, pc)
+            d.ellipse((p3[0] - 7, p3[1] - 4, p3[0] + 5, p3[1] + 8), fill=(232, 234, 238, 255))
+    shapes(o, fingers, alpha=min(1.0, k * 2), blur=0.9)
+
+def _pl_me(o, P, tl):
+    """My two red mittens gripping my backpack straps at the bottom of frame (puffy green coat sleeves)."""
+    br = 3 * math.sin(tl * 2 * math.pi / 2.9)
+    shake = 2.5 * math.sin(tl * 23) if P.get("arm", 0) > 0.5 or P.get("above", 0) > 0.5 else 0.0
+    def arms(d):
+        _dw_sleeve(d, [(-200, CH + 80), (120, 1560 + br), (300 + shake, 1480 + br)], 230, 124, (52, 86, 66, 255), (34, 58, 44, 255), (36, 60, 46, 150), side=1)
+        _dw_sleeve(d, [(CW + 200, CH + 80), (780, 1560 + br), (600 + shake, 1480 + br)], 230, 124, (52, 86, 66, 255), (34, 58, 44, 255), (36, 60, 46, 150), side=-1)
+        for mx in (300, 600):
+            d.ellipse((mx - 58 + shake, 1430 + br, mx + 58 + shake, 1530 + br), fill=(150, 44, 50, 255))
+            d.ellipse((mx - 20 + shake, 1416 + br, mx + 20 + shake, 1456 + br), fill=(130, 36, 42, 255))
+    shapes(o, arms, blur=1.6)
+    add_layer(o, lambda d: [d.arc((242, 1430, 358, 1530), 200, 320, fill=(255, 190, 120), width=4), d.arc((542, 1430, 658, 1530), 200, 320, fill=(255, 190, 120), width=4)], 0.35, blur=2)
+    for j in range(5):                                                                                  # my breath
+        u = ((tl * 0.34 + j / 5) % 1.0)
+        glow(o, 450 + 30 * u, 1380 - 90 * u, 10 + 24 * u, (230, 220, 210), 0.09 * math.sin(math.pi * u))
+
+def sc_busstop(P, t):
+    C = _pl_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    _pl_mom(o, P, tl)
+    _pl_sash(o)
+    c, lift = _pl_cup(tl, P.get("cup", 0) > 0.5 and P.get("arm", 0) > 0.9)
+    light = P.get("porch", 1.0) * (1 - 0.92 * c) * (1 - 0.92 * _pl_blink(tl, P.get("blink", 0) > 0.5))   # blink = Mom's switch
+    _pl_face(o, P, tl)
+    _pl_lamp(o, P, tl, light)
+    _pl_arm(o, P, tl, c, lift)
+    sb = 1 - 0.9 * _pl_blink(tl, P.get("sflick", 0) > 0.5)
+    sx, sy = PL_SL
+    glow(o, sx, sy + 8, 10, (255, 210, 150), 2.0 * sb); glow(o, sx, sy + 20, 80, (255, 170, 90), 0.30 * sb)
+    if sb < 0.99:                                                                                       # the street cone dims with it
+        add_layer(o, lambda d: d.ellipse((-160, 1330, 640, CH + 160), fill=(255, 180, 110)), -0.12 * (1 - sb), blur=60)
+    _pl_above(o, P, tl)
+    r = np.random.default_rng(72)
+    for k in range(70):                                                                                 # snow falling through the sodium cone
+        u = ((tl * 0.07 + r.uniform(0, 1)) % 1.0); x = r.uniform(0, CW) + 18 * math.sin(tl * 0.6 + k)
+        y = 190 + 1400 * u; inside = abs(x - sx - (y - sy) * 0.05) < 60 + (y - sy) * 0.3
+        glow(o, x, y, 1.7, (255, 236, 214) if inside else (200, 210, 230), (0.8 if inside else 0.3) * (1 - 0.5 * u) * (sb if inside else 1))
+    _pl_me(o, P, tl)
+    r = np.random.default_rng(34)
+    for k in range(40):                                                                                 # snow sparkle on the curb
+        x = r.uniform(0, 640); y = r.uniform(1450, CH)
+        glow(o, x, y, 1.4, (255, 236, 210), 0.8 * max(0, math.sin(tl * 1.7 + k * 2.3)) ** 6 * sb)
+    o += C["tex"]; o *= C["v"]
+    if view in ("window", "porch", "road", "street"):
+        cx, cy, z = {"window": (224, 850, 2.5), "porch": (640, 790, 2.3), "road": (740, 690, 2.4), "street": (226, 320, 2.3)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["busstop"] = sc_busstop

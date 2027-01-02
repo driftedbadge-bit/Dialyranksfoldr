@@ -86,6 +86,7 @@ DW_TAP_SFX = (0.30, 0.62)    # = noir.DW_TAP (Reel 121 Dishes)
 TS_TOOT_SFX = (0.30, 0.62)   # = noir.TS_TOOT (Reel 122 Train Set)
 TL_TAP_SFX = (0.30, 0.62)    # = noir.TL_TAP (Reel 123 Stargazing)
 BP_B_SFX = (0.30, 0.62)      # = noir.BP_B (Reel 124 Bounce Pass)
+PL_F_SFX = (0.30, 0.62)      # = noir.PL_F (Reel 125 Porch Light)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -707,6 +708,20 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "busstop":  # (2027-01-02 04:29, Reel 125 Porch Light) a suburban curb at 6:45 AM before dawn in snow: outdoor air
+            # bed (lowpass 170 Hz + a quiet 250-700 Hz band phones hear), the sodium streetlight's ballast hum (120/240 Hz, very low,
+            # slow flutter), soft snow-wind swells (band 220-650 Hz), a far snowplow scrape swell now and then (band 300-900 Hz, 3-5 s)
+            # and the kitchen radio through the glass (band 300-1,000 Hz, a slow talk envelope, very low). Low-passed at 3 kHz: no hiss.
+            o += _bq(rng.standard_normal(n), "lowpass", 170) * 0.06 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.006
+            o += (np.sin(2 * np.pi * 120 * t) + 0.5 * np.sin(2 * np.pi * 240 * t)) * 0.003 * (0.85 + 0.15 * np.sin(2 * np.pi * 0.6 * t))
+            o += _bq(rng.standard_normal(n), "bandpass", [220, 650]) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.06 * t + 0.4)) * 0.009
+            at = rng.uniform(2.0, 5.0)
+            while at < total:
+                tt, e = env(4.0, 1.5, 0.8); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [300, 900]) * e, at, 0.008)
+                at += rng.uniform(10.0, 16.0)
+            talk = (np.abs(np.sin(2 * np.pi * 2.2 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.27 * t)) > 0.5).astype(float)
+            o += _bq(_bq(rng.standard_normal(n), "bandpass", [300, 1000]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.005
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "hoopyard":  # (2027-01-01 20:29, Reel 124 Bounce Pass) a shoveled driveway on a still winter night under the garage
             # floodlight: an outdoor air bed (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), the floodlight's ballast buzz (120/240/
             # 360 Hz, very low, a slight flutter), soft snow-wind swells (band 200-600 Hz), a far highway swell now and then (band 150-500 Hz,
@@ -1840,6 +1855,24 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "switch2":   # 2027-01-02 Reel 125 Porch Light: Mom's porch-light wall switch flipped off/on twice, landing ON noir
+            # PL_F (0.30 / 0.62 s, the picture's blink frames): each = the click pair of "click" (muffled a little: it is inside the house).
+            for t0 in PL_F_SFX:
+                for off, g in ((0, 0.5), (0.035, 0.3)):
+                    tt, e = env(0.05, 0.0005, 120)
+                    add(_bq((lp(rng.standard_normal(len(tt)), 2) + np.sin(2 * np.pi * 2400 * tt)) * e, "lowpass", 4000), at + t0 + off, g)
+        elif name == "lampflick2":   # 2027-01-02 Reel 125 Porch Light: a palm closes over a porch lantern twice at noir PL_F (0.30 / 0.62 s,
+            # the picture's cup frames). Each = a soft skin-on-glass tap (CC0 impactGlass_light pitched DOWN 5 st, band 400-4,000 Hz,
+            # 80 ms) + the bulb's filament buzz dropping out (120 Hz-AM band 150-2,500 Hz noise, 0.16 s, phone-audible) + a tiny
+            # relay tick when it comes back (band 2-5 kHz, 10 ms). The 2nd a touch softer.
+            for i, t0 in enumerate(PL_F_SFX):
+                g_ = 1.0 if i == 0 else 0.85
+                gl = _cc0("kenney_impactsounds/impactGlass_light_00%d.ogg" % (i % 5), rng)
+                if gl is not None: add(_bq(_pitch(gl, -5 + rng.uniform(-0.4, 0.4)), "bandpass", [400, 4000])[:int(0.08 * SR)], at + t0, 0.14 * g_)
+                tt = np.arange(int(0.16 * SR)) / SR
+                bz = _bq(rng.standard_normal(len(tt)), "bandpass", [150, 2500]) * (0.5 + 0.5 * np.sin(2 * np.pi * 120 * tt)) * np.exp(-tt / 0.06)
+                add(bz, at + t0, 0.06 * g_)
+                tt, e = env(0.010, 0.0005, 300); add(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 5000]) * e, at + t0 + 0.16, 0.02 * g_)
         elif name == "bounce2":   # 2027-01-01 Reel 124 Bounce Pass: a basketball dribbled twice on a cold concrete driveway at noir HP_B
             # (0.30 / 0.62 s, the picture's squash frames). Each bounce = CC0 impactSoft_heavy pitched UP 3 st (the rubber slap, band
             # 180-3,500 Hz, 0.16 s) + the ball's hollow "pang" (the air cavity: 430 + 1,150 Hz, 0.11 s decay, phone-audible) + a 12 ms
