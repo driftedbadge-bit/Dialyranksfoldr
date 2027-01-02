@@ -1888,3 +1888,6 @@ her mouth on a slow cycle (calling the cat) instead of hanging. Rule: a trusted 
 - `firstfoot` knock=1 now draws a 14 px jolt, a soft impact ripple + dent on the lower panel, a rattling knob with a glint and firework-lit
   dust puffs from the jamb/gap on each FF_KNOCK frame. The flash shot frames the whole hall (Dad + cellar door + coal). Rule: an off-screen
   knock on the scare shot gets at least 3 visible effects at phone size; keep a dent soft (alpha <= 0.3, blur 12) or it reads as a bullet hole.
+
+## 2027-01-02 pushcheck
+Before every commit on a run that posted, uploaded or queued anything: `git add -A workshop && python3 workshop/engine/pushcheck.py "<message>"` (from the repo root). It stops the commit when the message says posted/uploaded/queued but log.md / youtube_queue.md are not staged (the 02:29 Jan 2 run lost its log lines this way).
