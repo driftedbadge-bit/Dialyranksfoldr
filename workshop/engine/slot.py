@@ -13,7 +13,20 @@ Usage: python3 engine/slot.py [log.md]
 """
 import re, sys, datetime as dt
 
-LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC \| Instagram \| (REEL|STORY)\b[^|]*\|")
+# 2027-01-02 18:29: also accept "~17:33" and "17:3x" (approximate minutes). Before this, the Pump Four line
+# "17:3x UTC" was skipped and slot.py said the last Reel was 14:31 (243 min ago -> DUE) 1 h after a post.
+# An "x" minute digit counts as 9 (the latest possible time), so the 170-min gap is never under-counted.
+LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) ~?(\d{2}):(\d)([\dx]) UTC \| Instagram \| (REEL|STORY)\b[^|]*\|")
+MONTHS = {"jan": 1, "january": 1, "feb": 2, "february": 2, "dec": 12, "december": 12, "nov": 11, "november": 11}
+MON_RE = "(Dec|December|Jan|January|Feb|February|Nov|November)"
+
+
+def lock_date(mon, day, now=None):
+    """(month name, day) -> a date near now (a January date seen in December is next year)."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    m = MONTHS[mon.lower()]
+    y = now.year + (1 if m < now.month - 6 else -1 if m > now.month + 6 else 0)
+    return dt.date(y, m, int(day))
 GAP_MIN = 170
 STORY_UTC_HOURS = (4, 18)  # 18:00 HST and 08:00 HST
 
@@ -23,8 +36,9 @@ def last_posts(path):
     for ln in open(path, encoding="utf-8"):
         m = LINE.match(ln)
         if m:
-            t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
-            k = m.group(2)
+            hm = f"{m.group(2)}:{m.group(3)}{m.group(4).replace('x', '9')}"
+            t = dt.datetime.strptime(m.group(1) + " " + hm, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+            k = m.group(5)
             if k not in last or t > last[k]:
                 last[k] = t
     return last
@@ -95,33 +109,38 @@ def backlog(path):
         flags = []
         flags.append("file ok %.1f MB" % (os.path.getsize(f) / 1e6) if os.path.exists(f) else "FILE MISSING")
         flags.append("caption ok" if os.path.exists(cap) else "NO CAPTION")
-        if "HELD" in after:
+        if "HELD" in after or "HOLD" in after:
             flags.append(hold_window(after))
+        if COND.search(after):
+            flags.append("CONDITIONAL (only if the P1 earns it) - not a slot Reel")
         if "SHELVED" in after or name.startswith("23-most-searched"):
             flags.append("SHELVED - never post")
         print(f"BACKLOG {len(seen)}: {name}: " + ", ".join(flags))
     ready = [n for n in seen if n not in posted]
-    locked = sum(1 for n in ready if DATE_LOCK.search(pend.split(n, 1)[1][:70].split("videos/")[0]))
-    und = len(ready) - locked
-    print(f"BACKLOG: {len(ready)} rendered ({und} undated, {locked} date-locked; cap 2 undated) -> "
+    tails = {n: pend.split(n, 1)[1][:90].split("videos/")[0] for n in ready}
+    cond = sum(1 for n in ready if COND.search(tails[n]))
+    locked = sum(1 for n in ready if not COND.search(tails[n]) and DATE_LOCK.search(tails[n]))
+    und = len(ready) - locked - cond
+    print(f"BACKLOG: {len(ready)} rendered ({und} undated, {locked} date-locked, {cond} conditional; cap 2 undated) -> "
           f"{'improve, do not render new' if und >= 2 else 'room to render one (see SLOT EMPTY lines)'}")
 
 
 
 def hold_window(after, today=None):
-    """'HELD for Dec 20-21' -> HELD + whether the window is open today (UTC and Hawaii date)."""
-    import re, datetime as dt
-    m = re.search(r"HELD for (?:Dec|December) (\d+)(?:\s*-\s*(\d+))?", after[:120])
+    """'HELD for Dec 20-21' / 'HOLD for Jan 5' -> HELD + whether the window is open today (UTC or Hawaii date)."""
+    m = re.search(r"HOLD for " + MON_RE + r" (\d+)(?:\s*-\s*(\d+))?", after[:120].replace("HELD", "HOLD"))
     if not m:
         return "HELD"
-    a = int(m.group(1)); b = int(m.group(2) or a)
-    now = today or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
-    days = {now.day, (now - dt.timedelta(hours=10)).day} if now.month == 12 else set()
+    now = today or dt.datetime.now(dt.timezone.utc)
+    a = lock_date(m.group(1), m.group(2), now)
+    b = lock_date(m.group(1), m.group(3) or m.group(2), now)
+    days = {now.date(), (now - dt.timedelta(hours=10)).date()}
+    tag = f"HELD {a:%b %d}-{b:%d}"
     if any(a <= d <= b for d in days):
-        return f"HELD Dec {a}-{b}: WINDOW OPEN TODAY -> post at the next Reel slot"
-    if now.month == 12 and min(days) > b:
-        return f"HELD Dec {a}-{b}: WINDOW PASSED -> re-plan (shelve or re-date)"
-    return f"HELD Dec {a}-{b}: not yet"
+        return tag + ": WINDOW OPEN TODAY -> post at the next Reel slot"
+    if min(days) > b:
+        return tag + ": WINDOW PASSED -> re-plan (shelve or re-date)"
+    return tag + ": not yet"
 
 def ytqueue(logpath, qpath="youtube_queue.md"):
     """YOUTUBE: queue rows still to upload (file exists, not HELD/SHELVED/skipped/uploaded)
@@ -159,7 +178,9 @@ def ytqueue(logpath, qpath="youtube_queue.md"):
         print("YOUTUBE: queue clear, nothing to upload")
 
 
-DATE_LOCK = re.compile(r"(?:HELD for |on/after [^,;)]*?|first slot [^,;)]*?)?(?:Dec|December) (\d{1,2})\b")
+DATE_LOCK = re.compile(r"(?:HELD for |HOLD for |on/after [^,;)]*?|first slot [^,;)]*?)?" + MON_RE + r" (\d{1,2})\b")
+# "only if P1 >= ~244 / votes" = a Part 2 waiting on its Part 1: never given a slot, never counted as ready.
+COND = re.compile(r"\bonly if\b", re.I)
 
 
 def slots(path, hours=24, gap_h=3):
@@ -193,13 +214,20 @@ def slots(path, hours=24, gap_h=3):
         if n in seen or n in posted or n.startswith("23-most-searched"):
             continue
         seen.add(n)
-        after = (pend[m.end():m.end() + 70]).split("videos/")[0]
+        after = (pend[m.end():m.end() + 90]).split("videos/")[0]
+        if COND.search(after):
+            print(f"SLOT -: {n} CONDITIONAL (waits for its Part 1 to earn it)")
+            continue
         d = DATE_LOCK.search(after)
         # 2026-12-24 03:29: "Dec 24 23:31 slot" pins a Reel to a TIME, not just a day (Back Row = a Christmas Eve
         # candlelight service, so it should land in the US evening, not at 07:31 HST). Day-only locks work as before.
-        hm = re.search(r"(?:Dec|December) (\d{1,2}) (\d{1,2}):(\d\d) slot", after)
-        at = dt.datetime(now.year, 12, int(hm.group(1)), int(hm.group(2)), int(hm.group(3)), tzinfo=dt.timezone.utc) if hm else None
-        items.append((n, int(d.group(1)) if d else None, at))
+        hm = re.search(MON_RE + r" (\d{1,2}) (\d{1,2}):(\d\d) slot", after)
+        if hm:
+            ld = lock_date(hm.group(1), hm.group(2), now)
+            at = dt.datetime(ld.year, ld.month, ld.day, int(hm.group(3)), int(hm.group(4)), tzinfo=dt.timezone.utc)
+        else:
+            at = None
+        items.append((n, lock_date(d.group(1), d.group(2), now) if d else None, at))
     plan = {}
     for n, day, at in sorted(items, key=lambda it: it[2] is None):
         if at is not None:
@@ -210,8 +238,8 @@ def slots(path, hours=24, gap_h=3):
     for n, day, at in items:
         if day is not None and at is None:
             for s_ in slist:
-                if s_.day >= day and s_ not in plan:
-                    plan[s_] = n + f" (Dec {day})"
+                if s_.date() >= day and s_ not in plan:
+                    plan[s_] = n + f" ({day:%b %d})"
                     break
     for n, day, at in items:
         if day is None and at is None:

@@ -412,3 +412,13 @@ dont-away, no more than 2 in a row of one). Stories: first run after 18:00 UTC (
 
 ### 2027-01-02 16:45 UTC re-plan
 1. 17:29: Pump Four P1 (#130, r2, preflight READY). 2. 20:29: fresh P1 #131 "Shark Glass" (build + render at the 18:29/19:29 runs; NEW scene `aquarium` needed: grep found no aquarium/museum/planetarium story). Premise: every birthday Grandpa takes me to the aquarium; in the shark tunnel he taps the glass twice, "say hi, minnow." Today he went to the gift shop to buy my shark (visible through the lit arch, holding a plush shark, waving). Tap, tap, FROM INSIDE the glass, "say hi, minnow" in his voice: a grey hand pressed flat on the inside of the tank. Twist: every shark in the tank swims away from it. Loop: hook framing, hand still there, tank empty of sharks. Hook (hookscore 84.2 STRONG, dont-away, variety run of 2 OK): "Don't tap back. Grandpa's in the gift shop, but something tapped your glass." Card GRANDPA'S IN THE GIFT SHOP. Alternates: only-knows "Only your grandpa taps the shark glass twice. He's in the gift shop." 78.6; "Don't turn around. Grandpa's in the gift shop, but something tapped the shark tank." 78.1. Vote: TAP BACK / RUN TO GRANDPA. Look: blue water key from the tank (moving caustics on the floor and faces), warm gift-shop arch as the secondary holding Grandpa; EFFECTS bubbles + drifting particulate; SOUND: tank hum/filter bubbles amb + CC0 glass tap (knuckle on thick acrylic, low thunk). ~58-60 words, ~30 s. 3. Three Kings P1 (#126) Jan 5 ~23:29-02:29 UTC. 4. Bounce Pass P2 (#127) only if P1 >= ~244 / votes. Stories: first run after 18:00 UTC (Snowman or Pump Four, newest Reel).
+
+### 2027-01-02 18:45 UTC re-plan
+1. 20:29: Shark Glass P1 (#131, r2, preflight READY; re-checked r2 contact sheet this run: hook/reveal/loop/vote all read).
+2. 23:29: Lighthouse P1 (#132): script, caption, first comment, YT title DONE (stories.py LIGHTHOUSE, not in STORIES yet;
+   projects/132-lighthouse-part1/score.md). TODO at 19:29/21:29: scene `lighthouse` (bedroom window over a night bay, rotating beam
+   through fog, warm kitchen doorway with Grandpa + mug drop, silhouette in the lantern room, beam lock), sfx `lampclunk`,
+   amb `bayhouse`, stills, render, check, then STORIES.append(LIGHTHOUSE). Breaks the run of grey-hand + tap Reels (YPP
+   template risk): light ritual + silhouette monster + only-knows hook.
+3. Three Kings P1 (#126) Jan 5 ~23:29-02:29 UTC. Bounce Pass P2 (#127) only if P1 >= ~244 / votes.
+4. Jan 3: fresh P1s; keep rotating ritual TYPE (tap / light / song / word), monster (hand / silhouette / voice / face) and hook.

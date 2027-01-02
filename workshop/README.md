@@ -1928,3 +1928,9 @@ Rules learned in stills: an upside-down face needs a NECK running up to whatever
 arcs drawn under upside-down eyes read as smiling closed eyes (leave them out); keep a pale face over a DARK background, never over
 the parent's lit window (the hair hid Dad in the hook at r2); a close crop of an empty headliner is a dead picture: show the thing
 the line names (fingers over the glass) with the proof (Dad at the counter) in the same frame.
+
+## 2027-01-02 slot.py
+- Log time stamps may be approximate ("17:3x UTC", "~17:33 UTC"); slot.py reads both and counts an "x" digit as 9 so the 170-min
+  gap is never under-counted. Date locks read Nov-Feb month names with year rollover ("HOLD for Jan 5", "HELD for Dec 20-21").
+  A Pending line item followed by "only if" within ~90 chars is CONDITIONAL: no slot, not in the undated cap. Still write exact
+  minutes on REEL/STORY lines when you have them.

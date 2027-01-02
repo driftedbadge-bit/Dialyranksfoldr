@@ -4372,3 +4372,32 @@ SHARKGLASS = dict(
              p=dict(_AQP, sharks=0.0), hold=0.4),
     ])
 STORIES.append(SHARKGLASS)  # added 2027-01-02 17:29 (aquarium scene + glasstap2 sfx + aquarium amb + story); r2: hook/loop cx 0.55 -> 0.60 (Grandpa clipped)
+
+# 132 Lighthouse, Part 1 (2027-01-02 18:29 UTC run: SCRIPT ONLY; scene `lighthouse` to build at the 19:29/21:29 runs for the ~23:39 slot)
+# Top-3 shape with a LIGHT ritual instead of another tap: every night at nine Grandpa, the keeper across the bay, flashes the big
+# lamp twice at my window ("goodnight, Skipper" - the signal means it). Tonight he's sleeping over, VISIBLE in our lit kitchen doorway
+# with his cocoa, waving. Blink, blink: a tall thin figure stands INSIDE the lantern room, backlit by the lens (no grey hand this time).
+# Twist: the beam stops turning and stays on my window. Loop: hook framing, beam locked on the window, red.
+# NEW location (bedroom window over a night bay + lighthouse), NEW look (rotating beam sweeping fog, moonlit water, warm kitchen
+# doorway as the second source), NEW monster (a silhouette in the lamp). Hook 76.4 only-knows (rotates off two dont-aways in a row;
+# alts 84.4 dont-away / 61.8 never / 32.8 question). Vote CLOSE THE CURTAINS / RUN TO GRANDPA. Not in STORIES until the scene exists:
+# DRY with ALT=LIGHTHOUSE ONLY=132-lighthouse PART=1.
+_LHP = dict(grandpa=1.0, figure=1.0)
+LIGHTHOUSE = dict(
+    slug="132-lighthouse", part=1, style="noir", title="Lighthouse", series="LIGHTHOUSE, PART 1", amb="bayhouse", amb_map=True, end=3.0,
+    choice=(("CLOSE THE CURTAINS", "curtains"), ("RUN TO GRANDPA", "rungrandpa")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment close the curtains, or run to Grandpa. Follow for Part 2.",
+    shots=[
+        dict(scene="lighthouse", hook="Only Grandpa blinks the lighthouse goodnight. He's in our kitchen.", card="GRANDPA'S IN OUR KITCHEN",
+             card_y=1380, cam=[1.35, 1.40, 0.42, 0.45], sfx=["lampclunk"], p=dict(_LHP, blink=1, beam="window")),
+        dict(scene="lighthouse", text="Every night at nine, he flashes the lamp twice at my window.", cam=[1.0, 1.08, 0.5, 0.5],
+             sfx=["lampclunk"], p=dict(view="bay", blink=1)),
+        dict(scene="lighthouse", text="Tonight he's in the kitchen with his cocoa.", cam=[1.0, 1.08, 0.5, 0.5],
+             p=dict(view="kitchen", grandpa=1.0)),
+        dict(scene="lighthouse", text="Then... blink, blink. Someone's standing in the lamp.", cam=[1.0, 1.2, 0.5, 0.4], flash=True,
+             fx=["shake"], sfx=["lampclunk", "sting@0.5"], cap_y=1380, p=dict(view="lamp", figure=[0.55, 1.0], blink=1)),
+        dict(scene="lighthouse", text="Grandpa's mug... hit the floor.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(view="kitchen", grandpa=1.0, drop=[0.2, 1.0])),
+        dict(scene="lighthouse", text="And the light... stopped. It's on me.", cam=[1.0, 1.04, 0.5, 0.5], p=dict(_LHP, beam=[0.0, 1.0])),
+        dict(scene="lighthouse", text="Close the curtains... or run to Grandpa?", cam=[1.35, 1.38, 0.42, 0.45], fx=["red"],
+             p=dict(_LHP, beam="window"), hold=0.4),
+    ])
