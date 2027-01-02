@@ -134,8 +134,11 @@ def stroke_text(d, xy, txt, f, fill, sw=8, anchor="mm", shadow=True):
     if shadow: d.text((xy[0] + 5, xy[1] + 7), txt, font=f, fill=(0, 0, 0, 150), anchor=anchor, stroke_width=sw, stroke_fill=(0, 0, 0, 150))
     d.text(xy, txt, font=f, fill=fill, anchor=anchor, stroke_width=sw, stroke_fill=(0, 0, 0))
 
-def draw_caption(d, page, tl):
-    """One caption page centred at CAP_Y; the word being spoken pops and turns gold; *highlighted* words stay gold."""
+def draw_caption(d, page, tl, cy=None):
+    """One caption page centred at CAP_Y; the word being spoken pops and turns gold; *highlighted* words stay gold.
+    2027-01-02 13:29: cy = per-shot "cap_y" (e.g. 1380 or 420) so the karaoke words can move off the reveal; Snowman's
+    "TAP." sat on the grey hand at y ~1180. Clamped to the safe band 300..1400."""
+    cy = CAP_Y if cy is None else max(300, min(1400, int(cy)))
     f = mont(92)
     toks = [w[2].upper() for w in page]
     space = f.getlength(" ") + 30          # + room for the 9 px strokes on both words and the pop, or words run together
@@ -149,7 +152,7 @@ def draw_caption(d, page, tl):
         pop = 1.0 + (0.12 * (1 - eio((tl - s) / 0.12)) if active else 0)
         ff = mont(f.size * pop) if pop > 1.001 else f
         col = GOLD if (active or hl) else WHITE
-        stroke_text(d, (x + wd / 2, CAP_Y), tok, ff, col, sw=9)
+        stroke_text(d, (x + wd / 2, cy), tok, ff, col, sw=9)
         x += wd + space
 
 def draw_hook(d, card, tl, y0=520):
@@ -441,7 +444,7 @@ def frame_at(story, P, total, t, fi):
             pages = groups(seg["words"]); page = None
             for pg in pages:
                 if tl >= pg[0][0] - 0.02: page = pg
-            if page and tl < page[-1][1] + 0.6: draw_caption(d, page, tl)
+            if page and tl < page[-1][1] + 0.6: draw_caption(d, page, tl, sh.get("cap_y"))
     else:
         vote_card(out, story, t - total)
     return out
