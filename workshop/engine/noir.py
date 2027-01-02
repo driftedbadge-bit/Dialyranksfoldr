@@ -22360,25 +22360,32 @@ def _bp_arm(o, P, tl, key, col, sh, skin, sleeve=None):
             _taper_limb(d, [(700 + off, 960), (600 + off, 930 + 30 * lf), (hx + 50, hy - 10)], 84, 40, col, sh, side=1, n=36, bump=7)
         else:
             _dw_sleeve(d, [(CW + 160, 860), (820 + off, 930), (hx + 44, hy - 6)], 170, 96, sleeve[0], sleeve[1], sleeve[2], side=1)
-        d.ellipse((hx - 52, hy - 32, hx + 56, hy + 26), fill=skin)                              # back of the hand over the ball (r2: x1.3)
-        L = 1.55 if sleeve is None else 1.0                                                     # the grey fingers are too long
-        if sleeve is None:
-            # r3 (2027-01-01 21:29): the grey fingers hung straight down IN FRONT of the ball as thin dark lines, so at phone size
-            # the hand read as a jellyfish / cage over the ball. Now they WRAP the ball: each long finger leaves the palm edge,
-            # follows the ball's curve and ends past its equator (cupped even in the air between bounces), knuckle bumps on top.
+        L = 1.0
+        if sleeve is not None:
+            d.ellipse((hx - 52, hy - 32, hx + 56, hy + 26), fill=skin)                          # Dad's gloved hand over the ball
+        else:
+            # r4 (2027-01-02 01:29): r3 still read as a spider / claw-machine prong at phone size (a small dark palm oval, four
+            # skinny fingers, dark knuckle + nail dots). Now it is a big, readable HAND palming the ball: a broad palm plate over the
+            # top of the ball joined to the wrist, four THICK fingers in the palm's colour that curl over the ball's front face, a
+            # thumb hooking the near side, pale nails (no dark dots), and when the ball drops away (bk) the fingers open and spread.
             cxb, cyb, rb = hx, hy + 64, 60
-            fc = (88, 92, 104, 255)                                                             # fingers lighter than the ball's shade
-            for j, a in enumerate((-58, -20, 16, 54)):
-                ar = math.radians(a); outer = abs(a) > 40
-                p0 = (hx + 46 * math.sin(ar), hy + 4 + 6 * abs(math.sin(ar)))
-                if outer:                                                                       # outer fingers hug the sides
-                    sg = math.copysign(1, a)
-                    pts = [p0] + [(cxb + sg * rb * 1.06 * math.sin(math.radians(q)), cyb - rb * 1.06 * math.cos(math.radians(q))) for q in (62, 86, 108)]
-                else:                                                                           # inner fingers lie down the front face
-                    sx_ = math.copysign(24, a); pts = [p0, (hx + sx_, cyb - 24), (hx + sx_ * 1.05, cyb + 6), (hx + sx_ * 0.9, cyb + 30)]   # spaced apart, no overlap
-                _cn_finger(d, pts, 17, 10, fc)
-                t_ = pts[-1]; d.ellipse((t_[0] - 6, t_[1] - 4, t_[0] + 6, t_[1] + 8), fill=(14, 14, 18, 255))   # dark nails
-                d.ellipse((p0[0] - 9, p0[1] - 7, p0[0] + 9, p0[1] + 5), fill=sh)               # knuckle bump
+            wrap = max(0.0, 1.0 - 1.6 * bk)                                                     # 1 = curled round the ball
+            pc, pc2 = (92, 96, 110, 255), (70, 73, 86, 255)
+            d.polygon([(hx - 64, hy + 10), (hx - 50, hy - 24), (hx - 6, hy - 36), (hx + 46, hy - 30), (hx + 92, hy - 20),
+                       (hx + 96, hy + 14), (hx + 56, hy + 26), (hx - 10, hy + 28)], fill=pc)          # palm plate + wrist
+            d.polygon([(hx + 30, hy + 20), (hx + 92, hy - 2), (hx + 96, hy + 14), (hx + 56, hy + 26)], fill=pc2)   # underside shade
+            for j, a in enumerate((-48, -16, 16, 46)):
+                ar = math.radians(a)
+                k0 = (hx + 56 * math.sin(ar), hy + 14 + 8 * abs(math.sin(ar)))                  # knuckle on the palm's front edge
+                curl = [(cxb + rb * 1.04 * math.sin(math.radians(a * (0.9 + 0.25 * i))), cyb - rb * 1.04 * math.cos(math.radians(a * 0.3 + 38 * i)))
+                        for i in (1, 2, 3)]                                                     # follows the ball's curve
+                open_ = [(k0[0] + math.sin(ar) * 30 * i, k0[1] + 34 * i) for i in (1, 2, 3)]   # straight + spread when open
+                pts = [k0] + [(open_[i][0] + (curl[i][0] - open_[i][0]) * wrap, open_[i][1] + (curl[i][1] - open_[i][1]) * wrap) for i in range(3)]
+                _cn_finger(d, pts, 21, 14, pc)
+                d.line([(k0[0] - 9, k0[1] - 2), (k0[0] + 9, k0[1] - 2)], fill=pc2, width=3)   # knuckle crease
+                t_ = pts[-1]; d.ellipse((t_[0] - 6, t_[1] - 3, t_[0] + 6, t_[1] + 7), fill=(150, 154, 166, 255))   # pale nail
+            th = [(hx - 56, hy + 2), (hx - 78, hy + 30), (cxb - rb * 1.02, cyb - 6 + 20 * (1 - wrap))]
+            _cn_finger(d, th, 28, 18, pc2)                                                      # thumb on the near side
         for j in range(4 if sleeve is not None else 0):
             p1 = (hx - 44 + j * 26, hy + 12 + 20 * L); p2 = (hx - 56 + j * 34, hy + 30 + 42 * L)
             _cn_finger(d, [(hx - 36 + j * 26, hy + 4), p1, p2], 21 if sleeve else 19, 14 if sleeve else 10, skin)
