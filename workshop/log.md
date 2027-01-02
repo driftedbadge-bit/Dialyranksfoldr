@@ -3728,3 +3728,5 @@
 - Three Kings hook framing r3: cam 1.30 -> 1.45, cy 0.50 -> 0.60: gift + grey hand ~1.4x bigger, Abuela still in the door glass; hookframe card 0.45 WARN -> 0.20 OK, loop shot matched (0.111 OK). Still projects/126-threekings-part1/still-hook-r3.jpg. DRY: voice ok, 65 words est 35.6 s -> TODO trim ~8 words (shots 1 and 5) before render.
 - Trend scan (10:40, web: nosleep/short horror January 2027): evergreen only. No accelerating premise. comments_to_post: none added.
 - Pending Instagram (backlog 2): at the ~11:29 UTC run post ONE of: videos/127-bouncepass-part2.mp4 (r2) IF Bounce Pass P1 >= ~244 views or votes arrive, ELSE videos/128-ovenknock-part1.mp4 (r2) (captions + first comments + YT titles in captions/ and projects/). YouTube: queue empty. Next Story: first run after 18:00 UTC.
+- 2027-01-02 11:3x UTC | Instagram | REEL | Oven Knock Part 1 | videos/128-ovenknock-part1.mp4 raw@6711682 | media 18129891025914939, is_ai_generated false, thumb_offset 1500 | first comment 18236359309327134
+- 2027-01-02 ~11:33 UTC | YouTube | UPLOAD | Oven Knock Part 1 | vM5u0wxzyV0 public (queue #154)
