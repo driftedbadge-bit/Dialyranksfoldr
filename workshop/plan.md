@@ -399,3 +399,6 @@ DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 
 
 ### 2027-01-02 04:45 UTC re-plan
 1. 05:29: Bounce Pass P1 (#124, r5). 2. 08:29: Porch Light P1 (#125, rendered r2: busstop scene, hook 84.2 dont-away, vote RUN HOME / WAIT FOR THE BUS). 3. 11:29+: fresh P1s or First Foot P3 if votes / 2x. 4. Three Kings P1 (Jan 5 night) build by Jan 4. Backlog is full (2): in-between runs polish, no new render until Bounce Pass posts.
+
+### 2027-01-02 07:45 UTC re-plan
+1. 08:29: Porch Light P1 (#125, rendered r3). 2. 11:29: Bounce Pass P2 (#127, rendered r2) IF P1 reaches ~240 views or votes (P1 = 157 v + 38.5 s avg watch at 2 h); else a fresh P1 (09:29/10:29 build) and #127 waits. 3. Three Kings P1 (#126) scene `shoehall` build by Jan 4, post Jan 5 US evening. Backlog is 2: in-between runs polish, no new render until one posts.

@@ -22291,7 +22291,7 @@ def _bp_ball(o, bx, by, r=60, squash=0.0, lit=1.0, shadow=True):
     add_layer(o, lambda d: d.arc((bx - sx, cy - sy, bx + sx, cy + sy), 280, 30, fill=(255, 230, 200), width=4), 0.55 * lit, blur=1.5)   # flood rim
     glow(o, bx + sx * 0.35, cy - sy * 0.45, r * 0.25, (255, 210, 170), 0.35 * lit)
 
-def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
+def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False):
     """Dad at the upstairs window, waist up: plaid flannel, phone at his left ear, talking; his free hand gestures, then waves down
     at me. A human silhouette (neck, sloped shoulders, chest), eyes + brows + a moving mouth so he reads as Dad at phone size."""
     k = P.get("dad", 0.0)
@@ -22299,11 +22299,18 @@ def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
     cx, cy = 244, 470; s = 1.0
     talk = abs(math.sin(tl * 9.0)) * (0.5 + 0.5 * math.sin(tl * 1.3))
     wave = max(0.0, math.sin(tl * 0.9)) ** 2
+    if door: wave = 0.0                                                                         # P2: the real Dad at the side door just talks
+    if fake: wave = max(0.0, math.sin(tl * 2.6)) ** 0.6; talk = 0.0                             # P2: the copy waves too fast, too high, mouth fixed
     def T(x, y): return ((cx + x * s - ox) * z, (cy + y * s - oy) * z)
     def ell(d, x, y, rx, ry, col):
         (ax, ay), (bx, by) = T(x - rx, y - ry), T(x + rx, y + ry); d.ellipse((ax, ay, bx, by), fill=col)
     fl, fls, skin, hair = (70, 96, 70, 255), (46, 64, 48, 255), (200, 150, 120, 255), (60, 44, 34, 255)
+    if fake: skin, hair = (118, 122, 132, 255), (38, 40, 46, 255)
     def body(d):
+        if door:                                                                                # jeans + boots under the waist
+            d.polygon([T(-74, 96), T(74, 96), T(66, 280), T(-66, 280)], fill=(44, 52, 74, 255))
+            d.line([T(0, 130), T(0, 280)], fill=(30, 36, 52, 255), width=max(1, int(4 * z)))
+            d.rectangle([T(-70, 270), T(70, 300)], fill=(40, 30, 24, 255))
         d.polygon([T(-100, 100), T(-92, 40), T(-66, 14), T(-22, 0), T(22, 0), T(66, 14), T(92, 40), T(100, 100)], fill=fl)   # shoulders + chest
         d.polygon([T(-100, 100), T(-92, 40), T(-66, 14), T(-40, 8), T(-56, 100)], fill=fls)      # shade side
         for j in range(-4, 5): d.line([T(j * 22, 6), T(j * 22, 100)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))   # plaid
@@ -22313,21 +22320,69 @@ def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0):
         ell(d, 0, -52, 33, 40, skin)                                                             # head
         ell(d, 0, -86, 34, 16, hair)                                                             # hair
         d.polygon([T(-34, -82), T(-30, -58), T(-26, -80)], fill=hair)                            # sideburn
-        for ex in (-12, 12): ell(d, ex + 3, -56, 3.6, 4.2, (36, 26, 22, 255))                  # eyes (looking down at the driveway)
-        for ex in (-12, 12): d.line([T(ex - 7, -66), T(ex + 7, -67)], fill=hair, width=max(1, int(3 * z)))   # brows
-        ell(d, 2, -42, 5, 3, (170, 120, 96, 255))                                               # nose
-        ell(d, 2, -28, 8, 2 + 4 * talk, (90, 40, 36, 255))                                      # mouth talking
+        if fake:
+            for ex in (-12, 12): ell(d, ex + 3, -56, 7, 6, (14, 14, 18, 255))                  # empty dark sockets (eyeshine added below)
+            ell(d, 2, -26, 20, 7, (20, 14, 16, 255))                                            # a fixed, too-wide dark mouth
+        else:
+            for ex in (-12, 12): ell(d, ex + 3, -56, 3.6, 4.2, (36, 26, 22, 255))              # eyes (looking down at the driveway)
+            for ex in (-12, 12): d.line([T(ex - 7, -66), T(ex + 7, -67)], fill=hair, width=max(1, int(3 * z)))   # brows
+            ell(d, 2, -42, 5, 3, (170, 120, 96, 255))                                           # nose
+            ell(d, 2, -28, 8, 2 + 4 * talk, (90, 40, 36, 255))                                  # mouth talking
         ell(d, -36, -50, 7, 11, (190, 140, 112, 255))                                           # ear
         # phone hand at the left ear
         _taper_limb(d, [T(-84, 40), T(-74, -20), T(-46, -50)], 30 * z, 22 * z, fl, fls, side=-1, bump=0)
         ell(d, -42, -52, 13, 16, skin); d.rounded_rectangle([T(-50, -82), T(-34, -30)], radius=max(1, int(4 * z)), fill=(24, 24, 28, 255))
         # free hand: gestures while he talks, then waves down at me
         hx, hy = 70 + 10 * math.sin(tl * 2.2), 40 - 80 * wave
+        if door: hx, hy = 92 + 4 * math.sin(tl * 2.2), 118                                     # real Dad: free hand hangs at his hip
         _taper_limb(d, [T(84, 40), T(96, 30 - 20 * wave), T(hx, hy)], 30 * z, 22 * z, fl, fls, side=1, bump=0)
         ell(d, hx, hy - 10, 14, 18, skin)
         for j in range(4): d.line([T(hx - 9 + j * 6, hy - 22), T(hx - 11 + j * 7 + 6 * math.sin(tl * 6) * wave, hy - 40)], fill=skin, width=max(1, int(5 * z)))
     shapes(o, body, alpha=min(1.0, k), blur=0.6 * z)
     add_layer(o, lambda d: d.arc([T(-34, -102), T(34, -68)], 190, 350, fill=(255, 210, 150), width=max(1, int(3 * z))), 0.5 * k, blur=1.2 * z)   # lamp rim behind him
+    if fake:                                                                                    # eyeshine in the copy's sockets, blinking out of step
+        bl = 0.0 if (tl % 2.3) < 0.1 else 1.0
+        for ex in (-12, 12):
+            gx, gy = T(ex + 3, -56); glow(o, gx, gy, 4 * z, (230, 255, 220), 2.0 * k * bl); glow(o, gx, gy, 13 * z, (170, 230, 170), 0.25 * k * bl)
+
+# ---- Reel 127 Bounce Pass, Part 2 (2027-01-02 07:29 run): the side door opens and the REAL Dad steps out on the phone, while the copy
+# keeps waving from his window; the ball the roof thing dropped bounces to my feet on its own. Params: doordad (0..1 door opens + Dad
+# steps out), fake (1 = the window Dad is the grey copy), loose (1 = the dropped ball falls in and bounces ON BP_B, then rests),
+# view door.
+BP_DOOR = (40, 760, 190, 1010)
+BP_DD = (45.7, -995.5, 0.58)          # _bp_dad offset/scale that stands him in the side doorway (head ~790, boots ~1010)
+
+def _bp_door(o, P, tl):
+    k = P.get("doordad", 0.0)
+    if k <= 0.005: return
+    e = eio_(min(1.0, k))
+    if k < 1: e = e + 0.05 * math.sin(math.pi * max(0.0, (k - 0.7) / 0.3)) * (k > 0.7)    # the door swings a touch past, then settles
+    x0, y0, x1, y1 = BP_DOOR
+    def hall(d):
+        d.rectangle(BP_DOOR, fill=(120, 88, 56, 255))                                           # warm hallway behind him
+        d.rectangle((x0, y0, x1, y0 + 20), fill=(96, 70, 44, 255))                              # ceiling shade
+        d.line((x0 + 96, y0 + 30, x0 + 96, y1), fill=(100, 72, 46, 255), width=3)               # far doorframe
+        lw = 30 + 110 * (1 - e)                                                                 # door leaf swinging in (narrows as it opens)
+        d.polygon([(x0, y0), (x0 + lw, y0 + 12), (x0 + lw, y1 - 8), (x0, y1)], fill=(26, 26, 32, 255))
+    shapes(o, hall, alpha=min(1.0, k * 2), blur=0.8)
+    add_layer(o, lambda d: d.rectangle(BP_DOOR, fill=(255, 200, 130)), 0.22 * e, blur=10)
+    add_layer(o, lambda d: d.polygon([(x0, y1), (x1, y1), (x1 + 170, y1 + 280), (x0 - 70, y1 + 280)], fill=(255, 190, 120)), 0.10 * e, blur=30)   # spill on the snow
+    ox, oy, z = BP_DD
+    _bp_dad(o, {"dad": min(1.0, k * 1.6)}, tl, ox=ox + 50 * (1 - e), oy=oy, z=z, door=True)    # steps out of the hall toward me
+    add_layer(o, lambda d: d.line((x1 - 4, y0, x1 - 4, y1), fill=(255, 210, 150), width=3), 0.3 * e, blur=2)   # frame edge lit from inside
+
+def _bp_loose(o, P, tl):
+    """The dropped ball: falls in from above, bounces ON BP_B (0.30 / 0.62 s = bounce2), a small hop, then rests, rolling to me."""
+    if P.get("loose", 0) <= 0.5: return
+    def hgt(t):
+        if t < 0.30: u = t / 0.30; return 700 * (1 - u * u)
+        if t < 0.62: u = (t - 0.30) / 0.32; return 4 * 260 * u * (1 - u)
+        if t < 0.80: u = (t - 0.62) / 0.18; return 4 * 50 * u * (1 - u)
+        return 0.0
+    x = 500 - 30 * eio_(min(1.0, tl / 2.0))                                                     # r2: stays centred in the hand crop
+    sq = max([max(0.0, 1 - abs(tl - c) / 0.035) for c in (0.30, 0.62, 0.80)] + [0.0])
+    _bp_ball(o, x, BP_GROUND - hgt(tl), squash=sq)
+    if sq > 0: glow(o, x, BP_GROUND + 40, 30, (230, 240, 255), 0.25 * sq)
 
 def _bp_sash(o, ox=0.0, oy=0.0, z=1.0):
     def T(x, y): return ((x - ox) * z, (y - oy) * z)
@@ -22485,8 +22540,9 @@ def _bp_rim(o):
 def sc_hoops(P, t):
     C = _bp_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
     o = C["s"].copy()
-    _bp_dad(o, P, tl)
+    _bp_dad(o, P, tl, fake=P.get("fake", 0) > 0.5)
     _bp_sash(o)
+    _bp_door(o, P, tl)
     fx, fy = BP_FLOOD
     shapes(o, lambda d: d.rectangle((fx - 22, fy - 14, fx + 22, fy + 10), fill=(30, 30, 36, 255)), blur=0.8)   # floodlight housing
     glow(o, fx, fy + 8, 8, (240, 246, 255), 2.2); glow(o, fx, fy + 8, 70, (200, 214, 240), 0.35)
@@ -22500,16 +22556,23 @@ def sc_hoops(P, t):
     _bp_face(o, P, tl)
     _bp_arm(o, P, tl, "dadhand", None, None, (40, 36, 34, 255), sleeve=((150, 40, 36, 255), (100, 26, 24, 255), (110, 30, 28, 150)))
     _bp_arm(o, P, tl, "grey", (50, 52, 60, 255), (34, 35, 42, 255), (60, 62, 70, 255))
+    _bp_loose(o, P, tl)
     _bp_me(o, P, tl)
     r = np.random.default_rng(33)
     for k in range(40):                                                                         # salt sparkle on the concrete
         x = r.uniform(80, 760); y = r.uniform(1060, CH)
         glow(o, x, y, 1.4, (230, 240, 255), 0.8 * max(0, math.sin(tl * 1.9 + k * 2.1)) ** 6)
     o += C["tex"]; o *= C["v"]
-    if view in ("window", "hand", "hoop"):
-        cx, cy, z = {"window": (246, 440, 2.4), "hand": (540, 1020, 1.9), "hoop": (652, 520, 2.2)}[view]
+    if view in ("window", "hand", "hoop", "door"):
+        cx, cy, z = {"window": (246, 440, 2.4), "hand": (540, 1020, 1.9), "hoop": (652, 520, 2.2), "door": (125, 880, 2.3)}[view]
+        if view == "door":                                                                      # r2: the door sits at the canvas edge, so a plain crop
+            strip = o[:, :40]                                                                   # pinned Dad to the left edge; extend the wall left
+            PAD = 240                                                                           # with the first 40 px (left of the door) tiled +
+            o = np.concatenate([strip[:, ::-1] if i % 2 == 0 else strip for i in range(6)] + [o], axis=1)   # mirrored: siding + crust, no streaks
+            cx += PAD                                                                           # and centre him
         w, h = CW / z, CH / z
-        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        W_ = o.shape[1]
+        x0_ = int(np.clip(cx - w / 2, 0, W_ - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
         crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
         o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
         o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)

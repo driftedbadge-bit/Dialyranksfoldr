@@ -4146,6 +4146,31 @@ HOOPS = dict(
     ])
 STORIES.append(HOOPS)   # added 2027-01-01 20:29 (hoops scene + bounce2 sfx + hoopyard amb + story); stills r1
 
+# 2027-01-02 07:29 run, Reel 127 Bounce Pass, Part 2 (prepped ahead: P1 157 v / 38.5 s avg watch on a 32 s Reel in ~2 h = people
+# rewatch it; posts only if P1 reaches the 2x bar ~240 or votes arrive, else a fresh P1 takes the slot). No votes yet, so it takes
+# ASK FOR IT without claiming a vote. I asked for the ball back; the roof thing dropped it; bounce, bounce, at my feet. The side door
+# opens: the REAL Dad, on the phone, "Bean, who are you talking to?" But Dad is still in the upstairs window... waving. Hook formula
+# only-knows (80.8; rotates off dont-away). New twist (two Dads; the window one is the copy), new light (warm doorway spill).
+_BP2 = dict(dad=1.0, fake=1.0, doordad=1.0)
+HOOPS2 = dict(
+    slug="127-bouncepass", part=2, style="noir", title="Bounce Pass", series="BOUNCE PASS, PART 2", amb="hoopyard", amb_map=True, end=3.0,
+    choice=(("RUN TO THE DOOR", "door"), ("PICK IT UP", "pickitup")), ask_foot="THE WINNER DECIDES PART 3",
+    outro="Comment run to the door, or pick it up. Follow for Part 3.", pov_ok=("who are you talking to",),
+    shots=[
+        dict(scene="hoops", hook="Only Dad calls me Bean. Two of them just did.", card="TWO DADS", card_y=840,
+             cam=[1.6, 1.7, 0.24, 0.42], sfx=["whoosh"], p=dict(_BP2)),
+        dict(scene="hoops", text="I asked for the ball back. It let go.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="hoop", catch=1.0)),
+        dict(scene="hoops", text="Bounce, bounce. Right at my feet.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["bounce2"], p=dict(view="hand", loose=1)),
+        dict(scene="hoops", text="The side door opened. Dad.", cam=[1.0, 1.1, 0.5, 0.5], sfx=["cloth"],
+             p=dict(view="door", doordad=[0.0, 1.0])),
+        dict(scene="hoops", text="Bean... who are you talking to?", cam=[1.35, 1.5, 0.32, 0.42], p=dict(view="door", doordad=1.0)),
+        dict(scene="hoops", text="But Dad... was still in the window. Waving.", cam=[1.0, 1.12, 0.5, 0.5], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(view="window", dad=1.0, fake=1.0)),
+        dict(scene="hoops", text="Run to the door... or pick up the ball?", cam=[1.6, 1.7, 0.24, 0.42], fx=["red"],
+             p=dict(_BP2), hold=0.4),
+    ])
+STORIES.append(HOOPS2)   # added 2027-01-02 07:29 (hoops: door Dad, fake window Dad, loose ball); stills r1
+
 # ------------------------------------------------------------------ Reel 79 First Foot, Part 2 (2027-01-01 23:29 run). DUE by the 2x rule
 # (P1 248 v vs median 117.5 -> bar 235, holdsync DUE CHECK). No votes, so it takes KEEP IT SHUT (what Dad asked) without claiming a vote.
 # Same front hall at 12:01 (serial look, new beats): the cellar fingers slide back; Dad knocks on the FRONT glass, three slow, a sharp
