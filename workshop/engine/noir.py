@@ -22291,7 +22291,7 @@ def _bp_ball(o, bx, by, r=60, squash=0.0, lit=1.0, shadow=True):
     add_layer(o, lambda d: d.arc((bx - sx, cy - sy, bx + sx, cy + sy), 280, 30, fill=(255, 230, 200), width=4), 0.55 * lit, blur=1.5)   # flood rim
     glow(o, bx + sx * 0.35, cy - sy * 0.45, r * 0.25, (255, 210, 170), 0.35 * lit)
 
-def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False):
+def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False, mug=False):
     """Dad at the upstairs window, waist up: plaid flannel, phone at his left ear, talking; his free hand gestures, then waves down
     at me. A human silhouette (neck, sloped shoulders, chest), eyes + brows + a moving mouth so he reads as Dad at phone size."""
     k = P.get("dad", 0.0)
@@ -22329,9 +22329,15 @@ def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False):
             ell(d, 2, -42, 5, 3, (170, 120, 96, 255))                                           # nose
             ell(d, 2, -28, 8, 2 + 4 * talk, (90, 40, 36, 255))                                  # mouth talking
         ell(d, -36, -50, 7, 11, (190, 140, 112, 255))                                           # ear
-        # phone hand at the left ear
-        _taper_limb(d, [T(-84, 40), T(-74, -20), T(-46, -50)], 30 * z, 22 * z, fl, fls, side=-1, bump=0)
-        ell(d, -42, -52, 13, 16, skin); d.rounded_rectangle([T(-50, -82), T(-34, -30)], radius=max(1, int(4 * z)), fill=(24, 24, 28, 255))
+        if mug:                                                                                 # (2027-01-02 Snowman) a cocoa mug held at his chest
+            _taper_limb(d, [T(-84, 40), T(-70, 86), T(-30, 70)], 30 * z, 22 * z, fl, fls, side=-1, bump=0)
+            d.rounded_rectangle([T(-34, 34), T(4, 84)], radius=max(1, int(6 * z)), fill=(170, 40, 40, 255))   # red mug
+            d.arc([T(0, 44), T(20, 70)], 270, 90, fill=(150, 34, 34, 255), width=max(1, int(5 * z)))          # handle
+            ell(d, -30, 66, 12, 14, skin)                                                       # fingers wrapped round it
+        else:
+            # phone hand at the left ear
+            _taper_limb(d, [T(-84, 40), T(-74, -20), T(-46, -50)], 30 * z, 22 * z, fl, fls, side=-1, bump=0)
+            ell(d, -42, -52, 13, 16, skin); d.rounded_rectangle([T(-50, -82), T(-34, -30)], radius=max(1, int(4 * z)), fill=(24, 24, 28, 255))
         # free hand: gestures while he talks, then waves down at me
         hx, hy = 70 + 10 * math.sin(tl * 2.2), 40 - 80 * wave
         if door: hx, hy = 92 + 4 * math.sin(tl * 2.2), 118                                     # real Dad: free hand hangs at his hip
@@ -23380,3 +23386,217 @@ def sc_ovenlight(P, t):
     return o
 
 SCENES["ovenlight"] = sc_ovenlight
+
+# ------------------------------------------------------------------ snowman (2027-01-02 12:29 run, Reel 129 "Snowman")
+# Every first snow Dad and I build a snowman in the front yard; he always finishes it the same way: he pushes in the carrot, taps it
+# twice and says "say hi, Pickle." Tonight he went in to make cocoa (seen in the lit front window, red mug, waving). Tap, tap, on the
+# carrot, in his voice: a long grey arm has come OUT of the snowman's middle and its finger is on the nose. Twist: we built him my
+# size; he's taller than Dad now (grow). Last shot: the hook framing, the head turned to face me.
+# LIGHT: ONE warm key = the front window (low right), it rims the snowman's right side + lays a warm trapezoid on the snow; the rest
+# is cold blue snow-bounce. TEXTURE: grain, packed-snow mottling on the balls, siding boards, window mullions, snow sparkle glints.
+# DEPTH: house + Dad in the window (BG) / snowman (subject) / snowbank + my red sled with its rope (near frame, bottom right).
+# MOTION: the arm pushes out of the snow (anticipation dip, overshoot, settle, snow chunks fall), the finger lifts before each tap and
+# lands ON SNM_T; the head turn is eased; the snowman grows with a slow eased swell; Dad sips + waves.
+# EFFECTS: snowfall in 3 depths, a cold breath puff from the snowman's mouth once the arm is out, glints, steam off the mug.
+# Params: dad (0..1), hand (0..1 grey arm out of the middle ball), tap (1 = taps at SNM_T), grow (0..1 the snowman swells to ~1.45x),
+# turn (0..1 the head turns to face camera), view wide|nose|window|hand.
+SNM_T = (0.30, 0.62)
+SNM_FOOT = (270, 1365)                  # bottom of the base ball (grow pivot)
+SNM_BALLS = ((270, 1205, 165), (270, 988, 120), (270, 822, 84))
+SNM_WIN = (520, 520, 830, 830)          # front window glass
+_SNMC = {}
+
+def _snm_static():
+    if "s" in _SNMC: return _SNMC
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(129)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.42 - (((xx - 480) / 720) ** 2 + ((yy - 980) / 920) ** 2), 0.24, 1)[..., None]
+    img = canvas((8, 10, 22), (30, 36, 58))
+    r = np.random.default_rng(12)
+    def yard(d):
+        d.polygon([(380, 390), (660, 230), (CW + 40, 390)], fill=(18, 20, 30, 255))                     # roof
+        d.polygon([(380, 390), (660, 230), (CW + 40, 390), (CW + 40, 372), (660, 214), (380, 372)], fill=(200, 208, 230, 255))   # snow on the roof edge
+        d.rectangle((410, 390, CW, 1010), fill=(40, 44, 60, 255))                                        # house wall
+        for y in range(400, 1010, 26): d.line((410, y, CW, y), fill=(34, 38, 52, 255), width=2)          # siding boards
+        d.rectangle((SNM_WIN[0] - 18, SNM_WIN[1] - 18, SNM_WIN[2] + 18, SNM_WIN[3] + 18), fill=(70, 66, 70, 255))   # window casing
+        d.rectangle((SNM_WIN[0] - 30, SNM_WIN[3] + 14, SNM_WIN[2] + 30, SNM_WIN[3] + 34), fill=(190, 198, 220, 255))   # snowy sill
+        d.rectangle((430, 700, 500, 1010), fill=(30, 22, 22, 255))                                       # front door (left of the window)
+        d.ellipse((486, 850, 496, 860), fill=(150, 130, 90, 255))
+        d.rectangle((0, 1000, CW, CH), fill=(150, 160, 190, 255))                                        # snow
+        d.polygon([(0, 1000), (410, 1000), (410, 1020), (0, 1060)], fill=(120, 130, 160, 255))           # far yard shade
+        for i in range(5):                                                                               # picket fence far left
+            x = 20 + i * 70; d.polygon([(x, 930), (x + 14, 912), (x + 28, 930), (x + 28, 1010), (x, 1010)], fill=(60, 64, 80, 255))
+        d.rectangle((0, 950, 360, 962), fill=(56, 60, 76, 255))
+        d.line((140, 1000, 140, 640), fill=(26, 24, 30, 255), width=14)                                  # bare tree
+        for a, L in ((-50, 160), (-20, 200), (20, 170), (55, 140), (-75, 110)):
+            aa = math.radians(a - 90); d.line((140, 720, 140 + L * math.cos(aa), 720 + L * math.sin(aa)), fill=(26, 24, 30, 255), width=6)
+        for k in range(40):                                                                              # my boot prints around the snowman
+            x = 120 + 330 * (k / 40) + 30 * math.sin(k); y = 1380 + 120 * math.sin(k * 0.7) + (k % 2) * 30
+            d.ellipse((x - 18, y - 9, x + 18, y + 9), fill=(118, 126, 158, 255))
+        d.polygon([(0, 1480), (300, 1430), (520, 1500), (560, CH), (0, CH)], fill=(176, 186, 214, 255))   # near snowbank (left)
+        d.polygon([(0, 1500), (300, 1456), (500, 1520), (520, CH), (0, CH)], fill=(150, 160, 192, 255))
+        d.polygon([(610, 1500), (CW, 1440), (CW, CH), (640, CH)], fill=(150, 30, 34, 255))               # my red sled (near frame)
+        d.polygon([(610, 1500), (CW, 1440), (CW, 1460), (620, 1520)], fill=(190, 50, 50, 255))
+        d.line((620, 1510, 520, 1560, 470, 1600), fill=(200, 190, 150, 255), width=6, joint="curve")      # its rope
+    shapes(img, yard, blur=1.0)
+    mot = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 6) * 0.035           # packed-snow mottling
+    img[1000:] += mot[1000:, :, None]
+    glints = [(r.uniform(0, CW), r.uniform(1010, CH), r.uniform(0, 6.28)) for _ in range(70)]
+    _SNMC.update(s=img, tex=tex[..., None], v=vig, mot=mot, gl=glints)
+    return _SNMC
+
+def _snm_S(grow):
+    g = 1.0 + 0.45 * eio_(min(1.0, grow))
+    fx, fy = SNM_FOOT
+    return (lambda x, y: (fx + (x - fx) * g, fy + (y - fy) * g)), g
+
+def _snm_taps(tl, on):
+    if not on: return 0.0
+    k = 0.0
+    for t0 in SNM_T:
+        u = (tl - t0 + 0.12) / 0.12
+        if 0 <= u < 1: k = max(k, -math.sin(math.pi * u))                                                # lift before (anticipation)
+        v = (tl - t0) / 0.10
+        if 0 <= v <= 1: k = max(k, math.sin(math.pi * v) ** 0.5) if k >= 0 else math.sin(math.pi * v) ** 0.5
+    return k
+
+def _snm_snowman(o, P, tl):
+    C = _SNMC
+    S, g = _snm_S(P.get("grow", 0.0))
+    turn = eio_(min(1.0, P.get("turn", 0.0)))
+    balls = [(S(x, y), rr * g) for (x, y, rr) in SNM_BALLS]
+    def body(d):
+        for (cx, cy), rr in balls:
+            d.ellipse((cx - rr, cy - rr * 0.94, cx + rr, cy + rr * 0.94), fill=(168, 176, 204, 255))   # r2: 196/204/226 blew out under bloom
+    shapes(o, body, blur=1.2)
+    def shade(d):                                                                                        # cold shadow on the left of every ball
+        for (cx, cy), rr in balls:
+            d.ellipse((cx - rr * 1.25, cy - rr * 1.0, cx + rr * 0.15, cy + rr * 1.0), fill=(92, 104, 146, 255))
+    o0 = o.copy(); shapes(o, shade, alpha=0.55, blur=14 * g)                                              # r2: shade clipped to the balls
+    m = Image.new("L", (CW, CH), 0); dm = ImageDraw.Draw(m)
+    for (cx, cy), rr in balls: dm.ellipse((cx - rr, cy - rr * 0.94, cx + rr, cy + rr * 0.94), fill=255)
+    m = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 1.2)[..., None]
+    o[:] = o * m + o0 * (1 - m)
+    for (cx, cy), rr in balls:                                                                           # warm rim from the window (right)
+        add_layer(o, lambda d, cx=cx, cy=cy, rr=rr: d.arc((cx - rr, cy - rr * 0.94, cx + rr, cy + rr * 0.94), 300, 60, fill=(255, 190, 120), width=int(10 * g)), 0.35, blur=5 * g)
+    (hx, hy), hr = balls[2]; (mx, my), mr = balls[1]
+    fo = 26 * (1 - turn) * g                                                                             # face offset: profile toward the house -> facing me
+    def face(d):
+        d.polygon([(mx - mr * 0.75, my - mr * 0.92), (mx + mr * 0.75, my - mr * 0.92), (mx + mr * 0.70, my - mr * 0.70), (mx - mr * 0.70, my - mr * 0.70)], fill=(160, 34, 36, 255))   # Dad's old red scarf
+        d.polygon([(mx + mr * 0.40, my - mr * 0.80), (mx + mr * 0.62, my - mr * 0.78), (mx + mr * 0.70, my - mr * 0.10), (mx + mr * 0.48, my - mr * 0.12)], fill=(140, 28, 30, 255))   # scarf tail
+        for j in range(3): d.ellipse((mx - 9 * g, my - mr * 0.45 + j * 38 * g - 9 * g, mx + 9 * g, my - mr * 0.45 + j * 38 * g + 9 * g), fill=(20, 20, 24, 255))   # coal buttons
+        d.line((mx - mr * 0.95, my - mr * 0.3, mx - mr * 1.9, my - mr * 0.9), fill=(44, 32, 24, 255), width=int(7 * g))   # stick arm (left)
+        d.line((mx - mr * 1.6, my - mr * 0.7, mx - mr * 1.8, my - mr * 1.1), fill=(44, 32, 24, 255), width=int(5 * g))
+        for ex in (-22, 22):
+            d.ellipse((hx + fo + ex * g - 9 * g, hy - 20 * g - 9 * g, hx + fo + ex * g + 9 * g, hy - 20 * g + 9 * g), fill=(14, 14, 18, 255))   # coal eyes
+        for j in range(5):
+            a = math.radians(200 + j * 35); d.ellipse((hx + fo + 34 * g * math.cos(a) - 5 * g, hy + 26 * g + 14 * g * math.sin(a) * -1 - 5 * g, hx + fo + 34 * g * math.cos(a) + 5 * g, hy + 26 * g - 14 * g * math.sin(a) + 5 * g), fill=(14, 14, 18, 255))   # coal smile
+    shapes(o, face, blur=0.9)
+    nx, ny = hx + fo + 6 * g, hy + 2 * g
+    L = (118 * (1 - turn) + 26 * turn) * g
+    def carrot(d):
+        if turn < 0.85:
+            d.polygon([(nx, ny - 13 * g), (nx, ny + 13 * g), (nx + L, ny + 3 * g)], fill=(232, 110, 30, 255))
+            for j in range(3): d.line((nx + L * (0.2 + 0.2 * j), ny - 10 * g * (1 - 0.2 * j), nx + L * (0.24 + 0.2 * j), ny + 2 * g), fill=(170, 70, 20, 255), width=2)
+        else:                                                                                            # pointing at me: a foreshortened cone
+            d.ellipse((nx - 16 * g, ny - 16 * g, nx + 16 * g, ny + 16 * g), fill=(232, 110, 30, 255))
+            d.ellipse((nx - 6 * g, ny - 6 * g, nx + 6 * g, ny + 6 * g), fill=(190, 80, 24, 255))
+    shapes(o, carrot, blur=0.8)
+    return S, g, (nx, ny, L)
+
+def _snm_arm(o, P, tl, S, g, nose):
+    h = P.get("hand", 0.0)
+    if h <= 0.005: return
+    e = eio_(min(1.0, h))
+    if h < 1: e = e - 0.06 * math.sin(math.pi * min(1, h / 0.2)) * (h < 0.2) + 0.07 * math.sin(math.pi * max(0, (h - 0.7) / 0.3)) * (h > 0.7)
+    e = max(0.0, e)
+    nx, ny, L = nose
+    hole = S(318, 1010)
+    tip = (nx + L * 0.45, ny - 4 * g)                                                                   # where the finger lands on the carrot
+    k = _snm_taps(tl, P.get("tap", 0) > 0.5)
+    # r2: the hand comes DOWN onto the carrot from above (r1 poked up from below and read as a thumbs-up): elbow out to the right,
+    # a broad palm above-right of the nose, the long index finger laid along the carrot's top, three fingers hanging past it.
+    wrist_full = (tip[0] + 62 * g, tip[1] - 64 * g)
+    wr = (hole[0] + (wrist_full[0] - hole[0]) * e, hole[1] + (wrist_full[1] - hole[1]) * e)
+    elb = (hole[0] + 150 * g * e, hole[1] - 40 * g - 80 * g * e)
+    col, dk = (70, 72, 82, 255), (48, 50, 58, 255)
+    def hole_(d):
+        d.ellipse((hole[0] - 34 * g, hole[1] - 26 * g, hole[0] + 34 * g, hole[1] + 26 * g), fill=(36, 42, 66, 255))   # torn snow
+        for j in range(7):
+            a = j * 0.9; d.ellipse((hole[0] + 38 * g * math.cos(a) - 8 * g, hole[1] + 30 * g * math.sin(a) - 7 * g, hole[0] + 38 * g * math.cos(a) + 8 * g, hole[1] + 30 * g * math.sin(a) + 7 * g), fill=(210, 216, 236, 255))
+    shapes(o, hole_, alpha=min(1.0, h * 4), blur=1.0)
+    def arm(d):
+        _taper_limb(d, [hole, elb, wr], 48 * g, 34 * g, col, dk, side=1, n=40, bump=3)
+        lift = -22 * g * max(0.0, -k) + 8 * g * max(0.0, k)                                              # lifts, then taps down ON SNM_T
+        d.rounded_rectangle((wr[0] - 34 * g, wr[1] - 26 * g, wr[0] + 30 * g, wr[1] + 34 * g), radius=int(20 * g), fill=col)   # palm
+        if e > 0.55:
+            ft = (tip[0], tip[1] + lift)
+            _cn_finger(d, [(wr[0] - 24 * g, wr[1] + 10 * g), (wr[0] - 40 * g, ft[1] - 8 * g), ft], 20 * g, 14 * g, col)   # index along the carrot
+            for j in range(3):                                                                           # three long fingers hanging past the nose
+                bx = wr[0] - 8 * g + j * 16 * g
+                _cn_finger(d, [(bx, wr[1] + 26 * g), (bx - 10 * g, wr[1] + 70 * g + lift * 0.3), (bx - 4 * g, wr[1] + 104 * g - j * 10 * g + lift * 0.3)], 16 * g, 11 * g, col)
+            _cn_finger(d, [(wr[0] + 24 * g, wr[1] + 6 * g), (wr[0] + 44 * g, wr[1] + 28 * g), (wr[0] + 40 * g, wr[1] + 52 * g)], 18 * g, 13 * g, col)   # thumb
+            d.ellipse((ft[0] - 7 * g, ft[1] - 6 * g, ft[0] + 7 * g, ft[1] + 6 * g), fill=(124, 126, 136, 255))   # nail
+    shapes(o, arm, alpha=min(1.0, h * 3), blur=0.9)
+    if h < 1.0 or tl < 0.8:                                                                              # snow chunks falling off as it pushes out
+        rr = np.random.default_rng(5)
+        for j in range(10):
+            u = ((tl * 1.3 + j * 0.1) % 1.0)
+            x = hole[0] + rr.uniform(-40, 40) * g; y = hole[1] + 360 * u * u * g
+            glow(o, x, y, 4 * g, (210, 220, 240), 0.5 * (1 - u))
+    if k > 0.2: glow(o, tip[0], tip[1], 26 * g, (255, 200, 150), 0.10 * k)
+
+def sc_snowman(P, t):
+    C = _snm_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    x0, y0, x1, y1 = SNM_WIN
+    def room(d):                                                                                         # the warm kitchen through the window
+        d.rectangle(SNM_WIN, fill=(210, 160, 104, 255))
+        d.rectangle((x0, y0, x1, y0 + 90), fill=(140, 96, 60, 255))                                      # upper cabinets
+        d.line((x0 + 150, y0, x0 + 150, y0 + 60), fill=(60, 40, 30, 255), width=3)
+        d.ellipse((x0 + 126, y0 + 56, x0 + 174, y0 + 84), fill=(255, 230, 170, 255))                     # pendant lamp
+        d.rectangle((x0, y1 - 70, x1, y1), fill=(150, 104, 66, 255))                                     # counter behind him
+    shapes(o, room, blur=1.0)
+    if P.get("dad", 0.0) > 0.01:
+        o2 = o.copy(); _bp_dad(o2, P, tl, ox=-426, oy=-176, z=1.0, mug=True)
+        o[y0:y1, x0:x1] = o2[y0:y1, x0:x1]
+        mug = (244 - 30 + 426 + 10 - 244 + 244, 0)
+        for j in range(4):                                                                              # steam off the mug
+            u = (tl * 0.5 + j * 0.25) % 1.0
+            glow(o, 650 - 14 + 8 * math.sin(tl * 2 + j), 705 - 80 * u, 7, (255, 240, 220), 0.12 * math.sin(math.pi * u))
+    def mull(d):
+        d.line(((x0 + x1) // 2, y0, (x0 + x1) // 2, y1), fill=(60, 56, 60, 255), width=10)
+        d.line((x0, (y0 + y1) // 2, x1, (y0 + y1) // 2), fill=(60, 56, 60, 255), width=10)
+        d.polygon([(x0, y1), (x0, y1 - 40), (x0 + 60, y1)], fill=(220, 226, 240, 255))                   # frost in the corners
+        d.polygon([(x1, y1), (x1, y1 - 50), (x1 - 70, y1)], fill=(220, 226, 240, 255))
+    shapes(o, mull, blur=1.0)
+    add_layer(o, lambda d: d.polygon([(x0, y1 + 40), (x1, y1 + 40), (x1 + 100, 1600), (x0 - 520, 1600)], fill=(255, 170, 90)), 0.035, blur=60)   # key spill on the snow (r2: 0.08 blew out the base ball)
+    glow(o, (x0 + x1) / 2, (y0 + y1) / 2, 260, (255, 170, 90), 0.10)
+    glow(o, 465, 690, 30, (255, 200, 120), 0.5); glow(o, 465, 700, 120, (255, 170, 90), 0.08)          # porch lamp by the door
+    S, g, nose = _snm_snowman(o, P, tl)
+    _snm_arm(o, P, tl, S, g, nose)
+    if P.get("hand", 0.0) > 0.95:                                                                        # a cold breath from its mouth
+        hx, hy = S(270, 822)
+        u = (tl % 2.4) / 2.4
+        if u < 0.6: glow(o, hx + 40 * g + 60 * u, hy + 30 * g - 20 * u, (10 + 30 * u) * g, (210, 220, 240), 0.16 * math.sin(math.pi * u / 0.6))
+    for (x, y, ph) in C["gl"]:                                                                           # snow sparkle
+        glow(o, x, y, 1.5, (255, 255, 255), 0.6 * max(0.0, math.sin(tl * 2.0 + ph)) ** 8)
+    r = np.random.default_rng(77)
+    for k in range(120):                                                                                 # snowfall in three depths
+        dep = (k % 3) + 1
+        x = (r.uniform(0, CW) + 18 * math.sin(tl * 0.6 + k) + tl * 10 * dep) % CW
+        y = (r.uniform(0, CH) + tl * 60 * dep) % CH
+        glow(o, x, y, 1.0 + 1.3 * dep, (220, 228, 245), 0.25 + 0.15 * dep)
+    o += C["tex"]; o *= C["v"]
+    if view in ("nose", "window", "hand"):
+        S0, _ = _snm_S(P.get("grow", 0.0))
+        cx, cy, z = {"nose": (*S0(330, 830), 2.2), "window": (675, 675, 2.4), "hand": (*S0(350, 920), 1.8)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["snowman"] = sc_snowman

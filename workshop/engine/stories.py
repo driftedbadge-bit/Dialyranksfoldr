@@ -4287,3 +4287,33 @@ OVENKNOCK = dict(
              p=dict(_OKP, eyes=1.0, shh=1.0, ajar=[0.0, 1.0]), hold=0.4),
     ])
 STORIES.append(OVENKNOCK)   # added 2027-01-02 09:29 (ovenlight scene + ovenknock2 sfx + ovenkitchen amb + story); stills r1
+
+# 129 Snowman, Part 1 (2027-01-02 12:29 UTC run; fresh P1 for the ~14:29 slot unless Bounce Pass P1 earns its Part 2 first)
+# Top-3 shape: Dad's first-snow ritual (he finishes our snowman with two taps on the carrot nose: "say hi, Pickle"); Dad AWAY but
+# VISIBLE (in the lit front window with a cocoa mug, waving); the copy SEEN in frame 1 (a long grey arm has come OUT of the snowman's
+# middle and its finger is on the carrot). Twist: we built him my size; he's taller than Dad now (new twist: the thing grows; no
+# phone/text). New location (front yard in fresh snow), new look (warm window key vs blue snow), new monster (something living
+# inside the snowman). Loop: last shot = the hook framing, the snowman grown and its head turned to face me.
+# Scene `snowman`, sfx `carrot_tap2`, amb `frontsnow`. Hook 79.4 only-knows (rotated off dont-away). Vote KNOCK IT DOWN / RUN INSIDE.
+_SMP = dict(dad=1.0, hand=1.0)
+SNOWMAN = dict(
+    slug="129-snowman", part=1, style="noir", title="Snowman", series="SNOWMAN, PART 1", amb="frontsnow", amb_map=True, end=3.0,
+    choice=(("KNOCK IT DOWN", "knock"), ("RUN INSIDE", "runin")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment knock it down, or run inside. Follow for Part 2.",
+    shots=[
+        dict(scene="snowman", hook="Only Dad taps our snowman's nose twice. He's inside.", card="DAD'S INSIDE",
+             card_y=330, cam=[1.45, 1.50, 0.47, 0.50], sfx=["carrot_tap2"], p=dict(_SMP, tap=1)),
+        dict(scene="snowman", text="Every first snow, we build him. Dad always does the nose.",
+             cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="nose")),
+        dict(scene="snowman", text="Tonight Dad went in for cocoa.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(view="window", dad=1.0)),
+        dict(scene="snowman", text="Then... tap, tap.", cam=[1.0, 1.06, 0.5, 0.5], sfx=["carrot_tap2"],
+             p=dict(view="nose", hand=[0.62, 0.8], tap=1)),
+        dict(scene="snowman", text="\"Say hi, Pickle.\" In Dad's voice.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(view="window", dad=1.0)),
+        dict(scene="snowman", text="A grey arm... came out of the snowman.", cam=[1.1, 1.3, 0.5, 0.5], flash=True,
+             fx=["shake"], sfx=["sting"], p=dict(view="hand", hand=[0.8, 1.0])),
+        dict(scene="snowman", text="We built him my size.", cam=[1.0, 1.05, 0.42, 0.55], p=dict(_SMP, grow=[0.0, 0.25])),
+        dict(scene="snowman", text="He's taller than Dad now.", cam=[1.0, 1.0, 0.45, 0.45], p=dict(_SMP, grow=[0.25, 1.0])),
+        dict(scene="snowman", text="Knock it down... or run inside?", cam=[1.45, 1.48, 0.47, 0.44], fx=["red"],
+             p=dict(_SMP, grow=1.0, turn=[0.0, 1.0]), hold=0.4),
+    ])
+STORIES.append(SNOWMAN)     # added 2027-01-02 12:29 (snowman scene + carrot_tap2 sfx + frontsnow amb + story); stills r1

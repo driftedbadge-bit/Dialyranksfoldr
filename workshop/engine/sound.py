@@ -84,7 +84,8 @@ _CC0_CACHE = {}
 HC_SNIP_SFX = (0.30, 0.62)   # = noir.HC_SNIP (Reel 119 Haircut)
 DW_TAP_SFX = (0.30, 0.62)    # = noir.DW_TAP (Reel 121 Dishes)
 TS_TOOT_SFX = (0.30, 0.62)   # = noir.TS_TOOT (Reel 122 Train Set)
-TL_TAP_SFX = (0.30, 0.62)    # = noir.TL_TAP (Reel 123 Stargazing)
+TL_TAP_SFX = (0.30, 0.62)
+SNM_T_SFX = (0.30, 0.62)      # = noir.SNM_T (Reel 129 Snowman)    # = noir.TL_TAP (Reel 123 Stargazing)
 BP_B_SFX = (0.30, 0.62)      # = noir.BP_B (Reel 124 Bounce Pass)
 PL_F_SFX = (0.30, 0.62)      # = noir.PL_F (Reel 125 Porch Light)
 OV_K_SFX = (0.30, 0.62)      # = noir.OV_K (Reel 128 Oven Knock)
@@ -773,6 +774,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 at += rng.uniform(9.0, 14.0)
             talk = (np.abs(np.sin(2 * np.pi * 2.6 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.31 * t)) > 0.45).astype(float)
             o += _bq(_bq(rng.standard_normal(n), "bandpass", [250, 900]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.006
+            o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "frontsnow":  # (2027-01-02 12:29, Reel 129 Snowman) a front yard in fresh snow on a windless night: an outdoor air bed
+            # (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), soft snowfall hush (band 300-900 Hz, slow swell), a far plow swell now and
+            # then (band 120-450 Hz, 5-7 s) and, through the front window, the kitchen: a spoon stirring a mug (two soft clinks, band
+            # 1.5-3 kHz, very low, every 4-7 s). Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 180) * 0.06 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.006
+            o += _bq(rng.standard_normal(n), "bandpass", [300, 900]) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 0.4)) * 0.008
+            at = rng.uniform(2.0, 4.0)
+            while at < total:
+                tt, e = env(6.0, 2.5, 0.5); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [120, 450]) * e, at, 0.010)
+                at += rng.uniform(11.0, 16.0)
+            at = rng.uniform(1.0, 3.0)
+            while at < total:
+                for off in (0.0, 0.32):
+                    tt, e = env(0.12, 0.001, 35); addo((np.sin(2 * np.pi * 2350 * tt) + 0.4 * np.sin(2 * np.pi * 1610 * tt)) * e, at + off, 0.0025)
+                at += rng.uniform(4.0, 7.0)
             o[:] = _bq(o, "lowpass", 3000)
         elif kind == "stargaze":  # (2027-01-01 17:29, Reel 123 Stargazing) a snowy back yard on a still, clear winter night by the
             # telescope: an outdoor air bed (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), soft wind swells (band 200-600 Hz), and
@@ -1954,6 +1971,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if mc is not None: add(_bq(_pitch(mc, -2 + rng.uniform(-0.3, 0.3)), "bandpass", [900, 6000])[:int(0.10 * SR)], at + t0, 0.12)
                 tt, e = env(0.25, 0.001, 16); add((np.sin(2 * np.pi * 1870 * tt) + 0.3 * np.sin(2 * np.pi * 4300 * tt)) * e, at + t0, 0.03)
                 tt, e = env(0.04, 0.001, 60); add(np.sin(2 * np.pi * 310 * tt) * e, at + t0, 0.05)
+        elif name == "carrot_tap2":   # 2027-01-02 Reel 129 Snowman: a fingertip tapping a frozen carrot nose twice at noir SNM_T (0.30 / 0.62 s,
+            # the picture's finger clock). Each tap = CC0 impactWood_light pitched UP 5 st (a small, dull, woody knock, band 500-5,000 Hz,
+            # 0.09 s) + a short 620 Hz body "tok" (30 ms decay, phone-audible) + a tiny snow sift after it (CC0 footstep_snow, pitched up
+            # 7 st, band 1.5-6 kHz, very low). The 2nd tap slightly louder (he always pushes it in on the second).
+            for i, t0 in enumerate(SNM_T_SFX):
+                g_ = 0.9 if i == 0 else 1.0
+                im = _cc0("kenney_impactsounds/impactWood_light_00%d.ogg" % (i + 1), rng)
+                if im is not None: add(_bq(_pitch(im, 5 + rng.uniform(-0.3, 0.3)), "bandpass", [500, 5000])[:int(0.09 * SR)], at + t0, 0.22 * g_)
+                tt, e = env(0.06, 0.001, 33); add(np.sin(2 * np.pi * 620 * tt) * e, at + t0, 0.06 * g_)
+                sn = _cc0("kenney_impactsounds/footstep_snow_00%d.ogg" % (i + 2), rng)
+                if sn is not None: add(_bq(_pitch(sn, 7), "bandpass", [1500, 6000])[:int(0.18 * SR)], at + t0 + 0.04, 0.035 * g_)
         elif name == "toot2":   # 2027-01-01 Reel 122 Train Set: Grandpa's model-train whistle pressed twice at noir TS_TOOT (0.30 / 0.62 s,
             # the picture's button clock). Each toot = a small steam-whistle chord (520 / 655 / 780 Hz + soft 2nd harmonics, a 3 % pitch
             # scoop up over the first 40 ms, 20 ms attack, 50 ms release; the 2nd toot longer) + breath noise (band 900-3,200 Hz, low), all

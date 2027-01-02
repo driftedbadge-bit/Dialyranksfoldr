@@ -1905,3 +1905,13 @@ Before every commit on a run that posted, uploaded or queued anything: `git add 
 - Rules learned in stills: a hand pressed on glass needs a SQUARED palm (an ellipse + a rim ring reads as a ball); a hand seen
   through a bright window should be a DARK silhouette with no outline ring; a finger over a face must be darker + outlined or it
   vanishes into the skin; appliance enamel next to a bright key must be dim (it blows out white and kills the night look).
+
+## 2027-01-02 snowman scene (Reel 129 Snowman)
+`snowman` (noir.py, prefix _snm_/SNM_: `snowyard`, `_sm_*` and `SM_*` already belong to older scenes; dupcheck.py STOPs a render on
+a re-used name, run it after adding a scene): front yard in fresh snow, warm window key + porch lamp, Dad in the window via
+`_bp_dad(mug=True)` (new kwarg: a red cocoa mug at his chest instead of the phone; default False keeps hoops unchanged), snowman of
+three balls with offset-ellipse shadows CLIPPED to the balls (a chord shadow leaves a hard vertical seam), grey arm pushing out of
+the middle ball (torn hole + falling chunks), index finger laid on the carrot tapping ON SNM_T, params grow (eased ~1.45x about the
+base) and turn (carrot foreshortens to a cone at the camera). Views wide|nose|window|hand. sfx `carrot_tap2`, amb `frontsnow`.
+Rules: a hand that TAPS something reads only when it comes DOWN onto it from above (from below it reads as a thumbs-up); near-white
+subjects blow out under bloom: keep big white masses <= ~0.7 value and the key spill low.

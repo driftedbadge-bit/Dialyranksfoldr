@@ -402,3 +402,10 @@ DELETE IT; NYE photo dump): render at the 11:29 run after Grapes posts -> 14:29 
 
 ### 2027-01-02 07:45 UTC re-plan
 1. 08:29: Porch Light P1 (#125, rendered r3). 2. 11:29: Bounce Pass P2 (#127, rendered r2) IF P1 reaches ~240 views or votes (P1 = 157 v + 38.5 s avg watch at 2 h); else a fresh P1 (09:29/10:29 build) and #127 waits. 3. Three Kings P1 (#126) scene `shoehall` build by Jan 4, post Jan 5 US evening. Backlog is 2: in-between runs polish, no new render until one posts.
+
+### 2027-01-02 12:45 UTC re-plan
+1. 14:29: Snowman P1 (#129, rendering r2 this run: snowman scene, hook 80.8 only-knows, vote KNOCK IT DOWN / RUN INSIDE) unless
+Bounce Pass P1 crosses ~244 views or votes arrive (then #127 Bounce Pass P2 first and Snowman 17:29). 2. Three Kings P1 (#126,
+rendered) Jan 5 ~23:29-02:29 UTC. 3. 17:29+: fresh P1s (top-3 shape, new locations; hook formulas rotate: only-knows / never /
+dont-away, no more than 2 in a row of one). Stories: first run after 18:00 UTC (newest Reel). Backlog note: #126 is date-held and
+#127 conditional, so #129 counts as the one ready slot Reel.
