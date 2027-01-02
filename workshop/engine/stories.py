@@ -4204,3 +4204,30 @@ PORCHLIGHT = dict(
              p=dict(_PLP, above=1.0), hold=0.4),
     ])
 STORIES.append(PORCHLIGHT)   # added 2027-01-02 04:29 (busstop scene + lampflick2 sfx + busstop amb + story); stills r1
+
+# 126 Three Kings, Part 1 (script drafted 2027-01-02 06:29 UTC run; scene `shoehall` NOT BUILT YET -> build by Jan 4, post Jan 5 US evening)
+# Top-3 shape: Abuela's real Three Kings' Eve ritual (shoes + shoebox of grass for the camels, she whispers "ya vienen"); Abuela AWAY
+# but VISIBLE (through the front-door glass, in the car with the headlights on, scraping the windshield); the copy SEEN in frame 1
+# (a long grey hand sliding a gift into my shoe). Twist: the wet tracks in the hall are FOUR camels, not three. New location (front hall
+# + shoes + shoebox + door glass to the driveway), new look (warm hall lamp vs blue headlight spill), new monster (grey, too-long wrist
+# wrapped in gold paper scraps). Hook 84.2 dont-away. Vote OPEN IT / RUN TO ABUELA.
+_TKP = dict(abuela=1.0, arm=1.0, gift=1.0, car=1.0)
+THREEKINGS = dict(
+    slug="126-threekings", part=1, style="noir", title="Three Kings", series="THREE KINGS, PART 1", amb="shoehall", amb_map=True, end=3.0,
+    choice=(("OPEN IT", "openit"), ("RUN TO ABUELA", "runabuela")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment open it, or run to Abuela. Follow for Part 2.",
+    shots=[
+        dict(scene="shoehall", hook="Don't open the gift. Abuela's in the car, but someone filled your shoe.", card="ABUELA'S IN THE CAR",
+             card_y=300, cam=[1.30, 1.36, 0.50, 0.50], p=dict(_TKP)),
+        dict(scene="shoehall", text="Every Three Kings night, Abuela and I leave my shoes out.", cam=[1.1, 1.25, 0.5, 0.6],
+             p=dict(abuela=1.0, view="hall")),
+        dict(scene="shoehall", text="And grass for the camels.", cam=[1.0, 1.1, 0.5, 0.6], p=dict(view="box")),
+        dict(scene="shoehall", text="Tonight she went out to warm the car.", cam=[1.0, 1.1, 0.5, 0.45], p=dict(view="door", car=1.0)),
+        dict(scene="shoehall", text="Then the grass... crunched.", cam=[1.0, 1.12, 0.5, 0.6], p=dict(view="box", chew=1)),
+        dict(scene="shoehall", text="A long grey hand... slid a gift into my shoe.", cam=[1.25, 1.45, 0.5, 0.62], flash=True, fx=["shake"],
+             sfx=["sting"], p=dict(abuela=1.0, car=1.0, arm=[0.0, 1.0], gift=[0.0, 1.0])),
+        dict(scene="shoehall", text="The wet tracks... were four camels. Not three.", cam=[1.0, 1.12, 0.5, 0.7],
+             p=dict(view="tracks")),
+        dict(scene="shoehall", text="Open it... or run to Abuela?", cam=[1.30, 1.34, 0.50, 0.50], fx=["red"], p=dict(_TKP), hold=0.4),
+    ])
+# STORIES.append(THREEKINGS)  # enable once scene `shoehall` + amb exist (build by Jan 4)

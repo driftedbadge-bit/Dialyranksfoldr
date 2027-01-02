@@ -45,6 +45,17 @@ for S in STORIES:
         if _re.search(r"\d", said): voice.MISSING.append("digits in: " + said)
         voice.phonemize(said)
         if os.environ.get("SHOW_VOICE"): print("  SAY:", said)
+    # 2027-01-02 06:29: names / places / foreign words are where "the words are sometimes wrong" hides even when the dictionary
+    # HAS them (Abuela, Dundee, Rialto): SHOW_VOICE now lists every capitalised word that is not a sentence start or "I" with the
+    # phonemes the narrator will use, once each, so the DRY check reads them instead of trusting the lexicon.
+    if os.environ.get("SHOW_VOICE"):
+        _names = {}
+        for ln in lines:
+            _t = _re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?|[.!?…]", voice.clean(ln))
+            for _j, _w in enumerate(_t):
+                if _w[0].isupper() and _w not in ("I", "I'm", "I'll", "I'd", "I've") and _j and _t[_j - 1] not in ".!?…":
+                    _names.setdefault(_w.split("'")[0], None)
+        for _w in _names: print("  NAME (check it):", _w, "->", voice.phonemize(_w))
     for w, (ph, how) in sorted(voice.GUESSED.items()):
         print("  GUESSED (not in dictionary, check it):", w, "->", ph, "(" + how + ")")
     if voice.MISSING and not os.environ.get("VOICE_OK"):
