@@ -22749,8 +22749,66 @@ def _pl_me(o, P, tl):
         u = ((tl * 0.34 + j / 5) % 1.0)
         glow(o, 450 + 30 * u, 1380 - 90 * u, 10 + 24 * u, (230, 220, 210), 0.09 * math.sin(math.pi * u))
 
+def _pl_road(P, tl):
+    """2027-01-02 05:29 r3: the "No bus." shot = its own composition, not a crop. Looking up our street from my curb: the road climbs
+    to the crest where the bus lights always come over the hill, the crest glows faint teal and stays EMPTY. Sodium pool at my feet
+    (same key as the wide), tyre ruts in the slush, snowbanks + mailboxes both sides, bare trees on the ridge, snow drifting in.
+    Motion: slow drift of snow + my breath puffs + the crest glow 'breathes' once as if lights were about to appear, then dies."""
+    if "road" not in _PLC:
+        img = canvas((6, 10, 30), (30, 44, 66))
+        add_layer(img, lambda d: d.rectangle((0, 560, CW, 700), fill=(70, 140, 150)), 0.22, blur=50)        # teal dawn band at the crest
+        r = np.random.default_rng(12)
+        def road(d):
+            d.polygon([(-10, 720), (200, 650), (450, 676), (700, 640), (CW + 10, 660), (CW + 10, 760), (-10, 760)], fill=(28, 36, 56, 255))   # hill
+            d.polygon([(-10, 735), (CW + 10, 735), (CW + 10, CH + 10), (-10, CH + 10)], fill=(92, 100, 126, 255))   # snowy yards both sides
+            for _ in range(90):                                                                           # snow crust on the yards
+                x = r.uniform(0, CW); y = r.uniform(760, CH); w_ = 8 + 30 * (y - 735) / 865
+                d.arc((x - w_, y - w_ / 4, x + w_, y + w_ / 4), 200, 340, fill=(120, 128, 152, 255), width=2)
+            for _ in range(34):                                                                           # bare trees on the ridge
+                x = r.uniform(0, CW); base = 700 + r.uniform(-30, 20); h = r.uniform(60, 190)
+                if 380 < x < 520: continue                                                                # keep the crest clear
+                d.line((x, base, x + r.uniform(-6, 6), base - h), fill=(12, 16, 28, 255), width=3)
+                for k in range(5):
+                    y = base - h * (0.4 + 0.12 * k); sgn = r.choice([-1, 1]); d.line((x, y, x + sgn * r.uniform(12, 36), y - r.uniform(8, 30)), fill=(12, 16, 28, 255), width=2)
+            d.polygon([(-10, CH + 10), (CW + 10, CH + 10), (476, 690), (424, 690)], fill=(58, 60, 72, 255))   # the street to the crest
+            for sgn in (-1, 1):                                                                           # snowbanks both sides
+                d.polygon([(450 + sgn * 30, 690), (450 + sgn * 46, 690), (450 + sgn * 900, CH + 10), (450 + sgn * 640, CH + 10)], fill=(130, 140, 166, 255))
+            for j in range(9):                                                                            # centre dashes, perspective
+                a = (j / 9) ** 1.8; b = ((j + 0.45) / 9) ** 1.8
+                ya, yb = 700 + a * 900, 700 + b * 900; wa, wb = 2 + 10 * a, 2 + 10 * b
+                d.polygon([(450 - wa, ya), (450 + wa, ya), (450 + wb, yb), (450 - wb, yb)], fill=(196, 170, 90, 255))
+            for sgn in (-1, 1):                                                                           # tyre ruts in the slush
+                for k in (0.32, 0.62):
+                    d.line((450 + sgn * 6 * k, 696, 450 + sgn * 640 * k, CH), fill=(44, 46, 56, 255), width=7)
+            for (x, y, s_) in ((150, 1130, 1.0), (760, 1010, 0.7), (300, 860, 0.35), (604, 820, 0.28)):  # mailboxes down the street
+                d.rectangle((x - 5 * s_, y, x + 5 * s_, y + 120 * s_), fill=(30, 30, 36, 255))
+                d.rectangle((x - 30 * s_, y - 26 * s_, x + 30 * s_, y + 4 * s_), fill=(44, 50, 64, 255))
+                d.rectangle((x - 28 * s_, y - 32 * s_, x + 28 * s_, y - 24 * s_), fill=(160, 170, 196, 255))
+            d.rectangle((52, -10, 82, CH + 10), fill=(30, 30, 36, 255))                                   # my streetlight pole, near frame
+        shapes(img, road, blur=1.0)
+        add_layer(img, lambda d: d.ellipse((-200, 1260, 760, CH + 200), fill=(255, 180, 110)), 0.16, blur=70)   # sodium pool at my feet
+        add_layer(img, lambda d: d.polygon([(80, -10), (200, -10), (900, CH), (-200, CH)], fill=(255, 170, 90)), 0.05, blur=50)
+        rng = np.random.default_rng(126)
+        _PLC["road"] = img
+        _PLC["roadtex"] = (cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03)[..., None]
+    o = _PLC["road"].copy()
+    # the crest breathes once (as if headlights are about to come over), then dies: nothing comes
+    u = np.clip((tl - 0.25) / 1.1, 0, 1); br = math.sin(math.pi * u) ** 2 * 0.5
+    glow(o, 450, 690, 80, (150, 200, 214), 0.14 + 0.6 * br)
+    r = np.random.default_rng(73)
+    for k in range(80):                                                                                 # snow drifting toward camera
+        u = ((tl * 0.09 + r.uniform(0, 1)) % 1.0); x = r.uniform(0, CW) + 16 * math.sin(tl * 0.6 + k)
+        y = 100 + 1500 * u; glow(o, x, y, 1.0 + 1.6 * u, (230, 236, 250), 0.7 * (1 - 0.4 * u))
+    for j in range(2):                                                                                  # my breath puff, bottom left
+        ph = ((tl + j * 1.6) % 3.2) / 3.2
+        if ph < 0.6:
+            glow(o, 200 + 160 * ph, 1500 - 180 * ph, 40 + 110 * ph, (220, 226, 240), 0.22 * (1 - ph / 0.6))
+    o += _PLC["roadtex"]; o *= np.clip(1.42 - (((np.mgrid[0:CH, 0:CW][1] - 450) / 700.0) ** 2 + ((np.mgrid[0:CH, 0:CW][0] - 800) / 920.0) ** 2), 0.3, 1)[..., None].astype(np.float32)
+    return o
+
 def sc_busstop(P, t):
     C = _pl_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    if view == "road": return _pl_road(P, tl)
     o = C["s"].copy()
     _pl_mom(o, P, tl)
     _pl_sash(o)
