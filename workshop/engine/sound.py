@@ -90,6 +90,7 @@ BP_B_SFX = (0.30, 0.62)      # = noir.BP_B (Reel 124 Bounce Pass)
 PL_F_SFX = (0.30, 0.62)      # = noir.PL_F (Reel 125 Porch Light)
 OV_K_SFX = (0.30, 0.62)      # = noir.OV_K (Reel 128 Oven Knock)
 GZ_T_SFX = (0.30, 0.62)      # = noir.GZ_T (Reel 130 Pump Four)
+AQ_T_SFX = (0.30, 0.62)      # = noir.AQ_T (Reel 131 Shark Glass)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -775,6 +776,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 at += rng.uniform(9.0, 14.0)
             talk = (np.abs(np.sin(2 * np.pi * 2.6 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.31 * t)) > 0.45).astype(float)
             o += _bq(_bq(rng.standard_normal(n), "bandpass", [250, 900]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.006
+            o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "aquarium":  # (2027-01-02 17:29, Reel 131 Shark Glass) a dim aquarium hall after hours-ish: a room air bed (lowpass
+            # 170 Hz + a quiet 250-700 Hz band phones hear), the tank's pump/filter hum (60/120/180 Hz with a slow beat, band 80-400 Hz, very
+            # low), the bubbler's soft stream (band 400-1,800 Hz noise gated in small random blips), and a far crowd murmur from the gift
+            # shop (band 250-900 Hz gated like talk, very low). Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 170) * 0.06 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.006
+            hum = (np.sin(2 * np.pi * 60 * t) + 0.6 * np.sin(2 * np.pi * 120 * t) + 0.3 * np.sin(2 * np.pi * 181 * t)) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.2 * t))
+            o += _bq(hum, "bandpass", [80, 400]) * 0.004
+            gate = (_bq(rng.standard_normal(n), "lowpass", 12) > 0.4).astype(float)
+            o += _bq(rng.standard_normal(n), "bandpass", [400, 1800]) * _bq(gate, "lowpass", 40) * 0.004
+            talk = (np.abs(np.sin(2 * np.pi * 2.3 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.27 * t)) > 0.5).astype(float)
+            o += _bq(_bq(rng.standard_normal(n), "bandpass", [250, 900]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.005
             o[:] = _bq(o, "lowpass", 3000)
         elif kind == "gasstation":  # (2027-01-02 15:29, Reel 130 Pump Four) inside a parked car at a gas station at night, engine off:
             # a cabin air bed (lowpass 160 Hz + a quiet 250-700 Hz band phones hear), the canopy's fluorescent ballast hum heard through the
@@ -1947,6 +1960,18 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 tt, e = env(0.16, 0.001, 18); add((np.sin(2 * np.pi * 235 * tt) + 0.6 * np.sin(2 * np.pi * 590 * tt) + 0.25 * np.sin(2 * np.pi * 1310 * tt)) * e, at + t0, 0.05 * g_)
                 cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
                 if cl is not None: add(_bq(cl, "bandpass", [1500, 5000])[:int(0.12 * SR)], at + t0 + 0.05, 0.02 * g_)
+        elif name == "glasstap2":   # 2027-01-02 Reel 131 Shark Glass: two knuckle taps on a thick aquarium panel heard from the room side,
+            # landing ON noir AQ_T (0.30 / 0.62 s, the palm-press frames). Each = CC0 impactGlass_heavy pitched DOWN 9 st (thick acrylic is a
+            # dull thunk, not a clink; band 200-2,500 Hz, 0.10 s) + the panel's low body (120 + 330 Hz, 0.20 s decay) + a small water
+            # bubble burst after (3 short rising 700-1,400 Hz blips, very low). The 2nd a touch softer.
+            for i, t0 in enumerate(AQ_T_SFX):
+                g_ = 1.0 if i == 0 else 0.85
+                gl = _cc0("kenney_impactsounds/impactGlass_heavy_00%d.ogg" % ((i + 2) % 5), rng)
+                if gl is not None: add(_bq(_pitch(gl, -9 + rng.uniform(-0.4, 0.4)), "bandpass", [200, 2500])[:int(0.10 * SR)], at + t0, 0.11 * g_)   # r1 0.18 peaked -1.3 dB = HOT
+                tt, e = env(0.20, 0.001, 16); add((np.sin(2 * np.pi * 120 * tt) + 0.6 * np.sin(2 * np.pi * 330 * tt)) * e, at + t0, 0.045 * g_)
+                for b in range(3):
+                    tt, e = env(0.03, 0.002, 90); f0 = rng.uniform(700, 1000)
+                    add(np.sin(2 * np.pi * (f0 + 8000 * tt) * tt) * e, at + t0 + 0.06 + b * 0.045, 0.012 * g_)
         elif name == "giftdrop":   # 2027-01-02 Reel 126 Three Kings: the gold-wrapped gift lowered into my shoe: a paper crinkle as the
             # grey hand lets go (CC0 cloth pitched UP 3 st = stiff wrapping paper, band 1,200-6,000 Hz, 0.25 s) then the box settling into
             # the sneaker (impactSoft_medium -4 st, band 150-1,500 Hz, 0.08 s) at +0.22 s.

@@ -22291,7 +22291,7 @@ def _bp_ball(o, bx, by, r=60, squash=0.0, lit=1.0, shadow=True):
     add_layer(o, lambda d: d.arc((bx - sx, cy - sy, bx + sx, cy + sy), 280, 30, fill=(255, 230, 200), width=4), 0.55 * lit, blur=1.5)   # flood rim
     glow(o, bx + sx * 0.35, cy - sy * 0.45, r * 0.25, (255, 210, 170), 0.35 * lit)
 
-def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False, mug=False):
+def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False, mug=False, grandpa=False):
     """Dad at the upstairs window, waist up: plaid flannel, phone at his left ear, talking; his free hand gestures, then waves down
     at me. A human silhouette (neck, sloped shoulders, chest), eyes + brows + a moving mouth so he reads as Dad at phone size."""
     k = P.get("dad", 0.0)
@@ -22306,6 +22306,7 @@ def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False, mug=False):
         (ax, ay), (bx, by) = T(x - rx, y - ry), T(x + rx, y + ry); d.ellipse((ax, ay, bx, by), fill=col)
     fl, fls, skin, hair = (70, 96, 70, 255), (46, 64, 48, 255), (200, 150, 120, 255), (60, 44, 34, 255)
     if fake: skin, hair = (118, 122, 132, 255), (38, 40, 46, 255)
+    if grandpa: fl, fls, hair = (128, 96, 64, 255), (92, 68, 46, 255), (204, 204, 198, 255)   # (2027-01-02 Shark Glass) tan cardigan, white hair
     def body(d):
         if door:                                                                                # jeans + boots under the waist
             d.polygon([T(-74, 96), T(74, 96), T(66, 280), T(-66, 280)], fill=(44, 52, 74, 255))
@@ -22313,8 +22314,12 @@ def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False, mug=False):
             d.rectangle([T(-70, 270), T(70, 300)], fill=(40, 30, 24, 255))
         d.polygon([T(-100, 100), T(-92, 40), T(-66, 14), T(-22, 0), T(22, 0), T(66, 14), T(92, 40), T(100, 100)], fill=fl)   # shoulders + chest
         d.polygon([T(-100, 100), T(-92, 40), T(-66, 14), T(-40, 8), T(-56, 100)], fill=fls)      # shade side
-        for j in range(-4, 5): d.line([T(j * 22, 6), T(j * 22, 100)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))   # plaid
-        for j in range(3): d.line([T(-98, 40 + j * 26), T(98, 40 + j * 26)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))
+        if grandpa:                                                                             # cardigan: placket + buttons, no plaid
+            d.line([T(0, 20), T(0, 100)], fill=fls, width=max(1, int(4 * z)))
+            for j in range(3): ell(d, 6, 40 + j * 22, 3.5, 3.5, (60, 44, 30, 255))
+        else:
+            for j in range(-4, 5): d.line([T(j * 22, 6), T(j * 22, 100)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))   # plaid
+            for j in range(3): d.line([T(-98, 40 + j * 26), T(98, 40 + j * 26)], fill=(96, 50, 44, 255), width=max(1, int(3 * z)))
         d.polygon([T(-14, 0), T(0, 22), T(14, 0)], fill=(230, 226, 214, 255))                    # collar / undershirt
         d.rectangle([T(-13, -20), T(13, 4)], fill=skin)                                         # neck
         ell(d, 0, -52, 33, 40, skin)                                                             # head
@@ -22328,11 +22333,22 @@ def _bp_dad(o, P, tl, ox=0.0, oy=0.0, z=1.0, fake=False, door=False, mug=False):
             for ex in (-12, 12): d.line([T(ex - 7, -66), T(ex + 7, -67)], fill=hair, width=max(1, int(3 * z)))   # brows
             ell(d, 2, -42, 5, 3, (170, 120, 96, 255))                                           # nose
             ell(d, 2, -28, 8, 2 + 4 * talk, (90, 40, 36, 255))                                  # mouth talking
+            if grandpa:                                                                         # glasses + white moustache
+                for ex in (-12, 12):
+                    (ax, ay), (bx, by) = T(ex + 3 - 11, -56 - 9), T(ex + 3 + 11, -56 + 9); d.ellipse((ax, ay, bx, by), outline=(40, 36, 34, 255), width=max(1, int(3 * z)))
+                ell(d, 2, -34, 14, 5, (214, 214, 208, 255))
         ell(d, -36, -50, 7, 11, (190, 140, 112, 255))                                           # ear
         if mug:                                                                                 # (2027-01-02 Snowman) a cocoa mug held at his chest
             _taper_limb(d, [T(-84, 40), T(-70, 86), T(-30, 70)], 30 * z, 22 * z, fl, fls, side=-1, bump=0)
-            d.rounded_rectangle([T(-34, 34), T(4, 84)], radius=max(1, int(6 * z)), fill=(170, 40, 40, 255))   # red mug
-            d.arc([T(0, 44), T(20, 70)], 270, 90, fill=(150, 34, 34, 255), width=max(1, int(5 * z)))          # handle
+            if grandpa:                                                                         # a plush shark hugged to his chest
+                d.polygon([T(-74, 60), T(-40, 40), T(20, 44), T(46, 58), T(20, 74), T(-40, 76)], fill=(110, 126, 146, 255))
+                d.polygon([T(-74, 60), T(-92, 40), T(-86, 62), T(-94, 82)], fill=(110, 126, 146, 255))        # tail
+                d.polygon([T(-16, 44), T(-4, 24), T(6, 45)], fill=(96, 110, 130, 255))                          # fin
+                d.polygon([T(-40, 66), T(20, 66), T(40, 60), T(20, 74), T(-40, 76)], fill=(228, 228, 222, 255))  # white belly
+                ell(d, 26, 54, 3, 3, (20, 20, 24, 255))                                                          # eye
+            else:
+                d.rounded_rectangle([T(-34, 34), T(4, 84)], radius=max(1, int(6 * z)), fill=(170, 40, 40, 255))   # red mug
+                d.arc([T(0, 44), T(20, 70)], 270, 90, fill=(150, 34, 34, 255), width=max(1, int(5 * z)))          # handle
             ell(d, -30, 66, 12, 14, skin)                                                       # fingers wrapped round it
         else:
             # phone hand at the left ear
@@ -23814,3 +23830,215 @@ def sc_gasstop(P, t):
     return o
 
 SCENES["gasstop"] = sc_gasstop
+
+# ------------------------------------------------------------------ aquarium (2027-01-02 17:29 run, Reel 131 "Shark Glass")
+# Every birthday Grandpa takes me to the aquarium; at the big shark tank he taps the glass twice and says "say hi, minnow." Today he
+# went to the gift shop to buy my shark (seen through the warm arch, white hair, glasses, hugging a plush shark, waving). Tap, tap,
+# FROM INSIDE the glass, in his voice: a long grey hand pressed flat on the inside of the tank, its arm trailing back into the dark
+# water. Twist: every shark in the tank turns and swims away from it. Last shot: the hook framing, tank empty but for the hand (loop).
+# LIGHT: ONE cold key = the tank's own top light (surface shimmer) throwing blue over the room + caustics on the floor; the gift
+#   shop arch is the warm secondary that holds Grandpa. TEXTURE: grain, sand ripples, acrylic smudges, carpet. DEPTH: handrail
+#   (near) / the hand + sharks (subject) / far hazy sharks, rock wall, the arch (BG). MOTION: sharks glide with tail wag + bob; the
+#   palm presses with a pull-back anticipation then settles; sharks turn (ease) then bolt. EFFECTS: moving caustics, light shafts,
+#   bubble column, drifting marine snow, ripple rings + a bubble burst on each tap.
+# Params: grandpa (0..1), hand (0..1 palm eases onto the glass), tap (1 = presses at AQ_T 0.30 / 0.62 s), flee (0..1 sharks bolt
+#   away), sharks (default 1; 0 = tank already empty), view wide|shop|hand|tank.
+AQ_T = (0.30, 0.62)
+AQ_GLASS = (40, 150, 620, 1330)
+AQ_ARCH = (664, 640, 880, 1180)
+AQ_HAND = (330, 700)
+_AQC = {}
+
+def _aq_static():
+    if "s" in _AQC: return _AQC
+    rng = np.random.default_rng(131)
+    room = canvas((8, 12, 20), (4, 6, 12))
+    x0, y0, x1, y1 = AQ_GLASS
+    def walls(d):
+        d.rectangle((620, 0, CW, CH), fill=(16, 22, 32, 255))                                             # right wall
+        d.rectangle((0, 0, CW, 130), fill=(10, 14, 22, 255))                                              # ceiling band
+        d.rectangle((0, 1330, CW, CH), fill=(12, 16, 26, 255))                                            # carpet
+        ax0, ay0, ax1, ay1 = AQ_ARCH
+        d.rectangle((ax0 - 14, ay0 + 40, ax1 + 14, ay1), fill=(40, 34, 30, 255))                          # arch trim
+        d.ellipse((ax0 - 14, ay0 - 70, ax1 + 14, ay0 + 150), fill=(40, 34, 30, 255))
+        d.rectangle((ax0, ay0 + 40, ax1, ay1), fill=(216, 170, 112, 255))                                 # warm shop
+        d.ellipse((ax0, ay0 - 56, ax1, ay0 + 136), fill=(216, 170, 112, 255))
+        for k in range(3):                                                                                # plush shelves
+            yy = ay0 + 30 + k * 70
+            d.rectangle((ax0 + 8, yy, ax1 - 8, yy + 8), fill=(130, 96, 62, 255))
+            for j in range(7):
+                c = ((110, 126, 146), (210, 120, 60), (90, 150, 170), (230, 200, 90))[(j + k) % 4]
+                d.ellipse((ax0 + 14 + j * 28, yy - 26, ax0 + 38 + j * 28, yy), fill=c + (255,))
+        d.rectangle((ax0, 905, ax1, 1000), fill=(120, 86, 56, 255))                                       # shop counter (hides his waist)
+        d.rectangle((ax0, 1000, ax1, ay1), fill=(150, 120, 90, 255))                                      # shop floor
+        d.rectangle((x0 - 18, y0 - 18, x1 + 18, y1 + 18), fill=(22, 26, 34, 255))                         # tank frame
+    shapes(room, walls, blur=0.8)
+    try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 26)
+    except Exception: f = ImageFont.load_default()
+    shapes(room, lambda d: d.text((772, 560), "GIFT SHOP", font=f, fill=(255, 214, 150, 255), anchor="mm"), blur=0.5)
+    glow(room, 772, 560, 80, (255, 190, 110), 0.10, sy=0.4)
+    glow(room, 772, 900, 200, (255, 170, 90), 0.12, sy=1.4)                                              # arch spill into the corridor
+    tank = canvas((40, 120, 150), (4, 18, 36))
+    def bed(d):
+        d.polygon([(x0, 1120), (200, 1100), (420, 1130), (x1, 1105), (x1, y1), (x0, y1)], fill=(58, 78, 80, 255))   # sand
+        for (cx, cy, rx, ry) in ((120, 1110, 110, 70), (520, 1090, 140, 90), (330, 1140, 70, 40)):        # rock heads
+            d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(22, 34, 44, 255))
+        d.polygon([(x0, 900), (140, 860), (160, 1130), (x0, 1130)], fill=(18, 30, 42, 255))               # rock wall left
+    shapes(tank, bed, blur=1.5)
+    rip = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 3) * 0.04
+    tank[1100:y1] += rip[1100:y1, :, None] * np.array([0.6, 0.8, 0.8], np.float32)
+    add_layer(tank, lambda d: d.rectangle((x0, 700, x1, 1000), fill=(60, 120, 140)), 0.10, blur=80)      # far-water haze band
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).rounded_rectangle(AQ_GLASS, 30, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 1.5)[..., None]
+    n = cv2.GaussianBlur(rng.normal(0, 1, (400, 225)).astype(np.float32), (0, 0), 6)
+    n = (n - n.mean()) / (n.std() + 1e-6)
+    caus = np.clip(1 - np.abs(n) * 1.6, 0, 1) ** 3
+    caus = cv2.resize(caus, (CW, CH), interpolation=cv2.INTER_CUBIC)
+    n2 = cv2.GaussianBlur(rng.normal(0, 1, (400, 225)).astype(np.float32), (0, 0), 8)
+    n2 = (n2 - n2.mean()) / (n2.std() + 1e-6)
+    caus2 = cv2.resize(np.clip(1 - np.abs(n2) * 1.4, 0, 1) ** 3, (CW, CH), interpolation=cv2.INTER_CUBIC)
+    depth = np.clip(1.0 - (np.arange(CH, dtype=np.float32) - y0) / 1000.0, 0.15, 1.0)[:, None]
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    v = np.clip(1.18 - (((xx - 420) / 760) ** 2 + ((yy - 760) / 1000) ** 2), 0.28, 1)[..., None]
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0)[..., None] * 0.03
+    snow = [(rng.uniform(x0, x1), rng.uniform(0, 1), rng.uniform(0.4, 1.4), rng.uniform(0, 6.28)) for _ in range(80)]
+    sharks = [  # (y, length, speed px/s, start x, dir, blur, haze)
+        (560, 170, 40, 520, -1, 2.6, 0.55), (980, 200, 34, 90, 1, 2.2, 0.50),
+        (420, 330, 62, 60, 1, 1.3, 0.25), (1010, 470, 48, 600, -1, 0.9, 0.08)]
+    _AQC.update(s=room, tank=tank, mask=mask, caus=caus, caus2=caus2, depth=depth, v=v, tex=tex, snow=snow, sharks=sharks)
+    return _AQC
+
+def _aq_shark(d, x, y, L, dirn, wag, col, belly):
+    def P_(u, v): return (x + dirn * u * L, y + v * L)
+    top, bot = [], []
+    for i in range(17):
+        u = -0.5 + i / 16.0
+        h = math.sin(math.pi * (u + 0.5)) ** 0.8
+        top.append(P_(u, -0.11 * h + 0.02 * wag * (u < -0.2) * (-0.2 - u) * 5))
+        bot.append(P_(u, 0.09 * h + 0.02 * wag * (u < -0.2) * (-0.2 - u) * 5))
+    d.polygon(top + bot[::-1], fill=col)
+    d.polygon([P_(-0.30, 0.06), P_(0.0, 0.045), P_(0.30, 0.035), P_(0.40, 0.03), P_(0.30, 0.07), P_(0.0, 0.088), P_(-0.30, 0.075)], fill=belly)   # r2: pale belly hugging the lower contour
+    d.polygon([P_(0.02, -0.10), P_(-0.10, -0.28), P_(-0.14, -0.10)], fill=col)                             # dorsal fin
+    d.polygon([P_(0.14, 0.07), P_(-0.02, 0.22 + 0.02 * wag), P_(0.04, 0.07)], fill=col)                    # pectoral fin
+    tw = 0.10 * wag
+    d.polygon([P_(-0.46, 0.0), P_(-0.66, -0.26 + tw), P_(-0.58, 0.0), P_(-0.64, 0.18 + tw)], fill=col)     # tail fork
+    ex, ey = P_(0.38, -0.025); d.ellipse((ex - 0.012 * L, ey - 0.012 * L, ex + 0.012 * L, ey + 0.012 * L), fill=(8, 10, 14, 255))
+
+def _aq_press(tl, on):
+    if not on: return 0.0, 0.0
+    k, back = 0.0, 0.0
+    for t0 in AQ_T:
+        u = (tl - t0 + 0.03) / 0.14
+        if 0 <= u <= 1: k = max(k, math.sin(math.pi * u) ** 0.6)
+        vv = (tl - t0 + 0.16) / 0.13
+        if 0 <= vv <= 1: back = max(back, math.sin(math.pi * vv))
+    return k, back
+
+def _aq_tank(P, tl):
+    C = _aq_static(); t = C["tank"].copy(); x0, y0, x1, y1 = AQ_GLASS
+    c = np.minimum(np.roll(C["caus"], (int(tl * 14), int(tl * 22)), (0, 1)), np.roll(C["caus2"], (int(-tl * 10), int(-tl * 16)), (0, 1)) + 0.25)
+    t += (c * C["depth"])[..., None] * np.array([0.10, 0.22, 0.24], np.float32)
+    t[1090:y1] += c[1090:y1, :, None] * np.array([0.05, 0.10, 0.10], np.float32)                         # caustics on the sand
+    def shafts(d):
+        for j, bx in enumerate((110, 290, 470)):
+            sw = 30 * math.sin(tl * 0.5 + j * 1.7)
+            d.polygon([(bx + sw, y0), (bx + 70 + sw, y0), (bx + 180, 1150), (bx + 40, 1150)], fill=(120, 200, 210))
+    add_layer(t, shafts, 0.05, blur=28)
+    glow(t, 330, y0 + 10, 300, (140, 220, 230), 0.22, sy=0.12)                                           # surface shimmer (the key)
+    def kelp(d):
+        for j, kx in enumerate((70, 95, 560, 590, 250)):
+            pts = [(kx + 26 * math.sin(tl * 0.9 + j + s_ * 0.5) * s_ / 6, 1130 - s_ * 55) for s_ in range(7)]
+            d.line(pts, fill=(30, 70, 50, 255), width=12, joint="curve")
+    shapes(t, kelp, blur=1.6)
+    fl = eio_(min(1.0, P.get("flee", 0.0))); hx = AQ_HAND[0]
+    if P.get("sharks", 1.0) > 0.5:
+        for (sy, L, sp, sx, dr, bl, hz) in C["sharks"]:
+            x = ((sx + dr * sp * tl + 300) % (x1 - x0 + 600)) - 300 + x0
+            dirn = dr
+            if fl > 0.001:
+                away = 1 if x >= hx else -1
+                dirn = away if fl > 0.15 else dr
+                x += away * (fl ** 2) * 1100; sy_ = sy + 60 * fl * (1 if sy > 700 else -1)
+            else: sy_ = sy
+            wag = math.sin(tl * (3.2 + 10 * fl) + sx)
+            yb = sy_ + 10 * math.sin(tl * 0.8 + sx)
+            col = tuple(int(a * (1 - hz) + b * hz) for a, b in zip((44, 62, 76), (40, 110, 135))) + (255,)
+            bel = tuple(int(a * (1 - hz) + b * hz) for a, b in zip((112, 128, 136), (60, 120, 140))) + (255,)   # r2: mid-tone, not a white stripe
+            shapes(t, lambda d, x=x, yb=yb, L=L, dirn=dirn, wag=wag, col=col, bel=bel: _aq_shark(d, x, yb, L, dirn, wag, col, bel), blur=bl)
+    for (sx_, u0, sp, ph) in C["snow"]:                                                                   # marine snow
+        y = y0 + ((u0 - tl * 0.02 * sp) % 1.0) * (y1 - y0)
+        glow(t, sx_ + 10 * math.sin(tl * 0.6 + ph), y, 1.0 + sp * 0.8, (190, 230, 230), 0.22)
+    for j in range(14):                                                                                  # bubbler column
+        u = (tl * 0.35 + j / 14.0) % 1.0
+        glow(t, 560 + 8 * math.sin(tl * 3 + j), 1120 - u * 960, 3 + 2 * (j % 3), (210, 245, 250), 0.45 * (1 - 0.6 * u))
+    h = P.get("hand", 0.0)
+    k, back = _aq_press(tl, P.get("tap", 0) > 0.5)
+    if h > 0.005:
+        e = eio_(min(1.0, h))
+        if h < 1: e = e - 0.06 * math.sin(math.pi * min(1, h / 0.2)) * (h < 0.2) + 0.08 * math.sin(math.pi * max(0, (h - 0.6) / 0.4)) * (h > 0.6)
+        hx_, hy = AQ_HAND[0], AQ_HAND[1] + (1 - e) * 160
+        sc = (0.85 + 0.15 * e) * (1.0 + 0.10 * k - 0.08 * back)
+        col = (92, 100, 108, 255); dk = (40, 52, 62, 255)
+        def arm(d):                                                                                      # r2: tapers from a thin wrist, fades back into the water
+            d.polygon([(hx_ - 34 * sc, hy + 50 * sc), (hx_ + 30 * sc, hy + 50 * sc), (hx_ + 200, y1 - 150), (hx_ + 76, y1 - 110)], fill=dk)
+        t2 = t.copy(); shapes(t2, arm, alpha=min(1.0, h * 3), blur=3.0)
+        ramp = np.clip(1.0 - (np.arange(CH, dtype=np.float32) - hy) / 900.0, 0.25, 1.0)[:, None, None]
+        t[:] = t * (1 - ramp) + t2 * ramp
+        def hand(d):                                                                                     # r2: knuckle-wide palm tapering to the wrist
+            d.polygon([(hx_ - 66 * sc, hy - 50 * sc), (hx_ - 20 * sc, hy - 60 * sc), (hx_ + 24 * sc, hy - 60 * sc), (hx_ + 64 * sc, hy - 52 * sc),
+                       (hx_ + 56 * sc, hy + 24 * sc), (hx_ + 30 * sc, hy + 58 * sc), (hx_ - 32 * sc, hy + 58 * sc), (hx_ - 60 * sc, hy + 22 * sc)], fill=col)
+            spread = 1.0 + 0.25 * k
+            for j, (bx, ang) in enumerate(((-48, -20), (-16, -6), (16, 6), (48, 20))):                 # four long fingers from the knuckle line
+                a_ = math.radians(ang * spread - 90); L_ = (200 if j in (1, 2) else 168) * sc
+                p1 = (hx_ + bx * sc, hy - 50 * sc)
+                p2 = (p1[0] + L_ * 0.5 * math.cos(a_), p1[1] + L_ * 0.5 * math.sin(a_))
+                p3 = (p1[0] + L_ * math.cos(a_), p1[1] + L_ * math.sin(a_))
+                _cn_finger(d, [p1, p2, p3], 30 * sc, 18 * sc, col)
+                d.ellipse((p3[0] - 9 * sc, p3[1] - 9 * sc, p3[0] + 9 * sc, p3[1] + 9 * sc), fill=(112, 120, 128, 255))   # flattened pad (subtle)
+                d.line((p1[0] + 0.32 * (p3[0] - p1[0]) - 8 * sc, p1[1] + 0.32 * (p3[1] - p1[1]), p1[0] + 0.32 * (p3[0] - p1[0]) + 8 * sc, p1[1] + 0.32 * (p3[1] - p1[1])), fill=(70, 78, 86, 255), width=max(1, int(3 * sc)))   # joint crease
+            _cn_finger(d, [(hx_ - 40 * sc, hy + 20 * sc), (hx_ - 90 * sc, hy - 4 * sc), (hx_ - 116 * sc, hy - 44 * sc)], 34 * sc, 20 * sc, col)
+        shapes(t, hand, alpha=min(1.0, h * 3), blur=1.0)
+        glow(t, hx_, hy - 20, 80, (150, 200, 210), 0.08 * e)                                              # pressed palm catches the top light
+        if k > 0.02:
+            for r in (70, 120):
+                add_layer(t, lambda d, r=r: d.ellipse((hx_ - r * (1 + k), hy - 60 - r * (1 + k) * 0.8, hx_ + r * (1 + k), hy - 60 + r * (1 + k) * 0.8), outline=(200, 240, 250), width=4), 0.20 * k, blur=3)
+        if P.get("tap", 0) > 0.5:
+            for j in range(10):                                                                          # bubble burst from the knuckles
+                u = ((tl - AQ_T[0]) * 0.8 + j * 0.07) % 1.0
+                glow(t, hx_ - 60 + 12 * j + 10 * math.sin(tl * 4 + j), hy - 120 - u * 300, 3 + (j % 3), (220, 250, 255), 0.5 * (1 - u))
+    return t
+
+def sc_aquarium(P, t):
+    C = _aq_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    tank = _aq_tank(P, tl)
+    o = o * (1 - C["mask"]) + tank * C["mask"]
+    x0, y0, x1, y1 = AQ_GLASS
+    shim = 0.85 + 0.15 * math.sin(tl * 1.7)
+    add_layer(o, lambda d: d.polygon([(0, 1330), (640, 1330), (900, 1600), (0, 1600)], fill=(60, 150, 170)), 0.10 * shim, blur=40)   # tank light on the carpet
+    c = np.roll(C["caus"], (int(tl * 14), int(tl * 22)), (0, 1))
+    o[1340:CH, 0:660] += c[1340:CH, 0:660, None] * np.array([0.03, 0.08, 0.09], np.float32)             # caustics spilling on the floor
+    add_layer(o, lambda d: d.rounded_rectangle(AQ_GLASS, 30, outline=(120, 200, 220), width=4), 0.35, blur=2)   # acrylic edge catching the light
+    def smudge(d):
+        d.line((80, 300, 300, 1250), fill=(255, 255, 255), width=50); d.line((420, 200, 600, 900), fill=(255, 255, 255), width=24)
+    add_layer(o, smudge, 0.025, blur=26)
+    if P.get("grandpa", 0.0) > 0.01:
+        o2 = o.copy(); _bp_dad(o2, {"dad": P.get("grandpa", 0.0)}, tl, ox=-783, oy=-649, z=0.75, mug=True, grandpa=True)
+        ax0, ay0, ax1, ay1 = AQ_ARCH
+        o[ay0 - 56:905, ax0:ax1] = o2[ay0 - 56:905, ax0:ax1]
+    def rail(d):                                                                                         # near handrail (depth)
+        d.rectangle((0, 1276, 650, 1300), fill=(14, 16, 22, 255))
+        for px in (90, 330, 570): d.rectangle((px - 8, 1300, px + 8, 1600), fill=(12, 14, 20, 255))
+    shapes(o, rail, blur=1.2)
+    add_layer(o, lambda d: d.line((0, 1277, 650, 1277), fill=(120, 200, 220), width=3), 0.35, blur=1.5)
+    o += C["tex"]; o *= C["v"]
+    if view in ("shop", "hand", "tank"):
+        cx, cy, z = {"shop": (772, 820, 2.1), "hand": (330, 700, 1.7), "tank": (330, 820, 1.25)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["aquarium"] = sc_aquarium

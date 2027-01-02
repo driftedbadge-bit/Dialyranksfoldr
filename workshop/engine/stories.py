@@ -4346,3 +4346,29 @@ PUMPFOUR = dict(
              p=dict(_GZP, sink=1.0, fog=1.0), hold=0.4),
     ])
 STORIES.append(PUMPFOUR)    # added 2027-01-02 15:29 (gasstop scene + rooftap2 sfx + gasstation amb + story); stills r1
+
+# 131 Shark Glass, Part 1 (2027-01-02 17:29 UTC run; fresh P1 for the ~20:29 slot)
+# Top-3 shape: Grandpa's birthday ritual (at the big shark tank he taps the glass twice: "say hi, minnow"); Grandpa AWAY but VISIBLE
+# (in the lit gift-shop arch, hugging a plush shark, waving); the copy SEEN in frame 1 (a grey hand pressed flat on the INSIDE of the
+# tank). NEW location (an aquarium hall), NEW look (cold blue tank key with moving caustics, warm arch), NEW monster (something in
+# the tank that every shark is afraid of), NEW twist (the sharks all swim away from it). Loop: the hook framing, tank empty.
+# Scene `aquarium`, sfx `glasstap2`, amb `aquarium`. Hook 84.2 dont-away. Vote TAP BACK / RUN TO GRANDPA.
+_AQP = dict(grandpa=1.0, hand=1.0)
+SHARKGLASS = dict(
+    slug="131-sharkglass", part=1, style="noir", title="Shark Glass", series="SHARK GLASS, PART 1", amb="aquarium", amb_map=True, end=3.0,
+    choice=(("TAP BACK", "tapback"), ("RUN TO GRANDPA", "rungrandpa")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment tap back, or run to Grandpa. Follow for Part 2.",
+    shots=[
+        dict(scene="aquarium", hook="Don't tap back. Grandpa's in the gift shop, but something tapped your glass.", card="GRANDPA'S IN THE GIFT SHOP",
+             card_y=1380, cam=[1.35, 1.40, 0.60, 0.47], sfx=["glasstap2"], p=dict(_AQP, tap=1)),
+        dict(scene="aquarium", text="Every birthday, Grandpa taps the tank twice. \"Say hi, minnow.\"", cam=[1.0, 1.08, 0.5, 0.5],
+             sfx=["glasstap2"], p=dict(view="tank")),
+        dict(scene="aquarium", text="Today he went to buy my shark.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(view="shop", grandpa=1.0)),
+        dict(scene="aquarium", text="Then... tap, tap. From inside the glass.", cam=[1.0, 1.2, 0.5, 0.5], flash=True,
+             fx=["shake"], sfx=["glasstap2", "sting@0.5"], cap_y=1380, p=dict(view="hand", hand=[0.55, 1.0], tap=1)),
+        dict(scene="aquarium", text="\"Say hi, minnow,\" in Grandpa's voice.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(view="shop", grandpa=1.0)),
+        dict(scene="aquarium", text="And every fish... swam away from it.", cam=[1.0, 1.04, 0.5, 0.5], p=dict(_AQP, flee=[0.0, 1.0])),
+        dict(scene="aquarium", text="Tap back... or run to Grandpa?", cam=[1.35, 1.38, 0.60, 0.47], fx=["red"],
+             p=dict(_AQP, sharks=0.0), hold=0.4),
+    ])
+STORIES.append(SHARKGLASS)  # added 2027-01-02 17:29 (aquarium scene + glasstap2 sfx + aquarium amb + story); r2: hook/loop cx 0.55 -> 0.60 (Grandpa clipped)
