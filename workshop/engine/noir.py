@@ -23600,3 +23600,217 @@ def sc_snowman(P, t):
     return o
 
 SCENES["snowman"] = sc_snowman
+
+# ------------------------------------------------------------------ gasstop (2027-01-02 15:29 run, Reel 130 "Pump Four")
+# Every drive home from Grandma's, Dad stops at pump four; when the tank's full he taps the car roof twice, right over my head, and
+# says "full tank, Bug." Tonight he went in to pay (seen through the store window at the counter, red coffee cup, waving). Tap, tap
+# on the roof, in his voice: something on our roof has leaned its pale upside-down face down over my window, long grey fingers
+# curled over the glass. Twist: the whole car sinks on its springs, like it is heavy. Last shot: the hook framing (loop).
+# POV: back seat, facing MY side window (a different look from carwash: an open station at night under a white-green canopy).
+# LIGHT: ONE cold key = the canopy's fluorescent panels (top of the window, spilling down); the store window is the warm secondary
+#   that holds Dad. TEXTURE: grain, headliner fabric weave, concrete stains, brick courses, glass smudge. DEPTH: headliner + door
+#   panel + lock pin (near frame) / pump 4 + the face (subject) / store + Dad + highway poles (BG). MOTION: the face lowers with an
+#   anticipation hitch + overshoot + settle; the headliner dents ON GZ_T with a 4 px cabin jolt; the car sinks with an eased drop
+#   and a small bounce; Dad sips + waves. EFFECTS: snow flurries in the canopy light, a fluorescent tube flicker, fabric dust falling
+#   from the dents, breath fog blooming on the glass under the face's mouth.
+# Params: dad (0..1), face (0..1 the face lowers over the window), fingers (0..1 grey fingers curl over the glass top), tap (1 = roof
+#   dents at GZ_T 0.30 / 0.62 s), sink (0..1 the car settles ~70 px), fog (0..1 breath fog on the glass), view wide|store|roof|face.
+GZ_T = (0.30, 0.62)
+GZ_WIN = [(78, 268), (842, 282), (862, 1022), (58, 1022)]   # my side window (glass quad)
+GZ_STORE = (470, 560, 862, 905)                                # store window (warm)
+GZ_FACE = (410, 455)                                           # face centre when fully down
+GZ_DENT = ((372, 168), (548, 176))                             # headliner dents (over my head)
+_GZC = {}
+
+def _gz_static():
+    if "s" in _GZC: return _GZC
+    ext = canvas((6, 8, 16), (22, 24, 28))
+    def station(d):
+        d.rectangle((0, 250, CW, 420), fill=(30, 32, 36, 255))                                           # canopy underside
+        for x in range(40, CW, 170):                                                                     # fluorescent panels
+            d.rectangle((x, 300, x + 110, 336), fill=(236, 246, 236, 255))
+        d.rectangle((0, 250, CW, 284), fill=(120, 24, 28, 255))                                           # fascia stripe (plain red)
+        d.rectangle((470, 430, CW, 1010), fill=(46, 30, 28, 255))                                         # store wall (brick)
+        for y in range(440, 1010, 22):
+            d.line((470, y, CW, y), fill=(36, 24, 22, 255), width=2)
+            for x in range(470 + (y // 22 % 2) * 30, CW, 60): d.line((x, y, x, y + 22), fill=(36, 24, 22, 255), width=2)
+        x0, y0, x1, y1 = GZ_STORE
+        d.rectangle((x0 - 12, y0 - 12, x1 + 12, y1 + 12), fill=(70, 70, 76, 255))                         # window frame
+        d.rectangle(GZ_STORE, fill=(214, 176, 112, 255))                                                  # warm store
+        for k in range(3):                                                                               # shelves behind
+            yy = y0 + 40 + k * 56
+            d.rectangle((x0 + 10, yy, x0 + 150, yy + 8), fill=(120, 90, 60, 255))
+            for j in range(6): d.rectangle((x0 + 14 + j * 22, yy - 30, x0 + 30 + j * 22, yy), fill=((170, 60, 50), (60, 110, 160), (200, 170, 60))[(j + k) % 3] + (255,))
+        d.rectangle((x0, y1 - 80, x1, y1), fill=(130, 96, 64, 255))                                      # counter
+        d.rectangle((x1 - 110, y1 - 130, x1 - 30, y1 - 80), fill=(40, 40, 46, 255))                      # register
+        d.rectangle((x1 - 100, y1 - 124, x1 - 40, y1 - 100), fill=(110, 200, 140, 255))
+        d.rectangle((0, 960, CW, 1030), fill=(44, 46, 50, 255))                                          # concrete apron
+        d.rectangle((110, 900, 340, 990), fill=(70, 72, 78, 255))                                        # pump island kerb
+        d.rectangle((140, 470, 310, 930), fill=(176, 180, 186, 255))                                     # pump 4 body
+        d.rectangle((140, 470, 310, 520), fill=(120, 24, 28, 255))                                       # pump top band
+        d.rectangle((160, 560, 290, 650), fill=(20, 26, 24, 255))                                        # display
+        d.rectangle((170, 690, 280, 760), fill=(60, 62, 70, 255))                                        # keypad
+        d.rounded_rectangle((292, 700, 330, 820), 10, fill=(40, 40, 44, 255))                            # nozzle holster (empty)
+        d.line((320, 760, 380, 900, 470, 1040), fill=(24, 24, 26, 255), width=12, joint="curve")        # hose running to our car
+        for x in (60, 880): d.rectangle((x - 14, 284, x + 14, 960), fill=(150, 152, 158, 255))            # canopy columns
+    shapes(ext, station, blur=1.0)
+    try:
+        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 60)
+        fm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 26)
+    except Exception:
+        f = fm = ImageFont.load_default()
+    def labels(d):
+        d.ellipse((190, 800, 260, 870), fill=(236, 236, 236, 255)); d.text((225, 835), "4", font=f, fill=(120, 24, 28, 255), anchor="mm")
+    shapes(ext, labels, blur=0.6)
+    _GZC["fm"] = fm
+    glow(ext, 450, 318, 520, (200, 240, 210), 0.14, sy=0.22)                                             # canopy key
+    add_layer(ext, lambda d: d.polygon([(0, 340), (CW, 340), (CW, 1030), (0, 1030)], fill=(120, 150, 130)), 0.05, blur=40)
+    glow(ext, 666, 732, 240, (255, 170, 90), 0.14, sy=0.9)                                               # store spill
+    rng = np.random.default_rng(130)
+    stains = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 5) * 0.05
+    ext[960:1030] += stains[960:1030, :, None]
+    m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(GZ_WIN, fill=255)
+    mask = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), 2.0)[..., None]
+    cab = canvas((20, 20, 22), (8, 8, 11))
+    def cabin(d):
+        d.polygon([(0, 0), (CW, 0), (CW, 290), (0, 272)], fill=(54, 52, 50, 255))                         # headliner (grey fabric)
+        d.polygon([(0, 230), (CW, 246), (CW, 290), (0, 272)], fill=(40, 38, 38, 255))                     # roof rail trim
+        d.rounded_rectangle((400, 80, 500, 130), 18, fill=(70, 68, 64, 255))                             # dome light housing
+        d.rounded_rectangle((414, 90, 486, 120), 12, fill=(120, 116, 104, 255))                          # lens
+        d.polygon([(0, 1022), (CW, 1022), (CW, CH), (0, CH)], fill=(18, 18, 22, 255))                     # door panel
+        d.rounded_rectangle((110, 1130, 860, 1240), 34, fill=(28, 28, 34, 255))                          # armrest
+        d.rounded_rectangle((620, 1070, 750, 1104), 14, fill=(40, 40, 46, 255))                          # door handle
+        d.rounded_rectangle((770, 1000, 796, 1052), 8, fill=(150, 150, 156, 255))                        # lock pin (UP = unlocked)
+        d.polygon([(0, 250), (78, 268), (58, 1030), (0, 1040)], fill=(14, 14, 18, 255))                  # B-pillar
+        d.polygon([(CW, 270), (842, 282), (862, 1030), (CW, 1040)], fill=(14, 14, 18, 255))              # C-pillar
+        for k in range(5): d.line((130, 1290 + k * 48, 840, 1290 + k * 48), fill=(24, 24, 28, 255), width=3)   # door-pocket ribs
+        d.ellipse((170, 1140, 300, 1216), fill=(170, 40, 44, 255))                                       # my red mitten on the armrest
+        d.ellipse((276, 1150, 316, 1186), fill=(170, 40, 44, 255))
+        d.rectangle((140, 1160, 190, 1200), fill=(200, 196, 180, 255))                                   # its cuff
+    shapes(cab, cabin, blur=0.8)
+    weave = cv2.GaussianBlur(rng.normal(0, 1, (300, CW)).astype(np.float32), (0, 0), 0.8) * 0.035
+    cab[:300] += weave[..., None]
+    add_layer(cab, lambda d: d.line((60, 1024, 862, 1024), fill=(170, 200, 180), width=4), 0.30, blur=2)   # sill catches the canopy
+    add_layer(cab, lambda d: d.polygon([(0, 272), (CW, 290), (CW, 250), (0, 236)], fill=(150, 180, 160)), 0.10, blur=16)   # canopy light on the roof rail
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    v = np.clip(1.15 - (((xx - 470) / 760) ** 2 + ((yy - 640) / 1000) ** 2), 0.28, 1)[..., None]
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0)[..., None] * 0.03
+    flur = [(rng.uniform(0, CW), rng.uniform(0, 1), rng.uniform(0.5, 1.6), rng.uniform(0, 6.28)) for _ in range(70)]
+    _GZC.update(s=ext, mask=mask, cab=cab, v=v, tex=tex, flur=flur)
+    return _GZC
+
+def _gz_taps(tl, on):
+    if not on: return 0.0
+    k = 0.0
+    for t0 in GZ_T:
+        v = (tl - t0) / 0.16
+        if 0 <= v <= 1: k = max(k, (1 - v) ** 2)
+    return k
+
+def _gz_face(o, P, tl):
+    f = P.get("face", 0.0); fg = P.get("fingers", 0.0)
+    if f <= 0.005 and fg <= 0.005: return
+    e = eio_(min(1.0, f))
+    if 0 < f < 1: e = max(0.0, e - 0.05 * math.sin(math.pi * min(1, f / 0.25)) * (f < 0.25) + 0.05 * math.sin(math.pi * max(0, (f - 0.75) / 0.25)) * (f > 0.75))
+    cx = GZ_FACE[0] + 6 * math.sin(tl * 0.7); cy = 150 + (GZ_FACE[1] - 150) * e                        # lowers from behind the roof line
+    sk, dk = (112, 114, 124, 255), (70, 72, 82, 255)
+    if f > 0.005:
+        # r2: r1 read as a floating white egg with alien eyes. Now: a neck hangs from the roof edge into the chin (it is ON the roof),
+        # a long narrow head, darker skin lit from ABOVE (canopy) so the chin carries the rim, brow shadows under the eyes (upside
+        # down), a small open mouth near the top, and many thin hair strands hanging from the brow instead of a black disc.
+        def neck(d):
+            d.polygon([(cx - 34, 200), (cx + 34, 200), (cx + 30, cy - 100), (cx - 30, cy - 100)], fill=dk)
+            d.line((cx - 10, 210, cx - 6, cy - 110), fill=(58, 60, 70, 255), width=5)                     # a tendon
+        shapes(o, neck, alpha=min(1.0, f * 4), blur=1.2)
+        def head(d):
+            d.ellipse((cx - 74, cy - 130, cx + 74, cy + 120), fill=sk)                                  # long head, chin up
+            d.ellipse((cx - 74, cy + 10, cx + 74, cy + 120), fill=dk)                                   # brow side falls into shadow
+            d.ellipse((cx - 56, cy - 10, cx - 12, cy + 36), fill=(26, 24, 30, 255))                      # deep eye sockets (below the nose)
+            d.ellipse((cx + 12, cy - 10, cx + 56, cy + 36), fill=(26, 24, 30, 255))
+            d.polygon([(cx - 9, cy - 40), (cx + 9, cy - 40), (cx + 4, cy - 12), (cx - 4, cy - 12)], fill=dk)   # nose, pointing up
+            d.ellipse((cx - 7, cy - 44, cx - 1, cy - 38), fill=(30, 28, 34, 255)); d.ellipse((cx + 1, cy - 44, cx + 7, cy - 38), fill=(30, 28, 34, 255))
+            d.ellipse((cx - 26, cy - 88, cx + 26, cy - 64), fill=(30, 20, 24, 255))                      # mouth: small, open, too still
+        shapes(o, head, alpha=min(1.0, f * 4), blur=1.0)
+        def hair(d):                                                                                     # thin strands hanging DOWN from the brow
+            for j in range(34):
+                x = cx - 70 + j * 4.2 + 3 * math.sin(tl * 1.3 + j)
+                y0 = cy + 96 - 20 * (1 - ((j - 17) / 17.0) ** 2)
+                L = 110 + 70 * ((j * 7) % 5) / 4
+                d.line((x, y0, x + 5 * math.sin(j * 1.7), y0 + L + 5 * math.sin(tl * 1.1 + j)), fill=(14, 14, 18, 255), width=3)
+            d.chord((cx - 74, cy + 60, cx + 74, cy + 130), 0, 180, fill=(18, 18, 22, 255))                 # hairline over the brow
+        shapes(o, hair, alpha=min(1.0, f * 4), blur=0.9)
+        for ex in (-34, 34):
+            glow(o, cx + ex, cy + 14, 5, (230, 240, 220), 0.8 * e)                                       # pinprick eyeshine
+        add_layer(o, lambda d: d.arc((cx - 74, cy - 130, cx + 74, cy + 120), 200, 340, fill=(200, 240, 210), width=5), 0.30 * e, blur=3)   # canopy rim on the chin
+    if fg > 0.005:
+        ef = eio_(min(1.0, fg))
+        def fingers(d):
+            for hx in (250, 800):                                                                        # two hands gripping the roof edge
+                for j in range(4):
+                    bx = hx - 48 + j * 30
+                    L = (60 + 70 * ef) * (1.0 - 0.12 * abs(j - 1.5))
+                    _cn_finger(d, [(bx, 250), (bx + 4, 250 + L * 0.5), (bx - 2, 250 + L)], 20, 14, (136, 138, 148, 255))
+                    d.ellipse((bx - 7, 250 + L - 8, bx + 5, 250 + L + 4), fill=(170, 172, 180, 255))   # nail
+        shapes(o, fingers, alpha=min(1.0, fg * 3), blur=0.9)
+
+def sc_gasstop(P, t):
+    C = _gz_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    sink = P.get("sink", 0.0); se = eio_(min(1.0, sink))
+    if 0 < sink < 1: se += 0.06 * math.sin(math.pi * max(0.0, (sink - 0.7) / 0.3)) * (sink > 0.7)
+    k = _gz_taps(tl, P.get("tap", 0) > 0.5)
+    dy = int(-70 * se + 5 * k)                                                                           # the car drops -> the world rises
+    ext = C["s"].copy()
+    if dy: ext = np.roll(ext, dy, axis=0)
+    flick = 1.0 - 0.35 * (math.sin(tl * 23) > 0.93)                                                      # one tube flickering
+    glow(ext, 380, 318, 60, (230, 255, 230), 0.18 * flick)
+    if P.get("dad", 0.0) > 0.01:
+        o2 = ext.copy(); _bp_dad(o2, P, tl, ox=-467, oy=-330 - dy / 0.9, z=0.9, mug=True)
+        x0, y0, x1, y1 = GZ_STORE; y0d, y1d = max(0, y0 + dy), y1 - 80 + dy
+        ext[y0d:y1d, x0:x1] = o2[y0d:y1d, x0:x1]
+    try:
+        d2 = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); dd = ImageDraw.Draw(d2)
+        dd.text((225, 588 + dy), "$ 48.20", font=C["fm"], fill=(120, 255, 160, 255), anchor="mm")
+        dd.text((225, 624 + dy), "12.406 GAL", font=C["fm"], fill=(120, 255, 160, 255), anchor="mm")
+        a = np.asarray(d2, np.float32) / 255; ext += a[..., :3] * a[..., 3:4] * 0.9
+    except Exception:
+        pass
+    glow(ext, 225, 605 + dy, 70, (100, 255, 150), 0.10)
+    for (x, u0, sp, ph) in C["flur"]:                                                                   # snow flurries in the canopy light
+        y = 340 + ((u0 + tl * 0.08 * sp) % 1.0) * 700
+        glow(ext, (x + 20 * math.sin(tl * 0.8 + ph)) % CW, y, 1.2 + sp, (230, 240, 235), 0.30)
+    _gz_face(ext, dict(P, face=P.get("face", 0.0)), tl)
+    fog = P.get("fog", 0.0)
+    if fog > 0.01:
+        fx, fy = GZ_FACE[0], 150 + (GZ_FACE[1] - 150) * eio_(min(1.0, P.get("face", 0.0))) - 70
+        ph = 0.5 + 0.5 * math.sin(tl * 1.6)
+        glow(ext, fx, fy, 70 + 30 * ph, (200, 210, 210), 0.16 * fog * (0.6 + 0.4 * ph), sy=0.6)
+    add_layer(ext, lambda d: d.line((120, 300, 380, 1000), fill=(255, 255, 255), width=40), 0.025, blur=30)   # glass smudge/reflection
+    cab = C["cab"].copy()
+    if k > 0.01 or se > 0.01:
+        def dents(d):
+            for (x, y) in GZ_DENT:
+                r = 30 + 20 * k
+                d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(24, 22, 22, 255))
+        shapes(cab, dents, alpha=min(1.0, 0.9 * k + 0.7 * se), blur=10)
+        if se > 0.01: shapes(cab, lambda d: d.ellipse((260, 60, 680, 250), fill=(22, 20, 20, 255)), alpha=0.6 * se, blur=30)   # roof bowing in
+    dome = 0.6 + 0.4 * flick - 0.5 * k
+    glow(cab, 450, 105, 40, (255, 230, 180), 0.10 * max(0.0, dome))
+    if k > 0.05 or P.get("tap", 0) > 0.5:
+        rr = np.random.default_rng(int(tl * 3) + 9)
+        for j in range(12):                                                                              # fabric dust falling from the dents
+            for (x, y) in GZ_DENT:
+                u = ((tl * 0.9 + j * 0.083) % 1.0)
+                glow(cab, x + rr.uniform(-30, 30), y + 280 * u, 2.0, (200, 196, 186), 0.22 * (1 - u))
+    if dy: cab = np.roll(cab, int(5 * k), axis=0)
+    o = cab * (1 - C["mask"]) + ext * C["mask"]
+    o += C["tex"]; o *= C["v"]
+    if view in ("store", "roof", "face"):
+        cx, cy, z = {"store": (660, 730 + dy, 2.2), "roof": (460, 300, 1.7), "face": (430, 420, 1.7)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["gasstop"] = sc_gasstop

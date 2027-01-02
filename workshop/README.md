@@ -1915,3 +1915,16 @@ the middle ball (torn hole + falling chunks), index finger laid on the carrot ta
 base) and turn (carrot foreshortens to a cone at the camera). Views wide|nose|window|hand. sfx `carrot_tap2`, amb `frontsnow`.
 Rules: a hand that TAPS something reads only when it comes DOWN onto it from above (from below it reads as a thumbs-up); near-white
 subjects blow out under bloom: keep big white masses <= ~0.7 value and the key spill low.
+
+## 2027-01-02 gasstop scene (Reel 130 Pump Four)
+`gasstop` (noir.py, prefix _gz_/GZ_): POV from the back seat facing my side window at a gas station at night (new look: white-green
+fluorescent canopy key with one flickering tube, warm store window as the secondary, pump 4 with a lit price display, snow flurries).
+Dad at the store counter via `_bp_dad(mug=True)` (clipped to the store window). Params: dad, face (a pale upside-down face lowers from
+the roof on a neck, long thin hair hanging from the brow), fingers (grey fingers curl over the glass top from the roof), tap (headliner
+dents + cabin jolt + dome dip + fabric dust ON GZ_T 0.30/0.62 s), sink (the car settles ~70 px: the outside rises, the roof bows in),
+fog (breath fog on the glass), view wide|store|roof|face. sfx `rooftap2` (CC0 impactPlank -4 st + roof-skin modes 235/590/1310 Hz +
+CC0 cloth sift), amb `gasstation` (cabin air, ballast hum band 100-500 Hz, highway swells, pump ticks; LP 3 kHz).
+Rules learned in stills: an upside-down face needs a NECK running up to whatever it hangs from, or it reads as a floating egg; brow
+arcs drawn under upside-down eyes read as smiling closed eyes (leave them out); keep a pale face over a DARK background, never over
+the parent's lit window (the hair hid Dad in the hook at r2); a close crop of an empty headliner is a dead picture: show the thing
+the line names (fingers over the glass) with the proof (Dad at the counter) in the same frame.

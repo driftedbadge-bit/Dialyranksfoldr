@@ -89,6 +89,7 @@ SNM_T_SFX = (0.30, 0.62)      # = noir.SNM_T (Reel 129 Snowman)    # = noir.TL_T
 BP_B_SFX = (0.30, 0.62)      # = noir.BP_B (Reel 124 Bounce Pass)
 PL_F_SFX = (0.30, 0.62)      # = noir.PL_F (Reel 125 Porch Light)
 OV_K_SFX = (0.30, 0.62)      # = noir.OV_K (Reel 128 Oven Knock)
+GZ_T_SFX = (0.30, 0.62)      # = noir.GZ_T (Reel 130 Pump Four)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -774,6 +775,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 at += rng.uniform(9.0, 14.0)
             talk = (np.abs(np.sin(2 * np.pi * 2.6 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.31 * t)) > 0.45).astype(float)
             o += _bq(_bq(rng.standard_normal(n), "bandpass", [250, 900]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.006
+            o[:] = _bq(o, "lowpass", 3000)
+        elif kind == "gasstation":  # (2027-01-02 15:29, Reel 130 Pump Four) inside a parked car at a gas station at night, engine off:
+            # a cabin air bed (lowpass 160 Hz + a quiet 250-700 Hz band phones hear), the canopy's fluorescent ballast hum heard through the
+            # glass (120/240/360 Hz with a slow beat, band-passed 100-500 Hz so it is a hum, not a whine, very low), highway swells passing
+            # behind the station (band 150-600 Hz, 3-5 s, every 7-12 s), and the pump's soft price-tick clicks now and then (band 1.2-3 kHz,
+            # 10 ms, very low). Low-passed at 3 kHz: no hiss block.
+            o += _bq(rng.standard_normal(n), "lowpass", 160) * 0.06 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.006
+            hum = (np.sin(2 * np.pi * 120 * t) + 0.5 * np.sin(2 * np.pi * 240 * t) + 0.3 * np.sin(2 * np.pi * 361 * t)) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.3 * t))
+            o += _bq(hum, "bandpass", [100, 500]) * 0.0035
+            at = rng.uniform(1.0, 3.0)
+            while at < total:
+                tt, e = env(rng.uniform(3.0, 5.0), 1.6, 0.8); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [150, 600]) * e, at, 0.012)
+                at += rng.uniform(7.0, 12.0)
+            at = rng.uniform(0.5, 2.0)
+            while at < total:
+                tt, e = env(0.010, 0.0005, 300); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1200, 3000]) * e, at, 0.006)
+                at += rng.uniform(2.5, 5.0)
             o[:] = _bq(o, "lowpass", 3000)
         elif kind == "frontsnow":  # (2027-01-02 12:29, Reel 129 Snowman) a front yard in fresh snow on a windless night: an outdoor air bed
             # (lowpass 180 Hz + a quiet 250-700 Hz band phones hear), soft snowfall hush (band 300-900 Hz, slow swell), a far plow swell now and
@@ -1918,6 +1936,17 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 if gr is not None: add(_bq(_pitch(gr, -3 + rng.uniform(-0.5, 0.5)), "bandpass", [600, 5000])[:int(0.11 * SR)], at + t0, 0.16 * g_)
                 sf = _cc0("kenney_impactsounds/impactSoft_medium_00%d.ogg" % ((i + 2) % 5), rng)
                 if sf is not None: add(_bq(_pitch(sf, -8), "bandpass", [90, 600])[:int(0.09 * SR)], at + t0 + 0.01, 0.08 * g_)
+        elif name == "rooftap2":   # 2027-01-02 Reel 130 Pump Four: two knuckle taps on the car roof, heard from INSIDE, at noir GZ_T (0.30 /
+            # 0.62 s, the picture's headliner-dent frames). Each = CC0 impactPlank_medium pitched DOWN 4 st (the knuckle thud, band
+            # 180-2,500 Hz, 0.09 s, muffled by the headliner) + the roof skin's sheet-metal "bonk" (modes 235 / 590 / 1,310 Hz, 0.16 s decay,
+            # phone-audible above 200 Hz) + a tiny fabric/dust sift after (CC0 cloth, band 1.5-5 kHz, very low). The 2nd a touch softer.
+            for i, t0 in enumerate(GZ_T_SFX):
+                g_ = 1.0 if i == 0 else 0.85
+                im = _cc0("kenney_impactsounds/impactPlank_medium_00%d.ogg" % (i + 1), rng)
+                if im is not None: add(_bq(_pitch(im, -4 + rng.uniform(-0.3, 0.3)), "bandpass", [180, 2500])[:int(0.09 * SR)], at + t0, 0.15 * g_)   # r1 0.20 peaked -1.4 dB = HOT
+                tt, e = env(0.16, 0.001, 18); add((np.sin(2 * np.pi * 235 * tt) + 0.6 * np.sin(2 * np.pi * 590 * tt) + 0.25 * np.sin(2 * np.pi * 1310 * tt)) * e, at + t0, 0.05 * g_)
+                cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+                if cl is not None: add(_bq(cl, "bandpass", [1500, 5000])[:int(0.12 * SR)], at + t0 + 0.05, 0.02 * g_)
         elif name == "giftdrop":   # 2027-01-02 Reel 126 Three Kings: the gold-wrapped gift lowered into my shoe: a paper crinkle as the
             # grey hand lets go (CC0 cloth pitched UP 3 st = stiff wrapping paper, band 1,200-6,000 Hz, 0.25 s) then the box settling into
             # the sneaker (impactSoft_medium -4 st, band 150-1,500 Hz, 0.08 s) at +0.22 s.

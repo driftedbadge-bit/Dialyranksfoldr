@@ -4317,3 +4317,32 @@ SNOWMAN = dict(
              p=dict(_SMP, grow=1.0, turn=[0.0, 1.0]), hold=0.4),
     ])
 STORIES.append(SNOWMAN)     # added 2027-01-02 12:29 (snowman scene + carrot_tap2 sfx + frontsnow amb + story); stills r1
+
+# 130 Pump Four, Part 1 (2027-01-02 15:29 UTC run; fresh P1 for the ~17:29 slot unless Bounce Pass P1 earns its Part 2 first)
+# Top-3 shape: Dad's road-trip ritual (at pump four, when the tank's full, he taps the car roof twice right over my head: "full tank,
+# Bug"); Dad AWAY but VISIBLE (inside the store at the counter, red coffee cup, waving); the copy SEEN in frame 1 (a pale upside-down
+# face hanging over my window from the roof + grey fingers curled over the glass). NEW location (a gas station at night, back seat),
+# NEW look (white-green fluorescent canopy key, warm store window), NEW monster (the thing riding on the car roof, face first, no
+# grey-arm-out-of-an-object again), NEW twist (the car sinks on its springs: it is heavy, and it's staying). Loop: the hook framing.
+# Scene `gasstop`, sfx `rooftap2`, amb `gasstation`. Hook 84.4 dont-away (rotated off only-knows). Vote LOCK THE DOORS / HONK FOR DAD.
+_GZP = dict(dad=1.0, face=1.0, fingers=1.0)
+PUMPFOUR = dict(
+    slug="130-pumpfour", part=1, style="noir", title="Pump Four", series="PUMP FOUR, PART 1", amb="gasstation", amb_map=True, end=3.0,
+    choice=(("LOCK THE DOORS", "lock"), ("HONK FOR DAD", "honk")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment lock the doors, or honk for Dad. Follow for Part 2.",
+    shots=[
+        dict(scene="gasstop", hook="Don't look up. Dad's inside, but something tapped our roof.", card="DAD'S INSIDE",
+             card_y=1300, cam=[1.32, 1.38, 0.52, 0.33], sfx=["rooftap2"], p=dict(_GZP, tap=1, fog=1.0)),
+        dict(scene="gasstop", text="Every drive home, we stop at pump four.", cam=[1.0, 1.08, 0.5, 0.42], p=dict(dad=1.0)),
+        dict(scene="gasstop", text="Dad taps the roof twice. \"Full tank, Bug.\"", cam=[1.0, 1.06, 0.5, 0.5], sfx=["rooftap2"],
+             p=dict(view="roof", tap=1)),
+        dict(scene="gasstop", text="Then... tap, tap. Over my head.", cam=[1.5, 1.6, 0.42, 0.18], sfx=["rooftap2"],
+             p=dict(tap=1, dad=1.0, fingers=[0.0, 0.7])),
+        dict(scene="gasstop", text="\"Full tank, Bug.\" But Dad's at the counter.", cam=[1.0, 1.08, 0.5, 0.5], p=dict(view="store", dad=1.0)),
+        dict(scene="gasstop", text="Something on our roof... was looking in.", cam=[1.0, 1.2, 0.5, 0.5], flash=True,
+             fx=["shake"], sfx=["sting"], cap_y=1380, p=dict(view="face", face=[0.55, 1.0], fingers=1.0, fog=[0.0, 1.0])),
+        dict(scene="gasstop", text="Then the whole car... sank.", cam=[1.0, 1.04, 0.5, 0.42], p=dict(_GZP, sink=[0.0, 1.0], fog=1.0)),
+        dict(scene="gasstop", text="Lock the doors... or honk for Dad?", cam=[1.32, 1.36, 0.52, 0.33], fx=["red"],
+             p=dict(_GZP, sink=1.0, fog=1.0), hold=0.4),
+    ])
+STORIES.append(PUMPFOUR)    # added 2027-01-02 15:29 (gasstop scene + rooftap2 sfx + gasstation amb + story); stills r1
