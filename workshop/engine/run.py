@@ -113,6 +113,7 @@ for S in STORIES:
             if sh.get("scene") not in _noir.SCENES and sh.get("scene") not in _seen:
                 _seen.add(sh.get("scene")); (lint if os.environ.get("DRY") else stop).append("shot %d: scene %r is not in noir.SCENES (build it first)" % (i, sh.get("scene")))
             for n in sh.get("sfx", []) or []:
+                n = n.partition("@")[0]   # "name@0.7" / "name@0.3s" = timed inside the shot (film2)
                 if _sfx and n not in _sfx: lint.append("shot %d: sfx %r is not a sound.py effect (it would play nothing)" % (i, n))
     # 2026-12-19 01:40 UTC: vote lint. The spoken vote (last shot), the caption's line 1 and so the first comment must offer the
     # SAME two options, or comment tallies split across words nobody was offered. Checks captions/<slug>-part<N>.txt line 1.

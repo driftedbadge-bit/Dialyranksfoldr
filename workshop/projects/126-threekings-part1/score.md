@@ -33,4 +33,4 @@ Voice DRY (r0): 8 lines / 65 words, est 35.6 s (est runs ~2 s long vs real); NAM
 6. "The wet tracks... were four camels. Not three." view tracks (leading lines to the 4th set; build a framed composition, not a crop).
 7. VOTE "Open it... or run to Abuela?" = hook framing (loop), red.
 
-TODO next runs: build scene `shoehall` + amb + sfx (grass crunch / paper crinkle from sfx_cc0 if CC0), stills, caption, first comment, YT title.
+TODO next runs: (done 10:29: amb shoehall, grasscrunch + giftdrop sfx, hook cam r3) trim ~8 words, STORIES.append, render, caption, first comment, YT title.

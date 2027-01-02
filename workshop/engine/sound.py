@@ -709,6 +709,25 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "shoehall":  # (2027-01-02 10:29, Reel 126 Three Kings) a front hall at night, the door glass between us and the
+            # driveway where Abuela is warming the car: a house air bed (lowpass 190 Hz + a quiet 250-700 Hz band phones hear), the car
+            # idling outside THROUGH the glass (30 Hz firing pulse on a 60/90/120 Hz body, low-passed at 400 Hz, steady, very low), her
+            # ice-scraper strokes on the windshield (band 900-2,600 Hz, 0.35 s eased strokes in pairs every 3-5 s, muffled by the
+            # glass: LP 2.2 kHz) and the furnace ticking in the wall now and then (band 1.5-3 kHz, 10 ms). LP 3 kHz overall: no hiss.
+            o += _bq(rng.standard_normal(n), "lowpass", 190) * 0.05 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.005
+            fire = 0.55 + 0.45 * np.sin(2 * np.pi * 30 * t) ** 2
+            o += _bq((np.sin(2 * np.pi * 60 * t) + 0.6 * np.sin(2 * np.pi * 90 * t) + 0.4 * np.sin(2 * np.pi * 120 * t)) * fire, "lowpass", 400) * 0.005
+            at = rng.uniform(0.8, 2.5)
+            while at < total:
+                for k in range(2):
+                    d = 0.35; tt = np.arange(int(d * SR)) / SR; e = np.sin(np.pi * tt / d) ** 2
+                    addo(_bq(_bq(rng.standard_normal(len(tt)), "bandpass", [900, 2600]) * e, "lowpass", 2200), at + k * 0.45, 0.010)
+                at += rng.uniform(3.0, 5.0)
+            at = rng.uniform(3.0, 7.0)
+            while at < total:
+                tt, e = env(0.010, 0.0005, 400); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [1500, 3000]) * e, at, 0.008)
+                at += rng.uniform(6.0, 11.0)
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "ovenkitchen":  # (2027-01-02 09:29, Reel 128 Oven Knock) a dark kitchen at night with the oven on: a room air bed
             # (lowpass 200 Hz + a quiet 250-700 Hz band phones hear), the oven's convection fan hum (100/200/300 Hz, low, steady), the
             # element's slow tick as it cycles (band 2-4 kHz, 8 ms, every 3-6 s, very low), the fridge compressor now and then (60/120 Hz
@@ -1873,6 +1892,22 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "grasscrunch":   # 2027-01-02 Reel 126 Three Kings: something chewing the camels' grass in the shoebox, 3 bites at
+            # 0.0 / 0.33 / 0.70 s (the tufts' twitch frames). Each = CC0 footstep_grass pitched DOWN 3 st (dry stalks snapping, band
+            # 600-5,000 Hz, 0.11 s) + a wet low jaw thud (impactSoft_medium -8 st, band 90-600 Hz, 0.09 s, low). The last one softer.
+            for i, t0 in enumerate((0.0, 0.33, 0.70)):
+                g_ = (1.0, 0.9, 0.7)[i]
+                gr = _cc0("kenney_impactsounds/footstep_grass_00%d.ogg" % (i % 5), rng)
+                if gr is not None: add(_bq(_pitch(gr, -3 + rng.uniform(-0.5, 0.5)), "bandpass", [600, 5000])[:int(0.11 * SR)], at + t0, 0.16 * g_)
+                sf = _cc0("kenney_impactsounds/impactSoft_medium_00%d.ogg" % ((i + 2) % 5), rng)
+                if sf is not None: add(_bq(_pitch(sf, -8), "bandpass", [90, 600])[:int(0.09 * SR)], at + t0 + 0.01, 0.08 * g_)
+        elif name == "giftdrop":   # 2027-01-02 Reel 126 Three Kings: the gold-wrapped gift lowered into my shoe: a paper crinkle as the
+            # grey hand lets go (CC0 cloth pitched UP 3 st = stiff wrapping paper, band 1,200-6,000 Hz, 0.25 s) then the box settling into
+            # the sneaker (impactSoft_medium -4 st, band 150-1,500 Hz, 0.08 s) at +0.22 s.
+            cl = _cc0("kenney_rpgaudio/cloth*.ogg", rng)
+            if cl is not None: add(_bq(_pitch(cl, 3), "bandpass", [1200, 6000])[:int(0.25 * SR)], at, 0.14)
+            sf = _cc0("kenney_impactsounds/impactSoft_medium_001.ogg", rng)
+            if sf is not None: add(_bq(_pitch(sf, -4), "bandpass", [150, 1500])[:int(0.08 * SR)], at + 0.22, 0.16)
         elif name == "ovenknock2":   # 2027-01-02 Reel 128 Oven Knock: two knuckle knocks on the oven-door glass FROM INSIDE at noir OV_K
             # (0.30 / 0.62 s, the picture's press frames). Each = CC0 impactGlass_heavy pitched DOWN 6 st (a thick double-pane thunk,
             # band 250-3,500 Hz, 0.12 s) + the door's hollow steel box resonance (190 + 520 Hz, 0.14 s decay, muffled) + a tiny
