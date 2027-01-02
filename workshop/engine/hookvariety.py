@@ -18,9 +18,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 FORMULAS = [
     ("dont-asleep-but", re.compile(r"^don'?t .+?\. .+?(?:'s| is) asleep(?: [^,.]{1,24})?, but ", re.I)),
-    ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:way |still |all the way )?(?:at work|away|outside|out front|out back|up front|at the front|across the \w+|upstairs|downstairs|next door|in the car|in the next lane|in the next car|not back|on a plane|in the water|under the ice|(?:up |on the \w+ |in the \w+ )?ahead)", re.I)),
+    ("dont-away", re.compile(r"^don'?t .+?\. .+?(?:'s| is) (?:way |still |all the way )?(?:at work|away|outside|out front|out back|up front|at the front|across the \w+|upstairs|downstairs|next door|in the car|in the next lane|in the next car|not back|on a plane|in the water|under the ice|inside|in the (?:gift |coffee |corner )?(?:shop|store)|at the counter|in the kitchen|in the garage|(?:up |on the \w+ |in the \w+ )?ahead)", re.I)),
     # 2026-12-29 06:29: "+ up front / at the front / across the <place>" and an optional "way/still" (a skater chain's leader,
     # a parent across the rink/lot was falling through to dont-other).
+    # 2027-01-02 16:29: + inside / in the (gift) shop / store / at the counter / in the kitchen / garage: Pump Four
+    # ("Don't look up. Dad's inside, but ...") was logged dont-away but classified dont-other, skewing HOLD CHECK + streaks.
     ("dont-other", re.compile(r"^don'?t ", re.I)),
     # 2026-12-17 08:30: was a fixed verb list, so "Only Dad hangs..." / "Only you and Mom keep..." fell through to
     # "other" and the streak check undercounted only-knows. Any "Only <who> <verb>" opener counts now.
