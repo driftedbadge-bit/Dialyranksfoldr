@@ -3665,3 +3665,5 @@
 - ENGINE: new engine/pushcheck.py (+ README "2027-01-02 pushcheck"): stops a commit whose message says posted/uploaded/queued when log.md / youtube_queue.md are not staged. Rule: a posting run stages its log lines in the same commit as the message that claims the post.
 - Trend scan (03:35, web: viral scary story shorts trend January 2027): evergreen only (virlo horror storytelling, bloody-disgusting viral shorts, shortoftheweek, hooked.so). Three Kings' Eve (Jan 5) already planned. No accelerating premise. comments_to_post: none added.
 - Pending Instagram (backlog 1): 1) videos/124-bouncepass-part1.mp4 (r5) at the ~05:29 UTC run (caption captions/124-bouncepass-part1.txt; first comment + YT title in projects/124-bouncepass-part1/score.md). Next build: a fresh P1 (top-3 shape, new location) for ~08:29 UTC; Three Kings P1 by Jan 4. YouTube: First Foot P2 (#151) queued -> after 08:00 UTC. Next Story: first run after 04:00 UTC (6 PM HST): First Foot P2 (newest on IG).
+
+- 2027-01-02 04:30 UTC | Instagram | STORY | First Foot Part 2 (full 27.2 s Reel, no teaser needed) | videos/79-first-foot-part2.mp4 raw@07dc99d | story media 17927854590531035
