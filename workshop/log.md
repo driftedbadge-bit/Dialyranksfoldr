@@ -3701,3 +3701,6 @@
 - Trend scan (07:40, web: doppelganger parent horror shorts): identity/mimic-parent horror is a live evergreen theme (Curry Barker "Mama Bear" short, "Other Mommy", JustWatch identity-horror piece) = our top-3 shape; used as the P2 twist. No accelerating new format. comments_to_post: none added. instagram-agent-skill repo unchanged (d03c56b).
 - Pending Instagram (backlog 2): 1) videos/125-porchlight-part1.mp4 (r3) at ~08:29 UTC (caption captions/125-porchlight-part1.txt; first comment + YT title in projects/125-porchlight-part1/score.md). 2) videos/127-bouncepass-part2.mp4 (r2) at ~11:29 UTC ONLY if Bounce Pass P1 >= ~240 views or votes arrive; otherwise build a fresh P1 for 11:29 (09:29/10:29 runs) and hold #127 for the next slot P1 earns it. YouTube: #151 + #152 after 08:00 UTC. Next build: Three Kings scene `shoehall` by Jan 4.
 - 2027-01-02 08:31 UTC | Instagram | REEL | Porch Light Part 1 | videos/125-porchlight-part1.mp4 raw@9b64920 | media 18019951847995535, is_ai_generated false, thumb_offset 1500 | first comment 18045102320896239
+- 2027-01-02 ~08:32 UTC | YouTube | UPLOAD | First Foot Part 2 | PoeTBF6OD5o public (queue #151)
+- 2027-01-02 ~08:33 UTC | YouTube | UPLOAD | Bounce Pass Part 1 | IBrHjnmXOJE public (queue #152)
+- 2027-01-02 ~08:33 UTC | YouTube | UPLOAD | Porch Light Part 1 | d5ZSPcJ_C6g public (queue #153)
