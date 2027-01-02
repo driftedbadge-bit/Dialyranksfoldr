@@ -1894,3 +1894,14 @@ Before every commit on a run that posted, uploaded or queued anything: `git add 
 
 ## 2027-01-02 busstop scene (Reel 125 Porch Light)
 `busstop` = pre-dawn curb at the end of a driveway (new look: navy sky with a teal horizon band, sodium streetlight key). Params: mom (Mom at the kitchen window, both hands on a red mug, sips), porch (lantern on), blink (Mom's switch blinks the lantern twice at PL_F 0.30/0.62 s), arm (birch-white arm out of the dark porch end), cup (its palm closes over the lantern ON PL_F), face (pale tilted face in the porch dark), above (white fingers over the streetlight head), sflick (streetlight blinks twice), view wide|window|porch|road|street. Sounds: `switch2` (muffled wall-switch pair ON PL_F), `lampflick2` (CC0 glass tap pitched down + filament-buzz dropout ON PL_F); amb `busstop`. Rules learned: (1) helper prefixes must be unique in noir.py (my first `_bs_` collided with an older scene; run.py's dupcheck STOPs the render, so pick a fresh 2-3 letter prefix before writing); (2) in a zoomed proof view ("both hands on her mug") the proof must sit in the top 45 % of the crop, because the word captions sit at ~60 % and cover anything lower; (3) a held mug must stay below the chin or the face reads as a red blob at phone size.
+
+## 2027-01-02 ovenlight scene (Reel 128 Oven Knock)
+- New noir scene `ovenlight`: a dark kitchen lit from INSIDE the oven (orange key, low right) + the TV's blue flicker on Mom asleep on
+  the couch through the doorway (proof-of-elsewhere). Params mom, eyes (0..1 open), shh (0..1 finger to lips), hand (0..1 grey hand
+  slides up the inside of the glass), knock (1 = knocks ON OV_K 0.30 / 0.62 s: pull-back then press, fingers spread, glass flares),
+  ajar (0..1 oven door open a crack, grey fingertips over its top edge), timer text; views wide|oven|couch|timer (crops).
+- sfx `ovenknock2` (CC0 impactGlass_heavy -6 st + steel door-box 190/520 Hz + rack rattle, ON OV_K); amb `ovenkitchen` (room bed,
+  convection fan hum, element ticks, fridge swell, TV murmur; LP 3 kHz); SCENE_AMB now maps ovenlight + shoehall.
+- Rules learned in stills: a hand pressed on glass needs a SQUARED palm (an ellipse + a rim ring reads as a ball); a hand seen
+  through a bright window should be a DARK silhouette with no outline ring; a finger over a face must be darker + outlined or it
+  vanishes into the skin; appliance enamel next to a bright key must be dim (it blows out white and kills the night look).

@@ -87,6 +87,7 @@ TS_TOOT_SFX = (0.30, 0.62)   # = noir.TS_TOOT (Reel 122 Train Set)
 TL_TAP_SFX = (0.30, 0.62)    # = noir.TL_TAP (Reel 123 Stargazing)
 BP_B_SFX = (0.30, 0.62)      # = noir.BP_B (Reel 124 Bounce Pass)
 PL_F_SFX = (0.30, 0.62)      # = noir.PL_F (Reel 125 Porch Light)
+OV_K_SFX = (0.30, 0.62)      # = noir.OV_K (Reel 128 Oven Knock)
 
 def _cc0(pattern, rng):
     """Random file matching pattern (glob under sfx_cc0), decoded to mono float at SR, or None if missing."""
@@ -708,6 +709,23 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                     addo(_bq(np.tanh(br * 3), "lowpass", 700), k * 2.4 + 0.05, 0.05)
                 k += 1
             o[:] = _bq(o, "lowpass", 2000)
+        elif kind == "ovenkitchen":  # (2027-01-02 09:29, Reel 128 Oven Knock) a dark kitchen at night with the oven on: a room air bed
+            # (lowpass 200 Hz + a quiet 250-700 Hz band phones hear), the oven's convection fan hum (100/200/300 Hz, low, steady), the
+            # element's slow tick as it cycles (band 2-4 kHz, 8 ms, every 3-6 s, very low), the fridge compressor now and then (60/120 Hz
+            # swell, 6-9 s) and the TV murmuring in the next room (band 300-1,100 Hz noise with a talk envelope, very low). LP 3 kHz.
+            o += _bq(rng.standard_normal(n), "lowpass", 200) * 0.05 + _bq(rng.standard_normal(n), "bandpass", [250, 700]) * 0.005
+            o += (np.sin(2 * np.pi * 100 * t) + 0.6 * np.sin(2 * np.pi * 200 * t) + 0.3 * np.sin(2 * np.pi * 300 * t)) * 0.004 * (0.92 + 0.08 * np.sin(2 * np.pi * 0.4 * t))
+            at = rng.uniform(1.0, 3.0)
+            while at < total:
+                tt, e = env(0.008, 0.0005, 400); addo(_bq(rng.standard_normal(len(tt)), "bandpass", [2000, 4000]) * e, at, 0.010)
+                at += rng.uniform(3.0, 6.0)
+            at = rng.uniform(4.0, 8.0)
+            while at < total:
+                tt, e = env(7.0, 2.0, 0.5); addo((np.sin(2 * np.pi * 60 * tt) + 0.5 * np.sin(2 * np.pi * 120 * tt)) * e, at, 0.004)
+                at += rng.uniform(14.0, 20.0)
+            talk = (np.abs(np.sin(2 * np.pi * 2.4 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.23 * t)) > 0.5).astype(float)
+            o += _bq(_bq(rng.standard_normal(n), "bandpass", [300, 1100]) * _bq(talk, "lowpass", 20), "lowpass", 1200) * 0.005
+            o[:] = _bq(o, "lowpass", 3000)
         elif kind == "busstop":  # (2027-01-02 04:29, Reel 125 Porch Light) a suburban curb at 6:45 AM before dawn in snow: outdoor air
             # bed (lowpass 170 Hz + a quiet 250-700 Hz band phones hear), the sodium streetlight's ballast hum (120/240 Hz, very low,
             # slow flutter), soft snow-wind swells (band 220-650 Hz), a far snowplow scrape swell now and then (band 300-900 Hz, 3-5 s)
@@ -1855,6 +1873,16 @@ def build(total, events, kind, horror, path, seed=0, voice=None):
                 mc = _cc0("kenney_rpgaudio/metalClick.ogg", rng)
                 if mc is not None: add(_bq(_pitch(mc, 4 + rng.uniform(-0.4, 0.4)), "bandpass", [1200, 6000])[:int(0.12 * SR)], at + t0, 0.20)   # r2: 0.30 peaked -1.9 dB = HOT under the voice
                 tt, e = env(0.06, 0.001, 50); add(np.sin(2 * np.pi * 900 * tt) * e, at + t0, 0.06)
+        elif name == "ovenknock2":   # 2027-01-02 Reel 128 Oven Knock: two knuckle knocks on the oven-door glass FROM INSIDE at noir OV_K
+            # (0.30 / 0.62 s, the picture's press frames). Each = CC0 impactGlass_heavy pitched DOWN 6 st (a thick double-pane thunk,
+            # band 250-3,500 Hz, 0.12 s) + the door's hollow steel box resonance (190 + 520 Hz, 0.14 s decay, muffled) + a tiny
+            # rack rattle after (band 1.5-4 kHz, 50 ms, very low). The 2nd a touch softer.
+            for i, t0 in enumerate(OV_K_SFX):
+                g_ = 1.0 if i == 0 else 0.85
+                gl = _cc0("kenney_impactsounds/impactGlass_heavy_00%d.ogg" % (i % 5), rng)
+                if gl is not None: add(_bq(_pitch(gl, -6 + rng.uniform(-0.4, 0.4)), "bandpass", [250, 3500])[:int(0.12 * SR)], at + t0, 0.20 * g_)
+                tt, e = env(0.14, 0.001, 22); add((np.sin(2 * np.pi * 190 * tt) + 0.5 * np.sin(2 * np.pi * 520 * tt)) * e, at + t0, 0.06 * g_)
+                tt, e = env(0.05, 0.002, 60); add(_bq(rng.standard_normal(len(tt)), "bandpass", [1500, 4000]) * e, at + t0 + 0.05, 0.015 * g_)
         elif name == "switch2":   # 2027-01-02 Reel 125 Porch Light: Mom's porch-light wall switch flipped off/on twice, landing ON noir
             # PL_F (0.30 / 0.62 s, the picture's blink frames): each = the click pair of "click" (muffled a little: it is inside the house).
             for t0 in PL_F_SFX:

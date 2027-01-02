@@ -23150,3 +23150,232 @@ def sc_shoehall(P, t):
     return o
 
 SCENES["shoehall"] = sc_shoehall
+
+# ------------------------------------------------------------------ ovenlight (2027-01-02 09:29 run, Reel 128 "Oven Knock")
+# Every snow day Mom and I bake cinnamon rolls; when they're done she knocks twice on the oven glass and says "they're ready, bug".
+# Tonight she fell asleep on the couch during the timer (seen through the doorway in the TV light). Knock, knock, on the glass, in
+# her voice: a grey hand is pressed flat on the INSIDE of the oven window. Twist: on the couch Mom's eyes are open and she puts a
+# finger to her lips. Last shot: back at the hook framing, the oven door now open an inch.
+# LIGHT: ONE warm key = the oven window (orange, from low right: it lights the stove front, the floor and my mitt); the TV's cold
+# blue flicker on Mom through the doorway = proof-of-elsewhere accent. A new look: a dark kitchen lit from INSIDE an appliance.
+# TEXTURE: grain, tile backsplash, enamel speckle, the glass's baked-on haze + smudges, floor tiles in perspective, knit blanket.
+# DEPTH: living room + couch + Mom (BG through the doorway) / oven + counter (subject) / oven mitt + handle (near frame, bottom).
+# MOTION: the grey hand slides up the glass (anticipation dip, overshoot, settle); on each knock it pulls back then hits the glass
+# (squash: fingers spread, pads flatten) ON OV_K; the rolls rise; Mom breathes; her eyes open (eased), her finger rises to her lips.
+# EFFECTS: heat shimmer + steam over the cooktop, dust in the oven light, the element's slow glow cycle, TV flicker.
+# Params: mom (0..1), eyes (0..1 Mom's eyes open), shh (0..1 finger to lips), hand (0..1 grey hand up the glass), knock (1 = knocks
+# at OV_K), ajar (0..1 oven door open a crack with fingertips over its top edge), view wide|oven|couch|timer.
+OV_K = (0.30, 0.62)
+OV_GLASS = (392, 1060, 752, 1322)       # oven window
+OV_DOOR = (332, 990, 812, 1470)         # oven door
+OV_HAND = (580, 1190)                   # palm centre on the glass
+OV_MOM = (196, 676)                     # Mom's head on the couch arm
+_OVC = {}
+
+def _ov_static():
+    if "s" in _OVC: return _OVC
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
+    rng = np.random.default_rng(128)
+    tex = cv2.GaussianBlur(rng.normal(0, 1, (CH, CW)).astype(np.float32), (0, 0), 1.0) * 0.03
+    vig = np.clip(1.40 - (((xx - 560) / 700) ** 2 + ((yy - 1050) / 900) ** 2), 0.24, 1)[..., None]
+    img = canvas((10, 9, 12), (24, 18, 16))
+    r = np.random.default_rng(9)
+    def room(d):
+        d.rectangle((0, 0, CW, 880), fill=(22, 20, 24, 255))                                             # kitchen wall
+        for x in range(370, CW, 44):                                                                     # tile backsplash behind the stove
+            for y in range(560, 860, 44): d.rectangle((x, y, x + 40, y + 40), fill=(30, 28, 32, 255))
+        d.rectangle((420, 60, CW + 10, 500), fill=(28, 22, 20, 255))                                     # upper cabinets
+        for x in (420, 650): d.rectangle((x + 14, 80, x + 214, 480), outline=(20, 16, 14, 255), width=6)
+        d.rectangle((40, 250, 396, 880), fill=(98, 86, 74, 255))                                         # doorway casing
+        d.rectangle((58, 268, 378, 880), fill=(12, 16, 26, 255))                                         # the living room beyond
+        d.rectangle((58, 760, 378, 880), fill=(18, 20, 28, 255))                                         # its floor
+        d.rectangle((300, 470, 378, 620), fill=(40, 60, 90, 255))                                        # TV edge (the glow source, right)
+        d.rounded_rectangle((70, 640, 340, 780), radius=18, fill=(56, 50, 62, 255))                      # couch back + seat
+        d.rounded_rectangle((70, 700, 340, 800), radius=14, fill=(64, 58, 70, 255))
+        d.rounded_rectangle((70, 650, 132, 800), radius=20, fill=(70, 64, 76, 255))                      # couch arm (Mom's head rests on it)
+        d.rectangle((0, 880, CW, CH), fill=(34, 28, 26, 255))                                            # floor
+        for j in range(9):                                                                               # floor tiles in perspective
+            y = 880 + (CH - 880) * (j / 8) ** 1.6; d.line((0, y, CW, y), fill=(26, 22, 20, 255), width=2)
+        for j in range(-6, 14): d.line((450 + j * 20, 880, 450 + j * 150, CH), fill=(26, 22, 20, 255), width=2)
+        d.rectangle((0, 860, 332, 1480), fill=(46, 38, 34, 255))                                         # counter + lower cabinet (left)
+        d.rectangle((0, 846, 336, 876), fill=(96, 90, 84, 255))                                       # counter top
+        d.rectangle((24, 920, 164, 1440), outline=(36, 30, 26, 255), width=6); d.rectangle((180, 920, 316, 1440), outline=(36, 30, 26, 255), width=6)
+        d.ellipse((20, 800, 140, 856), fill=(120, 112, 100, 255)); d.ellipse((28, 800, 132, 824), fill=(80, 72, 64, 255))   # mixing bowl
+        d.rounded_rectangle((170, 830, 300, 844), radius=7, fill=(120, 96, 70, 255))                     # rolling pin
+        d.rectangle((332, 840, 820, 1490), fill=(96, 92, 88, 255))                                    # the oven/range body (white enamel)
+        d.rectangle((332, 780, 820, 860), fill=(80, 78, 74, 255))                                     # backguard
+        for kx in (380, 440, 700, 760): d.ellipse((kx - 16, 804, kx + 16, 836), fill=(40, 40, 44, 255))   # knobs
+        d.rectangle((520, 800, 640, 840), fill=(12, 14, 12, 255))                                        # timer display
+        d.rectangle((332, 856, 820, 880), fill=(50, 48, 46, 255))                                        # cooktop edge
+        for bx in (440, 710): d.ellipse((bx - 70, 846, bx + 70, 872), outline=(30, 30, 32, 255), width=5)   # burner rings
+        d.rectangle(OV_DOOR, fill=(108, 104, 100, 255))                                                  # oven door
+        d.rectangle((OV_GLASS[0] - 14, OV_GLASS[1] - 14, OV_GLASS[2] + 14, OV_GLASS[3] + 14), fill=(24, 22, 22, 255))   # glass frame
+        d.rounded_rectangle((370, 1010, 774, 1036), radius=12, fill=(150, 148, 144, 255))                # handle
+        d.rectangle((332, 1490, 820, 1520), fill=(20, 18, 18, 255))
+        d.rectangle((820, 780, CW, 1520), fill=(40, 32, 28, 255))                                        # counter end (right)                                      # kick plate
+        for _ in range(120):                                                                             # enamel speckle
+            x = r.uniform(340, 810); y = r.uniform(850, 1480)
+            if not (OV_GLASS[0] - 14 < x < OV_GLASS[2] + 14 and OV_GLASS[1] - 14 < y < OV_GLASS[3] + 14): d.point((x, y), fill=(80, 76, 72, 255))
+    shapes(img, room, blur=1.0)
+    _OVC.update(s=img, tex=tex[..., None], v=vig)
+    return _OVC
+
+def _ov_knock(tl, on):
+    """0..1 press of the knuckles on the glass, ON OV_K, with an anticipation pull-back just before."""
+    if not on: return 0.0, 0.0
+    k, back = 0.0, 0.0
+    for t0 in OV_K:
+        u = (tl - t0 + 0.03) / 0.14
+        if 0 <= u <= 1: k = max(k, math.sin(math.pi * u) ** 0.6)
+        v = (tl - t0 + 0.16) / 0.13
+        if 0 <= v <= 1: back = max(back, math.sin(math.pi * v))
+    return k, back
+
+def _ov_glass(o, P, tl):
+    """Inside the oven: orange glow breathing with the element, a rack, a pan of rising cinnamon rolls, the grey hand pressed flat
+    on the inside of the glass (dark against the bright interior, orange rim), baked-on haze and a smudge ring on each knock."""
+    x0, y0, x1, y1 = OV_GLASS
+    el = 0.85 + 0.15 * (0.5 + 0.5 * math.sin(tl * 1.3))
+    def inside(d):
+        d.rectangle(OV_GLASS, fill=(150, 64, 20, 255))
+        d.rectangle((x0, y1 - 40, x1, y1), fill=(200, 90, 30, 255))                                      # bottom element glow
+        d.line((x0, y0 + 150, x1, y0 + 150), fill=(90, 40, 16, 255), width=4)                           # rack
+        for j in range(8): d.line((x0 + 20 + j * 44, y0 + 146, x0 + 20 + j * 44, y0 + 154), fill=(90, 40, 16, 255), width=2)
+        d.rectangle((x0 + 30, y0 + 120, x1 - 30, y0 + 150), fill=(70, 36, 20, 255))                     # pan
+    shapes(o, inside, blur=1.2)
+    rise = 1 + 0.06 * min(1.0, tl / 3.0)
+    def rolls(d):
+        for i in range(5):
+            cx = x0 + 66 + i * 58; cy = y0 + 112 - 10 * (rise - 1) * 10; rr = 26 * rise
+            d.ellipse((cx - rr, cy - rr * 0.8, cx + rr, cy + rr * 0.5), fill=(214, 150, 86, 255))
+            for s_ in range(3): d.arc((cx - rr * (0.3 + 0.25 * s_), cy - rr * (0.25 + 0.18 * s_), cx + rr * (0.3 + 0.25 * s_), cy + rr * (0.1 + 0.12 * s_)), 180 + 40 * s_, 360 + 40 * s_, fill=(140, 80, 40, 255), width=3)
+    shapes(o, rolls, blur=1.0)
+    glow(o, (x0 + x1) / 2, y1 - 30, 160, (255, 140, 50), 0.55 * el, sy=0.4)
+    h = P.get("hand", 0.0)
+    k, back = _ov_knock(tl, P.get("knock", 0) > 0.5)
+    if h > 0.005:
+        e = eio_(min(1.0, h))
+        if h < 1: e = e - 0.06 * math.sin(math.pi * min(1, h / 0.2)) * (h < 0.2) + 0.08 * math.sin(math.pi * max(0, (h - 0.6) / 0.4)) * (h > 0.6)
+        hx, hy = OV_HAND[0], OV_HAND[1] + (1 - e) * 200
+        sc = 1.0 + 0.10 * k - 0.08 * back                                                               # press = bigger, pull-back = smaller
+        col = (58, 60, 66, 255) if k < 0.5 else (72, 74, 80, 255)
+        def hand(d):
+            d.polygon([(hx - 46 * sc, hy + 40 * sc), (hx + 40 * sc, hy + 40 * sc), (hx + 52, y1 + 20), (hx - 64, y1 + 20)], fill=col)   # wrist from below the rack
+            d.rounded_rectangle((hx - 62 * sc, hy - 58 * sc, hx + 58 * sc, hy + 60 * sc), radius=int(34 * sc), fill=col)   # palm (broad, squared: a hand, not a ball)
+            spread = 1.0 + 0.25 * k
+            for j, ang in enumerate((-32, -11, 10, 31)):                                                 # four long fingers, spread on the glass
+                a = math.radians(ang * spread - 90); L_ = (150 if j in (1, 2) else 128) * sc
+                p1 = (hx + 30 * sc * math.cos(a), hy - 30 * sc + 30 * sc * math.sin(a) * 0.3)
+                p2 = (hx + L_ * 0.55 * math.cos(a), hy - 40 * sc + L_ * 0.55 * math.sin(a))
+                p3 = (hx + L_ * math.cos(a), hy - 40 * sc + L_ * math.sin(a))
+                _cn_finger(d, [p1, p2, p3], 30 * sc, 20 * sc, col)
+                d.ellipse((p3[0] - 11 * sc, p3[1] - 11 * sc, p3[0] + 11 * sc, p3[1] + 11 * sc), fill=(96, 98, 104, 255))   # flattened pad
+            _cn_finger(d, [(hx - 40 * sc, hy + 10 * sc), (hx - 90 * sc, hy - 6 * sc), (hx - 118 * sc, hy - 40 * sc)], 30 * sc, 20 * sc, col)   # thumb
+        shapes(o, hand, alpha=min(1.0, h * 3), blur=1.0)
+        if k > 0.02:                                                                                     # the glass flares where it hits
+            glow(o, hx, hy - 60, 140, (255, 190, 120), 0.18 * k)
+    def haze(d):                                                                                         # baked-on haze + streaks on the glass
+        for j in range(6): d.line((x0 + 20 + j * 60, y0 + 10, x0 + 40 + j * 60, y1 - 10), fill=(255, 200, 150), width=10)
+    add_layer(o, haze, 0.04, blur=8)
+    add_layer(o, lambda d: d.polygon([(x0, y0), (x0 + 90, y0), (x0 + 10, y1), (x0, y1)], fill=(255, 230, 200)), 0.06, blur=4)   # glass glint
+
+def _ov_mom(o, P, tl):
+    """Mom asleep on the couch (head on the arm, blanket to her chin), in the TV's blue flicker. eyes 0..1 opens them; shh 0..1
+    brings one finger up to her lips. Big head + clear eyes so it reads through the doorway and in the couch crop."""
+    k = P.get("mom", 0.0)
+    if k <= 0.01: return
+    cx, cy = OV_MOM
+    br = math.sin(tl * 1.6) * 3
+    ey = eio_(min(1.0, P.get("eyes", 0.0))); sh = eio_(min(1.0, P.get("shh", 0.0)))
+    skin, hair, blank, blank2 = (168, 150, 150, 255), (50, 36, 30, 255), (120, 52, 56, 255), (96, 40, 44, 255)
+    def body(d):
+        d.ellipse((cx - 52, cy - 54, cx + 52, cy + 46), fill=hair)                                      # hair spread on the arm
+        d.polygon([(cx + 10, cy + 20), (cx + 150, cy + 10 - br), (cx + 150, cy + 90), (cx - 10, cy + 90)], fill=blank)   # blanket over her
+        for j in range(6): d.line((cx + 20 + j * 24, cy + 16 - br, cx + 14 + j * 24, cy + 90), fill=blank2, width=3)   # knit ribs
+        d.ellipse((cx - 38, cy - 40, cx + 38, cy + 40), fill=skin)                                      # face
+        d.chord((cx - 42, cy - 48, cx + 42, cy + 10), 180, 360, fill=hair)                             # fringe
+        for ex in (-15, 15):
+            if ey < 0.15: d.arc((cx + ex - 9, cy - 4, cx + ex + 9, cy + 8), 20, 160, fill=(60, 40, 40, 255), width=3)   # closed lids
+            else:
+                hgt = 11 * ey
+                d.ellipse((cx + ex - 10, cy + 2 - hgt, cx + ex + 10, cy + 2 + hgt), fill=(230, 230, 236, 255))   # open eyes
+                d.ellipse((cx + ex - 5, cy + 2 - min(hgt, 6), cx + ex + 5, cy + 2 + min(hgt, 6)), fill=(20, 16, 20, 255))
+        if ey < 0.5: d.arc((cx - 10, cy + 16, cx + 10, cy + 26), 20, 160, fill=(120, 70, 70, 255), width=3)   # sleeping smile
+        else: d.line((cx - 9, cy + 22, cx + 9, cy + 22), fill=(110, 64, 64, 255), width=3)        # awake: flat, not smiling
+        if sh > 0.01:                                                                                    # her hand out from under the blanket, one finger over her lips
+            hx, hy = cx + 70 - 68 * sh, cy + 96 - 44 * sh
+            _taper_limb(d, [(cx + 90, cy + 92), (cx + 70, cy + 80), (hx + 4, hy + 10)], 30, 24, blank, blank2, side=1, n=30, bump=0)   # sweater sleeve
+            d.ellipse((hx - 17, hy - 8, hx + 17, hy + 22), fill=skin, outline=(96, 70, 74, 255), width=3)   # fist
+            d.rounded_rectangle((hx - 7, hy - 6 - 46 * sh, hx + 7, hy + 2), radius=7, fill=(150, 128, 128, 255), outline=(80, 56, 60, 255), width=3)   # index finger up over her lips (darker + outlined: it must read against her face)
+            d.ellipse((hx - 5, hy - 4 - 46 * sh, hx + 5, hy + 4 - 46 * sh), fill=(206, 190, 190, 255))   # nail
+    shapes(o, body, alpha=min(1.0, k), blur=0.8)
+    fl = 0.7 + 0.3 * max(0, math.sin(tl * 5.3)) * max(0, math.sin(tl * 2.1 + 1))
+    glow(o, 330, 560, 150, (90, 140, 255), 0.30 * fl)                                                   # TV flicker on the room + her
+    glow(o, cx + 20, cy, 80, (110, 150, 255), 0.18 * fl)
+
+def _ov_ajar(o, P, tl):
+    a = eio_(min(1.0, P.get("ajar", 0.0)))
+    if a <= 0.01: return
+    x0, y0, x1, y1 = OV_DOOR
+    g = 26 * a
+    shapes(o, lambda d: d.rectangle((x0, y0 - 6, x1, y0 + g), fill=(8, 6, 6, 255)), blur=0.8)          # the dark gap along the top
+    add_layer(o, lambda d: d.rectangle((x0 + 10, y0, x1 - 10, y0 + max(g, 1)), fill=(255, 130, 50)), 0.5 * a, blur=4)   # oven light leaking
+    add_layer(o, lambda d: d.polygon([(x0, y0), (x1, y0), (x1 + 60, 840), (x0 - 80, 840)], fill=(255, 140, 60)), 0.10 * a, blur=30)
+    def tips(d):                                                                                         # four grey fingertips curled over the top edge
+        for j in range(4):
+            fx = 508 + j * 34 + 6 * math.sin(tl * 2 + j)
+            d.rounded_rectangle((fx - 12, y0 - 14 * a, fx + 12, y0 + g), radius=10, fill=(96, 98, 104, 255))
+            d.ellipse((fx - 8, y0 - 14 * a, fx + 8, y0 - 14 * a + 10), fill=(140, 142, 148, 255))
+    shapes(o, tips, alpha=min(1.0, a * 2), blur=0.8)
+
+def _ov_timer(o, P, tl):
+    txt = P.get("timer", "0:00")
+    blink = (tl % 1.0) < 0.6
+    if blink:
+        def t_(d):
+            d.text((536, 804), txt, fill=(90, 255, 140, 255), font=_ov_font(30))
+        shapes(o, t_, blur=0.5)
+        glow(o, 580, 820, 40, (80, 255, 140), 0.12)
+
+_OVF = {}
+def _ov_font(sz):
+    if sz not in _OVF:
+        from PIL import ImageFont
+        try: _OVF[sz] = ImageFont.truetype("DejaVuSansMono-Bold.ttf", sz)
+        except Exception: _OVF[sz] = ImageFont.load_default()
+    return _OVF[sz]
+
+def sc_ovenlight(P, t):
+    C = _ov_static(); tl = P.get("_tl", t); view = P.get("view", "wide")
+    o = C["s"].copy()
+    _ov_mom(o, P, tl)
+    _ov_glass(o, P, tl)
+    _ov_timer(o, P, tl)
+    _ov_ajar(o, P, tl)
+    x0, y0, x1, y1 = OV_GLASS
+    el = 0.85 + 0.15 * (0.5 + 0.5 * math.sin(tl * 1.3))
+    add_layer(o, lambda d: d.polygon([(x0 - 20, y1 + 20), (x1 + 20, y1 + 20), (CW + 200, CH), (x0 - 300, CH)], fill=(255, 130, 50)), 0.10 * el, blur=50)   # key spill on the floor
+    glow(o, (x0 + x1) / 2, (y0 + y1) / 2, 260, (255, 120, 40), 0.10 * el)                                # the glass lights the stove front
+    r = np.random.default_rng(31)
+    for k in range(34):                                                                                  # heat shimmer / steam over the cooktop
+        u = ((tl * 0.18 + r.uniform(0, 1)) % 1.0); x = r.uniform(380, 780) + 14 * math.sin(tl * 1.4 + k)
+        glow(o, x, 840 - 340 * u, 9, (255, 200, 160), 0.05 * math.sin(math.pi * u))
+    for k in range(30):                                                                                  # dust in the oven light
+        x = r.uniform(300, 860) + 10 * math.sin(tl * 0.5 + k); y = r.uniform(1000, 1560) - (tl * 8 + k * 11) % 60
+        glow(o, x, y, 1.4, (255, 210, 170), 0.5 * max(0, math.sin(tl * 1.1 + k * 1.7)) ** 3)
+    def mitt(d):                                                                                         # red oven mitt hanging off the handle (near frame)
+        d.rounded_rectangle((316, 1030, 406, 1190), radius=36, fill=(150, 34, 34, 255))
+        d.rounded_rectangle((398, 1040, 440, 1060), radius=8, fill=(130, 28, 30, 255))   # loop over the handle end
+        for j in range(5): d.line((322, 1060 + j * 24, 400, 1060 + j * 24), fill=(120, 26, 28, 255), width=3)
+    if P.get("mitt", 1) > 0.5: shapes(o, mitt, blur=0.9)
+    o += C["tex"]; o *= C["v"]
+    if view in ("oven", "couch", "timer"):
+        cx, cy, z = {"oven": (572, 1150, 2.2), "couch": (210, 700, 2.6), "timer": (580, 900, 2.2)}[view]
+        w, h = CW / z, CH / z
+        x0_ = int(np.clip(cx - w / 2, 0, CW - w)); y0_ = int(np.clip(cy - h / 2, 0, CH - h))
+        crop = o[y0_:y0_ + int(h), x0_:x0_ + int(w)]
+        o = cv2.resize(np.ascontiguousarray(crop), (CW, CH), interpolation=cv2.INTER_CUBIC)
+        o = np.clip(o + 0.5 * (o - cv2.GaussianBlur(o, (0, 0), 2.0)), 0, 3)
+    return o
+
+SCENES["ovenlight"] = sc_ovenlight

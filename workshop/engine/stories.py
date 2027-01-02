@@ -4256,3 +4256,34 @@ THREEKINGS = dict(
         dict(scene="shoehall", text="Open it... or run to Abuela?", cam=[1.30, 1.34, 0.50, 0.50], fx=["red"], p=dict(_TKP), hold=0.4),
     ])
 # STORIES.append(THREEKINGS)  # enable once scene `shoehall` + amb exist (build by Jan 4)
+
+# 128 Oven Knock, Part 1 (2027-01-02 09:29 UTC run; fresh P1 for the ~11:29 slot unless Bounce Pass P1 earns its Part 2 first)
+# Top-3 shape: Mom's real snow-day ritual (she knocks twice on the oven glass when the cinnamon rolls are ready: "they're ready,
+# bug"); Mom AWAY but VISIBLE (asleep on the couch through the doorway, TV light); the copy SEEN in frame 1 (a grey hand pressed flat
+# on the INSIDE of the lit oven window). Twist: Mom's eyes are open and she puts a finger to her lips (she knows; new twist, no
+# phone/text). New location (dark kitchen lit from inside the oven), new look (orange appliance key vs blue TV), new monster (dark
+# grey silhouette hand inside the oven). Loop: last shot = the hook framing with the oven door now open an inch.
+# Scene `ovenlight`, sfx `ovenknock2`, amb `ovenkitchen`. Hook 84.4 dont-away. Vote STAY QUIET / RUN TO MOM.
+_OKP = dict(mom=1.0, hand=1.0)
+OVENKNOCK = dict(
+    slug="128-ovenknock", part=1, style="noir", title="Oven Knock", series="OVEN KNOCK, PART 1", amb="ovenkitchen", amb_map=True, end=3.0,
+    choice=(("STAY QUIET", "quiet"), ("RUN TO MOM", "runmom")), ask_foot="THE WINNER DECIDES PART 2",
+    outro="Comment stay quiet, or run to Mom. Follow for Part 2.",
+    shots=[
+        dict(scene="ovenlight", hook="Don't open the oven. Mom's asleep, but someone knocked from inside.", card="MOM'S ASLEEP",
+             card_y=620, cam=[1.30, 1.36, 0.46, 0.62], sfx=["ovenknock2"], p=dict(_OKP, knock=1)),
+        dict(scene="ovenlight", text="When our cinnamon rolls are ready, Mom knocks twice on the oven.",
+             cam=[1.0, 1.1, 0.5, 0.55], p=dict(view="oven", mom=1.0)),
+        dict(scene="ovenlight", text="Tonight she fell asleep... before the timer.", cam=[1.0, 1.08, 0.5, 0.5],
+             p=dict(view="couch", mom=1.0)),
+        dict(scene="ovenlight", text="Then... knock, knock.", cam=[1.0, 1.06, 0.5, 0.5], sfx=["ovenknock2"],
+             p=dict(view="oven", hand=[0.0, 0.3], knock=1)),
+        dict(scene="ovenlight", text="\"They're ready, bug.\" In Mom's voice.", cam=[1.1, 1.2, 0.45, 0.5], p=dict(mom=1.0, hand=0.3)),
+        dict(scene="ovenlight", text="A grey hand... was pressed inside the glass.", cam=[1.2, 1.4, 0.5, 0.5], flash=True,
+             fx=["shake"], sfx=["sting"], p=dict(view="oven", hand=[0.3, 1.0])),
+        dict(scene="ovenlight", text="Mom's eyes... were open.", cam=[1.0, 1.1, 0.5, 0.5], p=dict(view="couch", mom=1.0, eyes=[0.0, 1.0])),
+        dict(scene="ovenlight", text="She put a finger... to her lips.", cam=[1.35, 1.5, 0.5, 0.44], p=dict(view="couch", mom=1.0, eyes=1.0, shh=[0.0, 1.0])),
+        dict(scene="ovenlight", text="Stay quiet... or run to Mom?", cam=[1.30, 1.34, 0.46, 0.62], fx=["red"],
+             p=dict(_OKP, eyes=1.0, shh=1.0, ajar=[0.0, 1.0]), hold=0.4),
+    ])
+STORIES.append(OVENKNOCK)   # added 2027-01-02 09:29 (ovenlight scene + ovenknock2 sfx + ovenkitchen amb + story); stills r1
